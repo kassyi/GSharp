@@ -17,7 +17,7 @@ public static partial class GpuBigIntDivRemKernels
     [GpuDeviceFunction]
     internal static void ExecuteNttTransformOperand(
         NewtonRaphsonContext core,
-        [GpuReadOnly] uint[] operand,
+        uint[] operand,
         int numWords,
         NttResidues destination)
     {
@@ -121,7 +121,7 @@ public static partial class GpuBigIntDivRemKernels
     [GpuDeviceFunction]
     internal static void ExecuteNttMultiplyByKept(
         NewtonRaphsonContext core,
-        [GpuReadOnly] uint[] operand,
+        uint[] operand,
         int numWords,
         NttResidues kept,
         uint[] resultDest,
@@ -160,7 +160,7 @@ public static partial class GpuBigIntDivRemKernels
     /// </summary>
     [GpuDeviceFunction]
     internal static void ShiftRightIntoResult(
-        [GpuReadOnly] uint[] source,
+        uint[] source,
         int sourceWords,
         uint[] destination,
         int destWords,

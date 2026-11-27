@@ -277,16 +277,9 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
             workspace, blockDim, CooperativeMegaKernelLauncher.ComputeMegaKernelSharedMemoryBytes(transformLength));
 
         // The kernel resolves carries in chunks of one launch block (blockDim threads), not of a fixed size.
-        using var buffers = new CooperativeMegaKernelLauncher.NttWorkspaceBuffers(
+        using var buffers = new NttWorkspaceBuffers(
             workspace, requiredLen, outWords, (int)blockDim, this, rentsModulusSlot: true);
-        using var currentProduct = workspace.RentTemp(outWords);
-        using var diff = workspace.RentTemp(outWords);
-        using var nextIter = workspace.RentTemp(outWords);
-        using var nextXUnshifted = workspace.RentTemp(outWords);
-        using var nextXShifted = workspace.RentTemp(outWords);
-        using var axSquared = workspace.RentTemp(2 * n);
-        using var xSquared = workspace.RentTemp(2 * n);
-        using var modulusExpanded = workspace.RentTemp(outWords);
+        using var iteration = ModPowIterationBuffers.Rent(workspace, outWords, n);
 
         // The kernel resolves the carries of its products (at most outWords words) in chunks of one launch block.
         ThrowIfBlockCarriesTooSmall(buffers.BlockCarries.NumWords, outWords, (int)blockDim);
@@ -294,8 +287,7 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         var sharedMemBytes = CooperativeMegaKernelLauncher.ComputeMegaKernelSharedMemoryBytes(buffers.TransformLength);
         var ctx = BuildModPowContext(
             targetOperand, resultBuffer, constant, reciprocalMod, exponent, n, targetBits,
-            in buffers, currentProduct, diff, nextIter, nextXUnshifted, nextXShifted,
-            axSquared, xSquared, modulusExpanded);
+            in buffers, in iteration);
 
         workspace.RecordModPowNttBlockDim(blockDim);
         LaunchModPowChunks(workspace, ref ctx, exponent.NumWords, gridDim, blockDim, sharedMemBytes);
@@ -304,10 +296,7 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
     private static GpuBigIntDivRemKernels.AotContexts.ModPowNtt BuildModPowContext(
         GpuBigUInt targetOperand, GpuBigUInt resultBuffer, GpuBigUInt constant,
         GpuBigUInt reciprocalMod, GpuBigUInt exponent, int n, int targetBits,
-        in CooperativeMegaKernelLauncher.NttWorkspaceBuffers buffers,
-        GpuBigUInt currentProduct, GpuBigUInt diff, GpuBigUInt nextIter,
-        GpuBigUInt nextXUnshifted, GpuBigUInt nextXShifted,
-        GpuBigUInt axSquared, GpuBigUInt xSquared, GpuBigUInt modulusExpanded) => new()
+        in NttWorkspaceBuffers buffers, in ModPowIterationBuffers iteration) => new()
     {
         Core = new GpuBigIntDivRemKernels.AotContexts.NewtonRaphson
         {
@@ -336,17 +325,7 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
             },
             Workspace = new GpuBigIntDivRemKernels.AotContexts.WorkspaceState
             {
-                Iteration = new GpuBigIntDivRemKernels.AotContexts.IterationScratch
-                {
-                    CurrentProduct = currentProduct.ToProxy(),
-                    Diff = diff.ToProxy(),
-                    NextIter = nextIter.ToProxy(),
-                    NextXUnshifted = nextXUnshifted.ToProxy(),
-                    NextXShifted = nextXShifted.ToProxy(),
-                    AxSquared = axSquared.ToProxy(),
-                    XSquared = xSquared.ToProxy(),
-                    ModulusExpanded = modulusExpanded.ToProxy()
-                },
+                Iteration = iteration.ToIterationScratch(),
                 NttScratch = buffers.ToDivRemScratch()
             },
             CarryBuffer = default

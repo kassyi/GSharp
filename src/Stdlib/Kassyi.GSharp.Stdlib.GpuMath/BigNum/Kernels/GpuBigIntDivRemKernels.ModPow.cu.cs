@@ -81,7 +81,7 @@ public static partial class GpuBigIntDivRemKernels
     }
 
     [GpuDeviceFunction]
-    private static void CorrectBarrettRemainder(uint[] diff, [GpuReadOnly] uint[] modulus, int evalWords)
+    private static void CorrectBarrettRemainder(uint[] diff, uint[] modulus, int evalWords)
     {
         for (int iter = 0; iter < 1000; iter++)
         {

@@ -84,7 +84,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
     // (1 chunk of 512), n = 100 gives 516 words (1 chunk of 768), n = 200 gives 1016 words (2 chunks of 768, more than
     // a 1024-word chunk allocation holds), and n = 3270 gives 16366 words (22 chunks of 768).
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
-    //   CooperativeMegaKernelLauncher.cs:495 `ChunkSize = carryChunkSize;` -> `ChunkSize = 1024;`
+    //   NttWorkspaceBuffers.cs:49 `ChunkSize = carryChunkSize;` -> `ChunkSize = 1024;`
     //   input: numWords 200 and 3270 (ThrowIfBlockCarriesTooSmall throws before the launch)
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.NttProduct.cu.cs:107
     //   `int numBlocks = (numWordsResult + chunkSize - 1) / chunkSize;` -> `int numBlocks = 1;`
@@ -456,7 +456,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
 
     // Boundary check at m = 131072 > 65536: blockDim = 256 meets TransposeTileBatches' 8-warp tile minimum and
     // matches BigInteger.ModPow.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:567
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:546
     //         `blockDim < StridedColumnMinBlockDim` -> `blockDim <= StridedColumnMinBlockDim` (256u throws)
     // input: n = 6600, targetBits = 96 * 6600 + 512, exp = 3, blockDim = 256
     [SkippableFact]

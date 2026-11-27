@@ -164,6 +164,9 @@ public class MegaKernelInverseSqrtTests
 
         Assert.True(operand * actualValue * actualValue <= twoTo2B, "GPU inverse sqrt exceeds 2^B / sqrt(a)");
         Assert.True(twoTo2B < operand * (actualValue + 1) * (actualValue + 1), "GPU inverse sqrt below floor");
+        Assert.True(workspace.LastInverseSqrtMegaLaunchShape.BlockDim > 0,
+            "Expected default InverseSqrt to run on InverseSqrtNewtonRaphsonMegaKernel.");
+        Assert.Equal(0, workspace.InverseSqrtDoublingRuns);
     }
 
     // (30000, 15000, 0): M = 524288 = 512 x 1024. B = 256 transforms the rows of 1024 points with L / 2 > B (each

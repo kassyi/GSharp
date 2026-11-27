@@ -36,7 +36,7 @@ public class NttMultiplyMacroTests
         using var gpuA = new GpuBigUInt(workspace, wordsA);
         using var gpuB = new GpuBigUInt(workspace, wordsB);
         using var gpuResult = new GpuBigUInt(workspace, numWordsResult);
-        using var buffers = new CooperativeMegaKernelLauncher.NttWorkspaceBuffers(
+        using var buffers = new NttWorkspaceBuffers(
             workspace, numWordsResult, numWordsResult, (int)BlockDim, handler);
 
         var sharedMemBytes = CooperativeMegaKernelLauncher.ComputeMegaKernelSharedMemoryBytes(buffers.TransformLength);
@@ -64,7 +64,7 @@ public class NttMultiplyMacroTests
     private static NttMultiplyMacroTestKernels.AotContexts.NewtonRaphson BuildMacroContext(
         GpuBigUInt operandA,
         GpuBigUInt result,
-        in CooperativeMegaKernelLauncher.NttWorkspaceBuffers buffers) => new()
+        in NttWorkspaceBuffers buffers) => new()
     {
         Operands = new NttMultiplyMacroTestKernels.AotContexts.Operand
         {

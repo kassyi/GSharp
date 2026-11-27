@@ -925,6 +925,8 @@ public class GpuBigIntDivRemTests : IDisposable
         //   `ExecuteNttTransformOperand(core, ops.ResultBuffer, resultWords, nttScratch.Kept1);` -> removed
         // input: b = 13, targetBits = 1008 (default 5 iterations)
         AssertExactReciprocal(b, TargetBits, gpuX.ToBigInteger());
+        Assert.True(workspace.LastReciprocalMegaLaunchShape.BlockDim > 0,
+            "Expected default Reciprocal to run on ReciprocalNewtonRaphsonMegaKernel.");
     }
 
     public static TheoryData<string> InverseSqrtInputs() =>

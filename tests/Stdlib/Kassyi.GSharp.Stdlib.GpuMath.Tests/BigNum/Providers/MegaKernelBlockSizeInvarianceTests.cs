@@ -83,7 +83,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
 
                 // Integer sqrt must stay bit-for-bit invariant across candidate block sizes and match CPU oracle.
                 // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
-                //         CooperativeMegaKernelLauncher.cs:495 `ChunkSize = carryChunkSize;` -> `ChunkSize = 1024;`
+                //         NttWorkspaceBuffers.cs:49 `ChunkSize = carryChunkSize;` -> `ChunkSize = 1024;`
                 // input: 512 with blockSize = 768
                 Assert.Equal(cpuWords, gpuWords);
             }
@@ -216,7 +216,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
                 // Kernel carry chunking follows BlockDimension.X, so every candidate block size must agree bit-for-bit
                 // with the CPU oracle across single-block and multi-block (>1024 words) inputs.
                 // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
-                //         CooperativeMegaKernelLauncher.cs:495
+                //         NttWorkspaceBuffers.cs:49
                 //         `ChunkSize = carryChunkSize;` -> `ChunkSize = 1024;`
                 // input: InverseSqrt (1024, 16) or Reciprocal (1024, 66048) with blockSize = 768
                 Assert.Equal(cpuWords, gpuWords);

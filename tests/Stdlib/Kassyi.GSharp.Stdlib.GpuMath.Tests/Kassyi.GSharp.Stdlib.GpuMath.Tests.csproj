@@ -11,9 +11,6 @@
     <GSharpRemoteOffload>local</GSharpRemoteOffload>
   </PropertyGroup>
   <ItemGroup>
-    <CompilerVisibleProperty Include="GSharpTargetDialect" />
-  </ItemGroup>
-  <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="Verify.Xunit" Version="31.12.5" />
