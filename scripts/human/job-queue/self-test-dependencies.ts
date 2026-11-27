@@ -9,7 +9,17 @@ import { request } from "./client-connect.ts";
 import { type Incoming, type StatusJob } from "./protocol.ts";
 import { ProcessTable } from "./system.ts";
 import { formatJobId } from "./job-id.ts";
-import { delay, exitsOf, type Client, registration, type QueueFixture, type RawClient } from "./self-test-support.ts";
+import {
+  delay,
+  exitsOf,
+  type Client,
+  registration,
+  schedulerPid,
+  stopAndWait,
+  type QueueFixture,
+  type RawClient,
+  untilStopped,
+} from "./self-test-support.ts";
 
 export async function checkPlacementAndDependencies(fixture: QueueFixture, port: number): Promise<void> {
   const { env, client, sleeper, exiting, gated, open, dir, ports, startScheduler } = fixture;
@@ -49,8 +59,7 @@ export async function checkPlacementAndDependencies(fixture: QueueFixture, port:
   assert.strictEqual((await jobWith(port, waitingCommands[0] as string)).weight, 2);
   // The places and weights survive a restart: the clients bring them when they queue again. The stop ends the waiting
   // clients' connections, which is no outcome of their jobs (a waiting job that ends records "cancelled")
-  await request(port, { type: "stop" });
-  await delay(300);
+  await stopAndWait(port);
   const saved = JSON.parse(fs.readFileSync(path.join(dir, `jobs-${port}.json`), "utf8")) as {
     ended: [number, string][];
   };
@@ -83,7 +92,7 @@ export async function checkPlacementAndDependencies(fixture: QueueFixture, port:
   assert.deepStrictEqual([noSuffix.status, noSuffix.stderr.includes("no job ends with 9998")], [2, true]);
   await request(port, { type: "cancel", all: true });
   assert.deepStrictEqual(await Promise.all([holder.done, ...waiters.map((w) => w.done)]), [4, 4, 4, 4]);
-  await usedWithin(port, 0, 5000);
+  await usedWithin(port, 0);
 
   // --after: waits for its predecessor although a slot is free, and runs once it succeeded
   const firstGate = path.join(dir, "gate-10a");
@@ -135,8 +144,7 @@ export async function checkPlacementAndDependencies(fixture: QueueFixture, port:
   );
   assert.strictEqual(await client(port, exiting(0, 7), ["--after", "999999"]).done, 2, "after an unknown job");
   // The outcomes survive a restart
-  await request(port, { type: "stop" });
-  await delay(300);
+  await stopAndWait(port);
   await startScheduler(port, 2);
   // During the startup grace a predecessor is not checked yet, but one queued later than the job never is a
   // predecessor: refused at once, not left waiting for ever
@@ -165,22 +173,21 @@ export async function checkPlacementAndDependencies(fixture: QueueFixture, port:
     c.send(message);
     return c;
   };
-  const idOf = async (c: RawClient): Promise<number> => Number((await c.until("queued", 5000))?.id);
+  const idOf = async (c: RawClient): Promise<number> => Number((await c.until("queued"))?.id);
   // The raw clients stand for live clients (pid 1 is alive, or reads as alive on Windows): a job they leave behind is
   // held for them. Cancel what is left, so that it holds no slot in the next section, also across a restart.
   const emptyQueue = async (): Promise<void> => {
     await request(port, { type: "cancel", all: true });
     await waitFor(port, "the queue is empty", (s) => (s.running.length + s.waiting.length === 0 ? true : undefined));
   };
-  const grantedId = async (c: RawClient): Promise<number> => Number((await c.until("granted", 5000))?.id);
+  const grantedId = async (c: RawClient): Promise<number> => Number((await c.until("granted"))?.id);
   const predecessor = await connection(registration("R-predecessor", 1, process.pid));
   const predecessorId = await grantedId(predecessor);
   const dependentRequest = { ...registration("R-dependent", 1, process.pid), after: predecessorId };
   const dependentRaw = await connection(dependentRequest);
   const dependentId = await idOf(dependentRaw);
-  await request(port, { type: "stop" });
+  await stopAndWait(port);
   [predecessor, dependentRaw].forEach((c) => c.socket.destroy());
-  await delay(300);
   await startScheduler(port, 2);
   await delay(StartupGraceMs + 1000);
   const back = await connection({ ...dependentRequest, id: dependentId });
@@ -244,7 +251,7 @@ export async function checkPlacementAndDependencies(fixture: QueueFixture, port:
   // and its outcome stays "succeeded": no job is queued again under its id once it ended
   const endingOutcome = await request(port, { type: "await", id: endingJob.id });
   assert.strictEqual(endingOutcome?.outcome, "succeeded", "the outcome of a job that ended during a restart");
-  await usedWithin(port, 0, 15000);
+  await usedWithin(port, 0);
 
   // The same with no other client to start the next scheduler: the client that reports starts it, and a job queued
   // --after it later runs
@@ -263,7 +270,7 @@ export async function checkPlacementAndDependencies(fixture: QueueFixture, port:
 
   // Only the connection of a waiting job drops while its client lives: the job is expected back, not cancelled, and the
   // job that waits for it keeps waiting
-  await usedWithin(port, 0, 15000);
+  await usedWithin(port, 0);
   const blocker = await connection(registration("R-blocker", 2, 1));
   await jobWith(port, "R-blocker");
   const droppedRequest = registration("R-dropped", 1, process.pid);
@@ -272,14 +279,14 @@ export async function checkPlacementAndDependencies(fixture: QueueFixture, port:
   const waitingOnDropped = await connection({ ...registration("R-waits-on-dropped", 1, 1), after: droppedId });
   await jobWith(port, "R-waits-on-dropped");
   dropped.socket.destroy();
-  await delay(500);
-  const afterDrop = await statusOf(port);
-  const stillWaiting = afterDrop.waiting.find((j) => j.command === "R-waits-on-dropped");
-  assert.deepStrictEqual(
-    [stillWaiting?.blockedBy, waitingOnDropped.messages.some((m) => m.type === "cancelled")],
-    [droppedId, false],
-    "not cancelled",
+  // The scheduler has seen the drop (the job is held for its client) before the dependent is checked
+  const afterDrop = await waitFor(port, "the dropped job is held for its client", (s) =>
+    s.waiting.some((j) => j.id === droppedId && j.orphan) ? s : undefined,
   );
+  const stillWaiting = afterDrop.waiting.find((j) => j.command === "R-waits-on-dropped");
+  // Negative: no cancel reaches the dependent in a short window after the drop was seen
+  const cancelledAfterDrop = await waitingOnDropped.until("cancelled", 300);
+  assert.deepStrictEqual([stillWaiting?.blockedBy, cancelledAfterDrop], [droppedId, null], "not cancelled");
   const returned = await connection({ ...droppedRequest, id: droppedId });
   assert.strictEqual(await idOf(returned), droppedId, "it queues again under its id");
   // A waiting job whose client left on its own (it sent "done": a timeout, Ctrl+C) has ended, although its process
@@ -290,13 +297,7 @@ export async function checkPlacementAndDependencies(fixture: QueueFixture, port:
   await jobWith(port, "R-waits-on-leaving");
   leaving.send({ type: "done", completed: false, exitCode: 3 });
   leaving.socket.end();
-  for (let i = 0; i < 50 && !waitingOnLeaving.messages.some((m) => m.type === "cancelled"); i++) {
-    await delay(100);
-  }
-  assert.ok(
-    waitingOnLeaving.messages.some((m) => m.type === "cancelled"),
-    "the job after one that left is cancelled",
-  );
+  assert.ok((await waitingOnLeaving.until("cancelled")) !== null, "the job after one that left is cancelled");
   [blocker, waitingOnDropped, returned, waitingOnLeaving].forEach((c) => c.socket.destroy());
   await emptyQueue();
   await request(port, { type: "stop" });
@@ -307,20 +308,21 @@ export async function checkPlacementAndDependencies(fixture: QueueFixture, port:
   await delay(StartupGraceMs);
   const receipt = async (stopFirst: boolean): Promise<boolean> => {
     const c = await connection(registration(`R-receipt-${stopFirst}`, 1, 1));
-    for (let i = 0; i < 50 && !c.messages.some((m) => m.type === "granted"); i++) {
-      await delay(100);
-    }
+    assert.ok((await c.until("granted")) !== null, `R-receipt-${stopFirst} is granted`);
     if (stopFirst) {
+      stoppedPid = await schedulerPid(port);
       await request(port, { type: "stop" }).catch(() => null);
     }
     c.send({ type: "done", completed: true, exitCode: 0 });
-    await delay(500);
+    // A receipt that comes is waited for; one that must not come gets a short negative window
+    const receipted = stopFirst ? await c.until("done-ok", 500) : await c.until("done-ok");
     c.socket.destroy();
-    return c.messages.some((m) => m.type === "done-ok");
+    return receipted !== null;
   };
+  let stoppedPid = 0;
   assert.strictEqual(await receipt(false), true, "a done gets its receipt");
   assert.strictEqual(await receipt(true), false, "a stopping scheduler gives no receipt");
-  await delay(300);
+  await untilStopped(port, stoppedPid);
 
   // A cancel decides the outcome where the command did not succeed, also when the scheduler restarted in between (the
   // client says so in "done"); a command that succeeded before the cancel reached it stays succeeded
@@ -332,7 +334,7 @@ export async function checkPlacementAndDependencies(fixture: QueueFixture, port:
   const crossingId = await grantedId(crossing);
   await request(port, { type: "cancel", id: crossingId });
   crossing.send({ type: "done", completed: true, exitCode: 0 });
-  await delay(300);
+  assert.ok((await crossing.until("done-ok")) !== null, "the done after the cancel is recorded");
   assert.strictEqual(await outcomeOf(crossingId), "succeeded", "a success that crosses the cancel wins");
   crossing.socket.destroy();
   // The same through a report, while the old connection is still open here
@@ -341,14 +343,15 @@ export async function checkPlacementAndDependencies(fixture: QueueFixture, port:
   await request(port, { type: "cancel", id: reportingId });
   await request(port, { type: "report", id: reportingId, completed: true, exitCode: 0 });
   reporting.socket.destroy();
+  // Negative: the report was answered; the close that follows it must not turn the outcome into the cancel's
+  await reporting.closed;
   await delay(300);
   assert.strictEqual(await outcomeOf(reportingId), "succeeded", "a reported success that crosses the cancel wins");
   const restartedRequest = registration("R-cancel-restart", 1, process.pid);
   const restarted = await connection(restartedRequest);
   const restartedId = await grantedId(restarted);
-  await request(port, { type: "stop" });
+  await stopAndWait(port);
   restarted.socket.destroy();
-  await delay(300);
   await startScheduler(port, 2);
   const again = await connection({
     ...restartedRequest,
@@ -356,17 +359,16 @@ export async function checkPlacementAndDependencies(fixture: QueueFixture, port:
     id: restartedId,
     spawnedAt: Date.now(),
   });
-  await delay(300);
+  assert.ok((await again.until("adopted")) !== null, "the job is adopted after the restart");
   again.send({ type: "done", completed: false, exitCode: 4, cancelled: true });
-  await delay(StartupGraceMs + 300);
+  assert.ok((await again.until("done-ok")) !== null, "the cancelled end is recorded");
   assert.strictEqual(
     await outcomeOf(restartedId),
     "cancelled",
     "a cancel carried across a restart is recorded as cancelled",
   );
   again.socket.destroy();
-  await request(port, { type: "stop" });
-  await delay(300);
+  await stopAndWait(port);
 
   // In the startup grace of a restart, a failed predecessor reports before its dependents queue again: when the grace
   // ends, every dependent is cancelled and none is granted (a cancel there used to grant the next ones)
@@ -374,16 +376,16 @@ export async function checkPlacementAndDependencies(fixture: QueueFixture, port:
   await delay(StartupGraceMs);
   const failedEarly = await connection(registration("R-failed-early", 1, 1));
   const failedEarlyId = await idOf(failedEarly);
-  await request(port, { type: "stop" });
+  await stopAndWait(port);
   failedEarly.socket.destroy();
-  await delay(300);
   await startScheduler(port, 2);
   await request(port, { type: "report", id: failedEarlyId, completed: true, exitCode: 1 });
   const dependents = await Promise.all(
     [1, 2, 3].map((n) => connection({ ...registration(`R-after-failed-${n}`, 1, 1), after: failedEarlyId })),
   );
-  await delay(StartupGraceMs + 500);
+  // Each is cancelled when the grace ends; a grant would have come before its cancel
   for (const dependent of dependents) {
+    await dependent.until("cancelled");
     const types = dependent.messages.map((m) => m.type);
     assert.ok(
       types.includes("cancelled") && !types.includes("granted"),

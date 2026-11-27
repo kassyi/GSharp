@@ -211,6 +211,49 @@ export async function exitsOf(
   return { codes, said };
 }
 
+/** The pid of the scheduler on `port` from its status, or 0 when it gave none. */
+export async function schedulerPid(port: number): Promise<number> {
+  const status = await request(port, { type: "status" }).catch(() => null);
+  return status !== null && status.type === "status" && typeof status.pid === "number" ? status.pid : 0;
+}
+
+/**
+ * Waits until the scheduler that ran on `port` as `pid` has exited (with no pid: until nothing listens on the port).
+ * A stopped scheduler closes its port at once but exits only once its clients have closed their side, or after a
+ * second; the next one is then started over the state file it wrote last.
+ */
+export function untilStopped(port: number, pid: number, ms = getSelfTestWaitMs()): Promise<void> {
+  const what = `the scheduler on port ${port} has stopped`;
+  return withActiveWait(what, async () => {
+    const deadline = Date.now() + ms;
+    for (;;) {
+      let state: string;
+      if (pid > 0) {
+        if (!ProcessTable.isAlive(pid)) {
+          return;
+        }
+        state = `its process ${pid} still runs`;
+      } else {
+        const probe = await connect(port).catch(() => null);
+        if (probe === null) {
+          return;
+        }
+        probe.destroy();
+        state = "a scheduler still listens";
+      }
+      assert.ok(Date.now() < deadline, `within ${ms} ms: ${what} (last state: ${state})`);
+      await delay(50);
+    }
+  });
+}
+
+/** Stops the scheduler on `port` and waits until it has exited (untilStopped). */
+export async function stopAndWait(port: number): Promise<void> {
+  const pid = await schedulerPid(port);
+  await request(port, { type: "stop" }).catch(() => null);
+  await untilStopped(port, pid);
+}
+
 /** The pid of a process that has exited: a client or a command that is gone. */
 export function deadPid(): number {
   const pid = Number(spawnSync(process.execPath, ["-e", "process.stdout.write(String(process.pid))"]).stdout);

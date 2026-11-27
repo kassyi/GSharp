@@ -459,8 +459,9 @@ their old meaning.
    to outgoing connections, and a scheduler cannot listen on a port one of them uses.
 3. For a change to a scheduling decision, add a case to `scheduler-checks.ts` and show that a one-line mutant of the
    changed condition fails it.
-4. Wait on state, not on time, in the self-test (`waitFor`, `runningWith`, `jobsWith`): fixed delays failed on busy
-   CI runners.
+4. Wait on state, not on time, in the self-test (`waitFor`, `runningWith`, `jobsWith`, `until`, `stopAndWait` after a
+   stop): fixed delays failed on busy CI runners. A check that something does not happen keeps a short window of its
+   own, after a positive wait for the state it reads.
 5. After the merge, the running scheduler keeps the old code until it exits (30 idle minutes) or is stopped:
    `node scripts/human/job-queue.js stop` from an updated checkout, then any `run` from that checkout starts the new
    one. Running jobs keep running and re-register.

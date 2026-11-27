@@ -10,7 +10,7 @@ import * as path from "node:path";
 import { formatJobId } from "./job-id.ts";
 import { describeJob } from "./server-job.ts";
 import { JobServer } from "./server.ts";
-import { connectRaw, registration, removeDirectory, type RawClient } from "./self-test-support.ts";
+import { connectRaw, getSelfTestWaitMs, registration, removeDirectory, type RawClient } from "./self-test-support.ts";
 import type { Incoming } from "./protocol.ts";
 
 type AssertModule = typeof Assert;
@@ -74,8 +74,8 @@ const turnRequest = (command: string, extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-/** Queues a turn and resolves to its client, the id it got and its grant, when one comes within `grantWaitMs`. */
-async function queueTurn(port: number, command: string, extra: Record<string, unknown> = {}, grantWaitMs = 3000) {
+/** Queues a turn and resolves to its client, the id it got and its grant, when one comes within `grantWaitMs` (the positive-wait limit when omitted). */
+async function queueTurn(port: number, command: string, extra: Record<string, unknown> = {}, grantWaitMs?: number) {
   const client = await connectRaw(port);
   client.send(turnRequest(command, extra));
   const queued = await client.until("queued");
@@ -284,7 +284,7 @@ export async function checkDowngradeSharedTurn(assert: AssertModule): Promise<vo
     assert.ok(a.granted !== null && b.granted !== null, "two shared turns run");
     assert.strictEqual(a.granted?.downgrade, true, "the grant of a shared turn says that downgrade is known");
     a.client.send({ type: "downgrade" });
-    const queued = await a.client.until("queued", 2000);
+    const queued = await a.client.until("queued");
     assert.strictEqual(Number(queued?.id), a.id, "the same id waits again");
     assert.strictEqual(
       a.client.messages.filter((message) => message.type === "granted").length,
@@ -307,10 +307,10 @@ export async function checkDowngradeSharedTurn(assert: AssertModule): Promise<vo
     exclusive.send(turnRequest("X", {}));
     await exclusive.until("queued");
     exclusive.send({ type: "downgrade" });
-    const refused = await exclusive.until("error", 2000);
+    const refused = await exclusive.until("error");
     assert.strictEqual(refused?.code, "not-downgradable", "a waiting job cannot be downgraded");
     waiting.send({ type: "downgrade" });
-    assert.ok((await waiting.until("queued", 2000)) !== null);
+    assert.ok((await waiting.until("queued")) !== null);
     waiting.close();
     exclusive.close();
   });
@@ -320,13 +320,13 @@ export async function checkDowngradeSharedTurn(assert: AssertModule): Promise<vo
     assert.ok(alone.granted !== null, "the exclusive turn runs");
     assert.ok(!("downgrade" in alone.granted), "an exclusive grant does not offer it");
     alone.client.send({ type: "downgrade" });
-    assert.strictEqual((await alone.client.until("error", 2000))?.code, "not-downgradable", "an exclusive turn");
+    assert.strictEqual((await alone.client.until("error"))?.code, "not-downgradable", "an exclusive turn");
     const behind = await queueTurn(port, "S", { share: "shared" }, 300);
     assert.strictEqual(behind.granted, null, "the shared turn waits for the exclusive one");
     behind.client.send({ type: "downgrade" });
-    assert.strictEqual((await behind.client.until("error", 2000))?.code, "not-downgradable", "a waiting shared turn");
+    assert.strictEqual((await behind.client.until("error"))?.code, "not-downgradable", "a waiting shared turn");
     await end(alone.client, 0, assert);
-    assert.ok((await behind.client.until("granted", 2000)) !== null, "it runs once the exclusive turn has ended");
+    assert.ok((await behind.client.until("granted")) !== null, "it runs once the exclusive turn has ended");
     await end(behind.client, 0, assert);
   });
 }
@@ -346,21 +346,21 @@ export async function checkRebindLowersShare(assert: AssertModule): Promise<void
     await first.closed;
     const again = await connectRaw(port);
     again.send({ ...request, id: Number(queued?.id), share: "exclusive" });
-    const regranted = await again.until("granted", 3000);
+    const regranted = await again.until("granted");
     assert.ok(regranted !== null, "the same record is granted again");
     assert.ok(!("share" in regranted), "and no longer as a shared turn");
     const other = await connectRaw(port);
     other.send(turnRequest("B", { share: "shared" }));
     assert.strictEqual(await other.until("granted", 700), null, "no shared turn runs beside the exclusive one");
     await end(again, 0, assert);
-    assert.ok((await other.until("granted", 2000)) !== null, "it runs once the exclusive turn has ended");
+    assert.ok((await other.until("granted")) !== null, "it runs once the exclusive turn has ended");
     await end(other, 0, assert);
   });
 }
 
-/** Resolves to the `count`th message of `type` the client has received (waiting for it), or null after 3 s. */
+/** Resolves to the `count`th message of `type` the client has received (waiting for it), or null past the limit. */
 async function waitForMessage(client: RawClient, type: string, count: number): Promise<Incoming | null> {
-  const until = Date.now() + 3000;
+  const until = Date.now() + getSelfTestWaitMs();
   while (Date.now() < until) {
     const matched = client.messages.filter((message) => message.type === type);
     if (matched.length >= count) {
@@ -371,7 +371,7 @@ async function waitForMessage(client: RawClient, type: string, count: number): P
   return null;
 }
 
-/** Resolves to the `count`th grant the client has received (waiting for it), or null after 3 s. */
+/** Resolves to the `count`th grant the client has received (waiting for it), or null past the positive-wait limit. */
 async function waitForGrant(client: RawClient, count: number): Promise<Incoming | null> {
   return waitForMessage(client, "granted", count);
 }
@@ -567,7 +567,7 @@ export async function checkStatusAndRestoreShareReason(assert: AssertModule): Pr
       b2.send({ ...reqB, id: bId });
       assert.ok((await b2.until("queued")) !== null);
       await end(a2, 0, assert);
-      assert.ok((await b2.until("granted", 2000)) !== null);
+      assert.ok((await b2.until("granted")) !== null);
       const grantB = next.lines.find((line) => line.startsWith(`grant ${formatJobId(bId)} `)) ?? "";
       assert.ok(grantB.includes(" share=exclusive(env-prefix) pid "), `restored grant line: ${grantB}`);
       b2.close();
@@ -653,7 +653,7 @@ export async function checkRebindShareReason(assert: AssertModule): Promise<void
     await first.closed;
     const again1 = await connectRaw(port);
     again1.send({ ...req1, id: Number(q1?.id), share: "exclusive", shareReason: "stale" });
-    const regranted1 = await again1.until("granted", 3000);
+    const regranted1 = await again1.until("granted");
     assert.ok(regranted1 !== null && !("share" in regranted1));
     assert.strictEqual(
       describeJob(server.find(Number(q1?.id)) as NonNullable<ReturnType<JobServer["find"]>>).shareReason,
@@ -676,7 +676,7 @@ export async function checkRebindShareReason(assert: AssertModule): Promise<void
       await second.closed;
       const again2 = await connectRaw(port);
       again2.send({ ...req2, id: Number(q2?.id), share: "exclusive", shareReason: sent });
-      const regranted2 = await again2.until("granted", 3000);
+      const regranted2 = await again2.until("granted");
       assert.ok(regranted2 !== null && !("share" in regranted2));
       assert.strictEqual(
         describeJob(server.find(Number(q2?.id)) as NonNullable<ReturnType<JobServer["find"]>>).shareReason,
@@ -701,7 +701,7 @@ export async function checkRebindShareReason(assert: AssertModule): Promise<void
     again3.send({ ...req3, id: Number(q3?.id), share: "exclusive", shareReason: "stale" });
     assert.ok((await again3.until("queued")) !== null);
     await end(blocker.client, 0, assert);
-    assert.ok((await again3.until("granted", 3000)) !== null);
+    assert.ok((await again3.until("granted")) !== null);
     const waitingRebindGrant = lines.find((line) => line.startsWith(`grant ${formatJobId(Number(q3?.id))} `)) ?? "";
     assert.ok(waitingRebindGrant.includes(" share=exclusive(stale) pid "), waitingRebindGrant);
     await end(again3, 0, assert);

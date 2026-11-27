@@ -8,7 +8,7 @@ import * as path from "node:path";
 import { spawnSync } from "node:child_process";
 import { EntryScript } from "./constants.ts";
 import type { QueueConfig } from "./config.ts";
-import { delay, firstTestPort, removeDirectory } from "./self-test-support.ts";
+import { delay, firstTestPort, getSelfTestWaitMs, removeDirectory } from "./self-test-support.ts";
 import { until } from "./self-test-client.ts";
 
 type AssertModule = typeof Assert;
@@ -56,7 +56,8 @@ export async function checkProbeTimeoutKillsTheProcess(assert: AssertModule): Pr
     const started = Date.now();
     const result = await runProbe(probeOf([node, "-e", code, marker], 3072, 3000), 1);
     assert.deepStrictEqual([result.ok, result.why], [false, "timeout"]);
-    assert.ok(Date.now() - started < 8000, "it does not wait for the program to end");
+    // Well short of the program's 30 s, with room for a busy machine to kill it and read the end
+    assert.ok(Date.now() - started < 25000, "it does not wait for the program to end");
     const pid = Number(fs.readFileSync(marker, "utf8"));
     assert.ok(Number.isInteger(pid) && pid > 0, "the program started");
     await until(
@@ -210,7 +211,7 @@ export async function checkGpuSlotsUsageErrors(assert: AssertModule): Promise<vo
       fs.writeFileSync(file, JSON.stringify(configWith(seats)));
       return file;
     };
-    const exitOf = (slots: string, seats: number, timeout = 10000): number | null =>
+    const exitOf = (slots: string, seats: number, timeout = getSelfTestWaitMs()): number | null =>
       spawnSync(
         node,
         [EntryScript, "serve", "--gpu-slots", slots, "--config", configure(seats), "--state-dir", directory].concat([

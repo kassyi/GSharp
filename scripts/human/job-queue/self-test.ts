@@ -26,12 +26,14 @@ import { gitBashPath, quoteArgument } from "./shell.ts";
 import { MachineProfile, MinimumSlots } from "./machine.ts";
 import {
   delay,
+  exitsOf,
   firstTestPort,
   getSelfTestWaitMs,
   parseSelfTestWaitMs,
   runWithOverallTimeout,
   SelfTestWaitEnvVar,
   setSelfTestWaitMs,
+  stopAndWait,
   stopChild,
   QueueFixture,
   registration,
@@ -381,7 +383,7 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
       assert.strictEqual((result?.cancelled as number[]).length, 3);
       assert.deepStrictEqual(await Promise.all([r1.done, r2.done, w1.done]), [4, 4, 4]);
       // A cancelled running job keeps its slot until its client has stopped the command and closed
-      assert.strictEqual(await usedWithin(port, 0, 5000), 0);
+      assert.strictEqual(await usedWithin(port, 0), 0);
       const empty = await statusOf(port);
       assert.deepStrictEqual([empty.used, empty.running.length, empty.waiting.length], [0, 0, 0]);
       // Run times are recorded for the commands that ended by themselves, not for killed, lost or cancelled ones, nor
@@ -398,7 +400,8 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
       await rawRun("ran to its end", true);
       // The scheduler records when it sees the close, after our side closed; the early run's close came before
       let recorded = new RunHistory(path.join(dir, "history.json"), () => {});
-      for (let i = 0; i < 30 && recorded.estimate("ran to its end") === null; i++) {
+      const recordDeadline = Date.now() + getSelfTestWaitMs();
+      while (recorded.estimate("ran to its end") === null && Date.now() < recordDeadline) {
         await delay(100);
         recorded = new RunHistory(path.join(dir, "history.json"), () => {});
       }
@@ -430,7 +433,8 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
       let maxUsed = 0;
       let adoptedSince = Infinity;
       // At least 3 s of samples, and on until a running job was seen (the next scheduler may take a while to start)
-      for (let i = 0; i < 100 && (i < 20 || adoptedSince === Infinity); i++) {
+      const adoptDeadline = Date.now() + getSelfTestWaitMs();
+      for (let i = 0; i < 20 || (adoptedSince === Infinity && Date.now() < adoptDeadline); i++) {
         const snapshot = await request(port, { type: "status" }).catch(() => null); // the scheduler may be restarting
         if (snapshot !== null && snapshot.type === "status") {
           const status = snapshot as unknown as StatusReply;
@@ -509,7 +513,7 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
       // 8. A client that lost only its connection re-registers: its kept slot is replaced under the same id, and a
       //    waiting job does not get it in between (capacity 2: A weighs 2, W waits with 2).
       fixture.part = "part 8 (a client that lost its connection re-registers)";
-      await usedWithin(port, 0, 5000);
+      await usedWithin(port, 0);
       // Unix: a group leader, as the command a client starts, so that the scheduler sees its group alive
       const sleeperProcess = spawn(process.execPath, ["-e", "setTimeout(function(){},20000)"], {
         windowsHide: true,
@@ -557,16 +561,15 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
       const beforeRestart = await waitFor(port, "the client is seen lost", (s) =>
         s.running[0]?.orphan ? s : undefined,
       );
-      await request(port, { type: "stop" });
-      await delay(300);
+      await stopAndWait(port);
       await startScheduler(port, 2);
       const restored = await statusOf(port);
       assert.strictEqual(restored.used, 1, "the job of the lost client is restored after the restart");
       assert.strictEqual(restored.running[0]?.orphan, true);
       assert.strictEqual(restored.running[0]?.id, beforeRestart.running[0]?.id, "a job keeps its id across a restart");
-      const fresh = client(port, sleeper(100));
-      await delay(StartupGraceMs + 800);
-      assert.ok(fresh.exitCode === 0 || (await fresh.done) === 0);
+      // The restored state file is current: the new job is granted without a startup grace, and ends by itself
+      const fresh = await exitsOf([client(port, sleeper(100))]);
+      assert.deepStrictEqual(fresh.codes, [0], fresh.said);
       const newIds = JSON.parse(fs.readFileSync(path.join(dir, `jobs-${port}.json`), "utf8")) as { nextId: number };
       assert.ok(newIds.nextId > (beforeRestart.running[0]?.id ?? Infinity), "new ids continue after the saved ones");
       assert.strictEqual(

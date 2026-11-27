@@ -7,13 +7,12 @@ import * as path from "node:path";
 import { spawn } from "node:child_process";
 import { StartupGraceMs } from "./constants.ts";
 import { request } from "./client-connect.ts";
-import { delay, registration, stopChild, type QueueFixture, type RawClient } from "./self-test-support.ts";
+import { delay, registration, stopAndWait, stopChild, type QueueFixture, type RawClient } from "./self-test-support.ts";
 
 /** Stops the scheduler on `port` and starts the next one there, from the state file the first one wrote. */
 async function restart(fixture: QueueFixture, port: number, slots: number, clients: RawClient[]): Promise<void> {
-  await request(port, { type: "stop" });
+  await stopAndWait(port);
   await Promise.all(clients.map((c) => c.closed));
-  await delay(300);
   await fixture.startScheduler(port, slots);
 }
 
