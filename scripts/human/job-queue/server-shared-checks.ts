@@ -10,6 +10,7 @@ import * as path from "node:path";
 import { formatJobId } from "./job-id.ts";
 import { describeJob } from "./server-job.ts";
 import { JobServer } from "./server.ts";
+import { until } from "./self-test-client.ts";
 import { connectRaw, getSelfTestWaitMs, registration, removeDirectory, type RawClient } from "./self-test-support.ts";
 import type { Incoming } from "./protocol.ts";
 
@@ -129,7 +130,7 @@ export async function checkGrantEchoesShare(assert: AssertModule): Promise<void>
 
 /** With slots 2 the second shared turn waits for a probe result; a failed probe grants nothing. */
 export async function checkSecondSharedWaitsForProbe(assert: AssertModule): Promise<void> {
-  const probe = (text: string) => ({ argv: printing(text), min: 3072, timeoutMs: 5000, settleMs: 0 });
+  const probe = (text: string) => ({ argv: printing(text), min: 3072, timeoutMs: getSelfTestWaitMs(), settleMs: 0 });
   await withGpu({ slots: 2, probe: probe("4000") }, async ({ port, lines }) => {
     const a = await queueTurn(port, "A", { share: "shared" });
     assert.ok(a.granted !== null, "the first shared turn needs no probe");
@@ -145,12 +146,17 @@ export async function checkSecondSharedWaitsForProbe(assert: AssertModule): Prom
   await withGpu({ slots: 2, probe: probe("100") }, async ({ port, lines, server }) => {
     const a = await queueTurn(port, "A", { share: "shared" });
     const b = await queueTurn(port, "B", { share: "shared" }, 50);
-    assert.strictEqual(await b.client.until("granted", 1500), null, "a probe below the minimum grants nothing");
+    await until(
+      "the GPU probe records its result",
+      () => server.scheduler.stateOf("gpu").probe !== null,
+      () => JSON.stringify(server.scheduler.stateOf("gpu").probe),
+    );
     assert.strictEqual(server.scheduler.stateOf("gpu").probe?.ok, false);
     assert.ok(
       lines.some((line) => /probe gpu: failed \(100 < 3072\)/.test(line)),
       lines.join("\n"),
     );
+    assert.strictEqual(await b.client.until("granted", 1500), null, "a probe below the minimum grants nothing");
     await end(a.client, 0, assert);
     assert.ok((await b.client.until("granted")) !== null, "the first one ended: the second needs no probe");
     await end(b.client, 0, assert);

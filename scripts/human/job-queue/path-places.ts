@@ -3,7 +3,7 @@
 // that worktree ignores it. A project of another worktree then shares its runs with the same project anywhere, and a
 // scratch project in an ignored folder or outside every worktree stays apart from the repository's work.
 
-import { spawnSync } from "node:child_process";
+import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { pathArguments, type KeyContext, type PathPlace, type StepKeyProvider } from "./estimate-key.ts";
@@ -12,14 +12,34 @@ import { pathArguments, type KeyContext, type PathPlace, type StepKeyProvider } 
 const GitTimeoutMs = 5000;
 
 /**
+ * Runs `git check-ignore --stdin -z` in `root` with `input` on stdin, at most `timeoutMs`; the self-test passes a
+ * double, so that its checks do not depend on how fast git answers.
+ */
+export type GitCheckIgnoreRunner = (
+  root: string,
+  input: string,
+  timeoutMs: number,
+) => Pick<SpawnSyncReturns<string>, "error" | "status" | "stdout">;
+
+const runGitCheckIgnore: GitCheckIgnoreRunner = (root, input, timeoutMs) =>
+  spawnSync("git", ["check-ignore", "--stdin", "-z"], {
+    cwd: root,
+    input,
+    encoding: "utf8",
+    windowsHide: true,
+    timeout: timeoutMs,
+  });
+
+/**
  * The places of the path arguments of a command, keyed as estimate-key.ts looks them up. The worktree of a path is the
  * nearest folder above it that holds `.git` (a folder in a clone, a file in a worktree or submodule), found without
- * git; whether it ignores the path takes one `git check-ignore` per worktree.
+ * git; whether it ignores the path takes one `git check-ignore` per worktree (`runGit`).
  */
 export function resolvePlaces(
   command: string,
   context: KeyContext,
   plugins?: StepKeyProvider,
+  runGit: GitCheckIgnoreRunner = runGitCheckIgnore,
 ): Record<string, PathPlace> {
   const places: Record<string, PathPlace> = Object.create(null) as Record<string, PathPlace>;
   const byRoot = new Map<string, string[]>();
@@ -32,7 +52,7 @@ export function resolvePlaces(
     }
   }
   for (const [root, paths] of byRoot) {
-    const ignored = ignoredPaths(root, paths);
+    const ignored = ignoredPaths(root, paths, runGit);
     if (ignored !== null) {
       for (const absolute of paths) {
         places[absolute] = { root, ignored: ignored.has(absolute) };
@@ -55,19 +75,13 @@ function worktreeRoot(absolute: string): string {
 }
 
 /** The paths that the worktree at `root` ignores; null when git could not tell (no git, an error, a timeout). */
-function ignoredPaths(root: string, paths: string[]): Set<string> | null {
+function ignoredPaths(root: string, paths: string[], runGit: GitCheckIgnoreRunner): Set<string> | null {
   // Relative to the root: git refuses an absolute path whose drive letter is spelled in another case
   const relative = new Map(
     paths.map((absolute) => [path.relative(root, absolute).split(path.sep).join("/") || ".", absolute]),
   );
   // -z: paths separated by NUL both ways, never quoted (a path with other than ASCII letters would be)
-  const git = spawnSync("git", ["check-ignore", "--stdin", "-z"], {
-    cwd: root,
-    input: [...relative.keys()].join("\0") + "\0",
-    encoding: "utf8",
-    windowsHide: true,
-    timeout: GitTimeoutMs,
-  });
+  const git = runGit(root, [...relative.keys()].join("\0") + "\0", GitTimeoutMs);
   // 0: some are ignored (listed), 1: none is, 128: an error
   if (git.error !== undefined || (git.status !== 0 && git.status !== 1)) {
     return null;

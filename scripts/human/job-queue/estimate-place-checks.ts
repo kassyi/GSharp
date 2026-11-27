@@ -1,14 +1,13 @@
 // Checks of where the estimate keys put a project or script (estimate-key.ts with the places of path-places.ts): the
-// directory moves of a PowerShell wrapper, the places the client sends, and the git lookup on a real repository made
-// for the check. Run by the self-test through EstimateChecks. Every path in them is made up or temporary.
+// directory moves of a PowerShell wrapper, the places the client sends, and the git lookup, answered by a git double
+// over made-up repositories. Run by the self-test through EstimateChecks. Every path in them is made up or temporary.
 
 import type * as Assert from "node:assert";
-import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { commandKeys, pathArguments, type KeyContext } from "./estimate-key.ts";
-import { resolvePlaces } from "./path-places.ts";
+import { resolvePlaces, type GitCheckIgnoreRunner } from "./path-places.ts";
 
 type AssertModule = typeof Assert;
 
@@ -73,14 +72,10 @@ export function checkEstimatePlaces(assert: AssertModule): void {
   assert.strictEqual(keys("node D:\\elsewhere\\x.js").kind, "node:outside");
 }
 
-/** git: a temporary repository with an ignored folder, a worktree-like repository inside it and a folder outside. */
-export function checkPathPlaces(assert: AssertModule): void {
-  // The long form of the path (a Windows runner's TEMP may be an 8.3 name such as RUNNER~1), as git prints its roots
+/** A made-up repository: a clone (`.git` folder) with a worktree-like one (`.git` file) in its tmp, and a folder outside. */
+function withFakeRepos(body: (dirs: { repo: string; nested: string; outside: string }) => void): void {
+  // The long form of the path (a Windows runner's TEMP may be an 8.3 name such as RUNNER~1)
   const top = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-places-")));
-  const git = (cwd: string, ...args: string[]): void => {
-    const result = spawnSync("git", args, { cwd, windowsHide: true });
-    assert.strictEqual(result.status, 0, `git ${args.join(" ")}`);
-  };
   try {
     const repo = path.join(top, "repo");
     const nested = path.join(repo, "tmp", "wt");
@@ -88,29 +83,87 @@ export function checkPathPlaces(assert: AssertModule): void {
     for (const directory of [path.join(repo, "src", "app"), path.join(nested, "src", "app"), outside]) {
       fs.mkdirSync(directory, { recursive: true });
     }
-    git(repo, "init", "-q");
-    fs.writeFileSync(path.join(repo, ".gitignore"), "tmp/\n");
-    git(nested, "init", "-q");
+    fs.mkdirSync(path.join(repo, ".git"));
+    fs.writeFileSync(path.join(nested, ".git"), "gitdir: elsewhere\n");
+    body({ repo, nested, outside });
+  } finally {
+    fs.rmSync(top, { recursive: true, force: true });
+  }
+}
+
+/**
+ * The places from a git double that answers as `git check-ignore --stdin -z` would for a repository that ignores
+ * `tmp/`: the worktree of each path, one call per worktree with the paths relative to it, NUL-separated, and the
+ * product's 5 s limit. The double, not git, answers, so the check does not depend on how fast git is.
+ */
+export function checkPathPlaces(assert: AssertModule): void {
+  withFakeRepos(({ repo, nested, outside }) => {
+    const calls: { root: string; input: string; timeoutMs: number }[] = [];
+    const git: GitCheckIgnoreRunner = (root, input, timeoutMs) => {
+      calls.push({ root, input, timeoutMs });
+      const ignored = input.split("\0").filter((name) => root === repo && name.startsWith("tmp/"));
+      return { error: undefined, status: ignored.length > 0 ? 0 : 1, stdout: ignored.map((n) => `${n}\0`).join("") };
+    };
     const context: KeyContext = { cwd: repo, worktree: repo };
     const command =
       `node src/app/run.js && node tmp/probe/probe.js && node ${outside}/probe.js` + " && node tmp/wt/src/app/run.js";
-    const places = resolvePlaces(command, context);
+    const places = resolvePlaces(command, context, undefined, git);
     const at = (relative: string): string => path.resolve(repo, relative);
     assert.deepStrictEqual(places[at("src/app/run.js")], { root: repo, ignored: false }, "tracked folder");
     assert.deepStrictEqual(places[at("tmp/probe/probe.js")], { root: repo, ignored: true }, "ignored, not there");
     assert.deepStrictEqual(places[at(`${outside}/probe.js`)], { root: "", ignored: false }, "no worktree");
     assert.deepStrictEqual(places[at("tmp/wt/src/app/run.js")], { root: nested, ignored: false }, "its own worktree");
-    const named = resolvePlaces("node tmp/試験/p.js", context);
+    // One call per worktree (none for the folder outside), the paths relative to it, each ended by NUL, 5 s limit
+    assert.deepStrictEqual(
+      calls.sort((x, y) => x.root.localeCompare(y.root)),
+      [
+        { root: repo, input: "src/app/run.js\0tmp/probe/probe.js\0", timeoutMs: 5000 },
+        { root: nested, input: "src/app/run.js\0", timeoutMs: 5000 },
+      ],
+    );
+    calls.length = 0;
+    const named = resolvePlaces("node tmp/試験/p.js", context, undefined, git);
     assert.deepStrictEqual(named[at("tmp/試験/p.js")], { root: repo, ignored: true }, "a name git would quote");
+    assert.deepStrictEqual(calls, [{ root: repo, input: "tmp/試験/p.js\0", timeoutMs: 5000 }], "sent as it is");
     const kinds = commandKeys(command, { ...context, places }).kind;
     assert.strictEqual(kinds, "node&node:ignored&node:outside&node");
-  } finally {
-    fs.rmSync(top, { recursive: true, force: true });
-  }
+  });
+}
+
+/**
+ * git that does not answer within its limit (spawnSync's ETIMEDOUT) or fails (exit 128) leaves the paths of that
+ * worktree without a place, judged as before; a path outside every worktree needs no git and keeps its place.
+ */
+export function checkPathPlacesGitTimeout(assert: AssertModule): void {
+  withFakeRepos(({ repo, outside }) => {
+    const context: KeyContext = { cwd: repo, worktree: repo };
+    const command = `node src/app/run.js && node tmp/probe/probe.js && node ${outside}/probe.js`;
+    const timedOut = Object.assign(new Error("spawnSync git ETIMEDOUT"), { code: "ETIMEDOUT" });
+    const answers: [string, ReturnType<GitCheckIgnoreRunner>][] = [
+      ["a timeout", { error: timedOut, status: null, stdout: "" }],
+      ["an error", { error: undefined, status: 128, stdout: "" }],
+    ];
+    for (const [name, answer] of answers) {
+      const limits: number[] = [];
+      const places = resolvePlaces(command, context, undefined, (_root, _input, timeoutMs) => {
+        limits.push(timeoutMs);
+        return answer;
+      });
+      assert.deepStrictEqual(
+        { ...places },
+        { [path.resolve(repo, `${outside}/probe.js`)]: { root: "", ignored: false } },
+        `${name}: only the path outside every worktree has a place`,
+      );
+      assert.deepStrictEqual(limits, [5000], `${name}: one call, with the product's limit`);
+      const kinds = commandKeys(command, { ...context, places }).kind;
+      assert.strictEqual(kinds, "node&node&node:outside", `${name}: the paths without a place are judged as before`);
+    }
+  });
 }
 
 export const EstimatePlaceChecks: Record<string, (assert: AssertModule) => void> = {
   checkEstimateDirectoryMoves,
   checkEstimatePlaces,
   checkPathPlaces,
+  checkPathPlacesGitTimeout,
 };

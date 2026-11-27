@@ -14,7 +14,7 @@ import { until } from "./self-test-client.ts";
 type AssertModule = typeof Assert;
 
 const node = process.execPath;
-const probeOf = (argv: string[], min = 3072, timeoutMs = 5000) => ({ argv, min, timeoutMs });
+const probeOf = (argv: string[], min = 3072, timeoutMs = getSelfTestWaitMs()) => ({ argv, min, timeoutMs });
 
 /** Whether a process of this id still exists. */
 function alive(pid: number): boolean {
@@ -29,7 +29,8 @@ function alive(pid: number): boolean {
 /** The exit code, the number and the exit of a program decide: ok only for exit 0 with a number of at least `min`. */
 export async function checkProbeRun(assert: AssertModule): Promise<void> {
   const { runProbe } = await import("./server-probe.ts");
-  const run = (argv: string[], min = 3072, timeoutMs = 5000) => runProbe(probeOf(argv, min, timeoutMs), 7);
+  const run = (argv: string[], min = 3072, timeoutMs = getSelfTestWaitMs()) =>
+    runProbe(probeOf(argv, min, timeoutMs), 7);
   const high = await run([node, "-e", "console.log(4000)"]);
   assert.deepStrictEqual([high.ok, high.value, high.generation], [true, 4000, 7]);
   assert.ok(Math.abs(high.at - Date.now()) < 10000, "the time is when it ended");
@@ -46,28 +47,84 @@ export async function checkProbeRun(assert: AssertModule): Promise<void> {
   assert.match(String(missing.why), /^cannot start/);
 }
 
-/** A probe that outlasts its timeout fails with "timeout", and its process is gone. */
-export async function checkProbeTimeoutKillsTheProcess(assert: AssertModule): Promise<void> {
+/** Reads a positive integer pid from `marker`, or returns 0 when the file is missing or not yet written. */
+function pidFromMarker(marker: string): number {
+  if (!fs.existsSync(marker)) {
+    return 0;
+  }
+  const pid = Number(fs.readFileSync(marker, "utf8"));
+  return Number.isInteger(pid) && pid > 0 ? pid : 0;
+}
+
+/**
+ * Runs a slow probe expected to time out and kills its process/tree. Starts with `initialTimeoutMs` so unloaded runs
+ * stay fast, and retries with longer bounds if a saturated CPU prevented the child from writing `marker` before the
+ * timer fired.
+ */
+async function checkTimedOutProbeWritesAndDies(
+  assert: AssertModule,
+  initialTimeoutMs: number,
+  buildArgv: (marker: string, sleepMs: number) => string[],
+  label: string,
+  checkShortOfSleep: boolean,
+): Promise<void> {
   const { runProbe } = await import("./server-probe.ts");
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-self-test-probe-"));
+  let pid = 0;
   try {
-    const marker = path.join(directory, "pid.txt");
-    const code = "require('fs').writeFileSync(process.argv[1], String(process.pid)); setTimeout(() => {}, 30000)";
-    const started = Date.now();
-    const result = await runProbe(probeOf([node, "-e", code, marker], 3072, 3000), 1);
-    assert.deepStrictEqual([result.ok, result.why], [false, "timeout"]);
-    // Well short of the program's 30 s, with room for a busy machine to kill it and read the end
-    assert.ok(Date.now() - started < 25000, "it does not wait for the program to end");
-    const pid = Number(fs.readFileSync(marker, "utf8"));
-    assert.ok(Number.isInteger(pid) && pid > 0, "the program started");
+    const waitFloor = Math.max(30000, getSelfTestWaitMs());
+    const attempts: [number, number][] = [
+      [initialTimeoutMs, 30000],
+      [15000, 60000],
+      [waitFloor, waitFloor + 30000],
+    ];
+    for (const [index, [timeoutMs, sleepMs]] of attempts.entries()) {
+      const marker = path.join(directory, `pid-${index}.txt`);
+      const started = Date.now();
+      const result = await runProbe(probeOf(buildArgv(marker, sleepMs), 3072, timeoutMs), 1);
+      assert.deepStrictEqual([result.ok, result.why], [false, "timeout"]);
+      if (checkShortOfSleep) {
+        // Well short of the program's sleep, with room for a busy machine to kill it and read the end
+        assert.ok(Date.now() - started < sleepMs - 5000, "it does not wait for the program to end");
+      }
+      pid = pidFromMarker(marker);
+      if (pid > 0) {
+        break;
+      }
+    }
+    assert.ok(pid > 0, `${label} started`);
+    const targetPid = pid;
     await until(
-      "the timed-out probe program is gone",
-      () => !alive(pid),
-      () => `pid ${pid} alive`,
+      `${label} of the timed-out probe is gone`,
+      () => !alive(targetPid),
+      () => `pid ${targetPid} alive`,
     );
   } finally {
+    if (pid > 0 && alive(pid)) {
+      try {
+        process.kill(pid);
+      } catch {
+        // Already exited between alive() and kill()
+      }
+    }
     removeDirectory(directory);
   }
+}
+
+/** A probe that outlasts its timeout fails with "timeout", and its process is gone. */
+export async function checkProbeTimeoutKillsTheProcess(assert: AssertModule): Promise<void> {
+  await checkTimedOutProbeWritesAndDies(
+    assert,
+    3000,
+    (marker, sleepMs) => [
+      node,
+      "-e",
+      `require('fs').writeFileSync(process.argv[1], String(process.pid)); setTimeout(() => {}, ${sleepMs})`,
+      marker,
+    ],
+    "the program",
+    true,
+  );
 }
 
 /** A number that is not finite (a long run of digits reads as Infinity) fails; output beyond the cap is not read. */
@@ -124,19 +181,20 @@ export async function checkProbeRunnerStopAll(assert: AssertModule): Promise<voi
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-self-test-probe-"));
   try {
     const marker = path.join(directory, "pid.txt");
-    const code = "require('fs').writeFileSync(process.argv[1], String(process.pid)); setTimeout(() => {}, 30000)";
+    const probeTimeoutMs = Math.max(20000, getSelfTestWaitMs());
+    const sleepMs = probeTimeoutMs + 30000;
+    const code = `require('fs').writeFileSync(process.argv[1], String(process.pid)); setTimeout(() => {}, ${sleepMs})`;
     let delivered = 0;
     const runner = new ProbeRunner();
-    assert.ok(runner.start("gpu", probeOf([node, "-e", code, marker], 3072, 20000), 1, () => delivered++));
+    assert.ok(runner.start("gpu", probeOf([node, "-e", code, marker], 3072, probeTimeoutMs), 1, () => delivered++));
     // The pid is in the file once the program has written it (the file exists a moment before its content)
-    const pidIn = (): number => (fs.existsSync(marker) ? Number(fs.readFileSync(marker, "utf8")) : 0);
     await until(
       "the probe program writes its pid",
-      () => Number.isInteger(pidIn()) && pidIn() > 0,
+      () => pidFromMarker(marker) > 0,
       () => (fs.existsSync(marker) ? `the file holds ${JSON.stringify(fs.readFileSync(marker, "utf8"))}` : "missing"),
     );
-    const pid = pidIn();
-    assert.ok(Number.isInteger(pid) && pid > 0 && alive(pid), "the probe runs");
+    const pid = pidFromMarker(marker);
+    assert.ok(pid > 0 && alive(pid), "the probe runs");
     runner.stopAll();
     await until(
       "stopAll kills the probe program",
@@ -156,29 +214,17 @@ export async function checkProbeTimeoutKillsTheTree(assert: AssertModule): Promi
   if (process.platform !== "win32") {
     return;
   }
-  const { runProbe } = await import("./server-probe.ts");
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-self-test-probe-"));
-  let pid = 0;
-  try {
-    const marker = path.join(directory, "pid.txt");
-    // No character that cmd.exe reads as syntax (& | < > ^), so that the line reaches node as it is
-    const code = "require('fs').writeFileSync(process.argv[1],String(process.pid));setInterval(function(){},1000)";
-    const result = await runProbe(probeOf(["cmd.exe", "/d", "/c", "node", "-e", code, marker], 3072, 4000), 1);
-    assert.deepStrictEqual([result.ok, result.why], [false, "timeout"]);
-    assert.ok(fs.existsSync(marker), "the grandchild started");
-    pid = Number(fs.readFileSync(marker, "utf8"));
-    const grandchild = pid;
-    await until(
-      "the grandchild of the timed-out probe is gone",
-      () => !alive(grandchild),
-      () => `pid ${grandchild} alive`,
-    );
-  } finally {
-    if (pid > 0 && alive(pid)) {
-      process.kill(pid);
-    }
-    removeDirectory(directory);
-  }
+  await checkTimedOutProbeWritesAndDies(
+    assert,
+    4000,
+    (marker) => {
+      // No character that cmd.exe reads as syntax (& | < > ^), so that the line reaches node as it is
+      const code = "require('fs').writeFileSync(process.argv[1],String(process.pid));setInterval(function(){},1000)";
+      return ["cmd.exe", "/d", "/c", "node", "-e", code, marker];
+    },
+    "the grandchild",
+    false,
+  );
 }
 
 /** The configuration of the checks: a GPU lock of `seats` seats. */
