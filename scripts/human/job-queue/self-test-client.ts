@@ -13,6 +13,7 @@ import { commandEnd, type RunHost } from "./client-run-host.ts";
 import { CancelledExitCode, JobVariable, ProtocolVersion } from "./constants.ts";
 import { onMessages, type Incoming } from "./protocol.ts";
 import type { ShareMode } from "./resources.ts";
+import { getSelfTestWaitMs, withActiveWait } from "./self-test-support.ts";
 import type { ShellResult } from "./shell.ts";
 
 type AssertModule = typeof Assert;
@@ -24,14 +25,25 @@ function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void } {
   return { promise, resolve };
 }
 
-/** Polls until `ready` holds (an event of the client or the fake scheduler has arrived). */
-export async function until(what: string, ready: () => boolean): Promise<void> {
-  for (let i = 0; i < 400 && !ready(); i++) {
-    await new Promise((resolve) => setTimeout(resolve, 25));
-  }
-  if (!ready()) {
-    throw new Error(`within 10 s: ${what}`);
-  }
+/**
+ * Polls until `ready` holds (an event of the client or the fake scheduler has arrived), at most `ms`; past it, fails
+ * with what it waited for and the last state `lastState` describes.
+ */
+export async function until(
+  what: string,
+  ready: () => boolean,
+  lastState?: () => string,
+  ms = getSelfTestWaitMs(),
+): Promise<void> {
+  await withActiveWait(what, async () => {
+    const deadline = Date.now() + ms;
+    while (!ready()) {
+      if (Date.now() > deadline) {
+        throw new Error(`within ${ms} ms: ${what} (last state: ${lastState?.() ?? "not ready"})`);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+  });
 }
 
 /** One connection the fake scheduler accepted: what it received, and whether it has closed. */

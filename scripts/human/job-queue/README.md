@@ -443,9 +443,13 @@ their old meaning.
    to cap generated command-language property cases per shell while always keeping the 4,000-char boundary case(s), with
    a 60 s per-case process-tree timeout in `command-language-checks.ts`; and `node scripts/human/gpu-lock.js --self-test`
    and `node scripts/human/gpu-fault-watch.js --self-test` when the lock or the NVIDIA watch modules change). `selfTest`
-   strips `GSHARP_JOB_QUEUE_*` (except `GSHARP_JOB_QUEUE_LANGUAGE_FUZZ`), `GSHARP_GPU_LOCK_HELD`, `MSBUILDCORELIMIT`,
+   strips `GSHARP_JOB_QUEUE_*` (except `GSHARP_JOB_QUEUE_LANGUAGE_FUZZ` and `GSHARP_JOB_QUEUE_SELFTEST_WAIT_MS`), `GSHARP_GPU_LOCK_HELD`, `MSBUILDCORELIMIT`,
    and `MSBUILDNODECOREALLOCATIONWEIGHT` from `process.env` and restores them in `finally`, so it passes when run inside
-   a queued job. The unit
+   a queued job. Every wait for a state that must come (a positive wait: `waitFor`, `until`, `usedWithin`,
+   `whenExists`, `exitsOf`, `startScheduler`, a raw client's `until`) has one limit, 60 s, which
+   `GSHARP_JOB_QUEUE_SELFTEST_WAIT_MS` (a positive integer of milliseconds, checked before any check runs) changes; it
+   returns as soon as its state holds and, past the limit, fails with what it waited for and the last state it saw.
+   The whole self-test fails after 20 minutes, naming the check or part and the wait in progress. The unit
    checks print `job-queue self-test: <n> assertions in the unit checks` before the end-to-end `QueueFixture` parts, and
    dynamically run every bundled `plugins/*/checks.ts` and every `config.plugins[]` entry's `checks.ts` (even when
    `JOB_QUEUE_PLUGINS=0` is set; an enabled plugin lacking `checks.ts` fails the self-test). It starts schedulers on

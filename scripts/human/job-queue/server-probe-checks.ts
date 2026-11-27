@@ -9,6 +9,7 @@ import { spawnSync } from "node:child_process";
 import { EntryScript } from "./constants.ts";
 import type { QueueConfig } from "./config.ts";
 import { delay, firstTestPort, removeDirectory } from "./self-test-support.ts";
+import { until } from "./self-test-client.ts";
 
 type AssertModule = typeof Assert;
 
@@ -58,10 +59,11 @@ export async function checkProbeTimeoutKillsTheProcess(assert: AssertModule): Pr
     assert.ok(Date.now() - started < 8000, "it does not wait for the program to end");
     const pid = Number(fs.readFileSync(marker, "utf8"));
     assert.ok(Number.isInteger(pid) && pid > 0, "the program started");
-    for (let i = 0; i < 40 && alive(pid); i++) {
-      await delay(50);
-    }
-    assert.strictEqual(alive(pid), false, "the program was killed");
+    await until(
+      "the timed-out probe program is gone",
+      () => !alive(pid),
+      () => `pid ${pid} alive`,
+    );
   } finally {
     removeDirectory(directory);
   }
@@ -91,11 +93,12 @@ export async function checkProbeRunnerInterval(assert: AssertModule): Promise<vo
   const spec = probeOf([node, "-e", "console.log(4000)"]);
   const delivered: boolean[] = [];
   const begin = (): boolean => runner.start("gpu", spec, 1, (result) => delivered.push(result.ok));
-  const finished = async (count: number): Promise<void> => {
-    for (let i = 0; i < 200 && delivered.length < count; i++) {
-      await delay(25);
-    }
-  };
+  const finished = (count: number): Promise<void> =>
+    until(
+      `${count} probe results are delivered`,
+      () => delivered.length >= count,
+      () => `delivered ${JSON.stringify(delivered)}`,
+    );
   assert.strictEqual(begin(), true, "the first probe starts");
   assert.strictEqual(begin(), false, "not while it runs");
   await finished(1);
@@ -124,17 +127,21 @@ export async function checkProbeRunnerStopAll(assert: AssertModule): Promise<voi
     let delivered = 0;
     const runner = new ProbeRunner();
     assert.ok(runner.start("gpu", probeOf([node, "-e", code, marker], 3072, 20000), 1, () => delivered++));
-    for (let i = 0; i < 200 && !fs.existsSync(marker); i++) {
-      await delay(25);
-    }
-    await delay(50);
-    const pid = Number(fs.readFileSync(marker, "utf8"));
+    // The pid is in the file once the program has written it (the file exists a moment before its content)
+    const pidIn = (): number => (fs.existsSync(marker) ? Number(fs.readFileSync(marker, "utf8")) : 0);
+    await until(
+      "the probe program writes its pid",
+      () => Number.isInteger(pidIn()) && pidIn() > 0,
+      () => (fs.existsSync(marker) ? `the file holds ${JSON.stringify(fs.readFileSync(marker, "utf8"))}` : "missing"),
+    );
+    const pid = pidIn();
     assert.ok(Number.isInteger(pid) && pid > 0 && alive(pid), "the probe runs");
     runner.stopAll();
-    for (let i = 0; i < 80 && alive(pid); i++) {
-      await delay(50);
-    }
-    assert.strictEqual(alive(pid), false, "stopAll killed the program");
+    await until(
+      "stopAll kills the probe program",
+      () => !alive(pid),
+      () => `pid ${pid} alive`,
+    );
     await delay(200);
     assert.strictEqual(delivered, 0, "and no result is delivered");
     runner.stopAll();
@@ -159,10 +166,12 @@ export async function checkProbeTimeoutKillsTheTree(assert: AssertModule): Promi
     assert.deepStrictEqual([result.ok, result.why], [false, "timeout"]);
     assert.ok(fs.existsSync(marker), "the grandchild started");
     pid = Number(fs.readFileSync(marker, "utf8"));
-    for (let i = 0; i < 200 && alive(pid); i++) {
-      await delay(50);
-    }
-    assert.strictEqual(alive(pid), false, "the grandchild was killed with its parent");
+    const grandchild = pid;
+    await until(
+      "the grandchild of the timed-out probe is gone",
+      () => !alive(grandchild),
+      () => `pid ${grandchild} alive`,
+    );
   } finally {
     if (pid > 0 && alive(pid)) {
       process.kill(pid);

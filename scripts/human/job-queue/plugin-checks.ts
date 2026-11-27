@@ -33,7 +33,7 @@ import {
   checkHostValidation,
 } from "./plugin-host-checks.ts";
 import { ProcessTable } from "./system.ts";
-import { delay, firstTestPort, removeDirectory } from "./self-test-support.ts";
+import { delay, firstTestPort, getSelfTestWaitMs, removeDirectory } from "./self-test-support.ts";
 import {
   checkHistoryKeys,
   checkLegacyClientsMemoryMb,
@@ -528,10 +528,11 @@ async function checkHardeningAndConfigForwarding(assert: AssertModule): Promise<
         });
         let stderr = "";
         child.stderr.on("data", (d: Buffer) => (stderr += d.toString("utf8")));
+        const limit = getSelfTestWaitMs();
         const timer = setTimeout(() => {
           child.kill("SIGKILL");
-          reject(new Error(`timed out running job-queue ${args.join(" ")}`));
-        }, 25000);
+          reject(new Error(`within ${limit} ms: job-queue ${args.join(" ")} exits (last state: ${stderr})`));
+        }, limit);
         child.on("error", (err) => {
           clearTimeout(timer);
           reject(err);
@@ -563,7 +564,8 @@ async function checkHardeningAndConfigForwarding(assert: AssertModule): Promise<
       const status = await request(port, { type: "status" }).catch(() => null);
       const pid = typeof status?.pid === "number" ? status.pid : 0;
       await request(port, { type: "stop" }).catch(() => null);
-      for (let i = 0; i < 50; i++) {
+      const deadline = Date.now() + getSelfTestWaitMs();
+      while (Date.now() < deadline) {
         const probe = await connect(port).catch(() => null);
         if (probe !== null) {
           probe.destroy();
