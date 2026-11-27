@@ -43,31 +43,32 @@ public class GpuBigIntNttProductBenchmarkTests
         foreach (var entry in cases)
         {
             var expectedTransformLength = 1 << entry.Log2Points;
-            var operandWords = GpuBigIntNttProductBenchmark.OperandWordsFor(entry.Kernel, entry.Log2Points);
+            var operandWords = NttProductBenchmarkSizes.OperandWordsFor(entry.Kernel, entry.Log2Points);
 
             // Both the closed-form formula and the live launcher must yield exactly 2^k at operandWords.
-            // mutant: src/Apps/Henicos.Benchmarks/GpuBigIntNttProductBenchmark.cs:127 `half - 6` -> `half - 4`
-            // mutant: CooperativeMegaKernelLauncher.cs:262 `+ 2 * ((targetBits + 31) / 32)` -> `+ 1`
+            // mutant: src/Apps/Henicos.Benchmarks/NttProductBenchmarkSizes.cs:39 `half - 6` -> `half - 4`
+            // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/CooperativeMegaKernelLauncher.cs:262
+            //   `numberOfWords + 2 * ((targetBits + 31) / 32)` -> `numberOfWords + 2 * ((targetBits + 31) / 32) + 1`
             Assert.Equal(expectedTransformLength, ClosedFormTransformLength(entry.Kernel, operandWords));
             Assert.Equal(
                 expectedTransformLength,
-                GpuBigIntNttProductBenchmark.LiveTransformLengthFor(entry.Kernel, operandWords));
+                NttProductBenchmarkSizes.LiveTransformLengthFor(entry.Kernel, operandWords));
 
             // Stepping up by one word must double the transform length to 2^(k + 1), except for Multiply/Square
             // at k = 24 where operandWords sits at the 2^23-word product cap and n + 1 must be rejected.
             if (entry.Kernel is NttProductKernel.Multiply or NttProductKernel.Square
-                && entry.Log2Points == GpuBigIntNttProductBenchmark.MaxLog2Points)
+                && entry.Log2Points == NttProductBenchmarkSizes.MaxLog2Points)
             {
-                Assert.Equal(GpuBigIntNttProductBenchmark.MaxNtt35OperandWords, operandWords);
+                Assert.Equal(NttProductBenchmarkSizes.MaxNtt35OperandWords, operandWords);
                 Assert.Throws<ArgumentException>(() =>
-                    GpuBigIntNttProductBenchmark.LiveTransformLengthFor(entry.Kernel, operandWords + 1));
+                    NttProductBenchmarkSizes.LiveTransformLengthFor(entry.Kernel, operandWords + 1));
             }
             else
             {
                 var nextTransformLength = expectedTransformLength * 2;
                 Assert.Equal(nextTransformLength, ClosedFormTransformLength(entry.Kernel, operandWords + 1));
                 Assert.Equal(nextTransformLength,
-                    GpuBigIntNttProductBenchmark.LiveTransformLengthFor(entry.Kernel, operandWords + 1));
+                    NttProductBenchmarkSizes.LiveTransformLengthFor(entry.Kernel, operandWords + 1));
             }
         }
     }
@@ -90,6 +91,6 @@ public class GpuBigIntNttProductBenchmarkTests
     {
         // Log2Points outside each kernel's supported benchmark range must be rejected.
         Assert.Throws<ArgumentOutOfRangeException>(() =>
-            GpuBigIntNttProductBenchmark.OperandWordsFor(kernel, log2Points));
+            NttProductBenchmarkSizes.OperandWordsFor(kernel, log2Points));
     }
 }
