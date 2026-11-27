@@ -434,7 +434,7 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
 
     // A-P1: for any final width p_K >= 3, every stage agrees bit for bit with RunTo, and |Y_K - floor(Y*(p_K))| <= 2
     // (the integer form of the 5/4 + 2^-21 bound for stages of at least three words).
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:326 `+ finalWords + 1` -> `+ finalWords`
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:321 `+ finalWords + 1` -> `+ finalWords`
     //         (ArgumentOutOfRangeException)
     // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:180 word 0 and :181 word 1 swapped (first stage differs)
     // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:189 `y.NumWords` -> `operand.NumWords + 1` (finalWords < n + 2)
