@@ -114,12 +114,28 @@ export function exchange(socket: net.Socket, message: ClientMessage): Promise<In
   });
 }
 
+/** Hooks for testing `SchedulerLauncher.start` without spawning WMI or child processes. */
+export interface SchedulerLauncherHooks {
+  openLog?: (logPath: string, flags: string) => number;
+  closeLog?: (fd: number) => void;
+  startThroughWmi?: (args: string[], stateDirectory: string, logPath: string) => boolean;
+  spawnChild?: typeof spawn;
+}
+
 /** The scheduler of an endpoint, started on demand. */
 export class SchedulerLauncher {
   readonly endpoint: Endpoint;
+  private readonly openLog: (logPath: string, flags: string) => number;
+  private readonly closeLog: (fd: number) => void;
+  private readonly startThroughWmi: (args: string[], stateDirectory: string, logPath: string) => boolean;
+  private readonly spawnChild: typeof spawn;
 
-  constructor(endpoint: Endpoint) {
+  constructor(endpoint: Endpoint, hooks: SchedulerLauncherHooks = {}) {
     this.endpoint = endpoint;
+    this.openLog = hooks.openLog ?? fs.openSync;
+    this.closeLog = hooks.closeLog ?? fs.closeSync;
+    this.startThroughWmi = hooks.startThroughWmi ?? SchedulerLauncher.startThroughWmi;
+    this.spawnChild = hooks.spawnChild ?? spawn;
   }
 
   /** Connects, starting the scheduler when none listens, for up to 15 seconds. */
@@ -186,7 +202,7 @@ export class SchedulerLauncher {
   }
 
   /** Starts the scheduler detached in the state directory (never a worktree), its output appended to server.log. */
-  private start(): void {
+  start(): void {
     const endpoint = this.endpoint;
     const stateDirectory = resolveStateDirectory();
     fs.mkdirSync(stateDirectory, { recursive: true });
@@ -218,18 +234,33 @@ export class SchedulerLauncher {
     if (configPath) {
       args.push("--config", configPath);
     }
-    if (process.platform === "win32" && SchedulerLauncher.startThroughWmi(args, stateDirectory, logPath)) {
+    if (process.platform === "win32" && this.startThroughWmi(args, stateDirectory, logPath)) {
       return;
     }
-    const logFd = fs.openSync(logPath, "a");
-    const child = spawn(process.execPath, args, {
-      cwd: stateDirectory,
-      detached: true,
-      stdio: ["ignore", logFd, logFd],
-      windowsHide: true,
-    });
-    child.unref();
-    fs.closeSync(logFd);
+    let logFd: number;
+    try {
+      logFd = this.openLog(logPath, "a");
+    } catch (error) {
+      const code = errorCode(error);
+      if (code === "EBUSY" || code === "EPERM" || code === "EACCES") {
+        // A concurrent client's WMI launch (`cmd.exe >> server.log`) or starting scheduler still holds the log;
+        // let connectOrStart keep polling and retry start() later instead of failing immediately.
+        prefix(`could not open ${logPath} (${code}): another starting scheduler holds the log`);
+        return;
+      }
+      throw error;
+    }
+    try {
+      const child = this.spawnChild(process.execPath, args, {
+        cwd: stateDirectory,
+        detached: true,
+        stdio: ["ignore", logFd, logFd],
+        windowsHide: true,
+      });
+      child.unref();
+    } finally {
+      this.closeLog(logFd);
+    }
   }
 
   /**
