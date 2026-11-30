@@ -384,7 +384,7 @@ function checkRealConfigIntegration(assert, createEngine) {
   const undecided = [
     'dotnet test',
     'dotnet test Henicos.slnx',
-    'dotnet test tests/Stdlib/Kassyi.GSharp.Stdlib.GpuMath.Tests',
+    'dotnet test tests/Compiler/Kassyi.GSharp.Tests.Integration', // a test project without GSharpTargetDialect
     'dotnet test Kassyi.GSharp.Tests.Cpu && dotnet test Kassyi.ZeroAlloc.Linq.Tests',
     'dotnet msbuild Henicos.slnx -t:VSTest',
     'just test-memory',
