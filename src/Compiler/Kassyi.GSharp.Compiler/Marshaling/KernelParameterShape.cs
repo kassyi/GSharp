@@ -179,6 +179,14 @@ internal readonly record struct KernelParameterShape
     public bool IsInReference { get; init; }
 
     /// <summary>
+    /// Whether the parameter is an <c>in</c> or <c>ref readonly</c> parameter of the kernel that the managed launcher
+    /// takes as <c>in</c> (<c>InParameterAliasing.IsInReferenceOfKernel</c>): every one is, whether or not
+    /// <see cref="IsInReference"/> makes the kernel receive it by address. A launcher that does not pass it by address
+    /// hands the kernel a copy of the value (an <c>in</c> parameter is no variable whose address the launcher may take).
+    /// </summary>
+    public bool TakesInReference { get; init; }
+
+    /// <summary>
     /// Whether the kernel receives the parameter by address: <c>ref</c>, <c>out</c>, or an <c>in</c> parameter that is
     /// <see cref="IsInReference"/>.
     /// </summary>
@@ -194,7 +202,7 @@ internal readonly record struct KernelParameterShape
     /// The variable of a by-reference parameter as a <c>ref</c> value: the parameter, or <c>Unsafe.AsRef(in x)</c> for
     /// an <c>in</c> parameter, which C# does not pass as <c>ref</c> or take a <c>ref</c> to.
     /// </summary>
-    public string ReferenceExpression => IsInReference ? $"{HostTypeNames.Unsafe}.AsRef(in {Identifier})" : Identifier;
+    public string ReferenceExpression => TakesInReference ? $"{HostTypeNames.Unsafe}.AsRef(in {Identifier})" : Identifier;
 
     /// <summary>Whether the parameter is a by-value user struct with <see cref="TransferClass.Identical"/> on CUDA, passed directly via <c>&amp;host</c>.</summary>
     public bool IsDirectCudaValueStruct => IsCustomStruct && !IsByRef && Cuda.IsIdenticalStruct;
@@ -288,6 +296,7 @@ internal readonly record struct KernelParameterShape
             Name = parameter.Name,
             RefKind = parameter.RefKind,
             IsInReference = isInReference,
+            TakesInReference = InParameterAliasing.IsInReferenceOfKernel(parameter),
             Kind = parameter.RefKind is RefKind.Ref or RefKind.Out || isInReference
                 ? KernelParameterKind.RefScalar
                 : KernelParameterKind.Scalar,

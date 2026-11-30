@@ -340,7 +340,7 @@ internal static class KernelLaunchEmitter
                 }
                 break;
             default:
-                WriteScalarMarshal(writer, shape, paramIndex);
+                WriteScalarMarshal(writer, shape, paramIndex, copiesReference: shape.TakesInReference && !isDevicePtr);
                 break;
         }
     }
@@ -352,7 +352,15 @@ internal static class KernelLaunchEmitter
         if (shape.IsDirectCudaValueStruct)
         {
             writer.AppendLine($"// Marshal scalar struct: {shape.Identifier}");
-            writer.AppendLine($"{KernelParams}[{paramIndex}] = &{shape.Identifier};");
+            var source = shape.Identifier;
+            if (shape.TakesInReference)
+            {
+                // The address of an in parameter is no fixed address: the kernel gets a copy
+                source = KernelHostNames.GetLocal(LauncherLocal.InValue, shape);
+                writer.AppendLine($"{shape.TypeName} {source} = {shape.Identifier};");
+            }
+
+            writer.AppendLine($"{KernelParams}[{paramIndex}] = &{source};");
             return;
         }
 
@@ -732,10 +740,20 @@ internal static class KernelLaunchEmitter
         writer.AppendLine($"{KernelParams}[{paramIndex}] = &{device};");
     }
 
-    private static void WriteScalarMarshal(SourceWriter writer, in KernelParameterShape shape, int paramIndex)
+    // [WHY] copiesReference: the launcher's in parameter is a reference, whose address is not fixed, so the kernel gets
+    // the address of a copy, as it does for an aliasable in parameter whose launch has no alias
+    private static void WriteScalarMarshal(SourceWriter writer, in KernelParameterShape shape, int paramIndex,
+        bool copiesReference = false)
     {
         writer.AppendLine($"// Marshal scalar: {shape.Identifier}");
-        writer.AppendLine($"{KernelParams}[{paramIndex}] = &{shape.Identifier};");
+        var source = shape.Identifier;
+        if (copiesReference)
+        {
+            source = KernelHostNames.GetLocal(LauncherLocal.InValue, shape);
+            writer.AppendLine($"{shape.TypeName} {source} = {shape.Identifier};");
+        }
+
+        writer.AppendLine($"{KernelParams}[{paramIndex}] = &{source};");
     }
 
     private static void WriteLaunchKernelCall(SourceWriter writer, bool isCooperative)
@@ -780,7 +798,7 @@ internal static class KernelLaunchEmitter
             return;
         }
 
-        if (shape.IsInReference)
+        if (shape.TakesInReference)
         {
             if (shape is { IsCustomStruct: true, UnmarshalArraysMethodName: { } unmarshalArrays })
             {

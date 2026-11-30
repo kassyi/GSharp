@@ -21,6 +21,17 @@ internal static class InParameterAliasing
         TryFindWitness(parameter, out _, out _);
 
     /// <summary>
+    /// Whether <paramref name="parameter"/> is an <c>in</c> or <c>ref readonly</c> parameter of a kernel that is no array,
+    /// span or other <c>ref struct</c>: the managed launcher takes it by reference (<c>in</c>) whether or not it is
+    /// <see cref="IsAliasable"/>, so that a change of the rule never changes the launcher a caller compiles against.
+    /// </summary>
+    public static bool IsInReferenceOfKernel(IParameterSymbol parameter) =>
+        parameter is { RefKind: RefKind.In or RefKind.RefReadOnlyParameter, ContainingSymbol: IMethodSymbol kernel } &&
+        kernel.HasAttribute(KnownAttributes.GpuKernel) &&
+        !parameter.Type.IsArrayLikeType() &&
+        !parameter.Type.IsRefLikeType;
+
+    /// <summary>
     /// <see cref="IsAliasable"/>, with the evidence: the other parameter whose writable region the <c>in</c> parameter
     /// may overlap, and the element type of that region.
     /// </summary>
@@ -31,10 +42,7 @@ internal static class InParameterAliasing
     {
         other = null;
         region = null;
-        if (parameter is not { RefKind: RefKind.In or RefKind.RefReadOnlyParameter, ContainingSymbol: IMethodSymbol kernel } ||
-            !kernel.HasAttribute(KnownAttributes.GpuKernel) ||
-            parameter.Type.IsArrayLikeType() ||
-            parameter.Type.IsRefLikeType)
+        if (!IsInReferenceOfKernel(parameter) || parameter.ContainingSymbol is not IMethodSymbol kernel)
         {
             return false;
         }

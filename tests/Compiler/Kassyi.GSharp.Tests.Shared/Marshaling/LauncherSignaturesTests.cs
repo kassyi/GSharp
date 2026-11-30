@@ -53,6 +53,36 @@ public class LauncherSignaturesTests
             string.Join('\n', generated.Order(StringComparer.Ordinal)));
     }
 
+    // The managed launcher takes every in and ref readonly parameter as in, whether or not another argument can write
+    // its memory; the pointer launchers take the value
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void GetParameter_InParametersWithoutAWritableRegion_TakeInOnTheManagedLauncherOnly()
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(s_source);
+        var kernel = compilation.GetTypeByMetadataName("Signatures.ReadOnlyKernels")?.GetMembers("ReadOnlyIn")
+            .OfType<IMethodSymbol>()
+            .Single() ?? throw new InvalidOperationException();
+        var shapes = kernel.Parameters.Select(KernelParameterShape.Classify).ToList();
+
+        Assert.All(shapes.Take(3), static shape => Assert.False(shape.IsInReference));
+        Assert.Equal(
+            new LauncherParameter("in", "global::System.Int32", "ref global::System.Int32", null),
+            LauncherSignatures.GetParameter(shapes[0], LauncherKind.Managed));
+        Assert.Equal(
+            new LauncherParameter("in", "global::Signatures.Blit", "ref global::Signatures.Blit", null),
+            LauncherSignatures.GetParameter(shapes[1], LauncherKind.Managed));
+        Assert.Equal(
+            new LauncherParameter("in", "global::System.Int16", "ref global::System.Int16", null),
+            LauncherSignatures.GetParameter(shapes[2], LauncherKind.Managed));
+        Assert.Equal(
+            new LauncherParameter("", "global::System.Int32", "global::System.Int32", null),
+            LauncherSignatures.GetParameter(shapes[0], LauncherKind.Pointer));
+        Assert.Equal(
+            new LauncherParameter("", "global::System.Int16", "global::System.Int16", null),
+            LauncherSignatures.GetParameter(shapes[2], LauncherKind.TypedPointer));
+    }
+
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void GetParameter_ParameterKinds_WritesTheLauncherTypes()
@@ -76,8 +106,8 @@ public class LauncherSignaturesTests
         Assert.Equal(
             new LauncherParameter("in", "global::System.Int32", "ref global::System.Int32", null),
             LauncherSignatures.GetParameter(shapes[5], LauncherKind.Managed));
-        // narrow: an in beside any argument the kernel can write may refer to its memory, so it is the caller's variable
-        // whatever the types are
+        // narrow: an in is the caller's variable, as the kernel may receive it by address beside any argument it can
+        // write, whatever the types are
         Assert.Equal(
             new LauncherParameter("in", "global::System.Int16", "ref global::System.Int16", null),
             LauncherSignatures.GetParameter(shapes[11], LauncherKind.Managed));

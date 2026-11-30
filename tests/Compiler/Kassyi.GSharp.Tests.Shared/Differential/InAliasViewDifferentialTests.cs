@@ -20,6 +20,10 @@ public sealed class InAliasViewDifferentialTests
     private const ulong WideBefore = 0x0000000500000007UL;
     private const ulong WideAfter = 0x0000000500000009UL;
 
+    private static float s_scaleField = 2.0f;
+
+    private static float ScaleProperty => 2.0f;
+
     private static string KernelName(string kernelMemberName) =>
         DiffKernelNames.Of(typeof(InAliasViewDifferentialKernels), kernelMemberName);
 
@@ -399,6 +403,44 @@ public sealed class InAliasViewDifferentialTests
         },
     };
 
+    // The launcher takes the in parameter as in, and the argument needs no in keyword: a variable, a literal, a property
+    // and a field all give the value the kernel scales by
+    internal static readonly DifferentialCase s_withoutTheInKeyword = new(
+        KernelName(nameof(InAliasViewDifferentialKernels.InBesideReadOnlySpanKernel)))
+    {
+        Shape = LaunchShapes.Linear(4),
+        Seeds = [0],
+        Inputs = static (_, _) => new DiffBuffers()
+            .Out<float>("variable", 4, OutputPolicy.Exact)
+            .Out<float>("literal", 4, OutputPolicy.Exact)
+            .Out<float>("property", 4, OutputPolicy.Exact)
+            .Out<float>("field", 4, OutputPolicy.Exact),
+        Reference = static (b, _) =>
+        {
+            foreach (string name in new[] { "variable", "literal", "property", "field" })
+            {
+                float[] result = b.Get<float>(name);
+                for (int i = 0; i < 4; i++)
+                {
+                    result[i] = (i + 1) * 2.0f;
+                }
+            }
+        },
+        Launch = static (b, s) =>
+        {
+            float[] data = [1, 2, 3, 4];
+            float scale = 2.0f;
+            InAliasViewDifferentialKernels.LaunchInBesideReadOnlySpanKernel(
+                scale, data, b.Get<float>("variable"), gridDimX: s.GridX, blockDimX: s.BlockX);
+            InAliasViewDifferentialKernels.LaunchInBesideReadOnlySpanKernel(
+                2.0f, data, b.Get<float>("literal"), gridDimX: s.GridX, blockDimX: s.BlockX);
+            InAliasViewDifferentialKernels.LaunchInBesideReadOnlySpanKernel(
+                ScaleProperty, data, b.Get<float>("property"), gridDimX: s.GridX, blockDimX: s.BlockX);
+            InAliasViewDifferentialKernels.LaunchInBesideReadOnlySpanKernel(
+                s_scaleField, data, b.Get<float>("field"), gridDimX: s.GridX, blockDimX: s.BlockX);
+        },
+    };
+
     // An 8-byte view that starts 4 bytes into an int array: the device shifts the group so that the view is aligned
     internal static readonly DifferentialCase s_wideViewInsideIntArray = new(
         KernelName(nameof(InAliasViewDifferentialKernels.WideViewOfArrayKernel)))
@@ -508,6 +550,11 @@ public sealed class InAliasViewDifferentialTests
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void InView_BesideReadOnlySpan_ScalesTheElements() => DifferentialRunner.Run(s_besideReadOnlySpan);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void InView_ArgumentWithoutTheInKeyword_ScalesByTheGivenValue() =>
+        DifferentialRunner.Run(s_withoutTheInKeyword);
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
