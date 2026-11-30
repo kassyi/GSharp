@@ -41,8 +41,10 @@ public class GpuBigIntApproximateInverseSqrtTests(ITestOutputHelper output)
     // The approximate inverse root x of a normalized operand (bit length 32n or 32n - 1) is never above
     // floor(2^B / sqrt(a)) and at most ApproximateInverseSqrtMaxError below it; the oracle is
     // floor(2^B / sqrt(a)) = isqrt(floor(2^(2B) / a)). ApproximateInverseSqrt always uses the mega-kernel.
-    // mutant: GpuBigIntDivRem.Sqrt.cs:87 two Newton iterations fewer for the approximate contract (14 inputs of
-    //         n >= 31; one fewer survives: the count keeps a spare iteration)
+    // mutant: GpuBigIntDivRem.Sqrt.cs:87 `CalculateNewtonRaphsonIterationCount(CurrentBits, targetBits)` -> `... - 2`
+    //         (38 of the 73 rows fail, n = 2 and 7 among them; the line is in the PrepareInverseSqrt shared by
+    //         InverseSqrt, so the mutant changes its iteration count as well; one fewer survives: the count keeps a
+    //         spare iteration)
     [SkippableTheory]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.Boundary)]

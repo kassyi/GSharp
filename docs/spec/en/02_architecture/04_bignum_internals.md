@@ -225,7 +225,7 @@ For a `SqrtFloor` root of `n` words wider than `GpuWorkspace.SqrtPrecisionDoubli
 - **Signed values without a synchronization**: `D` is kept as `D + 2^(32 dw - 1)`, non-negative for every `|D| < 2^(32 dw - 1)`, and `Yt·D` as `Yt·(D + 2^(32 dw - 1)) - Yt·2^(32 dw - 1)` modulo `2^(32(p + dw + 1))`, so every step uses the unsigned multiplication, shift and modular addition already on the device. Debug builds check the bound on `D` on the device (`BigIntWideOps.CheckFitsBits`); release builds launch nothing for it.
 - **Result**: the last stage `Y` at `p_y` working words feeds the Karp-Markstein step directly (no full-width `x~` shift).
 - **Error bounds**: `|D| < 2^(32 dw - 1)` in every stage (at least 24 bits to spare), `|Y_k - Y*(p_k)| <= 5/4 + 2^-21` for every stage `p_k >= 3`, proved for `w >= 2` under the initial-guess error of at most `5·2^-32` (provable, about `2^-29.678`) with `x0 <= x*`.
-- **Contract**: `y = Y - 2` stays at most 3 below `floor(2^P / sqrt(A))` and never above it, which feeds the Karp-Markstein step; `ApproximateInverseSqrt` always uses the cooperative mega-kernel.
+- **Contract**: with `P = 16w - 2 + 32 p_y` (`= 16n + 14 + 32 p_y`, the exponent of `Y*(p_y)`), `y = Y - 2` stays at most 3 below `floor(2^P / sqrt(A))` and never above it, which feeds the Karp-Markstein step; `ApproximateInverseSqrt` always uses the cooperative mega-kernel.
 
 ### Karp-Markstein Square Root
 

@@ -5,8 +5,10 @@ using Geometry = Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.InverseSqrtDoublingRe
 namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties checked here (property-test-design §1):
-// - Every stage of the precision doubling (its width, Y and D) and x~ agree bit for bit with the golden values of the
+// - Every stage of the precision doubling (its width, Y and D) agrees bit for bit with the golden values of the
 //   reference model and with its BigInteger port, for the initial guess and for a first Y above the root (D < 0).
+//   x~ is computed on both sides by the test geometry from the last Y, so it is checked only against the Python golden
+//   value and the definition (T1): those are checks of the test geometry, not of the device.
 // - Proved bounds: |D| < 2^(32 dw - 1) in every stage, |Y_K - floor(Y*)| <= 1 and |x~ - floor(x*)| <= 1.
 // - The approximate inverse square root returns x~ - 1 on the doubling path, and SqrtFloor and Sqrt stay exact.
 // - The same in CPU fallback mode. The switch itself is tested in GpuBigIntSqrtDoublingThresholdTests.
@@ -53,7 +55,7 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
                 $"{label} n={rootWords}: stage {k} (p = {stages[k].Words}) differs from the golden value");
         }
 
-        // x~ = floor(Y_K / 2^(32 p_K - E)), computed from the last stage Y_K.
+        // Check of the test geometry: x~ = floor(Y_K / 2^(32 p_K - E)) from the last stage Y_K equals the golden value.
         Assert.Equal(golden.XTilde, xTilde);
     }
 
@@ -72,7 +74,7 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
         return data;
     }
 
-    // R: every stage and x~ agree bit for bit with the BigInteger model from the same initial guess.
+    // R: every stage agrees bit for bit with the BigInteger model from the same initial guess.
     // TD: |D| < 2^(32 dw - 1) in every stage, the width the offset representation needs, on the model's D, which is not
     //     cut to dw words (the D read back from dw words is in range by construction). TD bounds the derivation; a
     //     device mutant shows in R.
@@ -95,9 +97,9 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, g.W);
 
         var stages = RunDeviceStages(operand, g, firstY, out var x);
-        var reference = InverseSqrtDoublingReference.Run(a, g, firstY, out var referenceX);
+        var reference = InverseSqrtDoublingReference.Run(a, g, firstY, out _);
 
-        // R: the same stages, Y and D, and the same x~ as the model.
+        // R: the same stages, Y and D as the model.
         AssertStagesFollowTheModel(reference, stages, $"{kind} n={rootWords}");
         var smallestSpare = long.MaxValue;
         for (var k = 0; k < reference.Count; k++)
@@ -110,7 +112,6 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
             smallestSpare = Math.Min(smallestSpare, residualBits - magnitudeBits);
         }
 
-        Assert.Equal(referenceX, x);
         output.WriteLine($"{kind} n={rootWords}: smallest spare bits of D = {smallestSpare}");
 
         // T1Y: the last stage runs at p_K = w + 1 and its Y is within the proven bound of floor(Y*).
@@ -119,8 +120,8 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
         Assert.True(BigInteger.Abs(stages[^1].Y - yStar) <= ProvenBound,
             $"{kind} n={rootWords}: Y_K - floor(Y*) = {stages[^1].Y - yStar}");
 
-        // T1: x~ is within the proven bound of floor(x*); floor(Y*) shifted down is floor(x*), checked directly where
-        // the oracle is cheap.
+        // T1 (a check of the test geometry against the definition): x~ is within the proven bound of floor(x*);
+        // floor(Y*) shifted down is floor(x*), checked directly where the oracle is cheap.
         var floorX = g.XTilde(yStar);
         if (rootWords <= 127)
         {
@@ -166,14 +167,13 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, g.W);
 
         var stages = RunDeviceStages(operand, g, firstY, out var x);
-        var reference = InverseSqrtDoublingReference.Run(a, g, firstY, out var referenceX);
+        var reference = InverseSqrtDoublingReference.Run(a, g, firstY, out _);
 
         // The input reaches the negative branch: the first D is below zero.
         Assert.True(stages[0].D.Sign < 0, $"{kind} n={rootWords}: the first D {stages[0].D} is not negative");
 
-        // Every stage and x~ agree with the model, signed D included.
+        // Every stage agrees with the model, signed D included.
         AssertStagesFollowTheModel(reference, stages, $"{kind} n={rootWords}");
-        Assert.Equal(referenceX, x);
 
         // The doubling still converges: x~ lies within ApproximateInverseSqrtMaxError of floor(x*).
         var floorX = g.XTilde(InverseSqrtDoublingReference.FloorScaledInverseSqrt(a, g.YExponent(g.FinalWords)));
@@ -231,13 +231,12 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, g.W);
 
         var stages = RunDeviceStages(operand, g, firstY, out var x);
-        var reference = InverseSqrtDoublingReference.Run(a, g, firstY, out var referenceX);
+        var reference = InverseSqrtDoublingReference.Run(a, g, firstY, out _);
 
         // The input reaches what it is for: the model has a negative D in a stage of more than two words.
         Assert.Contains(reference, static s => s.D.Sign < 0 && s.Words > 2);
-        // Every stage, signed D included, and x~ agree with the model.
+        // Every stage, signed D included, agrees with the model.
         AssertStagesFollowTheModel(reference, stages, label);
-        Assert.Equal(referenceX, x);
 
         // x~ is within one of floor(x*).
         var floorX = InverseSqrtDoublingReference.FloorScaledInverseSqrt(a, g.B);
@@ -288,11 +287,10 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
         using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, g.W);
         var stages = RunDeviceStages(operand, g, firstY, out var x);
-        var reference = InverseSqrtDoublingReference.Run(a, g, firstY, out var referenceX);
+        var reference = InverseSqrtDoublingReference.Run(a, g, firstY, out _);
 
-        // Every stage and x~ agree with the model.
+        // Every stage agrees with the model.
         AssertStagesFollowTheModel(reference, stages, $"w={operandWords}");
-        Assert.Equal(referenceX, x);
 
         // The model's D, not cut to dw words, stays below 2^(32 dw - 1).
         foreach (var (words, _, d) in reference)
@@ -463,6 +461,8 @@ public class GpuBigIntInverseSqrtDoublingCpuFallbackTests
     // branches of the host helpers. SqrtFloorCorrection then writes the exact root, so the stages are compared with the
     // model here, and Sqrt is the floor.
     // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:172 `-(32 * residualWords + 1)` -> `-(32 * residualWords + 2)`
+    // mutant: GpuBigIntDivRem.Sqrt.cs:127 `root.NumWords > workspace.SqrtPrecisionDoublingThresholdWords` -> `false`
+    //         (Sqrt counts no doubling run)
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(1)]
@@ -486,16 +486,17 @@ public class GpuBigIntInverseSqrtDoublingCpuFallbackTests
             using var operandTop = GpuBigUInt.FromBigInteger(ctx, top, g.W);
 
             var stages = GpuBigIntInverseSqrtDoublingTests.RunDeviceStages(operandTop, g, firstY, out var xTilde);
-            var reference = InverseSqrtDoublingReference.Run(top, g, firstY, out var referenceX);
+            var reference = InverseSqrtDoublingReference.Run(top, g, firstY, out _);
 
-            // Every stage and x~ agree with the model.
+            // Every stage agrees with the model.
             GpuBigIntInverseSqrtDoublingTests.AssertStagesFollowTheModel(reference, stages, $"{kind} n={rootWords}");
-            Assert.Equal(referenceX, xTilde);
 
             // Sqrt through the doubling is the floor.
             using var operand = GpuBigUInt.FromBigInteger(ctx, a, 2 * rootWords);
             using var result = new GpuBigUInt(ctx, 2 * rootWords);
+            var runsBefore = ctx.InverseSqrtDoublingRuns;
             GpuBigIntDivRem.Sqrt(operand, result);
+            Assert.Equal(runsBefore + 1, ctx.InverseSqrtDoublingRuns);
             GpuBigIntSqrtTests.AssertIsFloorSquareRoot(a, result.ToBigInteger(), $"{kind} r={rootWords} (CPU)");
         }
     }
