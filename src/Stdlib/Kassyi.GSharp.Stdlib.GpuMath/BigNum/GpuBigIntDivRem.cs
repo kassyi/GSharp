@@ -800,6 +800,40 @@ public static partial class GpuBigIntDivRem
             : (topBig << -shiftInTruncated);
     }
 
+    // Computes x0 ~ 2^targetBits / sqrt(a) from ReadLeadingBits (one host synchronization) for a normalized operand of
+    // at least 2 words (bit length 32w or 32w - 1).
+    private static BigInteger InitialGuessSquareRootFromLeadingBits(GpuBigUInt operand, int targetBits)
+    {
+        var operandWords = operand.NumWords;
+        if (operandWords < 2)
+        {
+            throw new ArgumentException(
+                $"SqrtFloor needs a normalized operand of at least 2 words. operand words: {operandWords}.",
+                nameof(operand));
+        }
+
+        operand.Workspace.Provider.ReadLeadingBits(operand.Workspace, operand, out var actualBits, out var leadingBits);
+        if (actualBits < 32 * operandWords - 1)
+        {
+            var rootWords = operandWords - 1;
+            throw new ArgumentException(
+                $"SqrtFloor needs a normalized operand of bit length {64 * rootWords} or {64 * rootWords - 1}. "
+                + $"top words bit length: {actualBits}, operand words: {operandWords}.");
+        }
+
+        return InitialGuessSquareRootFromLeadingBits(actualBits, leadingBits, targetBits);
+    }
+
+    // Pure host computation of x0 ~ 2^targetBits / sqrt(a) from ReadLeadingBits (top bit at bit 63, actualBits >= 63).
+    internal static BigInteger InitialGuessSquareRootFromLeadingBits(int actualBits, ulong leadingBits, int targetBits)
+    {
+        // Even actualBits -> 62-bit window (>> 2); odd actualBits -> 61-bit window (>> 3), matching ReadSeedTop parity.
+        var shift = (actualBits & 1) == 0 ? 2 : 3;
+        var top = new BigInteger(leadingBits >> shift);
+        var totalShift = actualBits - (64 - shift);
+        return InitialGuessFromTop(top, actualBits, totalShift, targetBits, isSquareRoot: true);
+    }
+
     // Computes x0 ~ 2^targetBits / sqrt(a) or 2^targetBits / a from the 62-bit seed window.
     private static BigInteger InitialGuessFromTop(BigInteger top, int actualBits, int totalShift, int targetBits,
         bool isSquareRoot)
