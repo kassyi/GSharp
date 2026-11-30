@@ -146,6 +146,10 @@ internal static class InverseSqrtDoublingReference
         return stages;
     }
 
+    /// <summary>The stages of <see cref="Run(BigInteger, Geometry, BigInteger, out BigInteger)"/> without <c>x~</c>.</summary>
+    internal static List<(int Words, BigInteger Y, BigInteger D)> Run(BigInteger a, Geometry g, BigInteger firstY) =>
+        RunTo(a, g.W, firstY, g.FinalWords, out _);
+
     /// <summary>The input <c>floor(x0 / 2^(E - 64))</c> of the first stage.</summary>
     internal static BigInteger FirstY(BigInteger a, Geometry g) => InitialGuess(a, g.B) >> (g.E - 64);
 

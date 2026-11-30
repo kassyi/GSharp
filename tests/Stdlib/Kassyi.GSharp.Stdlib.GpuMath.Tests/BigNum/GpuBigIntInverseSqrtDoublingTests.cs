@@ -97,7 +97,7 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, g.W);
 
         var stages = RunDeviceStages(operand, g, firstY, out var x);
-        var reference = InverseSqrtDoublingReference.Run(a, g, firstY, out _);
+        var reference = InverseSqrtDoublingReference.Run(a, g, firstY);
 
         // R: the same stages, Y and D as the model.
         AssertStagesFollowTheModel(reference, stages, $"{kind} n={rootWords}");
@@ -167,7 +167,7 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, g.W);
 
         var stages = RunDeviceStages(operand, g, firstY, out var x);
-        var reference = InverseSqrtDoublingReference.Run(a, g, firstY, out _);
+        var reference = InverseSqrtDoublingReference.Run(a, g, firstY);
 
         // The input reaches the negative branch: the first D is below zero.
         Assert.True(stages[0].D.Sign < 0, $"{kind} n={rootWords}: the first D {stages[0].D} is not negative");
@@ -231,7 +231,7 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, g.W);
 
         var stages = RunDeviceStages(operand, g, firstY, out var x);
-        var reference = InverseSqrtDoublingReference.Run(a, g, firstY, out _);
+        var reference = InverseSqrtDoublingReference.Run(a, g, firstY);
 
         // The input reaches what it is for: the model has a negative D in a stage of more than two words.
         Assert.Contains(reference, static s => s.D.Sign < 0 && s.Words > 2);
@@ -287,7 +287,7 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
         using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, g.W);
         var stages = RunDeviceStages(operand, g, firstY, out var x);
-        var reference = InverseSqrtDoublingReference.Run(a, g, firstY, out _);
+        var reference = InverseSqrtDoublingReference.Run(a, g, firstY);
 
         // Every stage agrees with the model.
         AssertStagesFollowTheModel(reference, stages, $"w={operandWords}");
@@ -485,8 +485,8 @@ public class GpuBigIntInverseSqrtDoublingCpuFallbackTests
             };
             using var operandTop = GpuBigUInt.FromBigInteger(ctx, top, g.W);
 
-            var stages = GpuBigIntInverseSqrtDoublingTests.RunDeviceStages(operandTop, g, firstY, out var xTilde);
-            var reference = InverseSqrtDoublingReference.Run(top, g, firstY, out _);
+            var stages = GpuBigIntInverseSqrtDoublingTests.RunDeviceStages(operandTop, g, firstY, out _);
+            var reference = InverseSqrtDoublingReference.Run(top, g, firstY);
 
             // Every stage agrees with the model.
             GpuBigIntInverseSqrtDoublingTests.AssertStagesFollowTheModel(reference, stages, $"{kind} n={rootWords}");
