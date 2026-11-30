@@ -132,7 +132,7 @@ public sealed class CapturedStreamGraphIsolationTests : IDisposable
 
             // Driver allocation inside a capture must enqueue its zero-clear on the capture stream so every launch
             // sees zeroed memory, even after a previous launch dirtied the buffer.
-            // mutant: DefaultGpuMemoryManager.cs:93
+            // mutant: DefaultGpuMemoryManager.cs:92
             // `provider.ClearMemoryAsync(ptr, numWords, session?.Stream ?? stream);`
             // -> `provider.ClearMemoryAsync(ptr, numWords, stream);`
             for (var launch = 0; launch < 2; launch++)
@@ -174,7 +174,7 @@ public sealed class CapturedStreamGraphIsolationTests : IDisposable
         Assert.Equal(firstPtr, secondPtr);
 
         // Freeing a buffer during capture must record its zero-clear on the capture stream so reuse sees zeros.
-        // mutant: DefaultGpuMemoryManager.cs:214
+        // mutant: DefaultGpuMemoryManager.cs:213
         // `provider.ClearMemoryAsync(buffer.Pointer, buffer.TotalWords, session.Stream);`
         // -> `provider.ClearMemoryAsync(buffer.Pointer, buffer.TotalWords, stream);`
         for (var launch = 0; launch < 2; launch++)

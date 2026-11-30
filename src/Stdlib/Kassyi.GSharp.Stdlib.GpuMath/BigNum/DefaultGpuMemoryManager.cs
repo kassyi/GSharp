@@ -21,16 +21,15 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
 /// workspace never frees device memory a second time.
 /// </para>
 /// <para>
-/// <b>CUDA graphs:</b> a buffer freed while the workspace stream is captured stays out of the shared pool, because the
-/// graph keeps using it on every launch. Inside a capture started by <see cref="CapturedStreamGraph"/>
-/// (<see cref="CaptureSessionSlot.Begin(IntPtr)"/>) it goes to the capture's own free list, from which later
-/// allocations of the same capture take it in stream order; the buffers left there belong to the graph and come back to the pool when it
-/// is disposed (<see cref="ReturnDeferred"/>). A buffer freed during a capture that the user started on the workspace
-/// stream is parked until the workspace is disposed. <see cref="Dispose"/> frees every deferred buffer that has not
-/// come back. The own capture is recognized by its session and its thread; the driver is asked
-/// (<c>cuStreamIsCapturing</c>) only to find a capture the user started. A capture of
-/// <see cref="CapturedStreamGraph"/> records on a non-blocking stream of its own; the graph runs on the workspace
-/// stream.
+/// <b>CUDA graphs:</b> a buffer freed while the workspace stream is captured stays out of the shared pool, because
+/// the graph keeps using it on every launch. Inside a capture started by <see cref="CapturedStreamGraph"/> (<see
+/// cref="CaptureSessionSlot.Begin(IntPtr)"/>) it goes to the capture's own free list, from which later allocations of
+/// the same capture take it in stream order; the buffers left there belong to the graph and come back to the pool
+/// when it is disposed (<see cref="ReturnDeferred"/>). A buffer freed during a capture that the user started on the
+/// workspace stream is parked until the workspace is disposed. <see cref="Dispose"/> frees every deferred buffer that
+/// has not come back. The own capture is recognized by its session and its thread; the driver is asked
+/// (<c>cuStreamIsCapturing</c>) only to find a capture the user started. A capture of <see
+/// cref="CapturedStreamGraph"/> records on a non-blocking stream of its own; the graph runs on the workspace stream.
 /// </para>
 /// </remarks>
 internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, IntPtr stream)

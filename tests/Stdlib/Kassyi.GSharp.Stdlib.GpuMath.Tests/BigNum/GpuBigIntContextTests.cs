@@ -264,7 +264,8 @@ public class GpuBigIntContextTests
         // A device read inside a capture the user started on the workspace stream invalidates the capture and throws.
         // Disposing the workspace in the unwinding using must not replace that exception with the error of ending the
         // abandoned capture.
-        // mutant: CaptureChecks.cs EndLeakedCapture throws the result of cuStreamEndCapture also for an Invalidated status
+        // mutant: CaptureChecks.cs EndLeakedCapture throws the result of cuStreamEndCapture also for an Invalidated
+        // status
         CudaCapability.EnsureGpuAvailable();
         var raised = Record.Exception(() =>
         {
