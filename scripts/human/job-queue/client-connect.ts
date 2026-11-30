@@ -250,8 +250,9 @@ export class SchedulerLauncher {
       logFd = this.openLog(logPath, "a");
     } catch (error) {
       const code = errorCode(error);
-      // Only Windows shares a log like this (a sharing violation is EBUSY or EPERM); anywhere else, or for EACCES, the
-      // file or folder really cannot be written and the error says so at once.
+      // Only Windows shares a log like this: a sharing violation arrives as EBUSY or EPERM (a read-only file also
+      // arrives as EPERM there; it is retried until connectOrStart's limit, and the last code is in its error).
+      // Anywhere else, or for EACCES, the file or folder really cannot be written and the error says so at once.
       if (this.platform === "win32" && (code === "EBUSY" || code === "EPERM")) {
         // A concurrent client's WMI launch (`cmd.exe >> server.log`) or starting scheduler still holds the log;
         // let connectOrStart keep polling and retry start() later instead of failing immediately.
@@ -261,6 +262,7 @@ export class SchedulerLauncher {
       }
       throw error;
     }
+    this.lastBusyCode = null;
     try {
       const child = this.spawnChild(process.execPath, args, {
         cwd: stateDirectory,

@@ -21,7 +21,8 @@ export type GitCheckIgnoreRunner = (
   timeoutMs: number,
 ) => Pick<SpawnSyncReturns<string>, "error" | "status" | "stdout">;
 
-const runGitCheckIgnore: GitCheckIgnoreRunner = (root, input, timeoutMs) =>
+/** The real git call; exported so that a check can look at its answer. */
+export const runGitCheckIgnore: GitCheckIgnoreRunner = (root, input, timeoutMs) =>
   spawnSync("git", ["check-ignore", "--stdin", "-z"], {
     cwd: root,
     input,

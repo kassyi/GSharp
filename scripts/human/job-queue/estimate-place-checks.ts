@@ -8,7 +8,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
 import { commandKeys, pathArguments, type KeyContext } from "./estimate-key.ts";
-import { resolvePlaces, type GitCheckIgnoreRunner } from "./path-places.ts";
+import { resolvePlaces, runGitCheckIgnore, type GitCheckIgnoreRunner } from "./path-places.ts";
 
 type AssertModule = typeof Assert;
 
@@ -164,28 +164,49 @@ export function checkPathPlacesGitTimeout(assert: AssertModule): void {
 
 /**
  * The real `git check-ignore --stdin -z` through resolvePlaces, once: its NUL-separated output, UTF-8 names and
- * relative-path matching are what the doubles above cannot show. A git that does not answer in the product limit (the
- * place is then absent: null) is slow, not wrong: the check says so and passes, so that a busy machine cannot fail it.
+ * relative-path matching are what the doubles above cannot show. Both files exist. The answer git gave is looked at
+ * first: only a time-out (the product limit, on a busy machine) skips the check, saying so; git missing is a skip
+ * too; any other failure (an exception, a status other than 0 or 1) fails it.
  */
 export function checkPathPlacesRealGit(assert: AssertModule): void {
   const top = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-places-git-")));
   try {
-    const git = spawnSync("git", ["init", "-q", top], { windowsHide: true });
-    if (git.error !== undefined || git.status !== 0) {
-      process.stderr.write("[job-queue] checkPathPlacesRealGit skipped: git is not available\n");
+    const init = spawnSync("git", ["init", "-q", top], { windowsHide: true });
+    if (init.error !== undefined && (init.error as NodeJS.ErrnoException).code === "ENOENT") {
+      process.stderr.write("[job-queue] checkPathPlacesRealGit skipped: git is not installed\n");
       return;
     }
+    assert.ok(init.error === undefined && init.status === 0, `git init works: ${String(init.error ?? init.status)}`);
     fs.writeFileSync(path.join(top, ".gitignore"), "tmp/\n");
-    fs.mkdirSync(path.join(top, "src"), { recursive: true });
+    const tracked = path.join(top, "src", "run.js");
+    const ignored = path.join(top, "tmp", "試験", "p.js");
+    for (const file of [tracked, ignored]) {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, "");
+    }
+    const answers: ReturnType<GitCheckIgnoreRunner>[] = [];
+    const recording: GitCheckIgnoreRunner = (root, input, timeoutMs) => {
+      const answer = runGitCheckIgnore(root, input, timeoutMs);
+      answers.push(answer);
+      return answer;
+    };
     const context: KeyContext = { cwd: top, worktree: top };
-    const places = resolvePlaces("node src/run.js && node tmp/試験/p.js", context);
-    const kept = path.resolve(top, "src/run.js");
-    const ignored = path.resolve(top, "tmp/試験/p.js");
-    if (places[kept] === undefined || places[ignored] === undefined) {
+    const places = resolvePlaces("node src/run.js && node tmp/試験/p.js", context, undefined, recording);
+    assert.strictEqual(answers.length, 1, "one git call for the one worktree");
+    const answer = answers[0];
+    if (answer === undefined) {
+      throw new Error("git was not called");
+    }
+    const timedOut = (answer.error as NodeJS.ErrnoException | undefined)?.code === "ETIMEDOUT";
+    if (timedOut) {
       process.stderr.write("[job-queue] checkPathPlacesRealGit skipped: git was slow, no answer within its limit\n");
       return;
     }
-    assert.deepStrictEqual(places[kept], { root: top, ignored: false }, "a tracked path");
+    assert.ok(
+      answer.error === undefined && (answer.status === 0 || answer.status === 1),
+      `git check-ignore answered: ${String(answer.error ?? answer.status)}`,
+    );
+    assert.deepStrictEqual(places[tracked], { root: top, ignored: false }, "a tracked path");
     assert.deepStrictEqual(places[ignored], { root: top, ignored: true }, "an ignored path with a non-ASCII name");
   } finally {
     fs.rmSync(top, { recursive: true, force: true });

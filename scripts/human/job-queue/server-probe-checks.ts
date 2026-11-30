@@ -8,7 +8,7 @@ import * as path from "node:path";
 import { spawnSync } from "node:child_process";
 import { EntryScript } from "./constants.ts";
 import type { QueueConfig } from "./config.ts";
-import { delay, firstTestPort, getSelfTestWaitMs, removeDirectory } from "./self-test-support.ts";
+import { delay, firstTestPort, getSelfTestWaitMs, MaxSelfTestWaitMs, removeDirectory } from "./self-test-support.ts";
 import { until } from "./self-test-client.ts";
 
 type AssertModule = typeof Assert;
@@ -72,7 +72,8 @@ async function checkTimedOutProbeWritesAndDies(
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-self-test-probe-"));
   let pid = 0;
   try {
-    const waitFloor = Math.max(30000, getSelfTestWaitMs());
+    // The program sleeps 30 s longer than the limit, and setTimeout fires at once above MaxSelfTestWaitMs
+    const waitFloor = Math.min(Math.max(30000, getSelfTestWaitMs()), MaxSelfTestWaitMs - 30000);
     const attempts: [number, number][] = [
       [initialTimeoutMs, 30000],
       [15000, 60000],
@@ -181,7 +182,7 @@ export async function checkProbeRunnerStopAll(assert: AssertModule): Promise<voi
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-self-test-probe-"));
   try {
     const marker = path.join(directory, "pid.txt");
-    const probeTimeoutMs = Math.max(20000, getSelfTestWaitMs());
+    const probeTimeoutMs = Math.min(Math.max(20000, getSelfTestWaitMs()), MaxSelfTestWaitMs - 30000);
     const sleepMs = probeTimeoutMs + 30000;
     const code = `require('fs').writeFileSync(process.argv[1], String(process.pid)); setTimeout(() => {}, ${sleepMs})`;
     let delivered = 0;
