@@ -10,7 +10,8 @@ namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
 /// <summary>
 /// A method group of a struct instance <c>[GpuDeviceFunction]</c> (delegate assignment, StackLinq stage, bare or
 /// parenthesized) is reported with <c>GSH0003</c> at the group span by both analyzer and generator, while invoked
-/// parenthesized calls, reduced extension method groups, and <c>nameof</c> are not.
+/// parenthesized calls and <c>nameof</c> are not. A method group of an extension method on a struct is not valid C#
+/// (CS1113, CS0123), so it needs no control.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class InstanceMethodGroupDiagnosticsTests
@@ -97,10 +98,9 @@ public class InstanceMethodGroupDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.HappyPath)]
-    public async Task InstanceDeviceFunction_ParenthesizedCallExtensionGroupAndNameof_ReportNoGsh0003(string dialect)
+    public async Task InstanceDeviceFunction_ParenthesizedCallAndNameof_ReportNoGsh0003(string dialect)
     {
         const string source = """
-            using System;
             using Kassyi.GSharp.Core;
 
             namespace InstanceMethodGroupControls;
@@ -113,12 +113,6 @@ public class InstanceMethodGroupDiagnosticsTests
                 public int Get() => X;
             }
 
-            public static class CounterExtensions
-            {
-                [GpuDeviceFunction]
-                public static int ExtGet(this in Counter c) => c.X;
-            }
-
             public static partial class Kernels
             {
                 [GpuKernel]
@@ -126,14 +120,18 @@ public class InstanceMethodGroupDiagnosticsTests
                 {
                     var s = new Counter { X = 3 };
                     int direct = ((s.Get))();
-                    Func<int> ext = s.ExtGet;
                     int nameLen = nameof(s.Get).Length;
-                    r[ThreadIndex.X] = direct + ext() + nameLen;
+                    r[ThreadIndex.X] = direct + nameLen;
                 }
             }
             """;
 
-        var run = await KernelDiagnostics.RunCompilationAsync(RoslynTestUtility.CreateCompilation(source), dialect);
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        Assert.DoesNotContain(
+            compilation.GetDiagnostics(),
+            static d => d.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error);
+
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
 
         Assert.DoesNotContain(run.Analyzer, static d => d.Id == GSharpDiagnostics.UnsupportedSyntax.Id);
         Assert.DoesNotContain(run.Generator, static d => d.Id == GSharpDiagnostics.UnsupportedSyntax.Id);
