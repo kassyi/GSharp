@@ -286,7 +286,9 @@ public static partial class GpuBigIntDivRem
 
         public InverseSqrtDoublingBuffers(GpuBigUInt y) => _y = y;
 
-        /// <summary><c>Y</c>: the stage of <c>p</c> words in the top <c>p</c> words, zeros below (caller owned).</summary>
+        /// <summary>
+        /// <c>Y</c>: the stage of <c>p</c> words in the top <c>p</c> words, zeros below. The caller owns it.
+        /// </summary>
         public GpuBigUInt Y => _y;
 
         /// <summary><c>Y^2</c>.</summary>
