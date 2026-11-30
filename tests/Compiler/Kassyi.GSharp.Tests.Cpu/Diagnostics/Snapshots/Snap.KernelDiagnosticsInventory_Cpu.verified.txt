@@ -33,6 +33,7 @@
 (44,23)-(44,30) GSH0003 analyzer: The syntax 'SpreadElement' is not supported in GSharp GPU kernels
 
 ## Diagnostics/WithExpressionUnsupported.cu.cs
+(42,35)-(42,57) GSH0112 analyzer: Parameter 'source' of device function 'WithExpressionUnsupportedKernels.ClassRecord' has the type 'WithRecordClass', which holds references to managed objects and has no device representation. Pass the values the code reads, or structs, instead.
 (44,20)-(44,41) GSH0003 analyzer: The syntax 'with expression on a reference type (heap allocation)' is not supported in GSharp GPU kernels
 (62,44)-(62,49) GSH0003 analyzer: The syntax 'with expression assigning the [GpuReadOnly] member 'Fixed'' is not supported in GSharp GPU kernels
 

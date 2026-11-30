@@ -78,7 +78,17 @@ internal static class KernelDeclaration
     /// span, the value of a <see cref="Nullable{T}"/>, an element of a tuple; otherwise <see langword="null"/>. GSH0112
     /// reports it, except <c>dynamic</c>, which GSH0003 reports.
     /// </summary>
-    public static ITypeSymbol? FindManagedReference(ITypeSymbol type)
+    public static ITypeSymbol? FindManagedReference(ITypeSymbol type) => FindManagedReference(type, skipDelegates: false);
+
+    /// <summary>
+    /// The reference type that makes a device function parameter of <paramref name="type"/> have no device
+    /// representation: <see cref="FindManagedReference(ITypeSymbol)"/> without the delegates, which a device function
+    /// takes as a callable value.
+    /// </summary>
+    public static ITypeSymbol? FindDeviceFunctionManagedReference(ITypeSymbol type) =>
+        FindManagedReference(type, skipDelegates: true);
+
+    private static ITypeSymbol? FindManagedReference(ITypeSymbol type, bool skipDelegates)
     {
         var element = type.UnwrapNullable();
         while (element.TryGetArrayLikeElementType(out var inner))
@@ -90,11 +100,14 @@ internal static class KernelDeclaration
         {
             return tuple.TupleElements
                 .AsStackEnumerable()
-                .Select(static field => FindManagedReference(field.Type))
+                .Select(skipDelegates, static (field, skip) => FindManagedReference(field.Type, skip))
                 .FirstOrDefault(static reference => reference is not null);
         }
 
-        return element is { IsReferenceType: true } and not (ITypeParameterSymbol or IErrorTypeSymbol) ? element : null;
+        return element is { IsReferenceType: true } and not (ITypeParameterSymbol or IErrorTypeSymbol) &&
+               !(skipDelegates && element.TypeKind == TypeKind.Delegate)
+            ? element
+            : null;
     }
 
     /// <summary>The text of GSH0111 that names <paramref name="placement"/>.</summary>

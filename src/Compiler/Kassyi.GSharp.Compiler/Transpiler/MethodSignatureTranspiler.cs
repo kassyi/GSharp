@@ -212,8 +212,26 @@ internal static class MethodSignatureTranspiler
             return;
         }
 
+        var isKernel = methodSymbol.HasAttribute(KnownAttributes.GpuKernel);
         foreach (var parameter in methodSymbol.Parameters)
         {
+            // A device function parameter that holds a reference to a managed object has no C++ type (GSH0112, which the
+            // analyzer reports as well; object, Delegate and dynamic are GSH0003)
+            if (!isKernel &&
+                KernelDeclaration.FindDeviceFunctionManagedReference(parameter.Type) is { } reference &&
+                GpuCodeConstraints.GetRuntimeOnlyTypeName(reference) is null &&
+                !GpuCodeConstraints.IsHeapObjectType(parameter.Type) &&
+                parameter.TryGetDeclaringSyntax<ParameterSyntax>(out var referenceSyntax))
+            {
+                context.Reporter.Fail(
+                    GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation,
+                    referenceSyntax,
+                    parameter.Name,
+                    $"device function '{methodSymbol.ContainingType.Name}.{methodSymbol.Name}'",
+                    IteratorTypeResolver.FormatType(parameter.Type));
+                continue;
+            }
+
             if (!GpuCodeConstraints.IsFunctionPointer(parameter.Type) ||
                 !parameter.TryGetDeclaringSyntax<ParameterSyntax>(out var paramSyntax) ||
                 paramSyntax.Type is not { } typeSyntax)

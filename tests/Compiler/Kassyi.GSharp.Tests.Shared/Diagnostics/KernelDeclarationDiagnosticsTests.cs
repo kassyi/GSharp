@@ -288,7 +288,7 @@ public class KernelDeclarationDiagnosticsTests
 
     private static string Gsh0112(string parameter, string kernel, string type) =>
         $"Parameter '{parameter}' of kernel '{kernel}' has the type '{type}', which holds " +
-        "references to managed objects and has no device representation. Pass the values the kernel reads, or " +
+        "references to managed objects and has no device representation. Pass the values the code reads, or " +
         "structs, instead.";
 
     private static IReadOnlyList<(int StartLine, int StartColumn, int EndLine, int EndColumn, string Message)>
