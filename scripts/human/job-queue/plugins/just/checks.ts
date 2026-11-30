@@ -187,12 +187,35 @@ function checkJustfileEnvExposures(assert: AssertModule): void {
     ],
     ["just_executable call", ["test:", "    {{just_executable()}} trap"], ['line 2: recipe "test" body runs just']],
     ["just call", ["test:", "    just trap"], ['line 2: recipe "test" body runs just']],
+    ["just by path", ["test:", "    /usr/bin/just trap"], ['line 2: recipe "test" body runs just']],
+    ["just.exe", ["test:", "    just.exe trap"], ['line 2: recipe "test" body runs just']],
+    ["just by Windows path", ["test:", "    C:\\bin\\just trap"], ['line 2: recipe "test" body runs just']],
+    ["just split by a continuation", ["test:", "    ju\\", "    st trap"], ['line 2: recipe "test" body runs just']],
+    [
+      "attached dotnet -e option",
+      ["test:", `    dotnet test -e${target}=1`],
+      [`line 2: recipe "test" body mentions ${target}`],
+    ],
+    ["dependency after a quoted #", ['test: (setup "a#b") trap', "    echo ok", ...trapRecipe], [`line 4: ${trapHit}`]],
+    [
+      "comment ending in a backslash",
+      ["# C:\\tools\\", "test: trap", "    echo ok", ...trapRecipe],
+      [`line 5: ${trapHit}`],
+    ],
     [
       "just call in a dependency",
       ["test: other", "    echo ok", "other:", "    @just trap"],
       ['line 4: recipe "other" (run by a shared recipe) body runs just'],
     ],
   ];
+  // Regular-expression characters in a name are literal
+  const named = (lines: string[], name: string): string[] =>
+    justfileReader.envExposures(lines.join(String.fromCharCode(10)), shared, [name]);
+  assert.deepStrictEqual(named(["export AXB := 1"], "A.B"), [], "a dot in a name is not a wildcard");
+  assert.deepStrictEqual(named(["export A.B := 1"], "A.B"), ["line 1: top-level mentions A.B"], "a dot in a name");
+  assert.deepStrictEqual(named(["export F(X := 1"], "F(X"), ["line 1: top-level mentions F(X"], "a ( in a name");
+  assert.deepStrictEqual(named(["export A-B := 1"], "A-B"), ["line 1: top-level mentions A-B"], "a - in a name");
+  assert.deepStrictEqual(named(["export AB := 1"], "A-B"), [], "a - in a name is not a range");
   for (const [label, lines, expected] of unsafeCases) {
     assert.deepStrictEqual(find(lines), expected, label);
   }

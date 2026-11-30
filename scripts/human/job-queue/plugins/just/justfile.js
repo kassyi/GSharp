@@ -227,10 +227,30 @@ function parseRecipeHeader(line) {
   return null;
 }
 
+/** The text without a trailing `#` comment; a `#` inside quotes stays. */
+function withoutComment(text) {
+  let quote = null;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quote !== null) {
+      if (quote === '"' && c === '\\') {
+        i++;
+      } else if (c === quote) {
+        quote = null;
+      }
+    } else if (c === '"' || c === "'" || c === '`') {
+      quote = c;
+    } else if (c === '#') {
+      return text.slice(0, i);
+    }
+  }
+  return text;
+}
+
 /** The recipe names a header's dependency text lists: `a (b "x") && c` gives a, b, c (`m::r` gives r). */
 function dependencyNames(rest) {
   const names = [];
-  for (const token of splitRecipeParameters(rest.replace(/#.*$/, '').replace(/&&/g, ' '))) {
+  for (const token of splitRecipeParameters(withoutComment(rest).replace(/&&/g, ' '))) {
     const match = /^\(?\s*(?:[A-Za-z_][\w-]*::)*([A-Za-z_][\w-]*)/.exec(token);
     if (match !== null) {
       names.push(match[1]);
@@ -250,7 +270,9 @@ function logicalLines(justfile) {
     let text = physical[i];
     let tight = text;
     const lineNo = i + 1;
-    while (text.endsWith('\\') && i + 1 < physical.length) {
+    // Only an indented (recipe body) line continues, and only onto an indented line; a comment or top-level line does not
+    const indented = /^\s+\S/;
+    while (indented.test(text) && text.endsWith('\\') && i + 1 < physical.length && indented.test(physical[i + 1])) {
       const next = physical[++i].trimStart();
       text = text.slice(0, -1) + ' ' + next;
       tight = tight.slice(0, -1) + next;
@@ -317,11 +339,12 @@ function splitJustfile(justfile) {
 function envExposures(justfile, recipes, names) {
   const namePatterns = names.map((name) => ({
     name,
-    pattern: new RegExp(`(?<![A-Za-z0-9_])${name.replace(/[\^$.*+?()[\]{}|-]/g, '\$&')}(?![A-Za-z0-9_])`, 'i'),
+    pattern: new RegExp(`(?<![0-9_])${name.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&')}(?![A-Za-z0-9_])`, 'i'),
   }));
   const unsafeSetting = /^set\s+(export|dotenv[-_][A-Za-z0-9_-]*)(?:\s|:=|#|$)/i;
   const include = /^(import|mod)\??(?:\s|$)/;
-  const runsJust = /just_executable\s*\(|(?:^|[\s;&|(@`'"])just(?=\s|$|['"`);&|])/;
+  // A call through a variable (`{{j}} ...`) is out of scope.
+  const runsJust = /just_executable\s*\(|(?:^|[\s;&|(@`'"/\\])just(?=[\s.]|$|['"`);&|])/;
   const findings = [];
   const checkNames = (entry, where) => {
     for (const { name, pattern } of namePatterns) {
@@ -368,7 +391,7 @@ function envExposures(justfile, recipes, names) {
     checkNames(recipe.header, `${via} header`);
     for (const entry of recipe.body) {
       checkNames(entry, `${via} body`);
-      if (runsJust.test(entry.text)) {
+      if (runsJust.test(entry.text) || runsJust.test(entry.tight)) {
         findings.push(`line ${entry.lineNo}: ${via} body runs just`);
       }
     }
