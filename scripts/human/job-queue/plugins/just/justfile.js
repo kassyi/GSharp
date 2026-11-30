@@ -122,18 +122,203 @@ function recipeBodies(justfile, recipe) {
   return bodies;
 }
 
-/** The parameter names of the recipe (`test *args="":` gives args); empty if the recipe is absent. */
-function recipeParameters(justfile, recipe) {
-  const header = new RegExp(`^@?${recipe.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&')}(\\s[^\\n]*)?:\\s*$`, 'm');
-  const match = header.exec(justfile.replace(/\r\n/g, '\n'));
-  const names = [];
-  for (const word of (match?.[1] ?? '').trim().split(/\s+/)) {
-    const name = /^[*+$]*(\w+)/.exec(word);
-    if (name !== null) {
-      names.push(name[1]);
+/** Splits recipe header parameters on whitespace outside quotes and parentheses. */
+function splitRecipeParameters(text) {
+  const tokens = [];
+  let current = '';
+  let quote = null;
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quote !== null) {
+      current += c;
+      if (quote === '"' && c === '\\' && i + 1 < text.length) {
+        current += text[++i];
+      } else if (c === quote) {
+        quote = null;
+      }
+      continue;
+    }
+    if (c === '"' || c === "'" || c === '`') {
+      quote = c;
+      current += c;
+    } else if (c === '(') {
+      depth++;
+      current += c;
+    } else if (c === ')') {
+      depth = Math.max(0, depth - 1);
+      current += c;
+    } else if (depth === 0 && /\s/.test(c)) {
+      if (current !== '') {
+        tokens.push(current);
+        current = '';
+      }
+    } else {
+      current += c;
     }
   }
+  if (current !== '') {
+    tokens.push(current);
+  }
+  return tokens;
+}
+
+/** The parameter names of the recipe (`test *args="":` gives args); empty if the recipe is absent. */
+function recipeParameters(justfile, recipe) {
+  const header = new RegExp(`^@?${recipe.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&')}(\\s[^\\n]*)?:\\s*$`);
+  const names = [];
+  for (const line of justfile.replace(/\r\n/g, '\n').split('\n')) {
+    if (/:=/.test(line)) {
+      continue;
+    }
+    const match = header.exec(line);
+    if (match === null) {
+      continue;
+    }
+    for (const token of splitRecipeParameters((match[1] ?? '').trim())) {
+      const name = /^[*+$]*([A-Za-z_][\w-]*)/.exec(token);
+      if (name !== null) {
+        names.push(name[1]);
+      }
+    }
+    break;
+  }
   return names;
+}
+
+/** Parses a non-indented recipe header line, returning its name or null for statements, assignments, or other lines. */
+function parseRecipeHeaderName(line) {
+  if (/^\s/.test(line)) {
+    return null;
+  }
+  if (/^(?:set|alias|import\??|mod\??)(?:\s|$)/.test(line)) {
+    return null;
+  }
+  if (/^(?:export\s+)?[A-Za-z_][A-Za-z0-9_-]*\s*:=/.test(line)) {
+    return null;
+  }
+  const match = /^@?([A-Za-z_][A-Za-z0-9_-]*)(?:\s|:)/.exec(line);
+  if (match === null) {
+    return null;
+  }
+  let quote = null;
+  const start = match[1].length + (line.startsWith('@') ? 1 : 0);
+  for (let i = start; i < line.length; i++) {
+    const c = line[i];
+    if (quote !== null) {
+      if (quote === '"' && c === '\\' && i + 1 < line.length) {
+        i++;
+      } else if (c === quote) {
+        quote = null;
+      }
+      continue;
+    }
+    if (c === '"' || c === "'" || c === '`') {
+      quote = c;
+    } else if (c === '#') {
+      return null;
+    } else if (c === ':' && line[i + 1] !== '=') {
+      return match[1];
+    }
+  }
+  return null;
+}
+
+/**
+ * Reports where a justfile could expose any environment variable in `names` (case-insensitively) to `recipes`:
+ * - any mention at top level (outside comments and recipes),
+ * - any mention in a target recipe's attributes, header, or body,
+ * - any `set export` or `set dotenv-*` setting anywhere at top level.
+ */
+function envExposures(justfile, recipes, names) {
+  const recipeSet = new Set(recipes);
+  const namePatterns = names.map((name) => ({
+    name,
+    pattern: new RegExp(`(?<![A-Za-z0-9_])${name.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&')}(?![A-Za-z0-9_])`, 'i'),
+  }));
+  const unsafeSetting = /^set\s+(export|dotenv-[a-z0-9_-]*)(?:\s|:=|#|$)/i;
+  const findings = [];
+
+  const checkNames = (line, lineNo, where) => {
+    for (const { name, pattern } of namePatterns) {
+      if (pattern.test(line)) {
+        findings.push(`line ${lineNo}: ${where} mentions ${name}`);
+      }
+    }
+  };
+
+  const checkTopLevelLine = (line, lineNo) => {
+    const setting = unsafeSetting.exec(line);
+    if (setting !== null) {
+      findings.push(`line ${lineNo}: set ${setting[1]}`);
+    }
+    checkNames(line, lineNo, 'top-level');
+  };
+
+  const lines = justfile.replace(/\r\n/g, '\n').split('\n');
+  let currentRecipe = null;
+  let pendingAttributes = [];
+  let inAttribute = false;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const lineNo = i + 1;
+
+    if (currentRecipe !== null) {
+      if (line === '' || /^\s/.test(line)) {
+        if (recipeSet.has(currentRecipe) && line !== '') {
+          checkNames(line, lineNo, `recipe "${currentRecipe}" body`);
+        }
+        continue;
+      }
+      currentRecipe = null;
+    }
+
+    if (inAttribute) {
+      pendingAttributes.push({ line, lineNo });
+      if (line.includes(']')) {
+        inAttribute = false;
+      }
+      continue;
+    }
+
+    if (/^\s*$/.test(line) || /^\s*#/.test(line)) {
+      continue;
+    }
+
+    if (/^\[/.test(line)) {
+      pendingAttributes.push({ line, lineNo });
+      if (!line.includes(']')) {
+        inAttribute = true;
+      }
+      continue;
+    }
+
+    const recipeName = parseRecipeHeaderName(line);
+    if (recipeName !== null) {
+      if (recipeSet.has(recipeName)) {
+        for (const attr of pendingAttributes) {
+          checkNames(attr.line, attr.lineNo, `recipe "${recipeName}" attribute`);
+        }
+        checkNames(line, lineNo, `recipe "${recipeName}" header`);
+      }
+      pendingAttributes = [];
+      currentRecipe = recipeName;
+      continue;
+    }
+
+    for (const attr of pendingAttributes) {
+      checkTopLevelLine(attr.line, attr.lineNo);
+    }
+    pendingAttributes = [];
+    checkTopLevelLine(line, lineNo);
+  }
+
+  for (const attr of pendingAttributes) {
+    checkTopLevelLine(attr.line, attr.lineNo);
+  }
+
+  return findings;
 }
 
 /**
@@ -191,6 +376,7 @@ module.exports = {
   runJustDryRun,
   buildDryRunQueuePattern,
   buildQueueLinePattern,
+  envExposures,
   justVariables,
   recipeBodies,
   recipeParameters,
