@@ -81,15 +81,17 @@ internal static class TypeLayoutCalculator
     private static TypeLayout GetDeviceStructLayout(INamedTypeSymbol namedStruct, ITranspilerDialect dialect,
         StructPath? path)
     {
-        using var step = StructPath.Enter(path, namedStruct);
-        if (step.IsCycle)
+        using (var step = StructPath.Enter(path, namedStruct))
         {
-            // [WHY] A struct that holds itself is CS0523; any size lets the walk end
-            return new TypeLayout(4, 4);
+            if (step.IsCycle)
+            {
+                // [WHY] A struct that holds itself is CS0523; any size lets the walk end
+                return new TypeLayout(4, 4);
+            }
         }
 
-        StructLayoutReader.Read(namedStruct, out var kind, out var pack, out var explicitSize);
-        return ComputeDeviceStructLayout(namedStruct, dialect, kind, pack, explicitSize, fields: null, step.Path);
+        // The step above is left, so the struct is entered once, by the layout that the table keeps
+        return GetStructLayout(namedStruct, dialect, path).Device;
     }
 
 
@@ -102,10 +104,16 @@ internal static class TypeLayoutCalculator
     public static StructLayoutInfo GetStructLayout(INamedTypeSymbol structType, ITranspilerDialect dialect,
         StructPath? path = null)
     {
+        if (StructLayoutCache.TryGet(structType, dialect, out var cached))
+        {
+            return cached;
+        }
+
         // [WHY] Already on the path only when a caller asks again for a struct it is laying out; the walks of the
         // fields below stop at it, and its host layout there is not known, so ClassifyTransfer returns before it asks
         // for the fields' transfer classes: this layout ends either way
         using var step = StructPath.Enter(path, structType);
+        var cutsBefore = step.Path.CutCount;
         StructLayoutReader.Read(structType, out var kind, out var pack, out var explicitSize);
 
         // 1. Device (D)
@@ -129,7 +137,14 @@ internal static class TypeLayoutCalculator
             ? TransferClass.Unsupported
             : TransferClassifier.ClassifyTransfer(dialect, deviceLayout, deviceFields, hostLayout, step.Path);
 
-        return new StructLayoutInfo(kind, pack, deviceLayout, deviceFields, hostLayout, transfer, unsupported);
+        var layout = new StructLayoutInfo(kind, pack, deviceLayout, deviceFields, hostLayout, transfer, unsupported);
+        if (!step.IsCycle && step.Path.CutCount == cutsBefore)
+        {
+            // [WHY] No walk below met a struct already on the path, so the layout does not depend on the path
+            StructLayoutCache.Add(structType, dialect, layout);
+        }
+
+        return layout;
     }
 
 

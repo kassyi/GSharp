@@ -1,0 +1,122 @@
+#nullable enable
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Kassyi.GSharp.Compiler.Layout;
+using Kassyi.GSharp.Tests.Shared.Helpers;
+using Microsoft.CodeAnalysis;
+using Xunit;
+using static Kassyi.GSharp.Tests.Shared.Layout.TypeLayoutTestHelper;
+
+namespace Kassyi.GSharp.Tests.Shared.Layout;
+
+/// <summary>
+/// The layout of a struct is computed once per dialect: the time of <see cref="TypeLayoutCalculator.GetStructLayout"/>
+/// follows the number of distinct structs, not the number of paths into them, and a struct that holds itself (CS0523)
+/// keeps the layout it has without the table.
+/// </summary>
+[Category(TestCategory.Compiler)]
+[TestTarget(ExecutionTarget.CpuExecution)]
+public class StructLayoutCacheTests
+{
+    // D_n holds D_(n-1) twice: 2^n leaves, and 4^n visits when each level computes the layout of both fields from the
+    // layout, the validation and the transfer class
+    [Fact(Timeout = 30_000)]
+    [Scenario(TestScenario.Boundary)]
+    public async Task GetStructLayout_DiamondDepth20_Completes()
+    {
+        var source = new StringBuilder("public struct D0 { public int X; }\n");
+        for (var level = 1; level <= 20; level++)
+        {
+            source.Append($"public struct D{level} {{ public D{level - 1} A; public D{level - 1} B; }}\n");
+        }
+
+        var compilation = RoslynTestUtility.CreateCompilation(source.ToString());
+        var head = GetType(compilation, "D20");
+
+        var layout = await Task.Run(() => TypeLayoutCalculator.GetStructLayout(head, s_cudaDialect));
+
+        Assert.Equal(4 * (1 << 20), layout.Device.Size);
+    }
+
+    [Fact(Timeout = 30_000)]
+    [Scenario(TestScenario.Boundary)]
+    public async Task GetStructLayout_ChainDepth200_Completes()
+    {
+        var source = new StringBuilder("public struct S0 { public int X; }\n");
+        for (var level = 1; level <= 200; level++)
+        {
+            source.Append($"public struct S{level} {{ public S{level - 1} Inner; public int X; }}\n");
+        }
+
+        var compilation = RoslynTestUtility.CreateCompilation(source.ToString());
+        var head = GetType(compilation, "S200");
+
+        var layout = await Task.Run(() => TypeLayoutCalculator.GetStructLayout(head, s_cpuDialect));
+
+        Assert.Equal(4 * 201, layout.Device.Size);
+        Assert.Equal(4 * 201, layout.Host.Size);
+    }
+
+    // The issue's shape: a generic struct nested 70 levels deep as a kernel parameter
+    [Fact(Timeout = 60_000)]
+    [Scenario(TestScenario.Boundary)]
+    public async Task RunGenerator_GenericParameterNested70_Completes()
+    {
+        var type = string.Concat(Enumerable.Repeat("W<", 70)) + "int" + string.Concat(Enumerable.Repeat(">", 70));
+        var source = $$"""
+            using Kassyi.GSharp.Core;
+
+            public struct W<T> where T : struct { public T Inner; }
+
+            public static partial class LayoutDepthKernels
+            {
+                [GpuKernel]
+                public static void DeepGenericKernel({{type}}[] data) { }
+            }
+            """;
+
+        var (_, output, _) = await Task.Run(() => GeneratorTestRunner.RunGenerator(source));
+
+        Assert.NotEmpty(output.SyntaxTrees);
+    }
+
+    // A<B<A<...>>> holds itself through B (CS0523): A is laid out one way on its own (16, B being cut at the second A)
+    // and another way inside B (4, A being cut at the second B). The layout of A must not depend on which was asked first
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void GetStructLayout_CyclicPairAskedFromTheOtherStruct_KeepsTheLayoutOfAskingAloneAsked()
+    {
+        const string Source = """
+            public struct A { public B Held; }
+            public struct B { public A Held; public int X1; public int X2; public int X3; }
+            """;
+        var compilation = RoslynTestUtility.CreateCompilation(Source);
+        var a = GetType(compilation, "A");
+        var b = GetType(compilation, "B");
+
+        var bFirst = TypeLayoutCalculator.GetStructLayout(b, s_cudaDialect);
+        var aAfterB = TypeLayoutCalculator.GetStructLayout(a, s_cudaDialect);
+
+        Assert.Equal((16, 16), (bFirst.Device.Size, aAfterB.Device.Size));
+    }
+
+    // The table holds a layout per dialect: the vector types of CUDA and of the C++ build differ in alignment
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void GetStructLayout_SameStructUnderTwoDialects_KeepsEachLayout()
+    {
+        var compilation = RoslynTestUtility.CreateCompilation("public struct V { public byte A; public Kassyi.GSharp.Core.Float2 B; }");
+        var structType = GetType(compilation, "V");
+
+        var cuda = TypeLayoutCalculator.GetStructLayout(structType, s_cudaDialect);
+        var cpu = TypeLayoutCalculator.GetStructLayout(structType, s_cpuDialect);
+        var cudaAgain = TypeLayoutCalculator.GetStructLayout(structType, s_cudaDialect);
+
+        Assert.Equal((16, 8, 12, 4), (cuda.Device.Size, cuda.Device.Alignment, cpu.Device.Size, cpu.Device.Alignment));
+        Assert.Equal(cuda, cudaAgain);
+    }
+
+    private static INamedTypeSymbol GetType(Compilation compilation, string name) =>
+        Assert.IsAssignableFrom<INamedTypeSymbol>(compilation.GetTypeByMetadataName(name));
+}
