@@ -240,7 +240,7 @@ public class GpuBigIntContextTests
     {
         // A failure while the memory manager frees its buffers is reported by Dispose, not dropped.
         // The buffer is freed behind the manager's back, so the manager's own free fails.
-        // mutant: GpuWorkspace.cs:390 `exceptions?.Add(ex)` removed
+        // mutant: GpuWorkspace.cs:428 `exceptions?.Add(ex)` removed (in DisposeMember)
         CudaCapability.EnsureGpuAvailable();
         var workspace = new GpuWorkspace(4);
         GpuBigUInt value;
@@ -254,6 +254,28 @@ public class GpuBigIntContextTests
         {
             Assert.Throws<AggregateException>(workspace.Dispose);
         }
+    }
+
+    [SkippableFact]
+    [Category(TestCategory.Stdlib)]
+    [Scenario(TestScenario.SadPath)]
+    public void Dispose_AfterAnInvalidatedUserCapture_KeepsTheOriginalException()
+    {
+        // A device read inside a capture the user started on the workspace stream invalidates the capture and throws.
+        // Disposing the workspace in the unwinding using must not replace that exception with the error of ending the
+        // abandoned capture.
+        // mutant: CaptureChecks.cs EndLeakedCapture throws the result of cuStreamEndCapture also for an Invalidated status
+        CudaCapability.EnsureGpuAvailable();
+        var raised = Record.Exception(() =>
+        {
+            using var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+            using var value = new GpuBigUInt(workspace, 4);
+            workspace.Provider.BeginCapture(workspace.Stream);
+            workspace.Provider.ReadWord(value.DevicePointer, 0, workspace.Stream);
+        });
+
+        var cuda = Assert.IsType<CudaException>(raised);
+        Assert.NotEqual(CUresult.CudaErrorStreamCaptureInvalidated, cuda.Result);
     }
 
     /// <summary>

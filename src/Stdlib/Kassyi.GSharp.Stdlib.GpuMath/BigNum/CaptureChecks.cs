@@ -40,7 +40,7 @@ internal static class CaptureChecks
 
     // Ends a capture that is still running on stream (a failure path left it so) and destroys the graph that comes of
     // it. Used for the capture stream and for the workspace stream. A failing end is thrown after the graph is
-    // destroyed.
+    // destroyed, except the invalidation of an invalidated capture.
     public static void EndLeakedCapture(IntPtr stream)
     {
         if (CudaDriverApi.cuStreamIsCapturing(stream, out var status) != CUresult.CudaSuccess ||
@@ -53,6 +53,13 @@ internal static class CaptureChecks
         if (leakedGraph != IntPtr.Zero)
         {
             CudaDriverApi.cuGraphDestroy(leakedGraph);
+        }
+
+        // Ending an invalidated capture reports the invalidation it ends: that is expected, and the exception that
+        // invalidated it is the one the caller sees
+        if (status == CUstreamCaptureStatus.Invalidated && ended == CUresult.CudaErrorStreamCaptureInvalidated)
+        {
+            return;
         }
 
         CudaException.ThrowIfError(ended);

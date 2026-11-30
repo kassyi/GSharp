@@ -329,8 +329,8 @@ public sealed class GraphOwnershipTests : IDisposable
     public void Deferral_IsUsedOnlyByTheCapturingThread()
     {
         // While a capture runs, another thread that frees a buffer of the workspace is not part of the capture: its
-        // buffer goes to the shared pool, not to the graph. The capturing thread's own free is deferred (m3).
-        // mutant: DefaultGpuMemoryManager.CurrentSession without the thread check (the other thread's free is deferred)
+        // buffer goes to the shared pool, not to the graph. The capturing thread's own free is deferred.
+        // mutant: CaptureSessionSlot.cs:23 `session.ThreadId == Environment.CurrentManagedThreadId` removed from Current (the other thread's free is deferred)
         var manager = (DefaultGpuMemoryManager)Workspace.MemoryManager;
         var deferral = manager.Sessions.Begin();
         var start = Workspace.GetMemoryStatistics();
