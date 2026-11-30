@@ -84,7 +84,7 @@ public class GpuBigIntModPowTests
         using var m = new GpuBigUInt(ctx, mArr);
         using var result = new GpuBigUInt(ctx, NumWords);
 
-        // mutant: ModPowZeroSyncController.cs:228 `e == 0 && i == expWords - 1` -> `e != 0 && ...`
+        // mutant: ModPowZeroSyncController.cs:220 `e == 0 && i == expWords - 1` -> `e != 0 && ...`
         // (the last word would stop after its first bit)
         GpuBigIntDivRem.ModPow(a, e, m, result);
 
@@ -266,7 +266,9 @@ public class GpuBigIntModPowTests
             // `CaptureChecks.ThrowIfCapturing(baseVal.Workspace, "The bit length of the modulus and the exponent");`
             // -> removed
             Assert.Throws<NotSupportedException>(() => GpuBigIntDivRem.ModPow(a, e, m, result));
-            Assert.True(CaptureChecks.IsCapturing(ctx));
+            // IsCapturing is also true for an invalidated capture, so ask the driver for exactly Active
+            Assert.Equal(CUresult.CudaSuccess, CudaDriverApi.cuStreamIsCapturing(ctx.Stream, out var status));
+            Assert.Equal(CUstreamCaptureStatus.Active, status);
         }
         finally
         {

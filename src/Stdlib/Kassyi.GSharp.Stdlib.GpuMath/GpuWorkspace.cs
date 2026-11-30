@@ -39,7 +39,8 @@ public class GpuWorkspace : IGpuResourceScope
     public IGpuExecutionProvider Provider => GSharpKernelProvider.Instance;
 
     /// <summary>
-    /// Gets the dedicated CUDA Stream for this context, used for operations and CUDA Graph playback.
+    /// Gets the dedicated CUDA Stream for this context, used for operations, CUDA Graph playback and captures
+    /// started on it.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -53,7 +54,7 @@ public class GpuWorkspace : IGpuResourceScope
     /// cannot be tracked: buffers freed during it stay parked until disposal, and allocations come only from the pool.
     /// </para>
     /// </remarks>
-    public IntPtr Stream => _manager?.CurrentStream ?? _stream;
+    public IntPtr Stream => _manager?.Sessions.CurrentStream ?? _stream;
 
     // The workspace's own CUDA stream, ignoring any active capture session on the current thread.
     internal IntPtr BaseStream => _stream;
@@ -73,7 +74,7 @@ public class GpuWorkspace : IGpuResourceScope
     internal int DeviceOrdinal { get; }
 
     private readonly IntPtr _stream;
-    private readonly DefaultGpuMemoryManager? _manager; // the same object as MemoryManager
+    private readonly DefaultGpuMemoryManager? _manager;
     private int _disposed;
     private int _inverseSqrtDoublingRuns;
     private readonly List<IDisposable> _trackedResources = [];
@@ -87,10 +88,8 @@ public class GpuWorkspace : IGpuResourceScope
     /// <summary>
     /// Gets the memory manager for this context.
     /// </summary>
-    public IGpuMemoryManager MemoryManager
-    {
-        get;
-    }
+    public IGpuMemoryManager MemoryManager =>
+        _manager ?? throw new InvalidOperationException("The workspace has not been initialized.");
 
     /// <summary>
     /// Gets the device words through which unconverged on-device corrections are reported, or <see langword="null"/> in
@@ -272,7 +271,6 @@ public class GpuWorkspace : IGpuResourceScope
         try
         {
             _manager = new DefaultGpuMemoryManager(Provider, _stream);
-            MemoryManager = _manager;
             if (_stream != IntPtr.Zero)
             {
                 CorrectionStatus = new GpuCorrectionStatus(Provider, _stream, IsolatedContext.Handle);
@@ -370,45 +368,14 @@ public class GpuWorkspace : IGpuResourceScope
             // discarded graph instead of releasing memory.
             AbortLeakedCapture(exceptions);
             DisposeTrackedResources(exceptions);
-            try
-            {
-                // Before the memory manager, which owns the buffers of the constants.
-                Constants.Dispose();
-            }
-            catch (Exception ex)
-            {
-                exceptions?.Add(ex);
-            }
-
-            try
-            {
-                // The manager releases its buffers in stream order on _stream; DisposeEngineResources waits for those
-                // frees before it destroys the stream.
-                // Written out here (not '?.' in a helper) so that the ownership analyzer (GSH0022) sees the call.
-                if (_manager != null)
-                {
-                    _manager.Dispose();
-                }
-            }
-            catch (Exception ex)
-            {
-                exceptions?.Add(ex);
-            }
-
-            try
-            {
-                // Stream-ordered release of the device words; the page-locked slot goes back to the process-wide pool
-                // once no read copies into it.
-                // Written out here (not '?.' in a helper) so that the ownership analyzer (GSH0022) sees the call.
-                if (CorrectionStatus != null)
-                {
-                    CorrectionStatus.Dispose();
-                }
-            }
-            catch (Exception ex)
-            {
-                exceptions?.Add(ex);
-            }
+            // Before the memory manager, which owns the buffers of the constants.
+            DisposeMember(Constants, exceptions);
+            // The manager releases its buffers in stream order on _stream; DisposeEngineResources waits for those
+            // frees before it destroys the stream.
+            DisposeMember(_manager, exceptions);
+            // Stream-ordered release of the device words; the page-locked slot goes back to the process-wide pool
+            // once no read copies into it.
+            DisposeMember(CorrectionStatus, exceptions);
 
             DisposeEngineResources(exceptions);
         }
@@ -439,17 +406,22 @@ public class GpuWorkspace : IGpuResourceScope
 
         try
         {
-            // Check if stream was abandoned in a capturing state (e.g., due to an exception)
-            if (CudaDriverApi.cuStreamIsCapturing(_stream, out var captureStatus) == CUresult.CudaSuccess &&
-                captureStatus != CUstreamCaptureStatus.None)
-            {
-                // Abort and discard uncommitted graph to prevent cross-test / cross-task contamination
-                CudaDriverApi.cuStreamEndCapture(_stream, out var leakedGraph);
-                if (leakedGraph != IntPtr.Zero)
-                {
-                    CudaDriverApi.cuGraphDestroy(leakedGraph);
-                }
-            }
+            // Abort and discard an uncommitted graph of a stream abandoned in a capturing state (e.g., due to an
+            // exception), to prevent cross-test / cross-task contamination
+            CaptureChecks.EndLeakedCapture(_stream);
+        }
+        catch (Exception ex)
+        {
+            exceptions?.Add(ex);
+        }
+    }
+
+    // Disposes one owned member and collects its error, so that the next members are still released.
+    private static void DisposeMember(IDisposable? member, List<Exception>? exceptions)
+    {
+        try
+        {
+            member?.Dispose();
         }
         catch (Exception ex)
         {

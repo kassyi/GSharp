@@ -95,7 +95,7 @@ public sealed class GraphOwnershipTests : IDisposable
     public void EvaluateWithCudaGraph_ResultBelongsToTheCaller()
     {
         // EvaluateWithCudaGraph detaches the result from its internal graph: the caller owns it and returns it with
-        // Dispose, so ten evaluations leave the live count where it was (G2), and the expression stays usable.
+        // Dispose, so ten evaluations leave the live count where it was, and the expression stays usable.
         // mutant: EvaluateWithCudaGraph without DetachResult (the graph frees the value it returns)
         var expression = (GpuBigIntExpr)_a + _b;
         using (expression.EvaluateWithCudaGraph(Workspace))
@@ -332,7 +332,7 @@ public sealed class GraphOwnershipTests : IDisposable
         // buffer goes to the shared pool, not to the graph. The capturing thread's own free is deferred (m3).
         // mutant: DefaultGpuMemoryManager.CurrentSession without the thread check (the other thread's free is deferred)
         var manager = (DefaultGpuMemoryManager)Workspace.MemoryManager;
-        var deferral = manager.BeginDeferral();
+        var deferral = manager.Sessions.Begin();
         var start = Workspace.GetMemoryStatistics();
         GpuMemoryStatistics afterOtherThread;
         GpuMemoryStatistics afterOwn;
@@ -354,7 +354,7 @@ public sealed class GraphOwnershipTests : IDisposable
         }
         finally
         {
-            manager.ReturnDeferred(manager.EndDeferral(deferral).Buffers);
+            manager.ReturnDeferred(manager.Sessions.End(deferral).Buffers);
         }
 
         Assert.Equal(
@@ -400,7 +400,7 @@ public sealed class GraphOwnershipTests : IDisposable
         // mutant: AbortCapture without ThrowIfCleanupFailed (no AggregateException; the caller rethrows the original)
         var start = Workspace.GetMemoryStatistics();
         var manager = (DefaultGpuMemoryManager)Workspace.MemoryManager;
-        var deferral = manager.BeginDeferral();
+        var deferral = manager.Sessions.Begin();
         Workspace.Provider.BeginCapture(Workspace.Stream);
 
         var original = Record.Exception(

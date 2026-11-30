@@ -139,7 +139,7 @@ The value is negative.
 
 ## Stream
 
-Gets the dedicated CUDA Stream for this workspace, used for operations and CUDA Graph playback.
+Gets the dedicated CUDA Stream for this workspace, used for operations, CUDA Graph playback and captures started on it.
 
 ```csharp
 public IntPtr Stream { get; }

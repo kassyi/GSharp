@@ -7,8 +7,11 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
 internal static class ModPowZeroSyncController
 {
     // Interleaved sweep comparing CUDA Graph replay against the plain ladder loop across 1056 (33 words), 2048, and
-    // 8192 bits (#2346): 2..4 steps regress at 1056 bits (0.81x..0.95x ModPow), while >= 5 steps are faster at every
-    // measured width (1.01x..1.09x at 1056 bits, 1.10x..1.14x at 2048 bits, 1.22x..1.24x at 8192 bits).
+    // 8192 bits (#2346). The ratios below compare the ladder alone (graph replay vs plain loop; the setup before the
+    // ladder differs between runs by more than the gain, so the whole-ModPow ratio is noisier). At 1056 bits, 4 steps
+    // lose (0.98x and 0.99x) and 5 steps win (1.09x and 1.14x, the two 5-step cases); at 5 steps the graph also wins at
+    // 2048 bits (1.34x and 1.24x) and at 8192 bits (1.39x and 1.34x). 5 is the smallest step count that does not lose
+    // at any measured width.
     internal const int MinimumGraphSteps = 5;
 
     public static void Execute(GpuBigUInt baseVal, GpuBigUInt exp, GpuBigUInt mod, GpuBigUInt resultBuffer)
@@ -46,9 +49,6 @@ internal static class ModPowZeroSyncController
         GpuBigUInt tempResult = default;
         GpuBigUInt tempBase = default;
         GpuBigUInt reciprocalOfMod = default;
-        GpuBigUInt tempMul = default;
-        GpuBigUInt tempQ = default;
-        GpuBigUInt tempR = default;
         try
         {
             tempResult = new GpuBigUInt(workspace, 2 * n);
@@ -59,18 +59,10 @@ internal static class ModPowZeroSyncController
 
             reciprocalOfMod = ComputeModulusReciprocal(workspace, mod, n, modActualBits, targetBits, MarginBits / 32);
             tempBase = ReduceInitialBase(workspace, baseVal, mod, reciprocalOfMod, targetBits, aActualWords, n);
-            tempMul = new GpuBigUInt(workspace, 4 * n);
-            tempQ = new GpuBigUInt(workspace, 4 * n);
-            tempR = new GpuBigUInt(workspace, 4 * n);
-            return new LadderBuffers(
-                workspace, tempResult, tempBase, mod, reciprocalOfMod,
-                targetBits, aActualWords, tempMul, tempQ, tempR, n);
+            return new LadderBuffers(tempResult, tempBase, mod, reciprocalOfMod, targetBits, aActualWords, n);
         }
         catch
         {
-            tempR.Dispose();
-            tempQ.Dispose();
-            tempMul.Dispose();
             tempBase.Dispose();
             reciprocalOfMod.Dispose();
             tempResult.Dispose();
@@ -246,44 +238,78 @@ internal static class ModPowZeroSyncController
         return true;
     }
 
-    internal sealed class LadderBuffers(
-        GpuWorkspace workspace,
-        [TakesOwnership] GpuBigUInt tempResult,
-        [TakesOwnership] GpuBigUInt tempBase,
-        GpuBigUInt mod,
-        [TakesOwnership] GpuBigUInt reciprocalOfMod,
-        int targetBits,
-        int aActualWords,
-        [TakesOwnership] GpuBigUInt tempMul,
-        [TakesOwnership] GpuBigUInt tempQ,
-        [TakesOwnership] GpuBigUInt tempR,
-        int numWords) : IDisposable
+    internal sealed class LadderBuffers : IDisposable
     {
-        private readonly GpuBigUInt _tempResult = tempResult;
-        private readonly GpuBigUInt _tempBase = tempBase;
-        private readonly GpuBigUInt _reciprocalOfMod = reciprocalOfMod;
-        private readonly GpuBigUInt _tempMul = tempMul;
-        private readonly GpuBigUInt _tempQ = tempQ;
-        private readonly GpuBigUInt _tempR = tempR;
+        private readonly GpuBigUInt _tempResult;
+        private readonly GpuBigUInt _tempBase;
+        private readonly GpuBigUInt _mod;
+        private readonly GpuBigUInt _reciprocalOfMod;
+        private readonly GpuBigUInt _tempMul;
+        private readonly GpuBigUInt _tempQ;
+        private readonly GpuBigUInt _tempR;
+        private readonly int _targetBits;
+        private readonly int _aActualWords;
 
-        public GpuWorkspace Workspace => workspace;
+        // Takes the buffers of the arguments marked as owned, and allocates the three buffers of a step (4 * numWords
+        // words each) itself; when that fails, it releases the ones it made and the caller still owns the arguments.
+        public LadderBuffers(
+            [TakesOwnership] GpuBigUInt tempResult,
+            [TakesOwnership] GpuBigUInt tempBase,
+            GpuBigUInt mod,
+            [TakesOwnership] GpuBigUInt reciprocalOfMod,
+            int targetBits,
+            int aActualWords,
+            int numWords)
+        {
+            NumWords = numWords;
+            _mod = mod;
+            _targetBits = targetBits;
+            _aActualWords = aActualWords;
+            GpuBigUInt tempMul = default;
+            GpuBigUInt tempQ = default;
+            GpuBigUInt tempR = default;
+            try
+            {
+                tempMul = new GpuBigUInt(tempResult.Workspace, 4 * numWords);
+                tempQ = new GpuBigUInt(tempResult.Workspace, 4 * numWords);
+                tempR = new GpuBigUInt(tempResult.Workspace, 4 * numWords);
+            }
+            catch
+            {
+                tempR.Dispose();
+                tempQ.Dispose();
+                tempMul.Dispose();
+                throw;
+            }
+
+            _tempResult = tempResult;
+            _tempBase = tempBase;
+            _reciprocalOfMod = reciprocalOfMod;
+            _tempMul = tempMul;
+            _tempQ = tempQ;
+            _tempR = tempR;
+        }
+
+        public GpuWorkspace Workspace => _tempResult.Workspace;
 
         public GpuBigUInt TempResult => _tempResult;
 
-        public int NumWords => numWords;
+        public int NumWords { get; }
 
         public void Multiply()
         {
             GpuBigIntMath.Mul(_tempResult, _tempBase, _tempMul);
-            GpuBigIntDivRem.ReduceZeroSync(_tempMul, mod, _reciprocalOfMod, targetBits, aActualWords, _tempQ, _tempR);
-            _tempResult.CopyFrom(_tempR, numWords: 2 * numWords);
+            GpuBigIntDivRem.ReduceZeroSync(
+                _tempMul, _mod, _reciprocalOfMod, _targetBits, _aActualWords, _tempQ, _tempR);
+            _tempResult.CopyFrom(_tempR, numWords: 2 * NumWords);
         }
 
         public void Square()
         {
             GpuBigIntMath.Mul(_tempBase, _tempBase, _tempMul);
-            GpuBigIntDivRem.ReduceZeroSync(_tempMul, mod, _reciprocalOfMod, targetBits, aActualWords, _tempQ, _tempR);
-            _tempBase.CopyFrom(_tempR, numWords: 2 * numWords);
+            GpuBigIntDivRem.ReduceZeroSync(
+                _tempMul, _mod, _reciprocalOfMod, _targetBits, _aActualWords, _tempQ, _tempR);
+            _tempBase.CopyFrom(_tempR, numWords: 2 * NumWords);
         }
 
         public void Dispose()

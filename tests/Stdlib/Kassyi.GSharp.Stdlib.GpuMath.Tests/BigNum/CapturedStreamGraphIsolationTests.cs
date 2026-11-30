@@ -73,34 +73,9 @@ public sealed class CapturedStreamGraphIsolationTests : IDisposable
         WriteWords(b.Value, new BigInteger(7_919));
         WriteWords(c.Value, new BigInteger(42));
 
-        using var start = new ManualResetEventSlim(false);
-        using var done = new ManualResetEventSlim(false);
-        Exception? otherThreadError = null;
-        var hostBuffer = new int[16];
-
-        var otherThread = new Thread(() =>
-        {
-            start.Wait();
-            try
-            {
-                using var scope = new GpuKernelLoader.CudaContextScope();
-                using var deviceBuffer = new GpuBuffer<int>(16);
-                deviceBuffer.CopyToHost(hostBuffer);
-            }
-            catch (Exception ex)
-            {
-                otherThreadError = ex;
-            }
-            finally
-            {
-                done.Set();
-            }
-        });
-        otherThread.Start();
-
         var manager = (DefaultGpuMemoryManager)workspace.MemoryManager;
-        var observer = new LegacyCopyOnCaptureObserver(workspace, start, done);
-        manager.Observer = observer;
+        using var legacyCopy = new LegacyCopyOnCapture(workspace);
+        manager.Observer = legacyCopy.Observer;
         GpuBigIntExecutableGraph graph;
         try
         {
@@ -109,22 +84,21 @@ public sealed class CapturedStreamGraphIsolationTests : IDisposable
         finally
         {
             manager.Observer = null;
-            start.Set();
-            otherThread.Join();
+            legacyCopy.Finish();
         }
 
         using (graph)
         {
             // Coverage witness: the legacy copy ran while CompileToGraph's capture was active.
-            Assert.True(observer.Fired, "The memory observer never observed an active graph capture.");
+            Assert.True(legacyCopy.Observer.Fired, "The memory observer never observed an active graph capture.");
             // CompileToGraph records on a dedicated non-blocking stream so concurrent legacy copies succeed.
             // mutant: CapturedStreamGraph.cs:182 `graphProvider.BeginCapture(captureStream);`
             // -> `graphProvider.BeginCapture(workspace.BaseStream);`
             // mutant: CapturedStreamGraph.cs:11 `private const uint NonBlockingStreamFlag = 1;`
             // -> `private const uint NonBlockingStreamFlag = 0;`
-            // mutant: GpuWorkspace.cs:56 `public IntPtr Stream => _manager?.CurrentStream ?? _stream;`
+            // mutant: GpuWorkspace.cs:57 `public IntPtr Stream => _manager?.Sessions.CurrentStream ?? _stream;`
             // -> `public IntPtr Stream => _stream;`
-            Assert.Null(otherThreadError);
+            Assert.Null(legacyCopy.Error);
 
             graph.Execute();
             Assert.Equal(new BigInteger(1_000_003) * 7_919 + 42, graph.Result.ToBigInteger());
@@ -158,7 +132,7 @@ public sealed class CapturedStreamGraphIsolationTests : IDisposable
 
             // Driver allocation inside a capture must enqueue its zero-clear on the capture stream so every launch
             // sees zeroed memory, even after a previous launch dirtied the buffer.
-            // mutant: DefaultGpuMemoryManager.cs:95
+            // mutant: DefaultGpuMemoryManager.cs:93
             // `provider.ClearMemoryAsync(ptr, numWords, session?.Stream ?? stream);`
             // -> `provider.ClearMemoryAsync(ptr, numWords, stream);`
             for (var launch = 0; launch < 2; launch++)
@@ -200,7 +174,7 @@ public sealed class CapturedStreamGraphIsolationTests : IDisposable
         Assert.Equal(firstPtr, secondPtr);
 
         // Freeing a buffer during capture must record its zero-clear on the capture stream so reuse sees zeros.
-        // mutant: DefaultGpuMemoryManager.cs:216
+        // mutant: DefaultGpuMemoryManager.cs:214
         // `provider.ClearMemoryAsync(buffer.Pointer, buffer.TotalWords, session.Stream);`
         // -> `provider.ClearMemoryAsync(buffer.Pointer, buffer.TotalWords, stream);`
         for (var launch = 0; launch < 2; launch++)
@@ -219,7 +193,7 @@ public sealed class CapturedStreamGraphIsolationTests : IDisposable
 
         // AbortCapture must end capture on deferral.Stream (not the workspace base stream), so no cleanup error is
         // added and the original exception propagates intact before the next capture runs.
-        // mutant: CapturedStreamGraph.cs:306 `graph = graphProvider.EndCapture(deferral.Stream);`
+        // mutant: CapturedStreamGraph.cs:312 `graph = graphProvider.EndCapture(deferral.Stream);`
         // -> `graph = graphProvider.EndCapture(workspace.BaseStream);`
         var actual = Assert.Throws<InvalidOperationException>(() =>
             CapturedStreamGraph.Capture(Workspace, () =>
@@ -250,29 +224,5 @@ public sealed class CapturedStreamGraphIsolationTests : IDisposable
         value.WriteLimbs(words);
         target.Workspace.Provider.CopyHostToDevice(target.DevicePointer, words, target.NumWords,
             target.Workspace.Stream);
-    }
-
-    private sealed class LegacyCopyOnCaptureObserver(
-        GpuWorkspace workspace,
-        ManualResetEventSlim start,
-        ManualResetEventSlim done) : IGpuMemoryObserver
-    {
-        private bool _fired;
-
-        public bool Fired => Volatile.Read(ref _fired);
-
-        public void Leased(IntPtr pointer, int numWords)
-        {
-            if (!_fired && CaptureChecks.IsCapturing(workspace))
-            {
-                Volatile.Write(ref _fired, true);
-                start.Set();
-                Assert.True(done.Wait(TimeSpan.FromSeconds(10)), "Timed out waiting for thread B legacy copy.");
-            }
-        }
-
-        public void Released(IntPtr pointer, int numWords)
-        {
-        }
     }
 }
