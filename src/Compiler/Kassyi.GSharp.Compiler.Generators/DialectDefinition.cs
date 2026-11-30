@@ -135,7 +135,19 @@ public class DialectDefinition
                     $"The type '{entry.Key}' must give both 'size' and 'align', or neither.");
             }
 
-            return new DialectTypeMapping(cppType, size, align);
+            var forcedAlign = false;
+            if (flow.TryGetScalar("forcedAlign", out var forced))
+            {
+                if (!align.HasValue || (forced != "true" && forced != "false"))
+                {
+                    throw new GeneratorInputException(path, entry.Value.Line,
+                        $"The type '{entry.Key}' must give 'forcedAlign' as true or false, together with 'align'.");
+                }
+
+                forcedAlign = forced == "true";
+            }
+
+            return new DialectTypeMapping(cppType, size, align, forcedAlign);
         }
 
         throw new GeneratorInputException(path, entry.Value.Line,

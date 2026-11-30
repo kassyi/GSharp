@@ -75,7 +75,7 @@ internal static class TypeLayoutCalculator
     {
         var valOffset = AlignUp(1, valLayout.Alignment);
         var size = AlignUp(valOffset + valLayout.Size, valLayout.Alignment);
-        return new TypeLayout(size, valLayout.Alignment);
+        return new TypeLayout(size, valLayout.Alignment, valLayout.PackFloor);
     }
 
     private static TypeLayout GetDeviceStructLayout(INamedTypeSymbol namedStruct, ITranspilerDialect dialect,
@@ -156,11 +156,16 @@ internal static class TypeLayoutCalculator
     {
         var end = 0;
         var maxAlign = 1;
+        var maxFloor = 1;
         foreach (var member in StructAbiMembers.Get(structType))
         {
             var elemLayout = GetDeviceLayout(member.Type, dialect, path);
             var fieldSize = elemLayout.Size * member.ElementCount;
-            var effectiveAlign = pack > 0 ? Math.Min(elemLayout.Alignment, pack) : elemLayout.Alignment;
+            // [WHY] nvcc does not lower the alignment of a __builtin_align__ type (float2, float4, ...) or of a struct
+            // that holds one under #pragma pack, so Pack lowers an alignment only down to the member's PackFloor
+            var effectiveAlign = pack > 0
+                ? Math.Max(Math.Min(elemLayout.Alignment, pack), elemLayout.PackFloor)
+                : elemLayout.Alignment;
             int offset;
             if (kind == TypeLayoutKind.Explicit)
             {
@@ -174,6 +179,7 @@ internal static class TypeLayoutCalculator
             }
 
             maxAlign = Math.Max(maxAlign, effectiveAlign);
+            maxFloor = Math.Max(maxFloor, elemLayout.PackFloor);
             fields?.Add(new FieldLayout(member, offset, new TypeLayout(fieldSize, effectiveAlign)));
         }
 
@@ -182,7 +188,7 @@ internal static class TypeLayoutCalculator
             end = Math.Max(end, explicitSize);
         }
 
-        return new TypeLayout(Math.Max(AlignUp(end, maxAlign), 1), maxAlign);
+        return new TypeLayout(Math.Max(AlignUp(end, maxAlign), 1), maxAlign, maxFloor);
     }
 
     private static ImmutableArray<FieldLayout> MarkCopiedFields(ImmutableArray<FieldLayout> fields, TypeLayoutKind kind)
