@@ -53,7 +53,7 @@ function readMainCheckout(root) {
   return path.dirname(commonDirectory);
 }
 
-/** <main checkout>/tmp/chat-status, whichever worktree runs the script. */
+/** <main checkout>/tmp/tool-owned/chat-status, whichever worktree runs the script. */
 function resolveStatusDirectory() {
   const configured = process.env[DirectoryVariable];
   if (configured) {
@@ -62,7 +62,7 @@ function resolveStatusDirectory() {
   const root = path.resolve(__dirname, '..', '..', '..');
   const main = readMainCheckout(root);
   if (main !== null) {
-    return path.join(main, 'tmp', 'chat-status');
+    return path.join(main, 'tmp', 'tool-owned', 'chat-status');
   }
   let base = root;
   const git = spawnSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
@@ -76,7 +76,7 @@ function resolveStatusDirectory() {
       base = path.dirname(path.resolve(commonDir));
     }
   }
-  return path.join(base, 'tmp', 'chat-status');
+  return path.join(base, 'tmp', 'tool-owned', 'chat-status');
 }
 
 /** The root of the worktree that contains `cwd`, or `cwd` itself when git does not know it. */
@@ -207,7 +207,7 @@ function logError(directory, error) {
 }
 
 /**
- * The chats recorded in `directory` (default: the main checkout's tmp/chat-status), without those not updated for
+ * The chats recorded in `directory` (default: the main checkout's tmp/tool-owned/chat-status), without those not updated for
  * 12 hours, sorted: waiting chats first, the longest wait first, then the others, the longest in their state first.
  * Unreadable files are skipped (a file is replaced by a rename, so a reader sees the old or the new one), and so are
  * the chats of Antigravity subagents (`options.antigravityRoot`: its folder, default ~/.gemini/antigravity).

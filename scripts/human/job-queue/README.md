@@ -437,7 +437,7 @@ their old meaning.
 
 ## Changing it
 
-1. Type-check: `node scripts/human/check-types.js` (installs `tsc` and `@types/node` into `tmp/typecheck/` on first
+1. Type-check: `node scripts/human/check-types.js` (installs `tsc` and `@types/node` into `tmp/tool-owned/typecheck/` on first
    use; until then an editor reports `Cannot find name 'process'`).
 2. Self-test: `node scripts/human/job-queue.js --self-test` (plus `--language-fuzz <n>` / `GSHARP_JOB_QUEUE_LANGUAGE_FUZZ`
    to cap generated command-language property cases per shell while always keeping the 4,000-char boundary case(s), with

@@ -254,7 +254,7 @@ jobs:
         with:
           name: memory-diagnostics-${{ matrix.os }}-${{ matrix.suite }}
           path: |
-            tmp/test-memory/
+            tmp/tool-owned/test-memory/
             ${{ env.TEST_RESULTS_DIR }}/**/*.dmp
           if-no-files-found: ignore
           retention-days: 7
@@ -360,7 +360,7 @@ jobs:
         with:
           name: memory-diagnostics-ubuntu-latest-cpu-sdk11
           path: |
-            tmp/test-memory/
+            tmp/tool-owned/test-memory/
             ${{ env.TEST_RESULTS_DIR }}/**/*.dmp
           if-no-files-found: ignore
           retention-days: 7

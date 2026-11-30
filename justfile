@@ -129,7 +129,7 @@ doctest file_path assemblies="":
 
 # e.g. `just mutate gpumath`, `just mutate compiler main`, `just mutate compiler "" -m "**/Layout/**/*.cs"`
 # Mutation testing with Stryker.NET. phase: gpumath | compiler | compiler-cuda (the CUDA dialect snapshots only).
-# since: a git ref to mutate only files changed after it (empty = all files). Reports go to tmp/stryker/<phase>.
+# since: a git ref to mutate only files changed after it (empty = all files). Reports go to tmp/tool-owned/stryker/<phase>.
 # The test host heap is capped at 8 GB (GSharpTestHeapHardLimit in bytes; set it to override), so a mutant that
 # allocates without bound fails instead of exhausting memory.
 mutate phase="gpumath" since="" *args="":
