@@ -58,6 +58,10 @@ diff-barrier-models models="native" *args="":
     {{queue}} -- node scripts/human/compare-barrier-models.js --run --models "{{models}}" \
         {{ if args == "" { "" } else { "-- " + args } }}
 
+# Build and time Tests.Cpu across barrier-model variants (or pass `3 Release --kernels` for BarrierModelBenchmark) into tmp/time-barrier-models/<date>/summary.md
+time-barrier-models runs="3" config="Release" *args="":
+    {{queue}} -- node scripts/human/time-barrier-models.js --runs "{{runs}}" --config "{{config}}" {{args}}
+
 # Differential tests: C# oracle vs CUDA
 test-differential-cuda *args="":
     {{queue}} --gpu -- dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda/Kassyi.GSharp.Tests.Cuda.csproj \
@@ -125,7 +129,7 @@ doctest file_path assemblies="":
 
 # e.g. `just mutate gpumath`, `just mutate compiler main`, `just mutate compiler "" -m "**/Layout/**/*.cs"`
 # Mutation testing with Stryker.NET. phase: gpumath | compiler | compiler-cuda (the CUDA dialect snapshots only).
-# since: a git ref to mutate only files changed after it (empty = all files). Reports go to tmp/stryker/<phase>.
+# since: a git ref to mutate only files changed after it (empty = all files). Reports go to tmp/tool-owned/stryker/<phase>.
 # The test host heap is capped at 8 GB (GSharpTestHeapHardLimit in bytes; set it to override), so a mutant that
 # allocates without bound fails instead of exhausting memory.
 mutate phase="gpumath" since="" *args="":

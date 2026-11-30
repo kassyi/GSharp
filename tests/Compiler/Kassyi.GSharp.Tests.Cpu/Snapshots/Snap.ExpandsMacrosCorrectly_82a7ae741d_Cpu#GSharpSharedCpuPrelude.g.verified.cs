@@ -138,7 +138,8 @@ Overflow = 8,
 DataRace = 9,
 SwitchExpression = 10,
 ArgumentNull = 11,
-Throw = 12
+Throw = 12,
+InsufficientExecutionStack = 13
 };
 // A failed C# check: records the error and ends the thread's kernel step (ErrorChannel.hpp). [[noreturn]] belongs on
 // the first declaration, so that every check below already knows that the call does not return. inline and the cold
@@ -363,24 +364,24 @@ inline GSharpArray(const GSharpArray<U>& other)
 : data(const_cast<T*>(other.data)), length(other.length), flags(other.flags) {}
 inline T* begin() { return data; }
 inline T* end() { return data + length; }
-inline const T* begin() const { return data; }
-inline const T* end() const { return data + length; }
+inline T* begin() const { return data; }
+inline T* end() const { return data + length; }
 inline int size() const { return length; }
 inline T& operator[](int index) { return data[index]; }
-inline const T& operator[](int index) const { return data[index]; }
+inline T& operator[](int index) const { return data[index]; }
 // An element at a C# index of type uint, long or ulong. The index is compared with the length at its own width:
 // narrowing it to int first would wrap 2^32 to element 0. An exact match also wins over the built-in pointer subscript
 // reached through operator T*(), which made a long long index ambiguous (MSVC C2666, nvcc)
 inline T& operator[](unsigned int index) { return data[ElementIndex(static_cast<unsigned long long>(index))]; }
-inline const T& operator[](unsigned int index) const { return data[ElementIndex(static_cast<unsigned long long>(index))]; }
+inline T& operator[](unsigned int index) const { return data[ElementIndex(static_cast<unsigned long long>(index))]; }
 inline T& operator[](long index) { return data[ElementIndex(static_cast<long long>(index))]; }
-inline const T& operator[](long index) const { return data[ElementIndex(static_cast<long long>(index))]; }
+inline T& operator[](long index) const { return data[ElementIndex(static_cast<long long>(index))]; }
 inline T& operator[](unsigned long index) { return data[ElementIndex(static_cast<unsigned long long>(index))]; }
-inline const T& operator[](unsigned long index) const { return data[ElementIndex(static_cast<unsigned long long>(index))]; }
+inline T& operator[](unsigned long index) const { return data[ElementIndex(static_cast<unsigned long long>(index))]; }
 inline T& operator[](long long index) { return data[ElementIndex(index)]; }
-inline const T& operator[](long long index) const { return data[ElementIndex(index)]; }
+inline T& operator[](long long index) const { return data[ElementIndex(index)]; }
 inline T& operator[](unsigned long long index) { return data[ElementIndex(index)]; }
-inline const T& operator[](unsigned long long index) const { return data[ElementIndex(index)]; }
+inline T& operator[](unsigned long long index) const { return data[ElementIndex(index)]; }
 // IndexOutOfRangeException outside the array, as C# throws it at ldelem / stelem; a negative index is a large unsigned one
 inline int ElementIndex(long long index) const {
 if (static_cast<unsigned long long>(index) >= static_cast<unsigned long long>(static_cast<unsigned int>(length))) {
@@ -395,7 +396,7 @@ __gsharp_trap(GSharpErrorCode::IndexOutOfRange, ""Index was outside the bounds o
 return static_cast<int>(index);
 }
 inline operator T*() { return data; }
-inline operator const T*() const { return data; }
+inline operator T*() const { return data; }
 };
 
 // The checked conversion of a ulong array index to long before the array is checked for null or bounds (#1988): C#

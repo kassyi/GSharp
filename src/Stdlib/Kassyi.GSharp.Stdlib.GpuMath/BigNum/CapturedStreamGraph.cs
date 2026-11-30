@@ -1,3 +1,5 @@
+using System.Runtime.ExceptionServices;
+
 namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
 
 /// <summary>
@@ -6,6 +8,8 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
 /// </summary>
 internal sealed class CapturedStreamGraph : IDisposable
 {
+    private const uint NonBlockingStreamFlag = 1; // CU_STREAM_NON_BLOCKING
+
     private readonly DefaultGpuMemoryManager _manager;
     private readonly IGpuGraphProvider _graphProvider;
     private readonly IntPtr _graph;
@@ -29,10 +33,17 @@ internal sealed class CapturedStreamGraph : IDisposable
     internal GpuBigIntMemoryHandle[] Operands => _captured.Operands;
 
     /// <summary>
-    /// Captures <paramref name="body"/> on the stream of <paramref name="workspace"/>, instantiates the graph, and
-    /// returns the replayable handle. On failure, partial graph handles and deferred buffers are released first.
+    /// Captures <paramref name="body"/> on a dedicated non-blocking CUDA stream, instantiates the graph, and returns a
+    /// handle that replays it on the stream of <paramref name="workspace"/>. On failure, partial graph handles and
+    /// deferred buffers are released first.
     /// </summary>
-    /// <param name="workspace">The workspace whose stream and memory manager host the capture.</param>
+    /// <remarks>
+    /// All work of <paramref name="body"/> must be enqueued on <c>workspace.Stream</c>: work on the null stream runs at
+    /// capture time and is not part of the graph.
+    /// </remarks>
+    /// <param name="workspace">
+    /// The workspace whose memory manager hosts the capture and whose stream replays the graph.
+    /// </param>
     /// <param name="body">The zero-sync operations to record into the graph.</param>
     /// <returns>A <see cref="CapturedStreamGraph"/> owning the instantiated graph and deferred buffers.</returns>
     public static CapturedStreamGraph Capture(GpuWorkspace workspace, Action body)
@@ -41,7 +52,39 @@ internal sealed class CapturedStreamGraph : IDisposable
         return Capture(workspace, body, workspace.Provider);
     }
 
-    internal static CapturedStreamGraph Capture(GpuWorkspace workspace, Action body, IGpuGraphProvider graphProvider)
+    internal static CapturedStreamGraph Capture(GpuWorkspace workspace, Action body, IGpuGraphProvider graphProvider) =>
+        TryCapture(workspace, body, graphProvider, out var graph)
+            ? graph
+            : throw new InvalidOperationException("A CUDA graph capture is already running on this workspace.");
+
+    /// <summary>
+    /// Tries to capture <paramref name="body"/> on a dedicated non-blocking CUDA stream and instantiate a graph that
+    /// replays on the stream of <paramref name="workspace"/>. Returns <see langword="false"/> without throwing when
+    /// another capture is already running on <paramref name="workspace"/>.
+    /// </summary>
+    /// <remarks>
+    /// All work of <paramref name="body"/> must be enqueued on <c>workspace.Stream</c>: work on the null stream runs at
+    /// capture time and is not part of the graph.
+    /// </remarks>
+    /// <param name="workspace">
+    /// The workspace whose memory manager hosts the capture and whose stream replays the graph.
+    /// </param>
+    /// <param name="body">The zero-sync operations to record into the graph.</param>
+    /// <param name="graph">
+    /// When this method returns <see langword="true"/>, the instantiated graph; otherwise <see langword="null"/>.
+    /// </param>
+    /// <returns>
+    /// <see langword="true"/> if the graph was captured; <see langword="false"/> if another capture is already active.
+    /// </returns>
+    public static bool TryCapture(
+        GpuWorkspace workspace, Action body, [NotNullWhen(true)] out CapturedStreamGraph? graph)
+    {
+        ArgumentNullException.ThrowIfNull(workspace);
+        return TryCapture(workspace, body, workspace.Provider, out graph);
+    }
+
+    internal static bool TryCapture(GpuWorkspace workspace, Action body, IGpuGraphProvider graphProvider,
+        [NotNullWhen(true)] out CapturedStreamGraph? graph)
     {
         ArgumentNullException.ThrowIfNull(workspace);
         ArgumentNullException.ThrowIfNull(body);
@@ -49,51 +92,157 @@ internal sealed class CapturedStreamGraph : IDisposable
 
         using (workspace.ActivateContext())
         {
-            var manager = (DefaultGpuMemoryManager)workspace.MemoryManager;
-            var deferral = manager.BeginDeferral();
+            var captureStream = CreateCaptureStream(workspace);
+            CapturedStreamGraph? result = null;
+            Exception? original = null;
             try
             {
-                graphProvider.BeginCapture(workspace.Stream);
+                var captured = TryCaptureOnStream(workspace, graphProvider, captureStream, body, out result);
+                graph = result;
+                return captured;
             }
-            catch
+            catch (Exception ex)
             {
-                manager.EndDeferral(deferral);
+                original = ex;
                 throw;
             }
+            finally
+            {
+                DestroyCaptureStream(captureStream, original, result);
+            }
+        }
+    }
 
-            try
-            {
-                body();
-            }
-            catch (Exception original)
-            {
-                AbortCapture(workspace, manager, graphProvider, deferral, original);
-                throw;
-            }
+    private static bool TryCaptureOnStream(GpuWorkspace workspace, IGpuGraphProvider graphProvider,
+        IntPtr captureStream, Action body, out CapturedStreamGraph? graph)
+    {
+        var manager = (DefaultGpuMemoryManager)workspace.MemoryManager;
+        if (!TryRecordStream(workspace, manager, graphProvider, captureStream, body, out var rawGraph,
+            out var captured))
+        {
+            graph = null;
+            return false;
+        }
 
-            var graph = IntPtr.Zero;
-            CapturedResources captured;
-            try
-            {
-                graph = graphProvider.EndCapture(workspace.Stream);
-                captured = manager.EndDeferral(deferral);
-            }
-            catch (Exception original)
-            {
-                ReleaseAfterFailure(manager, graphProvider, manager.EndDeferral(deferral), graph, original);
-                throw;
-            }
+        graph = InstantiateCapturedGraph(workspace, manager, graphProvider, rawGraph, captured);
+        return true;
+    }
 
-            try
-            {
-                var graphExec = graphProvider.InstantiateGraph(graph);
-                return new CapturedStreamGraph(workspace, manager, graphProvider, graph, graphExec, captured);
-            }
-            catch (Exception original)
-            {
-                ReleaseAfterFailure(manager, graphProvider, captured, graph, original);
-                throw;
-            }
+    private static IntPtr CreateCaptureStream(GpuWorkspace workspace)
+    {
+        if (workspace.BaseStream == IntPtr.Zero || GpuKernelLoader.IsCpuFallbackMode)
+        {
+            return IntPtr.Zero;
+        }
+
+        CudaException.ThrowIfError(CudaDriverApi.cuStreamCreate(out var captureStream, NonBlockingStreamFlag));
+        return captureStream;
+    }
+
+    private static void DestroyCaptureStream(
+        IntPtr captureStream, Exception? original, CapturedStreamGraph? result)
+    {
+        if (captureStream == IntPtr.Zero)
+        {
+            return;
+        }
+
+        List<Exception>? cleanupErrors = null;
+        RunCleanupStep(captureStream, CaptureChecks.EndLeakedCapture, ref cleanupErrors);
+        RunCleanupStep(captureStream,
+            static stream => CudaException.ThrowIfError(CudaDriverApi.cuStreamDestroy(stream)),
+            ref cleanupErrors);
+
+        if (original is not null)
+        {
+            ThrowIfCleanupFailed("CUDA graph capture failed, and so did its cleanup.", original, cleanupErrors);
+            return;
+        }
+
+        if (cleanupErrors is not null)
+        {
+            // The graph the caller would have received is dropped; its disposal joins the stream errors.
+            RunCleanupStep(result, static graph => graph?.Dispose(), ref cleanupErrors);
+        }
+
+        ThrowCleanupErrors("Cleaning up the CUDA capture stream failed.", cleanupErrors);
+    }
+
+    private static bool TryBeginRecording(
+        DefaultGpuMemoryManager manager, IGpuGraphProvider graphProvider, IntPtr captureStream,
+        [NotNullWhen(true)] out CaptureDeferral? deferral)
+    {
+        if (!manager.Sessions.TryBegin(captureStream, out deferral))
+        {
+            return false;
+        }
+
+        try
+        {
+            graphProvider.BeginCapture(captureStream);
+            return true;
+        }
+        catch
+        {
+            manager.Sessions.End(deferral);
+            throw;
+        }
+    }
+
+    private static bool TryRecordStream(
+        GpuWorkspace workspace, DefaultGpuMemoryManager manager, IGpuGraphProvider graphProvider, IntPtr captureStream,
+        Action body, out IntPtr graph, out CapturedResources captured)
+    {
+        if (!TryBeginRecording(manager, graphProvider, captureStream, out var deferral))
+        {
+            graph = IntPtr.Zero;
+            captured = default;
+            return false;
+        }
+
+        try
+        {
+            body();
+        }
+        catch (Exception original)
+        {
+            AbortCapture(workspace, manager, graphProvider, deferral, original);
+            throw;
+        }
+
+        captured = EndRecording(manager, graphProvider, captureStream, deferral, out graph);
+        return true;
+    }
+
+    private static CapturedResources EndRecording(DefaultGpuMemoryManager manager, IGpuGraphProvider graphProvider,
+        IntPtr captureStream, CaptureDeferral deferral, out IntPtr graph)
+    {
+        graph = IntPtr.Zero;
+        try
+        {
+            graph = graphProvider.EndCapture(captureStream);
+            return manager.Sessions.End(deferral);
+        }
+        catch (Exception original)
+        {
+            ReleaseAfterFailure(manager, graphProvider, manager.Sessions.End(deferral), graph, original);
+            throw;
+        }
+    }
+
+    private static CapturedStreamGraph InstantiateCapturedGraph(
+        GpuWorkspace workspace, DefaultGpuMemoryManager manager, IGpuGraphProvider graphProvider, IntPtr graph,
+        CapturedResources captured)
+    {
+        try
+        {
+            var graphExec = graphProvider.InstantiateGraph(graph);
+            return new CapturedStreamGraph(workspace, manager, graphProvider, graph, graphExec, captured);
+        }
+        catch (Exception original)
+        {
+            ReleaseAfterFailure(manager, graphProvider, captured, graph, original);
+            throw;
         }
     }
 
@@ -145,7 +294,7 @@ internal sealed class CapturedStreamGraph : IDisposable
         }
     }
 
-    // The failure path of a capture (O14): end the capture, drop the partial graph and give back the deferred buffers.
+    // The failure path of a capture: end the capture, drop the partial graph and give back the deferred buffers.
     // When that succeeds, the caller rethrows the original exception; when a step fails too, both are thrown together.
     internal static void AbortCapture(GpuWorkspace workspace, DefaultGpuMemoryManager manager, CaptureDeferral deferral,
         Exception original) =>
@@ -160,32 +309,32 @@ internal sealed class CapturedStreamGraph : IDisposable
             var graph = IntPtr.Zero;
             try
             {
-                graph = graphProvider.EndCapture(workspace.Stream);
+                graph = graphProvider.EndCapture(deferral.Stream);
             }
             catch (Exception ex)
             {
                 (cleanupErrors ??= []).Add(ex);
             }
 
-            var captured = manager.EndDeferral(deferral);
-            if (graph != IntPtr.Zero)
-            {
-                RunCleanupStep((graphProvider, graph), static s => s.graphProvider.DestroyGraph(s.graph, IntPtr.Zero),
-                    ref cleanupErrors);
-            }
-
-            RunCleanupStep((manager, captured), static s => s.manager.ReturnDeferred(s.captured.Buffers),
-                ref cleanupErrors);
+            ReleaseCaptured(manager, graphProvider, manager.Sessions.End(deferral), graph, ref cleanupErrors);
             ThrowIfCleanupFailed("CUDA graph capture failed, and so did its cleanup.", original, cleanupErrors);
         }
     }
 
     // A capture ended but no executable graph came of it: destroy the partial graph and return the deferred buffers.
-    // As in AbortCapture, a failing step is thrown with the original (O14).
+    // As in AbortCapture, a failing step is thrown with the original.
     private static void ReleaseAfterFailure(DefaultGpuMemoryManager manager, IGpuGraphProvider graphProvider,
         CapturedResources captured, IntPtr graph, Exception original)
     {
         List<Exception>? cleanupErrors = null;
+        ReleaseCaptured(manager, graphProvider, captured, graph, ref cleanupErrors);
+        ThrowIfCleanupFailed("Creating the CUDA graph failed, and so did its cleanup.", original, cleanupErrors);
+    }
+
+    // The two steps both failure paths share: destroy the partial graph, then return the deferred buffers.
+    private static void ReleaseCaptured(DefaultGpuMemoryManager manager, IGpuGraphProvider graphProvider,
+        CapturedResources captured, IntPtr graph, ref List<Exception>? cleanupErrors)
+    {
         if (graph != IntPtr.Zero)
         {
             RunCleanupStep((graphProvider, graph), static s => s.graphProvider.DestroyGraph(s.graph, IntPtr.Zero),
@@ -194,7 +343,6 @@ internal sealed class CapturedStreamGraph : IDisposable
 
         RunCleanupStep((manager, captured), static s => s.manager.ReturnDeferred(s.captured.Buffers),
             ref cleanupErrors);
-        ThrowIfCleanupFailed("Creating the CUDA graph failed, and so did its cleanup.", original, cleanupErrors);
     }
 
     // Runs one cleanup step of a failure path; a step that throws is collected, so that the next steps still run.
@@ -211,7 +359,8 @@ internal sealed class CapturedStreamGraph : IDisposable
     }
 
     // After the cleanup of a failure path: nothing to throw when every step succeeded (the caller rethrows the
-    // original), otherwise the original first and then the cleanup errors (O14).
+    // original), otherwise the original first (preserving any AggregateException wrapper intact) and then the cleanup
+    // errors.
     internal static void ThrowIfCleanupFailed(string message, Exception original, List<Exception>? errors)
     {
         if (errors is null)
@@ -219,15 +368,24 @@ internal sealed class CapturedStreamGraph : IDisposable
             return;
         }
 
-        if (original is AggregateException aggregate)
+        errors.Insert(0, original);
+        throw new AggregateException(message, errors);
+    }
+
+    // The cleanup errors of a capture that itself succeeded: none is nothing to throw, a single one is rethrown as it
+    // is, several together.
+    private static void ThrowCleanupErrors(string message, List<Exception>? errors)
+    {
+        if (errors is null)
         {
-            var combined = new List<Exception>(aggregate.InnerExceptions.Count + errors.Count);
-            combined.AddRange(aggregate.InnerExceptions);
-            combined.AddRange(errors);
-            throw new AggregateException(message, combined);
+            return;
         }
 
-        errors.Insert(0, original);
+        if (errors.Count == 1)
+        {
+            ExceptionDispatchInfo.Throw(errors[0]);
+        }
+
         throw new AggregateException(message, errors);
     }
 }

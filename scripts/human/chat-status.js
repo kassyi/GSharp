@@ -6,7 +6,7 @@
 // (.claude/settings.json, .agents/hooks.json); the payload on stdin tells the two apart (Claude Code: hook_event_name,
 // Antigravity: hookEventName).
 //
-// The files are <main checkout>/tmp/chat-status/<agent>-<session>.json (the main checkout is the parent of the git
+// The files are <main checkout>/tmp/tool-owned/chat-status/<agent>-<session>.json (the main checkout is the parent of the git
 // common directory, as gpu-lock.js finds its lock, read here from the .git file of a worktree without starting git);
 // GSHARP_CHAT_STATUS_DIR overrides the directory.
 // Each file is written to a temporary file and renamed over the old one. The format is described in
