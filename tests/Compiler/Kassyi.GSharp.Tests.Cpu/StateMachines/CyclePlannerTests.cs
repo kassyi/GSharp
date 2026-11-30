@@ -167,7 +167,7 @@ public class CyclePlannerTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void Plan_ElseOfABranchThatFallsThrough_IsNotGate()
+    public void Plan_ElseOfABranchThatFallsThrough_IsGate()
     {
         var body = ParseBlock("L: Split(); if (c) { if (d) goto L; } else { Split(); } Split();");
         var plan = CyclePlanner.Plan(body, HoldsSplit, ConstantLiteralCondition);
@@ -176,7 +176,8 @@ public class CyclePlannerTests
         Assert.NotNull(cycle);
         var ifStatement = Assert.IsType<IfStatementSyntax>(body.Statements[1]);
         var elseBlock = Assert.IsType<BlockSyntax>(ifStatement.Else!.Statement); // Parsed from the literal above: else exists
-        Assert.False(plan.IsGateStatement(cycle, elseBlock.Statements[0]));
+        // The else branch cannot come back to the start of the loop: the lanes that reach it have left the loop
+        Assert.True(plan.IsGateStatement(cycle, elseBlock.Statements[0]));
         Assert.True(plan.IsGateStatement(cycle, body.Statements[2]));
     }
 
@@ -689,7 +690,7 @@ public class CyclePlannerTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void Plan_SplitInElseThatFallsThrough_NeedsLatch()
+    public void Plan_SplitInElseThatFallsThrough_IsGatedAndNeedsNoLatch()
     {
         var body = ParseBlock("L: Split(); if (a) { if (c) goto L; Split(); } else { Split(); } Split();");
         var plan = CyclePlanner.Plan(body, HoldsSplit, ConstantLiteralCondition);
@@ -697,7 +698,9 @@ public class CyclePlannerTests
 
         Assert.NotNull(cycle);
         Assert.Single(cycle.BackJumps);
-        Assert.True(cycle.NeedsLatch);
+        var elseBlock = Assert.IsType<BlockSyntax>(Assert.IsType<IfStatementSyntax>(body.Statements[1]).Else?.Statement);
+        Assert.True(plan.IsGateStatement(cycle, elseBlock.Statements[0]));
+        Assert.False(cycle.NeedsLatch);
     }
 
     [Fact]
@@ -755,7 +758,7 @@ public class CyclePlannerTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void Plan_GotoInBreakBlockOfInnerGotoLoop_NeedsLatch()
+    public void Plan_GotoInBreakBlockOfInnerGotoLoop_GatesTheBreakBlockOfTheInnerLoop()
     {
         var body = ParseBlock(
             "L0: Split(); { L1: Split(); if (a) { Split(); if (c) goto L0; return; } if (d) goto L1; } Split();");
@@ -770,8 +773,11 @@ public class CyclePlannerTests
 
         Assert.NotNull(cycle1);
         Assert.Single(cycle1.BackJumps);
-        // The split in the early exit block is outside the cycle and before every gate, so the inner loop needs a latch
-        Assert.True(cycle1.NeedsLatch);
+        // The early exit block cannot come back to the start of the inner loop: its first statement is a gate, so the
+        // split in it is not ungated and the inner loop needs no latch
+        var earlyExit = Assert.IsType<BlockSyntax>(Assert.IsType<IfStatementSyntax>(innerBlock.Statements[1]).Statement);
+        Assert.True(plan.IsGateStatement(cycle1, earlyExit.Statements[0]));
+        Assert.False(cycle1.NeedsLatch);
     }
 
     [Fact]
@@ -923,7 +929,7 @@ public class CyclePlannerTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void Plan_ContinueBetweenGotoAndLaterStatementInFor_MarksNoGate()
+    public void Plan_ContinueBetweenGotoAndLaterStatementInFor_GatesTheLaterStatement()
     {
         var body = ParseBlock(
             "L1: Split(); for (int i = 0; i < u; i++) { if (a) { if (c) goto L1; if (i == 0) continue; Mark(1); break; } Split(); } Split();");
@@ -941,13 +947,13 @@ public class CyclePlannerTests
         Assert.Contains(StatementFlow.EntryOf(continueIf), cycle.Members);
         Assert.DoesNotContain(StatementFlow.EntryOf(gateMark), cycle.Members);
         Assert.False(plan.IsLatchStatement(cycle, continueIf));
-        Assert.False(plan.IsGateStatement(cycle, gateMark));
-        Assert.Empty(plan.FindCyclesGatedInside(forStatement));
+        Assert.True(plan.IsGateStatement(cycle, gateMark));
+        Assert.Equal(new[] { cycle }, plan.FindCyclesGatedInside(forStatement));
     }
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void Plan_LabeledBreakIntoCycleBetweenGotoAndGate_MarksNoGate()
+    public void Plan_LabeledBreakIntoCycleBetweenGotoAndGate_GatesTheStatementThatCannotComeBack()
     {
         var body = ParseBlock(
             "L1: Split(); outer: for (int i = 0; i < u; i++) { for (int j = 0; j < u; j++) { if (a) { if (c) goto L1; if (b) break outer; Mark(1); return; } } Mark(2); return; } if (d) goto L1; Split();");
@@ -967,14 +973,14 @@ public class CyclePlannerTests
 
         Assert.Contains(StatementFlow.EntryOf(breakOuterIf), cycle.Members);
         Assert.DoesNotContain(StatementFlow.EntryOf(mark1), cycle.Members);
-        Assert.False(plan.IsGateStatement(cycle, mark1));
-        Assert.Empty(plan.FindCyclesGatedInside(innerFor));
+        Assert.True(plan.IsGateStatement(cycle, mark1));
+        Assert.Equal(new[] { cycle }, plan.FindCyclesGatedInside(innerFor));
         Assert.Empty(plan.FindCyclesGatedInside(outerFor));
     }
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void Plan_NestedGotoLoopsWhereForExitsInnerOnly_MarksInnerGateOnly()
+    public void Plan_NestedGotoLoopsWhereForExitsInnerOnly_GatesTheExitInBothLoops()
     {
         var plainBody = ParseBlock(
             "L0: Split(); L1: for (int i = 0; i < u; i++) { if (a) { if (c) goto L0; if (b) goto L1; Mark(1); return; } } Split(); if (d) goto L0; Split();");
@@ -996,7 +1002,7 @@ public class CyclePlannerTests
         Assert.Contains(StatementFlow.EntryOf(plainGotoL1If), plainCycle1.Members);
         Assert.DoesNotContain(StatementFlow.EntryOf(plainMark1), plainCycle0.Members);
         Assert.DoesNotContain(StatementFlow.EntryOf(plainMark1), plainCycle1.Members);
-        Assert.False(plainPlan.IsGateStatement(plainCycle0, plainMark1));
+        Assert.True(plainPlan.IsGateStatement(plainCycle0, plainMark1));
         Assert.True(plainPlan.IsGateStatement(plainCycle1, plainMark1));
         Assert.Equal(new[] { plainCycle1 }, plainPlan.FindCyclesGatedInside(plainFor));
 
@@ -1013,14 +1019,14 @@ public class CyclePlannerTests
         var loopForBody = Assert.IsType<BlockSyntax>(loopFor.Statement);
         var loopMark1 = loopForBody.Statements[4];
 
-        Assert.False(loopPlan.IsGateStatement(loopCycle0, loopMark1));
+        Assert.True(loopPlan.IsGateStatement(loopCycle0, loopMark1));
         Assert.True(loopPlan.IsGateStatement(loopCycle1, loopMark1));
         Assert.Equal(new[] { loopCycle1 }, loopPlan.FindCyclesGatedInside(loopFor));
     }
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void Plan_ConditionalForwardGotoToMemberLabelBeforeNonMember_DoesNotMarkNonMemberAsGate()
+    public void Plan_ConditionalForwardGotoToMemberLabelBeforeNonMember_GatesTheNonMember()
     {
         var body = ParseBlock(
             "L1: Split(); if (a) { if (c) goto L1; if (b) goto M; Mark(1); return; } M: if (d) goto L1; Split();");
@@ -1037,7 +1043,7 @@ public class CyclePlannerTests
         Assert.Contains(StatementFlow.EntryOf(forwardGotoIf), cycle.Members);
         Assert.Contains(StatementFlow.EntryOf(memberLabel), cycle.Members);
         Assert.DoesNotContain(StatementFlow.EntryOf(mark1), cycle.Members);
-        Assert.False(plan.IsGateStatement(cycle, mark1));
+        Assert.True(plan.IsGateStatement(cycle, mark1));
         Assert.True(plan.IsGateStatement(cycle, body.Statements[3]));
     }
 
@@ -1086,7 +1092,7 @@ public class CyclePlannerTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void Plan_StatementAfterForwardGotoInSwitchSectionOrDoLoop_IsPlannedWithoutThatGate()
+    public void Plan_StatementAfterForwardGotoInSwitchSectionOrDoLoop_IsGate()
     {
         var switchBody = ParseBlock(
             "L1: Split(); switch (x) { case 0: if (b) goto M; Mark(1); return; } if (c) goto L1; M: if (d) goto L1; Split();");
@@ -1094,7 +1100,7 @@ public class CyclePlannerTests
         var switchCycle = switchPlan.Find(switchBody.Statements, FindLoopRegion(switchBody.Statements, "L1"));
         Assert.NotNull(switchCycle);
         var switchStatement = Assert.IsType<SwitchStatementSyntax>(switchBody.Statements[1]);
-        Assert.False(switchPlan.IsGateStatement(switchCycle, switchStatement.Sections[0].Statements[1]));
+        Assert.True(switchPlan.IsGateStatement(switchCycle, switchStatement.Sections[0].Statements[1]));
         Assert.True(switchPlan.IsGateStatement(switchCycle, switchBody.Statements[4]));
 
         var doBody = ParseBlock(
@@ -1106,6 +1112,7 @@ public class CyclePlannerTests
         var doBlock = Assert.IsType<BlockSyntax>(doStatement.Statement);
         var doIf = Assert.IsType<IfStatementSyntax>(doBlock.Statements[0]);
         var doThen = Assert.IsType<BlockSyntax>(doIf.Statement);
+        // The do loop is not a natural loop and holds a jump, so a gate in it is skipped
         Assert.False(doPlan.IsGateStatement(doCycle, doThen.Statements[1]));
     }
 
@@ -1283,7 +1290,7 @@ public class CyclePlannerTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void Plan_BreakBlock_IsNotGate()
+    public void Plan_BreakBlock_IsGateWhenALoopBranchComesBeforeIt()
     {
         var pureBreakBody = ParseBlock("for (int i = 0; i < u; i++) { Split(); if (a) { Split(); break; } } Split();");
         var pureBreakPlan = CyclePlanner.Plan(pureBreakBody, HoldsSplit, ConstantLiteralCondition);
@@ -1303,7 +1310,7 @@ public class CyclePlannerTests
         var breakIf = Assert.IsType<IfStatementSyntax>(loopBlock.Statements[1]);
         var breakThen = Assert.IsType<BlockSyntax>(breakIf.Statement);
         Assert.True(mixedPlan.IsGateStatement(cycle, continueThen.Statements[1]));
-        Assert.False(mixedPlan.IsGateStatement(cycle, breakThen.Statements[0]));
+        Assert.True(mixedPlan.IsGateStatement(cycle, breakThen.Statements[0]));
     }
 
     [Fact]
@@ -1449,5 +1456,135 @@ public class CyclePlannerTests
 
         Assert.True(plan.IsGateStatement(cycle, loopBlock.Statements[2]));
         Assert.False(plan.IsGateStatement(cycle, elseBlock.Statements[0]));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Plan_ExitBranchOfElseIfChain_IsGate()
+    {
+        // Neither branch of the first if only continues, yet a lane that reaches either exit has left the loop
+        var body = ParseBlock(
+            "while (true) { n++; if (a) { Split(); break; } else if (b) { Split(); break; } else continue; } Split();");
+        var plan = CyclePlanner.Plan(body, HoldsSplit, ConstantLiteralCondition);
+        var whileStatement = Assert.IsType<WhileStatementSyntax>(body.Statements[0]);
+        var cycle = plan.FindLoop(whileStatement);
+
+        Assert.NotNull(cycle);
+        var loopBlock = Assert.IsType<BlockSyntax>(whileStatement.Statement);
+        var firstIf = Assert.IsType<IfStatementSyntax>(loopBlock.Statements[1]);
+        var secondIf = Assert.IsType<IfStatementSyntax>(firstIf.Else?.Statement);
+
+        Assert.True(plan.IsGateStatement(cycle, Assert.IsType<BlockSyntax>(firstIf.Statement).Statements[0]));
+        Assert.True(plan.IsGateStatement(cycle, Assert.IsType<BlockSyntax>(secondIf.Statement).Statements[0]));
+        Assert.False(plan.IsGateStatement(cycle, loopBlock.Statements[0]));
+        Assert.False(plan.IsGateStatement(cycle, firstIf));
+        Assert.False(plan.IsGateStatement(cycle, secondIf));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_ExitBranchInTheMiddleOfThreeBranches_IsTheOnlyGate()
+    {
+        var body = ParseBlock(
+            "while (true) { if (a) { n++; continue; } else if (b) { Split(); break; } else if (c) { n++; } else continue; } " +
+            "Split();");
+        var plan = CyclePlanner.Plan(body, HoldsSplit, ConstantLiteralCondition);
+        var whileStatement = Assert.IsType<WhileStatementSyntax>(body.Statements[0]);
+        var cycle = plan.FindLoop(whileStatement);
+
+        Assert.NotNull(cycle);
+        var firstIf = Assert.IsType<IfStatementSyntax>(Assert.IsType<BlockSyntax>(whileStatement.Statement).Statements[0]);
+        var secondIf = Assert.IsType<IfStatementSyntax>(firstIf.Else?.Statement);
+        var thirdIf = Assert.IsType<IfStatementSyntax>(secondIf.Else?.Statement);
+
+        Assert.True(plan.IsGateStatement(cycle, Assert.IsType<BlockSyntax>(secondIf.Statement).Statements[0]));
+        Assert.False(plan.IsGateStatement(cycle, Assert.IsType<BlockSyntax>(firstIf.Statement).Statements[0]));
+        Assert.False(plan.IsGateStatement(cycle, Assert.IsType<BlockSyntax>(thirdIf.Statement).Statements[0]));
+        Assert.False(plan.IsGateStatement(cycle, thirdIf));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_ExitBranchWhoseOtherBranchFallsThrough_GatesAtTheFirstStatementOfTheExit()
+    {
+        // The else branch can come back to the start of the loop, so it is no branch that only continues
+        var body = ParseBlock(
+            "while (true) { if (a) { if (d) Split(); else Split(); break; } else { if (e) continue; n++; } } Split();");
+        var plan = CyclePlanner.Plan(body, HoldsSplit, ConstantLiteralCondition);
+        var whileStatement = Assert.IsType<WhileStatementSyntax>(body.Statements[0]);
+        var cycle = plan.FindLoop(whileStatement);
+
+        Assert.NotNull(cycle);
+        var outerIf = Assert.IsType<IfStatementSyntax>(Assert.IsType<BlockSyntax>(whileStatement.Statement).Statements[0]);
+        var thenBlock = Assert.IsType<BlockSyntax>(outerIf.Statement);
+        var elseBlock = Assert.IsType<BlockSyntax>(outerIf.Else?.Statement);
+
+        Assert.True(plan.IsGateStatement(cycle, thenBlock.Statements[0]));
+        Assert.False(plan.IsGateStatement(cycle, elseBlock.Statements[0]));
+        Assert.False(plan.IsGateStatement(cycle, outerIf));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_SwitchSectionExitInStructuredLoop_IsDroppedAndTheLoopIsNotPlanned()
+    {
+        // The planner cannot rewrite a gate under a switch of a structured loop: the gate is skipped, and without other
+        // gates the loop is not planned
+        var body = ParseBlock("while (true) { switch (k) { case 0: Split(); return; default: continue; } } Split();");
+        var plan = CyclePlanner.Plan(body, HoldsSplit, ConstantLiteralCondition);
+
+        Assert.Null(plan.FindLoop(Assert.IsType<WhileStatementSyntax>(body.Statements[0])));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Plan_ExitBranchOfElseIfChainInGotoLoop_IsGate()
+    {
+        var body = ParseBlock(
+            "L: n++; if (a) { Split(); goto D; } else if (b) { Split(); goto D; } else goto L; D: Split();");
+        var plan = CyclePlanner.Plan(body, HoldsSplit, ConstantLiteralCondition);
+        var cycle = plan.Find(body.Statements, FindLoopRegion(body.Statements, "L"));
+
+        Assert.NotNull(cycle);
+        var firstIf = Assert.IsType<IfStatementSyntax>(body.Statements[1]);
+        var secondIf = Assert.IsType<IfStatementSyntax>(firstIf.Else?.Statement);
+
+        Assert.True(plan.IsGateStatement(cycle, Assert.IsType<BlockSyntax>(firstIf.Statement).Statements[0]));
+        Assert.True(plan.IsGateStatement(cycle, Assert.IsType<BlockSyntax>(secondIf.Statement).Statements[0]));
+        Assert.False(plan.IsGateStatement(cycle, firstIf));
+        Assert.False(plan.IsGateStatement(cycle, secondIf));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_SwitchSectionExitInGotoLoop_IsGate()
+    {
+        var body = ParseBlock("L: n++; switch (k) { case 0: Split(); goto D; default: goto L; } D: Split();");
+        var plan = CyclePlanner.Plan(body, HoldsSplit, ConstantLiteralCondition);
+        var cycle = plan.Find(body.Statements, FindLoopRegion(body.Statements, "L"));
+
+        Assert.NotNull(cycle);
+        var switchStatement = Assert.IsType<SwitchStatementSyntax>(body.Statements[1]);
+
+        Assert.True(plan.IsGateStatement(cycle, switchStatement.Sections[0].Statements[0]));
+        Assert.False(plan.IsGateStatement(cycle, switchStatement.Sections[1].Statements[0]));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_TwoExitSectionsOfOneSwitchInGotoLoop_AreBothGates()
+    {
+        // One statement of the loop enters two statements that cannot come back: both are gates
+        var body = ParseBlock(
+            "L: n++; switch (k) { case 0: Split(); goto D; case 1: Split(); goto D; default: goto L; } D: Split();");
+        var plan = CyclePlanner.Plan(body, HoldsSplit, ConstantLiteralCondition);
+        var cycle = plan.Find(body.Statements, FindLoopRegion(body.Statements, "L"));
+
+        Assert.NotNull(cycle);
+        var switchStatement = Assert.IsType<SwitchStatementSyntax>(body.Statements[1]);
+
+        Assert.True(plan.IsGateStatement(cycle, switchStatement.Sections[0].Statements[0]));
+        Assert.True(plan.IsGateStatement(cycle, switchStatement.Sections[1].Statements[0]));
+        Assert.False(plan.IsGateStatement(cycle, switchStatement.Sections[2].Statements[0]));
     }
 }

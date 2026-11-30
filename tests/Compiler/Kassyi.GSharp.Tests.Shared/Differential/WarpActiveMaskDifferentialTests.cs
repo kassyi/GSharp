@@ -161,12 +161,6 @@ public class WarpActiveMaskDifferentialTests
     private static uint[] OnLanes(uint lanes, uint value) =>
         PerLane(32, t => ((lanes >> t) & 1u) != 0u, value);
 
-    // Each lane gets the one of the masks that holds it, or zero
-    private static uint[] Groups(params uint[] masks) =>
-        Enumerable.Range(0, 32)
-            .Select(t => masks.FirstOrDefault(mask => ((mask >> t) & 1u) != 0u))
-            .ToArray();
-
     private static uint[] PerLane(int lanes, Func<int, bool> select, uint value) =>
         Enumerable.Range(0, lanes).Select(t => select(t) ? value : 0u).ToArray();
 
@@ -1322,17 +1316,22 @@ public class WarpActiveMaskDifferentialTests
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void ActiveMask_GotoLoopLeftByForwardGotoBlock_RunsTheBlockPerPass() =>
-        RunOnEveryPath(224,
+        // Slot 4 is the leaving block: the CPU paths return the lanes of every pass, CUDA any subset that holds the
+        // calling lane
+        RunWithinClassicBounds(224,
             static output => WarpActiveMaskDifferentialKernels.LaunchGotoLoopLeftByForwardGotoBlockKernel(
                 output, blockDimX: 32),
             PerLane(32, static _ => true, 0xFFFFFFFFu)
                 .Concat(PerLane(32, static t => (t & 7) != 0, 0xFEFEFEFEu))
                 .Concat(PerLane(32, static t => (t & 7) > 1, 0xFCFCFCFCu))
                 .Concat(PerLane(32, static t => (t & 7) > 2, 0xF8F8F8F8u))
-                .Concat(Enumerable.Range(0, 32).Select(static t => (t & 4) == 0 ? 0x01010101u << (t & 3) : 0u))
+                .Concat(PerLane(32, static t => (t & 4) == 0, 0x0F0F0F0Fu))
                 .Concat(PerLane(32, static t => (t & 4) != 0, 0xF0F0F0F0u))
                 .Concat(PerLane(32, static _ => true, 0xFFFFFFFFu))
-                .ToArray());
+                .ToArray(),
+            static i => i & 31,
+            classicBoundsFrom: 128,
+            classicBoundsTo: 160);
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
@@ -1659,7 +1658,7 @@ public class WarpActiveMaskDifferentialTests
             PerLane(32, static _ => true, 0xFFFFFFFFu)
                 .Concat(PerLane(32, static t => (t & 4) == 0 && (t & 3) != 0, 0x0E0E0E0Eu))
                 .Concat(PerLane(32, static t => (t & 4) == 0 && (t & 3) != 0, 0x0E0E0E0Eu))
-                .Concat(Groups(0x01010101u, 0x0E0E0E0Eu))
+                .Concat(PerLane(32, static t => (t & 4) == 0, 0x0F0F0F0Fu))
                 .Concat(PerLane(32, static t => (t & 4) != 0, 0xF0F0F0F0u))
                 .Concat(PerLane(32, static _ => true, 0xFFFFFFFFu))
                 .Concat(PerLane(32, static t => (t & 4) == 0 && (t & 3) != 0, 4u))
@@ -1677,7 +1676,7 @@ public class WarpActiveMaskDifferentialTests
             PerLane(32, static _ => true, 0xFFFFFFFFu)
                 .Concat(PerLane(32, static t => (t & 4) == 0 && ((t & 3) != 0 || (t & 8) == 0), 0x0E0F0E0Fu))
                 .Concat(PerLane(32, static t => (t & 4) == 0 && (t & 3) != 0, 0x0E0E0E0Eu))
-                .Concat(Groups(0x01000100u, 0x0E000E00u))
+                .Concat(PerLane(32, static t => (t & 4) == 0 && (t & 8) != 0, 0x0F000F00u))
                 .Concat(PerLane(32, static t => (t & 4) != 0, 0xF0F0F0F0u))
                 .Concat(PerLane(32, static t => (t & 4) == 0 && (t & 8) == 0, 0x000F000Fu))
                 .Concat(Enumerable.Range(0, 32).Select(static t =>
@@ -1697,7 +1696,7 @@ public class WarpActiveMaskDifferentialTests
             PerLane(32, static _ => true, 0xFFFFFFFFu)
                 .Concat(PerLane(32, static t => ((t & 4) == 0 && (t & 3) != 0) || ((t & 4) != 0 && (t & 8) == 0), 0x0EFE0EFEu))
                 .Concat(PerLane(32, static t => (t & 4) == 0 && (t & 3) != 0, 0x0E0E0E0Eu))
-                .Concat(Groups(0x01010101u, 0x0E0E0E0Eu))
+                .Concat(PerLane(32, static t => (t & 4) == 0, 0x0F0F0F0Fu))
                 .Concat(Enumerable.Range(0, 32).Select(static t =>
                     (t & 4) != 0 ? ((t & 8) == 0 ? 0x00F000F0u : 0xF0F0F0F0u) : 0u))
                 .Concat(PerLane(32, static t => (t & 4) != 0, 0xF0F0F0F0u))
@@ -1717,7 +1716,7 @@ public class WarpActiveMaskDifferentialTests
             PerLane(32, static _ => true, 0xFFFFFFFFu)
                 .Concat(PerLane(32, static t => ((t & 4) == 0 && (t & 16) == 0) || ((t & 4) != 0 && (t & 3) != 0), 0xE0E0EFEFu))
                 .Concat(PerLane(32, static t => (t & 4) != 0 && (t & 3) != 0, 0xE0E0E0E0u))
-                .Concat(Groups(0x10101010u, 0xE0E0E0E0u))
+                .Concat(PerLane(32, static t => (t & 4) != 0, 0xF0F0F0F0u))
                 .Concat(Enumerable.Range(0, 32).Select(static t =>
                     (t & 4) == 0 ? ((t & 16) == 0 ? 0x00000F0Fu : 0x0F0F0F0Fu) : 0u))
                 .Concat(PerLane(32, static t => (t & 4) == 0, 0x0F0F0F0Fu))
@@ -1736,7 +1735,7 @@ public class WarpActiveMaskDifferentialTests
             PerLane(32, static _ => true, 0xFFFFFFFFu)
                 .Concat(PerLane(32, static t => ((t & 4) == 0 && (t & 3) != 0) || (t & 8) == 0, 0x0EFF0EFFu))
                 .Concat(PerLane(32, static t => (t & 4) == 0 && (t & 3) != 0, 0x0E0E0E0Eu))
-                .Concat(Groups(0x01000100u, 0x0E000E00u))
+                .Concat(PerLane(32, static t => (t & 4) == 0 && (t & 8) != 0, 0x0F000F00u))
                 .Concat(PerLane(32, static t => (t & 4) != 0 || (t & 8) == 0, 0xF0FFF0FFu))
                 .Concat(Enumerable.Range(0, 32).Select(static t =>
                     (t & 8) != 0 ? 0u : ((t & 4) == 0 && (t & 3) != 0 ? 4u : 2u)))
@@ -1768,7 +1767,7 @@ public class WarpActiveMaskDifferentialTests
             PerLane(32, static _ => true, 0xFFFFFFFFu)
                 .Concat(PerLane(32, static t => (t & 3) != 0, 0xEEEEEEEEu))
                 .Concat(PerLane(32, static t => (t & 3) != 0, 0xEEEEEEEEu))
-                .Concat(Groups(0x11001100u, 0xEE00EE00u))
+                .Concat(PerLane(32, static t => (t & 8) != 0, 0xFF00FF00u))
                 .Concat(PerLane(32, static t => (t & 8) == 0, 0x00FF00FFu))
                 .Concat(Enumerable.Range(0, 32).Select(static t =>
                     (t & 8) == 0 && (t & 3) != 0 ? ((t & 4) == 0 ? 4u : 3u) : 0u))
@@ -1786,7 +1785,7 @@ public class WarpActiveMaskDifferentialTests
             PerLane(32, static _ => true, 0xFFFFFFFFu)
                 .Concat(PerLane(32, static t => (t & 4) == 0 && (t & 3) != 0, 0x0E0E0E0Eu))
                 .Concat(PerLane(32, static t => (t & 4) == 0 && (t & 3) != 0, 0x0E0E0E0Eu))
-                .Concat(Groups(0x01000100u, 0x0E000E00u))
+                .Concat(PerLane(32, static t => (t & 4) == 0 && (t & 8) != 0, 0x0F000F00u))
                 .Concat(PerLane(32, static t => (t & 4) == 0 && (t & 8) == 0, 0x000F000Fu))
                 .Concat(PerLane(32, static _ => true, 0xFFFFFFFFu))
                 .Concat(Enumerable.Range(0, 32).Select(static t =>
@@ -1805,7 +1804,7 @@ public class WarpActiveMaskDifferentialTests
             PerLane(32, static _ => true, 0xFFFFFFFFu)
                 .Concat(PerLane(32, static t => (t & 3) != 0, 0xEEEEEEEEu))
                 .Concat(PerLane(32, static t => (t & 3) != 0, 0xEEEEEEEEu))
-                .Concat(Groups(0x11001100u, 0xEE00EE00u))
+                .Concat(PerLane(32, static t => (t & 8) != 0, 0xFF00FF00u))
                 .Concat(PerLane(32, static t => (t & 8) == 0, 0x00FF00FFu))
                 .Concat(Enumerable.Range(0, 32).Select(static t =>
                     (t & 8) == 0 && (t & 3) != 0 ? ((t & 4) == 0 ? 4u : 3u) : 0u))
@@ -2027,13 +2026,15 @@ public class WarpActiveMaskDifferentialTests
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void ActiveMask_GotoLoopLeftByElseOfIfThatFallsThrough_ReconvergesInTheElse() =>
-        RunOnEveryPath(352,
+        // Slots 0..3 are the else call: the CPU paths return the lanes of every pass, CUDA the lanes of one pass or any
+        // other subset that holds the calling lane
+        RunWithinClassicBounds(352,
             static output => WarpActiveMaskDifferentialKernels.LaunchGotoLoopLeftByElseOfIfThatFallsThroughKernel(
                 output, 0, blockDimX: 32),
-            OnLanes(0x55555555u, 0x55555555u)
-                .Concat(OnLanes(0x22222222u, 0x22222222u))
-                .Concat(OnLanes(0x08080808u, 0x08080808u))
-                .Concat(OnLanes(0x00800080u, 0x00800080u))
+            OnLanes(0x55555555u, 0x7FFF7FFFu)
+                .Concat(OnLanes(0x22222222u, 0x7FFF7FFFu))
+                .Concat(OnLanes(0x08080808u, 0x7FFF7FFFu))
+                .Concat(OnLanes(0x00800080u, 0x7FFF7FFFu))
                 .Concat(OnLanes(0x80008000u, 0x80008000u))
                 .Concat(PerLane(32, static _ => true, 0xFFFFFFFFu))
                 .Concat(PerLane(32, static _ => true, 1u))
@@ -2041,7 +2042,10 @@ public class WarpActiveMaskDifferentialTests
                 .Concat(OnLanes(0x88888888u, 1u))
                 .Concat(OnLanes(0x80808080u, 1u))
                 .Concat(Enumerable.Range(0, 32).Select(static t => (t & 7) == 7 ? 3u : (t & 3) == 3 ? 2u : (t & 1) != 0 ? 1u : 0u))
-                .ToArray());
+                .ToArray(),
+            static i => i & 31,
+            classicBoundsFrom: 0,
+            classicBoundsTo: 128);
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
@@ -2053,7 +2057,7 @@ public class WarpActiveMaskDifferentialTests
                 .Concat(PerLane(32, static t => (t & 7) != 0, 0xFEFEFEFEu))
                 .Concat(PerLane(32, static t => (t & 7) > 1, 0xFCFCFCFCu))
                 .Concat(PerLane(32, static t => (t & 7) > 2, 0xF8F8F8F8u))
-                .Concat(Enumerable.Range(0, 32).Select(static t => (t & 4) == 0 ? 0x01010101u << (t & 3) : 0u))
+                .Concat(PerLane(32, static t => (t & 4) == 0, 0x0F0F0F0Fu))
                 .Concat(PerLane(32, static t => (t & 4) != 0, 0xF0F0F0F0u))
                 .Concat(PerLane(32, static _ => true, 0xFFFFFFFFu))
                 .ToArray(),
@@ -2455,5 +2459,130 @@ public class WarpActiveMaskDifferentialTests
                 output, 0, blockDimX: 32),
             expected,
             static i => i & 31);
+    }
+
+    // Lanes with t % 3 != 2 leave at X (in pass 1 or 2), the others at Y (pass 2): each exit statement reads the lanes of
+    // every pass that reach it. CUDA may return any subset that holds the calling lane
+    private static uint[] ElseIfExitExpected(bool withAfterLoop)
+    {
+        const uint YLanes = 0x24924924u;
+        var expected = PerLane(32, static t => t % 3 != 2, ~YLanes)
+            .Concat(PerLane(32, static t => t % 3 == 2, YLanes));
+        return (withAfterLoop ? expected.Concat(PerLane(32, static _ => true, 0xFFFFFFFFu)) : expected).ToArray();
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_ElseIfExitInWhile_ReadsTheLanesOfEveryPass()
+    {
+        var expected = ElseIfExitExpected(withAfterLoop: false);
+        RunWithinLoopBounds(64,
+            static output => WarpActiveMaskDifferentialKernels.LaunchElseIfExitWhileKernel(output, 1, blockDimX: 32),
+            expected, expected, static i => i & 31);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_ElseIfExitInFor_ReadsTheLanesOfEveryPass()
+    {
+        var expected = ElseIfExitExpected(withAfterLoop: false);
+        RunWithinLoopBounds(64,
+            static output => WarpActiveMaskDifferentialKernels.LaunchElseIfExitForKernel(output, 1, blockDimX: 32),
+            expected, expected, static i => i & 31);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_ElseIfExitInGotoLoop_ReadsTheLanesOfEveryPass()
+    {
+        var expected = ElseIfExitExpected(withAfterLoop: true);
+        RunWithinLoopBounds(96,
+            static output => WarpActiveMaskDifferentialKernels.LaunchElseIfExitGotoKernel(output, 1, blockDimX: 32),
+            expected, expected, static i => i & 31);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_ElseIfChainMiddleExit_ReadsTheLanesOfEveryPass()
+    {
+        // Slots 32..63 count the passes of each lane that took the first or the third branch
+        var expected = new uint[64];
+        for (int t = 0; t < 32; t++)
+        {
+            expected[t] = 0xFFFFFFFFu;
+            for (int pass = 1; ; pass++)
+            {
+                if ((t & 4) != 0 && pass == 1)
+                {
+                    expected[32 + t]++;
+                }
+                else if (pass >= (t % 3) + 1)
+                {
+                    break;
+                }
+                else if ((t & 1) == 0)
+                {
+                    expected[32 + t]++;
+                }
+            }
+        }
+
+        RunWithinLoopBounds(64,
+            static output => WarpActiveMaskDifferentialKernels.LaunchElseIfChainMiddleExitKernel(output, blockDimX: 32),
+            expected, expected, static i => i & 31, boundsFrom: 0, boundsTo: 32);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_NestedIfInExit_SplitsTheLanesOfEveryPassByTheInnerIf()
+    {
+        var expected = PerLane(32, static t => (t & 1) == 0, 0x55555555u)
+            .Concat(PerLane(32, static t => (t & 1) != 0, 0xAAAAAAAAu))
+            .ToArray();
+        RunWithinLoopBounds(64,
+            static output => WarpActiveMaskDifferentialKernels.LaunchNestedIfInExitKernel(output, blockDimX: 32),
+            expected, expected, static i => i & 31);
+    }
+
+    // A gate under the switch of a structured loop cannot be rewritten, so the planner skips it and the lanes that leave in
+    // different passes stay apart (a known limitation); the goto form below joins them. Lane t leaves in pass p with
+    // (t + p) % 3 == 0
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_SwitchSectionExitInWhile_KeepsTheLanesOfEachPassApart()
+    {
+        uint[] masks = [0x49249249u, 0x92492492u, 0x24924924u];
+        var expected = Enumerable.Range(0, 64).Select(i => i < 32 ? masks[i % 3] : 0xFFFFFFFFu).ToArray();
+        RunWithinLoopBounds(64,
+            static output => WarpActiveMaskDifferentialKernels.LaunchSwitchSectionExitWhileKernel(output, blockDimX: 32),
+            expected, expected, static i => i & 31);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_SwitchSectionExitInGotoLoop_ReadsTheLanesOfEveryPass()
+    {
+        var expected = new uint[64];
+        Array.Fill(expected, 0xFFFFFFFFu);
+        RunWithinLoopBounds(64,
+            static output => WarpActiveMaskDifferentialKernels.LaunchSwitchSectionExitGotoKernel(output, blockDimX: 32),
+            expected, expected, static i => i & 31);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_CallBeforeTheExitBranch_StillSplitsTheLanesByPass()
+    {
+        // The statement before the exit branch can come back to the start of the loop: its lanes are those still in the
+        // loop in that pass. The exit reads the lanes of every pass
+        var expected = PerLane(32, static _ => true, 0xFFFFFFFFu)
+            .Concat(PerLane(32, static t => t % 3 != 0, 0xB6DB6DB6u))
+            .Concat(PerLane(32, static t => t % 3 == 2, 0x24924924u))
+            .Concat(PerLane(32, static _ => true, 0xFFFFFFFFu))
+            .ToArray();
+        RunWithinLoopBounds(128,
+            static output => WarpActiveMaskDifferentialKernels.LaunchCallBeforeTheExitBranchKernel(
+                output, 100, blockDimX: 32),
+            expected, expected, static i => i & 31);
     }
 }
