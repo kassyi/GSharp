@@ -266,7 +266,12 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
       // Its own command: a kill on Windows can let the client see the command end first and record the run (`taskkill
       // /F` ends a command with exit code 1, like a failure)
       const holder = client(port, sleeper(59999));
-      const holderJob = await runningWith(port, sleeper(59999));
+      await runningWith(port, sleeper(59999));
+      const holderCommandPid = (
+        await waitFor(port, "the holder's command pid is known", (s) =>
+          s.running.find((j) => j.command === sleeper(59999) && (j.commandPid ?? 0) > 0),
+        )
+      ).commandPid;
       const runs: Promise<number | null>[] = [];
       for (const i of [0, 1, 2, 3]) {
         runs.push(client(port, job(i)).done);
@@ -343,7 +348,8 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
       // This part checks that the scheduler keeps the slots of a client that is gone until its command ends, not that
       // taskkill /T reaches the command: on Windows under load it loses it (#2140, job-queue cancel leaves
       // grandchildren running), so the command is stopped by its own pid, after the client.
-      ProcessTable.killTree(holderJob.commandPid ?? undefined);
+      assert.ok((holderCommandPid ?? 0) > 0, "the holder's command pid is known");
+      ProcessTable.killTree(holderCommandPid ?? undefined);
       const events = fs
         .readFileSync(marker, "utf8")
         .trim()

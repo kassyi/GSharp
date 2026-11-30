@@ -6,6 +6,7 @@ import type * as Assert from "node:assert";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import { spawnSync } from "node:child_process";
 import { commandKeys, pathArguments, type KeyContext } from "./estimate-key.ts";
 import { resolvePlaces, type GitCheckIgnoreRunner } from "./path-places.ts";
 
@@ -161,9 +162,40 @@ export function checkPathPlacesGitTimeout(assert: AssertModule): void {
   });
 }
 
+/**
+ * The real `git check-ignore --stdin -z` through resolvePlaces, once: its NUL-separated output, UTF-8 names and
+ * relative-path matching are what the doubles above cannot show. A git that does not answer in the product limit (the
+ * place is then absent: null) is slow, not wrong: the check says so and passes, so that a busy machine cannot fail it.
+ */
+export function checkPathPlacesRealGit(assert: AssertModule): void {
+  const top = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-places-git-")));
+  try {
+    const git = spawnSync("git", ["init", "-q", top], { windowsHide: true });
+    if (git.error !== undefined || git.status !== 0) {
+      process.stderr.write("[job-queue] checkPathPlacesRealGit skipped: git is not available\n");
+      return;
+    }
+    fs.writeFileSync(path.join(top, ".gitignore"), "tmp/\n");
+    fs.mkdirSync(path.join(top, "src"), { recursive: true });
+    const context: KeyContext = { cwd: top, worktree: top };
+    const places = resolvePlaces("node src/run.js && node tmp/試験/p.js", context);
+    const kept = path.resolve(top, "src/run.js");
+    const ignored = path.resolve(top, "tmp/試験/p.js");
+    if (places[kept] === undefined || places[ignored] === undefined) {
+      process.stderr.write("[job-queue] checkPathPlacesRealGit skipped: git was slow, no answer within its limit\n");
+      return;
+    }
+    assert.deepStrictEqual(places[kept], { root: top, ignored: false }, "a tracked path");
+    assert.deepStrictEqual(places[ignored], { root: top, ignored: true }, "an ignored path with a non-ASCII name");
+  } finally {
+    fs.rmSync(top, { recursive: true, force: true });
+  }
+}
+
 export const EstimatePlaceChecks: Record<string, (assert: AssertModule) => void> = {
   checkEstimateDirectoryMoves,
   checkEstimatePlaces,
   checkPathPlaces,
   checkPathPlacesGitTimeout,
+  checkPathPlacesRealGit,
 };

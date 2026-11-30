@@ -550,13 +550,20 @@ async function checkHardeningAndConfigForwarding(assert: AssertModule): Promise<
     ): Promise<{ status: number | null; stderr: string }> => {
       const deadline = Date.now() + getSelfTestWaitMs();
       let said = "";
+      let retries = 0;
       for (;;) {
         const result = await runOnce(args, cwd, env);
         said += result.stderr;
         const gaveUp = result.status !== 0 && result.stderr.includes("could not reach or start the scheduler");
         if (!gaveUp || Date.now() > deadline) {
+          if (retries > 0) {
+            process.stderr.write(
+              `[job-queue] job-queue ${args.join(" ")} was run again ${retries} time(s): the first start gave up\n`,
+            );
+          }
           return { status: result.status, stderr: said };
         }
+        retries++;
       }
     };
 

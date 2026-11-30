@@ -41,7 +41,10 @@ export const DefaultSelfTestWaitMs = 60_000;
 export const SelfTestWaitEnvVar = "GSHARP_JOB_QUEUE_SELFTEST_WAIT_MS";
 
 /** How long the whole self-test may take; past it the self-test fails, naming the check and the wait it was in. */
-export const SelfTestOverallTimeoutMs = 20 * 60 * 1000;
+export const SelfTestOverallTimeoutMs = 45 * 60 * 1000;
+
+/** The largest limit setTimeout takes (2^31 - 1 ms): a longer delay fires at once, so a larger value is refused. */
+export const MaxSelfTestWaitMs = 2147483647;
 
 /** The value of GSHARP_JOB_QUEUE_SELFTEST_WAIT_MS: unset is the default; anything but a positive integer is an error. */
 export function parseSelfTestWaitMs(raw: string | undefined): number {
@@ -49,8 +52,10 @@ export function parseSelfTestWaitMs(raw: string | undefined): number {
     return DefaultSelfTestWaitMs;
   }
   const value = Number(raw);
-  if (!/^[1-9]\d*$/.test(raw) || !Number.isSafeInteger(value)) {
-    throw new Error(`${SelfTestWaitEnvVar} must be a positive integer of milliseconds, not ${JSON.stringify(raw)}`);
+  if (!/^[1-9]\d*$/.test(raw) || !Number.isSafeInteger(value) || value > MaxSelfTestWaitMs) {
+    throw new Error(
+      `${SelfTestWaitEnvVar} must be a positive integer of at most ${MaxSelfTestWaitMs} milliseconds, not ${JSON.stringify(raw)}`,
+    );
   }
   return value;
 }

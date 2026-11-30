@@ -380,7 +380,7 @@ function checkLauncherBusyLog(assert: AssertModule): void {
   process.env[StateDirectoryVariable] = stateDir;
   const endpoint = { port: 47117, slots: 2, memoryMb: 1024, policy: "hrrn" as const };
   try {
-    for (const code of ["EBUSY", "EPERM", "EACCES"] as const) {
+    for (const code of ["EBUSY", "EPERM"] as const) {
       let spawned = 0;
       const said: string[] = [];
       const write = process.stderr.write;
@@ -388,6 +388,7 @@ function checkLauncherBusyLog(assert: AssertModule): void {
         said.push(String(text)) > 0) as typeof process.stderr.write;
       try {
         const launcher = new SchedulerLauncher(endpoint, {
+          platform: "win32",
           startThroughWmi: () => false,
           openLog: () => {
             throw Object.assign(new Error(`locked (${code})`), { code });
@@ -407,9 +408,17 @@ function checkLauncherBusyLog(assert: AssertModule): void {
       assert.ok(notice.includes("another starting scheduler holds the log"), `${code}: notice explains why`);
     }
 
-    for (const code of ["EIO", "ENOENT"] as const) {
+    // Not a sharing violation: EACCES anywhere, EBUSY and EPERM off Windows (a real permission problem)
+    for (const [code, platform] of [
+      ["EIO", "win32"],
+      ["ENOENT", "win32"],
+      ["EACCES", "win32"],
+      ["EBUSY", "linux"],
+      ["EPERM", "darwin"],
+    ] as const) {
       let spawned = 0;
       const launcher = new SchedulerLauncher(endpoint, {
+        platform,
         startThroughWmi: () => false,
         openLog: () => {
           throw Object.assign(new Error(`open failed (${code})`), { code });
@@ -422,9 +431,9 @@ function checkLauncherBusyLog(assert: AssertModule): void {
       assert.throws(
         () => launcher.start(),
         (error: unknown) => error instanceof Error && (error as NodeJS.ErrnoException).code === code,
-        `${code}: non-busy log error still throws`,
+        `${code} on ${platform}: the log error still throws`,
       );
-      assert.strictEqual(spawned, 0, `${code}: child did not spawn`);
+      assert.strictEqual(spawned, 0, `${code} on ${platform}: child did not spawn`);
     }
 
     let spawned = 0;

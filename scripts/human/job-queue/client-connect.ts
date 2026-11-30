@@ -120,6 +120,8 @@ export interface SchedulerLauncherHooks {
   closeLog?: (fd: number) => void;
   startThroughWmi?: (args: string[], stateDirectory: string, logPath: string) => boolean;
   spawnChild?: typeof spawn;
+  /** The platform whose log-sharing rules apply (default process.platform). */
+  platform?: NodeJS.Platform;
 }
 
 /** The scheduler of an endpoint, started on demand. */
@@ -129,6 +131,9 @@ export class SchedulerLauncher {
   private readonly closeLog: (fd: number) => void;
   private readonly startThroughWmi: (args: string[], stateDirectory: string, logPath: string) => boolean;
   private readonly spawnChild: typeof spawn;
+  private readonly platform: NodeJS.Platform;
+  /** The last code of a log open that start() let pass, for the error of a connect that never succeeds. */
+  private lastBusyCode: string | null = null;
 
   constructor(endpoint: Endpoint, hooks: SchedulerLauncherHooks = {}) {
     this.endpoint = endpoint;
@@ -136,6 +141,7 @@ export class SchedulerLauncher {
     this.closeLog = hooks.closeLog ?? fs.closeSync;
     this.startThroughWmi = hooks.startThroughWmi ?? SchedulerLauncher.startThroughWmi;
     this.spawnChild = hooks.spawnChild ?? spawn;
+    this.platform = hooks.platform ?? process.platform;
   }
 
   /** Connects, starting the scheduler when none listens, for up to 15 seconds. */
@@ -160,7 +166,9 @@ export class SchedulerLauncher {
         }
       }
       if (Date.now() > deadline) {
-        throw new Error(`could not reach or start the scheduler on 127.0.0.1:${endpoint.port}`);
+        const busy =
+          this.lastBusyCode === null ? "" : ` (the last open of server.log failed with ${this.lastBusyCode})`;
+        throw new Error(`could not reach or start the scheduler on 127.0.0.1:${endpoint.port}${busy}`);
       }
       await delay(200);
     }
@@ -242,9 +250,12 @@ export class SchedulerLauncher {
       logFd = this.openLog(logPath, "a");
     } catch (error) {
       const code = errorCode(error);
-      if (code === "EBUSY" || code === "EPERM" || code === "EACCES") {
+      // Only Windows shares a log like this (a sharing violation is EBUSY or EPERM); anywhere else, or for EACCES, the
+      // file or folder really cannot be written and the error says so at once.
+      if (this.platform === "win32" && (code === "EBUSY" || code === "EPERM")) {
         // A concurrent client's WMI launch (`cmd.exe >> server.log`) or starting scheduler still holds the log;
         // let connectOrStart keep polling and retry start() later instead of failing immediately.
+        this.lastBusyCode = code;
         prefix(`could not open ${logPath} (${code}): another starting scheduler holds the log`);
         return;
       }

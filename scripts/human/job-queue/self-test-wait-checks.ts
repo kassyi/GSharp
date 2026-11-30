@@ -29,8 +29,22 @@ function checkParseSelfTestWaitMs(assert: AssertModule): void {
   assert.strictEqual(DefaultSelfTestWaitMs, 60_000);
   assert.strictEqual(parseSelfTestWaitMs("1"), 1, "the smallest limit");
   assert.strictEqual(parseSelfTestWaitMs("90000"), 90000);
-  assert.strictEqual(parseSelfTestWaitMs(String(Number.MAX_SAFE_INTEGER)), Number.MAX_SAFE_INTEGER, "the largest");
-  for (const bad of ["", "0", "-5", "abc", "1.5", "01", " 5", "5 ", "1e3", "+5", "0x10", "9007199254740992"]) {
+  assert.strictEqual(parseSelfTestWaitMs("2147483647"), 2147483647, "the largest setTimeout takes");
+  for (const bad of [
+    "",
+    "0",
+    "-5",
+    "abc",
+    "1.5",
+    "01",
+    " 5",
+    "5 ",
+    "1e3",
+    "+5",
+    "0x10",
+    "2147483648",
+    "9007199254740992",
+  ]) {
     assert.throws(
       () => parseSelfTestWaitMs(bad),
       (error: unknown) =>
