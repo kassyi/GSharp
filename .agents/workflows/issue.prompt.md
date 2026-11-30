@@ -13,7 +13,7 @@ Your mission is to understand the user's issue topic (bug report, feature reques
 ## Safety & Execution Guardrails
 
 1. **No Blind Creation**: Always propose the Issue title, labels, and complete body for user review before running `gh issue create` or `gh issue edit`. **Never wrap the issue body in a Markdown code block (` ```markdown ... ``` `)**; output it directly as formatted markdown so that headings, checklists, and code snippets render naturally in the chat UI. Only execute when the user replies affirmatively (e.g. `yes`, `y`, `proceed`).
-2. **PowerShell Escaping Guard**: Never pass multi-line Markdown with backticks directly via `--body "..."` on Windows PowerShell (backticks will be swallowed or converted to backslashes). Always write the body to a temporary file `tmp/issue_body.md` and pass `--body-file tmp/issue_body.md`, then clean up the temporary file after creation.
+2. **PowerShell Escaping Guard**: Never pass multi-line Markdown with backticks directly via `--body "..."` on Windows PowerShell (backticks will be swallowed or converted to backslashes). Always write the body to a temporary file `tmp/agent-workspace/issue/issue_body.md` and pass `--body-file tmp/agent-workspace/issue/issue_body.md`, then clean up the temporary file after creation.
 3. **Template Conformity**: The drafted issue body must strictly follow the fields of the selected template in `.github/ISSUE_TEMPLATE/` (`bug_report.yml`, `feature_request.yml`, `performance.yml`, or `cleanup.yml`). A title starts with the prefix of its template; there is no issue without one of the four.
 4. **Language**: Draft the Issue title and body in English by default to align with the OSS repository conventions, unless the user explicitly requests Japanese. Communication and proposals with the user must be in Japanese.
 
@@ -31,9 +31,9 @@ graph TD
     Propose --> UserDecision{User Approval?}
     UserDecision -- Modifications Requested --> Revise[Revise draft and re-propose]
     Revise --> Propose
-    UserDecision -- Approved (yes/y) --> WriteTemp[Write body to tmp/issue_body.md]
+    UserDecision -- Approved (yes/y) --> WriteTemp[Write body to tmp/agent-workspace/issue/issue_body.md]
     WriteTemp --> Execute[6. Run gh issue create --label & --body-file]
-    Execute --> Cleanup[Clean up tmp/issue_body.md & Report Issue URL]
+    Execute --> Cleanup[Clean up tmp/agent-workspace/issue/issue_body.md & Report Issue URL]
 ```
 
 ---
@@ -139,13 +139,13 @@ Upon explicit approval from the user:
     ```powershell
     if (!(Test-Path -Path "tmp")) { New-Item -ItemType Directory -Path "tmp" }
     ```
-2. Write the finalized issue body into `tmp/issue/issue_body.md` using `write_to_file`.
+2. Write the finalized issue body into `tmp/agent-workspace/issue/issue_body.md` with the file writing tool.
 3. Run the `gh` command (passing the 1–2 selected labels separated by a comma and the approved milestone):
     ```powershell
-    gh issue create --title "<Title>" --label "<label1,label2>" --milestone "<milestone>" --body-file tmp/issue/issue_body.md
+    gh issue create --title "<Title>" --label "<label1,label2>" --milestone "<milestone>" --body-file tmp/agent-workspace/issue/issue_body.md
     ```
 4. Remove the temporary file:
     ```powershell
-    Remove-Item -Path "tmp/issue/issue_body.md" -Force -ErrorAction SilentlyContinue
+    Remove-Item -Path "tmp/agent-workspace/issue/issue_body.md" -Force -ErrorAction SilentlyContinue
     ```
 5. Report the created Issue URL to the user.

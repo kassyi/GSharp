@@ -115,7 +115,7 @@ function main() {
   const options = parseArgs(process.argv.slice(2));
   const relativeDir = phaseDirectories[options.phase];
   const targetDir = path.resolve(repoRoot, relativeDir);
-  const defaultOutputDir = path.resolve(repoRoot, 'tmp', 'stryker', options.phase);
+  const defaultOutputDir = path.resolve(repoRoot, 'tmp', 'tool-owned', 'stryker', options.phase);
   const hasCustomOutput = choosesOutput(options.strykerArgs);
   const outputDir = defaultOutputDir;
 

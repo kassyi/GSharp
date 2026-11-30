@@ -14,10 +14,10 @@
 // Each step is queued as its own job-queue.js job, so live progress appears in `just queue-watch` and other chats can
 // interleave between steps. A failing step is recorded and the run goes on.
 //
-// Outputs elsewhere: fuzzer findings in tmp/differential-fuzz, sanitizer logs in tmp/test-sanitized.log, test-stability
-// logs in TestResults/<os>/<time>, coverage reports in TestResults, mutation reports in tmp/stryker/<phase>.
+// Outputs elsewhere: fuzzer findings in tmp/differential-fuzz, sanitizer logs in tmp/tool-owned/test-sanitized.log, test-stability
+// logs in TestResults/<os>/<time>, coverage reports in TestResults, mutation reports in tmp/tool-owned/stryker/<phase>.
 //
-// Output: tmp/long-checks/<yyyyMMdd-HHmmss>-<commit>/
+// Output: tmp/tool-owned/long-checks/<yyyyMMdd-HHmmss>-<commit>/
 //   <step>.log            full output of the step
 //   bench/generator/      BenchmarkDotNet reports of the generator benchmark (input of `just bench-compare`)
 //   summary.md            one row per step: GPU, target, exit code, duration, log; on Windows also the kernel pools
@@ -378,12 +378,12 @@ function removeIsolatedWorktree(worktreeDir) {
 }
 
 function copyMutateCompilerReport(worktreeDir) {
-  const srcDir = path.join(worktreeDir, 'tmp', 'stryker', 'compiler');
+  const srcDir = path.join(worktreeDir, 'tmp', 'tool-owned', 'stryker', 'compiler');
   const marker = path.join(srcDir, 'run-started');
   const report = path.join(srcDir, 'reports', 'mutation-report.json');
   if (!fs.existsSync(report)) return;
   if (fs.existsSync(marker) && fs.statSync(report).mtimeMs < fs.statSync(marker).mtimeMs) return;
-  const dstDir = path.join(repoRoot, 'tmp', 'stryker', 'compiler');
+  const dstDir = path.join(repoRoot, 'tmp', 'tool-owned', 'stryker', 'compiler');
   fs.rmSync(dstDir, { recursive: true, force: true });
   fs.mkdirSync(path.dirname(dstDir), { recursive: true });
   fs.cpSync(srcDir, dstDir, { recursive: true });
@@ -449,7 +449,7 @@ async function main() {
   const head = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' });
   const commit = head.status === 0 ? head.stdout.trim() : 'unknown';
   const started = new Date();
-  const outDir = path.join(repoRoot, 'tmp', 'long-checks', `${timestamp(started)}-${commit}`);
+  const outDir = path.join(repoRoot, 'tmp', 'tool-owned', 'long-checks', `${timestamp(started)}-${commit}`);
 
   const wantsParallel = !options.serial;
   const hasMutateCompiler = options.steps.includes('mutate-compiler');
@@ -480,7 +480,7 @@ async function main() {
     `- Steps: ${options.steps.join(', ')}`,
     `- Fuzz minutes: ${options.fuzzMinutes}; stability: ${options.stability}; Pi digits: ${options.piDigits}`,
     '- Generator benchmark reports: bench/generator (compare with `just bench-compare <base dir> <head dir>`)',
-    '- Fuzzer: tmp/differential-fuzz; stability: TestResults/<os>/<time>; sanitizer: tmp/test-sanitized.log',
+    '- Fuzzer: tmp/differential-fuzz; stability: TestResults/<os>/<time>; sanitizer: tmp/tool-owned/test-sanitized.log',
     ...(wantsParallel && poolsBefore.supported
       ? ['- Pools per step: `-` in parallel mode (lanes overlap, so a per-step delta would blame the wrong step); see the run-level lines']
       : []),
