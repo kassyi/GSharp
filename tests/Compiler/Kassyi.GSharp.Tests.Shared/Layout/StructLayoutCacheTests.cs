@@ -114,7 +114,8 @@ public class StructLayoutCacheTests
         var cudaAgain = TypeLayoutCalculator.GetStructLayout(structType, s_cudaDialect);
 
         Assert.Equal((16, 8, 12, 4), (cuda.Device.Size, cuda.Device.Alignment, cpu.Device.Size, cpu.Device.Alignment));
-        Assert.Equal(cuda, cudaAgain);
+        Assert.Equal(cuda.Device, cudaAgain.Device);
+        Assert.Equal(cuda.Transfer, cudaAgain.Transfer);
     }
 
     private static INamedTypeSymbol GetType(Compilation compilation, string name) =>
