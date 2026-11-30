@@ -925,6 +925,9 @@ public class GpuBigIntDivRemTests : IDisposable
         //   `ExecuteNttTransformOperand(core, ops.ResultBuffer, resultWords, nttScratch.Kept1);` -> removed
         // input: b = 13, targetBits = 1008 (default 5 iterations)
         AssertExactReciprocal(b, TargetBits, gpuX.ToBigInteger());
+        // The witness needs the default count of 5: with 6 the last refresh is no longer stale when it matters.
+        // (63 is the precision of the initial guess in ReciprocalCore; the count formula is pinned here.)
+        Assert.Equal(5, GpuBigIntDivRem.CalculateNewtonRaphsonIterationCount(63, TargetBits));
         Assert.True(workspace.LastReciprocalMegaLaunchShape.BlockDim > 0,
             "Expected default Reciprocal to run on ReciprocalNewtonRaphsonMegaKernel.");
     }

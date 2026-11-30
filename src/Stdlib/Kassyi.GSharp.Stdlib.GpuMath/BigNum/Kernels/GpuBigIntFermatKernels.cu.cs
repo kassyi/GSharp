@@ -94,7 +94,7 @@ public static partial class GpuBigIntFermatKernels
 
     [GpuDeviceFunction]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void DeviceUnpack16([GpuReadOnly] uint[] dSrc, uint[] dDst1, uint[] dDst2, int n, int numWords,
+    public static void DeviceUnpack16(uint[] dSrc, uint[] dDst1, uint[] dDst2, int n, int numWords,
         bool syncThreads = true)
     {
         DeviceUnpack16(

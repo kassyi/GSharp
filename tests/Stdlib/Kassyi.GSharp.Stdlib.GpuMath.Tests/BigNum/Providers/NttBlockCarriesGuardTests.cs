@@ -51,7 +51,7 @@ public class NttBlockCarriesGuardTests
 
     // Mega-kernel carry and add/sub scans exchange state across 32-thread warps and 32-warp shared buffers, so every
     // positive multiple of 32 up to 1024 threads per block is accepted.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:516-517
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:516
     //   `blockDim > CooperativeMegaKernelLauncher.MaxThreadsPerBlock`
     //   -> `blockDim >= CooperativeMegaKernelLauncher.MaxThreadsPerBlock` (1024u throws)
     [Theory]
@@ -74,7 +74,7 @@ public class NttBlockCarriesGuardTests
 
     // Zero, non-multiples of 32, and values above 1024 threads per block break chunk sizing or warp-32 shared scans
     // and must throw ArgumentOutOfRangeException before allocating NTT workspace buffers.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:516-517
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:517
     //   `blockDim % CooperativeMegaKernelLauncher.WarpSize != 0` -> removed (260u, 31u, 33u do not throw)
     [Theory]
     [Category(TestCategory.Stdlib)]
