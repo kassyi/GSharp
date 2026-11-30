@@ -491,7 +491,7 @@ public class GSharpKernelFloatProviderTests : IDisposable
     // and one of 5957 or 6500 words takes the precision doubling; either way the result is RZ_p of the root, p = 32
     // words.
     // The other float tests stop at 16 words, so without this test no float root reaches the doubling by default.
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:69 `>` -> `>=` (5956 counts a doubling run)
+    // mutant: GpuBigIntDivRem.Sqrt.cs:147 `>` -> `>=` (5956 counts a doubling run)
     // mutant: GpuWorkspace.cs:145 `} = 5956;` -> `} = 5957;` (5957 counts no doubling run)
     [SkippableTheory]
     [TestTarget(ExecutionTarget.GpuExecution)]

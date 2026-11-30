@@ -801,14 +801,27 @@ public static partial class GpuBigIntDivRem
     }
 
     // Computes x0 ~ 2^targetBits / sqrt(a) from ReadLeadingBits (one host synchronization) for a normalized operand of
-    // at least 2 words, and returns the operand's bit length.
-    private static BigInteger InitialGuessSquareRootFromLeadingBits(GpuBigUInt operand, int targetBits,
-        out int actualBits)
+    // at least 2 words (bit length 32w or 32w - 1).
+    private static BigInteger InitialGuessSquareRootFromLeadingBits(GpuBigUInt operand, int targetBits)
     {
-        operand.Workspace.Provider.ReadLeadingBits(operand.Workspace, operand, out actualBits, out var leadingBits);
-        return actualBits >= 63
-            ? InitialGuessSquareRootFromLeadingBits(actualBits, leadingBits, targetBits)
-            : BigInteger.Zero;
+        var operandWords = operand.NumWords;
+        if (operandWords < 2)
+        {
+            throw new ArgumentException(
+                $"SqrtFloor needs a normalized operand of at least 2 words. operand words: {operandWords}.",
+                nameof(operand));
+        }
+
+        operand.Workspace.Provider.ReadLeadingBits(operand.Workspace, operand, out var actualBits, out var leadingBits);
+        if (actualBits < 32 * operandWords - 1)
+        {
+            var rootWords = operandWords - 1;
+            throw new ArgumentException(
+                $"SqrtFloor needs a normalized operand of bit length {64 * rootWords} or {64 * rootWords - 1}. "
+                + $"top words bit length: {actualBits}, operand words: {operandWords}.");
+        }
+
+        return InitialGuessSquareRootFromLeadingBits(actualBits, leadingBits, targetBits);
     }
 
     // Pure host computation of x0 ~ 2^targetBits / sqrt(a) from ReadLeadingBits (top bit at bit 63, actualBits >= 63).
