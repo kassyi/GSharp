@@ -29,7 +29,7 @@ public class HoistedFieldTypeResolverTests
         Assert.Contains("not mapped", ex.Message);
         Assert.Contains("Lookup 1, declared local symbol: not found", ex.Message);
         Assert.Contains("Initializer: <none>", ex.Message);
-        Assert.Contains("https://github.com/kassyi/Henicos/issues", ex.Message);
+        Assert.Contains("https://github.com/kassyi/GSharp/issues", ex.Message);
     }
 
     [Fact]

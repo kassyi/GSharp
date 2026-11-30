@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please do not open a public issue for a security problem. Report it privately through
-[GitHub private vulnerability reporting](https://github.com/kassyi/Henicos/security/advisories/new)
+[GitHub private vulnerability reporting](https://github.com/kassyi/GSharp/security/advisories/new)
 (the "Report a vulnerability" button on the Security tab).
 
 Examples of what counts:

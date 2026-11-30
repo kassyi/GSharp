@@ -112,7 +112,7 @@ public class LaunchLimitsTests
             LaunchLimits.GetManagedContextCount(blocks, blockX, blockY, blockZ, Kernel));
 
         Assert.Contains("managed CPU path", exception.Message);
-        Assert.Contains("https://github.com/kassyi/Henicos/issues/1443", exception.Message);
+        Assert.Contains("https://github.com/kassyi/GSharp/issues/1443", exception.Message);
         Assert.Contains(Kernel, exception.Message);
     }
 

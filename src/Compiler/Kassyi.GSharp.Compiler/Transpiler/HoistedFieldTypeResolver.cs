@@ -165,7 +165,7 @@ internal static class HoistedFieldTypeResolver
             $"Lookup 1, declared local symbol: {lookup1Text}\n" +
             $"Lookup 2, initializer type: {lookup2Text}\n" +
             $"Reason: {reason}\n" +
-            "Please report this at https://github.com/kassyi/Henicos/issues and include the kernel source and this message.";
+            "Please report this at https://github.com/kassyi/GSharp/issues and include the kernel source and this message.";
     }
 #pragma warning restore RS0030
 
