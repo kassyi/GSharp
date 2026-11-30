@@ -181,6 +181,10 @@ public class MsvcEnvironmentResolverCacheTests
 
         ctx.CreateMsvcToolchain(disableCache: true).GetVcvarsEnvironment("x64");
 
+        // The change above happened: without vswhere the test would pass whatever cmd.exe gets
+        Assert.Contains(
+            ctx.Runner.Invocations,
+            i => i.FileName.EndsWith("vswhere.exe", StringComparison.OrdinalIgnoreCase));
         var cmd = Assert.Single(
             ctx.Runner.Invocations,
             i => i.FileName.EndsWith("cmd.exe", StringComparison.OrdinalIgnoreCase));
