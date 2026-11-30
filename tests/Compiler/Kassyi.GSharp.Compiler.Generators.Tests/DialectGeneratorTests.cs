@@ -52,6 +52,8 @@ public class DialectGeneratorTests
     [InlineData("  System.Int32: [int]", 5, "The type 'System.Int32' must map to a C++ type name")]
     [InlineData("  System.Int32: { cpp: \"int\", size: 4 }", 5, "must give both 'size' and 'align'")]
     [InlineData("  System.Int32: { cpp: \"int\", size: four, align: 4 }", 5, "'size' must be a positive integer")]
+    [InlineData("  System.Int32: { cpp: \"int\", forcedAlign: true }", 5, "together with 'align'")]
+    [InlineData("  System.Int32: { cpp: \"int\", size: 4, align: 4, forcedAlign: yes }", 5, "as true or false")]
     public void BrokenTypeEntry_FailsWithFileAndLine(string typeLine, int line, string message)
     {
         using var scratch = new ScratchDirectory();
@@ -90,6 +92,25 @@ public class DialectGeneratorTests
         Assert.Equal(1, result.ExitCode);
         Assert.Contains($"{path}({line}): error : ", result.StandardError, StringComparison.Ordinal);
         Assert.Contains(message, result.StandardError, StringComparison.Ordinal);
+    }
+
+    // A type marked forcedAlign gets the pack floor (nvcc does not lower the alignment of a __align__ type under pack)
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ForcedAlignType_GeneratesAPackFloorEqualToItsAlignment()
+    {
+        using var scratch = new ScratchDirectory();
+        scratch.Write("in/Probe.yml", s_validDialect.Replace(
+            "  System.Int32: { cpp: \"int\", size: 4, align: 4 }",
+            "  System.Int32: { cpp: \"int\", size: 4, align: 4 }\n  System.Int64: { cpp: \"long long\", size: 16, align: 16, forcedAlign: true }",
+            StringComparison.Ordinal));
+
+        var result = GeneratorRun.Run("dialects", scratch.Combine("in"), scratch.Combine("out"));
+
+        Assert.Equal(0, result.ExitCode);
+        var text = File.ReadAllText(scratch.Combine("out/ProbeDialect.g.cs"));
+        Assert.Contains("new TypeLayout(4, 4, 1)", text, StringComparison.Ordinal);
+        Assert.Contains("new TypeLayout(16, 16, 16)", text, StringComparison.Ordinal);
     }
 
     [Fact]
