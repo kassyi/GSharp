@@ -114,50 +114,88 @@ public static partial class GpuBigIntDivRem
         return trace;
     }
 
-    // x~ = floor(Y_K / 2^(32 p_K - E)) into resultBuffer, by the stages of InverseSqrtDoublingSchedule. Without
-    // firstY, resultBuffer holds the guess x0 of ComputeInitialGuess and the first stage reads x0 / 2^(E - 64).
+    /// <summary>
+    /// Test only: runs the stages of the precision doubling up to <paramref name="finalWords"/> working words from
+    /// <paramref name="firstY"/> and returns each stage, reading every stage back to the host.
+    /// </summary>
+    /// <param name="targetOperand">The operand <c>A</c> of <c>w</c> words, bit length <c>32w</c> or
+    /// <c>32w - 1</c>.</param>
+    /// <param name="finalWords">The working words <c>p_K</c> of the last stage, at least 3.</param>
+    /// <param name="firstY">The input <c>Y</c> of the first stage, in <c>[0, 2^64)</c>.</param>
+    /// <returns>The stages in order, each with its result <c>Y</c> and its residual <c>D</c>.</returns>
+    /// <exception cref="ArgumentException">The operand has fewer than two words.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="finalWords"/> is below 3, or
+    /// <paramref name="firstY"/> is negative or wider than 64 bits.</exception>
+    internal static List<InverseSqrtDoublingStage> InverseSqrtDoublingStagesForTest(GpuBigUInt targetOperand,
+        int finalWords, BigInteger firstY)
+    {
+        if (targetOperand.NumWords < 2)
+        {
+            throw new ArgumentException(
+                "The precision doubling needs an operand of at least 2 words. "
+                + $"operand: {targetOperand.NumWords} words.");
+        }
+
+        if (firstY.Sign < 0 || firstY.GetBitLength() > 64)
+        {
+            throw new ArgumentOutOfRangeException(nameof(firstY), firstY, "The first Y must lie in [0, 2^64).");
+        }
+
+        using var y = targetOperand.Workspace.RentTemp(finalWords);
+        WriteInverseSqrtDoublingFirstY(y, firstY);
+        var trace = new List<InverseSqrtDoublingStage>();
+        RunInverseSqrtDoublingStages(targetOperand, y, trace);
+        return trace;
+    }
+
+    // x~ = floor(Y_K / 2^(32 p_K - E)) into resultBuffer, p_K = w + 1. Without firstY, resultBuffer holds the guess x0
+    // of ComputeInitialGuess and the first stage reads x0 / 2^(E - 64).
     private static void InverseSqrtDoubling(GpuBigUInt targetOperand, GpuBigUInt resultBuffer, int marginWords,
         BigInteger? firstY, List<InverseSqrtDoublingStage>? trace)
     {
         var workspace = targetOperand.Workspace;
-        var operandWords = targetOperand.NumWords;
-        var finalWords = operandWords + 1;
-        var scaleBits = 16 * operandWords + 32 * marginWords + 2; // E: Y_k approximates x / 2^E
-        var maxResidualWords = InverseSqrtDoublingResidualWords(finalWords);
-        Span<int> schedule = stackalloc int[InverseSqrtDoublingMaxStages];
-        var stageCount = InverseSqrtDoublingSchedule(finalWords, schedule);
+        var finalWords = targetOperand.NumWords + 1;
+        var scaleBits = 16 * targetOperand.NumWords + 32 * marginWords + 2; // E: Y_k approximates x / 2^E
 
-        // Each buffer holds the last stage; a stage uses its low words. Rented buffers are zero, so the words of y
-        // below the current stage stay zero and a wider stage reads the previous Y shifted left by whole words.
+        // Rented buffers are zero, so the words of y below the first stage stay zero
         using var y = workspace.RentTemp(finalWords);
-        using var squared = workspace.RentTemp(2 * finalWords);
-        using var product = workspace.RentTemp(2 * operandWords + 2);
-        using var residual = workspace.RentTemp(2 * operandWords + 2);
-        using var offsetResidual = workspace.RentTemp(maxResidualWords);
-        using var correction = workspace.RentTemp(2 * maxResidualWords);
-        using var offset = workspace.RentTemp(2 * maxResidualWords);
-        using var difference = workspace.RentTemp(finalWords + maxResidualWords + 1);
-        using var step = workspace.RentTemp(finalWords);
-        var buffers = new InverseSqrtDoublingBuffers(y, squared, product, residual, offsetResidual, correction,
-            offset, difference, step);
-
-        var firstStage = y.BorrowWords(finalWords - 2, 2);
         if (firstY is { } value)
         {
-            workspace.Provider.WriteWord(firstStage.DevicePointer, 0, (uint)(value & uint.MaxValue), workspace.Stream);
-            workspace.Provider.WriteWord(firstStage.DevicePointer, 1, (uint)(value >> 32), workspace.Stream);
+            WriteInverseSqrtDoublingFirstY(y, value);
         }
         else
         {
-            GpuBigIntMath.ShiftAndResize(resultBuffer, 64 - scaleBits, firstStage);
+            GpuBigIntMath.ShiftAndResize(resultBuffer, 64 - scaleBits, y.BorrowWords(finalWords - 2, 2));
         }
+
+        RunInverseSqrtDoublingStages(targetOperand, y, trace);
+        GpuBigIntMath.ShiftAndResize(y, scaleBits - 32 * finalWords, resultBuffer);
+    }
+
+    // The input Y of the first stage, below 2^64, into the top two words of y
+    private static void WriteInverseSqrtDoublingFirstY(GpuBigUInt y, BigInteger firstY)
+    {
+        var workspace = y.Workspace;
+        var firstStage = y.BorrowWords(y.NumWords - 2, 2);
+        workspace.Provider.WriteWord(firstStage.DevicePointer, 0, (uint)(firstY & uint.MaxValue), workspace.Stream);
+        workspace.Provider.WriteWord(firstStage.DevicePointer, 1, (uint)(firstY >> 32), workspace.Stream);
+    }
+
+    // The stages of InverseSqrtDoublingSchedule(y.NumWords) on y, whose top two words hold the input of the first
+    // stage and whose other words are zero; y receives Y_K of the last stage in all its words
+    private static void RunInverseSqrtDoublingStages(GpuBigUInt operand, GpuBigUInt y,
+        List<InverseSqrtDoublingStage>? trace)
+    {
+        var finalWords = y.NumWords;
+        Span<int> schedule = stackalloc int[InverseSqrtDoublingMaxStages];
+        var stageCount = InverseSqrtDoublingSchedule(finalWords, schedule);
+
+        using var buffers = InverseSqrtDoublingBuffers.Rent(y, finalWords, operand.NumWords);
 
         foreach (var words in schedule[..stageCount])
         {
-            RunInverseSqrtDoublingStage(targetOperand, buffers, finalWords, words, trace);
+            RunInverseSqrtDoublingStage(operand, in buffers, finalWords, words, trace);
         }
-
-        GpuBigIntMath.ShiftAndResize(y, scaleBits - 32 * finalWords, resultBuffer);
     }
 
     // One Newton step x + (x / 2)(1 - A x^2) at p words; the four floors of the derivation are marked
@@ -240,37 +278,104 @@ public static partial class GpuBigIntDivRem
 
     /// <summary>
     /// The scratch buffers of <see cref="InverseSqrtDoubling"/>, sized for the last stage; each stage uses their low
-    /// words. Not owned: the caller disposes them.
+    /// words. Owns every buffer except <see cref="Y"/> and returns them on disposal.
     /// </summary>
-    private readonly ref struct InverseSqrtDoublingBuffers(GpuBigUInt y, GpuBigUInt squared, GpuBigUInt product,
-        GpuBigUInt residual, GpuBigUInt offsetResidual, GpuBigUInt correction, GpuBigUInt offset, GpuBigUInt difference,
-        GpuBigUInt step)
+    private readonly struct InverseSqrtDoublingBuffers : IDisposable
     {
-        /// <summary><c>Y</c>: the stage of <c>p</c> words in the top <c>p</c> words, zeros below.</summary>
-        public GpuBigUInt Y { get; } = y;
+        private readonly GpuBigUInt _y;
+
+        public InverseSqrtDoublingBuffers(GpuBigUInt y) => _y = y;
+
+        /// <summary>
+        /// <c>Y</c>: the stage of <c>p</c> words in the top <c>p</c> words, zeros below. The caller owns it.
+        /// </summary>
+        public GpuBigUInt Y => _y;
 
         /// <summary><c>Y^2</c>.</summary>
-        public GpuBigUInt Squared { get; } = squared;
+        public required GpuBigUInt Squared { get; init; }
 
         /// <summary><c>T' = A_k'·S</c>, <c>aw + p + 1</c> words.</summary>
-        public GpuBigUInt Product { get; } = product;
+        public required GpuBigUInt Product { get; init; }
 
         /// <summary><c>C' - T'</c>, the offset residual before its shift.</summary>
-        public GpuBigUInt Residual { get; } = residual;
+        public required GpuBigUInt Residual { get; init; }
 
         /// <summary><c>D + 2^(32 dw - 1)</c>.</summary>
-        public GpuBigUInt OffsetResidual { get; } = offsetResidual;
+        public required GpuBigUInt OffsetResidual { get; init; }
 
         /// <summary><c>U = Yt·(D + 2^(32 dw - 1))</c>.</summary>
-        public GpuBigUInt Correction { get; } = correction;
+        public required GpuBigUInt Correction { get; init; }
 
         /// <summary><c>V = Yt·2^(32 dw - 1)</c>.</summary>
-        public GpuBigUInt Offset { get; } = offset;
+        public required GpuBigUInt Offset { get; init; }
 
         /// <summary><c>W = U - V</c>, modulo its width.</summary>
-        public GpuBigUInt Difference { get; } = difference;
+        public required GpuBigUInt Difference { get; init; }
 
         /// <summary><c>dY</c> modulo <c>2^(32p)</c>.</summary>
-        public GpuBigUInt Step { get; } = step;
+        public required GpuBigUInt Step { get; init; }
+
+        public static InverseSqrtDoublingBuffers Rent(GpuBigUInt y, int finalWords, int operandWords)
+        {
+            var workspace = y.Workspace;
+            var maxResidualWords = InverseSqrtDoublingResidualWords(finalWords);
+            // aw + p + 1 of the last stage, aw = min(p + 1, w): the widest A_k·S and its residual
+            var maxProductWords = Math.Min(finalWords + 1, operandWords) + finalWords + 1;
+
+            GpuBigUInt squared = default;
+            GpuBigUInt product = default;
+            GpuBigUInt residual = default;
+            GpuBigUInt offsetResidual = default;
+            GpuBigUInt correction = default;
+            GpuBigUInt offset = default;
+            GpuBigUInt difference = default;
+            GpuBigUInt step = default;
+            try
+            {
+                squared = workspace.RentTemp(2 * finalWords);
+                product = workspace.RentTemp(maxProductWords);
+                residual = workspace.RentTemp(maxProductWords);
+                offsetResidual = workspace.RentTemp(maxResidualWords);
+                correction = workspace.RentTemp(2 * maxResidualWords);
+                offset = workspace.RentTemp(2 * maxResidualWords);
+                difference = workspace.RentTemp(finalWords + maxResidualWords + 1);
+                step = workspace.RentTemp(finalWords);
+                return new InverseSqrtDoublingBuffers(y)
+                {
+                    Squared = squared,
+                    Product = product,
+                    Residual = residual,
+                    OffsetResidual = offsetResidual,
+                    Correction = correction,
+                    Offset = offset,
+                    Difference = difference,
+                    Step = step
+                };
+            }
+            catch
+            {
+                step.Dispose();
+                difference.Dispose();
+                offset.Dispose();
+                correction.Dispose();
+                offsetResidual.Dispose();
+                residual.Dispose();
+                product.Dispose();
+                squared.Dispose();
+                throw;
+            }
+        }
+
+        public void Dispose()
+        {
+            Step.Dispose();
+            Difference.Dispose();
+            Offset.Dispose();
+            Correction.Dispose();
+            OffsetResidual.Dispose();
+            Residual.Dispose();
+            Product.Dispose();
+            Squared.Dispose();
+        }
     }
 }
