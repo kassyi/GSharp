@@ -139,7 +139,7 @@ Upon explicit approval from the user:
     ```powershell
     if (!(Test-Path -Path "tmp")) { New-Item -ItemType Directory -Path "tmp" }
     ```
-2. Write the finalized issue body into `tmp/agent-workspace/issue/issue_body.md` using `write_to_file`.
+2. Write the finalized issue body into `tmp/agent-workspace/issue/issue_body.md` with the file writing tool.
 3. Run the `gh` command (passing the 1–2 selected labels separated by a comma and the approved milestone):
     ```powershell
     gh issue create --title "<Title>" --label "<label1,label2>" --milestone "<milestone>" --body-file tmp/agent-workspace/issue/issue_body.md
