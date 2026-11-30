@@ -61,9 +61,11 @@ public class GpuBigIntSqrtKarpMarksteinTests(ITestOutputHelper output)
     /// <summary>Wide operands for the Stress Karp-Markstein test.</summary>
     public static TheoryData<string, int> WideSqrtFloorInputs() => TheoryDataProduct.Of(
         ["Random", "SquareMinus1", "Highest"],
-        [1000, 1001, 4096, 4097]);
+        [1000, 1001, 4096, 4097, 5957, 11915, 23831]);
 
-    // K-P1..K-P5 for wide roots (1000..4097 words), Stress category.
+    // K-P1..K-P5 for wide roots (1000..23831 words), Stress category. 5957 words is the first width above the
+    // default threshold (5956), 11915 and 23831 are two and four times that width.
+    // mutant: GpuBigIntDivRem.SqrtKarpMarkstein.cs:104 `16 * w.OperandWords + 62` -> `16 * w.OperandWords + 61`
     [SkippableTheory]
     [Category(TestCategory.Stress)]
     [Scenario(TestScenario.Boundary)]
