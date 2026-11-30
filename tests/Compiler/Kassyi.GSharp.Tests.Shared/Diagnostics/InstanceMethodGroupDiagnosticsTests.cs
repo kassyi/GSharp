@@ -10,8 +10,8 @@ namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
 /// <summary>
 /// A method group of a struct instance <c>[GpuDeviceFunction]</c> (delegate assignment, StackLinq stage, bare or
 /// parenthesized) is reported with <c>GSH0003</c> at the group span by both analyzer and generator, while invoked
-/// parenthesized calls and <c>nameof</c> are not. A method group of an extension method on a struct is not valid C#
-/// (CS1113, CS0123), so it needs no control.
+/// parenthesized calls, a method group of an extension method on an array, and <c>nameof</c> are not. A method group of
+/// an extension method on a struct is not valid C# (CS1113, CS0123), so it has no control.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class InstanceMethodGroupDiagnosticsTests
@@ -98,9 +98,10 @@ public class InstanceMethodGroupDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.HappyPath)]
-    public async Task InstanceDeviceFunction_ParenthesizedCallAndNameof_ReportNoGsh0003(string dialect)
+    public async Task InstanceDeviceFunction_ParenthesizedCallArrayExtensionGroupAndNameof_ReportNoGsh0003(string dialect)
     {
         const string source = """
+            using System;
             using Kassyi.GSharp.Core;
 
             namespace InstanceMethodGroupControls;
@@ -113,6 +114,12 @@ public class InstanceMethodGroupDiagnosticsTests
                 public int Get() => X;
             }
 
+            public static partial class ArrayExtensions
+            {
+                [GpuDeviceFunction]
+                public static int Head(this int[] a) => a[0];
+            }
+
             public static partial class Kernels
             {
                 [GpuKernel]
@@ -120,8 +127,9 @@ public class InstanceMethodGroupDiagnosticsTests
                 {
                     var s = new Counter { X = 3 };
                     int direct = ((s.Get))();
+                    Func<int> head = r.Head;
                     int nameLen = nameof(s.Get).Length;
-                    r[ThreadIndex.X] = direct + nameLen;
+                    r[ThreadIndex.X] = direct + head() + nameLen;
                 }
             }
             """;

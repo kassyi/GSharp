@@ -1024,8 +1024,9 @@ public class SuspensionAnalysisTests
         bool exportLibB,
         string kernelName)
     {
-        // Nothing recurses in either library. Export records carry no recursion answer yet, so every call into
-        // another assembly counts as recursive (the larger stack is the safe side), exported or not
+        // Nothing recurses in either library. Export records carry no recursion answer yet, so every call to a device
+        // function or struct member of another assembly counts as recursive (the larger stack is the safe side),
+        // exported or not
         const string LibASource = """
             using Kassyi.GSharp.Core;
 
