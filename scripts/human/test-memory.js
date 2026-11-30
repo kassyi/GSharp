@@ -6,7 +6,7 @@
 //   of the assembly), GSHARP_TEST_MEMORY_DUMP_AT_END=1 (a dotnet-gcdump of what the run left on the heap) and, unless
 //   --keep-budget is given, a budget too large to breach. While the tests run, dotnet-counters samples the test host
 //   into counters.csv. The diagnostic tools run one-shot through `dotnet dnx` at a pinned version.
-//   Output: tmp/test-memory/run-<project>-<time>/ (test.log, <assembly>.tsv, <assembly>.top.tsv, counters.csv, the
+//   Output: tmp/tool-owned/test-memory/run-<project>-<time>/ (test.log, <assembly>.tsv, <assembly>.top.tsv, counters.csv, the
 //   gcdump and its report). A summary is printed at the end. GPU suites: run it under scripts/human/gpu-lock.js.
 'use strict';
 
@@ -213,7 +213,7 @@ async function main() {
     const options = parseArgs(process.argv.slice(2));
     const project = resolveProject(options.project);
     const assembly = path.basename(project, '.csproj');
-    const outDir = path.join(repoRoot, 'tmp', 'test-memory', `run-${assembly}-${timestamp()}`);
+    const outDir = path.join(repoRoot, 'tmp', 'tool-owned', 'test-memory', `run-${assembly}-${timestamp()}`);
     fs.mkdirSync(outDir, { recursive: true });
 
     const env = {

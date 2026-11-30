@@ -3,7 +3,7 @@
 // runs the Differential and Execution test categories, and demangles any sanitizer report via LogDemangler.
 // The sanitized build goes to bin/<os>-sanitized and obj/<os>-sanitized (GSharpOutputVariant in Directory.Build.props),
 // so a normal build or `dotnet test --no-build` afterwards still uses the uninstrumented native libraries.
-// Test output is streamed to the console and to tmp/test-sanitized.log.
+// Test output is streamed to the console and to tmp/tool-owned/test-sanitized.log.
 //
 // Usage:
 //   node scripts/human/test-sanitized.js [--sanitizers <list>] [--no-build] [--help] [<dotnet-test-args>...]
@@ -35,7 +35,7 @@ function printHelp() {
             '',
             'Builds Kassyi.GSharp.Tests.Cpu with GSharpNativeSanitizers enabled, runs the Differential',
             'and Execution test suites, and pipes output through the G# demangler if ASan or UBSan triggers.',
-            'The build goes to bin/<os>-sanitized and obj/<os>-sanitized; output is also written to tmp/test-sanitized.log.',
+            'The build goes to bin/<os>-sanitized and obj/<os>-sanitized; output is also written to tmp/tool-owned/test-sanitized.log.',
             '',
             'Options:',
             '  --sanitizers <list>  Sanitizer list passed to GSharpNativeSanitizers',
@@ -170,7 +170,7 @@ async function main() {
     const { sanitizers, noBuild, testArgs } = parseArgs(process.argv.slice(2));
     const env = buildEnv();
 
-    const tmpDir = path.join(repoRoot, 'tmp');
+    const tmpDir = path.join(repoRoot, 'tmp', 'tool-owned');
     fs.mkdirSync(tmpDir, { recursive: true });
     const logPath = path.join(tmpDir, 'test-sanitized.log');
 

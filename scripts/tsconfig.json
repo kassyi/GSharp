@@ -18,7 +18,7 @@
     "noUnusedParameters": true,
     "types": ["node"],
     // Installed by check-types.js (no package.json in the repository); an editor finds the Node types there as well
-    "typeRoots": ["../tmp/typecheck/node_modules/@types"]
+    "typeRoots": ["../tmp/tool-owned/typecheck/node_modules/@types"]
   },
   "include": ["**/*.ts"]
 }
