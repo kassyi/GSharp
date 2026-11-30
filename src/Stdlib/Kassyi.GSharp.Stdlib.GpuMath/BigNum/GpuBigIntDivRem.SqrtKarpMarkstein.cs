@@ -80,20 +80,20 @@ public static partial class GpuBigIntDivRem
 
         using var y = workspace.RentTemp(w.InverseWords);
         ComputeHalfPrecisionInverse(a, y, w, trace?.Stages, yOffset);
+        { // the temporaries are returned before the correction rents its own; only y stays
+            using var halfRoot = workspace.RentTemp(w.HalfRootWords);
+            using var residual = workspace.RentTemp(w.ResidualWords);
+            ComputeHalfRootAndResidual(a, y, w, halfRoot, residual);
 
-        using var halfRoot = workspace.RentTemp(w.HalfRootWords);
-        using var residual = workspace.RentTemp(w.ResidualWords);
-        ComputeHalfRootAndResidual(a, y, w, halfRoot, residual);
-
-        using var scaledResidual = workspace.RentTemp(w.StepWords);
-        using var stepProduct = workspace.RentTemp(w.InverseWords + w.StepWords);
-        ApplyKarpMarksteinStep(y, halfRoot, residual, scaledResidual, stepProduct, root, w);
-        if (trace is not null)
-        {
-            RecordKarpMarksteinTrace(trace, y, halfRoot, residual, scaledResidual,
-                stepProduct.BorrowWords(w.InverseWords, w.StepWords), root);
+            using var scaledResidual = workspace.RentTemp(w.StepWords);
+            using var stepProduct = workspace.RentTemp(w.InverseWords + w.StepWords);
+            ApplyKarpMarksteinStep(y, halfRoot, residual, scaledResidual, stepProduct, root, w);
+            if (trace is not null)
+            {
+                RecordKarpMarksteinTrace(trace, y, halfRoot, residual, scaledResidual,
+                    stepProduct.BorrowWords(w.InverseWords, w.StepWords), root);
+            }
         }
-
         CorrectSqrtFloor(operand, root);
     }
 
