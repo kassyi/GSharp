@@ -41,6 +41,9 @@ internal static class InverseSqrtDoublingReference
         /// The exponent <c>B + 32p - E</c> with <c>floor(2^exponent / sqrt(A)) = floor(Y*)</c> at <c>p</c> words.
         /// </summary>
         public int YExponent(int words) => B + 32 * words - E;
+
+        /// <summary>Shifts the last stage <c>Y_K</c> into <c>x~ = floor(Y_K / 2^(32 p_K - E))</c>.</summary>
+        public BigInteger XTilde(BigInteger lastY) => lastY >> (32 * FinalWords - E);
     }
 
     /// <summary>One golden case of the reference model.</summary>
@@ -109,27 +112,43 @@ internal static class InverseSqrtDoublingReference
     }
 
     /// <summary>
+    /// Runs every stage of <see cref="Schedule"/> up to <paramref name="finalWords"/> from <paramref name="firstY"/>
+    /// and returns them; <paramref name="lastY"/> receives <c>Y_K</c> of the last stage.
+    /// </summary>
+    internal static List<(int Words, BigInteger Y, BigInteger D)> RunTo(BigInteger a, int operandWords,
+        BigInteger firstY, int finalWords, out BigInteger lastY)
+    {
+        var stages = new List<(int Words, BigInteger Y, BigInteger D)>();
+        var previous = 2;
+        var y = firstY;
+        foreach (var words in Schedule(finalWords))
+        {
+            y <<= 32 * (words - previous);
+            var (next, d) = Stage(y, words, a, operandWords);
+            y = next;
+            stages.Add((words, y, d));
+            previous = words;
+        }
+
+        lastY = y;
+        return stages;
+    }
+
+    /// <summary>
     /// Runs every stage from <paramref name="firstY"/> and returns them; <paramref name="xTilde"/> receives
     /// <c>x~ = floor(Y_K / 2^(32 p_K - E))</c>.
     /// </summary>
     internal static List<(int Words, BigInteger Y, BigInteger D)> Run(BigInteger a, Geometry g, BigInteger firstY,
         out BigInteger xTilde)
     {
-        var stages = new List<(int Words, BigInteger Y, BigInteger D)>();
-        var previous = 2;
-        var y = firstY;
-        foreach (var words in Schedule(g.FinalWords))
-        {
-            y <<= 32 * (words - previous);
-            var (next, d) = Stage(y, words, a, g.W);
-            y = next;
-            stages.Add((words, y, d));
-            previous = words;
-        }
-
-        xTilde = y >> (32 * g.FinalWords - g.E);
+        var stages = RunTo(a, g.W, firstY, g.FinalWords, out var lastY);
+        xTilde = g.XTilde(lastY);
         return stages;
     }
+
+    /// <summary>The stages of <see cref="Run(BigInteger, Geometry, BigInteger, out BigInteger)"/> without <c>x~</c>.</summary>
+    internal static List<(int Words, BigInteger Y, BigInteger D)> Run(BigInteger a, Geometry g, BigInteger firstY) =>
+        RunTo(a, g.W, firstY, g.FinalWords, out _);
 
     /// <summary>The input <c>floor(x0 / 2^(E - 64))</c> of the first stage.</summary>
     internal static BigInteger FirstY(BigInteger a, Geometry g) => InitialGuess(a, g.B) >> (g.E - 64);
@@ -162,26 +181,47 @@ internal static class InverseSqrtDoublingReference
         var cases = new List<GoldenCase>();
         foreach (var element in document.RootElement.EnumerateArray())
         {
-            var stages = new List<(int Words, BigInteger Y)>();
-            foreach (var stage in element.GetProperty("stages").EnumerateArray())
-            {
-                stages.Add((stage.GetProperty("p").GetInt32(), ParseHex(GetString(stage, "Y"))));
-            }
-
             cases.Add(new GoldenCase(
                 element.GetProperty("n").GetInt32(),
                 GetString(element, "label"),
                 element.GetProperty("m").GetInt32(),
-                ParseHex(GetString(element, "A")),
-                ParseHex(GetString(element, "x0")),
-                stages,
-                ParseHex(GetString(element, "x_tilde"))));
+                ReadHex(element, "A"),
+                ReadHex(element, "x0"),
+                ReadStages(element),
+                ReadHex(element, "x_tilde")));
         }
 
         return cases;
     }
 
-    private static string GetString(JsonElement element, string name) =>
+    internal static List<(int Words, BigInteger Y)> ReadStages(JsonElement element)
+    {
+        var stages = new List<(int Words, BigInteger Y)>();
+        foreach (var stage in element.GetProperty("stages").EnumerateArray())
+        {
+            stages.Add((stage.GetProperty("p").GetInt32(), ReadHex(stage, "Y")));
+        }
+
+        return stages;
+    }
+
+    internal static List<(int Words, BigInteger Y, BigInteger D)> ReadStagesWithResidual(JsonElement element)
+    {
+        var stages = new List<(int Words, BigInteger Y, BigInteger D)>();
+        foreach (var stage in element.GetProperty("stages").EnumerateArray())
+        {
+            stages.Add((
+                stage.GetProperty("p").GetInt32(),
+                ReadHex(stage, "Y"),
+                BigInteger.Parse(GetString(stage, "D"), CultureInfo.InvariantCulture)));
+        }
+
+        return stages;
+    }
+
+    internal static BigInteger ReadHex(JsonElement element, string name) => ParseHex(GetString(element, name));
+
+    internal static string GetString(JsonElement element, string name) =>
         element.GetProperty(name).GetString()
         ?? throw new InvalidDataException($"The golden value {name} is not a string.");
 }

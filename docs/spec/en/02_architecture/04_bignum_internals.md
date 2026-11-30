@@ -188,7 +188,7 @@ Because floating-point operations ultimately delegate to integer significand ari
 | **Addition / Subtraction** | $\mathcal{O}(N)$ | Highly parallelized across CUDA blocks. |
 | **Multiplication** | $\mathcal{O}(N \log N)$ | Number Theoretic Transform (NTT) / Fast Fourier Transform (FFT). |
 | **Division** | $\mathcal{O}(N \log N)$ | Newton-Raphson Iteration (utilizing NTT Multiplication). |
-| **Square Root** | $\mathcal{O}(N \log N)$ | Newton-Raphson inverse square root (one cooperative mega-kernel up to `GpuWorkspace.SqrtPrecisionDoublingThresholdWords` root words, host-driven precision doubling above), one multiplication and an exact correction to the floor. |
+| **Square Root** | $\mathcal{O}(N \log N)$ | Newton-Raphson inverse square root (one cooperative mega-kernel up to `GpuWorkspace.SqrtPrecisionDoublingThresholdWords` root words), one multiplication and an exact correction to the floor; above the threshold, a half-precision inverse square root by host-driven precision doubling, one Karp-Markstein step and the same correction. |
 | **Power of 10** | $\mathcal{O}(N \log N)$ | Binary Exponentiation (dominated by NTT multiplication). |
 | **Bitwise Operations** | $\mathcal{O}(N)$ | Approaching $\mathcal{O}(1)$ step time due to massive parallelism. |
 | **GCD** | $\mathcal{O}(N^2)$ to $\mathcal{O}(N \log^2 N)$ | Lehmer's GCD algorithm optimized for GPU execution. |
@@ -213,19 +213,31 @@ flowchart LR
 
 ### Precision-Doubling Inverse Square Root
 
-`SqrtFloor` takes the approximate inverse square root of the top `w = n + 1` words `A` of its operand (bit length `32w` or `32w - 1`) with `m = ceil(n / 2)` margin words, `B = 32(w + m)`. A root wider than `GpuWorkspace.SqrtPrecisionDoublingThresholdWords` words computes it from the host with ordinary launches instead of the cooperative mega-kernel (`GpuBigIntDivRem.InverseSqrtDoubling.cs`):
+For a `SqrtFloor` root of `n` words wider than `GpuWorkspace.SqrtPrecisionDoublingThresholdWords`, the half-precision inverse square root of the top `w = n + 1` words `A` of the operand (bit length `32w` or `32w - 1`) is computed from the host with ordinary launches (`GpuBigIntDivRem.InverseSqrtDoubling.cs`):
 
-- **Scale**: `E = 16w + 32m + 2`. The stage of `p` working words holds `Y`, an approximation of `x* / 2^E` (`x* = 2^B / sqrt(A)`) with `32p` fraction bits.
-- **Schedule**: `p_K = w + 1`, `p_(k-1) = ceil(p_k / 2) + 1` (2 before a stage of 3 words), down to a first stage of 2 words. The first stage reads the initial guess `x0` (about 30 correct bits) as `floor(x0 / 2^(E - 64))`.
+- **Scale**: the stage of `p` working words holds `Y`, an approximation of `Y*(p) = 2^(16w - 2 + 32p) / sqrt(A)` in `p` words.
+- **Schedule**: `p_K = p_y = max(3, floor(n / 2) + 1)` for the Karp-Markstein step (any `p_K >= 3` is supported), `p_(k-1) = ceil(p_k / 2) + 1` (2 before a stage of 3 words), down to a first stage of 2 words. The first stage reads `InitialGuess(A, 16w + 62)` (about 30 correct bits) directly into its top two words.
 - **One stage** (`dw = max(2, ceil(p / 2))`, four floors, all other products exact):
   - `S = floor(Y^2 / 2^(32(p - 1)))` (first floor);
   - `A_k = floor(A / 2^(32(w - p - 1)))`, the top `p + 1` words of `A` (second floor);
   - `D = floor((2^(64p + 60) - A_k·S) / 2^(32p + 60))`, signed (third floor);
   - `dY = floor(Yt·D / 2^(32 dw + 1))`, `Yt` the top `dw` words of `Y` (fourth floor), and `Y' = Y + dY`.
 - **Signed values without a synchronization**: `D` is kept as `D + 2^(32 dw - 1)`, non-negative for every `|D| < 2^(32 dw - 1)`, and `Yt·D` as `Yt·(D + 2^(32 dw - 1)) - Yt·2^(32 dw - 1)` modulo `2^(32(p + dw + 1))`, so every step uses the unsigned multiplication, shift and modular addition already on the device. Debug builds check the bound on `D` on the device (`BigIntWideOps.CheckFitsBits`); release builds launch nothing for it.
-- **Result**: `x~ = floor(Y_K / 2^(32 p_K - E))`.
-- **Error bounds**: `|D| < 2^(32 dw - 1)` in every stage (at least 24 bits to spare), `|Y_K - floor(x* 2^(32 p_K - E))| <= 1` and `|x~ - floor(x*)| <= 1`, proved for `w >= 2` under the initial-guess error of at most `5·2^-32` (provable, about `2^-29.678`) with `x0 <= x*`.
-- **Contract**: the approximate inverse square root returns `x~ - 1`, so its result stays at most `ApproximateInverseSqrtMaxError` below the floor and never above it, as the mega-kernel's does. `SqrtFloor` then corrects its estimate to the exact floor either way.
+- **Result**: the last stage `Y` at `p_y` working words feeds the Karp-Markstein step directly (no full-width `x~` shift).
+- **Error bounds**: `|D| < 2^(32 dw - 1)` in every stage (at least 24 bits to spare), `|Y_k - Y*(p_k)| <= 5/4 + 2^-21` for every stage `p_k >= 3`, proved for `w >= 2` under the initial-guess error of at most `5·2^-32` (provable, about `2^-29.678`) with `x0 <= x*`.
+- **Contract**: with `P = 16w - 2 + 32 p_y` (`= 16n + 14 + 32 p_y`, the exponent of `Y*(p_y)`), `y = Y - 2` stays at most 3 below `floor(2^P / sqrt(A))` and never above it, which feeds the Karp-Markstein step; `ApproximateInverseSqrt` always uses the cooperative mega-kernel.
+
+### Karp-Markstein Square Root
+
+Above `GpuWorkspace.SqrtPrecisionDoublingThresholdWords`, `SqrtFloor` (`GpuBigIntDivRem.SqrtKarpMarkstein.cs`) stops the precision doubling at `p_y = max(3, floor(n / 2) + 1)` working words for a root of `n` words (`w = n + 1`, `A = floor(a / 2^(32(n - 1)))`, `j = floor(n / 2)`):
+
+- **Constants**: aligned to word boundaries from the minimal `(h, P, u, T) = (16n + 1, 32n + 7, 48n + 7, 32n - 1)` by taking `h = 16(n + 1)`, `P = 16n + 14 + 32 p_y`, `u = 32n - 1 + 32 p_y`, and `T = 32n - 1` (`u - T = 32 p_y`). The lower-bound proof is monotone in `h` and `P - h`, so the margin holds with slack.
+- **Half-precision inverse**: `y = Y - 2`, where `Y` is the last stage at `p_y >= 3` words (`|Y - Y*(p_y)| <= 5/4 + 2^-21`). Thus `0 <= floor(2^P / sqrt(A)) - y <= 3`, never above the root.
+- **Half-precision root and step**:
+  - `A_t = floor(A / 2^(32j))` (`ceil(n / 2) + 1` words), `s0 = floor(A_t·y / 2^(P - 32j))` (`floor(n / 2) + 1` words), `s = s0·2^(16n - 16)`.
+  - `d_hi = A - s0^2` (checked subtraction, `ceil(n / 2) + 1` words, `< 2^(16n + 21)`), `d' = floor(d_hi / 2^31) = floor((a - s^2) / 2^T)` (`ceil(n / 2)` words, `< 2^(16n - 10)`, checked in Debug by `BigIntWideOps.CheckFitsBits`).
+  - `delta = floor(y·d' / 2^(32 p_y))` (borrowed top `ceil(n / 2)` words of `y·d'`, no copy), `r'' = s + delta` (checked addition, `n` words).
+- **Error bound and correction**: `r'' - floor(sqrt(a)) in {-1, 0}` for every `n >= 1`, so `SqrtFloorCorrection` finishes in 0 or 1 step. `a - r''^2` is taken from `r''^2` because a squaring costs less than the two products of `d - 2s*delta - delta^2` on this NTT.
 
 ### Cooperative Mega-Kernel NTT
 

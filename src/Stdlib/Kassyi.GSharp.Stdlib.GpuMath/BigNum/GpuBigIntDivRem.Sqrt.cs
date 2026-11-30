@@ -22,9 +22,14 @@ public static partial class GpuBigIntDivRem
         scoped GpuBigUIntView targetOperand,
         scoped GpuBigUIntView resultBuffer,
         int marginWords = 0
-    ) =>
-        InverseSqrtCore(targetOperand.AsBorrowedBigUInt(), resultBuffer.AsBorrowedBigUInt(), marginWords,
-            correctsToFloor: true);
+    )
+    {
+        var operand = targetOperand.AsBorrowedBigUInt();
+        var result = resultBuffer.AsBorrowedBigUInt();
+        PrepareInverseSqrt(operand, result, marginWords, out var actualBits, out var iterations);
+        operand.Workspace.Provider.InverseSqrtMega(
+            operand.Workspace, operand, result, marginWords, actualBits, iterations);
+    }
 
     /// <summary>
     /// The largest distance <c>floor(2^B / sqrt(a)) - x</c> of an <see cref="ApproximateInverseSqrt"/> result
@@ -46,24 +51,23 @@ public static partial class GpuBigIntDivRem
     /// products and the step loop of the correction. The result stays below the root because every iteration computes
     /// its products exactly and only rounds down, and one exact Newton step <c>x(3 - a x^2) / 2</c> never passes
     /// <c>2^B / sqrt(a)</c>.
-    /// <para>
-    /// An operand of <see cref="SqrtFloor"/> (bit length <c>32n</c> or <c>32n - 1</c>, margin
-    /// <c>SqrtFloorMarginWords(n - 1)</c>) whose root is wider than
-    /// <see cref="GpuWorkspace.SqrtPrecisionDoublingThresholdWords"/> words takes the precision doubling driven from
-    /// the host; its result, within one of the floor, is lowered by one so that it stays at or below the floor.
-    /// </para>
     /// </remarks>
     internal static void ApproximateInverseSqrt(
         scoped GpuBigUIntView targetOperand,
         scoped GpuBigUIntView resultBuffer,
         int marginWords
-    ) =>
-        InverseSqrtCore(targetOperand.AsBorrowedBigUInt(), resultBuffer.AsBorrowedBigUInt(), marginWords,
-            correctsToFloor: false);
+    )
+    {
+        var operand = targetOperand.AsBorrowedBigUInt();
+        var result = resultBuffer.AsBorrowedBigUInt();
+        PrepareInverseSqrt(operand, result, marginWords, out var actualBits, out var iterations);
+        operand.Workspace.Provider.ApproximateInverseSqrtMega(
+            operand.Workspace, operand, result, marginWords, actualBits, iterations);
+    }
 
-    // InverseSqrt on the owned type; the internal methods above take views and borrow them
-    private static void InverseSqrtCore(GpuBigUInt targetOperand, GpuBigUInt resultBuffer, int marginWords,
-        bool correctsToFloor)
+    // Validates the inverse-square-root buffers, writes the initial guess and computes the Newton iteration count.
+    private static void PrepareInverseSqrt(GpuBigUInt targetOperand, GpuBigUInt resultBuffer, int marginWords,
+        out int actualBits, out int iterations)
     {
         var n = targetOperand.NumWords;
         if (resultBuffer.NumWords != n + marginWords)
@@ -71,40 +75,16 @@ public static partial class GpuBigIntDivRem
             throw new ArgumentException("Result buffer for InverseSqrt must be targetOperand.NumWords + marginWords.");
         }
 
-        var actualBits = GetActualBits(targetOperand);
+        actualBits = GetActualBits(targetOperand);
         if (actualBits == 0)
         {
             throw new DivideByZeroException();
         }
 
         var targetBits = (n + marginWords) * 32;
-        var currentBits = 31; // X_top has 31 bits
-
+        const int CurrentBits = 31; // X_top has 31 bits
         ComputeInitialGuess(targetOperand, resultBuffer, targetBits, isSquareRoot: true);
-
-        if (!correctsToFloor && UsesInverseSqrtDoubling(targetOperand.Workspace, n, marginWords, actualBits))
-        {
-            // Wide roots: precision doubling from the guess in resultBuffer. x~ is within one of the floor; x~ - 1
-            // stays at or below it, as the mega-kernel's; x~ >= 2^(16n + 32m) - 1 >= 2^31 keeps it in range
-            targetOperand.Workspace.CountInverseSqrtDoubling();
-            InverseSqrtDoubling(targetOperand, resultBuffer, marginWords, firstY: null, trace: null);
-            GpuBigIntMath.Sub(resultBuffer, 1u, resultBuffer);
-            return;
-        }
-
-        var iterations = CalculateNewtonRaphsonIterationCount(currentBits, targetBits);
-
-        IGpuAdvancedMathProvider provider = targetOperand.Workspace.Provider;
-        if (correctsToFloor)
-        {
-            provider.InverseSqrtMega(
-                targetOperand.Workspace, targetOperand, resultBuffer, marginWords, actualBits, iterations);
-        }
-        else
-        {
-            provider.ApproximateInverseSqrtMega(
-                targetOperand.Workspace, targetOperand, resultBuffer, marginWords, actualBits, iterations);
-        }
+        iterations = CalculateNewtonRaphsonIterationCount(CurrentBits, targetBits);
     }
 
     /// <summary>
@@ -131,16 +111,33 @@ public static partial class GpuBigIntDivRem
     /// <see cref="IGpuAdvancedMathProvider.SqrtFloorCorrection"/> then moves <c>r'</c> to the floor on the device, from
     /// <c>a - r'^2</c>: no host synchronization beyond those of <see cref="InverseSqrt"/>.
     /// </para>
+    /// <para>
+    /// A root wider than <see cref="GpuWorkspace.SqrtPrecisionDoublingThresholdWords"/> words takes <c>y</c>, the
+    /// inverse square root of <c>A_top</c> to half the precision, by precision doubling driven from the host,
+    /// <c>A_t = floor(A_top / 2^(32j))</c> (<c>j = floor(n / 2)</c>), the half-precision root
+    /// <c>s0 = floor(A_t·y / 2^(P - 32j))</c>, <c>s = s0·2^(16n - 16)</c>, and one Karp-Markstein step
+    /// <c>s + floor(y·floor((A_top - s0^2) / 2^31) / 2^(32 p_y))</c>, which is <c>floor(sqrt(a))</c> or one less; the
+    /// same correction follows.
+    /// </para>
     /// </remarks>
     internal static void SqrtFloor(GpuBigUInt operand, GpuBigUInt root)
     {
-        var n = root.NumWords;
-        if (operand.NumWords != 2 * n)
+        ThrowIfNotTwiceTheRoot(operand, root);
+        var workspace = operand.Workspace;
+        if (root.NumWords > workspace.SqrtPrecisionDoublingThresholdWords)
         {
-            throw new ArgumentException(
-                $"SqrtFloor needs an operand of twice the root words. operand: {operand.NumWords}, root: {n} words.");
+            // Wide roots: half-precision inverse square root by precision doubling and one Karp-Markstein step
+            workspace.CountInverseSqrtDoubling();
+            SqrtFloorKarpMarkstein(operand, root, trace: null);
+            return;
         }
 
+        SqrtFloorMegaKernel(operand, root);
+    }
+
+    private static void SqrtFloorMegaKernel(GpuBigUInt operand, GpuBigUInt root)
+    {
+        var n = root.NumWords;
         var workspace = operand.Workspace;
         var marginWords = SqrtFloorMarginWords(n);
 
@@ -153,6 +150,24 @@ public static partial class GpuBigIntDivRem
         GpuBigIntMath.Mul(top, inverse, product);
         GpuBigIntMath.ShiftAndResize(product, -SqrtFloorEstimateShift(n, marginWords), root);
 
+        CorrectSqrtFloor(operand, root);
+    }
+
+    private static void ThrowIfNotTwiceTheRoot(GpuBigUInt operand, GpuBigUInt root)
+    {
+        var n = root.NumWords;
+        if (operand.NumWords != 2 * n)
+        {
+            throw new ArgumentException(
+                $"SqrtFloor needs an operand of twice the root words. operand: {operand.NumWords}, root: {n} words.");
+        }
+    }
+
+    // r^2, then SqrtFloorCorrection moves root, within a few steps of floor(sqrt(operand)), to it on the device
+    private static void CorrectSqrtFloor(GpuBigUInt operand, GpuBigUInt root)
+    {
+        var workspace = operand.Workspace;
+        var n = root.NumWords;
         using var rootSquared = workspace.RentTemp(2 * n);
         GpuBigIntMath.Mul(root, root, rootSquared);
         using var slack = workspace.RentTemp(2 * n + 1);
@@ -186,8 +201,9 @@ public static partial class GpuBigIntDivRem
     /// <para><b>Algorithm:</b> Shifts the operand left by an even number of bits so that its root fills whole words,
     /// takes that root with an inverse square root and an exact correction, and shifts it back: exactly the floor. The
     /// work is queued on the workspace stream; only the operand's bit length is read back to the host first.</para>
-    /// <para>A root wider than <see cref="GpuWorkspace.SqrtPrecisionDoublingThresholdWords"/> words takes its inverse
-    /// square root by precision doubling driven from the host; the result is the same.</para>
+    /// <para>A root wider than <see cref="GpuWorkspace.SqrtPrecisionDoublingThresholdWords"/> words takes a
+    /// half-precision inverse square root by precision doubling driven from the host and one Karp-Markstein step; the
+    /// result is the same.</para>
     /// </remarks>
     public static void Sqrt(scoped GpuBigUIntView leftOperand, scoped GpuBigUIntView resultBuffer) =>
         SqrtCore(leftOperand.AsBorrowedBigUInt(), resultBuffer.AsBorrowedBigUInt());

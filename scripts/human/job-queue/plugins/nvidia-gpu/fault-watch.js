@@ -12,7 +12,7 @@
 //
 // This script reads:
 //   - the raw pool sizes PoolNonpagedBytes and PoolPagedBytes of Win32_PerfRawData_PerfOS_Memory, through a JScript WMI
-//     query run by cscript (about 0.1 s; the query text is written to tmp/gpu-fault-watch/ on first use); when that
+//     query run by cscript (about 0.1 s; the query text is written to tmp/tool-owned/gpu-fault-watch/ on first use); when that
 //     fails and the caller allows it, typeperf instead, which samples for about a second;
 //   - the number of nvlddmkm Event 153 entries since the last boot, through wevtutil (about 0.1 s).
 // The two queries run in parallel in measureAsync(). On other platforms the reading is "not supported".
@@ -106,7 +106,7 @@ function countEvents(xml) {
 
 /** The JScript file of the WMI query, written on first use. */
 function poolQueryFile() {
-  const dir = path.join(repoRoot, 'tmp', 'gpu-fault-watch');
+  const dir = path.join(repoRoot, 'tmp', 'tool-owned', 'gpu-fault-watch');
   const file = path.join(dir, 'read-pools.jscript');
   let current = null;
   try {

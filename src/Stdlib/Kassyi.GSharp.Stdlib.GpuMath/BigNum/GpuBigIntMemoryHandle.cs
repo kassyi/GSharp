@@ -130,7 +130,7 @@ public readonly struct GpuBigIntMemoryHandle : IEquatable<GpuBigIntMemoryHandle>
             // A CUDA graph being captured records the pointer; it checks before each launch that the handle is alive
             if (Buffer.Manager is DefaultGpuMemoryManager manager)
             {
-                manager.ObserveCaptured(this);
+                manager.Sessions.Current?.Observe(this);
             }
 
             return IntPtr.Add(Buffer.Pointer, WordOffset * 4);

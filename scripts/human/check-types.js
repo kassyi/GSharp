@@ -5,7 +5,7 @@
 //
 // Node runs those scripts as they are (type stripping) with its built-in modules only; tsc and the Node type
 // declarations are the one exception to the no-npm rule (agent-scripts.md), used only here. They are installed at the
-// pinned versions below into <checkout>/tmp/typecheck (no package.json in the repository), again when a version
+// pinned versions below into <checkout>/tmp/tool-owned/typecheck (no package.json in the repository), again when a version
 // changes. scripts/tsconfig.json names that folder as its type root, so an editor finds the Node types there too once
 // this script has run in the checkout.
 //
@@ -21,7 +21,7 @@ const TypeScriptVersion = '7.0.2';
 const NodeTypesVersion = '24.19.2';
 
 const root = path.resolve(__dirname, '..', '..');
-const toolDirectory = path.join(root, 'tmp', 'typecheck');
+const toolDirectory = path.join(root, 'tmp', 'tool-owned', 'typecheck');
 const tsc = path.join(toolDirectory, 'node_modules', 'typescript', 'bin', 'tsc');
 
 /** The version of an installed package, or '' when it is missing. */
@@ -65,7 +65,7 @@ function main(argv) {
   if (argv.includes('--install-only')) {
     return 0;
   }
-  // The type root comes from scripts/tsconfig.json (../tmp/typecheck/node_modules/@types), as for an editor
+  // The type root comes from scripts/tsconfig.json (../tmp/tool-owned/typecheck/node_modules/@types), as for an editor
   const tsconfig = path.join(root, 'scripts', 'tsconfig.json');
   const result = spawnSync(process.execPath, [tsc, '-p', tsconfig], { stdio: 'inherit' });
   if (result.status === 0) {

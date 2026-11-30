@@ -42,7 +42,7 @@
 //   node scripts/agent/decision-page.js --help
 //
 // Options:
-//   --out <file.html>   Output path (default tmp/decision-pages/<pageId>.html under the repository root).
+//   --out <file.html>   Output path (default tmp/tool-owned/decision-pages/<pageId>.html under the repository root).
 
 const fs = require('fs');
 const path = require('path');
@@ -300,7 +300,7 @@ function main() {
   }
   validate(page);
   if (!page.pageId) page.pageId = `D${crypto.randomBytes(4).toString('hex')}`;
-  const out = args.out || path.join(repoRoot, 'tmp', 'decision-pages', `${page.pageId}.html`);
+  const out = args.out || path.join(repoRoot, 'tmp', 'tool-owned', 'decision-pages', `${page.pageId}.html`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, render(page), 'utf8');
   console.log(`${page.pageId}\t${out}`);
