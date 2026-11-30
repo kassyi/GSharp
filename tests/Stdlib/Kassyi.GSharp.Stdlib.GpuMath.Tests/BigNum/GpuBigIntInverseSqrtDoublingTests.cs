@@ -310,31 +310,14 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
     /// <summary>
     /// Operands and final working widths for <see cref="GpuBigIntDivRem.InverseSqrtDoublingStagesForTest"/>.
     /// </summary>
-    public static TheoryData<string, int, int> AnyFinalWidthInputs()
-    {
-        var data = new TheoryData<string, int, int>();
-        var widths = new HashSet<int>();
-        foreach (var kind in s_normalizedKinds)
-        {
-            foreach (var n in new[] { 1, 2, 3, 7, 31, 32, 33, 46, 47, 127 })
-            {
-                widths.Clear();
-                widths.Add(3);
-                widths.Add(Math.Max(3, n / 2 + 1));
-                widths.Add(n + 2);
-                foreach (var finalWords in widths)
-                {
-                    data.Add(kind, n, finalWords);
-                }
-            }
-        }
-
-        return data;
-    }
+    public static TheoryData<string, int, int> AnyFinalWidthInputs() => TheoryDataProduct.Of(
+        s_normalizedKinds,
+        [1, 2, 3, 7, 31, 32, 33, 46, 47, 127],
+        static n => new[] { 3, Math.Max(3, n / 2 + 1), n + 2, n + 3, 2 * n + 5 }.Distinct());
 
     // A-P1: for any final width p_K >= 3, every stage agrees bit for bit with RunTo, and |Y_K - floor(Y*(p_K))| <= 2
     // (the integer form of the 5/4 + 2^-21 bound for stages of at least three words).
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:250 `+ finalWords + 1` -> `+ finalWords`
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:247 `+ finalWords + 1` -> `+ finalWords`
     //         (ArgumentOutOfRangeException)
     // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:104 word 0 and :105 word 1 swapped (first stage differs)
     // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:113 `y.NumWords` -> `operand.NumWords + 1` (finalWords < n + 2)

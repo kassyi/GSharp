@@ -33,31 +33,13 @@ public class SqrtKarpMarksteinReferenceTests
     /// <summary>
     /// Operand word count <c>w</c> and case index (0..22) for the first-stage initial-guess identity.
     /// </summary>
-    public static TheoryData<int, int> FirstYInputs()
-    {
-        var data = new TheoryData<int, int>();
-        for (var w = 2; w <= 40; w++)
-        {
-            for (var caseIndex = 0; caseIndex < 23; caseIndex++)
-            {
-                data.Add(w, caseIndex);
-            }
-        }
-
-        foreach (var w in new[] { 47, 101 })
-        {
-            for (var caseIndex = 0; caseIndex < 23; caseIndex++)
-            {
-                data.Add(w, caseIndex);
-            }
-        }
-
-        return data;
-    }
+    public static TheoryData<int, int> FirstYInputs() => TheoryDataProduct.Of(
+        [.. Enumerable.Range(2, 39), 47, 101],
+        Enumerable.Range(0, 23));
 
     // R-P2: floor(InitialGuess(A, B) / 2^(E - 64)) == InitialGuess(A, 16w + 62), and the ReadLeadingBits window gives
     // the same first Y bit for bit.
-    // mutant: GpuBigIntDivRem.cs:818 `(actualBits & 1) == 0 ? 2 : 3` -> `(actualBits & 1) == 0 ? 3 : 2`
+    // mutant: GpuBigIntDivRem.cs:831 `(actualBits & 1) == 0 ? 2 : 3` -> `(actualBits & 1) == 0 ? 3 : 2`
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [MemberData(nameof(FirstYInputs))]
@@ -79,19 +61,8 @@ public class SqrtKarpMarksteinReferenceTests
     }
 
     /// <summary>Structured operands for K-P2..K-P4 on the CPU reference model.</summary>
-    public static TheoryData<int, string> ModelStructuredInputs()
-    {
-        var data = new TheoryData<int, string>();
-        foreach (var n in s_modelRootWordCounts)
-        {
-            foreach (var kind in GpuBigIntSqrtTests.SqrtFloorOperandKinds)
-            {
-                data.Add(n, kind);
-            }
-        }
-
-        return data;
-    }
+    public static TheoryData<int, string> ModelStructuredInputs() =>
+        TheoryDataProduct.Of(s_modelRootWordCounts, GpuBigIntSqrtTests.SqrtFloorOperandKinds);
 
     // K-P2, K-P3, K-P4 on the CPU reference model across structured operands.
     [Theory]
@@ -105,19 +76,8 @@ public class SqrtKarpMarksteinReferenceTests
     }
 
     /// <summary>Seeded random operands for K-P2..K-P4 on the CPU reference model.</summary>
-    public static TheoryData<int, int> ModelRandomInputs()
-    {
-        var data = new TheoryData<int, int>();
-        foreach (var n in s_modelRootWordCounts)
-        {
-            for (var sampleIndex = 0; sampleIndex < 50; sampleIndex++)
-            {
-                data.Add(n, sampleIndex);
-            }
-        }
-
-        return data;
-    }
+    public static TheoryData<int, int> ModelRandomInputs() =>
+        TheoryDataProduct.Of(s_modelRootWordCounts, Enumerable.Range(0, 50));
 
     // K-P2, K-P3, K-P4 on the CPU reference model across seeded random operands of both bit lengths.
     [Theory]

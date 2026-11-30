@@ -76,111 +76,69 @@ public static partial class GpuBigIntDivRem
     {
         var w = new KarpMarksteinWidths(root.NumWords);
         var a = operand.BorrowWords(w.RootWords - 1, w.OperandWords);
+        var workspace = operand.Workspace;
 
-        using var y = ComputeHalfPrecisionInverse(a, w, trace?.Stages, yOffset);
-        ComputeHalfRootAndResidual(a, y, w, out var halfRoot, out var residual);
-        using (halfRoot)
-        using (residual)
+        using var y = workspace.RentTemp(w.InverseWords);
+        ComputeHalfPrecisionInverse(a, y, w, trace?.Stages, yOffset);
+
+        using var halfRoot = workspace.RentTemp(w.HalfRootWords);
+        using var residual = workspace.RentTemp(w.ResidualWords);
+        ComputeHalfRootAndResidual(a, y, w, halfRoot, residual);
+
+        using var scaledResidual = workspace.RentTemp(w.StepWords);
+        using var stepProduct = workspace.RentTemp(w.InverseWords + w.StepWords);
+        ApplyKarpMarksteinStep(y, halfRoot, residual, scaledResidual, stepProduct, root, w);
+        if (trace is not null)
         {
-            ApplyKarpMarksteinStep(y, halfRoot, residual, root, w, out var scaledResidual, out var stepProduct);
-            using (scaledResidual)
-            using (stepProduct)
-            {
-                if (trace is not null)
-                {
-                    RecordKarpMarksteinTrace(trace, y, halfRoot, residual, scaledResidual,
-                        stepProduct.BorrowWords(w.InverseWords, w.StepWords), root);
-                }
-            }
+            RecordKarpMarksteinTrace(trace, y, halfRoot, residual, scaledResidual,
+                stepProduct.BorrowWords(w.InverseWords, w.StepWords), root);
         }
 
         CorrectSqrtFloor(operand, root);
     }
 
     // y = Y - 2 with Y of the last stage: 0 <= floor(2^P / sqrt(A)) - y <= 3, never above the root (one host sync).
-    private static GpuBigUInt ComputeHalfPrecisionInverse(GpuBigUInt a, in KarpMarksteinWidths w,
+    private static void ComputeHalfPrecisionInverse(GpuBigUInt a, GpuBigUInt y, in KarpMarksteinWidths w,
         List<InverseSqrtDoublingStage>? stages, uint yOffset)
     {
-        var firstY = InitialGuessSquareRootFromLeadingBits(a, 16 * w.OperandWords + 62, out var actualBits);
-        if (actualBits < 32 * w.OperandWords - 1)
+        var firstY = InitialGuessSquareRootFromLeadingBits(a, 16 * w.OperandWords + 62);
+        WriteInverseSqrtDoublingFirstY(y, firstY);
+        RunInverseSqrtDoublingStages(a, y, stages);
+        GpuBigIntMath.Sub(y, 2u, y);
+        if (yOffset != 0)
         {
-            throw new ArgumentException(
-                $"SqrtFloor needs a normalized operand of bit length {64 * w.RootWords} or {64 * w.RootWords - 1}. "
-                + $"top words bit length: {actualBits}, operand words: {w.OperandWords}.");
-        }
-
-        var y = a.Workspace.RentTemp(w.InverseWords);
-        try
-        {
-            WriteInverseSqrtDoublingFirstY(y, firstY);
-            RunInverseSqrtDoublingStages(a, y, stages);
-            GpuBigIntMath.Sub(y, 2u, y);
-            if (yOffset != 0)
-            {
-                GpuBigIntMath.Add(y, yOffset, y);
-            }
-
-            return y;
-        }
-        catch
-        {
-            y.Dispose();
-            throw;
+            GpuBigIntMath.Add(y, yOffset, y);
         }
     }
 
     // s0 = floor(A_t·y / 2^(P - 32j)) and d_hi = A - s0^2 (checked: non-negative and within residualWords).
     private static void ComputeHalfRootAndResidual(GpuBigUInt a, GpuBigUInt y, in KarpMarksteinWidths w,
-        out GpuBigUInt halfRoot, out GpuBigUInt residual)
+        GpuBigUInt halfRoot, GpuBigUInt residual)
     {
         var workspace = a.Workspace;
         using var halfRootProduct = workspace.RentTemp(w.OperandWords - w.DroppedWords + w.InverseWords);
         GpuBigIntMath.Mul(a.BorrowWords(w.DroppedWords, w.OperandWords - w.DroppedWords), y, halfRootProduct);
+        GpuBigIntMath.ShiftAndResize(halfRootProduct, -(w.InverseScale - 32 * w.DroppedWords), halfRoot);
 
-        halfRoot = workspace.RentTemp(w.HalfRootWords);
-        residual = workspace.RentTemp(w.ResidualWords);
-        try
-        {
-            GpuBigIntMath.ShiftAndResize(halfRootProduct, -(w.InverseScale - 32 * w.DroppedWords), halfRoot);
-
-            using var halfRootSquared = workspace.RentTemp(2 * w.HalfRootWords);
-            GpuBigIntMath.Mul(halfRoot, halfRoot, halfRootSquared);
-            BigIntWideOps.AddSubtract(a, halfRootSquared, residual, subtract: true);
+        using var halfRootSquared = workspace.RentTemp(2 * w.HalfRootWords);
+        GpuBigIntMath.Mul(halfRoot, halfRoot, halfRootSquared);
+        BigIntWideOps.AddSubtract(a, halfRootSquared, residual, subtract: true);
 #if DEBUG
-            // Debug builds check that d' = d_hi >> 31 fits stepWords words (d_hi < 2^(16n + 21), d' < 2^(16n - 10)).
-            BigIntWideOps.CheckFitsBits(residual, 32L * w.StepWords + 31);
+        // Debug builds check that d' = d_hi >> 31 fits stepWords words (d_hi < 2^(16n + 21), d' < 2^(16n - 10)).
+        BigIntWideOps.CheckFitsBits(residual, 32L * w.StepWords + 31);
 #endif
-        }
-        catch
-        {
-            residual.Dispose();
-            halfRoot.Dispose();
-            throw;
-        }
     }
 
     // d' = floor(d_hi / 2^31), delta = floor(y·d' / 2^(32 p_y)), r'' = s0·2^(16n - 16) + delta (checked).
-    private static void ApplyKarpMarksteinStep(GpuBigUInt y, GpuBigUInt halfRoot, GpuBigUInt residual, GpuBigUInt root,
-        in KarpMarksteinWidths w, out GpuBigUInt scaledResidual, out GpuBigUInt stepProduct)
+    private static void ApplyKarpMarksteinStep(GpuBigUInt y, GpuBigUInt halfRoot, GpuBigUInt residual,
+        GpuBigUInt scaledResidual, GpuBigUInt stepProduct, GpuBigUInt root, in KarpMarksteinWidths w)
     {
-        var workspace = y.Workspace;
-        scaledResidual = workspace.RentTemp(w.StepWords);
-        stepProduct = workspace.RentTemp(w.InverseWords + w.StepWords);
-        try
-        {
-            GpuBigIntMath.ShiftAndResize(residual, -31, scaledResidual);
-            GpuBigIntMath.Mul(y, scaledResidual, stepProduct);
-            var step = stepProduct.BorrowWords(w.InverseWords, w.StepWords);
+        GpuBigIntMath.ShiftAndResize(residual, -31, scaledResidual);
+        GpuBigIntMath.Mul(y, scaledResidual, stepProduct);
+        var step = stepProduct.BorrowWords(w.InverseWords, w.StepWords);
 
-            GpuBigIntMath.ShiftAndResize(halfRoot, w.RootShift, root);
-            BigIntWideOps.AddSubtract(root, step, root, subtract: false);
-        }
-        catch
-        {
-            stepProduct.Dispose();
-            scaledResidual.Dispose();
-            throw;
-        }
+        GpuBigIntMath.ShiftAndResize(halfRoot, w.RootShift, root);
+        BigIntWideOps.AddSubtract(root, step, root, subtract: false);
     }
 
     private static void RecordKarpMarksteinTrace(SqrtKarpMarksteinTrace trace, GpuBigUInt y, GpuBigUInt halfRoot,

@@ -17,13 +17,13 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 public class GpuBigIntSqrtKarpMarksteinTests(ITestOutputHelper output)
 {
     // K-P1: every stage, intermediate value and final root on the GPU matches the Python golden set bit for bit.
-    // mutant: GpuBigIntDivRem.SqrtKarpMarkstein.cs:117 `GpuBigIntMath.Sub(y, 2u, y);` -> `GpuBigIntMath.Sub(y, 0u, y);`
-    // mutant: GpuBigIntDivRem.SqrtKarpMarkstein.cs:171 `-31` -> `-32`
-    // mutant: GpuBigIntDivRem.SqrtKarpMarkstein.cs:173 `BorrowWords(w.InverseWords, w.StepWords)` ->
+    // mutant: GpuBigIntDivRem.SqrtKarpMarkstein.cs:107 `GpuBigIntMath.Sub(y, 2u, y);` -> `GpuBigIntMath.Sub(y, 0u, y);`
+    // mutant: GpuBigIntDivRem.SqrtKarpMarkstein.cs:136 `-31` -> `-32`
+    // mutant: GpuBigIntDivRem.SqrtKarpMarkstein.cs:138 `BorrowWords(w.InverseWords, w.StepWords)` ->
     //         `BorrowWords(w.InverseWords - 1, w.StepWords)`
-    // mutant: GpuBigIntDivRem.SqrtKarpMarkstein.cs:221 `16 * RootWords - 16` -> `16 * RootWords - 15`
+    // mutant: GpuBigIntDivRem.SqrtKarpMarkstein.cs:179 `16 * RootWords - 16` -> `16 * RootWords - 15`
     // mutant: GpuBigIntDivRem.SqrtKarpMarkstein.cs:97 `CorrectSqrtFloor(operand, root);` removed
-    // mutant: GpuBigIntDivRem.SqrtKarpMarkstein.cs:215 `(RootWords + 1) / 2` -> `(RootWords + 1) / 2 - 1`
+    // mutant: GpuBigIntDivRem.SqrtKarpMarkstein.cs:173 `(RootWords + 1) / 2` -> `(RootWords + 1) / 2 - 1`
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
     [MemberData(nameof(SqrtKarpMarksteinReference.GoldenCases), MemberType = typeof(SqrtKarpMarksteinReference))]
@@ -45,23 +45,13 @@ public class GpuBigIntSqrtKarpMarksteinTests(ITestOutputHelper output)
     /// <summary>
     /// Structured operands for <see cref="SqrtFloorKarpMarkstein_SqrtFloorOperand_FollowsTheModelOntoTheFloor"/>.
     /// </summary>
-    public static TheoryData<string, int> SqrtFloorInputs()
-    {
-        var data = new TheoryData<string, int>();
-        foreach (var kind in GpuBigIntSqrtTests.SqrtFloorOperandKinds)
-        {
-            foreach (var n in new[] { 1, 2, 3, 4, 5, 6, 7, 8, 15, 16, 17, 31, 32, 33, 46, 47, 64, 65, 127, 128 })
-            {
-                data.Add(kind, n);
-            }
-        }
-
-        return data;
-    }
+    public static TheoryData<string, int> SqrtFloorInputs() => TheoryDataProduct.Of(
+        GpuBigIntSqrtTests.SqrtFloorOperandKinds,
+        [1, 2, 3, 4, 5, 6, 7, 8, 15, 16, 17, 31, 32, 33, 46, 47, 64, 65, 127, 128]);
 
     // K-P1..K-P5 across structured operands from n = 1 to n = 128.
-    // mutant: GpuBigIntDivRem.SqrtKarpMarkstein.cs:206 `RootWords / 2` -> `RootWords / 2 + 1`
-    // mutant: GpuBigIntDivRem.SqrtKarpMarkstein.cs:203 `Math.Max(3, RootWords / 2 + 1)` -> `Math.Max(3, RootWords / 2)`
+    // mutant: GpuBigIntDivRem.SqrtKarpMarkstein.cs:164 `RootWords / 2` -> `RootWords / 2 + 1`
+    // mutant: GpuBigIntDivRem.SqrtKarpMarkstein.cs:161 `Math.Max(3, RootWords / 2 + 1)` -> `Math.Max(3, RootWords / 2)`
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [MemberData(nameof(SqrtFloorInputs))]
@@ -69,21 +59,13 @@ public class GpuBigIntSqrtKarpMarksteinTests(ITestOutputHelper output)
         AssertKarpMarksteinMatchesModel(kind, rootWords);
 
     /// <summary>Wide operands for the Stress Karp-Markstein test.</summary>
-    public static TheoryData<string, int> WideSqrtFloorInputs()
-    {
-        var data = new TheoryData<string, int>();
-        foreach (var kind in new[] { "Random", "SquareMinus1", "Highest" })
-        {
-            foreach (var n in new[] { 1000, 1001, 4096, 4097 })
-            {
-                data.Add(kind, n);
-            }
-        }
+    public static TheoryData<string, int> WideSqrtFloorInputs() => TheoryDataProduct.Of(
+        ["Random", "SquareMinus1", "Highest"],
+        [1000, 1001, 4096, 4097, 5957, 11915, 23831]);
 
-        return data;
-    }
-
-    // K-P1..K-P5 for wide roots (1000..4097 words), Stress category.
+    // K-P1..K-P5 for wide roots (1000..23831 words), Stress category. 5957 words is the first width above the
+    // default threshold (5956), 11915 and 23831 are two and four times that width.
+    // mutant: GpuBigIntDivRem.SqrtKarpMarkstein.cs:104 `16 * w.OperandWords + 62` -> `16 * w.OperandWords + 61`
     [SkippableTheory]
     [Category(TestCategory.Stress)]
     [Scenario(TestScenario.Boundary)]
@@ -117,26 +99,14 @@ public class GpuBigIntSqrtKarpMarksteinTests(ITestOutputHelper output)
     }
 
     /// <summary>Threshold, root word count and operand kind for testing the SqrtFloor switch.</summary>
-    public static TheoryData<int, int, string> ThresholdSwitchInputs()
-    {
-        (int Threshold, int RootWords)[] pairs =
+    public static TheoryData<int, int, string> ThresholdSwitchInputs() => TheoryDataProduct.Of(
         [
             (0, 1), (0, 2), (0, 3),
             (7, 7), (7, 8),
             (45, 45), (45, 46),
             (int.MaxValue, 46),
-        ];
-        var data = new TheoryData<int, int, string>();
-        foreach (var (threshold, rootWords) in pairs)
-        {
-            foreach (var kind in new[] { "Square", "SquareMinus1", "Highest" })
-            {
-                data.Add(threshold, rootWords, kind);
-            }
-        }
-
-        return data;
-    }
+        ],
+        ["Square", "SquareMinus1", "Highest"]);
 
     // K-P5, K-P6: SqrtFloor gives the floor and increments InverseSqrtDoublingRuns iff n > threshold.
     // mutant: GpuBigIntDivRem.Sqrt.cs:127 `root.NumWords > workspace.SqrtPrecisionDoublingThresholdWords` -> `>=`
@@ -184,8 +154,8 @@ public class GpuBigIntSqrtKarpMarksteinTests(ITestOutputHelper output)
     }
 
     // An operand with bit length below 64n - 1 violates the normalization precondition and throws ArgumentException.
-    // mutant: GpuBigIntDivRem.SqrtKarpMarkstein.cs:105 `actualBits < 32 * w.OperandWords - 1` ->
-    //         `actualBits < 32 * w.OperandWords - 2`
+    // mutant: GpuBigIntDivRem.cs:816 `actualBits < 32 * operandWords - 1` ->
+    //         `actualBits < 32 * operandWords - 2`
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void SqrtFloorKarpMarkstein_SubnormalOperand_ThrowsArgumentException()
@@ -205,7 +175,7 @@ public class GpuBigIntSqrtKarpMarksteinTests(ITestOutputHelper output)
     // checked subtraction as an OverflowException (in Debug, CheckFitsBits also flags the wrapped residual, so two
     // domain errors are recorded; mutating AddSubtract to AddSubtractModulo drops the count to 1 in Debug and removes
     // the exception in Release).
-    // mutant: GpuBigIntDivRem.SqrtKarpMarkstein.cs:148 `BigIntWideOps.AddSubtract(` ->
+    // mutant: GpuBigIntDivRem.SqrtKarpMarkstein.cs:125 `BigIntWideOps.AddSubtract(` ->
     //         `BigIntWideOps.AddSubtractModulo(`
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
@@ -250,19 +220,9 @@ public class GpuBigIntSqrtKarpMarksteinTests(ITestOutputHelper output)
 public class GpuBigIntSqrtKarpMarksteinCpuFallbackTests
 {
     /// <summary>Root word counts and operand kinds for the CPU fallback Karp-Markstein test.</summary>
-    public static TheoryData<int, string> CpuFallbackInputs()
-    {
-        var data = new TheoryData<int, string>();
-        foreach (var rootWords in new[] { 1, 2, 7, 46, 200 })
-        {
-            foreach (var kind in new[] { "Lowest", "Highest", "Random", "SquareMinus1" })
-            {
-                data.Add(rootWords, kind);
-            }
-        }
-
-        return data;
-    }
+    public static TheoryData<int, string> CpuFallbackInputs() => TheoryDataProduct.Of(
+        [1, 2, 7, 46, 200],
+        ["Lowest", "Highest", "Random", "SquareMinus1"]);
 
     // K-P1, K-P5 in CPU fallback mode: every stage, intermediate value and final root agrees with the model.
     [Theory]

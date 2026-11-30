@@ -114,11 +114,11 @@ public static partial class GpuBigIntDivRem
         Span<int> schedule = stackalloc int[InverseSqrtDoublingMaxStages];
         var stageCount = InverseSqrtDoublingSchedule(finalWords, schedule);
 
-        using var scratch = InverseSqrtDoublingScratch.Rent(operand.Workspace, finalWords, operand.NumWords);
-        var buffers = scratch.WithY(y);
+        using var buffers = InverseSqrtDoublingBuffers.Rent(y, finalWords, operand.NumWords);
+
         foreach (var words in schedule[..stageCount])
         {
-            RunInverseSqrtDoublingStage(operand, buffers, finalWords, words, trace);
+            RunInverseSqrtDoublingStage(operand, in buffers, finalWords, words, trace);
         }
     }
 
@@ -202,76 +202,104 @@ public static partial class GpuBigIntDivRem
 
     /// <summary>
     /// The scratch buffers of <see cref="RunInverseSqrtDoublingStages"/>, sized for the last stage; each stage uses
-    /// their low words. Not owned: the caller disposes them.
+    /// their low words. Owns every buffer except <see cref="Y"/> and returns them on disposal.
     /// </summary>
-    private readonly ref struct InverseSqrtDoublingBuffers(GpuBigUInt y, GpuBigUInt squared, GpuBigUInt product,
-        GpuBigUInt residual, GpuBigUInt offsetResidual, GpuBigUInt correction, GpuBigUInt offset, GpuBigUInt difference,
-        GpuBigUInt step)
+    private readonly struct InverseSqrtDoublingBuffers : IDisposable
     {
-        /// <summary><c>Y</c>: the stage of <c>p</c> words in the top <c>p</c> words, zeros below.</summary>
-        public GpuBigUInt Y { get; } = y;
+        private readonly GpuBigUInt _y;
+
+        public InverseSqrtDoublingBuffers(GpuBigUInt y) => _y = y;
+
+        /// <summary>
+        /// <c>Y</c>: the stage of <c>p</c> words in the top <c>p</c> words, zeros below. The caller owns it.
+        /// </summary>
+        public GpuBigUInt Y => _y;
 
         /// <summary><c>Y^2</c>.</summary>
-        public GpuBigUInt Squared { get; } = squared;
+        public required GpuBigUInt Squared { get; init; }
 
         /// <summary><c>T' = A_k'·S</c>, <c>aw + p + 1</c> words.</summary>
-        public GpuBigUInt Product { get; } = product;
+        public required GpuBigUInt Product { get; init; }
 
         /// <summary><c>C' - T'</c>, the offset residual before its shift.</summary>
-        public GpuBigUInt Residual { get; } = residual;
+        public required GpuBigUInt Residual { get; init; }
 
         /// <summary><c>D + 2^(32 dw - 1)</c>.</summary>
-        public GpuBigUInt OffsetResidual { get; } = offsetResidual;
+        public required GpuBigUInt OffsetResidual { get; init; }
 
         /// <summary><c>U = Yt·(D + 2^(32 dw - 1))</c>.</summary>
-        public GpuBigUInt Correction { get; } = correction;
+        public required GpuBigUInt Correction { get; init; }
 
         /// <summary><c>V = Yt·2^(32 dw - 1)</c>.</summary>
-        public GpuBigUInt Offset { get; } = offset;
+        public required GpuBigUInt Offset { get; init; }
 
         /// <summary><c>W = U - V</c>, modulo its width.</summary>
-        public GpuBigUInt Difference { get; } = difference;
+        public required GpuBigUInt Difference { get; init; }
 
         /// <summary><c>dY</c> modulo <c>2^(32p)</c>.</summary>
-        public GpuBigUInt Step { get; } = step;
-    }
+        public required GpuBigUInt Step { get; init; }
 
-    /// <summary>
-    /// Owns the eight rented scratch buffers of <see cref="RunInverseSqrtDoublingStages"/> and returns them on
-    /// disposal.
-    /// </summary>
-    private readonly ref struct InverseSqrtDoublingScratch(GpuBigUInt squared, GpuBigUInt product, GpuBigUInt residual,
-        GpuBigUInt offsetResidual, GpuBigUInt correction, GpuBigUInt offset, GpuBigUInt difference, GpuBigUInt step)
-    {
-        public static InverseSqrtDoublingScratch Rent(GpuWorkspace workspace, int finalWords, int operandWords)
+        public static InverseSqrtDoublingBuffers Rent(GpuBigUInt y, int finalWords, int operandWords)
         {
+            var workspace = y.Workspace;
             var maxResidualWords = InverseSqrtDoublingResidualWords(finalWords);
             // aw + p + 1 of the last stage, aw = min(p + 1, w): the widest A_k·S and its residual
             var maxProductWords = Math.Min(finalWords + 1, operandWords) + finalWords + 1;
-            return new InverseSqrtDoublingScratch(
-                workspace.RentTemp(2 * finalWords),
-                workspace.RentTemp(maxProductWords),
-                workspace.RentTemp(maxProductWords),
-                workspace.RentTemp(maxResidualWords),
-                workspace.RentTemp(2 * maxResidualWords),
-                workspace.RentTemp(2 * maxResidualWords),
-                workspace.RentTemp(finalWords + maxResidualWords + 1),
-                workspace.RentTemp(finalWords));
-        }
 
-        public InverseSqrtDoublingBuffers WithY(GpuBigUInt y) =>
-            new(y, squared, product, residual, offsetResidual, correction, offset, difference, step);
+            GpuBigUInt squared = default;
+            GpuBigUInt product = default;
+            GpuBigUInt residual = default;
+            GpuBigUInt offsetResidual = default;
+            GpuBigUInt correction = default;
+            GpuBigUInt offset = default;
+            GpuBigUInt difference = default;
+            GpuBigUInt step = default;
+            try
+            {
+                squared = workspace.RentTemp(2 * finalWords);
+                product = workspace.RentTemp(maxProductWords);
+                residual = workspace.RentTemp(maxProductWords);
+                offsetResidual = workspace.RentTemp(maxResidualWords);
+                correction = workspace.RentTemp(2 * maxResidualWords);
+                offset = workspace.RentTemp(2 * maxResidualWords);
+                difference = workspace.RentTemp(finalWords + maxResidualWords + 1);
+                step = workspace.RentTemp(finalWords);
+                return new InverseSqrtDoublingBuffers(y)
+                {
+                    Squared = squared,
+                    Product = product,
+                    Residual = residual,
+                    OffsetResidual = offsetResidual,
+                    Correction = correction,
+                    Offset = offset,
+                    Difference = difference,
+                    Step = step
+                };
+            }
+            catch
+            {
+                step.Dispose();
+                difference.Dispose();
+                offset.Dispose();
+                correction.Dispose();
+                offsetResidual.Dispose();
+                residual.Dispose();
+                product.Dispose();
+                squared.Dispose();
+                throw;
+            }
+        }
 
         public void Dispose()
         {
-            step.Dispose();
-            difference.Dispose();
-            offset.Dispose();
-            correction.Dispose();
-            offsetResidual.Dispose();
-            residual.Dispose();
-            product.Dispose();
-            squared.Dispose();
+            Step.Dispose();
+            Difference.Dispose();
+            Offset.Dispose();
+            Correction.Dispose();
+            OffsetResidual.Dispose();
+            Residual.Dispose();
+            Product.Dispose();
+            Squared.Dispose();
         }
     }
 }
