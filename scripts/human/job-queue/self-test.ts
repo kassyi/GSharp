@@ -22,6 +22,7 @@ import { ProbeChecks } from "./server-probe-checks.ts";
 import { SharedServerChecks } from "./server-shared-checks.ts";
 import { ClientChecks } from "./self-test-client.ts";
 import { ShareClientChecks } from "./client-share-checks.ts";
+import { ProcessTable } from "./system.ts";
 import { gitBashPath, quoteArgument } from "./shell.ts";
 import { MachineProfile, MinimumSlots } from "./machine.ts";
 import {
@@ -265,7 +266,7 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
       // Its own command: a kill on Windows can let the client see the command end first and record the run (`taskkill
       // /F` ends a command with exit code 1, like a failure)
       const holder = client(port, sleeper(59999));
-      await runningWith(port, sleeper(59999));
+      const holderJob = await runningWith(port, sleeper(59999));
       const runs: Promise<number | null>[] = [];
       for (const i of [0, 1, 2, 3]) {
         runs.push(client(port, job(i)).done);
@@ -339,6 +340,10 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
       // milliseconds apart, and commands that take longer than that to start log their starts in either order.
       assert.deepStrictEqual(await Promise.all(runs), [0, 0, 0, 0]);
       stopChild(holder);
+      // This part checks that the scheduler keeps the slots of a client that is gone until its command ends, not that
+      // taskkill /T reaches the command: on Windows under load it loses it (#2140, job-queue cancel leaves
+      // grandchildren running), so the command is stopped by its own pid, after the client.
+      ProcessTable.killTree(holderJob.commandPid ?? undefined);
       const events = fs
         .readFileSync(marker, "utf8")
         .trim()
