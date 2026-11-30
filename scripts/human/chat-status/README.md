@@ -23,7 +23,7 @@ chat that only reported is idle, not waiting for an answer.
 
 ## Where
 
-`<main checkout>/tmp/chat-status/`, the same directory for every worktree (the main checkout is found from the `.git`
+`<main checkout>/tmp/tool-owned/chat-status/`, the same directory for every worktree (the main checkout is found from the `.git`
 file of the worktree, as the GPU lock and the job queue find theirs). `GSHARP_CHAT_STATUS_DIR` overrides it.
 
 | File | Content |
