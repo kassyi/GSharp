@@ -27,7 +27,8 @@ enum class GSharpErrorCode : int {
     DataRace = 9,
     SwitchExpression = 10,
     ArgumentNull = 11,
-    Throw = 12
+    Throw = 12,
+    InsufficientExecutionStack = 13
 };
 
 // One device error record (GSharpDeviceErrorSlot of the runtime). code and epoch are one 8-byte word, which a failing
@@ -552,24 +553,24 @@ struct GSharpArray {
 
     __device__ inline T* begin() { return data; }
     __device__ inline T* end() { return data + length; }
-    __device__ inline const T* begin() const { return data; }
-    __device__ inline const T* end() const { return data + length; }
+    __device__ inline T* begin() const { return data; }
+    __device__ inline T* end() const { return data + length; }
     __device__ inline int size() const { return length; }
     __device__ inline T& operator[](int index) { return data[index]; }
-    __device__ inline const T& operator[](int index) const { return data[index]; }
+    __device__ inline T& operator[](int index) const { return data[index]; }
     // An element at a C# index of type uint, long or ulong. The index is compared with the length at its own width:
     // narrowing it to int first would wrap 2^32 to element 0. An exact match also wins over the built-in pointer subscript
     // reached through operator T*(), which made a long long index ambiguous (MSVC C2666, nvcc)
     __device__ inline T& operator[](unsigned int index) { return data[ElementIndex(static_cast<unsigned long long>(index))]; }
-    __device__ inline const T& operator[](unsigned int index) const { return data[ElementIndex(static_cast<unsigned long long>(index))]; }
+    __device__ inline T& operator[](unsigned int index) const { return data[ElementIndex(static_cast<unsigned long long>(index))]; }
     __device__ inline T& operator[](long index) { return data[ElementIndex(static_cast<long long>(index))]; }
-    __device__ inline const T& operator[](long index) const { return data[ElementIndex(static_cast<long long>(index))]; }
+    __device__ inline T& operator[](long index) const { return data[ElementIndex(static_cast<long long>(index))]; }
     __device__ inline T& operator[](unsigned long index) { return data[ElementIndex(static_cast<unsigned long long>(index))]; }
-    __device__ inline const T& operator[](unsigned long index) const { return data[ElementIndex(static_cast<unsigned long long>(index))]; }
+    __device__ inline T& operator[](unsigned long index) const { return data[ElementIndex(static_cast<unsigned long long>(index))]; }
     __device__ inline T& operator[](long long index) { return data[ElementIndex(index)]; }
-    __device__ inline const T& operator[](long long index) const { return data[ElementIndex(index)]; }
+    __device__ inline T& operator[](long long index) const { return data[ElementIndex(index)]; }
     __device__ inline T& operator[](unsigned long long index) { return data[ElementIndex(index)]; }
-    __device__ inline const T& operator[](unsigned long long index) const { return data[ElementIndex(index)]; }
+    __device__ inline T& operator[](unsigned long long index) const { return data[ElementIndex(index)]; }
     // IndexOutOfRangeException outside the array, as C# throws it at ldelem / stelem; a negative index is a large unsigned one.
     // Only the checked build checks, as for an int index (semantics charter: a release CUDA build keeps three checks)
     __device__ inline int ElementIndex(long long index) const {
@@ -589,7 +590,7 @@ struct GSharpArray {
         return static_cast<int>(index);
     }
     __device__ inline operator T*() { return data; }
-    __device__ inline operator const T*() const { return data; }
+    __device__ inline operator T*() const { return data; }
 };
 
 // The checked conversion of a ulong array index to long before the array is checked for null or bounds (#1988): C#

@@ -330,7 +330,7 @@
 - name: CrossBarrierRefStructProhibited
   id: GSH0039
   title: "ref structs cannot be held across barrier synchronization"
-  messageFormat: "A ref or ref struct variable '{0}' cannot be held across a Gpu.SyncThreads() barrier. This is restricted by the C# state machine model."
+  messageFormat: "A ref or ref struct variable '{0}' cannot be held across a Gpu.SyncThreads() barrier. {1}"
   category: GSharpTranspiler
   defaultSeverity: Error
   isEnabledByDefault: true
@@ -346,7 +346,7 @@
 - name: CrossBarrierLocalPointerProhibited
   id: GSH0041
   title: "Stack pointers cannot be held across barrier synchronization"
-  messageFormat: "A pointer to a local variable or stackalloc block cannot cross a Gpu.SyncThreads() barrier because the CPU emulator rewinds the stack frame."
+  messageFormat: "A pointer to a local variable or stackalloc block cannot cross a Gpu.SyncThreads() barrier {0}"
   category: GSharpTranspiler
   defaultSeverity: Error
   isEnabledByDefault: true
@@ -538,8 +538,8 @@
 
 - name: InstanceDeviceFunctionNotSupported
   id: GSH0066
-  title: "Instance [GpuDeviceFunction] methods are not supported"
-  messageFormat: "The method '{0}.{1}' is marked with [GpuDeviceFunction] but is an instance method. Mark the method as 'static' and pass the struct as a parameter."
+  title: "Instance [GpuDeviceFunction] method is not supported in this form"
+  messageFormat: "The method '{0}.{1}' is marked with [GpuDeviceFunction] but {2}."
   category: GSharpTranspiler
   defaultSeverity: Error
   isEnabledByDefault: true

@@ -21,14 +21,15 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
 /// workspace never frees device memory a second time.
 /// </para>
 /// <para>
-/// <b>CUDA graphs:</b> a buffer freed while the workspace stream is captured stays out of the shared pool, because the
-/// graph keeps using it on every launch. Inside a capture started by <c>CompileToGraph</c>
-/// (<see cref="BeginDeferral"/>) it goes to the capture's own free list, from which later allocations of the same
-/// capture take it in stream order; the buffers left there belong to the graph and come back to the pool when it is
-/// disposed (<see cref="ReturnDeferred"/>). A buffer freed during a capture that the user started on the workspace
-/// stream is parked until the workspace is disposed. <see cref="Dispose"/> frees every deferred buffer that has not
-/// come back. The own capture is recognized by its session and its thread; the driver is asked
-/// (<c>cuStreamIsCapturing</c>) only to find a capture the user started. Captures do not fork the workspace stream.
+/// <b>CUDA graphs:</b> a buffer freed while the workspace stream is captured stays out of the shared pool, because
+/// the graph keeps using it on every launch. Inside a capture started by <see cref="CapturedStreamGraph"/> (<see
+/// cref="CaptureSessionSlot.Begin(IntPtr)"/>) it goes to the capture's own free list, from which later allocations of
+/// the same capture take it in stream order; the buffers left there belong to the graph and come back to the pool
+/// when it is disposed (<see cref="ReturnDeferred"/>). A buffer freed during a capture that the user started on the
+/// workspace stream is parked until the workspace is disposed. <see cref="Dispose"/> frees every deferred buffer that
+/// has not come back. The own capture is recognized by its session and its thread; the driver is asked
+/// (<c>cuStreamIsCapturing</c>) only to find a capture the user started. A capture of <see
+/// cref="CapturedStreamGraph"/> records on a non-blocking stream of its own; the graph runs on the workspace stream.
 /// </para>
 /// </remarks>
 internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, IntPtr stream)
@@ -42,8 +43,6 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
 
     // Buffers freed during a capture and not yet returned: held by a graph, or parked until Dispose
     private readonly ConcurrentDictionary<GpuBigIntDeviceBuffer, byte> _deferred = new();
-    // The capture CompileToGraph is running on this workspace, if any
-    private CaptureDeferral? _activeDeferral;
 
     // Allocation counters (GetStatistics); updated with Interlocked, read with Volatile
     private int _liveBuffers;
@@ -71,7 +70,7 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
             return default;
         }
 
-        var session = CurrentSession();
+        var session = Sessions.Current;
         if (session?.TryTakeFree(numWords) is { } reused)
         {
             // Taken again in the same capture: it now belongs to its new owner, not to the graph's deferred set
@@ -90,7 +89,7 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
         Interlocked.Increment(ref _driverAllocations);
         try
         {
-            provider.ClearMemoryAsync(ptr, numWords, stream);
+            provider.ClearMemoryAsync(ptr, numWords, session?.Stream ?? stream);
         }
         catch
         {
@@ -204,14 +203,14 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
     // find a capture the user started.
     private bool TryDefer(GpuBigIntDeviceBuffer buffer)
     {
-        var session = CurrentSession();
+        var session = Sessions.Current;
         if (session is not null)
         {
             // Recorded before the clear, so that the buffer comes back (ReturnDeferred clears it again) even when a
             // failed capture refuses the clear. The clear is a node of the graph, so a later node takes a zero buffer.
             _deferred.TryAdd(buffer, 0);
             session.AddFree(buffer);
-            provider.ClearMemoryAsync(buffer.Pointer, buffer.TotalWords, stream);
+            provider.ClearMemoryAsync(buffer.Pointer, buffer.TotalWords, session.Stream);
             return true;
         }
 
@@ -235,37 +234,6 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
         }
 
         return capturing;
-    }
-
-    /// <summary>
-    /// Starts deferring the frees of a capture that <c>CompileToGraph</c> is about to begin on the workspace stream.
-    /// </summary>
-    /// <returns>The deferral to pass to <see cref="EndDeferral"/>.</returns>
-    /// <exception cref="InvalidOperationException">Another capture is already running on this workspace.</exception>
-    internal CaptureDeferral BeginDeferral()
-    {
-        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) == 1, this);
-        var deferral = new CaptureDeferral(Environment.CurrentManagedThreadId);
-        if (Interlocked.CompareExchange(ref _activeDeferral, deferral, null) is not null)
-        {
-            throw new InvalidOperationException("A CUDA graph capture is already running on this workspace.");
-        }
-
-        return deferral;
-    }
-
-    /// <summary>
-    /// Ends <paramref name="deferral"/> (after the capture ended, also when it failed).
-    /// </summary>
-    /// <param name="deferral">The deferral returned by <see cref="BeginDeferral"/>.</param>
-    /// <returns>
-    /// The buffers freed during the capture and not taken again, which now belong to the graph, and the handles the
-    /// capture read that the graph does not own (operands and target), whose liveness the graph checks before a launch.
-    /// </returns>
-    internal CapturedResources EndDeferral(CaptureDeferral deferral)
-    {
-        Interlocked.CompareExchange(ref _activeDeferral, null, deferral);
-        return deferral.Complete();
     }
 
     /// <summary>
@@ -299,18 +267,10 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
     }
 
     /// <summary>
-    /// Records that a capture read <paramref name="handle"/>, so that the graph can check it is still alive before each
-    /// launch; called by <see cref="GpuBigIntMemoryHandle.DevicePointer"/>.
+    /// Gets the capture session slot of this workspace: the capture the calling thread runs, if any, and the starts and
+    /// ends of captures.
     /// </summary>
-    /// <param name="handle">A live handle of this manager.</param>
-    internal void ObserveCaptured(GpuBigIntMemoryHandle handle) => CurrentSession()?.Observe(handle);
-
-    // The session of the capture CompileToGraph runs, seen only from the thread that runs it: another thread allocating
-    // or freeing meanwhile is not part of the capture and goes through the shared pool (or the driver's capture query)
-    private CaptureDeferral? CurrentSession() =>
-        Volatile.Read(ref _activeDeferral) is { } session && session.ThreadId == Environment.CurrentManagedThreadId
-            ? session
-            : null;
+    internal CaptureSessionSlot Sessions { get; } = new(stream);
 
     // cuStreamIsCapturing for a capture that CompileToGraph did not start; there is no stream in CPU fallback mode.
     // A failed query throws: guessing "not capturing" could clear a buffer that a user's graph still uses.
@@ -427,6 +387,7 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
             return;
         }
 
+        Sessions.Close();
         var exceptions = new List<Exception>();
         DrainPool(exceptions);
 
