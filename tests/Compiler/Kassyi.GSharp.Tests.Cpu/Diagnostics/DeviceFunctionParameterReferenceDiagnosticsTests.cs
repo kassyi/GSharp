@@ -68,4 +68,51 @@ public class DeviceFunctionParameterReferenceDiagnosticsTests
                 .Select(static f => f.Failure[f.Failure.IndexOf('(', StringComparison.Ordinal)..])
                 .Order());
     }
+
+    private const string FullCase = "Diagnostics/DeviceFunctionManagedReferenceParameters.cu.cs";
+
+    // Each parameter of a class, an interface, an array of interfaces, a tuple and a nullable class once, at the
+    // parameter; the delegate (line 47), the int array (50), the struct (53) and the object (56, GSH0003) are not
+    // reported as GSH0112
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task DeviceFunctionParameter_ManagedReferenceForms_ReportsGsh0112AtEachParameter(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(FullCase, dialect);
+
+        Assert.Equal(
+            [
+                (Analyzer, 29, 38, 29, 61),
+                (Analyzer, 32, 33, 32, 47),
+                (Analyzer, 35, 37, 35, 56),
+                (Analyzer, 38, 42, 38, 64),
+                (Analyzer, 41, 33, 41, 55),
+                (Analyzer, 44, 41, 44, 56)
+            ],
+            diagnostics.Ranges(GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id));
+        Assert.Equal(
+            [(Analyzer, 56, 34, 56, 40)],
+            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, GpuCodeConstraints.HeapObjectType));
+    }
+
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task DeviceFunctionParameter_ManagedReferenceForms_GeneratedSourceStatesGsh0112(string dialect)
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(RoslynTestUtility.ReadTestCase(FullCase));
+
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
+
+        Assert.Equal(
+            ["(29,38): GSH0112", "(32,33): GSH0112", "(35,37): GSH0112", "(38,42): GSH0112", "(41,33): GSH0112",
+                "(44,41): GSH0112"],
+            KernelDiagnostics.FindStatedFailures(run)
+                .Where(static f => f.Failure.EndsWith(GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id))
+                .Select(static f => f.Failure[f.Failure.IndexOf('(', StringComparison.Ordinal)..])
+                .Order());
+    }
 }
