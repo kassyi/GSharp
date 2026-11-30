@@ -186,8 +186,11 @@ function recipeParameters(justfile, recipe) {
   return names;
 }
 
-/** Parses a non-indented recipe header line, returning its name or null for statements, assignments, or other lines. */
-function parseRecipeHeaderName(line) {
+/**
+ * Parses a non-indented recipe header line into its name and the text after the colon (the dependencies), or null for
+ * statements, assignments, or other lines.
+ */
+function parseRecipeHeader(line) {
   if (/^\s/.test(line)) {
     return null;
   }
@@ -218,106 +221,158 @@ function parseRecipeHeaderName(line) {
     } else if (c === '#') {
       return null;
     } else if (c === ':' && line[i + 1] !== '=') {
-      return match[1];
+      return { name: match[1], rest: line.slice(i + 1) };
     }
   }
   return null;
 }
 
+/** The recipe names a header's dependency text lists: `a (b "x") && c` gives a, b, c (`m::r` gives r). */
+function dependencyNames(rest) {
+  const names = [];
+  for (const token of splitRecipeParameters(rest.replace(/#.*$/, '').replace(/&&/g, ' '))) {
+    const match = /^\(?\s*(?:[A-Za-z_][\w-]*::)*([A-Za-z_][\w-]*)/.exec(token);
+    if (match !== null) {
+      names.push(match[1]);
+    }
+  }
+  return names;
+}
+
 /**
- * Reports where a justfile could expose any environment variable in `names` (case-insensitively) to `recipes`:
- * - any mention at top level (outside comments and recipes),
- * - any mention in a target recipe's attributes, header, or body,
- * - any `set export` or `set dotenv-*` setting anywhere at top level.
+ * The lines with each backslash continuation joined to its first line, keeping that line number: `text` joins with a
+ * space, `tight` with nothing (a name may be split across the break).
  */
-function envExposures(justfile, recipes, names) {
-  const recipeSet = new Set(recipes);
-  const namePatterns = names.map((name) => ({
-    name,
-    pattern: new RegExp(`(?<![A-Za-z0-9_])${name.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&')}(?![A-Za-z0-9_])`, 'i'),
-  }));
-  const unsafeSetting = /^set\s+(export|dotenv-[a-z0-9_-]*)(?:\s|:=|#|$)/i;
-  const findings = [];
-
-  const checkNames = (line, lineNo, where) => {
-    for (const { name, pattern } of namePatterns) {
-      if (pattern.test(line)) {
-        findings.push(`line ${lineNo}: ${where} mentions ${name}`);
-      }
-    }
-  };
-
-  const checkTopLevelLine = (line, lineNo) => {
-    const setting = unsafeSetting.exec(line);
-    if (setting !== null) {
-      findings.push(`line ${lineNo}: set ${setting[1]}`);
-    }
-    checkNames(line, lineNo, 'top-level');
-  };
-
-  const lines = justfile.replace(/\r\n/g, '\n').split('\n');
-  let currentRecipe = null;
-  let pendingAttributes = [];
-  let inAttribute = false;
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+function logicalLines(justfile) {
+  const physical = justfile.replace(/\r\n/g, '\n').split('\n');
+  const lines = [];
+  for (let i = 0; i < physical.length; i++) {
+    let text = physical[i];
+    let tight = text;
     const lineNo = i + 1;
+    while (text.endsWith('\\') && i + 1 < physical.length) {
+      const next = physical[++i].trimStart();
+      text = text.slice(0, -1) + ' ' + next;
+      tight = tight.slice(0, -1) + next;
+    }
+    lines.push({ text, tight, lineNo });
+  }
+  return lines;
+}
 
-    if (currentRecipe !== null) {
+/** Splits a justfile into its top-level lines and its recipes (attributes above, header, dependencies, body lines). */
+function splitJustfile(justfile) {
+  const top = [];
+  const recipes = [];
+  let current = null;
+  let pending = [];
+  let inAttribute = false;
+  for (const entry of logicalLines(justfile)) {
+    const line = entry.text;
+    if (current !== null) {
       if (line === '' || /^\s/.test(line)) {
-        if (recipeSet.has(currentRecipe) && line !== '') {
-          checkNames(line, lineNo, `recipe "${currentRecipe}" body`);
+        if (line.trim() !== '') {
+          current.body.push(entry);
         }
         continue;
       }
-      currentRecipe = null;
+      current = null;
     }
-
     if (inAttribute) {
-      pendingAttributes.push({ line, lineNo });
-      if (line.includes(']')) {
-        inAttribute = false;
-      }
+      pending.push(entry);
+      inAttribute = !line.includes(']');
       continue;
     }
-
     if (/^\s*$/.test(line) || /^\s*#/.test(line)) {
       continue;
     }
-
     if (/^\[/.test(line)) {
-      pendingAttributes.push({ line, lineNo });
-      if (!line.includes(']')) {
-        inAttribute = true;
-      }
+      pending.push(entry);
+      inAttribute = !line.includes(']');
       continue;
     }
+    const header = parseRecipeHeader(line);
+    if (header !== null) {
+      current = { name: header.name, attributes: pending, header: entry, deps: dependencyNames(header.rest), body: [] };
+      recipes.push(current);
+      pending = [];
+      continue;
+    }
+    top.push(...pending, entry);
+    pending = [];
+  }
+  top.push(...pending);
+  return { top, recipes };
+}
 
-    const recipeName = parseRecipeHeaderName(line);
-    if (recipeName !== null) {
-      if (recipeSet.has(recipeName)) {
-        for (const attr of pendingAttributes) {
-          checkNames(attr.line, attr.lineNo, `recipe "${recipeName}" attribute`);
+/**
+ * Reports where a justfile could expose any environment variable in `names` (case-insensitively) to `recipes`, or
+ * run something it cannot read there. Findings:
+ * - any mention at top level (outside comments and recipes),
+ * - any mention in the attributes, header or body of a shared recipe or of a recipe it depends on (transitively),
+ * - a body line of such a recipe that runs `just` or `just_executable()`,
+ * - any `set export` or `set dotenv-*` / `set dotenv_*` setting, and any `import` or `mod`, at top level.
+ * A string concatenation that builds a name from parts is out of scope.
+ */
+function envExposures(justfile, recipes, names) {
+  const namePatterns = names.map((name) => ({
+    name,
+    pattern: new RegExp(`(?<![A-Za-z0-9_])${name.replace(/[\^$.*+?()[\]{}|-]/g, '\$&')}(?![A-Za-z0-9_])`, 'i'),
+  }));
+  const unsafeSetting = /^set\s+(export|dotenv[-_][A-Za-z0-9_-]*)(?:\s|:=|#|$)/i;
+  const include = /^(import|mod)\??(?:\s|$)/;
+  const runsJust = /just_executable\s*\(|(?:^|[\s;&|(@`'"])just(?=\s|$|['"`);&|])/;
+  const findings = [];
+  const checkNames = (entry, where) => {
+    for (const { name, pattern } of namePatterns) {
+      if (pattern.test(entry.text) || pattern.test(entry.tight)) {
+        findings.push(`line ${entry.lineNo}: ${where} mentions ${name}`);
+      }
+    }
+  };
+
+  const parsed = splitJustfile(justfile);
+  for (const entry of parsed.top) {
+    const setting = unsafeSetting.exec(entry.text);
+    if (setting !== null) {
+      findings.push(`line ${entry.lineNo}: set ${setting[1]}`);
+    }
+    const included = include.exec(entry.text);
+    if (included !== null) {
+      findings.push(`line ${entry.lineNo}: ${included[1]} brings in lines the check cannot read`);
+    }
+    checkNames(entry, 'top-level');
+  }
+
+  const checked = new Set(recipes);
+  const queue = [...recipes];
+  while (queue.length > 0) {
+    const name = queue.pop();
+    for (const recipe of parsed.recipes.filter((r) => r.name === name)) {
+      for (const dep of recipe.deps) {
+        if (!checked.has(dep)) {
+          checked.add(dep);
+          queue.push(dep);
         }
-        checkNames(line, lineNo, `recipe "${recipeName}" header`);
       }
-      pendingAttributes = [];
-      currentRecipe = recipeName;
+    }
+  }
+  for (const recipe of parsed.recipes) {
+    if (!checked.has(recipe.name)) {
       continue;
     }
-
-    for (const attr of pendingAttributes) {
-      checkTopLevelLine(attr.line, attr.lineNo);
+    const via = recipes.includes(recipe.name) ? `recipe "${recipe.name}"` : `recipe "${recipe.name}" (run by a shared recipe)`;
+    for (const attribute of recipe.attributes) {
+      checkNames(attribute, `${via} attribute`);
     }
-    pendingAttributes = [];
-    checkTopLevelLine(line, lineNo);
+    checkNames(recipe.header, `${via} header`);
+    for (const entry of recipe.body) {
+      checkNames(entry, `${via} body`);
+      if (runsJust.test(entry.text)) {
+        findings.push(`line ${entry.lineNo}: ${via} body runs just`);
+      }
+    }
   }
-
-  for (const attr of pendingAttributes) {
-    checkTopLevelLine(attr.line, attr.lineNo);
-  }
-
   return findings;
 }
 

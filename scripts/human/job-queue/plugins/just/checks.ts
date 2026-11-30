@@ -101,10 +101,11 @@ function checkJustfileValues(assert: AssertModule): void {
   assert.deepStrictEqual(justfileReader.recipeParameters(justfile, "absent"), []);
 }
 
-/** Verifies envExposures on clean justfiles, top-level/recipe/attribute/setting exposures, and case-insensitivity. */
+/** Verifies envExposures: a clean justfile gives nothing, and each unsafe form gives its own reason. */
 function checkJustfileEnvExposures(assert: AssertModule): void {
   const target = "GSHARP_CUDA_TRAP_TESTS";
   const shared = ["test", "test-differential-cuda"];
+  const find = (lines: string[]): string[] => justfileReader.envExposures(lines.join("\n"), shared, [target]);
 
   const clean = [
     'set windows-shell := ["pwsh.exe", "-NoLogo", "-Command"]',
@@ -118,37 +119,81 @@ function checkJustfileEnvExposures(assert: AssertModule): void {
     "test-gpu-trap pause_ms='3000':",
     `    ${target}=1 dotnet test`,
     "    set export",
-  ].join("\r\n");
-  assert.deepStrictEqual(justfileReader.envExposures(clean, shared, [target]), [], "clean justfile has no exposures");
+    "    just test-gpu-trap",
+  ];
+  assert.deepStrictEqual(find(clean), [], "clean justfile has no exposures");
+  const afterShared = ["test:", "    echo ok", `[env("${target}", "1")]`, "other:", "    echo ok"];
+  assert.deepStrictEqual(find(afterShared), [], "an [env] on a non-shared recipe after a shared one passes");
 
-  const unsafeCases: readonly [string, string[], string[], string][] = [
-    ["top-level export", [`export ${target} := "1"`, "test:", "    echo ok"], shared, target],
-    ["top-level lowercase export", [`export ${target.toLowerCase()} := "1"`, "test:", "    echo ok"], shared, target],
-    ["top-level set export", ["set export", "OTHER := '1'", "test:", "    echo ok"], shared, target],
-    ["top-level set dotenv-load", ["set dotenv-load", "test:", "    echo ok"], shared, target],
-    ["top-level set dotenv-filename", ['set dotenv-filename := ".env"', "test:", "    echo ok"], shared, target],
-    ["top-level set dotenv-path", ['set dotenv-path := ".env"', "test:", "    echo ok"], shared, target],
-    ["top-level set dotenv-required", ["set dotenv-required", "test:", "    echo ok"], shared, target],
-    ["shared recipe attribute", [`[env("${target}", "1")]`, "test:", "    echo ok"], shared, target],
+  const trapRecipe = ["trap:", `    ${target}=1 dotnet test`];
+  const trapHit = `recipe "trap" (run by a shared recipe) body mentions ${target}`;
+  const noRead = "brings in lines the check cannot read";
+  const unsafeCases: readonly [string, string[], string[]][] = [
+    ["top-level export", [`export ${target} := "1"`, "test:", "    echo ok"], [`line 1: top-level mentions ${target}`]],
     [
-      "stacked shared recipe attributes",
-      ["[windows]", `[env("${target}", "1")]`, "test:", "    echo ok"],
-      shared,
-      target,
+      "top-level lowercase export",
+      [`export ${target.toLowerCase()} := "1"`, "test:", "    echo ok"],
+      [`line 1: top-level mentions ${target}`],
     ],
-    ["shared recipe header param", [`test $${target}="1":`, "    echo ok"], shared, target],
-    ["shared recipe pwsh $env:", ["test:", `    $env:${target} = "1"`], shared, target],
-    ["shared recipe pwsh Set-Item", ["test:", `    Set-Item Env:${target} 1`], shared, target],
-    ["shared recipe sh assignment", ["test:", `    ${target}=1 dotnet test`], shared, target],
+    ["set export", ["set export", "test:", "    echo ok"], ["line 1: set export"]],
+    ["set dotenv-load", ["set dotenv-load", "test:", "    echo ok"], ["line 1: set dotenv-load"]],
+    ["set dotenv_load", ["set dotenv_load", "test:", "    echo ok"], ["line 1: set dotenv_load"]],
+    ["set dotenv-path", ['set dotenv-path := ".env"', "test:"], ["line 1: set dotenv-path"]],
+    ["import", ["import 'ci.just'", "test:", "    echo ok"], [`line 1: import ${noRead}`]],
+    ["import?", ["import? 'ci.just'", "test:"], [`line 1: import ${noRead}`]],
+    ["mod", ["mod ci", "test:"], [`line 1: mod ${noRead}`]],
+    ["mod?", ["mod? ci", "test:"], [`line 1: mod ${noRead}`]],
     [
-      "second platform variant body",
+      "shared recipe attribute",
+      [`[env("${target}", "1")]`, "test:", "    echo ok"],
+      [`line 1: recipe "test" attribute mentions ${target}`],
+    ],
+    [
+      "stacked attributes",
+      ["[windows]", `[env("${target}", "1")]`, "test:", "    echo ok"],
+      [`line 2: recipe "test" attribute mentions ${target}`],
+    ],
+    [
+      "multi-line attribute",
+      ["[env(", `    "${target}", "1")]`, "test:", "    echo ok"],
+      [`line 2: recipe "test" attribute mentions ${target}`],
+    ],
+    ["header parameter", [`test $${target}="1":`, "    echo ok"], [`line 1: recipe "test" header mentions ${target}`]],
+    ["pwsh $env:", ["test:", `    $env:${target} = "1"`], [`line 2: recipe "test" body mentions ${target}`]],
+    ["pwsh Set-Item", ["test:", `    Set-Item Env:${target} 1`], [`line 2: recipe "test" body mentions ${target}`]],
+    ["sh assignment", ["test:", `    ${target}=1 dotnet test`], [`line 2: recipe "test" body mentions ${target}`]],
+    [
+      "second platform variant",
       ["[windows]", "test:", "    echo win", "[unix]", "test:", `    ${target}=1 echo unix`],
-      shared,
-      target,
+      [`line 6: recipe "test" body mentions ${target}`],
+    ],
+    [
+      "name split by a continuation",
+      ["test:", "    GSHARP_CUDA_\\", "    TRAP_TESTS=1 dotnet test"],
+      [`line 2: recipe "test" body mentions ${target}`],
+    ],
+    ["prior dependency", ["test: trap", "    echo ok", ...trapRecipe], [`line 4: ${trapHit}`]],
+    ["dependency with an argument", ['test: (trap "x")', "    echo ok", ...trapRecipe], [`line 4: ${trapHit}`]],
+    ["subsequent dependency", ["test: && trap", "    echo ok", ...trapRecipe], [`line 4: ${trapHit}`]],
+    [
+      "transitive dependency",
+      ["test: mid", "    echo ok", "mid: trap", "    echo mid", ...trapRecipe],
+      [`line 6: ${trapHit}`],
+    ],
+    [
+      "attribute of a dependency",
+      ["test: trap", "    echo ok", `[env("${target}", "1")]`, "trap:", "    echo ok"],
+      [`line 3: recipe "trap" (run by a shared recipe) attribute mentions ${target}`],
+    ],
+    ["just_executable call", ["test:", "    {{just_executable()}} trap"], ['line 2: recipe "test" body runs just']],
+    ["just call", ["test:", "    just trap"], ['line 2: recipe "test" body runs just']],
+    [
+      "just call in a dependency",
+      ["test: other", "    echo ok", "other:", "    @just trap"],
+      ['line 4: recipe "other" (run by a shared recipe) body runs just'],
     ],
   ];
-  for (const [label, lines, recipes, varName] of unsafeCases) {
-    const findings = justfileReader.envExposures(lines.join("\n"), recipes, [varName]);
-    assert.ok(findings.length > 0, `${label}: expected at least one finding`);
+  for (const [label, lines, expected] of unsafeCases) {
+    assert.deepStrictEqual(find(lines), expected, label);
   }
 }
