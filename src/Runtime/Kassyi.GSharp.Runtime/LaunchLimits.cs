@@ -163,7 +163,7 @@ public static class LaunchLimits
                 $"{Array.MaxLength} threads that the managed CPU path can run in one launch ({kernelName}). " +
                 "This is a limit of the managed path, which keeps a context for every thread of the grid in one " +
                 "array; the native CPU path and the GPU run the launch. " +
-                "See https://github.com/kassyi/Henicos/issues/1443 .");
+                "See https://github.com/kassyi/GSharp/issues/1443 .");
         }
 
         return (int)(totalBlocks * threadsPerBlock);
