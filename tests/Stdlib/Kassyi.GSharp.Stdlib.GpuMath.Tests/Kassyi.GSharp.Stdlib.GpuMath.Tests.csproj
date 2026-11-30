@@ -5,6 +5,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <GSharpTargetDialect>Cuda</GSharpTargetDialect>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     <GSharpRemoteOffload>local</GSharpRemoteOffload>

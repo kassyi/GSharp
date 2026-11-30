@@ -92,7 +92,7 @@ public static partial class GpuBigIntDivRem
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static int CalculateNewtonRaphsonIterationCount(int currentBits, int targetBits)
+    internal static int CalculateNewtonRaphsonIterationCount(int currentBits, int targetBits)
     {
         var iterations = 0;
         while (currentBits < targetBits)

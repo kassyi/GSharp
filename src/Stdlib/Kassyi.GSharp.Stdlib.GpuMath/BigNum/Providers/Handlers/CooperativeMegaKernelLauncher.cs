@@ -401,17 +401,7 @@ internal static class CooperativeMegaKernelLauncher
                     NextXUnshifted = nextXUnshifted.ToProxy(),
                     NextXShifted = nextXShifted.ToProxy()
                 },
-                NttScratch = new GpuBigIntSqrtKernels.AotContexts.NttConvolutionScratch
-                {
-                    NttBuf1A = buffers.Buf1A.ToProxy(),
-                    NttBuf2A = buffers.Buf2A.ToProxy(),
-                    NttBuf1B = buffers.Buf1B.ToProxy(),
-                    NttBuf2B = buffers.Buf2B.ToProxy(),
-                    TmpBuf = buffers.TmpBuf.ToProxy(),
-                    UncarriedLow = buffers.UncarriedLow.ToProxy(),
-                    UncarriedHigh = buffers.UncarriedHigh.ToProxy(),
-                    BlockCarries = buffers.BlockCarries.ToProxy()
-                }
+                NttScratch = buffers.ToSqrtScratch()
             },
             CarryBuffer = new GSharpArrayProxy(carryBuffer.DevicePointer, carryBuffer.NumWords / 2)
         };
@@ -456,72 +446,10 @@ internal static class CooperativeMegaKernelLauncher
                     Diff = diff.ToProxy(),
                     NextIter = nextIter.ToProxy()
                 },
-                NttScratch = new GpuBigIntDivRemKernels.AotContexts.NttConvolutionScratch
-                {
-                    NttBuf1A = buffers.Buf1A.ToProxy(),
-                    NttBuf2A = buffers.Buf2A.ToProxy(),
-                    NttBuf1B = buffers.Buf1B.ToProxy(),
-                    NttBuf2B = buffers.Buf2B.ToProxy(),
-                    TmpBuf = buffers.TmpBuf.ToProxy(),
-                    UncarriedLow = buffers.UncarriedLow.ToProxy(),
-                    UncarriedHigh = buffers.UncarriedHigh.ToProxy(),
-                    BlockCarries = buffers.BlockCarries.ToProxy()
-                }
+                NttScratch = buffers.ToDivRemScratch()
             },
             CarryBuffer = new GSharpArrayProxy(carryBuffer.DevicePointer, carryBuffer.NumWords / 2)
         };
-    }
-
-    internal readonly struct NttWorkspaceBuffers : IDisposable
-    {
-        public readonly int TransformLength;
-        public readonly KernelAdvancedMathHandler.TwiddleCache Twiddle;
-        public readonly GpuBigUInt Buf1A;
-        public readonly GpuBigUInt Buf2A;
-        public readonly GpuBigUInt Buf1B;
-        public readonly GpuBigUInt Buf2B;
-        public readonly GpuBigUInt TmpBuf;
-        public readonly GpuBigUInt UncarriedLow;
-        public readonly GpuBigUInt UncarriedHigh;
-        public readonly GpuBigUInt BlockCarries;
-        public readonly int NumBlocks;
-        public readonly int ChunkSize;
-
-        public NttWorkspaceBuffers(GpuWorkspace workspace, int requiredLen, int maxOutWords, int carryChunkSize,
-            KernelAdvancedMathHandler handler, bool allocateOperandB = true)
-        {
-            var m = TransformLengthFor(requiredLen);
-
-            TransformLength = m;
-            Twiddle = handler.GetOrCreateTwiddleFactors(workspace, m);
-
-            Buf1A = workspace.RentTemp(m);
-            Buf2A = workspace.RentTemp(m);
-            // Squaring shares the first operand's buffers through borrowed views, which Dispose does not free
-            Buf1B = allocateOperandB ? workspace.RentTemp(m) : Buf1A.AsBorrowed();
-            Buf2B = allocateOperandB ? workspace.RentTemp(m) : Buf2A.AsBorrowed();
-            TmpBuf = workspace.RentTemp(m);
-
-            UncarriedLow = workspace.RentTemp(m);
-            UncarriedHigh = workspace.RentTemp(m);
-
-            ChunkSize = carryChunkSize;
-            NumBlocks = (maxOutWords + ChunkSize - 1) / ChunkSize;
-            BlockCarries = workspace.RentTemp(NumBlocks * 2);
-        }
-
-        public void Dispose()
-        {
-            Buf1A.Dispose();
-            Buf2A.Dispose();
-            Buf1B.Dispose();
-            Buf2B.Dispose();
-
-            TmpBuf.Dispose();
-            UncarriedLow.Dispose();
-            UncarriedHigh.Dispose();
-            BlockCarries.Dispose();
-        }
     }
 
     // CUDA warps execute 32 threads in lockstep (at most 32 warps per 1024-thread block).
