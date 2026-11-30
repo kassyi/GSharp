@@ -11,7 +11,7 @@
 🔥 **Highlights:**
 - **Zero-Allocation Architecture:** 100% value-type (`struct`) driven, absolutely no garbage collection overhead on the device.
 - **10.7x Speedup vs CPU:** Outperforms standard `System.Numerics` + PLINQ by over 10.7x in vectorized data processing, achieving 109+ Million elements/sec on a single GPU.
-- **Multi-Precision Compute:** The Chudnovsky binary splitting runs at about 1.6 million digits/s on the GPU; 4 million digits of pi take 9.2 s end to end, base conversion included (RTX 3070 Ti, `Henicos.Benchmarks gpu-pi 4000000`).
+- **Multi-Precision Compute:** 4 million digits of pi in 9.2 s end to end, base conversion included (about 430,000 digits/s); the Chudnovsky binary splitting phase alone runs at about 1.6 million digits/s (RTX 3070 Ti, `Henicos.Benchmarks gpu-pi 4000000`).
 
 **Open bugs** (milestones M1–M3, redrawn daily by [bug-curve.yml](.github/workflows/bug-curve.yml)):
 
@@ -53,7 +53,7 @@ Details: [Prerequisites & Installation](docs/spec/en/00_getting_started/01_prere
 
 ## Quick Start (Hello GPU)
 
-Here’s a self-contained C# program that renders a 1080p Mandelbrot set (over 500 million operations) across thousands of GPU cores. On the GPU, a C# kernel like this one runs **as fast as the same kernel hand-written in CUDA C++**: 0.252 ms each for 1024×1024 at 1000 iterations on an RTX 3070 Ti, measured with Nsight Compute (`Henicos.Benchmarks compute-bench mandelbrot`).
+Here’s a self-contained C# program that renders a 1080p Mandelbrot set (over 500 million operations) across thousands of GPU cores. The Mandelbrot kernel of the benchmark suite (1024×1024, 1000 iterations) runs **as fast as its hand-written CUDA C++ equivalent**: 0.252 ms each on an RTX 3070 Ti, kernel time measured with Nsight Compute (`ncu --metrics gpu__time_duration.sum -k regex:Mandelbrot Henicos.Benchmarks compute-bench mandelbrot`; the suite's own timer includes the host call).
 
 ```csharp
 using Kassyi.GSharp.Core;
