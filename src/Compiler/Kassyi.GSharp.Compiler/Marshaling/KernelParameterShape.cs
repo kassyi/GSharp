@@ -172,7 +172,7 @@ internal readonly record struct KernelParameterShape
 
     /// <summary>
     /// Whether the parameter is an <c>in</c> or <c>ref readonly</c> parameter that the kernel receives by address
-    /// (<c>SymbolExtensions.IsKernelInPassedByAddress</c>): a write through a <c>ref</c> or <c>out</c> parameter that
+    /// (<c>InParameterAliasing.IsAliasable</c>): a write through a <c>ref</c> or <c>out</c> parameter that
     /// refers to the same variable shows through it. The launchers handle it as a <c>ref</c> parameter that is copied
     /// in and never copied back.
     /// </summary>
@@ -280,7 +280,7 @@ internal readonly record struct KernelParameterShape
         var kernelClass = parameter.ContainingSymbol?.ContainingType;
         var marshaledType = parameter.Type.UnwrapNullableArrayLike() ?? parameter.Type;
         var (copyIn, copyOut) = ArrayCopyDirection.Get(parameter);
-        var isInReference = parameter.IsKernelInPassedByAddress();
+        var isInReference = InParameterAliasing.IsAliasable(parameter);
         var shape = new KernelParameterShape
         {
             Ordinal = parameter.Ordinal,

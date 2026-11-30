@@ -64,7 +64,7 @@ internal static class IdentifierNameTranspiler
         MemberAccessExpressionTranspilerRule.TryTranspileIntrinsic(symbol, ref context);
 
     // A ref or out parameter, a ref local, an in / ref readonly parameter of a device function, or an in parameter of a
-    // kernel that also has a ref or out parameter of its type (IsKernelInPassedByAddress) is a C++ pointer
+    // kernel that another argument may write the memory of (InParameterAliasing) is a C++ pointer
     private static bool IsDereferencedReference([NotNullWhen(true)] ISymbol? symbol, ref TranspileContext context) =>
         symbol switch
         {

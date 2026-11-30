@@ -76,9 +76,10 @@ public class LauncherSignaturesTests
         Assert.Equal(
             new LauncherParameter("in", "global::System.Int32", "ref global::System.Int32", null),
             LauncherSignatures.GetParameter(shapes[5], LauncherKind.Managed));
-        // narrow: any other in is a value, so it is not written
+        // narrow: an in beside any argument the kernel can write may refer to its memory, so it is the caller's variable
+        // whatever the types are
         Assert.Equal(
-            new LauncherParameter("", "global::System.Int16", "global::System.Int16", null),
+            new LauncherParameter("in", "global::System.Int16", "ref global::System.Int16", null),
             LauncherSignatures.GetParameter(shapes[11], LauncherKind.Managed));
         Assert.Equal(
             new LauncherParameter("", "global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy?",
