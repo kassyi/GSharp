@@ -1011,15 +1011,22 @@ public class SuspensionAnalysisTests
 
     [Theory]
     [Scenario(TestScenario.Boundary)]
+    [InlineData(false, false, "CallLibBFunctionKernel")]
+    [InlineData(false, false, "CallLibBStructCtorKernel")]
     [InlineData(false, true, "CallLibBFunctionKernel")]
     [InlineData(false, true, "CallLibBStructCtorKernel")]
     [InlineData(true, false, "CallLibBFunctionKernel")]
     [InlineData(true, false, "CallLibBStructCtorKernel")]
-    public void ReachesRecursion_TransitiveImportedAssemblies_ReturnsTrue(
+    [InlineData(true, true, "CallLibBFunctionKernel")]
+    [InlineData(true, true, "CallLibBStructCtorKernel")]
+    public void ReachesRecursion_ImportedChainWithoutRecursion_CountsAsRecursive(
         bool exportLibA,
         bool exportLibB,
         string kernelName)
     {
+        // Nothing recurses in either library. Export records carry no recursion answer yet, so every call to a device
+        // function or struct member of another assembly counts as recursive (the larger stack is the safe side),
+        // exported or not
         const string LibASource = """
             using Kassyi.GSharp.Core;
 
@@ -1034,13 +1041,13 @@ public class SuspensionAnalysisTests
                     Value = Step(v);
                 }
 
-                public int Step(int n) => n <= 0 ? 0 : Step(n - 1);
+                public int Step(int n) => n + 1;
             }
 
             public static partial class LibAFns
             {
                 [GpuDeviceFunction]
-                public static int StepA(int n) => n <= 0 ? 0 : StepA(n - 1);
+                public static int StepA(int n) => n + 1;
             }
             """;
 

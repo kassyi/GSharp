@@ -214,8 +214,9 @@ internal static class SuspensionAnalysis
     /// operator macro targets, method groups, or local functions declared in them.
     /// </summary>
     /// <remarks>
-    /// A function imported from another assembly without a recorded answer counts as recursive so callers choose the
-    /// larger stack (the safe side).
+    /// Every device function and struct member imported from another assembly counts as recursive, whether or not it
+    /// has an export record: the records carry no recursion answer yet, and the larger stack is the safe side. Implicit
+    /// default constructors and auto-property accessors are not calls and are skipped.
     /// </remarks>
     public static bool ReachesRecursion(IMethodSymbol kernel, Compilation compilation)
     {
@@ -465,8 +466,8 @@ internal static class SuspensionAnalysis
         {
             if (!TryGetReachableBodies(method, alsoKernels: true, compilation, out var bodies))
             {
-                // A function imported from another assembly without a recorded recursion answer counts as recursive
-                // (the larger stack is the safe side).
+                // A device function or struct member imported from another assembly counts as recursive, exported or
+                // not: the export records carry no recursion answer yet (the larger stack is the safe side).
                 if (DeviceExportTable.IsOutside(DeviceFunctionEffects.GetDefinition(method), compilation))
                 {
                     return true;
