@@ -41,6 +41,7 @@ internal class Program
           arithmetic wide            Divide / Rsqrt with operands much wider than the result, cut on and off
           arithmetic sqrt-path       GpuBigInt.Sqrt mega-kernel vs precision doubling at NTT boundaries
           arithmetic ntt-product     Mega-kernel and standalone NTT products (2^10..2^24)
+                                     (about 9 minutes; run only when named, not part of the default run)
           gbi-linq [elements] [words] Run GpuBigInt + StackLinq + CUDA Graph benchmark
                                      Options:
                                        --benchmark         Run via BenchmarkDotNet instead of instant runner
@@ -54,13 +55,16 @@ internal class Program
         Digits supports SI prefixes like 100k, 1M, 100M (e.g. `gpu-pi 100M`).
         """;
 
+    /// <summary>The arithmetic target that runs only when named: its matrix takes about 9 minutes.</summary>
+    private const string NamedOnlyArithmeticTarget = "ntt-product";
+
     private static readonly (string Target, Type BenchmarkType)[] s_arithmeticBenchmarks =
     [
         ("gbf", typeof(GpuBigFloatBenchmark)),
         ("gbi", typeof(GpuBigIntBenchmark)),
         ("wide", typeof(GpuBigFloatWideOperandBenchmark)),
         ("sqrt-path", typeof(GpuBigIntSqrtPathBenchmark)),
-        ("ntt-product", typeof(GpuBigIntNttProductBenchmark))
+        (NamedOnlyArithmeticTarget, typeof(GpuBigIntNttProductBenchmark))
     ];
 
     private static int Main(string[] args)
@@ -212,7 +216,7 @@ internal class Program
 
         foreach (var (name, benchmarkType) in s_arithmeticBenchmarks)
         {
-            if (target == "all" || target == name)
+            if (target == name || (target == "all" && name != NamedOnlyArithmeticTarget))
             {
                 Logger<Program>.Info($"Running {benchmarkType.Name}...");
                 BenchmarkRunner.Run(benchmarkType, args: bdnArgs);

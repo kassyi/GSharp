@@ -47,7 +47,7 @@ public class GpuBigIntNttProductBenchmarkTests
 
             // Both the closed-form formula and the live launcher must yield exactly 2^k at operandWords.
             // mutant: src/Apps/Henicos.Benchmarks/NttProductBenchmarkSizes.cs:39 `half - 6` -> `half - 4`
-            // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/CooperativeMegaKernelLauncher.cs:262
+            // mutant: Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/CooperativeMegaKernelLauncher.cs:262
             //   `numberOfWords + 2 * ((targetBits + 31) / 32)` -> `numberOfWords + 2 * ((targetBits + 31) / 32) + 1`
             Assert.Equal(expectedTransformLength, ClosedFormTransformLength(entry.Kernel, operandWords));
             Assert.Equal(
