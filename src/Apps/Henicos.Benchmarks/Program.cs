@@ -206,6 +206,10 @@ internal class Program
         return 0;
     }
 
+    /// <summary>Whether <c>arithmetic &lt;target&gt;</c> runs the benchmark <paramref name="name"/>; <c>all</c> leaves out the named-only one.</summary>
+    internal static bool ShouldRunArithmeticTarget(string target, string name) =>
+        target == name || (target == "all" && name != NamedOnlyArithmeticTarget);
+
     private static int RunArithmeticBench(string[] args)
     {
         var hasTarget = args.Length > 0 && !args[0].StartsWith('-');
@@ -216,7 +220,7 @@ internal class Program
 
         foreach (var (name, benchmarkType) in s_arithmeticBenchmarks)
         {
-            if (target == name || (target == "all" && name != NamedOnlyArithmeticTarget))
+            if (ShouldRunArithmeticTarget(target, name))
             {
                 Logger<Program>.Info($"Running {benchmarkType.Name}...");
                 BenchmarkRunner.Run(benchmarkType, args: bdnArgs);
