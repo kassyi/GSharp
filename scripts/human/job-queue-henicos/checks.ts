@@ -41,6 +41,7 @@ import { shareDecision } from "./share-rules.ts";
 const require = createRequire(import.meta.url);
 const { dialectOf } = require("./target-dialect.js") as TargetDialectModule;
 const justfileReader = require("../job-queue/plugins/just/justfile.js") as {
+  envExposures(justfile: string, recipes: readonly string[], names: readonly string[]): string[];
   justVariables(justfile: string): Map<string, string>;
   recipeBodies(justfile: string, recipe: string): string[];
   recipeParameters(justfile: string, recipe: string): string[];
@@ -628,9 +629,25 @@ function checkDialectOf(assert: AssertModule): void {
  * is removed (just gives it precedence over a variable of the same name), a top-level variable is replaced by its
  * value, and any other interpolation fails the check, since a value the check cannot read could select any tests.
  */
-function checkSharedRecipeFilters(assert: AssertModule, host: PluginHost, configRoot: string, recipes: unknown): void {
+function checkSharedRecipeFilters(
+  assert: AssertModule,
+  host: PluginHost,
+  configRoot: string,
+  recipes: unknown,
+  exclusiveEnv: unknown,
+): void {
   assert.ok(Array.isArray(recipes) && recipes.length > 0, "the repository config names shared recipes");
+  assert.ok(
+    Array.isArray(exclusiveEnv) && exclusiveEnv.length > 0,
+    "the repository config names exclusive environment variables",
+  );
   const justfile = fs.readFileSync(path.join(configRoot, "justfile"), "utf8");
+  const exposures = justfileReader.envExposures(justfile, recipes as string[], exclusiveEnv as string[]);
+  assert.deepStrictEqual(
+    exposures,
+    [],
+    `the justfile must not expose exclusiveEnv to shared recipes: ${exposures.join("; ")}`,
+  );
   const variables = justfileReader.justVariables(justfile);
   const ctx = contextFor(configRoot, configRoot);
   for (const recipe of recipes as string[]) {
@@ -1069,7 +1086,13 @@ export async function checks(assert: AssertModule): Promise<void> {
   checkShareRules(assert, host);
   checkMutateShare(assert, host, loaded.configRoot);
   const henicosOptions = loaded.config.plugins?.find((p) => p.name === "./scripts/human/job-queue-henicos")?.options;
-  checkSharedRecipeFilters(assert, host, loaded.configRoot, henicosOptions?.sharedRecipes);
+  checkSharedRecipeFilters(
+    assert,
+    host,
+    loaded.configRoot,
+    henicosOptions?.sharedRecipes,
+    henicosOptions?.exclusiveEnv,
+  );
   await quietly(() => checkQueuedRunMemoryMb(assert, host, FixedBudgetsYaml));
   checkShortCommandWithPlugins(assert, host);
   checkOffloadClassification(assert, host, loaded.configRoot);
