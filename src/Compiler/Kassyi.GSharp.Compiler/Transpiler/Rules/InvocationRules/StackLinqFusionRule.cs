@@ -87,7 +87,10 @@ public sealed class StackLinqFusionRule : IInvocationTranspilerRule
 
         using (writer.ImmediatelyInvokedLambda("auto"))
         {
-            writer.Append($"auto&& {FusionSource} = ");
+            // [WHY] A reference to an array proxy held in a packed struct would be read with the proxy's alignment
+            var isUnaligned = UnalignedMemberPath.TryFind(
+                chain.SourceArrayExpression, context.Query.SemanticModel, context.Emitter.Dialect, out _);
+            writer.Append(isUnaligned ? "auto " : "auto&& ").Append(FusionSource).Append(" = ");
             ArrayNullCheckEmitter.AppendLinqSource(chain.SourceArrayExpression, ref context);
             writer.AppendLine(";");
 

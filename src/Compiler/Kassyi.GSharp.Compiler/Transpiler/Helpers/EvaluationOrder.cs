@@ -82,6 +82,61 @@ internal static class EvaluationOrder
     }
 
     /// <summary>
+    /// A location bound by <see cref="DeclareLocation"/>: the temporary, and, when the location names a field that a
+    /// reference must not be bound to (<see cref="UnalignedMemberPath"/>), the members that
+    /// <see cref="AppendLocation"/> selects from the temporary, which then refers to the aligned struct around them.
+    /// </summary>
+    public readonly record struct LocationTemp(int Temp, UnalignedMemberPath? Path);
+
+    /// <summary>
+    /// Binds the location <paramref name="target"/> (an assignment target) for the rest of a sequence:
+    /// <c>auto&amp;&amp; __gsharp_seq_&lt;n&gt; = &lt;target&gt;;</c>, as <see cref="DeclareTemp"/> with a reference. A field
+    /// of a packed struct that its type's alignment does not divide is not bound itself, since a reference to it is read
+    /// and written with the type's alignment (CUDA error 716); the struct that holds it is
+    /// (<c>auto&amp;&amp; __gsharp_seq_&lt;n&gt; = &lt;struct&gt;;</c>), and <see cref="AppendLocation"/> selects the field.
+    /// C# finds the location once and checks an element or a null before the right side (C# spec §12.21); the fields
+    /// selected afterwards are neither.
+    /// </summary>
+    public static LocationTemp DeclareLocation(ref TranspileContext context, ExpressionSyntax target)
+    {
+        if (!UnalignedMemberPath.TryFind(target, context.Query.SemanticModel, context.Emitter.Dialect, out var path))
+        {
+            return new LocationTemp(DeclareTemp(ref context, target, reference: true), null);
+        }
+
+        context.Emitter.Writer.Append("auto&&");
+        var temp = AppendDeclaredName(ref context);
+        context.Visitor.Visit(path.Base);
+        context.Emitter.Writer.AppendLine(";");
+        return new LocationTemp(temp, path);
+    }
+
+    /// <summary>Writes the location of <paramref name="location"/>: <c>__gsharp_seq_&lt;n&gt;</c>, and its members after it.</summary>
+    public static void AppendLocation(ref TranspileContext context, in LocationTemp location)
+    {
+        AppendTempName(context.Emitter.Writer, location.Temp);
+        if (location.Path is not { } path)
+        {
+            return;
+        }
+
+        foreach (var member in path.Members)
+        {
+            context.Emitter.Writer.Append('.').Append(StructMemberEmitter.GetMemberName(member, ref context));
+        }
+    }
+
+    /// <summary>Writes <c>auto __gsharp_seq_&lt;n&gt; = &lt;location&gt;;</c> (a read of a location) and returns <c>n</c>.</summary>
+    public static int DeclareCopy(ref TranspileContext context, in LocationTemp source)
+    {
+        context.Emitter.Writer.Append("auto");
+        var temp = AppendDeclaredName(ref context);
+        AppendLocation(ref context, in source);
+        context.Emitter.Writer.AppendLine(";");
+        return temp;
+    }
+
+    /// <summary>
     /// Writes <c>auto __gsharp_seq_&lt;n&gt; = </c> and returns <c>n</c>; the caller writes the value and <c>;</c>
     /// (a value that is not the translation of one expression, such as a getter call or an operation on temporaries).
     /// </summary>

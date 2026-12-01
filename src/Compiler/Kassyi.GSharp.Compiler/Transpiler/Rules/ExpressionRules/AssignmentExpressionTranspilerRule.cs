@@ -190,11 +190,11 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
         }
 
         using var sequence = EvaluationOrder.BeginSequence(context.Emitter.Writer);
-        var target = EvaluationOrder.DeclareTemp(ref context, node.Left, reference: true);
+        var target = EvaluationOrder.DeclareLocation(ref context, node.Left);
         var value = EvaluationOrder.DeclareTemp(ref context, node.Right, reference: false,
             context.Query.SemanticModel.GetTypeSymbol(node.Left));
         sequence.Return();
-        EvaluationOrder.AppendTempName(context.Emitter.Writer, target);
+        EvaluationOrder.AppendLocation(ref context, in target);
         context.Emitter.Writer.Append(" = ");
         EvaluationOrder.AppendTempName(context.Emitter.Writer, value);
     }
@@ -241,12 +241,14 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
                                    .Overlaps(ExpressionEffects.RootOf(node.Left, model)) ||
                                NeedsDecltype(model.GetTypeSymbol(node.Left));
         using var sequence = EvaluationOrder.BeginSequence(writer);
-        var target = EvaluationOrder.DeclareTemp(ref context, node.Left, reference: true);
-        var current = readsBeforeRight ? EvaluationOrder.DeclareCopy(ref context, target) : target;
+        var target = EvaluationOrder.DeclareLocation(ref context, node.Left);
+        var current = readsBeforeRight || target.Path is not null
+            ? EvaluationOrder.DeclareCopy(ref context, in target)
+            : target.Temp;
         var value = EvaluationOrder.DeclareTemp(ref context, node.Right, reference: false,
             binaryOperator.ConvertsValue ? model.GetTypeSymbol(node.Left) : null);
         sequence.Return();
-        EvaluationOrder.AppendTempName(writer, target);
+        EvaluationOrder.AppendLocation(ref context, in target);
         writer.Append(" = ");
         using (writer.Parentheses())
         {
