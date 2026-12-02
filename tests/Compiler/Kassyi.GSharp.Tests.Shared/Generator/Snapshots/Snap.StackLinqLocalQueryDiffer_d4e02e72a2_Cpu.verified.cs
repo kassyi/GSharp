@@ -231,28 +231,38 @@ var none = global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Take(global::Kassyi
 calls++;
 return x & 0xFFFF;
 }), 0);
-r[o + 0] = global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Sum(none) + (calls * 1000);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 0, global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Sum(none) + (calls * 1000), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StackLinqLocalQueryDifferentialKernels__LocalQueryWithLambdaStagesKernel);
 int calls2 = 0;
 var two = global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Take(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Select(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(slice), x =>
 {
 calls2++;
 return x & 0xFFFF;
 }), 2);
-r[o + 1] = global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Sum(two) + (calls2 * 1000);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 1, global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Sum(two) + (calls2 * 1000), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StackLinqLocalQueryDifferentialKernels__LocalQueryWithLambdaStagesKernel + 1);
 var positive = global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Where(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(slice), x => x > 0);
-r[o + 2] = global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Count(positive);
-int bound = xs[t * global::Kassyi.GSharp.Tests.Shared.Differential.StackLinqLocalQueryDifferentialKernels.SliceLength] >> 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 2, global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Count(positive), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StackLinqLocalQueryDifferentialKernels__LocalQueryWithLambdaStagesKernel + 2);
+int bound = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in xs[t * global::Kassyi.GSharp.Tests.Shared.Differential.StackLinqLocalQueryDifferentialKernels.SliceLength], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StackLinqLocalQueryDifferentialKernels__LocalQueryWithLambdaStagesKernel + 3) >> 1;
 var above = global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Where(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(slice), x => x > bound);
-r[o + 3] = global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Sum(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Select(above, x => x & 0xFF));
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 3, global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Sum(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Select(above, x => x & 0xFF)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StackLinqLocalQueryDifferentialKernels__LocalQueryWithLambdaStagesKernel + 4);
 int k = (t & 3) + 1;
 var odd = global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Where(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Select(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(slice), x => (x & 0xFFF) * k), x => (x & 1) == 1);
-r[o + 4] = global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Any(odd) ? global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Max(odd) : -1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 4, global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Any(odd) ? global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Max(odd) : -1, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StackLinqLocalQueryDifferentialKernels__LocalQueryWithLambdaStagesKernel + 5);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__StackLinqLocalQueryDifferentialKernels__LocalQueryWithLambdaStagesKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StackLinqLocalQueryDifferentialKernels.cs", 46, 9, "LocalQueryWithLambdaStagesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StackLinqLocalQueryDifferentialKernels.cs", 56, 9, "LocalQueryWithLambdaStagesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StackLinqLocalQueryDifferentialKernels.cs", 59, 9, "LocalQueryWithLambdaStagesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StackLinqLocalQueryDifferentialKernels.cs", 61, 21, "LocalQueryWithLambdaStagesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StackLinqLocalQueryDifferentialKernels.cs", 63, 9, "LocalQueryWithLambdaStagesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StackLinqLocalQueryDifferentialKernels.cs", 67, 9, "LocalQueryWithLambdaStagesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StackLinqLocalQueryDifferentialKernels__LocalQueryWithLambdaStagesKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__StackLinqLocalQueryDifferentialKernels__LocalQueryWithLambdaStagesKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_LocalQueryWithLambdaStagesKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy xs, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy r);

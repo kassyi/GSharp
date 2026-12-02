@@ -465,28 +465,28 @@ return;
 }
 }
 
-int x = inputs[tid] & 0xFFF;
+int x = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inputs[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel) & 0xFFF;
 int o = tid * 23;
 var t = new global::Kassyi.GSharp.Tests.Shared.Differential.MutGetTicker(x);
-r[o + 0] = t.Next;
-r[o + 1] = t.Next;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 0, t.Next, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 1, t.Next, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 2);
 var c = new global::Kassyi.GSharp.Tests.Shared.Differential.MutGetCounter
 {
 N = x
 };
-r[o + 2] = c.Next + (c.Next * 3);
-r[o + 3] = global::Kassyi.GSharp.Tests.Shared.Differential.StructMutatingGetterDifferentialKernels.ReadTwiceThroughIn(in c);
-r[o + 4] = c.N;
-r[o + 5] = global::Kassyi.GSharp.Tests.Shared.Differential.StructMutatingGetterDifferentialKernels.ReadTwiceThroughRef(ref c);
-r[o + 6] = c.N;
-r[o + 7] = c.PeekNext;
-r[o + 8] = c.N;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 3) = c.Next + (c.Next * 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 3, global::Kassyi.GSharp.Tests.Shared.Differential.StructMutatingGetterDifferentialKernels.ReadTwiceThroughIn(in c), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 4);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 5) = c.N;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 5], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 6) = global::Kassyi.GSharp.Tests.Shared.Differential.StructMutatingGetterDifferentialKernels.ReadTwiceThroughRef(ref c);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 6], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 7) = c.N;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 7], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 8) = c.PeekNext;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 8], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 9) = c.N;
 var h = new global::Kassyi.GSharp.Tests.Shared.Differential.MutGetHolder(x);
-r[o + 9] = h.Ro.Next;
-r[o + 10] = h.Ro.N;
-r[o + 11] = h.Rw.Next;
-r[o + 12] = h.Rw.N;
-r[o + 13] = h.Seen;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 9], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 10) = h.Ro.Next;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 10], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 11) = h.Ro.N;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 11], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 12) = h.Rw.Next;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 12], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 13) = h.Rw.N;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 13], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 14) = h.Seen;
 using (var g = new global::Kassyi.GSharp.Tests.Shared.Differential.MutGetGuard
 {
 Log = r,
@@ -496,40 +496,71 @@ State = x
 
 )
 {
-r[o + 15] = g.Step;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 15], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 15) = g.Step;
 }
 
 global::Kassyi.GSharp.Tests.Shared.Differential.MutGetCounter[] counters = new global::Kassyi.GSharp.Tests.Shared.Differential.MutGetCounter[2];
-counters[0].N = x;
-counters[1].N = x + 7;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref counters[0].N, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 16) = x;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref counters[1].N, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 17) = x + 7;
 int sum = 0;
 foreach (var e in counters)
 {
 sum += e.Next + (e.Next * 5);
 }
 
-r[o + 16] = sum;
-r[o + 17] = counters[0].N + counters[1].N;
-r[o + 18] = c.Doubled;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 16], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 18) = sum;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 17], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 19) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in counters[0].N, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 20) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in counters[1].N, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 21);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 18], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 22) = c.Doubled;
 var box = new global::Kassyi.GSharp.Tests.Shared.Differential.MutGetBox<float>
 {
 N = x,
 Tag = 1.5f
 };
-r[o + 19] = box.PeekNext;
-r[o + 20] = box.N;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 19], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 23) = box.PeekNext;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 20], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 24) = box.N;
 var pair = new global::Kassyi.GSharp.Tests.Shared.Differential.MutGetPair<float>
 {
 Inner = box
 };
-r[o + 21] = pair.PeekInner;
-r[o + 22] = pair.Inner.N;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 21], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 25) = pair.PeekInner;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 22], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel + 26) = pair.Inner.N;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 146, 17, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 150, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 151, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 154, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 155, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 156, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 157, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 158, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 159, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 160, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 163, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 164, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 165, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 166, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 167, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 171, 13, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 175, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 176, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 183, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 184, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 184, 21, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 184, 37, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 185, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 188, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 189, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 191, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 192, 9, "MutatingGetterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_MutatingGetterKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy inputs, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy r);

@@ -191,16 +191,16 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Tests.Shared.Syntax.PacketItem item = items[tid];
+global::Kassyi.GSharp.Tests.Shared.Syntax.PacketItem item = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in items[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EnumTypeKernels__EvaluatePacketsKernel);
 global::Kassyi.GSharp.Tests.Shared.Syntax.PacketColor localColor = item.Color;
 global::Kassyi.GSharp.Tests.Shared.Syntax.PacketFlags localFlags = item.Flags;
 if ((localFlags & global::Kassyi.GSharp.Tests.Shared.Syntax.PacketFlags.Active) != global::Kassyi.GSharp.Tests.Shared.Syntax.PacketFlags.None)
 {
-output[tid] = global::Kassyi.GSharp.Tests.Shared.Syntax.EnumTypeKernels.ScoreColor(localColor) + (localColor == bonusColor ? 100 : 0) + item.Payload;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EnumTypeKernels__EvaluatePacketsKernel + 1) = global::Kassyi.GSharp.Tests.Shared.Syntax.EnumTypeKernels.ScoreColor(localColor) + (localColor == bonusColor ? 100 : 0) + item.Payload;
 }
 else
 {
-output[tid] = 0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EnumTypeKernels__EvaluatePacketsKernel + 2) = 0;
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -209,6 +209,13 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__EnumTypeKernels__EvaluatePacketsKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EnumTypeKernels.cs", 36, 27, "EvaluatePacketsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EnumTypeKernels.cs", 42, 13, "EvaluatePacketsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EnumTypeKernels.cs", 46, 13, "EvaluatePacketsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EnumTypeKernels__EvaluatePacketsKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__EnumTypeKernels__EvaluatePacketsKernel);
 
 private static bool __gsharp_layout_checked_EvaluatePacketsKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]

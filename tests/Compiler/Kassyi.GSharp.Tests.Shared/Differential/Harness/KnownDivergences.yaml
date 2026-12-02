@@ -173,14 +173,3 @@
     - case: BoundsAndMemoryDifferentialKernels.BoundsCheckEliminationUpperOnlyKernel
       paths: [Cuda]
       columns: [$exception]
-
-- issue: 904
-  title: "[Bug]: GSH0063 warns about SharedMemory<T> declarations on one line instead of giving them distinct keys on the managed path"
-  entries:
-    # Dynamic SharedMemory<T>(count) inside a non-suspending [GpuDeviceFunction] is not rewritten on the managed path
-    - case: PendingBugsDifferentialKernels.HelperDynamicSharedMemoryZeroBytesKernel
-      paths: [Managed]
-      columns: [$exception]
-    - case: PendingBugsDifferentialKernels.HelperDynamicSharedMemoryGrowthAfterLaterDeclKernel
-      paths: [Managed]
-      columns: [$exception]

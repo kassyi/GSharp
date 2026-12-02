@@ -194,11 +194,11 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-scalarOut = 0;
-if (scalarRef > constantVal)
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_out(out scalarOut, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__TestCases__WrapperOptimizationKernels__ComplexSignatureKernel) = 0;
+if (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in scalarRef, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__TestCases__WrapperOptimizationKernels__ComplexSignatureKernel + 1) > constantVal)
 {
-scalarOut = arrayVal[0] + structRef.A;
-structRef.B = scalarOut;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_out(out scalarOut, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__TestCases__WrapperOptimizationKernels__ComplexSignatureKernel + 2) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in arrayVal[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__TestCases__WrapperOptimizationKernels__ComplexSignatureKernel + 3) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in structRef.A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__TestCases__WrapperOptimizationKernels__ComplexSignatureKernel + 4);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref structRef.B, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__TestCases__WrapperOptimizationKernels__ComplexSignatureKernel + 5) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in scalarOut, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__TestCases__WrapperOptimizationKernels__ComplexSignatureKernel + 6);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -207,6 +207,17 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__TestCases__WrapperOptimizationKernels__ComplexSignatureKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WrapperOptimization.cs", 21, 9, "ComplexSignatureKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WrapperOptimization.cs", 22, 13, "ComplexSignatureKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WrapperOptimization.cs", 24, 13, "ComplexSignatureKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WrapperOptimization.cs", 24, 25, "ComplexSignatureKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WrapperOptimization.cs", 24, 39, "ComplexSignatureKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WrapperOptimization.cs", 25, 13, "ComplexSignatureKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WrapperOptimization.cs", 25, 27, "ComplexSignatureKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__TestCases__WrapperOptimizationKernels__ComplexSignatureKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__TestCases__WrapperOptimizationKernels__ComplexSignatureKernel);
 
 private static bool __gsharp_layout_checked_ComplexSignatureKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]

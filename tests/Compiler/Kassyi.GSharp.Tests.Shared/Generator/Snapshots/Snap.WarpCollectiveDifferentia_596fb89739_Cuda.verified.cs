@@ -206,7 +206,7 @@ case 1:
 if (!(__gsharp_ctx.__gsharp_lgsl_0 < __gsharp_ctx.__gsharp_lgsl_n_0))
 goto case 4;
 __gsharp_ctx.__gsharp_unroll_0 = __gsharp_grid_stride_index(__gsharp_ctx.__gsharp_lgsl_0);
-__gsharp_ctx.__gsharp_arg_temp_0 = __gsharp_ctx.input[__gsharp_ctx.__gsharp_unroll_0];
+__gsharp_ctx.__gsharp_arg_temp_0 = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.input[__gsharp_ctx.__gsharp_unroll_0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__ShuffleRounds);
 __gsharp_warp_publish(0, ref __gsharp_ctx, 0, 0xFFFFFFFFu, __gsharp_ctx.__gsharp_arg_temp_0, "Warp.ShuffleDownSync", "WarpCollectiveDifferentialKernels.cs(167,28)");
 __gsharp_ctx.__gsharp_state = 2;
 return false;
@@ -216,7 +216,7 @@ case 2:
 {
 int __gsharp_warp_temp_1 = __gsharp_warp_shuffle_read_down_sync(0, ref __gsharp_ctx, 0, 0xFFFFFFFFu, __gsharp_ctx.__gsharp_arg_temp_0, 1, 32, "WarpCollectiveDifferentialKernels.cs(167,28)");
 int shuffled = __gsharp_warp_temp_1;
-__gsharp_ctx.output[(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_rem_i32(__gsharp_ctx.__gsharp_unroll_0, __gsharp_ctx.totalThreads)) * 2 + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_div_i32(__gsharp_ctx.__gsharp_unroll_0, __gsharp_ctx.totalThreads)] = shuffled;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.output[(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_rem_i32(__gsharp_ctx.__gsharp_unroll_0, __gsharp_ctx.totalThreads)) * 2 + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_div_i32(__gsharp_ctx.__gsharp_unroll_0, __gsharp_ctx.totalThreads)], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__ShuffleRounds + 1) = shuffled;
 goto case 3;
 }
 
@@ -237,6 +237,12 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__ShuffleRounds = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpCollectiveDifferentialKernels.cs", 167, 62, "ShuffleRounds", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpCollectiveDifferentialKernels.cs", 168, 13, "ShuffleRounds", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__ShuffleRounds = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__ShuffleRounds);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__CountOddLanes(int __gsharp_warp_frame, uint mask, int v) => global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_reduce_add_sync<int>(__gsharp_warp_frame, 0, "WarpCollectiveDifferentialKernels.cs(118,59)", val: v & 1, mask: mask);
@@ -250,11 +256,17 @@ uint __gsharp_gsl_s_0 = global::Kassyi.GSharp.Core.ManagedGpuContext.GridStrideS
 for (uint __gsharp_gsl_0 = global::Kassyi.GSharp.Core.ManagedGpuContext.GridStrideStart(); __gsharp_gsl_0 < __gsharp_gsl_n_0; __gsharp_gsl_0 += __gsharp_gsl_s_0)
 {
 int __gsharp_unroll_0 = (int)__gsharp_gsl_0;
-int shuffled = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_shuffle_down_sync<int>(__gsharp_warp_frame, 0, "WarpCollectiveDifferentialKernels.cs(167,28)", 0xFFFFFFFFu, input[__gsharp_unroll_0], 1);
-output[(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_rem_i32(__gsharp_unroll_0, totalThreads)) * 2 + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_div_i32(__gsharp_unroll_0, totalThreads)] = shuffled;
+int shuffled = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_shuffle_down_sync<int>(__gsharp_warp_frame, 0, "WarpCollectiveDifferentialKernels.cs(167,28)", 0xFFFFFFFFu, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in input[__gsharp_unroll_0], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__ShuffleRounds), 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_rem_i32(__gsharp_unroll_0, totalThreads)) * 2 + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_div_i32(__gsharp_unroll_0, totalThreads)], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__ShuffleRounds + 1) = shuffled;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__ShuffleRounds = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpCollectiveDifferentialKernels.cs", 167, 62, "ShuffleRounds", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpCollectiveDifferentialKernels.cs", 168, 13, "ShuffleRounds", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__ShuffleRounds = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__ShuffleRounds);
 
 }
 }

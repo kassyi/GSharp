@@ -67,7 +67,15 @@ internal sealed partial class ManagedExecutionRewriter(
             _nextUnrollId = FindNextUnrollId(node);
         }
 
-        return ManagedSegmentSource.Rewrite(node, base.Visit(node));
+        // The site number is taken before the nodes inside are visited, so that the numbers follow the source order
+        var report = PlanRaceReport(node);
+        var visited = base.Visit(node);
+        if (report is { } access && node is not null)
+        {
+            visited = WrapRaceReport(node, visited, access);
+        }
+
+        return ManagedSegmentSource.Rewrite(node, visited);
     }
 
     // A loop that PreLoweringExpander made of a barrier-bearing ForUnroll already uses these names. Its variable lives
@@ -114,6 +122,11 @@ internal sealed partial class ManagedExecutionRewriter(
     public override SyntaxNode? VisitAssignmentExpression(AssignmentExpressionSyntax node)
     {
         var visited = base.VisitAssignmentExpression(node);
+        if (_orderedStores.Count > 0 && WrapOrderedStore(node, visited) is { } stored && stored != visited)
+        {
+            return stored;
+        }
+
         if (visited is not AssignmentExpressionSyntax rewritten ||
             ManagedDivision.Plan(node, semanticModel) is not { } plan)
         {

@@ -1,0 +1,110 @@
+#nullable enable
+using System;
+using System.Threading;
+using Kassyi.GSharp.Core;
+
+namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+
+/// <summary>An element of the struct arrays of <see cref="ManagedRaceEntryKernels"/>.</summary>
+public struct RaceEntryPair
+{
+    public int X;
+    public RaceEntryInner Y;
+}
+
+/// <summary>The struct inside <see cref="RaceEntryPair"/>.</summary>
+public struct RaceEntryInner
+{
+    public int Z;
+}
+
+/// <summary>
+/// Kernels of one block of 32 threads whose accesses the managed path reports to the race entries
+/// (<see cref="ManagedRaceEntryTests"/>): each thread makes a number of accesses that the test computes by hand.
+/// </summary>
+[SkipSnapshotConsistency("Counted by ManagedRaceEntryTests, which runs the managed path")]
+public static partial class ManagedRaceEntryKernels
+{
+    // a[i] += b[i]: a read and a write of a[i], a read of b[i]
+    [GpuKernel]
+    public static void AddElementsKernel(int[] a, int[] b)
+    {
+        int i = ThreadIndex.X;
+        a[i] += b[i];
+    }
+
+    // s[i] = b[i]: a write through a span, a read of b[i]
+    [GpuKernel]
+    public static void CopyThroughSpanKernel(int[] a, int[] b)
+    {
+        int i = ThreadIndex.X;
+        Span<int> s = a;
+        s[i] = b[i];
+    }
+
+    // shared[i] = i, a barrier, output[i] = shared[(i + 1) % 32]: two writes and a read; the barrier gives the kernel a
+    // state machine (or a stack form)
+    [GpuKernel]
+    public static void ExchangeThroughSharedMemoryKernel(int[] output)
+    {
+        var shared = new SharedMemory<int>(32);
+        int i = ThreadIndex.X;
+        shared[i] = i;
+        Gpu.SyncThreads();
+        output[i] = shared[(i + 1) % 32];
+    }
+
+    // p[i].X = i (a write of a field) and p[i].Y.Z += 1 (a read and a write of a field of a field)
+    [GpuKernel]
+    public static void FieldsOfElementsKernel(RaceEntryPair[] p)
+    {
+        int i = ThreadIndex.X;
+        p[i].X = i;
+        p[i].Y.Z += 1;
+    }
+
+    // r = r + 1 through a ref local: a read and a write; the ref initializer reports nothing
+    [GpuKernel]
+    public static void RefLocalKernel(int[] a)
+    {
+        int i = ThreadIndex.X;
+        ref int r = ref a[i];
+        r = r + 1;
+    }
+
+    // The callee reports the read and the write of its ref parameter; the call reports nothing
+    [GpuKernel]
+    public static void RefParameterKernel(int[] a) => AddOne(ref a[ThreadIndex.X]);
+
+    // o[i] = Get(a, i): the read is in a device function that does not suspend, which the managed path runs as a
+    // managed version
+    [GpuKernel]
+    public static void DeviceFunctionReadKernel(int[] a, int[] o)
+    {
+        int i = ThreadIndex.X;
+        o[i] = Get(a, i);
+    }
+
+    // o[i] = a[b[i]]: two reads and a write
+    [GpuKernel]
+    public static void NestedIndexKernel(int[] a, int[] b, int[] o)
+    {
+        int i = ThreadIndex.X;
+        o[i] = a[b[i]];
+    }
+
+    // An atomic add, a compare-and-swap whose result is used and an Interlocked.Add of that result: no plain access
+    [GpuKernel]
+    public static void AtomicsKernel(int[] c)
+    {
+        Gpu.AtomicAdd(ref c[0], 1);
+        int old = Interlocked.CompareExchange(ref c[1], 1, 0);
+        Interlocked.Add(ref c[2], old);
+    }
+
+    [GpuDeviceFunction]
+    private static void AddOne(ref int x) => x += 1;
+
+    [GpuDeviceFunction]
+    private static int Get(int[] a, int i) => a[i];
+}

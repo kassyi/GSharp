@@ -501,7 +501,7 @@ switch (__gsharp_ctx->__gsharp_state)
 {
 case 0:
 {
-successFlag = false;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_out(out successFlag, __gsharp_race_first_site_sm_DebugReduc__ComprehensiveSpecKernel__ProcessPhysics) = false;
 __gsharp_ctx->tx = global::Kassyi.GSharp.Core.ThreadIndex.X;
 __gsharp_ctx->ty = global::Kassyi.GSharp.Core.ThreadIndex.Y;
 __gsharp_ctx->tz = global::Kassyi.GSharp.Core.ThreadIndex.Z;
@@ -518,7 +518,7 @@ __gsharp_ctx->tid = __gsharp_ctx->tx + __gsharp_ctx->bx * __gsharp_ctx->bdimX;
 dynamicCache = new global::Kassyi.GSharp.Core.SharedMemory<float>(__gsharp_ctx->particleCount, 0xe20e18017ad9544dUL, "an unknown place");
 if (!(__gsharp_ctx->tid < __gsharp_ctx->particleCount))
 goto case 2;
-__gsharp_ctx->p = __gsharp_ctx->particles[__gsharp_ctx->tid];
+__gsharp_ctx->p = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx->particles[__gsharp_ctx->tid], __gsharp_race_first_site_sm_DebugReduc__ComprehensiveSpecKernel__ProcessPhysics + 1);
 __gsharp_ctx->types = __gsharp_ctx->largeStructVal;
 __gsharp_ctx->origin = new global::DebugReduc.Point(0, 0);
 __gsharp_ctx->distance = __gsharp_ctx->origin.X + __gsharp_ctx->p.X;
@@ -567,8 +567,8 @@ break;
 }
 
 // 8. Memory writes
-staticCache[__gsharp_ctx->tx] = __gsharp_ctx->tid;
-dynamicCache[__gsharp_ctx->tx] = __gsharp_ctx->mag;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref staticCache[__gsharp_ctx->tx], __gsharp_race_first_site_sm_DebugReduc__ComprehensiveSpecKernel__ProcessPhysics + 2) = __gsharp_ctx->tid;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dynamicCache[__gsharp_ctx->tx], __gsharp_race_first_site_sm_DebugReduc__ComprehensiveSpecKernel__ProcessPhysics + 3) = __gsharp_ctx->mag;
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __gsharp_ctx->__gsharp_state = 1;
 return;
@@ -579,8 +579,8 @@ case 1:
 // 10. Atomics and Out parameter
 if (__gsharp_ctx->tx == 0)
 {
-global::Kassyi.GSharp.Core.Gpu.AtomicAdd(ref totalMagnitude, dynamicCache[0]);
-successFlag = true;
+global::Kassyi.GSharp.Core.Gpu.AtomicAdd(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref totalMagnitude, out var __gsharp_race_stage_4), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_value<float>(__gsharp_race_stage_4, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in dynamicCache[0], __gsharp_race_first_site_sm_DebugReduc__ComprehensiveSpecKernel__ProcessPhysics + 5), 1, false, __gsharp_race_first_site_sm_DebugReduc__ComprehensiveSpecKernel__ProcessPhysics + 4));
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_out(out successFlag, __gsharp_race_first_site_sm_DebugReduc__ComprehensiveSpecKernel__ProcessPhysics + 6) = true;
 }
 
 // 11. Phase 2 Features: InlineArray, unsafe fixed, AddWithCarry
@@ -590,12 +590,12 @@ inlineVec[1] = 456;
 unsafe
 {
 global::DebugReduc.ComprehensiveSpecKernel.PhysicsState state = new global::DebugReduc.ComprehensiveSpecKernel.PhysicsState();
-state.Buffer[0] = inlineVec[0];
-state.Buffer[1] = inlineVec[1];
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref state.Buffer[0], __gsharp_race_first_site_sm_DebugReduc__ComprehensiveSpecKernel__ProcessPhysics + 7) = inlineVec[0];
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref state.Buffer[1], __gsharp_race_first_site_sm_DebugReduc__ComprehensiveSpecKernel__ProcessPhysics + 8) = inlineVec[1];
 ulong carry = 0;
-uint sum = global::Kassyi.GSharp.Core.Gpu.AddWithCarry(state.Buffer[0], state.Buffer[1], ref carry);
+uint sum = global::Kassyi.GSharp.Core.Gpu.AddWithCarry(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in state.Buffer[0], __gsharp_race_first_site_sm_DebugReduc__ComprehensiveSpecKernel__ProcessPhysics + 9), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in state.Buffer[1], __gsharp_race_first_site_sm_DebugReduc__ComprehensiveSpecKernel__ProcessPhysics + 10), ref carry);
 long borrow = 0;
-uint diff = global::Kassyi.GSharp.Core.Gpu.SubWithBorrow(sum, state.Buffer[1], ref borrow);
+uint diff = global::Kassyi.GSharp.Core.Gpu.SubWithBorrow(sum, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in state.Buffer[1], __gsharp_race_first_site_sm_DebugReduc__ComprehensiveSpecKernel__ProcessPhysics + 11), ref borrow);
 if (sum > diff)
 {
 state.Flags = 1;
@@ -638,6 +638,22 @@ return;
 }
 }
 #pragma warning restore CS8500
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_DebugReduc__ComprehensiveSpecKernel__ProcessPhysics = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("an unknown place", 0, 0, "ProcessPhysics", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("an unknown place", 0, 0, "ProcessPhysics", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("an unknown place", 0, 0, "ProcessPhysics", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("an unknown place", 0, 0, "ProcessPhysics", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("an unknown place", 0, 0, "ProcessPhysics", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("an unknown place", 0, 0, "ProcessPhysics", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("an unknown place", 0, 0, "ProcessPhysics", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("an unknown place", 0, 0, "ProcessPhysics", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("an unknown place", 0, 0, "ProcessPhysics", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("an unknown place", 0, 0, "ProcessPhysics", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("an unknown place", 0, 0, "ProcessPhysics", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("an unknown place", 0, 0, "ProcessPhysics", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_DebugReduc__ComprehensiveSpecKernel__ProcessPhysics = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_DebugReduc__ComprehensiveSpecKernel__ProcessPhysics);
 
 private static bool __gsharp_layout_checked_ProcessPhysics;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
@@ -1038,7 +1054,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 __gsharp_ctx.tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-__gsharp_ctx.data[__gsharp_ctx.tid] = __gsharp_ctx.tid;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.data[__gsharp_ctx.tid], __gsharp_race_first_site_sm_DebugReduc__ComprehensiveSpecKernel__CooperativePhysicsProcess) = __gsharp_ctx.tid;
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridSyncRequested = true;
 __gsharp_ctx.__gsharp_state = 1;
 return;
@@ -1052,6 +1068,11 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_DebugReduc__ComprehensiveSpecKernel__CooperativePhysicsProcess = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("an unknown place", 0, 0, "CooperativePhysicsProcess", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_DebugReduc__ComprehensiveSpecKernel__CooperativePhysicsProcess = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_DebugReduc__ComprehensiveSpecKernel__CooperativePhysicsProcess);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_CooperativePhysicsProcess(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);

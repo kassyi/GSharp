@@ -267,13 +267,20 @@ return;
 }
 }
 
-r[i] = h.Items[i].HasValue ? h.Items[i].GetValueOrDefault().A : -1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NullableFieldOrderDifferentialKernels__ReadNullableArrayFieldKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in h.Items[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NullableFieldOrderDifferentialKernels__ReadNullableArrayFieldKernel + 1).HasValue ? global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in h.Items[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NullableFieldOrderDifferentialKernels__ReadNullableArrayFieldKernel + 2).GetValueOrDefault().A : -1;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__NullableFieldOrderDifferentialKernels__ReadNullableArrayFieldKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("NullableFieldOrderDifferentialKernels.cs", 70, 9, "ReadNullableArrayFieldKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("NullableFieldOrderDifferentialKernels.cs", 70, 16, "ReadNullableArrayFieldKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("NullableFieldOrderDifferentialKernels.cs", 70, 38, "ReadNullableArrayFieldKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NullableFieldOrderDifferentialKernels__ReadNullableArrayFieldKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__NullableFieldOrderDifferentialKernels__ReadNullableArrayFieldKernel);
 
 private static bool __gsharp_layout_checked_ReadNullableArrayFieldKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
@@ -664,12 +671,12 @@ return;
 }
 }
 
-var item = items[i];
+var item = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in items[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NullableFieldOrderDifferentialKernels__ReadNullableStructFieldKernel);
 int o = i * 5;
-r[o + 0] = item.Tag;
-r[o + 1] = item.Value.HasValue ? 1 : 0;
-r[o + 2] = item.Value.HasValue ? item.Value.GetValueOrDefault().A : -1;
-r[o + 3] = item.Value.HasValue ? item.Value.GetValueOrDefault().B : -1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NullableFieldOrderDifferentialKernels__ReadNullableStructFieldKernel + 1) = item.Tag;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NullableFieldOrderDifferentialKernels__ReadNullableStructFieldKernel + 2) = item.Value.HasValue ? 1 : 0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NullableFieldOrderDifferentialKernels__ReadNullableStructFieldKernel + 3) = item.Value.HasValue ? item.Value.GetValueOrDefault().A : -1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NullableFieldOrderDifferentialKernels__ReadNullableStructFieldKernel + 4) = item.Value.HasValue ? item.Value.GetValueOrDefault().B : -1;
 var local = new global::Kassyi.GSharp.Tests.Shared.Differential.NullableOrderLocalOuter();
 if ((item.Tag & 1) == 0)
 {
@@ -679,13 +686,23 @@ A = item.Tag * 3
 };
 }
 
-r[o + 4] = local.Value.HasValue ? local.Value.GetValueOrDefault().A : -7;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NullableFieldOrderDifferentialKernels__ReadNullableStructFieldKernel + 5) = local.Value.HasValue ? local.Value.GetValueOrDefault().A : -7;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__NullableFieldOrderDifferentialKernels__ReadNullableStructFieldKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("NullableFieldOrderDifferentialKernels.cs", 82, 20, "ReadNullableStructFieldKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("NullableFieldOrderDifferentialKernels.cs", 84, 9, "ReadNullableStructFieldKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("NullableFieldOrderDifferentialKernels.cs", 85, 9, "ReadNullableStructFieldKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("NullableFieldOrderDifferentialKernels.cs", 86, 9, "ReadNullableStructFieldKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("NullableFieldOrderDifferentialKernels.cs", 87, 9, "ReadNullableStructFieldKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("NullableFieldOrderDifferentialKernels.cs", 95, 9, "ReadNullableStructFieldKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NullableFieldOrderDifferentialKernels__ReadNullableStructFieldKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__NullableFieldOrderDifferentialKernels__ReadNullableStructFieldKernel);
 
 private static bool __gsharp_layout_checked_ReadNullableStructFieldKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]

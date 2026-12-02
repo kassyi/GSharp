@@ -1,0 +1,202 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices;
+using Kassyi.GSharp.Core;
+using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.GSharp.Tests.Shared.Helpers;
+
+namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+
+/// <summary>
+/// The managed path reports every access to memory that other GPU threads can see to the race entries: the kernels of
+/// <see cref="ManagedRaceEntryKernels"/> run 32 threads whose accesses are counted by hand, in the state machine and
+/// in the stack form alike (the stack build runs these tests as well).
+/// </summary>
+[TestTarget(ExecutionTarget.CpuExecution)]
+[Category(TestCategory.Runtime)]
+[Collection(TestCollections.DeviceExclusive)]
+public class ManagedRaceEntryTests
+{
+    private const int Threads = 32;
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AddElementsKernel_CompoundAssignment_ReadsTwiceAndWritesOnceEachThread()
+    {
+        var a = new int[Threads];
+        var b = new int[Threads];
+
+        var capture = Run(() => ManagedRaceEntryKernels.LaunchAddElementsKernel(a, b, blockDimX: Threads));
+
+        Assert.Equal(2 * Threads, capture.Count(ManagedRaceAccessKind.Read));
+        Assert.Equal(Threads, capture.Count(ManagedRaceAccessKind.Write));
+        Assert.Equal(0, capture.Count(ManagedRaceAccessKind.Atomic));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void CopyThroughSpanKernel_SpanElement_WritesOnceAndReadsOnceEachThread()
+    {
+        var a = new int[Threads];
+        var b = new int[Threads];
+
+        var capture = Run(() => ManagedRaceEntryKernels.LaunchCopyThroughSpanKernel(a, b, blockDimX: Threads));
+
+        Assert.Equal((Threads, Threads), (capture.Count(ManagedRaceAccessKind.Read), capture.Count(ManagedRaceAccessKind.Write)));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ExchangeThroughSharedMemoryKernel_SharedMemoryAcrossABarrier_ReportsTheElements()
+    {
+        var output = new int[Threads];
+
+        var capture = Run(() => ManagedRaceEntryKernels.LaunchExchangeThroughSharedMemoryKernel(output, blockDimX: Threads));
+
+        // One read of shared memory, one write of shared memory and one write of the output, per thread
+        Assert.Equal((Threads, 2 * Threads), (capture.Count(ManagedRaceAccessKind.Read), capture.Count(ManagedRaceAccessKind.Write)));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void FieldsOfElementsKernel_FieldOfAFieldOfAnElement_ReportsTheFieldsByAddress()
+    {
+        var p = new RaceEntryPair[Threads];
+        var handle = GCHandle.Alloc(p, GCHandleType.Pinned);
+        try
+        {
+            var capture = Run(() => ManagedRaceEntryKernels.LaunchFieldsOfElementsKernel(p, blockDimX: Threads));
+
+            // p[i].X = i writes the field X; p[i].Y.Z += 1 reads and writes the field Z only, 4 bytes at its own address
+            var start = handle.AddrOfPinnedObject();
+            var element = Marshal.SizeOf<RaceEntryPair>();
+            var fieldX = Enumerable.Range(0, Threads).Select(i => start + (i * element)).ToArray();
+            var fieldZ = Enumerable.Range(0, Threads).Select(i => start + (i * element) + sizeof(int)).ToArray();
+            Assert.Equal(fieldZ, Addresses(capture, ManagedRaceAccessKind.Read));
+            Assert.Equal(fieldX.Concat(fieldZ).Order().ToArray(), Addresses(capture, ManagedRaceAccessKind.Write));
+            Assert.All(capture.Reports, static report => Assert.Equal(sizeof(int), report.Size));
+        }
+        finally
+        {
+            handle.Free();
+        }
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void RefLocalKernel_ReadAndWriteThroughTheReference_ReportsThemButNotTheInitializer()
+    {
+        var a = new int[Threads];
+
+        var capture = Run(() => ManagedRaceEntryKernels.LaunchRefLocalKernel(a, blockDimX: Threads));
+
+        Assert.Equal((Threads, Threads), (capture.Count(ManagedRaceAccessKind.Read), capture.Count(ManagedRaceAccessKind.Write)));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void RefParameterKernel_CalleeUsesTheParameter_ReportsInTheCallee()
+    {
+        var a = new int[Threads];
+
+        var capture = Run(() => ManagedRaceEntryKernels.LaunchRefParameterKernel(a, blockDimX: Threads));
+
+        Assert.Equal((Threads, Threads), (capture.Count(ManagedRaceAccessKind.Read), capture.Count(ManagedRaceAccessKind.Write)));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void DeviceFunctionReadKernel_ReadInAFunctionWithoutBarrier_IsReported()
+    {
+        var a = new int[Threads];
+        var o = new int[Threads];
+
+        var capture = Run(() => ManagedRaceEntryKernels.LaunchDeviceFunctionReadKernel(a, o, blockDimX: Threads));
+
+        Assert.Equal((Threads, Threads), (capture.Count(ManagedRaceAccessKind.Read), capture.Count(ManagedRaceAccessKind.Write)));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void NestedIndexKernel_ElementAsIndex_ReadsBothElements()
+    {
+        var a = new int[Threads];
+        var b = new int[Threads];
+        var o = new int[Threads];
+
+        var capture = Run(() => ManagedRaceEntryKernels.LaunchNestedIndexKernel(a, b, o, blockDimX: Threads));
+
+        Assert.Equal((2 * Threads, Threads), (capture.Count(ManagedRaceAccessKind.Read), capture.Count(ManagedRaceAccessKind.Write)));
+    }
+
+    // Gpu.AtomicAdd (the result unused), Interlocked.CompareExchange (used) and Interlocked.Add of its result, per thread
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AtomicsKernel_AtomicOperations_AreReportedWithTheirFamilyAndOperand()
+    {
+        var c = new int[4];
+
+        var capture = Run(() => ManagedRaceEntryKernels.LaunchAtomicsKernel(c, blockDimX: Threads));
+
+        Assert.Equal(3 * Threads, capture.Count(ManagedRaceAccessKind.Atomic));
+        Assert.Equal(0, capture.Count(ManagedRaceAccessKind.Read) + capture.Count(ManagedRaceAccessKind.Write));
+        var atomics = capture.Reports.Where(static report => report.Kind == ManagedRaceAccessKind.Atomic).ToArray();
+        Assert.Equal(2 * Threads, atomics.Count(static r => r is { Family: ManagedRaceAtomicFamily.Add, UsesResult: false }));
+        Assert.Equal(Threads, atomics.Count(static r => r is { Family: ManagedRaceAtomicFamily.CompareExchange, UsesResult: true }));
+        Assert.All(atomics, static report => Assert.Equal(sizeof(int), report.Size));
+
+        // The compare-and-swap of (expected 0, new 1) packs the pair exactly
+        Assert.All(
+            atomics.Where(static r => r.Family == ManagedRaceAtomicFamily.CompareExchange),
+            static report => Assert.Equal(1UL, report.Operand));
+
+        // The atomic add of 1 reports the operand 1; the add of the compare-and-swap's old value, 0 once and 1 after
+        var addOperands = atomics.Where(static r => r.Family == ManagedRaceAtomicFamily.Add).Select(static r => r.Operand).ToArray();
+        Assert.Equal(Threads + (Threads - 1), addOperands.Count(static operand => operand == 1UL));
+        Assert.Equal(1, addOperands.Count(static operand => operand == 0UL));
+    }
+
+    // The site of each report names the access in the source of the kernel
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void AddElementsKernel_Sites_NameTheAccessesOfTheKernelInSourceOrder()
+    {
+        var a = new int[Threads];
+        var b = new int[Threads];
+
+        var capture = Run(() => ManagedRaceEntryKernels.LaunchAddElementsKernel(a, b, blockDimX: Threads));
+
+        var sites = capture.Reports.Select(static report => report.Site).Distinct().OrderBy(static site => site).ToArray();
+        Assert.Equal(2, sites.Length);
+        Assert.Equal(sites[0] + 1, sites[1]);
+        Assert.True(ManagedRaceCapture.TryGetSite(sites[0], out var update));
+        Assert.True(ManagedRaceCapture.TryGetSite(sites[1], out var read));
+        Assert.Equal("ManagedRaceEntryKernels.cu.cs", update.File);
+        Assert.Equal(update.File, read.File);
+        Assert.Equal("AddElementsKernel", update.Member);
+        Assert.Equal(ManagedRaceAccessKind.ReadWrite, update.Kind);
+        Assert.Equal(ManagedRaceAccessKind.Read, read.Kind);
+        Assert.Equal(update.Line, read.Line);
+        Assert.True(update.Column < read.Column);
+    }
+
+    private static nint[] Addresses(ManagedRaceCapture capture, ManagedRaceAccessKind kind) =>
+        capture.Reports.Where(report => report.Kind == kind).Select(static report => report.Address).Order().ToArray();
+
+    private static ManagedRaceCapture Run(Action launch)
+    {
+        var capture = ManagedRaceCapture.Begin();
+        try
+        {
+            ManagedKernelRun.Run(launch);
+            return capture;
+        }
+        finally
+        {
+            // The reports stay readable after the capture is released
+            capture.Dispose();
+        }
+    }
+}

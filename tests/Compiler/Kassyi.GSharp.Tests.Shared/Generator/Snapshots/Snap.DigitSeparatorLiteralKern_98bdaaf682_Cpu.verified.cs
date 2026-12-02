@@ -384,18 +384,28 @@ float[] floats = results.SingleValues;
 double[] doubles = results.DoubleValues;
 int i = global::Kassyi.GSharp.Core.ThreadIndex.X;
 // C++ rejects '_' inside numbers, and "0x'FF" is invalid, so separators must be dropped
-ints[i] = 1_000_000;
-uints[i] = 0x_FFFF_0000u;
-longs[i] = 10_000_000_000L;
-ulongs[i] = 0b_1010_1010UL;
-floats[i] = 1_000f;
-doubles[i] = 1_0.5e1_0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref ints[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__DigitSeparatorLiteralKernels__DigitSeparatorKernel) = 1_000_000;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref uints[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__DigitSeparatorLiteralKernels__DigitSeparatorKernel + 1) = 0x_FFFF_0000u;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref longs[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__DigitSeparatorLiteralKernels__DigitSeparatorKernel + 2) = 10_000_000_000L;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref ulongs[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__DigitSeparatorLiteralKernels__DigitSeparatorKernel + 3) = 0b_1010_1010UL;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref floats[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__DigitSeparatorLiteralKernels__DigitSeparatorKernel + 4) = 1_000f;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref doubles[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__DigitSeparatorLiteralKernels__DigitSeparatorKernel + 5) = 1_0.5e1_0;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__DigitSeparatorLiteralKernels__DigitSeparatorKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("DigitSeparatorLiteralKernels.cs", 28, 9, "DigitSeparatorKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("DigitSeparatorLiteralKernels.cs", 29, 9, "DigitSeparatorKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("DigitSeparatorLiteralKernels.cs", 30, 9, "DigitSeparatorKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("DigitSeparatorLiteralKernels.cs", 31, 9, "DigitSeparatorKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("DigitSeparatorLiteralKernels.cs", 32, 9, "DigitSeparatorKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("DigitSeparatorLiteralKernels.cs", 33, 9, "DigitSeparatorKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__DigitSeparatorLiteralKernels__DigitSeparatorKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__DigitSeparatorLiteralKernels__DigitSeparatorKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_DigitSeparatorKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Tests.Shared.Syntax.DigitSeparatorLiteralKernels.AotContexts.DigitSeparatorLiteralResults* results);

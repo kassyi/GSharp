@@ -380,8 +380,8 @@ unsafe
 {
 global::Kassyi.GSharp.Tests.Shared.Core.AbiPackedStruct s = default;
 global::Kassyi.GSharp.Tests.Shared.Core.AbiPackedStruct* p = &s;
-layout[0] = (int)((byte*)&s.C - (byte*)p);
-layout[1] = (int)((byte*)(p + 1) - (byte*)p);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref layout[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasurePackedKernel) = (int)((byte*)&s.C - (byte*)p);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref layout[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasurePackedKernel + 1) = (int)((byte*)(p + 1) - (byte*)p);
 }
 
 __gsharp_ctx->__gsharp_state = -1;
@@ -391,6 +391,12 @@ return;
 }
 }
 #pragma warning restore CS8500
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasurePackedKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 90, 13, "MeasurePackedKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 91, 13, "MeasurePackedKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasurePackedKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasurePackedKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_MeasurePackedKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy layout);
@@ -701,14 +707,22 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-data.A = (byte)(data.A + 1);
-data.C = data.C + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data.A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripPackedKernel) = (byte)(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data.A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripPackedKernel + 1) + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data.C, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripPackedKernel + 2) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data.C, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripPackedKernel + 3) + 1;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripPackedKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 98, 9, "RoundtripPackedKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 98, 25, "RoundtripPackedKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 99, 9, "RoundtripPackedKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 99, 18, "RoundtripPackedKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripPackedKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripPackedKernel);
 
 private static bool __gsharp_layout_checked_RoundtripPackedKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
@@ -1050,8 +1064,8 @@ unsafe
 {
 global::Kassyi.GSharp.Tests.Shared.Core.AbiInlineArrayStruct s = default;
 global::Kassyi.GSharp.Tests.Shared.Core.AbiInlineArrayStruct* p = &s;
-layout[0] = (int)((byte*)&s.C - (byte*)p);
-layout[1] = (int)((byte*)(p + 1) - (byte*)p);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref layout[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureInlineArrayKernel) = (int)((byte*)&s.C - (byte*)p);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref layout[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureInlineArrayKernel + 1) = (int)((byte*)(p + 1) - (byte*)p);
 }
 
 __gsharp_ctx->__gsharp_state = -1;
@@ -1061,6 +1075,12 @@ return;
 }
 }
 #pragma warning restore CS8500
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureInlineArrayKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 109, 13, "MeasureInlineArrayKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 110, 13, "MeasureInlineArrayKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureInlineArrayKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureInlineArrayKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_MeasureInlineArrayKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy layout);
@@ -1391,14 +1411,22 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-data.A = (byte)(data.A + 1);
-data.C = data.C + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data.A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripInlineArrayKernel) = (byte)(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data.A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripInlineArrayKernel + 1) + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data.C, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripInlineArrayKernel + 2) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data.C, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripInlineArrayKernel + 3) + 1;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripInlineArrayKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 117, 9, "RoundtripInlineArrayKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 117, 25, "RoundtripInlineArrayKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 118, 9, "RoundtripInlineArrayKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 118, 18, "RoundtripInlineArrayKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripInlineArrayKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripInlineArrayKernel);
 
 private static bool __gsharp_layout_checked_RoundtripInlineArrayKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
@@ -1734,8 +1762,8 @@ unsafe
 {
 global::Kassyi.GSharp.Tests.Shared.Core.AbiCoreFieldStruct s = default;
 global::Kassyi.GSharp.Tests.Shared.Core.AbiCoreFieldStruct* p = &s;
-layout[0] = (int)((byte*)&s.C - (byte*)p);
-layout[1] = (int)((byte*)(p + 1) - (byte*)p);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref layout[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureCoreFieldKernel) = (int)((byte*)&s.C - (byte*)p);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref layout[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureCoreFieldKernel + 1) = (int)((byte*)(p + 1) - (byte*)p);
 }
 
 __gsharp_ctx->__gsharp_state = -1;
@@ -1745,6 +1773,12 @@ return;
 }
 }
 #pragma warning restore CS8500
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureCoreFieldKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 128, 13, "MeasureCoreFieldKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 129, 13, "MeasureCoreFieldKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureCoreFieldKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureCoreFieldKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_MeasureCoreFieldKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy layout);
@@ -2068,14 +2102,22 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-data.A = (byte)(data.A + 1);
-data.C = data.C + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data.A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripCoreFieldKernel) = (byte)(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data.A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripCoreFieldKernel + 1) + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data.C, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripCoreFieldKernel + 2) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data.C, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripCoreFieldKernel + 3) + 1;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripCoreFieldKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 136, 9, "RoundtripCoreFieldKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 136, 25, "RoundtripCoreFieldKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 137, 9, "RoundtripCoreFieldKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 137, 18, "RoundtripCoreFieldKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripCoreFieldKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripCoreFieldKernel);
 
 private static bool __gsharp_layout_checked_RoundtripCoreFieldKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
@@ -2417,8 +2459,8 @@ unsafe
 {
 global::Kassyi.GSharp.Tests.Shared.Core.AbiPrivateInlineArrayStruct s = default;
 global::Kassyi.GSharp.Tests.Shared.Core.AbiPrivateInlineArrayStruct* p = &s;
-layout[0] = (int)((byte*)&s.C - (byte*)p);
-layout[1] = (int)((byte*)(p + 1) - (byte*)p);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref layout[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasurePrivateInlineArrayKernel) = (int)((byte*)&s.C - (byte*)p);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref layout[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasurePrivateInlineArrayKernel + 1) = (int)((byte*)(p + 1) - (byte*)p);
 }
 
 __gsharp_ctx->__gsharp_state = -1;
@@ -2428,6 +2470,12 @@ return;
 }
 }
 #pragma warning restore CS8500
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasurePrivateInlineArrayKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 147, 13, "MeasurePrivateInlineArrayKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 148, 13, "MeasurePrivateInlineArrayKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasurePrivateInlineArrayKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasurePrivateInlineArrayKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_MeasurePrivateInlineArrayKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy layout);
@@ -2758,14 +2806,22 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-data.A = (byte)(data.A + 1);
-data.C = data.C + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data.A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripPrivateInlineArrayKernel) = (byte)(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data.A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripPrivateInlineArrayKernel + 1) + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data.C, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripPrivateInlineArrayKernel + 2) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data.C, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripPrivateInlineArrayKernel + 3) + 1;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripPrivateInlineArrayKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 155, 9, "RoundtripPrivateInlineArrayKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 155, 25, "RoundtripPrivateInlineArrayKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 156, 9, "RoundtripPrivateInlineArrayKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 156, 18, "RoundtripPrivateInlineArrayKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripPrivateInlineArrayKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripPrivateInlineArrayKernel);
 
 private static bool __gsharp_layout_checked_RoundtripPrivateInlineArrayKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
@@ -3086,8 +3142,8 @@ unsafe
 {
 global::Kassyi.GSharp.Tests.Shared.Core.AbiFixedBufferStruct s = default;
 global::Kassyi.GSharp.Tests.Shared.Core.AbiFixedBufferStruct* p = &s;
-layout[0] = (int)((byte*)&s.C - (byte*)p);
-layout[1] = (int)((byte*)(p + 1) - (byte*)p);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref layout[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureFixedBufferKernel) = (int)((byte*)&s.C - (byte*)p);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref layout[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureFixedBufferKernel + 1) = (int)((byte*)(p + 1) - (byte*)p);
 }
 
 __gsharp_ctx->__gsharp_state = -1;
@@ -3097,6 +3153,12 @@ return;
 }
 }
 #pragma warning restore CS8500
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureFixedBufferKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 166, 13, "MeasureFixedBufferKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 167, 13, "MeasureFixedBufferKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureFixedBufferKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureFixedBufferKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_MeasureFixedBufferKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy layout);
@@ -3405,14 +3467,22 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-data.A = (byte)(data.A + 1);
-data.C = data.C + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data.A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripFixedBufferKernel) = (byte)(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data.A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripFixedBufferKernel + 1) + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data.C, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripFixedBufferKernel + 2) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data.C, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripFixedBufferKernel + 3) + 1;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripFixedBufferKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 174, 9, "RoundtripFixedBufferKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 174, 25, "RoundtripFixedBufferKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 175, 9, "RoundtripFixedBufferKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 175, 18, "RoundtripFixedBufferKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripFixedBufferKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripFixedBufferKernel);
 
 private static bool __gsharp_layout_checked_RoundtripFixedBufferKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
@@ -3731,8 +3801,8 @@ unsafe
 {
 global::Kassyi.GSharp.Tests.Shared.Core.AbiAutoPropertyStruct s = default;
 global::Kassyi.GSharp.Tests.Shared.Core.AbiAutoPropertyStruct* p = &s;
-layout[0] = (int)((byte*)&s.C - (byte*)p);
-layout[1] = (int)((byte*)(p + 1) - (byte*)p);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref layout[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureAutoPropertyKernel) = (int)((byte*)&s.C - (byte*)p);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref layout[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureAutoPropertyKernel + 1) = (int)((byte*)(p + 1) - (byte*)p);
 }
 
 __gsharp_ctx->__gsharp_state = -1;
@@ -3742,6 +3812,12 @@ return;
 }
 }
 #pragma warning restore CS8500
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureAutoPropertyKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 185, 13, "MeasureAutoPropertyKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 186, 13, "MeasureAutoPropertyKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureAutoPropertyKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureAutoPropertyKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_MeasureAutoPropertyKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy layout);
@@ -4051,15 +4127,23 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-data.A = (byte)(data.A + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data.A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripAutoPropertyKernel) = (byte)(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data.A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripAutoPropertyKernel + 1) + 1);
 data.B = data.B + 1.0;
-data.C = data.C + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data.C, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripAutoPropertyKernel + 2) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data.C, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripAutoPropertyKernel + 3) + 1;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripAutoPropertyKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 193, 9, "RoundtripAutoPropertyKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 193, 25, "RoundtripAutoPropertyKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 195, 9, "RoundtripAutoPropertyKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 195, 18, "RoundtripAutoPropertyKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripAutoPropertyKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripAutoPropertyKernel);
 
 private static bool __gsharp_layout_checked_RoundtripAutoPropertyKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
@@ -4388,8 +4472,8 @@ unsafe
 {
 global::Kassyi.GSharp.Tests.Shared.Core.AbiComputedPropertyStruct s = default;
 global::Kassyi.GSharp.Tests.Shared.Core.AbiComputedPropertyStruct* p = &s;
-layout[0] = (int)((byte*)&s.C - (byte*)p);
-layout[1] = (int)((byte*)(p + 1) - (byte*)p);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref layout[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureComputedPropertyKernel) = (int)((byte*)&s.C - (byte*)p);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref layout[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureComputedPropertyKernel + 1) = (int)((byte*)(p + 1) - (byte*)p);
 }
 
 __gsharp_ctx->__gsharp_state = -1;
@@ -4399,6 +4483,12 @@ return;
 }
 }
 #pragma warning restore CS8500
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureComputedPropertyKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 205, 13, "MeasureComputedPropertyKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 206, 13, "MeasureComputedPropertyKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureComputedPropertyKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__MeasureComputedPropertyKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_MeasureComputedPropertyKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy layout);
@@ -4716,13 +4806,19 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-data.C = data.C + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data.C, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripComputedPropertyKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data.C, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripComputedPropertyKernel + 1) + 1;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripComputedPropertyKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 213, 9, "RoundtripComputedPropertyKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 213, 18, "RoundtripComputedPropertyKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripComputedPropertyKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__RoundtripComputedPropertyKernel);
 
 private static bool __gsharp_layout_checked_RoundtripComputedPropertyKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
@@ -5050,16 +5146,24 @@ case 0:
 global::Kassyi.GSharp.Tests.Shared.Core.AbiComputedPropertyStruct s = default;
 s.A = 4;
 s.C = 7;
-result[0] = s.Sum;
-result[1] = s.Twice;
-result[2] = s.Product;
-result[3] = s.Difference;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__ReadComputedPropertyKernel) = s.Sum;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__ReadComputedPropertyKernel + 1) = s.Twice;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__ReadComputedPropertyKernel + 2) = s.Product;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__ReadComputedPropertyKernel + 3) = s.Difference;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__ReadComputedPropertyKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 222, 9, "ReadComputedPropertyKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 223, 9, "ReadComputedPropertyKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 224, 9, "ReadComputedPropertyKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 225, 9, "ReadComputedPropertyKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__ReadComputedPropertyKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__ReadComputedPropertyKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_ReadComputedPropertyKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy result);
@@ -5381,16 +5485,24 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-result[0] = data.Sum;
-result[1] = data.Twice;
-result[2] = data.Product;
-result[3] = data.Difference;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__ReadComputedPropertyThroughRefKernel) = data.Sum;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__ReadComputedPropertyThroughRefKernel + 1) = data.Twice;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__ReadComputedPropertyThroughRefKernel + 2) = data.Product;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__ReadComputedPropertyThroughRefKernel + 3) = data.Difference;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__ReadComputedPropertyThroughRefKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 231, 9, "ReadComputedPropertyThroughRefKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 232, 9, "ReadComputedPropertyThroughRefKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 233, 9, "ReadComputedPropertyThroughRefKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructAbiKernels.cs", 234, 9, "ReadComputedPropertyThroughRefKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__ReadComputedPropertyThroughRefKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__StructAbiKernels__ReadComputedPropertyThroughRefKernel);
 
 private static bool __gsharp_layout_checked_ReadComputedPropertyThroughRefKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]

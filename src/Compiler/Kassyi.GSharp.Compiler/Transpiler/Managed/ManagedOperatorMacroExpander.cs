@@ -426,7 +426,7 @@ internal static class ManagedOperatorMacroExpander
                     or IInvocationOperation { TargetMethod.RefKind: not RefKind.None }
                     or IPropertyReferenceOperation { Property.RefKind: not RefKind.None }:
                 case IFieldReferenceOperation { Instance: null or { Type.IsValueType: false } }:
-                    return Visit(operand);
+                    return VisitStorage(operand);
                 case IFieldReferenceOperation { Field: var field }
                     when operand is MemberAccessExpressionSyntax { Expression: var receiver }:
                     // <receiver storage>.<field>
@@ -448,6 +448,11 @@ internal static class ManagedOperatorMacroExpander
                     return null;
             }
         }
+
+        // The operand passed by reference, which the function that uses it reports (ManagedExecutionRewriter.VisitAsReference)
+        private ExpressionSyntax VisitStorage(ExpressionSyntax node) =>
+            ((visitor as ManagedExecutionRewriter)?.VisitAsReference(node) as ExpressionSyntax ?? Visit(node))
+            .WithoutTrivia();
 
         private ExpressionSyntax Visit(ExpressionSyntax node) =>
             (visitor.Visit(node) as ExpressionSyntax ?? node).WithoutTrivia();

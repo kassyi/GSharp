@@ -132,6 +132,18 @@ namespace Kassyi.GSharp.Tests.Shared.Core
 public partial class ManagedShadowedLocalKernels
 {
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static bool __gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__ManagedShadowedLocalKernels__TryThousand(out int value)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_out(out value, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Core__ManagedShadowedLocalKernels__TryThousand) = 1000;
+return true;
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Core__ManagedShadowedLocalKernels__TryThousand = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ManagedShadowedLocalKernels.cs", 107, 9, "TryThousand", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Core__ManagedShadowedLocalKernels__TryThousand = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Core__ManagedShadowedLocalKernels__TryThousand);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__ManagedShadowedLocalKernels__ShadowInManagedVersion(int[] result, int n)
 {
 global::Kassyi.GSharp.Tests.Shared.Core.Qualification.QualifyWide once;
@@ -148,24 +160,31 @@ for (uint __gsharp_gsl_0 = global::Kassyi.GSharp.Core.ManagedGpuContext.GridStri
 {
 int __gsharp_unroll_0 = (int)__gsharp_gsl_0;
 int __gsharp_id_7_v = __gsharp_unroll_0 * 2;
-result[__gsharp_unroll_0] = __gsharp_id_7_v;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[__gsharp_unroll_0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Core__ManagedShadowedLocalKernels__ShadowInManagedVersion) = __gsharp_id_7_v;
 }
 }
 
 if ((global::Kassyi.GSharp.Core.ManagedGpuContext.ThreadIdxX | global::Kassyi.GSharp.Core.ManagedGpuContext.ThreadIdxY | global::Kassyi.GSharp.Core.ManagedGpuContext.ThreadIdxZ | global::Kassyi.GSharp.Core.ManagedGpuContext.BlockIdxX | global::Kassyi.GSharp.Core.ManagedGpuContext.BlockIdxY | global::Kassyi.GSharp.Core.ManagedGpuContext.BlockIdxZ) == 0)
 {
 int __gsharp_id_8_v = 7;
-result[0] = __gsharp_id_8_v;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Core__ManagedShadowedLocalKernels__ShadowInManagedVersion + 1) = __gsharp_id_8_v;
 }
 
 for (int i = 0; i < n; i++)
 {
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == i)
 {
-result[i] += v;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref result[i], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Core__ManagedShadowedLocalKernels__ShadowInManagedVersion + 2) += v;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Core__ManagedShadowedLocalKernels__ShadowInManagedVersion = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ManagedShadowedLocalKernels.cs", 126, 13, "ShadowInManagedVersion", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ManagedShadowedLocalKernels.cs", 131, 13, "ShadowInManagedVersion", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ManagedShadowedLocalKernels.cs", 137, 17, "ShadowInManagedVersion", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Core__ManagedShadowedLocalKernels__ShadowInManagedVersion = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Core__ManagedShadowedLocalKernels__ShadowInManagedVersion);
 
 }
 }
