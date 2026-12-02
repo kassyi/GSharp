@@ -52,8 +52,10 @@ internal static class TupleLayoutAssertEmitter
             writer.AppendLine($"static_assert(alignof({alias})=={layout.Device.Alignment},\"{name}: alignment\");");
             foreach (var field in layout.DeviceFields)
             {
-                writer.AppendLine(
-                    $"static_assert(offsetof({alias},{field.Member.Name})=={field.Offset},\"{name}.{field.Member.Name}: offset\");");
+                // Item1 ... Item7, Rest: the field of System_ValueTuple that CppNameResolver spells for the element
+                var member = CppNameResolver.Resolve(field.Member.Symbol, field.Member.Name, context.Emitter.Dialect);
+                writer.Append($"static_assert(offsetof({alias},").AppendCppName(member);
+                writer.Append($")=={field.Offset},\"{name}.").AppendCppName(member).AppendLine(": offset\");");
             }
         }
     }
