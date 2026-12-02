@@ -48,24 +48,46 @@ function describePullRequest(pr) {
   return `#${pr.number} (${pr.title})`;
 }
 
-function formatComment(findings, since, reviewed) {
-  const lines = [`Duplicate review of the pull requests merged since ${since} (${reviewed} reviewed by the model).`, ''];
+// GitHub refuses a comment of more than 65,536 characters; stay below with room for the closing line
+const CommentLimit = 65000;
+
+/**
+ * The text that lists the findings. With a `limit`, the findings that do not fit are left out and a last line says how
+ * many (they stay in the job summary, which is written first).
+ * @returns {{text: string, left: number}}
+ */
+function formatComment(findings, since, reviewed, limit = Infinity) {
+  const head = `Duplicate review of the pull requests merged since ${since} (${reviewed} reviewed by the model).`;
+  const tail = 'A model proposed these from the code shown; each one needs a person to confirm it.';
+  const lines = [head, ''];
+  let length = head.length + tail.length + 400;
+  let used = 0;
   for (const finding of findings) {
     const { entry } = finding;
     const there = entry.existing ? `${entry.existing.path}:${entry.existing.line} \`${entry.existing.name}\`` : '-';
-    lines.push(
-      `- ${describePullRequest(finding.pr)}: \`${entry.added.path}:${entry.added.line} ${entry.added.name}\` and ${there}`
-      + ` (${entry.verdict}). ${entry.note}`);
+    const line = `- ${describePullRequest(finding.pr)}: \`${entry.added.path}:${entry.added.line} ${entry.added.name}\` and ${there}`
+      + ` (${entry.verdict}${entry.verdict === 'diverging' ? ', ' + entry.intent : ''}). ${entry.note}`;
+    if (length + line.length + 1 > limit) {
+      break;
+    }
+    lines.push(line);
+    length += line.length + 1;
+    used++;
   }
-  lines.push('', 'A model proposed these from the code shown; each one needs a person to confirm it.');
-  return lines.join('\n');
+  const left = findings.length - used;
+  if (left > 0) {
+    lines.push(`- ${left} more findings do not fit in a comment; they are in the job summary of this run.`);
+  }
+  lines.push('', tail);
+  return { text: lines.join('\n'), left };
 }
 
 /**
  * Runs the review. Returns the exit code: 0 when it finished, skipped for lack of credit or ran out of time, 1 for any
  * other failure.
- * @param {{since: string, dryRun: boolean, env: Record<string, string | undefined>, maxWaitMs: number, pollMs: number}} options
- * @param {object} deps listMerges, candidatesFor, readContext, existsAtHead, postComment, fetchFn, sleep, log, appendSummary, prompt
+ * @param {{since: string, dryRun: boolean, env: Record<string, string | undefined>, deadline: number, pollMs: number}} options
+ *   `deadline` is a wall-clock time (ms since the epoch) fixed when the process started: candidates, requests and waits all count against it
+ * @param {object} deps listMerges, candidatesFor, readContext, existsAtHead, postComment, fetchFn, sleep, now, log, appendSummary, prompt
  */
 async function runReview(options, deps) {
   const { env } = options;
@@ -79,9 +101,28 @@ async function runReview(options, deps) {
   const redact = makeRedactor(keys);
   const say = (line) => deps.log(redact(line));
   const summary = [];
+  let flushed = 0;
   const note = (line) => {
     summary.push(line);
     say(line);
+  };
+  // The summary is written in pieces, so that what is known is on the page before a step that may fail
+  const flush = () => {
+    if (flushed < summary.length) {
+      deps.appendSummary(redact(summary.slice(flushed).join('\n')) + '\n');
+      flushed = summary.length;
+    }
+  };
+  // A comment that cannot be posted is a failure of the run, not a loss: the text is in the summary already
+  const post = (issue, body, what) => {
+    try {
+      deps.postComment(issue, redact(body));
+      note(`Posted ${what} to the issue ${issue}.`);
+      return true;
+    } catch (error) {
+      note(`Posting ${what} to the issue ${issue} failed: ${error.message}`);
+      return false;
+    }
   };
   const label = (index) => keyLabel(index, keys[index]);
 
@@ -130,10 +171,17 @@ async function runReview(options, deps) {
     note(`Batch ${created.id} created with ${label(created.index)}.`);
 
     const waited = await api.waitForBatch(deps.fetchFn, created.key, created.id, {
-      pollMs: options.pollMs, maxMs: options.maxWaitMs, sleep: deps.sleep,
+      pollMs: options.pollMs, deadline: options.deadline, sleep: deps.sleep, now: deps.now,
     });
     if (!waited.ended) {
-      note(`Batch ${created.id} (${label(created.index)}) did not end in time; its results stay readable with that key for 29 days.`);
+      const message = `Batch ${created.id} (created with ${label(created.index)}) did not end before the time limit of this run; `
+        + 'its results can be fetched with that key for 29 days.';
+      note(message);
+      flush();
+      const waitingIssue = (env.DUPLICATE_REVIEW_ISSUE ?? '').trim();
+      if (waitingIssue) {
+        post(waitingIssue, `Duplicate review of the pull requests merged since ${options.since}: ${message}`, 'the batch id');
+      }
       return finish(0);
     }
     const results = await api.fetchResults(deps.fetchFn, created.key, created.id);
@@ -158,25 +206,27 @@ async function runReview(options, deps) {
       note('Duplicate review: nothing found.');
       return finish(0);
     }
-    const comment = redact(formatComment(findings, options.since, taken.length));
     const issue = (env.DUPLICATE_REVIEW_ISSUE ?? '').trim();
-    if (issue) {
-      deps.postComment(issue, comment);
-      note(`Posted ${findings.length} findings to the issue ${issue}.`);
-    } else {
+    summary.push('', formatComment(findings, options.since, taken.length).text);
+    flush();
+    if (!issue) {
       note('DUPLICATE_REVIEW_ISSUE is not set: the findings are only in this summary.');
+      return finish(0);
     }
-    summary.push('', comment);
-    return finish(0);
+    const { text, left: leftOut } = formatComment(findings, options.since, taken.length, CommentLimit);
+    if (leftOut > 0) {
+      note(`${leftOut} findings were left out of the comment for its size; all are in this summary.`);
+    }
+    return finish(post(issue, text, `${findings.length - leftOut} findings`) ? 0 : 1);
   } catch (error) {
     note(`Duplicate review failed: ${error.message}`);
     return finish(1);
   }
 
   function finish(code) {
-    deps.appendSummary(redact(summary.join('\n')) + '\n');
+    flush();
     return code;
   }
 }
 
-module.exports = { runReview, estimate, fitInput, formatComment, InputLimitChars, SkipMessage };
+module.exports = { runReview, estimate, fitInput, formatComment, CommentLimit, InputLimitChars, SkipMessage };

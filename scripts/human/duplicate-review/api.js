@@ -99,8 +99,15 @@ async function createBatch(fetchFn, keys, requests, label, log) {
   return { tried: keys.length };
 }
 
-/** The batch object, retrying a failed poll (429, 5xx, a lost connection) a few times. */
-async function retrieveBatch(fetchFn, key, id, sleep, attempts = 5) {
+/** The deadline passed while waiting; the batch itself is fine and keeps running. */
+class DeadlineReached extends Error {}
+
+/**
+ * The batch object, retrying a failed poll (429, 5xx, a lost connection) a few times with a growing pause. A pause
+ * that would end after the deadline is not taken: DeadlineReached.
+ * @param {{sleep: (ms: number) => Promise<void>, now: () => number, deadline: number}} clock
+ */
+async function retrieveBatch(fetchFn, key, id, clock, attempts = 5) {
   for (let attempt = 1; ; attempt++) {
     let response = null;
     let problem = '';
@@ -120,26 +127,38 @@ async function retrieveBatch(fetchFn, key, id, sleep, attempts = 5) {
     if (!retryable || attempt >= attempts) {
       throw new ApiError(`reading the batch failed: ${problem}`);
     }
-    await sleep(attempt * 5000);
+    const pause = attempt * 5000;
+    if (clock.now() + pause >= clock.deadline) {
+      throw new DeadlineReached(problem);
+    }
+    await clock.sleep(pause);
   }
 }
 
 /**
- * Waits until the batch has ended, polling every `pollMs`; stops after `maxMs` without an answer.
+ * Waits until the batch has ended, polling every `pollMs`. The time is measured on the wall clock (`now`) against a
+ * `deadline` that was set when the process started, so the time of the requests and of the pauses counts.
+ * @param {{pollMs: number, deadline: number, sleep: (ms: number) => Promise<void>, now: () => number}} options
  * @returns {Promise<{ended: true, batch: any} | {ended: false}>}
  */
-async function waitForBatch(fetchFn, key, id, { pollMs, maxMs, sleep }) {
-  let waited = 0;
+async function waitForBatch(fetchFn, key, id, { pollMs, deadline, sleep, now }) {
   for (;;) {
-    const batch = await retrieveBatch(fetchFn, key, id, sleep);
+    let batch;
+    try {
+      batch = await retrieveBatch(fetchFn, key, id, { sleep, now, deadline });
+    } catch (error) {
+      if (error instanceof DeadlineReached) {
+        return { ended: false };
+      }
+      throw error;
+    }
     if (batch.processing_status === 'ended') {
       return { ended: true, batch };
     }
-    if (waited >= maxMs) {
+    if (now() + pollMs >= deadline) {
       return { ended: false };
     }
     await sleep(pollMs);
-    waited += pollMs;
   }
 }
 

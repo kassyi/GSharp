@@ -41,7 +41,9 @@ jobs:
     name: Duplicate review
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    # The script ends its own run 270 minutes after it starts (--max-minutes, counting the build, the candidates, the
+    # requests and the waits) and then posts the batch id; checkout, setup and that last step need well under 60 more
+    timeout-minutes: 330
     env:
       DOTNET_NOLOGO: "true"
       DOTNET_CLI_TELEMETRY_OPTOUT: "true"
@@ -76,7 +78,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          args=(--max-wait-minutes 270)
+          args=()
           if [ -n "${REVIEW_SINCE:-}" ]; then args+=(--since "$REVIEW_SINCE"); fi
           if [ "${REVIEW_DRY_RUN:-false}" = "true" ]; then args+=(--dry-run); fi
           node scripts/human/duplicate-review.js "${args[@]}"

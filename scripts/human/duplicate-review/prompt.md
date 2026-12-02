@@ -9,8 +9,9 @@ For each added method, decide:
 - `duplicate`: an existing method answers the same question with the same result for every input. The added method
   should have called it (or the two should share one helper).
 - `diverging`: an existing method answers the same question, but the two give different results for some input.
-  Name the input (a concrete type, symbol or syntax) and both results. Say whether the difference looks intended
-  (the two call sites need different answers) or looks like an oversight in one of them.
+  Name the input (a concrete type, symbol or syntax) and both results. Decide whether the difference is `intended`
+  (the two call sites need different answers) or an `oversight` in one of them, and write that word in the intent
+  column.
 - `unrelated`: the names or shapes are close, but the questions differ.
 
 Rules:
@@ -22,4 +23,6 @@ Rules:
 
 Answer with one line per added method, in this form and nothing else:
 
-`<added path>:<line> <name>` | <verdict> | <existing path>:<line> <name> or - | <one sentence: the shared question, and for diverging the input, both results, intended or oversight>
+`<added path>:<line> <name>` | <verdict> | <existing path>:<line> <name> or - | <intent> | <one sentence: the shared question, and for diverging the input and both results>
+
+`<intent>` is exactly `intended` or `oversight` for a `diverging` line, and `-` for every other verdict.

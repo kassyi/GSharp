@@ -6,10 +6,14 @@
 // a model (Claude Sonnet 5.5 through the Message Batches API) judges them; what it calls a duplicate, or a difference
 // that looks like an oversight, and what is still in main, is commented on a standing issue.
 //
-// Usage: node scripts/human/duplicate-review.js [--since <date>] [--dry-run] [--no-build]
-//          [--max-wait-minutes <n>] [--poll-seconds <n>] [--work-dir <dir>] [--head-ref <rev>]
+// Usage: node scripts/human/duplicate-review.js [--since <time>] [--dry-run] [--no-build]
+//          [--max-minutes <n>] [--poll-seconds <n>] [--work-dir <dir>] [--head-ref <rev>]
 //        node scripts/human/duplicate-review.js --self-test
-//   --since <date>          Merges after this date (anything `git log --since` reads); default 7 days ago.
+//   --since <time>          Merges after this time (anything `git log --since` reads); default: seven days before
+//                           the start of the run, to the minute, in UTC (2026-11-26T18:14:00Z).
+//   --max-minutes <n>       The whole run, counted from the start of the process (build, candidates, requests,
+//                           waits); default 270. When the batch has not ended by then its id is written to the
+//                           summary and to the comment, and the run ends with exit code 0.
 //   --dry-run               Run the compiler mode and print the pull requests, the input size and the estimated cost;
 //                           call no API and read no key.
 //   --no-build              Do not build the Generators project first (it was built in Release already).
@@ -25,6 +29,11 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { runReview } = require('./duplicate-review/flow');
+const { declaresMethod } = require('./duplicate-review/declarations');
+const { DefaultMaxMinutes, defaultSince, candidateArguments } = require('./duplicate-review/options');
+
+// The wall clock at the start of the process: the deadline of the run is counted from here
+const startedAt = Date.now();
 
 const root = path.resolve(__dirname, '..', '..');
 const project = 'src/Compiler/Kassyi.GSharp.Compiler.Generators';
@@ -62,8 +71,21 @@ function listMerges(since, headRef) {
   return merges;
 }
 
+/** The comment block at the top of this file, without the shebang and the strict line. */
+function helpText() {
+  const lines = fs.readFileSync(__filename, 'utf8').split('\n').slice(3);
+  const header = [];
+  for (const line of lines) {
+    if (!line.startsWith('//')) {
+      break;
+    }
+    header.push(line.replace(/^\/\/ ?/, ''));
+  }
+  return header.join('\n') + '\n';
+}
+
 function main(argv) {
-  const options = { since: '', dryRun: false, build: true, maxWaitMinutes: 285, pollSeconds: 60, workDir: '', headRef: 'HEAD' };
+  const options = { since: '', dryRun: false, build: true, maxMinutes: DefaultMaxMinutes, pollSeconds: 60, workDir: '', headRef: 'HEAD' };
   for (let i = 0; i < argv.length; i++) {
     const take = () => {
       if (i + 1 >= argv.length) {
@@ -73,12 +95,12 @@ function main(argv) {
     };
     switch (argv[i]) {
       case '--help': case '-h':
-        process.stdout.write(fs.readFileSync(__filename, 'utf8').split('\n').slice(3, 24).map((l) => l.replace(/^\/\/ ?/, '')).join('\n') + '\n');
+        process.stdout.write(helpText());
         return 0;
       case '--since': options.since = take(); break;
       case '--dry-run': options.dryRun = true; break;
       case '--no-build': options.build = false; break;
-      case '--max-wait-minutes': options.maxWaitMinutes = Number(take()); break;
+      case '--max-minutes': options.maxMinutes = Number(take()); break;
       case '--poll-seconds': options.pollSeconds = Number(take()); break;
       case '--work-dir': options.workDir = take(); break;
       case '--head-ref': options.headRef = take(); break;
@@ -88,7 +110,7 @@ function main(argv) {
     }
   }
   if (!options.since) {
-    options.since = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+    options.since = defaultSince(startedAt);
   }
   const workDir = options.workDir ? path.resolve(options.workDir) : fs.mkdtempSync(path.join(os.tmpdir(), 'duplicate-review-'));
   fs.mkdirSync(workDir, { recursive: true });
@@ -102,11 +124,7 @@ function main(argv) {
     prompt,
     listMerges: (since) => listMerges(since, options.headRef),
     candidatesFor: (pr) => {
-      const output = dotnet([
-        'run', '--no-build', '-c', 'Release', '--project', project, '--',
-        'duplicate-candidates', '--base', `${pr.hash}^1`, '--head', `${pr.hash}^2`, '--out', workDir,
-        '--pr', String(pr.number), '--title', pr.title,
-      ]);
+      const output = dotnet(candidateArguments(project, pr, workDir));
       return JSON.parse(output.trim().split('\n').pop());
     },
     readContext: (file) => fs.readFileSync(file, 'utf8'),
@@ -114,8 +132,7 @@ function main(argv) {
       headFiles ??= git(['ls-tree', '-r', '--name-only', options.headRef, '--', compilerFolder]).split('\n');
       // The model sometimes writes only the file name; a path that is not unique counts as found when any file has the method
       const candidates = headFiles.filter((file) => file === location.path || file.endsWith('/' + location.path));
-      const declaration = new RegExp(`\\w[\\w<>\\[\\],.?]*\\s+${location.name.replace(/[^\w]/g, '')}\\s*(?:<[^>(]*>)?\\s*\\(`);
-      return candidates.some((file) => declaration.test(git(['show', `${options.headRef}:${file}`])));
+      return candidates.some((file) => declaresMethod(git(['show', `${options.headRef}:${file}`]), location.name));
     },
     postComment: (issue, body) => {
       if (!/^\d+$/.test(issue)) {
@@ -130,6 +147,7 @@ function main(argv) {
     },
     fetchFn: fetch,
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    now: () => Date.now(),
     log: (line) => process.stdout.write(line + '\n'),
     appendSummary: (text) => {
       if (process.env.GITHUB_STEP_SUMMARY) {
@@ -141,7 +159,7 @@ function main(argv) {
     since: options.since,
     dryRun: options.dryRun,
     env: process.env,
-    maxWaitMs: options.maxWaitMinutes * 60000,
+    deadline: startedAt + options.maxMinutes * 60000,
     pollMs: options.pollSeconds * 1000,
   }, deps);
 }

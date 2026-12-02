@@ -8,7 +8,9 @@ const assert = require('node:assert/strict');
 const { parseKeys, keyLabel, makeRedactor } = require('./keys');
 const { parseVerdictLines, keepFindings } = require('./verdicts');
 const { keyFailureOf } = require('./api');
-const { runReview, fitInput, estimate, SkipMessage } = require('./flow');
+const { runReview, fitInput, estimate, formatComment, SkipMessage, CommentLimit } = require('./flow');
+const { declaresMethod } = require('./declarations');
+const { DefaultMaxMinutes, defaultSince, candidateArguments } = require('./options');
 
 const KeyOne = 'sk-ant-api03-Qm7vZk2LpR9xWc4TnB8dYf3HsJ6aE1uG-a1B9';
 const KeyTwo = 'sk-ant-api03-Hy5tNe0KbV2cXr8MqD4zLw7PjU3oS9iF-c3D4';
@@ -109,12 +111,16 @@ test('the estimate is half the standard price of Sonnet 5.5', () => {
 
 // --- the whole flow with a fake API ---
 
-function fakeApi({ creditless = [], failCreateWith = 0, endsAfterPolls = 1, results }) {
+const RequestMs = 1000;
+
+function fakeApi({ creditless = [], failCreateWith = 0, endsAfterPolls = 1, results, pollFailsWith = 0 }) {
   const calls = [];
+  const clock = { t: Date.UTC(2026, 11, 3, 18, 0, 0) };
   const owner = new Map();
   let polls = 0;
   const reply = (status, body) => ({ status, text: async () => (typeof body === 'string' ? body : JSON.stringify(body)) });
   const fetchFn = async (url, init) => {
+    clock.t += RequestMs;
     const key = init.headers['x-api-key'];
     const route = `${init.method} ${url.replace('https://api.anthropic.com', '')}`;
     calls.push({ route, key });
@@ -137,6 +143,9 @@ function fakeApi({ creditless = [], failCreateWith = 0, endsAfterPolls = 1, resu
     }
     if (route === 'GET /v1/messages/batches/msgbatch_1') {
       polls++;
+      if (pollFailsWith) {
+        return reply(pollFailsWith, { type: 'error', error: { type: 'api_error', message: `busy for ${key}` } });
+      }
       return reply(200, { id: 'msgbatch_1', processing_status: polls > endsAfterPolls ? 'ended' : 'in_progress' });
     }
     if (route === 'GET /v1/messages/batches/msgbatch_1/results') {
@@ -144,7 +153,7 @@ function fakeApi({ creditless = [], failCreateWith = 0, endsAfterPolls = 1, resu
     }
     throw new Error(`unexpected call ${route}`);
   };
-  return { fetchFn, calls };
+  return { fetchFn, calls, clock };
 }
 
 const resultLine = (number, text) => JSON.stringify({
@@ -152,24 +161,36 @@ const resultLine = (number, text) => JSON.stringify({
   result: { type: 'succeeded', message: { content: [{ type: 'thinking', thinking: '...' }, { type: 'text', text }] } },
 });
 
-function harness({ env, api, merges, existing = () => true, dryRun = false, maxWaitMs = 60000 }) {
+function harness({ env, api, merges, existing = () => true, dryRun = false, maxMs = 3600000, postFails = false }) {
   const log = [];
   const summary = [];
   const comments = [];
+  const events = [];
+  const startedAt = api.clock.t;
   const deps = {
     prompt: 'PROMPT',
     listMerges: () => merges,
     candidatesFor: (pr) => ({ added: 3, file: pr.number % 2 === 0 ? null : `ctx-${pr.number}.md` }),
     readContext: (file) => `context of ${file}`,
     existsAtHead: existing,
-    postComment: (issue, body) => comments.push({ issue, body }),
+    postComment: (issue, body) => {
+      events.push('post');
+      if (postFails) {
+        throw new Error('gh issue comment failed');
+      }
+      comments.push({ issue, body });
+    },
     fetchFn: api.fetchFn,
-    sleep: async () => {},
+    sleep: async (ms) => { api.clock.t += ms; },
+    now: () => api.clock.t,
     log: (line) => log.push(line),
-    appendSummary: (text) => summary.push(text),
+    appendSummary: (text) => {
+      events.push('summary');
+      summary.push(text);
+    },
   };
-  const run = () => runReview({ since: '2026-11-26', dryRun, env, maxWaitMs, pollMs: 1000 }, deps);
-  return { run, log, summary, comments };
+  const run = () => runReview({ since: '2026-11-26T18:14:00Z', dryRun, env, deadline: startedAt + maxMs, pollMs: 60000 }, deps);
+  return { run, log, summary, comments, events, api, startedAt };
 }
 
 const Merges = [
@@ -253,13 +274,42 @@ test('another API error fails the run and names the key only by its label', asyn
   assertNoKeyLeak([...h.log, ...h.summary], [KeyOne]);
 });
 
-test('a batch that does not end in time is reported by its id and the key label, exit 0', async () => {
-  const api = fakeApi({ endsAfterPolls: 1000, results: '' });
-  const h = harness({ env: { ANTHROPIC_API_KEYS: `${KeyOne}\n${KeyTwo}` }, api, merges: Merges, maxWaitMs: 3000 });
+test('a batch that does not end in time: its id goes to the summary and the comment, and the run stays inside its deadline', async () => {
+  const api = fakeApi({ endsAfterPolls: 100000, results: '' });
+  const h = harness({
+    env: { ANTHROPIC_API_KEYS: `${KeyOne}\n${KeyTwo}`, DUPLICATE_REVIEW_ISSUE: '77' }, api, merges: Merges, maxMs: 10 * 60000,
+  });
 
   assert.equal(await h.run(), 0);
 
-  assert.ok(h.log.join('\n').includes('Batch msgbatch_1 (key 1 (...a1B9)) did not end in time'), h.log.join('\n'));
+  const message = 'Batch msgbatch_1 (created with key 1 (...a1B9)) did not end before the time limit of this run';
+  assert.ok(h.summary.join('\n').includes(message), h.summary.join('\n'));
+  assert.equal(h.comments.length, 1);
+  assert.ok(h.comments[0].body.includes(message), h.comments[0].body);
+  assert.ok(api.clock.t <= h.startedAt + 10 * 60000, `the run went on to ${(api.clock.t - h.startedAt) / 60000} minutes`);
+  assertNoKeyLeak([...h.log, ...h.summary, h.comments[0].body], [KeyOne, KeyTwo]);
+});
+
+test('the time of the requests counts: a deadline between two polls is not crossed by a slow request', async () => {
+  // each poll costs 1 s of request time and the pause is 60 s: a 130 s deadline allows two polls, not three
+  const api = fakeApi({ endsAfterPolls: 100000, results: '' });
+  const h = harness({ env: { ANTHROPIC_API_KEYS: KeyOne }, api, merges: Merges, maxMs: 130000 });
+
+  assert.equal(await h.run(), 0);
+
+  const polls = api.calls.filter((c) => c.route === 'GET /v1/messages/batches/msgbatch_1').length;
+  assert.ok(polls <= 3, `${polls} polls`);
+  assert.ok(api.clock.t <= h.startedAt + 130000, `${(api.clock.t - h.startedAt) / 1000} s`);
+});
+
+test('a poll that keeps failing is given up at the deadline, not after its back-off', async () => {
+  const api = fakeApi({ pollFailsWith: 503, results: '' });
+  const h = harness({ env: { ANTHROPIC_API_KEYS: KeyOne }, api, merges: Merges, maxMs: 12000 });
+
+  assert.equal(await h.run(), 0);
+
+  assert.ok(h.summary.join('\n').includes('did not end before the time limit'), h.summary.join('\n'));
+  assert.ok(api.clock.t <= h.startedAt + 12000, `${(api.clock.t - h.startedAt) / 1000} s`);
 });
 
 test('a dry run sends nothing and reads no key', async () => {
@@ -294,6 +344,130 @@ test('findings without an issue number stay in the summary', async () => {
   assert.equal(h.comments.length, 0);
   assert.ok(h.summary.join('\n').includes('DUPLICATE_REVIEW_ISSUE is not set'));
   assert.ok(h.summary.join('\n').includes('#11 (feat: the eleventh)'));
+});
+
+
+// --- the intent of a diverging pair ---
+
+test('the intent column decides; the sentence is read only when there is no column', () => {
+  const line = (rest) => `a.cs:1 A | diverging | b.cs:2 B | ${rest}`;
+  const intents = parseVerdictLines([
+    line('oversight | The old one ignores the partial part.'),
+    line('intended | Each caller needs its own answer; no oversight here.'),
+    line('The difference is not intended; it looks like an oversight.'),
+    line('It is not an oversight, the callers differ.'),
+    line("This isn't an oversight."),
+    line('There is no oversight; both are intended.'),
+    line('The new one is an oversight of the author.'),
+  ].join('\n')).map((entry) => entry.intent);
+  assert.deepEqual(intents, ['oversight', 'intended', 'oversight', 'intended', 'intended', 'intended', 'oversight']);
+});
+
+test('a diverging pair is kept for an oversight only, also when "not intended" is written', () => {
+  const kept = keepFindings(parseVerdictLines([
+    'a.cs:1 A | diverging | b.cs:2 B | The difference is not intended; it looks like an oversight.',
+    'a.cs:2 B | diverging | b.cs:3 C | It is not an oversight.',
+    'a.cs:3 C | diverging | b.cs:4 D | oversight | Result differs for partial methods.',
+    'a.cs:4 D | diverging | b.cs:5 E | intended | Different callers.',
+  ].join('\n')));
+  assert.deepEqual(kept.map((entry) => entry.added.name), ['A', 'C']);
+});
+
+test('a pipe in the sentence stays in it when the intent column is there', () => {
+  const [entry] = parseVerdictLines('a.cs:1 A | diverging | b.cs:2 B | oversight | One result | the other result.');
+  assert.equal(entry.intent, 'oversight');
+  assert.equal(entry.note, 'One result | the other result.');
+});
+
+// --- the re-check in main ---
+
+test('a call is not a declaration', () => {
+  const calls = [
+    '        return Name(x);', '        await Name(x);', '        var v = new Name(x);', '        throw Name(x);',
+    '        x = Name(y);', '        else Name(x);', '        yield return Name(x);', '        owner.Name(x);',
+  ];
+  for (const call of calls) {
+    assert.equal(declaresMethod(`class C\n{\n${call}\n}\n`, 'Name'), false, call);
+  }
+});
+
+test('a declaration is one', () => {
+  const declarations = [
+    '    public static bool Name(int x)', '    private Task<int> Name<T>(T x) =>', '    internal static ImmutableArray<string> Name(',
+    '    void Name()', '    public override string Name(int[] x)',
+  ];
+  for (const declaration of declarations) {
+    assert.equal(declaresMethod(`class C\n{\n${declaration}\n}\n`, 'Name'), true, declaration);
+  }
+  assert.equal(declaresMethod('class C { bool Other(int x) => true; }', 'Name'), false);
+});
+
+// --- what the entry script computes ---
+
+test('the default start of the window is seven days before the run, to the minute, in UTC', () => {
+  assert.equal(defaultSince(Date.UTC(2026, 11, 3, 18, 14, 52, 500)), '2026-11-26T18:14:00Z');
+  assert.equal(defaultSince(Date.UTC(2026, 0, 3, 0, 0, 0)), '2025-12-27T00:00:00Z');
+});
+
+test('the head of a pull request is its merge commit and the base is the first parent', () => {
+  const args = candidateArguments('proj', { hash: 'abc123', number: 7, title: 'fix: t' }, 'work');
+  assert.equal(args[args.indexOf('--head') + 1], 'abc123');
+  assert.equal(args[args.indexOf('--base') + 1], 'abc123^1');
+  assert.ok(!args.some((arg) => arg.includes('^2')));
+});
+
+test('the script default, its help and the timeout of the workflow agree on one number', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.resolve(__dirname, '..', '..', '..');
+  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'duplicate-review.yml'), 'utf8');
+  const script = fs.readFileSync(path.join(root, 'scripts', 'human', 'duplicate-review.js'), 'utf8');
+  const timeout = Number(/timeout-minutes: (\d+)/.exec(workflow)[1]);
+  assert.ok(timeout >= DefaultMaxMinutes + 30, `${timeout} minutes is too close to ${DefaultMaxMinutes}`);
+  assert.ok(workflow.includes(`${DefaultMaxMinutes} minutes after it starts`), 'the workflow comment names another number');
+  assert.ok(!/--max-minutes[ =]\d/.test(workflow), 'the workflow overrides the default');
+  assert.ok(script.includes(`default ${DefaultMaxMinutes}`), 'the help names another number');
+});
+
+// --- the comment ---
+
+function manyFindings(count, note) {
+  const lines = [];
+  for (let i = 0; i < count; i++) {
+    lines.push(`a/One.cs:${i + 1} F${i} | duplicate | a/Two.cs:${i + 1} F${i} | ${note}`);
+  }
+  return lines.join('\n');
+}
+
+test('a comment over the limit is cut with a line that counts what is left out', () => {
+  const findings = parseVerdictLines(manyFindings(300, 'x'.repeat(300))).map((entry) => ({ pr: { number: 5, title: 'fix: t' }, entry }));
+  const whole = formatComment(findings, '2026-11-26T18:14:00Z', 1);
+  const cut = formatComment(findings, '2026-11-26T18:14:00Z', 1, CommentLimit);
+  assert.equal(whole.left, 0);
+  assert.ok(whole.text.length > CommentLimit);
+  assert.ok(cut.text.length <= CommentLimit, `${cut.text.length} characters`);
+  assert.ok(cut.left > 0 && cut.left < 300);
+  assert.ok(cut.text.includes(`${cut.left} more findings do not fit in a comment`), cut.text.slice(-300));
+});
+
+test('all findings are in the summary before the comment is posted, also when the comment is cut or cannot be posted', async () => {
+  const answer = manyFindings(300, 'x'.repeat(300));
+  const api = fakeApi({ results: resultLine(11, answer) });
+  const env = { ANTHROPIC_API_KEYS: KeyOne, DUPLICATE_REVIEW_ISSUE: '77' };
+
+  const cut = harness({ env, api, merges: Merges });
+  assert.equal(await cut.run(), 0);
+  assert.ok(cut.comments[0].body.length <= CommentLimit);
+  const summaryText = cut.summary.join('\n');
+  assert.equal(summaryText.split('a/One.cs:').length - 1, 300, 'the summary must list every finding');
+  assert.ok(summaryText.includes('findings were left out of the comment for its size'));
+  assert.ok(cut.events.indexOf('summary') >= 0 && cut.events.indexOf('summary') < cut.events.indexOf('post'), 'summary first');
+
+  const failing = harness({ env, api: fakeApi({ results: resultLine(11, answer) }), merges: Merges, postFails: true });
+  assert.equal(await failing.run(), 1);
+  const failedSummary = failing.summary.join('\n');
+  assert.equal(failedSummary.split('a/One.cs:').length - 1, 300, 'a failed comment must not lose the findings');
+  assert.ok(failedSummary.includes('failed: gh issue comment failed'), failedSummary.slice(-300));
 });
 
 /** Runs every test; returns the number that failed. */
