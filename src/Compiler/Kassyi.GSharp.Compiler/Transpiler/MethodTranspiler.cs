@@ -259,13 +259,13 @@ public static class MethodTranspiler
         StructSourceCollector? structSources)
     {
         var writer = context.Emitter.Writer;
-        foreach (var structSym in group.Structs)
-        {
-            writer.Append("struct ").AppendFullyQualifiedCppName(structSym).AppendLine(";");
-        }
-
         if (structSources == null)
         {
+            foreach (var structSym in group.Structs)
+            {
+                writer.Append("struct ").AppendFullyQualifiedCppName(structSym).AppendLine(";");
+            }
+
             foreach (var structSym in group.Structs)
             {
                 StructTranspiler.WriteStructDefinition(structSym, ref context, StructBodyPlacement.Declaration);
@@ -279,11 +279,20 @@ public static class MethodTranspiler
             return;
         }
 
+        // [WHY] The forward declarations belong to the text of each recorded struct, so that the parts add up to the text
+        // written in front of the method (the function record cuts that prefix off)
+        using var forwards = new SourceWriter();
+        foreach (var structSym in group.Structs)
+        {
+            forwards.Append("struct ").AppendFullyQualifiedCppName(structSym).AppendLine(";");
+        }
+
         var definitions = new List<StructSourcePart>(group.Structs.Length);
         foreach (var structSym in group.Structs)
         {
             var part = StructTranspiler.WriteDefinitionPart(structSym, ref context, isolate: false,
                 StructBodyPlacement.Declaration);
+            part = part with { Text = forwards.ToString() + part.Text };
             writer.Append(part.Text);
             definitions.Add(part);
         }
