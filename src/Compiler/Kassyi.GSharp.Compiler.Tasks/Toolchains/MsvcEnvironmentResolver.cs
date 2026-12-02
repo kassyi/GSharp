@@ -1,3 +1,6 @@
+using System.Security.Cryptography;
+using System.Text;
+
 namespace Kassyi.GSharp.Compiler.Tasks.Toolchains;
 
 /// <summary>
@@ -14,29 +17,34 @@ internal sealed class MsvcEnvironmentResolver(
     bool disableCache,
     string? vswherePathOverride)
 {
-    // Keyed by the architecture and the vswhere override, so that a resolver with another vswhere does not get the
-    // result of the first one
+    // Keyed by the architecture, the vswhere override and the inherited environment: vcvarsall.bat prints the
+    // variables it inherits (CL and _CL_ as they are, PATH, INCLUDE, LIB and LIBPATH with the inherited value
+    // appended), so its output is a function of that environment
     private static readonly ConcurrentDictionary<VcvarsKey, Lazy<Dictionary<string, string>?>> s_vcvarsCache =
         new(VcvarsKeyComparer.Instance);
 
     private readonly ConcurrentDictionary<string, Dictionary<string, string>> _resolvedEnvs =
         new(StringComparer.OrdinalIgnoreCase);
 
-    // The architecture of vcvarsall.bat and the vswhere override (null for the installed one) of a resolution
-    private readonly record struct VcvarsKey(string Architecture, string? Vswhere);
+    // The architecture of vcvarsall.bat, the vswhere override (null for the installed one) and the fingerprint of the
+    // inherited environment of a resolution
+    private readonly record struct VcvarsKey(string Architecture, string? Vswhere, string Environment);
 
-    // Both parts are compared ignoring case, as the file system and vcvarsall.bat do
+    // The architecture and the vswhere override are compared ignoring case, as the file system and vcvarsall.bat do;
+    // the fingerprint is compared exactly, as the values it covers are
     private sealed class VcvarsKeyComparer : IEqualityComparer<VcvarsKey>
     {
         public static readonly VcvarsKeyComparer Instance = new();
 
         public bool Equals(VcvarsKey x, VcvarsKey y) =>
             string.Equals(x.Architecture, y.Architecture, StringComparison.OrdinalIgnoreCase) &&
-            string.Equals(x.Vswhere, y.Vswhere, StringComparison.OrdinalIgnoreCase);
+            string.Equals(x.Vswhere, y.Vswhere, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(x.Environment, y.Environment, StringComparison.Ordinal);
 
         public int GetHashCode(VcvarsKey key) =>
-            unchecked(StringComparer.OrdinalIgnoreCase.GetHashCode(key.Architecture) * 31 +
-                      (key.Vswhere is null ? 0 : StringComparer.OrdinalIgnoreCase.GetHashCode(key.Vswhere)));
+            unchecked((StringComparer.OrdinalIgnoreCase.GetHashCode(key.Architecture) * 31 +
+                       (key.Vswhere is null ? 0 : StringComparer.OrdinalIgnoreCase.GetHashCode(key.Vswhere))) * 31 +
+                      StringComparer.Ordinal.GetHashCode(key.Environment));
     }
 
     /// <summary>
@@ -60,15 +68,18 @@ internal sealed class MsvcEnvironmentResolver(
         string vcvarsArch,
         CancellationToken cancellationToken = default)
     {
+        // One snapshot: the fingerprint of the key and the environment vcvarsall.bat runs in are the same variables
+        var inherited = SnapshotEnvironment();
         if (disableCache)
         {
-            return ResolveVcvarsEnvironment(vcvarsArch, cancellationToken);
+            return ResolveVcvarsEnvironment(vcvarsArch, inherited, cancellationToken);
         }
 
-        var key = new VcvarsKey(vcvarsArch, vswherePathOverride);
+        var key = new VcvarsKey(vcvarsArch, vswherePathOverride, Fingerprint(inherited));
         var entry = s_vcvarsCache.GetOrAdd(
             key,
-            _ => new Lazy<Dictionary<string, string>?>(() => ResolveVcvarsEnvironment(vcvarsArch, cancellationToken)));
+            _ => new Lazy<Dictionary<string, string>?>(
+                () => ResolveVcvarsEnvironment(vcvarsArch, inherited, cancellationToken)));
         try
         {
             return entry.Value;
@@ -160,8 +171,40 @@ internal sealed class MsvcEnvironmentResolver(
         return "unknown";
     }
 
+    // The environment variables of this process, ordered by name (ignoring case)
+    private static KeyValuePair<string, string>[] SnapshotEnvironment()
+    {
+        var variables = Environment.GetEnvironmentVariables();
+        var snapshot = new List<KeyValuePair<string, string>>(variables.Count);
+        foreach (System.Collections.DictionaryEntry entry in variables)
+        {
+            snapshot.Add(new KeyValuePair<string, string>((string)entry.Key, entry.Value as string ?? string.Empty));
+        }
+
+        snapshot.Sort(static (a, b) =>
+        {
+            var byName = StringComparer.OrdinalIgnoreCase.Compare(a.Key, b.Key);
+            return byName != 0 ? byName : string.CompareOrdinal(a.Key, b.Key);
+        });
+        return snapshot.ToArray();
+    }
+
+    // The SHA-256 of the snapshot written as name=value lines
+    private static string Fingerprint(KeyValuePair<string, string>[] snapshot)
+    {
+        var text = new StringBuilder();
+        foreach (var variable in snapshot)
+        {
+            text.Append(variable.Key).Append('=').Append(variable.Value).Append('\n');
+        }
+
+        using var sha256 = SHA256.Create();
+        return BitConverter.ToString(sha256.ComputeHash(Encoding.UTF8.GetBytes(text.ToString())));
+    }
+
     private Dictionary<string, string>? ResolveVcvarsEnvironment(
         string vcvarsArch,
+        KeyValuePair<string, string>[] inherited,
         CancellationToken cancellationToken)
     {
         var vswhere = LocateVswhere();
@@ -182,7 +225,7 @@ internal sealed class MsvcEnvironmentResolver(
             return null;
         }
 
-        return RunVcvars(vcvarsPath, vcvarsArch, cancellationToken);
+        return RunVcvars(vcvarsPath, vcvarsArch, inherited, cancellationToken);
     }
 
     private string? LocateVswhere()
@@ -222,6 +265,7 @@ internal sealed class MsvcEnvironmentResolver(
     private Dictionary<string, string>? RunVcvars(
         string vcvarsPath,
         string vcvarsArch,
+        KeyValuePair<string, string>[] inherited,
         CancellationToken cancellationToken)
     {
         var envStartInfo = new ProcessStartInfo
@@ -230,12 +274,17 @@ internal sealed class MsvcEnvironmentResolver(
             Arguments = $"/c \"set VSCMD_SKIP_SENDTELEMETRY=1 && call \"{vcvarsPath}\" {vcvarsArch} >nul && set\"",
             UseShellExecute = false,
             RedirectStandardOutput = true,
-            CreateNoWindow = true,
-            EnvironmentVariables =
-            {
-                ["VSCMD_SKIP_SENDTELEMETRY"] = "1"
-            }
+            CreateNoWindow = true
         };
+
+        // The environment the fingerprint was taken from, so that the output is the one the cache key stands for
+        envStartInfo.EnvironmentVariables.Clear();
+        foreach (var variable in inherited)
+        {
+            envStartInfo.EnvironmentVariables[variable.Key] = variable.Value;
+        }
+
+        envStartInfo.EnvironmentVariables["VSCMD_SKIP_SENDTELEMETRY"] = "1";
 
         var envResult = processRunner.Run(envStartInfo, cancellationToken);
         return envResult.ExitCode == 0 ? ParseEnvironment(envResult.StandardOutput) : null;
