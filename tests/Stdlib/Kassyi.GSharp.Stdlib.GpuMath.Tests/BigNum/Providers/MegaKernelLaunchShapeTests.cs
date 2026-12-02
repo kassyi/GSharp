@@ -27,7 +27,7 @@ public class MegaKernelLaunchShapeTests
     // InverseSqrtMega must launch with the rule-clamped GridDim (up to DeviceSmCount), not a single block;
     // otherwise numerical output still matches via grid-stride loops while multi-SM parallelism is lost.
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
-    //         CooperativeMegaKernelLauncher.cs:75
+    //         CooperativeMegaKernelLauncher.cs:InverseSqrtMega
     //         `gridDimX: shape.GridDim` -> `gridDimX: 1u`
     // input: numWords = 60, marginWords = 6, smCount = 3, override [256] (or [768] / [512])
     [SkippableTheory]
@@ -65,7 +65,7 @@ public class MegaKernelLaunchShapeTests
     // ReciprocalMega must launch with the rule-clamped GridDim (up to DeviceSmCount), not a single block;
     // otherwise numerical output still matches via grid-stride loops while multi-SM parallelism is lost.
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
-    //         CooperativeMegaKernelLauncher.cs:120
+    //         CooperativeMegaKernelLauncher.cs:ReciprocalMega
     //         `gridDimX: shape.GridDim` -> `gridDimX: 1u`
     // input: numWords = 58, targetBits = 3200, smCount = 3, override [256] (or [768] / [512])
     [SkippableTheory]

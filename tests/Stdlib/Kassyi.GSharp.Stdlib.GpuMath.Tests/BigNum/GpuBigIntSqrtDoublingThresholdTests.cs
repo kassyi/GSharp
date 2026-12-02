@@ -43,7 +43,7 @@ public class GpuBigIntSqrtDoublingThresholdTests
 
     // Sqrt is the floor on both sides of the threshold, and a root of r words takes the doubling exactly when r is
     // above the threshold (7: at 6 and 7 the mega-kernel, at 8 the doubling; 0: always; int.MaxValue: never).
-    // mutant: GpuBigIntDivRem.Sqrt.cs:127 `>` -> `>=` (threshold 7, root 7 counts a run)
+    // mutant: GpuBigIntDivRem.Sqrt.cs:SqrtFloor `>` -> `>=` (threshold 7, root 7 counts a run)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [MemberData(nameof(ThresholdInputs))]
@@ -85,8 +85,8 @@ public class GpuBigIntSqrtDoublingThresholdTests
     // root of 5957 words takes the doubling, and both give the floor for the operands at the ends of the range: bit
     // length 64r and 64r - 1, all ones, the lowest value, the square of the largest root and one below it, and a
     // negative D in a wide stage.
-    // mutant: GpuWorkspace.cs:150 `} = 5956;` -> `} = 5955;` (5956 counts a doubling run)
-    // mutant: GpuBigIntDivRem.Sqrt.cs:127 `>` -> `>=` (5956 counts a doubling run)
+    // mutant: GpuWorkspace.cs:SqrtPrecisionDoublingThresholdWords `} = 5956;` -> `} = 5955;` (5956 counts a doubling run)
+    // mutant: GpuBigIntDivRem.Sqrt.cs:SqrtFloor `>` -> `>=` (5956 counts a doubling run)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [MemberData(nameof(DefaultThresholdInputs))]
@@ -108,7 +108,7 @@ public class GpuBigIntSqrtDoublingThresholdTests
     }
 
     // The threshold is a word count: a negative value is rejected and the previous value stays.
-    // mutant: GpuWorkspace.cs:147 `ArgumentOutOfRangeException.ThrowIfNegative(value)` removed
+    // mutant: GpuWorkspace.cs:SqrtPrecisionDoublingThresholdWords `ArgumentOutOfRangeException.ThrowIfNegative(value)` removed
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void SqrtPrecisionDoublingThresholdWords_NegativeValue_ThrowsAndKeepsTheValue()
@@ -168,7 +168,7 @@ public class GpuBigIntSqrtDoublingThresholdTests
 
     // A new workspace starts at the documented default of 5956 root words, the largest root whose mega-kernel
     // transforms fit 65536 points.
-    // mutant: GpuWorkspace.cs:150 `} = 5956;` -> `} = 5955;`
+    // mutant: GpuWorkspace.cs:SqrtPrecisionDoublingThresholdWords `} = 5956;` -> `} = 5955;`
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
     public void SqrtPrecisionDoublingThresholdWords_NewWorkspace_Is5956()
