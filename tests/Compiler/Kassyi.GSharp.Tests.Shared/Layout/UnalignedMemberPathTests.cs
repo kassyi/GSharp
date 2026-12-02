@@ -171,4 +171,55 @@ public class UnalignedMemberPathTests
         Assert.IsType<ElementAccessExpressionSyntax>(path.Base);
         Assert.Equal(["In", "I"], path.Members.Select(static field => field.Name));
     }
+
+    // A computed property is a call of its getter or setter, not a name that the path can select: it ends the path, and
+    // the field that holds it is not bound as an unaligned base
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void UnalignedMemberPath_TryFind_ComputedProperty_EndsThePath()
+    {
+        const string ComputedSource = """
+            using System.Runtime.InteropServices;
+
+            public struct ComputedInner
+            {
+                public int X;
+                public int[] Raw;
+                public int Twice => X * 2;
+                public int Value { get => X; set => X = value; }
+                public int[] Items => Raw;
+            }
+
+            [StructLayout(LayoutKind.Sequential, Pack = 1)]
+            public struct ComputedOuter { public byte A; public ComputedInner Inner; }
+
+            public static class Stores
+            {
+                public static int Run(ComputedOuter[] d)
+                {
+                    d[0].Inner.X = 1;
+                    d[0].Inner.Value = 2;
+                    d[0].Inner.Value += 3;
+                    return d[0].Inner.Twice + d[0].Inner.Items.Length;
+                }
+            }
+            """;
+        var compilation = RoslynTestUtility.CreateCompilation(ComputedSource);
+        var tree = compilation.SyntaxTrees.Last();
+        var model = compilation.GetSemanticModel(tree);
+        var run = tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>().Single(static m => m.Identifier.Text == "Run");
+        var assignments = run.DescendantNodes().OfType<AssignmentExpressionSyntax>().ToArray();
+        var reads = tree.GetRoot().DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+            .Where(static access => access.Name.Identifier.Text is "Twice" or "Items")
+            .ToArray();
+
+        var field = UnalignedMemberPath.TryFind(assignments[0].Left, model, s_cudaDialect, out var fieldPath);
+        var setter = UnalignedMemberPath.TryFind(assignments[1].Left, model, s_cudaDialect, out _);
+        var compound = UnalignedMemberPath.TryFind(assignments[2].Left, model, s_cudaDialect, out _);
+        var readTwice = UnalignedMemberPath.TryFind(reads[0], model, s_cudaDialect, out _);
+        var readItems = UnalignedMemberPath.TryFind(reads[1], model, s_cudaDialect, out _);
+
+        Assert.Equal((true, false, false, false, false), (field, setter, compound, readTwice, readItems));
+        Assert.Equal(["Inner", "X"], fieldPath.Members.Select(static member => member.Name));
+    }
 }

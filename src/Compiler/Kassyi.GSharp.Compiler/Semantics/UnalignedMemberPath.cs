@@ -96,7 +96,12 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
         return false;
     }
 
-    // A field or an auto-property of a struct: a member of its native layout when it has a slot there
-    private static bool IsInstanceMember(ISymbol symbol) =>
-        symbol is IFieldSymbol { IsStatic: false, IsConst: false } or IPropertySymbol { IsStatic: false };
+    // A field or an auto-property of a struct: a member of its native layout, selected by name. A computed property is a
+    // call of its getter and ends the path: the member access is not written as a name
+    private static bool IsInstanceMember(ISymbol symbol) => symbol switch
+    {
+        IFieldSymbol { IsStatic: false, IsConst: false } => true,
+        IPropertySymbol { IsStatic: false, IsIndexer: false } property => StructAbiMembers.IsAutoProperty(property),
+        _ => false,
+    };
 }
