@@ -186,9 +186,9 @@ public sealed class FloatWhereDeviceCountTests : IDisposable
     {
         // P: System.Linq divides only the elements, so a zero divisor over a Where that selects nothing divides
         // nothing: Count 0 and Sum 0.
-        // mutant: ZeroDivisorCheck.cs:28 `if (count.Read(workspace) > 0)` -> `if (count.Capacity > 0)`
+        // mutant: ZeroDivisorCheck.cs:33 `if (count.Read(workspace) == 0)` -> `if (count.Capacity == 0)`
         // input: SelectDivide
-        // mutant: FloatVectorUnaryExpressions.cs:237 the `if (divisor == 0)` check moved back before the count is read
+        // mutant: FloatVectorDivByUInt32Expression.cs:25 the `if (divisor == 0)` check moved back before the count is read
         // input: SelectDivideByUInt32
         var array = CreateArray([1, 2, 3]);
 
@@ -207,11 +207,11 @@ public sealed class FloatWhereDeviceCountTests : IDisposable
     public void ScalarDivision_ZeroDivisorAfterWhereSelectingSome_ThrowsDivideByZeroException(string operation)
     {
         // P: a zero divisor throws as soon as one element is divided, as System.Linq does (one of three selected).
-        // mutant: ZeroDivisorCheck.cs:30 `throw new DivideByZeroException();` removed
+        // mutant: ZeroDivisorCheck.cs:38 `PendingThrows.RecordOrThrow(0, new DivideByZeroException());` removed
         // input: SelectDivide
-        // mutant: FloatVectorUnaryExpressions.cs:231 `if (count == 0)` -> `if (count <= 1)`
+        // mutant: FloatVectorDivByUInt32Expression.cs:19 `if (count == 0)` -> `if (count <= 1)`
         // input: SelectDivideByUInt32
-        // equivalent: removing the check at FloatVectorUnaryExpressions.cs:237 `if (divisor == 0)`; the element
+        // equivalent: removing the check at FloatVectorDivByUInt32Expression.cs:25 `if (divisor == 0)`; the element
         // division throws the same exception
         var array = CreateArray([-3, 1, 2]);
 
@@ -244,10 +244,10 @@ public sealed class FloatWhereDeviceCountTests : IDisposable
     {
         // P: the zero divisor handling leaves the division by a non-zero divisor as it was: the sum of [6, 9] divided
         // by 3 or 1 (exact in the significand).
-        // mutant: FloatVectorBinaryScalarExpressions.cs:66 `DispatchKernel(workspace, operands, (uint)elements);`
+        // mutant: FloatVectorBinaryScalarExpressions.cs:70 `DispatchKernel(workspace, operands, (uint)elements);`
         // removed
         // input: SelectDivide
-        // mutant: FloatVectorUnaryExpressions.cs:237 `if (divisor == 0)` -> `if (divisor == 1)`
+        // mutant: FloatVectorDivByUInt32Expression.cs:25 `if (divisor == 0)` -> `if (divisor == 1)`
         // input: SelectDivideByUInt32 by 1 (DivideByZeroException)
         var array = CreateArray([6, -3, 9]);
 

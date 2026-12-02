@@ -9,12 +9,12 @@ public class KernelGraphHandlerTests
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.Boundary)]
-    // mutant: KernelGraphHandler.cs:69 `elements + blockSize - 1` -> `elements + blockSize + 1`
+    // mutant: KernelGraphHandler.cs:70 `elements + blockSize - 1` -> `elements + blockSize + 1`
     // (one block too many at exact multiples: 256 -> 2, 512 -> 3)
     [InlineData(256, 256u, 1u)]
     [InlineData(512, 256u, 2u)]
     [InlineData(1024, 1024u, 1u)]
-    // mutant: L70 `gridSize == 0` -> `!= 0`, L71 block removed (an empty input would launch zero blocks)
+    // mutant: L71 `gridSize == 0` -> `!= 0`, L72 block removed (an empty input would launch zero blocks)
     [InlineData(0, 256u, 1u)]
     [InlineData(1, 256u, 1u)]
     [InlineData(255, 256u, 1u)]
