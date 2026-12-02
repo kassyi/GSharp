@@ -9,11 +9,17 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 internal static class StructPropertyEmitter
 {
     /// <summary>Writes the getter and the setter of <paramref name="property"/> that its plan has.</summary>
-    public static void WriteAccessors(IPropertySymbol property, ref TranspileContext context)
+    /// <remarks>
+    /// <paramref name="placement"/> <see cref="StructBodyPlacement.Declaration"/> writes only the declarations, inside
+    /// the struct, and <see cref="StructBodyPlacement.Definition"/> the definitions outside it
+    /// (<c>__device__ inline T S::name() const { ... }</c>), for the structs of a cycle.
+    /// </remarks>
+    public static void WriteAccessors(IPropertySymbol property, ref TranspileContext context,
+        StructBodyPlacement placement = StructBodyPlacement.Inline)
     {
         var plan = StructPropertyPlanner.Plan(property, context.Query.SemanticModel.Compilation);
-        WriteGetter(property, plan, ref context);
-        WriteSetter(property, plan, ref context);
+        WriteGetter(property, plan, placement, ref context);
+        WriteSetter(property, plan, placement, ref context);
     }
 
     // __device__ inline <type> <property name>() [const] { <getter body> }
@@ -21,7 +27,8 @@ internal static class StructPropertyEmitter
     // body resolve to the members of the struct, and a read elsewhere only appends the call
     // (PropertyAccessorCall). A getter that may change its struct is not const (#610); C# calls it on a copy of a
     // readonly receiver, which the call writes (PropertyAccessorCall.PlanCopyType).
-    private static void WriteGetter(IPropertySymbol property, in StructPropertyPlan plan, ref TranspileContext context)
+    private static void WriteGetter(IPropertySymbol property, in StructPropertyPlan plan, StructBodyPlacement placement,
+        ref TranspileContext context)
     {
         if (plan.Getter.Body == PropertyAccessorBody.None)
         {
@@ -30,9 +37,18 @@ internal static class StructPropertyEmitter
 
         context.Emitter.Writer.Append("__device__ inline ");
         context.Emitter.Dialect.AppendType(ref context, property.Type);
-        context.Emitter.Writer.Append(' ')
+        context.Emitter.Writer.Append(' ');
+        AppendQualifier(property, placement, ref context);
+        context.Emitter.Writer
             .AppendCppName(CppNameResolver.Resolve(property, property.Name, context.Emitter.Dialect))
-            .Append(plan.IsConstGetter ? "() const " : "() ");
+            .Append(plan.IsConstGetter ? "() const" : "()");
+        if (placement == StructBodyPlacement.Declaration)
+        {
+            context.Emitter.Writer.AppendLine(";");
+            return;
+        }
+
+        context.Emitter.Writer.Append(' ');
 
         if (plan.Getter.Body == PropertyAccessorBody.ReadsBackingField)
         {
@@ -41,6 +57,16 @@ internal static class StructPropertyEmitter
         else
         {
             TranspileWrittenBody(plan.Getter, isVoidExpression: false, ref context);
+        }
+    }
+
+    // <struct>:: before the name of an accessor defined outside the struct
+    private static void AppendQualifier(IPropertySymbol property, StructBodyPlacement placement,
+        ref TranspileContext context)
+    {
+        if (placement == StructBodyPlacement.Definition)
+        {
+            context.Emitter.Writer.AppendFullyQualifiedCppName(property.ContainingType).Append("::");
         }
     }
 
@@ -58,20 +84,29 @@ internal static class StructPropertyEmitter
     // __device__ inline void <property name>(<type> <value parameter>) { <setter body> }
     // [WHY] The setter overloads the C++ name of the property with one parameter, so assignments and object / `with`
     // initializers call it by appending `(<rhs>)` after the member name (PropertyAccessorCall).
-    private static void WriteSetter(IPropertySymbol property, in StructPropertyPlan plan, ref TranspileContext context)
+    private static void WriteSetter(IPropertySymbol property, in StructPropertyPlan plan, StructBodyPlacement placement,
+        ref TranspileContext context)
     {
         if (plan.Setter.Body == PropertyAccessorBody.None || plan.ValueParameter is not { } valueParameter)
         {
             return;
         }
 
-        context.Emitter.Writer.Append("__device__ inline void ")
+        context.Emitter.Writer.Append("__device__ inline void ");
+        AppendQualifier(property, placement, ref context);
+        context.Emitter.Writer
             .AppendCppName(CppNameResolver.Resolve(property, property.Name, context.Emitter.Dialect));
         using (context.Emitter.Writer.Parentheses())
         {
             context.Emitter.Dialect.AppendType(ref context, property.Type);
             context.Emitter.Writer.Append(' ');
             CppNameResolver.AppendSymbolName(valueParameter, ref context);
+        }
+
+        if (placement == StructBodyPlacement.Declaration)
+        {
+            context.Emitter.Writer.AppendLine(";");
+            return;
         }
 
         context.Emitter.Writer.Append(' ');

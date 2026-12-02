@@ -148,39 +148,73 @@ internal static class StructOrdering
     /// <summary>
     /// Topologically sorts referenced structs so that dependent nested structs are declared first in C++: the
     /// structs of the fields, type arguments and conversions, and the structs that the emitted bodies name
-    /// (<see cref="StructBodyDependencies"/>), whose constructors those bodies call.
+    /// (<see cref="StructBodyDependencies"/>), whose constructors those bodies call. It is the structs of
+    /// <see cref="GetEmissionGroups(IEnumerable{INamedTypeSymbol}, Compilation)"/> in order.
     /// </summary>
     public static ImmutableArray<INamedTypeSymbol> GetTopologicallySortedStructs(
+        IEnumerable<INamedTypeSymbol> usedStructs, Compilation compilation)
+    {
+        var sorted = ImmutableArray.CreateBuilder<INamedTypeSymbol>();
+        foreach (var group in GetEmissionGroups(usedStructs, compilation))
+        {
+            sorted.AddRange(group.Structs);
+        }
+
+        return sorted.ToImmutable();
+    }
+
+    /// <summary>The emission groups of the structs registered in the current context.</summary>
+    public static ImmutableArray<StructEmissionGroup> GetEmissionGroups(ref TranspileContext context)
+        => GetEmissionGroups(context.Query.UsedStructs, context.Query.SemanticModel.Compilation);
+
+    /// <summary>
+    /// Groups the registered structs for emission, dependencies first. A struct that no other struct depends on
+    /// through a cycle is a group of its own, emitted whole as before. Structs that depend on each other through a cycle
+    /// (a getter of one creating the other and the reverse) are one group that
+    /// <see cref="StructEmissionGroup.DefersBodies"/>: C++ needs each type declared before a body names it and each body
+    /// after every definition, so the group is written as forward declarations, definitions with the bodies only
+    /// declared, then the bodies.
+    /// </summary>
+    /// <remarks>
+    /// The groups are the strongly connected components of the graph of all dependencies (fields, type arguments,
+    /// conversions, emitted bodies), found without recursion (Tarjan), in the order of the old depth-first sort for
+    /// structs outside a cycle. Inside a group the structs follow the edges that need the complete type (fields and
+    /// type arguments), which C# keeps free of cycles.
+    /// </remarks>
+    public static ImmutableArray<StructEmissionGroup> GetEmissionGroups(
         IEnumerable<INamedTypeSymbol> usedStructs, Compilation compilation)
     {
         // [WHY] CUDA C++ requires full struct definitions in dependency order before value-type usage as fields.
         var structSet = usedStructs as ISet<INamedTypeSymbol> ??
                         new HashSet<INamedTypeSymbol>(usedStructs, SymbolEqualityComparer.Default);
-        var state = new SortState(structSet, compilation);
+        var tarjan = new ComponentSearch(structSet, compilation);
         foreach (var s in structSet)
         {
-            Visit(s, state);
+            tarjan.Visit(s);
         }
 
-        return state.Result.ToImmutable();
+        return tarjan.Groups.ToImmutable();
     }
 
-    // Adds s to the result after every registered struct it depends on (depth-first post-order)
-    private static void Visit(INamedTypeSymbol s, SortState state)
+    // The registered structs that s depends on, in the order the old sort visited them. fullTypeOnly keeps the edges
+    // that need the complete type of the other struct (fields and type arguments)
+    private static List<INamedTypeSymbol> GetDependencies(INamedTypeSymbol s, ISet<INamedTypeSymbol> structSet,
+        Compilation compilation, bool fullTypeOnly)
     {
-        if (state.Visited.Contains(s) || !state.Visiting.Add(s))
-        {
-            return;
-        }
-
+        var dependencies = new List<INamedTypeSymbol>();
         foreach (var typeArgument in s.TypeArguments)
         {
-            VisitDependency(typeArgument, s, state);
+            AddDependency(typeArgument, s, structSet, dependencies);
         }
 
         foreach (var member in StructAbiMembers.Get(s))
         {
-            VisitDependency(member.Type, s, state);
+            AddDependency(member.Type, s, structSet, dependencies);
+        }
+
+        if (fullTypeOnly)
+        {
+            return dependencies;
         }
 
         // The other type of a conversion comes first: the conversion functions after the struct use its value, and
@@ -195,44 +229,152 @@ internal static class StructOrdering
                 continue;
             }
 
-            VisitDependency(conversion.ReturnType, s, state);
+            AddDependency(conversion.ReturnType, s, structSet, dependencies);
             foreach (var parameter in conversion.Parameters)
             {
-                VisitDependency(parameter.Type, s, state);
+                AddDependency(parameter.Type, s, structSet, dependencies);
             }
         }
 
-        // [WHY] A body that creates another struct calls its constructor function, which C++ needs declared first. A
-        // cycle of bodies (each constructor creating the other struct) is cut where it closes; the function written
-        // first then calls one that is not declared yet
-        foreach (var (bodyType, _) in StructBodyDependencies.Get(s, state.Compilation))
+        // [WHY] A body that creates another struct calls its constructor function, which C++ needs declared first
+        foreach (var (bodyType, _) in StructBodyDependencies.Get(s, compilation))
         {
-            VisitDependency(bodyType, s, state);
+            AddDependency(bodyType, s, structSet, dependencies);
         }
 
-        state.Visiting.Remove(s);
-        state.Visited.Add(s);
-        state.Result.Add(s);
+        return dependencies;
     }
 
-    // [WHY] The owner itself is skipped: visiting it again while it is being visited would return at once anyway.
-    private static void VisitDependency(ITypeSymbol type, INamedTypeSymbol owner, SortState state)
+    // [WHY] The owner itself is skipped: it depends on itself in no useful way
+    private static void AddDependency(ITypeSymbol type, INamedTypeSymbol owner, ISet<INamedTypeSymbol> structSet,
+        List<INamedTypeSymbol> dependencies)
     {
-        if (TryGetUserStruct(type, out var dep) && !dep.IsEqualTo(owner) && state.StructSet.Contains(dep))
+        if (TryGetUserStruct(type, out var dep) && !dep.IsEqualTo(owner) && structSet.Contains(dep))
         {
-            Visit(dep, state);
+            dependencies.Add(dep);
         }
     }
 
-    // The structs to sort, the structs done and on the current path, and the sorted result
-    private sealed class SortState(ISet<INamedTypeSymbol> structSet, Compilation compilation)
+    // Tarjan's strongly connected components with an explicit stack, so that the depth of the struct graph does not
+    // matter. A component is complete after every component it depends on, which is the emission order
+    private sealed class ComponentSearch(ISet<INamedTypeSymbol> structSet, Compilation compilation)
     {
-        public ISet<INamedTypeSymbol> StructSet { get; } = structSet;
-        public Compilation Compilation { get; } = compilation;
-        public HashSet<INamedTypeSymbol> Visited { get; } = new(SymbolEqualityComparer.Default);
-        public HashSet<INamedTypeSymbol> Visiting { get; } = new(SymbolEqualityComparer.Default);
-        public ImmutableArray<INamedTypeSymbol>.Builder Result { get; } =
-            ImmutableArray.CreateBuilder<INamedTypeSymbol>();
+        private readonly Dictionary<INamedTypeSymbol, int> _index = new(SymbolEqualityComparer.Default);
+        private readonly Dictionary<INamedTypeSymbol, int> _lowLink = new(SymbolEqualityComparer.Default);
+        private readonly HashSet<INamedTypeSymbol> _onStack = new(SymbolEqualityComparer.Default);
+        private readonly Stack<INamedTypeSymbol> _stack = new();
+
+        public ImmutableArray<StructEmissionGroup>.Builder Groups { get; } =
+            ImmutableArray.CreateBuilder<StructEmissionGroup>();
+
+        public void Visit(INamedTypeSymbol root)
+        {
+            if (_index.ContainsKey(root))
+            {
+                return;
+            }
+
+            var work = new Stack<(INamedTypeSymbol Struct, List<INamedTypeSymbol> Edges, int Next)>();
+            Enter(root, work);
+            while (work.Count > 0)
+            {
+                var (current, edges, next) = work.Pop();
+                if (next < edges.Count)
+                {
+                    work.Push((current, edges, next + 1));
+                    var dependency = edges[next];
+                    if (!_index.ContainsKey(dependency))
+                    {
+                        Enter(dependency, work);
+                    }
+                    else if (_onStack.Contains(dependency))
+                    {
+                        _lowLink[current] = Math.Min(_lowLink[current], _index[dependency]);
+                    }
+
+                    continue;
+                }
+
+                if (_lowLink[current] == _index[current])
+                {
+                    Groups.Add(CompleteComponent(current));
+                }
+
+                if (work.Count > 0)
+                {
+                    var parent = work.Peek().Struct;
+                    _lowLink[parent] = Math.Min(_lowLink[parent], _lowLink[current]);
+                }
+            }
+        }
+
+        private void Enter(INamedTypeSymbol s, Stack<(INamedTypeSymbol, List<INamedTypeSymbol>, int)> work)
+        {
+            _index[s] = _index.Count;
+            _lowLink[s] = _index[s];
+            _stack.Push(s);
+            _onStack.Add(s);
+            work.Push((s, GetDependencies(s, structSet, compilation, fullTypeOnly: false), 0));
+        }
+
+        private StructEmissionGroup CompleteComponent(INamedTypeSymbol head)
+        {
+            var members = new List<INamedTypeSymbol>();
+            INamedTypeSymbol member;
+            do
+            {
+                member = _stack.Pop();
+                _onStack.Remove(member);
+                members.Add(member);
+            }
+            while (!member.IsEqualTo(head));
+
+            if (members.Count == 1)
+            {
+                return new StructEmissionGroup([head], DefersBodies: false);
+            }
+
+            return new StructEmissionGroup(OrderByCompleteTypes(members), DefersBodies: true);
+        }
+
+        // The structs of a cycle ordered by the edges that need a complete type (depth-first post-order)
+        private ImmutableArray<INamedTypeSymbol> OrderByCompleteTypes(List<INamedTypeSymbol> members)
+        {
+            var group = new HashSet<INamedTypeSymbol>(members, SymbolEqualityComparer.Default);
+            var ordered = ImmutableArray.CreateBuilder<INamedTypeSymbol>(members.Count);
+            var done = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
+            // Members come off the Tarjan stack last-entered first; the order of entry is the old visit order
+            members.Reverse();
+            foreach (var start in members)
+            {
+                if (done.Contains(start))
+                {
+                    continue;
+                }
+
+                var work = new Stack<(INamedTypeSymbol Struct, List<INamedTypeSymbol> Edges, int Next)>();
+                done.Add(start);
+                work.Push((start, GetDependencies(start, group, compilation, fullTypeOnly: true), 0));
+                while (work.Count > 0)
+                {
+                    var (current, edges, next) = work.Pop();
+                    if (next < edges.Count)
+                    {
+                        work.Push((current, edges, next + 1));
+                        if (done.Add(edges[next]))
+                        {
+                            work.Push((edges[next], GetDependencies(edges[next], group, compilation, fullTypeOnly: true), 0));
+                        }
+
+                        continue;
+                    }
+
+                    ordered.Add(current);
+                }
+            }
+
+            return ordered.MoveToImmutable();
+        }
     }
 
     private static bool TryGetUserStruct(ITypeSymbol? typeSymbol, [NotNullWhen(true)] out INamedTypeSymbol? namedStruct)

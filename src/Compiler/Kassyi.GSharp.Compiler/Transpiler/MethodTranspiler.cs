@@ -221,18 +221,28 @@ public static class MethodTranspiler
         SortComparisonMembers.WriteDefinitions(ref context);
 
         context.Emitter.Writer = mainWriter;
-        var sortedStructs = StructOrdering.GetTopologicallySortedStructs(ref context);
-        foreach (var structSym in sortedStructs)
+        foreach (var group in StructOrdering.GetEmissionGroups(ref context))
         {
-            if (structSources == null)
+            // [WHY] The three stages of a cycle of bodies are recorded as the definition of each struct with its bodies
+            // apart (StructSourcePart.DeferredText); an export does not record them yet
+            if (group.DefersBodies)
             {
-                StructTranspiler.WriteStructDefinition(structSym, ref context);
+                WriteDeferredGroup(group, ref context, structSources);
                 continue;
             }
 
-            var part = StructTranspiler.WriteDefinitionPart(structSym, ref context, isolate: false);
-            mainWriter.Append(part.Text);
-            structSources.Definitions.Add(part);
+            foreach (var structSym in group.Structs)
+            {
+                if (structSources == null)
+                {
+                    StructTranspiler.WriteStructDefinition(structSym, ref context);
+                    continue;
+                }
+
+                var part = StructTranspiler.WriteDefinitionPart(structSym, ref context, isolate: false);
+                mainWriter.Append(part.Text);
+                structSources.Definitions.Add(part);
+            }
         }
 
         // The structs that the definitions name (a constructor's parameter, an operator's result) without the method
@@ -240,6 +250,55 @@ public static class MethodTranspiler
         if (structSources != null)
         {
             StructTranspiler.WriteDiscoveredDefinitions(ref context, structSources);
+        }
+    }
+
+    // struct <name>; for each struct of the cycle, then each definition with its member functions only declared, then
+    // each struct's bodies (StructEmissionGroup.DefersBodies)
+    private static void WriteDeferredGroup(in StructEmissionGroup group, ref TranspileContext context,
+        StructSourceCollector? structSources)
+    {
+        var writer = context.Emitter.Writer;
+        foreach (var structSym in group.Structs)
+        {
+            writer.Append("struct ").AppendFullyQualifiedCppName(structSym).AppendLine(";");
+        }
+
+        if (structSources == null)
+        {
+            foreach (var structSym in group.Structs)
+            {
+                StructTranspiler.WriteStructDefinition(structSym, ref context, StructBodyPlacement.Declaration);
+            }
+
+            foreach (var structSym in group.Structs)
+            {
+                StructTranspiler.WriteStructDefinition(structSym, ref context, StructBodyPlacement.Definition);
+            }
+
+            return;
+        }
+
+        var definitions = new List<StructSourcePart>(group.Structs.Length);
+        foreach (var structSym in group.Structs)
+        {
+            var part = StructTranspiler.WriteDefinitionPart(structSym, ref context, isolate: false,
+                StructBodyPlacement.Declaration);
+            writer.Append(part.Text);
+            definitions.Add(part);
+        }
+
+        foreach (var part in definitions)
+        {
+            var bodies = StructTranspiler.WriteDefinitionPart(part.Type, ref context, isolate: false,
+                StructBodyPlacement.Definition);
+            writer.Append(bodies.Text);
+            structSources.Definitions.Add(part with
+            {
+                DeferredText = bodies.Text,
+                Failed = part.Failed || bodies.Failed,
+                InternalError = part.InternalError.Length > 0 ? part.InternalError : bodies.InternalError
+            });
         }
     }
 
