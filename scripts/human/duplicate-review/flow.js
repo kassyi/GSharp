@@ -14,6 +14,9 @@ const CharsPerToken = 4;
 const BatchDollarsPerMillionIn = 1;
 const BatchDollarsPerMillionOut = 5;
 const OutputTokensPerPullRequest = 3400;
+// The job summary of a step is limited to 1 MiB; stop well before it. The whole report goes to a file that the workflow uploads.
+const SummaryLimitBytes = 900000;
+const ArtifactName = 'duplicate-review-report';
 const SkipMessage = (tried) => `Duplicate review skipped: no API credit (${tried} keys tried).`;
 
 /** The size and the cost of a run, as the dry run prints them. */
@@ -53,7 +56,7 @@ const CommentLimit = 65000;
 
 /**
  * The text that lists the findings. With a `limit`, the findings that do not fit are left out and a last line says how
- * many (they stay in the job summary, which is written first).
+ * many (they stay in the report that is written first, the artifact of the run).
  * @returns {{text: string, left: number}}
  */
 function formatComment(findings, since, reviewed, limit = Infinity) {
@@ -76,7 +79,7 @@ function formatComment(findings, since, reviewed, limit = Infinity) {
   }
   const left = findings.length - used;
   if (left > 0) {
-    lines.push(`- ${left} more findings do not fit in a comment; they are in the job summary of this run.`);
+    lines.push(`- ${left} more findings do not fit in a comment; they are in the artifact ${ArtifactName} of this run.`);
   }
   lines.push('', tail);
   return { text: lines.join('\n'), left };
@@ -87,7 +90,8 @@ function formatComment(findings, since, reviewed, limit = Infinity) {
  * other failure.
  * @param {{since: string, dryRun: boolean, env: Record<string, string | undefined>, deadline: number, pollMs: number}} options
  *   `deadline` is a wall-clock time (ms since the epoch) fixed when the process started: candidates, requests and waits all count against it
- * @param {object} deps listMerges, candidatesFor, readContext, existsAtHead, postComment, fetchFn, sleep, now, log, appendSummary, prompt
+ * @param {object} deps listMerges, candidatesFor, readContext, existsAtHead, postComment, fetchFn, sleep, now, log, appendSummary,
+ *   writeReport (the whole report as a file for the artifact), prompt; timers ({setTimeout, clearTimeout}) is optional
  */
 async function runReview(options, deps) {
   const { env } = options;
@@ -102,16 +106,42 @@ async function runReview(options, deps) {
   const say = (line) => deps.log(redact(line));
   const summary = [];
   let flushed = 0;
+  let summaryBytes = 0;
+  let summaryCut = false;
   const note = (line) => {
     summary.push(line);
     say(line);
   };
-  // The summary is written in pieces, so that what is known is on the page before a step that may fail
+  // The report is written in pieces, so that what is known is on the page before a step that may fail. The whole report
+  // goes to a file (the artifact); the job summary gets the same text up to its size limit, then a line that names the artifact.
   const flush = () => {
-    if (flushed < summary.length) {
-      deps.appendSummary(redact(summary.slice(flushed).join('\n')) + '\n');
-      flushed = summary.length;
+    if (flushed >= summary.length) {
+      return;
     }
+    const piece = redact(summary.slice(flushed).join('\n')) + '\n';
+    flushed = summary.length;
+    if (deps.writeReport) {
+      deps.writeReport(redact(summary.join('\n')) + '\n');
+    }
+    if (summaryCut) {
+      return;
+    }
+    if (summaryBytes + Buffer.byteLength(piece) <= SummaryLimitBytes) {
+      deps.appendSummary(piece);
+      summaryBytes += Buffer.byteLength(piece);
+      return;
+    }
+    const cutLine = `The rest of this report is cut here for the size limit of the job summary; the whole report is in the artifact ${ArtifactName}.\n`;
+    let kept = '';
+    for (const line of piece.split('\n')) {
+      if (summaryBytes + Buffer.byteLength(`${kept}${line}\n${cutLine}`) > SummaryLimitBytes) {
+        break;
+      }
+      kept += `${line}\n`;
+    }
+    deps.appendSummary(kept + cutLine);
+    summaryBytes += Buffer.byteLength(kept + cutLine);
+    summaryCut = true;
   };
   // A comment that cannot be posted is a failure of the run, not a loss: the text is in the summary already
   const post = (issue, body, what) => {
@@ -163,34 +193,48 @@ async function runReview(options, deps) {
     }
 
     const requests = taken.map((item) => api.batchRequest(item.number, item.context, deps.prompt));
-    const created = await api.createBatch(deps.fetchFn, keys, requests, label, say);
+    const created = await api.createBatch(
+      deps.fetchFn, keys, requests, label, say, { deadline: options.deadline, now: deps.now, timers: deps.timers });
     if ('tried' in created) {
       note(SkipMessage(created.tried));
       return finish(0);
     }
     note(`Batch ${created.id} created with ${label(created.index)}.`);
 
-    const waited = await api.waitForBatch(deps.fetchFn, created.key, created.id, {
-      pollMs: options.pollMs, deadline: options.deadline, sleep: deps.sleep, now: deps.now,
-    });
-    if (!waited.ended) {
+    const clock = { deadline: options.deadline, now: deps.now, sleep: deps.sleep, timers: deps.timers };
+    // The batch id is written where a person finds it, and a comment that cannot be posted is a failure
+    const unfinished = () => {
       const message = `Batch ${created.id} (created with ${label(created.index)}) did not end before the time limit of this run; `
         + 'its results can be fetched with that key for 29 days.';
       note(message);
       flush();
       const waitingIssue = (env.DUPLICATE_REVIEW_ISSUE ?? '').trim();
-      if (waitingIssue) {
-        post(waitingIssue, `Duplicate review of the pull requests merged since ${options.since}: ${message}`, 'the batch id');
-      }
-      return finish(0);
+      const posted = waitingIssue
+        ? post(waitingIssue, `Duplicate review of the pull requests merged since ${options.since}: ${message}`, 'the batch id')
+        : true;
+      return finish(posted ? 0 : 1);
+    };
+    const waited = await api.waitForBatch(deps.fetchFn, created.key, created.id, { pollMs: options.pollMs, ...clock });
+    if (!waited.ended) {
+      return unfinished();
     }
-    const results = await api.fetchResults(deps.fetchFn, created.key, created.id);
+    let results;
+    try {
+      results = await api.fetchResults(deps.fetchFn, created.key, created.id, clock);
+    } catch (error) {
+      if (error instanceof api.DeadlineReached) {
+        return unfinished();
+      }
+      throw error;
+    }
     const findings = [];
-    let missing = 0;
+    // A request that did not succeed (errored, canceled, expired, or missing from the results) is a failure of the run,
+    // but the answers that did come are still read and reported
+    let failed = 0;
     for (const item of taken) {
       const result = results.get(`pr-${item.number}`);
       if (!result || 'error' in result) {
-        missing++;
+        failed++;
         note(`  no answer for ${describePullRequest(item.pr)}: ${result ? result.error : 'missing'}`);
         continue;
       }
@@ -201,23 +245,24 @@ async function runReview(options, deps) {
         }
       }
     }
-    note(`Answers: ${taken.length - missing} of ${taken.length}; findings still in main: ${findings.length}`);
+    note(`Answers: ${taken.length - failed} of ${taken.length}; findings still in main: ${findings.length}`);
+    const exitFor = (code) => finish(failed > 0 ? 1 : code);
     if (findings.length === 0) {
-      note('Duplicate review: nothing found.');
-      return finish(0);
+      note(failed > 0 ? `Duplicate review: nothing found in the answers, but ${failed} requests did not succeed.` : 'Duplicate review: nothing found.');
+      return exitFor(0);
     }
     const issue = (env.DUPLICATE_REVIEW_ISSUE ?? '').trim();
     summary.push('', formatComment(findings, options.since, taken.length).text);
     flush();
     if (!issue) {
-      note('DUPLICATE_REVIEW_ISSUE is not set: the findings are only in this summary.');
-      return finish(0);
+      note('DUPLICATE_REVIEW_ISSUE is not set: the findings are only in this report (the job summary and the artifact).');
+      return exitFor(0);
     }
     const { text, left: leftOut } = formatComment(findings, options.since, taken.length, CommentLimit);
     if (leftOut > 0) {
-      note(`${leftOut} findings were left out of the comment for its size; all are in this summary.`);
+      note(`${leftOut} findings were left out of the comment for its size; all are in the artifact ${ArtifactName}.`);
     }
-    return finish(post(issue, text, `${findings.length - leftOut} findings`) ? 0 : 1);
+    return exitFor(post(issue, text, `${findings.length - leftOut} findings`) ? 0 : 1);
   } catch (error) {
     note(`Duplicate review failed: ${error.message}`);
     return finish(1);
@@ -229,4 +274,6 @@ async function runReview(options, deps) {
   }
 }
 
-module.exports = { runReview, estimate, fitInput, formatComment, CommentLimit, InputLimitChars, SkipMessage };
+module.exports = {
+  runReview, estimate, fitInput, formatComment, CommentLimit, InputLimitChars, SkipMessage, SummaryLimitBytes, ArtifactName,
+};

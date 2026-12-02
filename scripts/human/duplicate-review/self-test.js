@@ -8,7 +8,9 @@ const assert = require('node:assert/strict');
 const { parseKeys, keyLabel, makeRedactor } = require('./keys');
 const { parseVerdictLines, keepFindings } = require('./verdicts');
 const { keyFailureOf } = require('./api');
-const { runReview, fitInput, estimate, formatComment, SkipMessage, CommentLimit } = require('./flow');
+const {
+  runReview, fitInput, estimate, formatComment, SkipMessage, CommentLimit, SummaryLimitBytes, ArtifactName,
+} = require('./flow');
 const { declaresMethod } = require('./declarations');
 const { DefaultMaxMinutes, defaultSince, candidateArguments } = require('./options');
 
@@ -113,9 +115,28 @@ test('the estimate is half the standard price of Sonnet 5.5', () => {
 
 const RequestMs = 1000;
 
-function fakeApi({ creditless = [], failCreateWith = 0, endsAfterPolls = 1, results, pollFailsWith = 0 }) {
+function fakeApi({ creditless = [], failCreateWith = 0, endsAfterPolls = 1, results, pollFailsWith = 0, hang = '' }) {
   const calls = [];
   const clock = { t: Date.UTC(2026, 11, 3, 18, 0, 0) };
+  // Timers on the fake clock: a request that hangs waits for the earliest one, which moves the clock to it and fires
+  const pending = new Set();
+  const timers = {
+    setTimeout: (fn, ms) => {
+      const timer = { fn, at: clock.t + ms };
+      pending.add(timer);
+      return timer;
+    },
+    clearTimeout: (timer) => pending.delete(timer),
+  };
+  const hangs = (init) => new Promise((resolve, reject) => {
+    init.signal.addEventListener('abort', () => reject(Object.assign(new Error('The operation was aborted'), { name: 'AbortError' })));
+    queueMicrotask(() => {
+      const earliest = [...pending].sort((left, right) => left.at - right.at)[0];
+      pending.delete(earliest);
+      clock.t = Math.max(clock.t, earliest.at);
+      earliest.fn();
+    });
+  });
   const owner = new Map();
   let polls = 0;
   const reply = (status, body) => ({ status, text: async () => (typeof body === 'string' ? body : JSON.stringify(body)) });
@@ -141,6 +162,12 @@ function fakeApi({ creditless = [], failCreateWith = 0, endsAfterPolls = 1, resu
     if (owner.get('msgbatch_1') !== key) {
       return reply(404, { type: 'error', error: { type: 'not_found_error', message: `no such batch for ${key}` } });
     }
+    if (hang === 'poll' && route === 'GET /v1/messages/batches/msgbatch_1') {
+      return hangs(init);
+    }
+    if (hang === 'results' && route === 'GET /v1/messages/batches/msgbatch_1/results') {
+      return hangs(init);
+    }
     if (route === 'GET /v1/messages/batches/msgbatch_1') {
       polls++;
       if (pollFailsWith) {
@@ -153,7 +180,7 @@ function fakeApi({ creditless = [], failCreateWith = 0, endsAfterPolls = 1, resu
     }
     throw new Error(`unexpected call ${route}`);
   };
-  return { fetchFn, calls, clock };
+  return { fetchFn, calls, clock, timers, pending };
 }
 
 const resultLine = (number, text) => JSON.stringify({
@@ -161,11 +188,15 @@ const resultLine = (number, text) => JSON.stringify({
   result: { type: 'succeeded', message: { content: [{ type: 'thinking', thinking: '...' }, { type: 'text', text }] } },
 });
 
+// Both pull requests of the harness with candidates (11 and 9) are answered, the second with nothing worth keeping
+const answersOf = (answerOf11) => [resultLine(11, answerOf11), resultLine(9, 'a.cs:1 A | unrelated | - | - | Different questions.')].join('\n');
+
 function harness({ env, api, merges, existing = () => true, dryRun = false, maxMs = 3600000, postFails = false }) {
   const log = [];
   const summary = [];
   const comments = [];
   const events = [];
+  const reports = [];
   const startedAt = api.clock.t;
   const deps = {
     prompt: 'PROMPT',
@@ -182,6 +213,8 @@ function harness({ env, api, merges, existing = () => true, dryRun = false, maxM
     },
     fetchFn: api.fetchFn,
     sleep: async (ms) => { api.clock.t += ms; },
+    timers: api.timers,
+    writeReport: (text) => reports.push(text),
     now: () => api.clock.t,
     log: (line) => log.push(line),
     appendSummary: (text) => {
@@ -190,7 +223,7 @@ function harness({ env, api, merges, existing = () => true, dryRun = false, maxM
     },
   };
   const run = () => runReview({ since: '2026-11-26T18:14:00Z', dryRun, env, deadline: startedAt + maxMs, pollMs: 60000 }, deps);
-  return { run, log, summary, comments, events, api, startedAt };
+  return { run, log, summary, comments, events, reports, api, startedAt };
 }
 
 const Merges = [
@@ -336,7 +369,7 @@ test('a pull request event never reaches the keys', async () => {
 
 test('findings without an issue number stay in the summary', async () => {
   const answer = 'a/One.cs:5 Foo | duplicate | a/Two.cs:9 Foo | Same body.';
-  const api = fakeApi({ results: resultLine(11, answer) });
+  const api = fakeApi({ results: answersOf(answer) });
   const h = harness({ env: { ANTHROPIC_API_KEYS: KeyOne }, api, merges: Merges });
 
   assert.equal(await h.run(), 0);
@@ -452,7 +485,7 @@ test('a comment over the limit is cut with a line that counts what is left out',
 
 test('all findings are in the summary before the comment is posted, also when the comment is cut or cannot be posted', async () => {
   const answer = manyFindings(300, 'x'.repeat(300));
-  const api = fakeApi({ results: resultLine(11, answer) });
+  const api = fakeApi({ results: answersOf(answer) });
   const env = { ANTHROPIC_API_KEYS: KeyOne, DUPLICATE_REVIEW_ISSUE: '77' };
 
   const cut = harness({ env, api, merges: Merges });
@@ -463,11 +496,99 @@ test('all findings are in the summary before the comment is posted, also when th
   assert.ok(summaryText.includes('findings were left out of the comment for its size'));
   assert.ok(cut.events.indexOf('summary') >= 0 && cut.events.indexOf('summary') < cut.events.indexOf('post'), 'summary first');
 
-  const failing = harness({ env, api: fakeApi({ results: resultLine(11, answer) }), merges: Merges, postFails: true });
+  const failing = harness({ env, api: fakeApi({ results: answersOf(answer) }), merges: Merges, postFails: true });
   assert.equal(await failing.run(), 1);
   const failedSummary = failing.summary.join('\n');
   assert.equal(failedSummary.split('a/One.cs:').length - 1, 300, 'a failed comment must not lose the findings');
   assert.ok(failedSummary.includes('failed: gh issue comment failed'), failedSummary.slice(-300));
+});
+
+// --- failed requests, the unfinished notice, the size of the summary, the abort at the deadline ---
+
+const erroredLine = (number) => JSON.stringify({
+  custom_id: `pr-${number}`, result: { type: 'errored', error: { type: 'error', error: { type: 'api_error', message: 'overloaded' } } },
+});
+
+test('a request that errored fails the run, and the answers that came are still reported', async () => {
+  const answer = 'a/One.cs:5 Foo | duplicate | a/Two.cs:9 Foo | Same body.';
+  const api = fakeApi({ results: [resultLine(11, answer), erroredLine(9)].join('\n') });
+  const h = harness({ env: { ANTHROPIC_API_KEYS: KeyOne, DUPLICATE_REVIEW_ISSUE: '77' }, api, merges: Merges });
+
+  assert.equal(await h.run(), 1);
+
+  assert.equal(h.comments.length, 1);
+  assert.ok(h.comments[0].body.includes('`a/One.cs:5 Foo`'));
+  const text = h.summary.join('\n');
+  assert.ok(text.includes('no answer for #9 (fix: the ninth): errored'), text);
+  assert.ok(text.includes('Answers: 1 of 2'), text);
+});
+
+test('an errored or missing request is never reported as "nothing found" with exit 0', async () => {
+  for (const results of [erroredLine(11) + '\n' + erroredLine(9), resultLine(11, 'a.cs:1 A | unrelated | - | - | x.')]) {
+    const h = harness({ env: { ANTHROPIC_API_KEYS: KeyOne }, api: fakeApi({ results }), merges: Merges });
+
+    assert.equal(await h.run(), 1);
+
+    const text = h.summary.join('\n');
+    assert.ok(text.includes('requests did not succeed'), text);
+    assert.ok(!text.includes('Duplicate review: nothing found.'), text);
+  }
+});
+
+test('an unfinished batch whose notice cannot be posted fails the run; without an issue it ends with 0', async () => {
+  const unfinished = () => fakeApi({ endsAfterPolls: 100000, results: '' });
+  const failing = harness({
+    env: { ANTHROPIC_API_KEYS: KeyOne, DUPLICATE_REVIEW_ISSUE: '77' }, api: unfinished(), merges: Merges, maxMs: 600000, postFails: true,
+  });
+  assert.equal(await failing.run(), 1);
+  assert.ok(failing.summary.join('\n').includes('Batch msgbatch_1'), 'the id must be in the summary');
+
+  const quiet = harness({ env: { ANTHROPIC_API_KEYS: KeyOne }, api: unfinished(), merges: Merges, maxMs: 600000 });
+  assert.equal(await quiet.run(), 0);
+});
+
+test('the job summary stays under its limit with a line that names the artifact; the report and the artifact hold everything', async () => {
+  const answer = manyFindings(2000, 'x'.repeat(1000));
+  const h = harness({
+    env: { ANTHROPIC_API_KEYS: KeyOne, DUPLICATE_REVIEW_ISSUE: '77' }, api: fakeApi({ results: answersOf(answer) }), merges: Merges,
+  });
+
+  assert.equal(await h.run(), 0);
+
+  const bytes = h.summary.reduce((sum, piece) => sum + Buffer.byteLength(piece), 0);
+  assert.ok(bytes <= SummaryLimitBytes, `${bytes} bytes in the summary`);
+  assert.ok(h.summary.join('\n').includes(`the whole report is in the artifact ${ArtifactName}`));
+  const report = h.reports[h.reports.length - 1];
+  assert.equal(report.split('a/One.cs:').length - 1, 2000, 'the report must hold every finding');
+  assert.ok(h.comments[0].body.includes(`they are in the artifact ${ArtifactName} of this run`), h.comments[0].body.slice(-400));
+  assert.ok(h.comments[0].body.length <= CommentLimit);
+});
+
+test('the workflow uploads the report file the script writes, under the artifact name the comment names', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.resolve(__dirname, '..', '..', '..');
+  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'duplicate-review.yml'), 'utf8');
+  const script = fs.readFileSync(path.join(root, 'scripts', 'human', 'duplicate-review.js'), 'utf8');
+  assert.ok(workflow.includes(`name: ${ArtifactName}`), 'the artifact name');
+  assert.ok(workflow.includes('duplicate-review/report.md') && workflow.includes('--work-dir "$RUNNER_TEMP/duplicate-review"'));
+  assert.ok(script.includes("path.join(workDir, 'report.md')"), 'the script writes report.md in the work folder');
+});
+
+test('a request that is still going on at the deadline is aborted, and the run ends with the batch id', async () => {
+  for (const hang of ['poll', 'results']) {
+    const api = fakeApi({ hang, endsAfterPolls: 0, results: '' });
+    const h = harness({
+      env: { ANTHROPIC_API_KEYS: KeyOne, DUPLICATE_REVIEW_ISSUE: '77' }, api, merges: Merges, maxMs: 600000,
+    });
+
+    assert.equal(await h.run(), 0, hang);
+
+    assert.ok(h.summary.join('\n').includes('did not end before the time limit'), `${hang}: ${h.summary.join('\n')}`);
+    assert.equal(h.comments.length, 1, hang);
+    assert.equal(api.clock.t, h.startedAt + 600000, `${hang}: the abort comes at the deadline, not later`);
+    assert.equal(api.pending.size, 0, 'every timer is cleared');
+  }
 });
 
 /** Runs every test; returns the number that failed. */

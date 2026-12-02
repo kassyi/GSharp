@@ -78,7 +78,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          args=()
+          args=(--work-dir "$RUNNER_TEMP/duplicate-review")
           if [ -n "${REVIEW_SINCE:-}" ]; then args+=(--since "$REVIEW_SINCE"); fi
           if [ "${REVIEW_DRY_RUN:-false}" = "true" ]; then args+=(--dry-run); fi
           node scripts/human/duplicate-review.js "${args[@]}"
+
+      # The job summary holds 1 MiB at most; the whole report is kept here for a week (it names code of this public repository only)
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: duplicate-review-report
+          path: ${{ runner.temp }}/duplicate-review/report.md
+          if-no-files-found: ignore
+          retention-days: 7

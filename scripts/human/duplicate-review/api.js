@@ -14,21 +14,43 @@ const MaxTokens = 16000;
 
 class ApiError extends Error {}
 
+/** The deadline of the run passed while a request or a wait was going on; the batch itself is fine and keeps running. */
+class DeadlineReached extends Error {}
+
 /**
  * @param {typeof fetch} fetchFn
  * @param {string} key
  * @param {string} method
  * @param {string} urlPath
  * @param {unknown} [body]
+ * @param {{deadline: number, now: () => number, timers?: {setTimeout: Function, clearTimeout: Function}}} [clock]
+ *   when given, the request (the response and the read of its body) is aborted at the deadline: DeadlineReached
  * @returns {Promise<{status: number, text: string, json: any}>}
  */
-async function send(fetchFn, key, method, urlPath, body) {
-  const response = await fetchFn(BaseUrl + urlPath, {
-    method,
-    headers: { 'x-api-key': key, 'anthropic-version': ApiVersion, 'content-type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const text = await response.text();
+async function send(fetchFn, key, method, urlPath, body, clock) {
+  const controller = new AbortController();
+  const timers = clock && clock.timers ? clock.timers : { setTimeout, clearTimeout };
+  const timer = clock ? timers.setTimeout(() => controller.abort(), Math.max(0, clock.deadline - clock.now())) : null;
+  let response;
+  let text;
+  try {
+    response = await fetchFn(BaseUrl + urlPath, {
+      method,
+      headers: { 'x-api-key': key, 'anthropic-version': ApiVersion, 'content-type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: controller.signal,
+    });
+    text = await response.text();
+  } catch (error) {
+    if (controller.signal.aborted) {
+      throw new DeadlineReached('a request was still going on at the deadline');
+    }
+    throw error;
+  } finally {
+    if (timer !== null) {
+      timers.clearTimeout(timer);
+    }
+  }
   let json = null;
   try {
     json = JSON.parse(text);
@@ -76,13 +98,16 @@ function batchRequest(number, context, prompt) {
  * failure stops the review (ApiError). The message of an ApiError names the key by `label` only.
  * @returns {Promise<{index: number, key: string, id: string} | {tried: number}>}
  */
-async function createBatch(fetchFn, keys, requests, label, log) {
+async function createBatch(fetchFn, keys, requests, label, log, clock) {
   for (let index = 0; index < keys.length; index++) {
     const name = label(index);
     let response;
     try {
-      response = await send(fetchFn, keys[index], 'POST', '/v1/messages/batches', { requests });
+      response = await send(fetchFn, keys[index], 'POST', '/v1/messages/batches', { requests }, clock);
     } catch (error) {
+      if (error instanceof DeadlineReached) {
+        throw new ApiError(`${name}: the batch was not created before the time limit of this run`);
+      }
       throw new ApiError(`${name}: the request could not be sent (${error.message})`);
     }
     if (response.status >= 200 && response.status < 300 && response.json && response.json.id) {
@@ -99,21 +124,21 @@ async function createBatch(fetchFn, keys, requests, label, log) {
   return { tried: keys.length };
 }
 
-/** The deadline passed while waiting; the batch itself is fine and keeps running. */
-class DeadlineReached extends Error {}
-
 /**
  * The batch object, retrying a failed poll (429, 5xx, a lost connection) a few times with a growing pause. A pause
  * that would end after the deadline is not taken: DeadlineReached.
- * @param {{sleep: (ms: number) => Promise<void>, now: () => number, deadline: number}} clock
+ * @param {{sleep: (ms: number) => Promise<void>, now: () => number, deadline: number, timers?: object}} clock
  */
 async function retrieveBatch(fetchFn, key, id, clock, attempts = 5) {
   for (let attempt = 1; ; attempt++) {
     let response = null;
     let problem = '';
     try {
-      response = await send(fetchFn, key, 'GET', `/v1/messages/batches/${id}`);
+      response = await send(fetchFn, key, 'GET', `/v1/messages/batches/${id}`, undefined, clock);
     } catch (error) {
+      if (error instanceof DeadlineReached) {
+        throw error;
+      }
       problem = `the request could not be sent (${error.message})`;
     }
     if (response && response.status === 200 && response.json) {
@@ -141,11 +166,11 @@ async function retrieveBatch(fetchFn, key, id, clock, attempts = 5) {
  * @param {{pollMs: number, deadline: number, sleep: (ms: number) => Promise<void>, now: () => number}} options
  * @returns {Promise<{ended: true, batch: any} | {ended: false}>}
  */
-async function waitForBatch(fetchFn, key, id, { pollMs, deadline, sleep, now }) {
+async function waitForBatch(fetchFn, key, id, { pollMs, deadline, sleep, now, timers }) {
   for (;;) {
     let batch;
     try {
-      batch = await retrieveBatch(fetchFn, key, id, { sleep, now, deadline });
+      batch = await retrieveBatch(fetchFn, key, id, { sleep, now, deadline, timers });
     } catch (error) {
       if (error instanceof DeadlineReached) {
         return { ended: false };
@@ -167,8 +192,8 @@ async function waitForBatch(fetchFn, key, id, { pollMs, deadline, sleep, now }) 
  * {error} for one that did not (errored, canceled, expired). The order of the lines means nothing.
  * @returns {Promise<Map<string, {text: string} | {error: string}>>}
  */
-async function fetchResults(fetchFn, key, id) {
-  const response = await send(fetchFn, key, 'GET', `/v1/messages/batches/${id}/results`);
+async function fetchResults(fetchFn, key, id, clock) {
+  const response = await send(fetchFn, key, 'GET', `/v1/messages/batches/${id}/results`, undefined, clock);
   if (response.status !== 200) {
     const { type, message } = errorOf(response);
     throw new ApiError(`reading the results failed: HTTP ${response.status} ${type} ${message}`.trim());
@@ -196,5 +221,5 @@ async function fetchResults(fetchFn, key, id) {
 }
 
 module.exports = {
-  ApiError, ApiVersion, Model, MaxTokens, keyFailureOf, batchRequest, createBatch, waitForBatch, fetchResults,
+  ApiError, DeadlineReached, ApiVersion, Model, MaxTokens, keyFailureOf, batchRequest, createBatch, waitForBatch, fetchResults,
 };

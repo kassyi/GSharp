@@ -19,7 +19,8 @@
 //   --no-build              Do not build the Generators project first (it was built in Release already).
 // Environment: ANTHROPIC_API_KEYS (one key per line; blank lines and lines starting with # are ignored), or the old
 //   ANTHROPIC_API_KEY for a single key; DUPLICATE_REVIEW_ISSUE (the number of the issue that receives the comment);
-//   GH_TOKEN for `gh`; GITHUB_STEP_SUMMARY (written when set). A run for any GitHub event other than schedule and
+//   GH_TOKEN for `gh`; GITHUB_STEP_SUMMARY (written when set, up to 900,000 bytes; the whole report is always written to
+//   report.md in the work folder, which the workflow uploads as the artifact duplicate-review-report). A run for any GitHub event other than schedule and
 //   workflow_dispatch refuses to start.
 // Exit code: 0 when the review finished, was skipped for lack of credit or ran out of time; 1 for any other failure.
 // The keys are never printed: a log names a key by its position and its last four characters.
@@ -149,6 +150,8 @@ function main(argv) {
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     now: () => Date.now(),
     log: (line) => process.stdout.write(line + '\n'),
+    // The whole report, for the artifact of the workflow (the job summary is limited to 1 MiB)
+    writeReport: (text) => fs.writeFileSync(path.join(workDir, 'report.md'), text),
     appendSummary: (text) => {
       if (process.env.GITHUB_STEP_SUMMARY) {
         fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
