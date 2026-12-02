@@ -39,13 +39,13 @@ internal static class IrImplicitNumericConversions
         SpecialType.System_Byte => ToShort | ToUShort | ToInt | ToUInt | ToLong | ToULong | ToReal | ToNInt | ToNUInt,
         SpecialType.System_Int16 => ToInt | ToLong | ToReal | ToNInt,
         SpecialType.System_UInt16 => ToInt | ToUInt | ToLong | ToULong | ToReal | ToNInt | ToNUInt,
-        SpecialType.System_Char => ToUShort | ToInt | ToUInt | ToLong | ToULong | ToReal | ToNInt | ToNUInt,
         SpecialType.System_Int32 => ToLong | ToReal | ToNInt,
         SpecialType.System_UInt32 => ToLong | ToULong | ToReal | ToNUInt,
         SpecialType.System_Int64 => ToReal,
         SpecialType.System_UInt64 => ToReal,
         SpecialType.System_IntPtr => ToLong | ToReal,
         SpecialType.System_UIntPtr => ToULong | ToReal,
+        SpecialType.System_Char => ToUShort | ToInt | ToUInt | ToLong | ToULong | ToReal | ToNInt | ToNUInt,
         SpecialType.System_Single => ToDouble,
         _ => 0
     };

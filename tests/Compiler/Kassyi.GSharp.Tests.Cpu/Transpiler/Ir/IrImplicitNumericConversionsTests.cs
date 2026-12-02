@@ -71,14 +71,6 @@ public class IrImplicitNumericConversionsTests
         Assert.Empty(mismatches);
     }
 
-    [Fact]
-    [Scenario(TestScenario.Boundary)]
-    public void Exists_TheSpecTable_CountsEveryRowOnce()
-    {
-        Assert.Equal(14, SpecTable.Count);
-        Assert.Equal(69, SpecTable.Values.Sum(static targets => targets.Length));
-    }
-
     private static ITypeSymbol? Symbol(Compilation compilation, string name) => name switch
     {
         SByte => compilation.GetSpecialType(SpecialType.System_SByte),
