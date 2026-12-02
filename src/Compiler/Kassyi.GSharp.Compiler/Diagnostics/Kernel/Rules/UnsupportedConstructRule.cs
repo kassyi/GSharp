@@ -70,13 +70,19 @@ internal sealed class UnsupportedConstructRule :
     {
         if (!node.Keyword.IsKind(SyntaxKind.StringKeyword) ||
             (node.Parent is VariableDeclarationSyntax declaration && declaration.Type == node) ||
-            IsInSignature(node))
+            IsInSignature(node) ||
+            IsReceiverOfIsNullOrEmpty(node, context.SemanticModel))
         {
             return;
         }
 
         context.ReportDiagnostic(GSharpDiagnostics.StringNotSupported, node);
     }
+
+    // string.IsNullOrEmpty(s): the type name is the receiver of a call that the device writes for a device string
+    private static bool IsReceiverOfIsNullOrEmpty(PredefinedTypeSyntax node, SemanticModel model) =>
+        node.Parent is MemberAccessExpressionSyntax access && access.Expression == node &&
+        model.GetSymbol(access) is IMethodSymbol method && InvocationRuleClaims.ClaimsStringIsNullOrEmpty(method);
 
     public void Analyze(CheckedExpressionSyntax node, ref ValidationContext context) =>
         context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, node.Kind().ToString());

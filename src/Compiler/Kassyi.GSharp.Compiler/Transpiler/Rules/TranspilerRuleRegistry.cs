@@ -47,6 +47,7 @@ internal sealed class TranspilerRuleRegistry
             new MemoryExtensionsTranspilerRule(),
             new SpanMemberTranspilerRule(),
             new NullableGetValueOrDefaultRule(),
+            new StringIsNullOrEmptyTranspilerRule(),
             new MathAbsTranspilerRule(),
             new StackLinqFusionRule(),
             new StackLinqTranspilerRule()

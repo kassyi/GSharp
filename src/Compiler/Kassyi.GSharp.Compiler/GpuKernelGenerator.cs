@@ -273,11 +273,14 @@ public class GpuKernelGenerator : IIncrementalGenerator
                 DeviceStateMachineGroups.Create(GetDistinctDeviceMethods(input.Left), input.Right.Devices));
         StateMachineFallbackPipeline.Register(context, allKernels, allDevices, stackForms, configProvider);
 
+        // The on-demand prelude headers that the kernel sources need (a string, for one); equal across edits that keep them
+        var kernelMarks = allKernels.Combine(configProvider)
+            .Select(static (input, _) => NativeModuleAssembler.FindOnDemandMarks(input.Left, input.Right.IsCuda));
         context.RegisterSourceOutput(
-            allDevices.Combine(importedCode).Combine(configProvider).Combine(hasKernels)
+            allDevices.Combine(importedCode).Combine(configProvider).Combine(hasKernels).Combine(kernelMarks)
                 .WithTrackingName(SharedSourcesTrackingName),
-            static (spc, input) => EmitSharedSources(spc, input.Left.Left.Left, input.Left.Left.Right, input.Left.Right,
-                input.Right));
+            static (spc, input) => EmitSharedSources(spc, input.Left.Left.Left.Left, input.Left.Left.Left.Right,
+                input.Left.Left.Right, input.Left.Right, input.Right));
         context.RegisterSourceOutput(kernelClasses.Combine(hostOptions).WithTrackingName(KernelWrapperTrackingName),
             static (spc, input) => EmitKernelClass(spc, input.Left, input.Right));
         context.RegisterSourceOutput(
@@ -659,7 +662,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
     // otherwise only see GSH0088 for a function that has no record
     private static void EmitSharedSources(SourceProductionContext context,
         ImmutableArray<TranspiledDeviceMethodResult> deviceMethods, ImportedDeviceCode imports, GeneratorConfig config,
-        bool hasKernels)
+        bool hasKernels, string kernelMarks)
     {
         if (!hasKernels && !config.ExportDeviceCode)
         {
@@ -685,7 +688,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
         // The device code of other assemblies comes first; the JIT path compiles the same text as the AOT artifact
         var commonDeviceSource = imports.Source +
                                  NativeModuleAssembler.AssembleDeviceSource(distinctDeviceMethods, config.IsCuda);
-        var preludeSource = NativeModuleAssembler.GetPreludeSource(in config);
+        var preludeSource = NativeModuleAssembler.GetPreludeSource(in config, commonDeviceSource + " " + kernelMarks);
 
         using var preludeWriter = new SourceWriter();
         preludeWriter.AppendGeneratedFileHeader(enableNullable: false);

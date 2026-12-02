@@ -37,6 +37,14 @@ internal static class TranspilerFailureCheck
         // UserDefinedOperatorRule reports an operator without a device definition from the same decision, with the
         // project's dialect
         (GSharpDiagnostics.UserDefinedOperatorNotSupported.Id, static _ => true),
+        // DeviceStringRule reports a string value that the device cannot make; the transpiler fails at the same
+        // expression and marks the failure with an argument that the message does not use
+        (
+            GSharpDiagnostics.StringNotSupported.Id,
+            static args => args is [DeviceStringEmitter.UnsupportedValueArgument]
+        ),
+        // KernelSignatureRule reports a device function parameter that holds a reference to a managed object
+        (GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id, static _ => true),
         // CallTargetRule reports instance device function method groups from CallTargetClassifier
         (
             GSharpDiagnostics.UnsupportedSyntax.Id,

@@ -83,6 +83,7 @@ public class IteratorAnalyzerTests : TranspilerTestBase
 
         Assert.Equal(
             [
+                (GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id, 19, 29, 19, 51),
                 (GSharpDiagnostics.KernelReturnMustBeVoidOrBlittable.Id, 24, 36, 24, 50),
                 (GSharpDiagnostics.IteratorValueMustBeEnumeratedInPlace.Id, 26, 16, 26, 31),
                 (GSharpDiagnostics.KernelReturnMustBeVoidOrBlittable.Id, 30, 36, 30, 43),

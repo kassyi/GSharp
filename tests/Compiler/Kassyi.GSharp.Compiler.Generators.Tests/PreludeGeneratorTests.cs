@@ -219,6 +219,23 @@ public class PreludeGeneratorTests
             "#endif\n";
     }
 
+    // An on-demand header is optional: a resource folder without StringView.hpp gives an empty constant, and one with it
+    // gives its text, which a module adds only when its device code names the type
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Run_OnDemandHeaderMissingOrPresent_IsEmptyOrItsText()
+    {
+        using var without = CreateResources(cuda: "int cu;\n", cpp: "int cpp;\n");
+        using var with = CreateResources(cuda: "int cu;\n", cpp: "int cpp;\n");
+        with.Write("res/Prelude/StringView.hpp", "int view_helper;\n");
+
+        Assert.Equal(0, RunPrelude(without).ExitCode);
+        Assert.Equal(0, RunPrelude(with).ExitCode);
+
+        Assert.Equal("", ReadConstants(without)["StringView"]);
+        Assert.Contains("int view_helper;", ReadConstants(with)["StringView"], StringComparison.Ordinal);
+    }
+
     private static ScratchDirectory CreateResources(string cuda, string cpp)
     {
         var scratch = new ScratchDirectory();

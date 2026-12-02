@@ -80,7 +80,7 @@ public class KernelDeclarationAnalyzer : DiagnosticAnalyzer
                     GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation,
                     syntax,
                     parameter.Name,
-                    $"{method.ContainingType.Name}.{method.Name}",
+                    $"kernel '{method.ContainingType.Name}.{method.Name}'",
                     IteratorTypeResolver.FormatType(parameter.Type));
             }
         }

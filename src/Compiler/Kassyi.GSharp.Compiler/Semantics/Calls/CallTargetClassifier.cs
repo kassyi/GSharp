@@ -160,6 +160,7 @@ internal static class CallTargetClassifier
         var method = (called.ReducedFrom ?? called).OriginalDefinition;
         if (GpuMacroClassifier.Classify(method).Kind != GpuMacroKind.None ||
             InvocationRuleClaims.ClaimsMathAbs(method) ||
+            InvocationRuleClaims.ClaimsStringIsNullOrEmpty(method) ||
             IsClaimedBySymbol(called, method, isMemberAccessCall))
         {
             return InvocationRuleClaim.Other;
@@ -265,6 +266,7 @@ internal static class CallTargetClassifier
     private static bool IsClaimedBySymbol(IMethodSymbol called, IMethodSymbol method, bool isMemberAccessCall) =>
         StackLinqSymbols.IsStackLinqMethod(method) ||
         SpanWriteClassifier.ClassifyMethod(called) != SpanMemberKind.None ||
+        InvocationRuleClaims.ClaimsStringIsNullOrEmpty(method) ||
         InvocationRuleClaims.ClaimsNullableGetValueOrDefault(method, isMemberAccessCall);
 
     private static string GetUnemittedReason(IMethodSymbol method) =>

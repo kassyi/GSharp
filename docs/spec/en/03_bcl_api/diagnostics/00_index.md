@@ -112,7 +112,7 @@ The G# compiler and Roslyn analyzers enforce GPU safety and memory management ru
 | [GSH0109](GSH0109.md) | Error | A method without a device implementation is called from GPU code |
 | [GSH0110](GSH0110.md) | Error | The launcher of a [CudaImport] method cannot pass a parameter to the kernel |
 | [GSH0111](GSH0111.md) | Error | [GpuKernel] is only allowed on an ordinary static method of a class |
-| [GSH0112](GSH0112.md) | Error | Kernel parameter type has no device representation |
+| [GSH0112](GSH0112.md) | Error | Parameter type has no device representation |
 | [GSH0113](GSH0113.md) | Error | G# cannot generate the launcher of a [CudaImport] declaration |
 | [GSH0114](GSH0114.md) | Warning | G# has no launch limits for a GSharpTargetArchitectures architecture |
 | [GSH0116](GSH0116.md) | Warning | No GPU of GSharpTargetArchitectures has an oversized shared memory configuration |
