@@ -16,7 +16,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 internal static class DynamicSharedMemoryEmitter
 {
     // The type of the table that a device function receives: the table type of the kernel that calls it
-    private const string TableTypeParameter = "TDsmem";
+    internal const string TableTypeParameter = "TDsmem";
 
     // [WHY] A Prelude macro, upper case like the other C++ macros; InternalNames.yml holds only __gsharp_ names.
     private const string AlignMacro = "__GSHARP_DSMEM_ALIGN";
@@ -82,10 +82,6 @@ internal static class DynamicSharedMemoryEmitter
         context.Emitter.Writer.AppendLine(
             $"{GSharpInternalNames.Prelude.DynamicSharedMemoryInit}({GSharpInternalNames.DynamicSharedMemory.Table});");
     }
-
-    /// <summary>Appends <c>template &lt;typename TDsmem&gt; </c>, the template header of a device function that takes the table.</summary>
-    public static void AppendTemplateHeader(ref TranspileContext context) =>
-        context.Emitter.Writer.Append($"template <typename {TableTypeParameter}> ");
 
     /// <summary>Appends <c>TDsmem* __gsharp_dsmem</c>, the hidden last parameter of a device function that takes the table.</summary>
     public static void AppendTableParameter(bool hasParameters, ref TranspileContext context)

@@ -72,8 +72,25 @@ internal readonly record struct OmittedArgument(
 
         switch (Kind)
         {
+            case OmittedArgumentKind.DefaultSyntax when DefaultSyntax is not null &&
+                                                         GpuCodeConstraints.IsString(parameter.Type):
+                DeviceStringEmitter.AppendValue(DefaultSyntax, ref context);
+                break;
             case OmittedArgumentKind.DefaultSyntax when DefaultSyntax is not null:
                 context.Visitor.Visit(DefaultSyntax);
+                break;
+            case OmittedArgumentKind.CallerInfo or OmittedArgumentKind.Constant
+                when GpuCodeConstraints.IsString(parameter.Type):
+                // A string parameter takes the view of the constant text (or of null)
+                if (Constant is string text)
+                {
+                    DeviceStringEmitter.AppendConstant(text, ref context);
+                }
+                else
+                {
+                    context.Emitter.Writer.Append(GSharpInternalNames.Prelude.StringView).Append("{}");
+                }
+
                 break;
             case OmittedArgumentKind.CallerInfo or OmittedArgumentKind.Constant:
                 context.Emitter.Writer.Append(ConstexprLiteral.FormatCppConstant(parameter.Type, Constant));

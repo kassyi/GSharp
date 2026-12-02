@@ -72,7 +72,8 @@ internal static class LoopStatementTranspilers
             return;
         }
 
-        if (ConstantStringForEach.TryTranspile(node, ref context))
+        if (ConstantStringForEach.TryTranspile(node, ref context) ||
+            DeviceStringEmitter.TryTranspileForEach(node, ref context))
         {
             return;
         }

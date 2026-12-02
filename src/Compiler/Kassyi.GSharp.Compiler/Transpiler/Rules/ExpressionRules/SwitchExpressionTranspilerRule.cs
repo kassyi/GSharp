@@ -45,6 +45,14 @@ public sealed class SwitchExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
     /// <inheritdoc />
     public override void Transpile(SwitchExpressionSyntax node, ref TranspileContext context)
     {
+        // A string is a view of code units: no C++ switch or comparison chain reads it
+        if (GpuCodeConstraints.IsString(context.Query.SemanticModel.GetTypeSymbol(node.GoverningExpression)))
+        {
+            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, DeviceStringEmitter.SwitchOnString);
+            context.Visitor.AppendUnsupportedPlaceholder(node);
+            return;
+        }
+
         // An unsupported arm is still written (as a default arm), so that the failures inside the input and the arms are
         // recorded too
         ReportUnsupportedArms(node, ref context);

@@ -49,7 +49,7 @@ flowchart TD
 
 Only the first three stages, build, classify and scan, are the same for every dialect: `IrBodyFronts.Create` runs them once per method and the result is shared. Everything after the scan runs once per route, because a route (CUDA, native with one stack per thread, native written as declared) has its own profile: the split policy that turns the scan into eligibility, the decisions (which read the route's dialect), the sequence pass, the support check and the writer. The dotted line is a separate use of the first two stages by the CPU syntax lowering (6.3, Split planning), not a stage of a writer.
 
-Today the writer is opt-in. Setting the MSBuild property `GSharpIrCpp=true` routes the eligible device functions of the native C++ path (those written as declared, without a state machine) to the IR writer. Every other method, and every method that is not eligible, stays on the syntax transpiler, which is still the default. The plan for the other routes, and for making the writers the default, is the table in issue 1561. The state machine of the CPU paths is not a target: the CPU paths move to one stack per GPU thread (issue 2105), no IR writer is written for the state machine, and the syntax transpiler is deleted once the writers are the default (issue 2315, which also deletes the state machine).
+Today the writer is opt-in. Setting the MSBuild property `GSharpIrCpp=true` routes the eligible device functions of the native C++ path (those written as declared, without a state machine) to the IR writer. The CUDA route is written too, but only tests ask for it yet (no MSBuild property sets `gsharp-ir-cuda`): it takes the device functions written as declared, the suspending ones included because CUDA writes a barrier, a warp operation and a suspending call as ordinary calls, but not a function that reaches a dynamic `SharedMemory<T>`. Every other method, and every method that is not eligible, stays on the syntax transpiler, which is still the default. The plan for the other routes, and for making the writers the default, is the table in issue 1561. The state machine of the CPU paths is not a target: the CPU paths move to one stack per GPU thread (issue 2105), no IR writer is written for the state machine, and the syntax transpiler is deleted once the writers are the default (issue 2315, which also deletes the state machine).
 
 ## 6.3 The stages
 
@@ -154,9 +154,9 @@ Tests of the IR are mostly agreements with the syntax route, which is the oracle
 
 | Check | Where to look | What it compares |
 | :--- | :--- | :--- |
-| Spelling table | `IrCppSpellingComparer`, `IrCppSpelling.NativePlain.expected.yml` | Each expression the writer supports, spelled from the IR and by the syntax rules of the same dialect; the counts must match the file |
-| Route differences | `IrCppRouteComparer`, `IrCppRouteDifferences.NativePlain.expected.yml` | The C++ of whole methods generated both ways; a difference must fit a kind listed, with a reason, in the file |
-| Eligibility table | `IrBodyEligibilityTests`, `IrEligibility.NativePlain.expected.yml` | Which methods take the IR route and why the others do not (`IrBodyIneligibility`); the first node the writer cannot spell, per method |
+| Spelling table | `IrCppSpellingComparer`, `IrCppSpelling.NativePlain.expected.yml`, `IrCppSpelling.Cuda.expected.yml` | Each expression the writer supports, spelled from the IR and by the syntax rules of the same dialect; the counts must match the file |
+| Route differences | `IrCppRouteComparer`, `IrCppRouteDifferences.NativePlain.expected.yml`, `IrCppRouteDifferences.Cuda.expected.yml` | The C++ of whole methods generated both ways; a difference must fit a kind listed, with a reason, in the file |
+| Eligibility table | `IrBodyEligibilityTests`, `IrEligibility.NativePlain.expected.yml`, `IrEligibility.Cuda.expected.yml` | Which methods take the IR route and why the others do not (`IrBodyIneligibility`); the first node the writer cannot spell, per method |
 | Opaque coverage | `IrCoverageTests`, `IrOpaqueCoverage.expected.yml` | The nodes the builder keeps opaque, per method; also builds every method and runs `IrInvariants` |
 | Agreement of decisions | `IrNullAgreementComparer`, `IrSequenceAgreementTests`, `IrSpillEquivalence` | Decisions, sequences and split plans against the syntax passes they replace |
 

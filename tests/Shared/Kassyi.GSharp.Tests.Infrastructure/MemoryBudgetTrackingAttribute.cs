@@ -17,9 +17,14 @@ public sealed class MemoryBudgetTrackingAttribute : BeforeAfterTestAttribute
     /// <inheritdoc/>
     public override void Before(MethodInfo methodUnderTest)
     {
-        if (IsStressOrBenchmark(methodUnderTest))
+        switch (ProfileOf(methodUnderTest))
         {
-            MemoryBudget.EnterStressProfile();
+            case MemoryBudgetProfile.Large:
+                MemoryBudget.EnterLargeProfile();
+                break;
+            case MemoryBudgetProfile.Stress:
+                MemoryBudget.EnterStressProfile();
+                break;
         }
 
         MemoryBudget.Current?.TestStarting(TestName(methodUnderTest));
@@ -34,12 +39,31 @@ public sealed class MemoryBudgetTrackingAttribute : BeforeAfterTestAttribute
         }
     }
 
-    // [Category(TestCategory.Stress)] or [Category(TestCategory.Benchmark)] on the method or its class
-    private static bool IsStressOrBenchmark(MethodInfo method)
+    /// <summary>
+    /// Gets the budget profile a test asks for: <see cref="MemoryBudgetProfile.Large"/> for a LargeMemory test (which
+    /// wins over stress), <see cref="MemoryBudgetProfile.Stress"/> for a Stress or Benchmark test, both through a
+    /// <c>[Category]</c> on the method or its class.
+    /// </summary>
+    /// <param name="method">The test method.</param>
+    /// <returns>The profile the test enters.</returns>
+    public static MemoryBudgetProfile ProfileOf(MethodInfo method)
+    {
+        if (HasCategory(method, static c => c is TestCategory.LargeMemory))
+        {
+            return MemoryBudgetProfile.Large;
+        }
+
+        return HasCategory(method, static c => c is TestCategory.Stress or TestCategory.Benchmark)
+            ? MemoryBudgetProfile.Stress
+            : MemoryBudgetProfile.Default;
+    }
+
+    // A [Category] that matches on the method or its class
+    private static bool HasCategory(MethodInfo method, Func<TestCategory, bool> matches)
     {
         foreach (CategoryAttribute category in method.GetCustomAttributes<CategoryAttribute>())
         {
-            if (category.Category is TestCategory.Stress or TestCategory.Benchmark)
+            if (matches(category.Category))
             {
                 return true;
             }
@@ -52,7 +76,7 @@ public sealed class MemoryBudgetTrackingAttribute : BeforeAfterTestAttribute
 
         foreach (CategoryAttribute category in type.GetCustomAttributes<CategoryAttribute>())
         {
-            if (category.Category is TestCategory.Stress or TestCategory.Benchmark)
+            if (matches(category.Category))
             {
                 return true;
             }
@@ -70,3 +94,18 @@ public sealed class MemoryBudgetTrackingAttribute : BeforeAfterTestAttribute
 /// </summary>
 /// <param name="message">The peak, the budget and the tests that were running.</param>
 public sealed class MemoryBudgetExceededException(string message) : Exception(message);
+
+/// <summary>
+/// The budget profile a test asks for, from its categories.
+/// </summary>
+public enum MemoryBudgetProfile
+{
+    /// <summary>No Stress, Benchmark or LargeMemory category.</summary>
+    Default,
+
+    /// <summary>A Stress or Benchmark category.</summary>
+    Stress,
+
+    /// <summary>A LargeMemory category.</summary>
+    Large,
+}

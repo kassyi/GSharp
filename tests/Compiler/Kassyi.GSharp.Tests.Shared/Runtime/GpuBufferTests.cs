@@ -272,6 +272,7 @@ public class GpuBufferTests : TranspilerTestBase
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Runtime)]
     [Category(TestCategory.Stress)]
+    [Category(TestCategory.LargeMemory)]
     [Scenario(TestScenario.Boundary)]
     public void CopyToDeviceAndCopyToHost_BufferOf2GiBOrMore_RoundTrip()
     {
@@ -286,6 +287,7 @@ public class GpuBufferTests : TranspilerTestBase
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Runtime)]
     [Category(TestCategory.Stress)]
+    [Category(TestCategory.LargeMemory)]
     [Scenario(TestScenario.Boundary)]
     public void CopyToDeviceAndCopyToHost_BufferOf2GiBOrMoreInCpuFallbackMode_RoundTrip()
     {

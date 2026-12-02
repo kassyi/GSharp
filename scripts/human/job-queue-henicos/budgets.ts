@@ -26,20 +26,25 @@ interface TargetDialectModule {
 const require = createRequire(import.meta.url);
 const { testProjectFiles, dialectOf, remoteOffloadOf } = require("./target-dialect.js") as TargetDialectModule;
 
-/** The budgets of one test assembly, in MB: for a normal run, and for a run with Stress or Benchmark tests. */
+/**
+ * The budgets of one test assembly, in MB: for a normal run, for a run with Stress or Benchmark tests, and for a run
+ * with LargeMemory tests. A missing value is the one before it (large falls back to stress, stress to normal).
+ */
 export interface Budget {
   normal: number;
   stress: number;
+  large: number;
 }
 
-/** Reads `<assembly>: <MB>[, stress <MB>]` lines; anything else (comments, blank lines) is skipped. */
+/** Reads `<assembly>: <MB>[, stress <MB>][, large <MB>]` lines; anything else (comments, blank lines) is skipped. */
 export function parseBudgets(text: string): Map<string, Budget> {
   const budgets = new Map<string, Budget>();
   for (const line of text.split(/\r?\n/)) {
-    const match = /^([\w.]+):\s*(\d+)(?:\s*,\s*stress\s+(\d+))?\s*(?:#.*)?$/.exec(line);
+    const match = /^([\w.]+):\s*(\d+)(?:\s*,\s*stress\s+(\d+))?(?:\s*,\s*large\s+(\d+))?\s*(?:#.*)?$/.exec(line);
     if (match) {
       const normal = Number(match[2]);
-      budgets.set(match[1] as string, { normal, stress: match[3] ? Number(match[3]) : normal });
+      const stress = match[3] ? Number(match[3]) : normal;
+      budgets.set(match[1] as string, { normal, stress, large: match[4] ? Number(match[4]) : stress });
     }
   }
   return budgets;
@@ -255,19 +260,27 @@ export function implicitTestProjects(command: string): string[] | null {
  * The memory a test run needs in MB: the largest budget among the assemblies the command names (a project path or
  * name, or a known single-project `just` recipe / script), or, when any test step names none (a run of the whole
  * solution, whose test hosts run side by side), the sum of every budget. A command that selects Stress or Benchmark
- * tests counts the stress budgets. 0 for a command that runs no tests.
+ * tests counts the stress budgets, one that selects LargeMemory tests the large budgets. 0 for a command that runs no tests.
  */
 export function testMemoryMb(
   command: string,
   isTest: boolean,
   budgets: ReadonlyMap<string, Budget>,
   isStress: (command: string) => boolean,
+  isLarge: (command: string) => boolean = () => false,
 ): number {
   if (!isTest || budgets.size === 0) {
     return 0;
   }
+  const large = isLarge(command);
   const stress = isStress(command);
-  const of = (budget: Budget): number => (stress ? budget.stress : budget.normal);
+  // A profile only widens (the watchdog never narrows), so a value below an earlier one does not apply
+  const of = (budget: Budget): number =>
+    large
+      ? Math.max(budget.large, budget.stress, budget.normal)
+      : stress
+        ? Math.max(budget.stress, budget.normal)
+        : budget.normal;
   const sumAll = (): number => [...budgets.values()].reduce((sum, budget) => sum + of(budget), 0);
 
   const line = readCommandLine(command);

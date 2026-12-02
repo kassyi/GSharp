@@ -173,12 +173,14 @@ internal static class NonNullProof
 
     /// <summary>
     /// Whether an argument for <paramref name="parameter"/> of a device function is checked at the call: a by-value
-    /// non-nullable array, or a by-value struct that reaches a non-nullable array field.
+    /// non-nullable array, or a by-value struct that reaches a non-nullable array field. A StackLinq query is not
+    /// checked: its device form has no such field, and a null source fails where the query starts.
     /// </summary>
     public static bool NeedsBoundaryCheck(IParameterSymbol parameter) =>
         parameter.RefKind == RefKind.None &&
         (IsNonNullableArray(parameter.Type, parameter.NullableAnnotation) ||
-         (parameter.Type.IsValueType && GetNonNullableArrayFields(parameter.Type).Length > 0));
+         (parameter.Type.IsValueType && !StackLinqSymbols.IsStackLinqType(parameter.Type) &&
+          GetNonNullableArrayFields(parameter.Type).Length > 0));
 
     /// <summary>Whether a call of <paramref name="method"/> checks some of its arguments (<see cref="NeedsBoundaryCheck"/>).</summary>
     public static bool ChecksArguments(IMethodSymbol method)

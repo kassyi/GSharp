@@ -35,7 +35,7 @@ import {
   checkQueuedRunMemoryMb,
   checkRepoBaselineConfig,
 } from "./offload-checks.ts";
-import henicosPlugin, { isHenicosTest } from "./plugin.ts";
+import henicosPlugin, { isHenicosTest, selectsLargeMemory } from "./plugin.ts";
 import { shareDecision } from "./share-rules.ts";
 
 const require = createRequire(import.meta.url);
@@ -179,10 +179,41 @@ function checkMovedBudgetBasics(assert: AssertModule): void {
   const budgets = parseBudgets(
     ["# comment", "Kassyi.GSharp.Tests.Cpu: 2880, stress 6720", "Kassyi.GSharp.Tests.Integration: 128", ""].join("\n"),
   );
-  assert.deepStrictEqual(budgets.get("Kassyi.GSharp.Tests.Cpu"), { normal: 2880, stress: 6720 });
-  assert.deepStrictEqual(budgets.get("Kassyi.GSharp.Tests.Integration"), { normal: 128, stress: 128 });
+  const withLarge = parseBudgets(
+    [
+      "Kassyi.GSharp.Tests.Cuda: 2496, large 5000 # no stress value",
+      "Kassyi.GSharp.Tests.Full: 100, stress 200, large 300",
+    ].join("\n"),
+  );
+  assert.deepStrictEqual(budgets.get("Kassyi.GSharp.Tests.Cpu"), { normal: 2880, stress: 6720, large: 6720 });
+  assert.deepStrictEqual(budgets.get("Kassyi.GSharp.Tests.Integration"), { normal: 128, stress: 128, large: 128 });
+  assert.deepStrictEqual(withLarge.get("Kassyi.GSharp.Tests.Cuda"), { normal: 2496, stress: 2496, large: 5000 });
+  assert.deepStrictEqual(withLarge.get("Kassyi.GSharp.Tests.Full"), { normal: 100, stress: 200, large: 300 });
   const stress = (cmd: string): boolean => selectsCategory(cmd, ["Stress", "Benchmark"]);
-  const memory = (command: string): number => testMemoryMb(command, isHenicosTest(command), budgets, stress);
+  const large = selectsLargeMemory;
+  const memory = (command: string): number => testMemoryMb(command, isHenicosTest(command), budgets, stress, large);
+  const memoryLarge = (command: string): number =>
+    testMemoryMb(command, isHenicosTest(command), withLarge, stress, large);
+  assert.strictEqual(
+    memoryLarge('dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter "Category=LargeMemory"'),
+    5000,
+    "a LargeMemory run counts the large budget",
+  );
+  assert.strictEqual(
+    memoryLarge('dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter "Category!=LargeMemory"'),
+    2496,
+    "a filter that leaves the LargeMemory tests out counts the normal budget",
+  );
+  assert.strictEqual(
+    memoryLarge('just test-category Stress "--project" kassyi.gsharp.tests.cuda'),
+    5000,
+    "a Stress run counts the large budget: the LargeMemory tests carry Stress too",
+  );
+  assert.strictEqual(
+    memoryLarge('dotnet test tests/Compiler/Kassyi.GSharp.Tests.Full --filter "Category=Stress&Category!=LargeMemory"'),
+    200,
+    "a Stress run that leaves the LargeMemory tests out counts the stress budget",
+  );
   assert.strictEqual(memory("dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu"), 2880);
   assert.strictEqual(memory('just test-category Stress "--project" kassyi.gsharp.tests.cpu'), 6720);
   assert.strictEqual(memory("just test"), 2880 + 128, "a whole-solution run counts every test host");

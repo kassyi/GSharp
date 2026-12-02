@@ -29,8 +29,15 @@ public static class PreludeGenerator
         var cppStackThreads = LoadAndResolvePrelude(resourcesDir, Path.Combine("Prelude", "StackThreads.hpp"),
             isCuda: false);
 
+        // The headers that a module gets only when its device code names their type (NativeModuleAssembler); a resource
+        // folder without one has none of that type, so the header is optional
+        var stringViewPath = Path.Combine("Prelude", "StringView.hpp");
+        var stringView = File.Exists(Path.Combine(resourcesDir, stringViewPath))
+            ? LoadAndResolvePrelude(resourcesDir, stringViewPath, isCuda: false)
+            : "";
+
         var internalNames = File.ReadAllText(Path.Combine(resourcesDir, "InternalNames.yml"), Encoding.UTF8);
-        var source = GenerateSource(cudaPrelude, cppPrelude, cppStackThreads, internalNames);
+        var source = GenerateSource(cudaPrelude, cppPrelude, cppStackThreads, stringView, internalNames);
         File.WriteAllText(Path.Combine(outputDir, "GSharpPreludeResources.g.cs"), source, Encoding.UTF8);
     }
 
@@ -238,6 +245,7 @@ public static class PreludeGenerator
         string cudaPrelude,
         string cppPrelude,
         string cppStackThreads,
+        string stringView,
         string internalNames)
     {
         using var writer = new SourceWriter();
@@ -255,13 +263,16 @@ public static class PreludeGenerator
             writer.Line();
             writer.AppendLine($"public const string CppStackThreads = {CSharpStringLiteral.Quote(cppStackThreads)};");
             writer.Line();
+            writer.Line("/// <summary>The string view header, which a module gets when its device code names <c>__gsharp_string</c>.</summary>");
+            writer.AppendLine($"public const string StringView = {CSharpStringLiteral.Quote(stringView)};");
+            writer.Line();
             writer.Line("/// <summary>");
             writer.Line(
                 "/// The FNV-1a 64 hash of <see cref=\"Cuda\"/>, <see cref=\"Cpp\"/>, " +
-                "<see cref=\"CppStackThreads\"/> and <c>InternalNames.yml</c> (the spelling of the");
+                "<see cref=\"CppStackThreads\"/>, <see cref=\"StringView\"/> and <c>InternalNames.yml</c> (the spelling of the");
             writer.Line("/// generated names), without carriage returns.");
             writer.Line("/// </summary>");
-            var hash = ComputeHash(cudaPrelude, cppPrelude, cppStackThreads, internalNames);
+            var hash = ComputeHash(cudaPrelude, cppPrelude, cppStackThreads, stringView, internalNames);
             writer.AppendLine($"public const string Hash = \"{hash}\";");
         }
 
@@ -273,11 +284,11 @@ public static class PreludeGenerator
     // names as InternalNames.yml does. The stack threads header is part of the C++ prelude of a
     // GSharpNativeBarrierModel=Stack build, so it counts as well. Carriage returns are skipped, so a Windows checkout
     // (CRLF) and a WSL one (LF) give the same hash.
-    private static string ComputeHash(string cudaPrelude, string cppPrelude, string cppStackThreads,
+    private static string ComputeHash(string cudaPrelude, string cppPrelude, string cppStackThreads, string stringView,
         string internalNames)
     {
         var hash = new Fnv1A64();
-        foreach (var c in cudaPrelude + cppPrelude + cppStackThreads + internalNames)
+        foreach (var c in cudaPrelude + cppPrelude + cppStackThreads + stringView + internalNames)
         {
             if (c != '\r')
             {

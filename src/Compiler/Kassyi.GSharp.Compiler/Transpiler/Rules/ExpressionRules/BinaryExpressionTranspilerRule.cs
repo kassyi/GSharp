@@ -44,6 +44,14 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             return;
         }
 
+        // Two strings that are not both constants compare as views of UTF-16 code units (a comparison of two constants is
+        // the bool C# folds it to, written below)
+        if (!context.Query.SemanticModel.GetSafeConstantValue(node).HasValue &&
+            DeviceStringEmitter.TryAppendEquality(node, ref context))
+        {
+            return;
+        }
+
         // A user-defined operator has no C++ operator unless it is a macro, which its own rule expands (GSH0060)
         if (CallTargetEmitter.TryFailOperator(node, ref context))
         {

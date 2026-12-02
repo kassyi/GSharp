@@ -113,7 +113,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
 
     // ModPowNttHostController launches one block (smCount: 1), so ChooseBlockDim selects 256 threads for 48 words
     // (M = 512 <= 2 * 1 * 256), 512 for 99 words (M = 1024 <= 2 * 1 * 512), and the largest block that fits for 100
-    // words (M = 2048; 768 on sm_86 with 80 registers per thread).
+    // words (M = 2048; 768 on sm_86 with 78 registers per thread).
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/ModPowNttHostController.cs:Execute
     //   `gridDim: 1, blockDim: shape.BlockDim` -> `blockDim: 256`
     //   input: numWords 99 and 100
@@ -204,7 +204,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
     // 6600 words transforms 2^17 = 256 x 512 points (N1 != N2) on one block of the largest fitting block size (768
     // threads on sm_86) through the transposes.
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntNttKernels.cu.cs:ExecuteForwardNtt / :ExecuteInverseNtt
-    //   `TransposeTiles(buffer, temporaryBuffer, length2, length1);` -> `(..., length1, length2)`
+    //   `TransposeTiles(buffer, temporaryBuffer, length2, length1, matrixCount);` -> `(..., length1, length2, matrixCount)`
     //   input: numWords 6600
     [SkippableFact]
     [Category(TestCategory.Stdlib)]

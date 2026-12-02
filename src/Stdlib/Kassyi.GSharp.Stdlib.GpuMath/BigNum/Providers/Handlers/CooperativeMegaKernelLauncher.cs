@@ -169,9 +169,21 @@ internal static class CooperativeMegaKernelLauncher
         return (uint)((rowWords + (rowWords >> 5)) * 4 + 256);
     }
 
-    internal static uint ComputeClampedGridDim(int transformLength, uint blockDim, int deviceSmCount)
+    /// <summary>
+    /// The grid size of a mega-kernel whose passes transform <paramref name="residueCount"/> residue columns of
+    /// <paramref name="transformLength"/> points together: one block per <paramref name="blockDim"/> points, at least
+    /// one per column (so that every column has a block of its own to start from), and at most one per multiprocessor.
+    /// </summary>
+    internal static uint ComputeClampedGridDim(
+        int residueCount, int transformLength, uint blockDim, int deviceSmCount)
     {
-        var gridDim = (uint)((transformLength + blockDim - 1) / blockDim);
+        var points = (long)residueCount * transformLength;
+        var gridDim = (uint)((points + blockDim - 1) / blockDim);
+        if (gridDim < (uint)residueCount)
+        {
+            gridDim = (uint)residueCount;
+        }
+
         var maxResidentBlocks = (uint)deviceSmCount;
         return gridDim > maxResidentBlocks ? maxResidentBlocks : gridDim;
     }
@@ -353,8 +365,13 @@ internal static class CooperativeMegaKernelLauncher
         ReadOnlySpan<int> candidates = overrideCandidates is null
             ? CooperativeBlockSize.DefaultCandidates
             : overrideCandidates;
+
+        // A pass runs the residue columns one after the other, so a block holds the rows of one column at a time: the
+        // block size rule sees the points of one column (measured: the rule on the points of both columns is no
+        // faster), and only the grid counts the columns, with at least one block for each.
         var blockDim = ChooseBlockDim(transformLength, effectiveSmCount, largestFitting, candidates);
-        var gridDim = ComputeClampedGridDim(transformLength, blockDim, effectiveSmCount);
+        var gridDim = ComputeClampedGridDim(
+            NttWorkspaceBuffers.ResidueCount, transformLength, blockDim, effectiveSmCount);
         return new LaunchShape(blockDim, gridDim, sharedMemBytes);
     }
 
@@ -383,12 +400,13 @@ internal static class CooperativeMegaKernelLauncher
             Ntt = new GpuBigIntSqrtKernels.AotContexts.Ntt
             {
                 TransformLength = buffers.TransformLength,
+                ResidueCount = NttWorkspaceBuffers.ResidueCount,
+                InverseLength1 = buffers.InverseLength1,
+                InverseLength2 = buffers.InverseLength2,
                 TwiddleFactors = new GpuBigIntSqrtKernels.AotContexts.TwiddleFactor
                 {
-                    Forward1 = buffers.Twiddle.Forward1,
-                    Forward2 = buffers.Twiddle.Forward2,
-                    Inverse1 = buffers.Twiddle.Inverse1,
-                    Inverse2 = buffers.Twiddle.Inverse2
+                    Forward = buffers.Twiddle.Forward,
+                    Inverse = buffers.Twiddle.Inverse
                 }
             },
             Workspace = new GpuBigIntSqrtKernels.AotContexts.WorkspaceState
@@ -430,12 +448,13 @@ internal static class CooperativeMegaKernelLauncher
             Ntt = new GpuBigIntDivRemKernels.AotContexts.Ntt
             {
                 TransformLength = buffers.TransformLength,
+                ResidueCount = NttWorkspaceBuffers.ResidueCount,
+                InverseLength1 = buffers.InverseLength1,
+                InverseLength2 = buffers.InverseLength2,
                 TwiddleFactors = new GpuBigIntDivRemKernels.AotContexts.TwiddleFactor
                 {
-                    Forward1 = buffers.Twiddle.Forward1,
-                    Forward2 = buffers.Twiddle.Forward2,
-                    Inverse1 = buffers.Twiddle.Inverse1,
-                    Inverse2 = buffers.Twiddle.Inverse2
+                    Forward = buffers.Twiddle.Forward,
+                    Inverse = buffers.Twiddle.Inverse
                 }
             },
             Workspace = new GpuBigIntDivRemKernels.AotContexts.WorkspaceState
@@ -455,13 +474,14 @@ internal static class CooperativeMegaKernelLauncher
     // CUDA warps execute 32 threads in lockstep (at most 32 warps per 1024-thread block).
     internal const int WarpSize = 32;
 
-    private static void LaunchInverseSqrtMegaKernel(
+    internal static void LaunchInverseSqrtMegaKernel(
         GpuWorkspace workspace,
         in GpuBigIntSqrtKernels.AotContexts.NewtonRaphson ctx,
         uint gridDimX,
         uint blockDimX,
         uint sharedMemBytes)
     {
+        NttWorkspaceBuffers.ThrowIfUnsupportedResidueCount(ctx.Ntt.ResidueCount);
         workspace.RecordInverseSqrtMegaLaunchShape(blockDimX, gridDimX, sharedMemBytes);
         GpuBigIntSqrtKernels.LaunchInverseSqrtNewtonRaphsonMegaKernelPtr(
             ctx,
@@ -469,13 +489,14 @@ internal static class CooperativeMegaKernelLauncher
             hStream: workspace.Stream);
     }
 
-    private static void LaunchReciprocalMegaKernel(
+    internal static void LaunchReciprocalMegaKernel(
         GpuWorkspace workspace,
         in GpuBigIntDivRemKernels.AotContexts.NewtonRaphson ctx,
         uint gridDimX,
         uint blockDimX,
         uint sharedMemBytes)
     {
+        NttWorkspaceBuffers.ThrowIfUnsupportedResidueCount(ctx.Ntt.ResidueCount);
         workspace.RecordReciprocalMegaLaunchShape(blockDimX, gridDimX, sharedMemBytes);
         GpuBigIntDivRemKernels.LaunchReciprocalNewtonRaphsonMegaKernelPtr(
             ctx,

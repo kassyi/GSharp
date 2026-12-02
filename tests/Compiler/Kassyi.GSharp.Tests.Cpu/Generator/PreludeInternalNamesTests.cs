@@ -41,6 +41,7 @@ public partial class PreludeInternalNamesTests
         Assert.True(
             ContainsIdentifier(GSharpPreludeResources.Cpp, identifier) ||
             ContainsIdentifier(GSharpPreludeResources.CppStackThreads, identifier) ||
+            ContainsIdentifier(GSharpPreludeResources.StringView, identifier) ||
             ContainsIdentifier(GSharpPreludeResources.Cuda, identifier),
             $"No prelude declares '{identifier}' ({path}); update Resources/Prelude or InternalNames.yml.");
     }

@@ -4,5 +4,11 @@ namespace Kassyi.GSharp.Compiler.Ir.Bodies;
 internal enum IrSplitPolicy
 {
     /// <summary>Any call whose split classification is split makes the body ineligible.</summary>
-    ExcludeEverySplit
+    ExcludeEverySplit,
+
+    /// <summary>
+    /// A split call is no reason: the route spells a barrier, a warp operation and a suspending call as the ordinary
+    /// calls they are, so the scan ignores the split calls it found.
+    /// </summary>
+    SpellAsCalls
 }

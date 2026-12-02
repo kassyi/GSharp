@@ -135,6 +135,17 @@ const FuzzDiffScripts = new Set(["fuzz-differential.js"]);
 const TimeBarrierRecipes = new Set(["time-barrier-models"]);
 const TimeBarrierScripts = new Set(["time-barrier-models.js"]);
 
+/**
+ * Whether a test command runs LargeMemory tests: it names the category, or it selects Stress without leaving
+ * LargeMemory out (the LargeMemory tests carry Stress too, so `just test-category Stress` runs them).
+ */
+export function selectsLargeMemory(command: string): boolean {
+  return (
+    selectsCategory(command, ["LargeMemory"]) ||
+    (selectsCategory(command, ["Stress"]) && !/!=\s*LargeMemory\b/.test(command))
+  );
+}
+
 function selectsKernelBenchmarks(command: string): boolean {
   if (!invokesTarget(command, TimeBarrierRecipes, TimeBarrierScripts)) {
     return false;
@@ -289,6 +300,7 @@ const plugin = {
       true,
       budgets,
       (cmd) => !onlyListsTests(cmd) && (selectsCategory(cmd, ["Stress", "Benchmark"]) || selectsKernelBenchmarks(cmd)),
+      (cmd) => !onlyListsTests(cmd) && selectsLargeMemory(cmd),
     );
     const testsDir = resolveTestsDir(
       context.worktree,
