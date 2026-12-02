@@ -34,11 +34,11 @@ One layer word is allowed at the start of a type name, and it is part of the Pas
 prefix: `Ir` for the intermediate representation. Every top-level type under `Compiler/Ir/` starts with it (`IrBinary`,
 `IrConversion`), and so do the types under `Compiler/Backends/` that read the IR (`IrCppNames`, the interface
 `IIrCppEnvironment`); a private type nested in one of them does not repeat it. Roslyn does the same with its bound
-tree (`BoundExpression`). The word keeps the IR types apart from the Roslyn types they sit beside in the same files,
+tree (BoundExpression, BoundBinaryOperator). The word keeps the IR types apart from the Roslyn types they sit beside in the same files,
 which often have the same name (`IrConversion` and `Microsoft.CodeAnalysis.CSharp.Conversion`).
 
 It is written `Ir`, not `IR`, at the start and inside a name alike (`CreateIrPass`). The Design Guidelines capitalize
-both letters of a two-letter acronym, but `IRNode` reads as an interface named `RNode`, and in `IIRCppEnvironment`
+both letters of a two-letter acronym, but "IRNode" reads as an interface named "RNode", and in "IIRCppEnvironment"
 the interface `I` runs into the acronym. A new layer word needs the same two reasons (a layer of many types beside
 Roslyn types of the same names, and a reading that the plain name would break) and a line here; `Kernel`, `Device`
 and similar words describe one type, not a layer, and stay forbidden as prefixes.
