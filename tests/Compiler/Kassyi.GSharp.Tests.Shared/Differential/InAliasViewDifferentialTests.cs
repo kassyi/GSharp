@@ -441,6 +441,39 @@ public sealed class InAliasViewDifferentialTests
         },
     };
 
+    // A kernel that traps with nothing to copy back: every launch throws, none returns before the kernel has run
+    internal static readonly DifferentialCase s_trapWithAnInStructAndAnEmptyArray = new(
+        KernelName(nameof(InAliasViewDifferentialKernels.InStructDivideBesideEmptyArrayKernel)))
+    {
+        Shape = LaunchShapes.SingleThread(),
+        Seeds = [0],
+        Inputs = static (_, _) => new DiffBuffers(),
+        ExceptionPolicy = ExceptionPolicy.For<DivideByZeroException>(
+            DiffPath.Managed | DiffPath.Native | DiffPath.Cuda),
+        Launch = static (b, s) =>
+        {
+            var divisor = new DiffBoolPack { Flag0 = true, Mid = 0, Flag1 = true };
+            InAliasViewDifferentialKernels.LaunchInStructDivideBesideEmptyArrayKernel(
+                in divisor, [], gridDimX: s.GridX, blockDimX: s.BlockX);
+        },
+    };
+
+    internal static readonly DifferentialCase s_trapWithAnInScalarAndAnEmptyArray = new(
+        KernelName(nameof(InAliasViewDifferentialKernels.InScalarDivideBesideEmptyArrayKernel)))
+    {
+        Shape = LaunchShapes.SingleThread(),
+        Seeds = [0],
+        Inputs = static (_, _) => new DiffBuffers(),
+        ExceptionPolicy = ExceptionPolicy.For<DivideByZeroException>(
+            DiffPath.Managed | DiffPath.Native | DiffPath.Cuda),
+        Launch = static (b, s) =>
+        {
+            int divisor = 0;
+            InAliasViewDifferentialKernels.LaunchInScalarDivideBesideEmptyArrayKernel(
+                in divisor, [], gridDimX: s.GridX, blockDimX: s.BlockX);
+        },
+    };
+
     // An 8-byte view that starts 4 bytes into an int array: the device shifts the group so that the view is aligned
     internal static readonly DifferentialCase s_wideViewInsideIntArray = new(
         KernelName(nameof(InAliasViewDifferentialKernels.WideViewOfArrayKernel)))
@@ -559,6 +592,16 @@ public sealed class InAliasViewDifferentialTests
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void InView_BesideReadOnlyArray_ScalesTheElements() => DifferentialRunner.Run(s_besideReadOnlyArray);
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void InStruct_DivisionByZeroBesideAnEmptyArray_EveryLaunchThrows() =>
+        DifferentialRunner.Run(s_trapWithAnInStructAndAnEmptyArray);
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void InScalar_DivisionByZeroBesideAnEmptyArray_EveryLaunchThrows() =>
+        DifferentialRunner.Run(s_trapWithAnInScalarAndAnEmptyArray);
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]

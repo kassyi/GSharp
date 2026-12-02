@@ -202,6 +202,34 @@ public static partial class InAliasViewDifferentialKernels
         }
     }
 
+    // The only array is empty and the in value is read-only, so the launcher has nothing to copy back and wait for: it
+    // must still wait for the kernel before it reads the error record, or the division by zero is missed
+    [GpuKernel]
+    public static void InStructDivideBesideEmptyArrayKernel(in DiffBoolPack divisor, int[] output)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            int quotient = 100 / divisor.Mid;
+            if (output.Length > 0)
+            {
+                output[0] = quotient;
+            }
+        }
+    }
+
+    [GpuKernel]
+    public static void InScalarDivideBesideEmptyArrayKernel(in int divisor, int[] output)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            int quotient = 100 / divisor;
+            if (output.Length > 0)
+            {
+                output[0] = quotient;
+            }
+        }
+    }
+
     // An in value converted from another type and a literal: a temporary, never an alias
     [GpuKernel]
     public static void InWideValueKernel(in long wide, ref int first, [Out] long[] observed)

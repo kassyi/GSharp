@@ -178,12 +178,16 @@ internal static class KernelLaunchEmitter
     }
 
     // Whether the copy-back of the managed-array launcher synchronizes the stream in every launch: a ref / out scalar
-    // or a by-ref struct is copied back in every launch, an array or the auto result only when it is not empty
+    // or a by-ref struct is copied back in every launch, an array or the auto result only when it is not empty.
+    // [WHY] An in parameter that the kernel receives by address is read-only: a scalar is never copied back, and a
+    // struct only through the arrays it holds, which is nothing for an empty array
     private static bool CopyBackAlwaysSynchronizes(in KernelHostModel kernel) =>
         kernel.Parameters
             .AsStackEnumerable()
-            .Any(static shape => shape.Kind == KernelParameterKind.RefScalar ||
-                (shape.Kind == KernelParameterKind.CustomStruct && shape.IsByRef && !shape.IsDirectCudaValueStruct));
+            .Any(static shape => !shape.IsInReference &&
+                (shape.Kind == KernelParameterKind.RefScalar ||
+                    (shape.Kind == KernelParameterKind.CustomStruct && shape.IsByRef &&
+                        !shape.IsDirectCudaValueStruct)));
 
     // void** __gsharp_kernel_params = stackalloc void*[<parameters>[ + auto result][ + grid scratch] + epoch];
     // Returns the number of slots.
