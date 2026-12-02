@@ -32,7 +32,7 @@ internal sealed class CppBodyProfile
     {
         if (dialect.IsCuda)
         {
-            return new CppBodyProfile(IrBodyRoute.Cuda, dialect, IrSplitPolicy.ExcludeEverySplit);
+            return new CppBodyProfile(IrBodyRoute.Cuda, dialect, IrSplitPolicy.SpellAsCalls);
         }
 
         if (dialect.RunsThreadsOnOwnStacks())

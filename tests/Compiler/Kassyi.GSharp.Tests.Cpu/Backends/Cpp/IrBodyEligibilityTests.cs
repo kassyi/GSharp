@@ -22,23 +22,42 @@ namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
 [Collection(TestCollections.CorpusScan)]
 public class IrBodyEligibilityTests(ITestOutputHelper output)
 {
-    private static readonly string[] s_header =
+    private static readonly string[] s_cudaPopulation =
+    [
+        "  kinds:        the emission kind of every GPU method (the population is DeviceFunction and",
+        "                SuspendingDeviceFunction with a body, which CUDA writes alike, but not a function that",
+        "                reaches a dynamic SharedMemory<T>: its signature takes the hidden table of regions)"
+    ];
+
+    private static readonly string[] s_cudaOnlyLines =
+    [
+        "  nativeOnly:   the methods that take the IR route of NativePlain and not of Cuda, and why not (what Cuda",
+        "                does with them): the reason, or NotInPopulation and the emission kind"
+    ];
+
+    private static string[] Header(IrBodyRoute route, string test) =>
     [
         "Which device functions of the IR corpus (the files of TestCases/ and every kernel file) take the IR route of",
-        "NativePlain. IrBodyEligibilityTests.Eligibility_Corpus_MatchesTheExpectedFile builds the tables again",
+        $"{route}. IrBodyEligibilityTests.{test} builds the tables again",
         "on every run and fails on any difference; a received file goes to tmp/.",
         "",
-        "  kinds:        the emission kind of every GPU method (the population is DeviceFunction with a body)",
+        .. route == IrBodyRoute.Cuda
+            ? s_cudaPopulation
+            : ["  kinds:        the emission kind of every GPU method (the population is DeviceFunction with a body)"],
         "  reasons:      why a method of the population takes no IR route (IrBodyIneligibility); None is eligible",
         "  opaque:       the opaque node that stops a method (reason/syntax kind), most first",
         "  split:        the kind of the split call that stops a method",
         "  firstHit:     the first node the C++ writer cannot spell, per method, most first",
         "  occurrences:  every node the C++ writer cannot spell, most first",
-        "  eligible:     the methods of the population with an IR body"
+        "  eligible:     the methods of the population with an IR body",
+        .. route == IrBodyRoute.Cuda ? s_cudaOnlyLines : []
     ];
 
     private static readonly Lazy<IReadOnlyList<Entry>> s_entries =
         new(() => Scan(CppBodyProfile.For(new StandardCppDialect())));
+
+    private static readonly Lazy<IReadOnlyList<Entry>> s_cudaEntries =
+        new(() => Scan(CppBodyProfile.For(new GSharpCudaDialect())));
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
@@ -49,6 +68,73 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
         output.WriteLine(rendered);
 
         IrExpectedFiles.AssertMatches(ExpectedFileFor(IrBodyRoute.NativePlain), rendered, output);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Eligibility_CudaCorpus_MatchesTheExpectedFile()
+    {
+        var rendered = Render(s_cudaEntries.Value, IrBodyRoute.Cuda);
+        output.WriteLine(rendered);
+
+        IrExpectedFiles.AssertMatches(ExpectedFileFor(IrBodyRoute.Cuda), rendered, output);
+    }
+
+    // CUDA writes a suspending device function as the plain function it is, so the plans of the two kinds are in its
+    // population, and the scan stops no body at a split call
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Eligibility_CudaPopulation_TakesSuspendingFunctionsAndNoSplitReason()
+    {
+        var population = s_cudaEntries.Value.Where(static entry => entry.InPopulation).ToArray();
+        var native = s_entries.Value.Where(static entry => entry.InPopulation).ToArray();
+
+        Assert.Contains(population, static entry => entry.Kind == MethodEmissionKind.SuspendingDeviceFunction);
+        Assert.DoesNotContain(native, static entry => entry.Kind == MethodEmissionKind.SuspendingDeviceFunction);
+        Assert.DoesNotContain(population, static entry => entry.Reason == IrBodyIneligibility.SplitCall);
+        Assert.DoesNotContain(population, static entry => entry.Kind == MethodEmissionKind.Kernel);
+        Assert.All(population, static entry => Assert.True(entry.Kind is MethodEmissionKind.DeviceFunction or
+            MethodEmissionKind.SuspendingDeviceFunction, entry.Method.ToString()));
+    }
+
+    // The forms the plain native route spells and CUDA does not are the ones of the rows that differ by dialect, no
+    // other: a delegate type (CUDA writes it as auto) and a method in no CUDA population. The reasons are listed in the
+    // expected file under nativeOnly; this test names what is allowed there
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Eligibility_EligibleOnNativeButNotOnCuda_AreDelegateTypesOnly()
+    {
+        var onlyNative = NativeOnly(s_entries.Value, s_cudaEntries.Value);
+
+        Assert.NotEmpty(onlyNative);
+        Assert.All(onlyNative, static entry => Assert.True(
+            entry is { InPopulation: true, Reason: IrBodyIneligibility.UnsupportedForm } &&
+            entry.Detail == "Cuda:IrLocalDeclaration/Type:Delegate",
+            $"{entry.Method}: {entry.Reason} {entry.Detail}"));
+    }
+
+    // What CUDA does with the methods that take the IR route on the plain native route and not on CUDA: its entries
+    // for them that take no IR route. Two methods of a file may share a name, so the entries are matched by that name
+    // and counted
+    internal static IEnumerable<Entry> NativeOnly(IReadOnlyList<Entry> native, IReadOnlyList<Entry> cuda)
+    {
+        var cudaByMethod = cuda.ToLookup(static entry => entry.Method.ToString(), StringComparer.Ordinal);
+        foreach (var group in native
+                     .Where(static entry => entry is { InPopulation: true, Reason: IrBodyIneligibility.None })
+                     .GroupBy(static entry => entry.Method.ToString(), StringComparer.Ordinal)
+                     .OrderBy(static group => group.Key, StringComparer.Ordinal))
+        {
+            var onCuda = cudaByMethod[group.Key].ToArray();
+            if (onCuda.Count(static entry => entry is { InPopulation: true, Reason: IrBodyIneligibility.None }) <
+                group.Count())
+            {
+                foreach (var entry in onCuda.Where(static entry =>
+                             !(entry is { InPopulation: true, Reason: IrBodyIneligibility.None })))
+                {
+                    yield return entry;
+                }
+            }
+        }
     }
 
     [Fact]
@@ -110,6 +196,9 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
 
     internal static string ExpectedFileFor(IrBodyRoute route) => $"IrEligibility.{route}.expected.yml";
 
+    /// <summary>The scan of the corpus for the CUDA route.</summary>
+    internal static IReadOnlyList<Entry> CudaEntries => s_cudaEntries.Value;
+
     internal static IReadOnlyList<Entry> Scan(CppBodyProfile profile)
     {
         var entries = new ConcurrentBag<Entry>();
@@ -145,8 +234,7 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
         }
 
         var plan = MethodEmissionPlan.Create(declaration, model, isKernel: false);
-        if (plan.Kind != MethodEmissionKind.DeviceFunction || plan.Symbol is null || !declaration.HasBody() ||
-            plan.IsGpuKernelEntry || GenericDefinitions.IsLeftOut(symbol, compilation))
+        if (!plan.IsInIrPopulation(profile) || GenericDefinitions.IsLeftOut(symbol, compilation))
         {
             return new Entry(method, plan.Kind, false, IrBodyIneligibility.None, "", [], false, false);
         }
@@ -161,11 +249,14 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
             SuspensionAnalysis.IsRecursiveSuspendingFunction(symbol, compilation));
     }
 
-    internal static string Render(IReadOnlyList<Entry> entries)
+    internal static string Render(IReadOnlyList<Entry> entries, IrBodyRoute route = IrBodyRoute.NativePlain)
     {
         var population = entries.Where(static entry => entry.InPopulation).ToArray();
         var lines = new List<string>();
-        lines.AddRange(s_header.Select(static line => line.Length == 0 ? "#" : "# " + line));
+        var test = route == IrBodyRoute.Cuda
+            ? nameof(Eligibility_CudaCorpus_MatchesTheExpectedFile)
+            : nameof(Eligibility_Corpus_MatchesTheExpectedFile);
+        lines.AddRange(Header(route, test).Select(static line => line.Length == 0 ? "#" : "# " + line));
         lines.Add("kinds:");
         lines.AddRange(Enum.GetValues<MethodEmissionKind>()
             .Select(kind => $"  {kind}: {entries.Count(entry => entry.Kind == kind)}"));
@@ -184,6 +275,14 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
         AddTable(lines, "occurrences", population
             .SelectMany(static result => result.Unsupported));
         lines.Add($"eligible: {population.Count(static result => result.Reason == IrBodyIneligibility.None)}");
+        if (route == IrBodyRoute.Cuda)
+        {
+            var nativeOnly = NativeOnly(s_entries.Value, entries).ToArray();
+            lines.Add($"nativeOnly: {nativeOnly.Length}");
+            AddTable(lines, "nativeOnlyReasons", nativeOnly.Select(static entry =>
+                entry.InPopulation ? entry.Reason + " " + entry.Detail : "NotInPopulation " + entry.Kind));
+        }
+
         return string.Join("\n", lines) + "\n";
     }
 
