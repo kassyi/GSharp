@@ -235,6 +235,18 @@ internal sealed class DuplicateCandidateFinder
             }
         }
 
+        // The peers follow the order of the files too: sort them like the candidates
+        same.Sort(static (left, right) =>
+        {
+            var byPath = string.CompareOrdinal(left.Path, right.Path);
+            if (byPath != 0)
+            {
+                return byPath;
+            }
+
+            var byName = string.CompareOrdinal(left.Name, right.Name);
+            return byName != 0 ? byName : left.Line.CompareTo(right.Line);
+        });
         return same;
     }
 
