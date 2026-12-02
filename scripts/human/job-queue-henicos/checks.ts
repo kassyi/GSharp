@@ -919,8 +919,15 @@ function checkOutsideLanguageRefusal(assert: AssertModule): void {
   const extractExample = (refusal: string): string => {
     const line = refusal.split("\n").find((l) => l.startsWith("Accepted form: "));
     assert.ok(line !== undefined, `refusal must contain Accepted form line:\n${refusal}`);
-    return line.slice("Accepted form: ".length).replace(/ \(dropped: .*\)$/, "");
+    return line
+      .slice("Accepted form: ".length)
+      .replace(/ \(dropped: .*\)$/, "")
+      .replace(/ \(filter rewritten, .*\)$/, "");
   };
+  const acceptedLineOf = (refusal: string): string | null =>
+    refusal.split("\n").find((l) => l.startsWith("Accepted form: ")) ?? null;
+  const noFormLineOf = (refusal: string): string | null =>
+    refusal.split("\n").find((l) => l.startsWith("No accepted form: ")) ?? null;
 
   // Rule 1: build-split notice, "in test part" position, omit split-added --no-build, keep user-written --no-build
   const splitAdded = formatOutsideLanguageRefusal("dotnet test --no-build tests/X -p:Foo=1", "bash", {
@@ -1000,6 +1007,67 @@ function checkOutsideLanguageRefusal(assert: AssertModule): void {
     'Accepted form: dotnet test tests/X --filter "Name~A" (dropped: ;, echo, --no-build)',
   );
 
+  // Filters the language refuses: the form keeps the selection (same tests) or there is no form; never a dropped filter
+  const filterRefusal = (cmd: string, shell: "bash" | "pwsh" = "bash"): string =>
+    formatOutsideLanguageRefusal(cmd, shell);
+  // 1. A lone group of positive name terms becomes the flat name filter
+  assert.strictEqual(
+    filterRefusal('dotnet test tests/X --no-build --filter "(Name~A|Name~B)"').split("\n")[1],
+    'Accepted form: dotnet test tests/X --no-build --filter "Name~A|Name~B" ' +
+      '(filter rewritten, same tests: "(Name~A|Name~B)" as "Name~A|Name~B")',
+  );
+  assert.strictEqual(
+    filterRefusal('dotnet test tests/X --filter "(FullyQualifiedName~A)" -p:A=1').split("\n")[1],
+    'Accepted form: dotnet test tests/X --filter "FullyQualifiedName~A" ' +
+      '(filter rewritten, same tests: "(FullyQualifiedName~A)" as "FullyQualifiedName~A") (dropped: -p:A=1)',
+  );
+  // 2. Spaces around the operators are removed
+  assert.strictEqual(
+    filterRefusal('dotnet test tests/X --filter "Name~A & Name~B"').split("\n")[1],
+    'Accepted form: dotnet test tests/X --filter "Name~A&Name~B" ' +
+      '(filter rewritten, same tests: "Name~A & Name~B" as "Name~A&Name~B")',
+  );
+  assert.strictEqual(
+    filterRefusal("dotnet test tests/X --filter 'Name~A | Name~B'", "pwsh").split("\n")[1],
+    'Accepted form: dotnet test tests/X --filter "Name~A|Name~B" ' +
+      '(filter rewritten, same tests: "Name~A | Name~B" as "Name~A|Name~B")',
+  );
+  // 3. A filter the language already accepts is kept as written (same selection; the share rules decide on sharing)
+  assert.strictEqual(
+    filterRefusal('dotnet test tests/X --filter "Name~A&Name~B" -p:A=1').split("\n")[1],
+    'Accepted form: dotnet test tests/X --filter "Name~A&Name~B" (dropped: -p:A=1)',
+  );
+  // 4. Everything else has no form, with the reason and the --gpu-exclusive line
+  const noFormCases: readonly (readonly [string, string])[] = [
+    ["nested parentheses", 'dotnet test tests/X --filter "((Name~A|Name~B))"'],
+    ["negated term in a group", 'dotnet test tests/X --filter "(Name~A|Name!=B)"'],
+    ["category term in a group", 'dotnet test tests/X --filter "(Name~A|Category=Stress)"'],
+    ["unknown key", 'dotnet test tests/X --filter "Foo~A" -p:A=1'],
+    ["shell variable", 'dotnet test tests/X --filter "$FILTER"'],
+    ["second filter", 'dotnet test tests/X --filter "Name~A" --filter "Name~B"'],
+    ["filter without value", "dotnet test tests/X --filter -p:A=1"],
+    ["filter with equals sign", "dotnet test tests/X --filter=Name~A -p:A=1"],
+    ["test case filter option", 'dotnet test tests/X --testcasefilter "Name~A" -p:A=1'],
+    ["runsettings arguments", "dotnet test tests/X -p:A=1 -- RunConfiguration.MaxCpuCount=1"],
+    ["settings file", "dotnet test tests/X -s my.runsettings -p:A=1"],
+    ["framework", "dotnet test tests/X -f net10.0 -p:A=1"],
+    ["dropped project path", 'dotnet test ./tests/X --filter "Name~A" -p:A=1'],
+    ["filter after a chained build", 'echo hi && dotnet test tests/X --filter "Name~A"'],
+    ["overlong filter", `dotnet test tests/X --filter "Name~${"a".repeat(8200)}"`],
+  ];
+  for (const [label, cmd] of noFormCases) {
+    const refusal = filterRefusal(cmd);
+    assert.strictEqual(acceptedLineOf(refusal), null, `no Accepted form for ${label}:\n${refusal}`);
+    assert.ok(noFormLineOf(refusal) !== null, `a No accepted form line for ${label}:\n${refusal}`);
+    assert.strictEqual(refusal.split("\n").length, 3, `three lines for ${label}`);
+    assert.ok(refusal.endsWith("exclusive GPU access."), `the --gpu-exclusive line stays last for ${label}`);
+  }
+  // A chained command after the test command is dropped as before; its options do not matter
+  assert.strictEqual(
+    filterRefusal('dotnet test tests/X --filter "Name~A" -p:A=1; dotnet test tests/Y').split("\n")[1],
+    'Accepted form: dotnet test tests/X --filter "Name~A" (dropped: -p:A=1, ;, dotnet, test, ...)',
+  );
+
   // Rule 3: head dispatch (mid-line dotnet test -> DefaultExample; mutate -> just mutate <phase>; just <recipe>)
   assert.strictEqual(
     extractExample(formatOutsideLanguageRefusal("echo hi && dotnet test tests/X --no-build", "bash")),
@@ -1031,7 +1099,12 @@ function checkOutsideLanguageRefusal(assert: AssertModule): void {
     extractExample(formatOutsideLanguageRefusal("node scripts/human/mutate.js --phase unknown", "bash")),
     "just mutate gpumath",
   );
-  assert.strictEqual(extractExample(formatOutsideLanguageRefusal('just test --filter "Name~A"', "bash")), "just test");
+  // The recipe takes no arguments: dropping its --filter would run the whole suite, so there is no form (was "just test")
+  const recipeFilter = formatOutsideLanguageRefusal('just test --filter "Name~A"', "bash");
+  assert.strictEqual(acceptedLineOf(recipeFilter), null, "no widening form for a recipe with a filter");
+  assert.ok(noFormLineOf(recipeFilter)?.includes("--filter"), recipeFilter);
+  assert.strictEqual(recipeFilter.split("\n").length, 3, "no-form refusal keeps three lines");
+  assert.ok(recipeFilter.endsWith("exclusive GPU access."), "the --gpu-exclusive line stays last");
   assert.strictEqual(
     extractExample(
       formatOutsideLanguageRefusal("just test-coverage", "bash", { sharedRecipes: ["test", "test-differential-cuda"] }),
@@ -1094,6 +1167,21 @@ function checkOutsideLanguageRefusal(assert: AssertModule): void {
     assert.ok(parseSharedCommand(DefaultExample, shell) !== null, `DefaultExample must parse on ${shell}`);
     for (const cmd of corpus) {
       const refusal = formatOutsideLanguageRefusal(cmd, shell);
+      // Property: a refused command with a --filter never gets a form without one; with no form the reason is printed
+      const line = acceptedLineOf(refusal);
+      if (line === null) {
+        assert.ok(
+          noFormLineOf(refusal) !== null,
+          `neither form nor reason on ${shell}: ${JSON.stringify(cmd.slice(0, 60))}`,
+        );
+        continue;
+      }
+      if (cmd.includes("--filter")) {
+        assert.ok(
+          line.includes("--filter"),
+          `the form of a command with --filter keeps a filter on ${shell}: ${JSON.stringify(cmd.slice(0, 60))} -> ${line.slice(0, 120)}`,
+        );
+      }
       const ex = extractExample(refusal);
       assert.ok(
         ex.length <= MaxCommandLength,

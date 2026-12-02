@@ -18,7 +18,8 @@ node scripts/human/job-queue.js status [<id>]               # the jobs ahead and
 
 - `--gpu` for every test run that uses the GPU (a CUDA test project, `just test`), mutant and name-filtered runs
   included. `run --gpu` refuses a command outside the share language at once (exit 2, nothing queued) and prints the
-  form it accepts: rewrite the command to that form, and use `--gpu-exclusive` only when it cannot say what you need,
+  form it accepts (never one that selects more tests than the command did; when no such form exists it says
+  `No accepted form` and why): rewrite the command to that form, and use `--gpu-exclusive` only when it cannot say what you need,
   or for a benchmark, `just test-category` or a timing measurement. Never add `--gpu-exclusive` to be safe: it holds
   the GPU from every other job. A CPU suite under `--gpu` keeps the GPU from the jobs that need it. `just fuzz-diff`
   and `fuzz-differential.js` take the GPU lock themselves: queue them without `--gpu`. `just long-checks`

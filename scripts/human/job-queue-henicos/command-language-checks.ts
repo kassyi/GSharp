@@ -419,8 +419,19 @@ function checkFixedNegatives(assert: AssertModule): void {
   const assertRefusalExampleAccepted = (label: string, command: string, shell: ShellName): void => {
     const refusal = formatOutsideLanguageRefusal(command, shell);
     const acceptedLine = refusal.split("\n").find((line) => line.startsWith("Accepted form: "));
-    assert.ok(acceptedLine !== undefined, `refusal must contain Accepted form line (${label}) on ${shell}`);
-    const example = acceptedLine.slice("Accepted form: ".length).replace(/ \(dropped: .*\)$/, "");
+    if (acceptedLine === undefined) {
+      // A command that names a filter (or other selection) the language cannot spell gets no form: a form without it
+      // would run tests the command does not select.
+      assert.ok(
+        /--filter/.test(command) && refusal.split("\n").some((line) => line.startsWith("No accepted form: ")),
+        `refusal must contain an Accepted form line or, for a filter, a No accepted form line (${label}) on ${shell}`,
+      );
+      return;
+    }
+    const example = acceptedLine
+      .slice("Accepted form: ".length)
+      .replace(/ \(dropped: .*\)$/, "")
+      .replace(/ \(filter rewritten, .*\)$/, "");
     assert.ok(
       example.length <= MaxCommandLength,
       `refusal example must be <= ${MaxCommandLength} chars (${label}) on ${shell}, got ${example.length}`,

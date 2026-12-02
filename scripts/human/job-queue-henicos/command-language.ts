@@ -742,8 +742,51 @@ export interface RefusalOptions {
 }
 
 interface ExtractedExample {
-  example: string;
+  /** The accepted form, or null when no form in the share language keeps the selection of the command. */
+  example: string | null;
   dropped: string[];
+  /** Filters written differently from the command but selecting the same tests, as `"old" as "new"`. */
+  rewritten: string[];
+  /** Why there is no form (set when `example` is null). */
+  reason: string | null;
+}
+
+function noForm(reason: string): ExtractedExample {
+  return { example: null, dropped: [], rewritten: [], reason };
+}
+
+function formOf(example: string, dropped: string[], rewritten: string[] = []): ExtractedExample {
+  return { example, dropped, rewritten, reason: null };
+}
+
+const DefaultForm: ExtractedExample = formOf(DefaultExample, []);
+
+/** Options that choose which tests, projects or frameworks run: dropping one can widen the selection. */
+const SelectionOption =
+  /^(?:--|--filter|--testcasefilter|--tests|-t|--settings|-s|--test-modules|--solution|--project|-f|--framework)(?:=|$)/i;
+
+/**
+ * The filter spelled in the share language with the same selection, or null when there is none: spaces around the
+ * operators and parentheses are removed, and a lone group of positive name terms `(A|B)` becomes the flat `A|B`.
+ * Nothing else is rewritten (nested groups, negated terms in a group and unknown keys have no same-selection form).
+ */
+function rewriteFilter(inner: string): string | null {
+  if (isValidFilter(inner)) {
+    return inner;
+  }
+  const tight = inner.replace(/ *([&|()]) */g, "$1").trim();
+  if (isValidFilter(tight)) {
+    return tight;
+  }
+  const lone = /^\(([^()&|]+(?:\|[^()&|]+)*)\)$/.exec(tight);
+  if (lone !== null) {
+    const names = (lone[1] as string).split("|");
+    if (names.every((term) => isPositiveNameTerm(term, false))) {
+      const flat = names.join("|");
+      return isValidFilter(flat) ? flat : null;
+    }
+  }
+  return null;
 }
 
 function unquoteSimple(token: string): string {
@@ -900,6 +943,12 @@ function buildDotnetTestExample(
   let hasLogger = false;
   let redirectStdout: { op: ">" | ">>"; path: string } | null = null;
   let mergeStderr = false;
+  const rewritten: string[] = [];
+  let unsafeReason: string | null = null;
+  let droppedPositional: string | null = null;
+  const refuseForm = (reason: string): void => {
+    unsafeReason ??= reason;
+  };
 
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i] as string;
@@ -1027,14 +1076,25 @@ function buildDotnetTestExample(
       if (next !== undefined && !isCommandSeparator(next) && !next.startsWith("-")) {
         i++;
         const inner = unquoteSimple(next);
-        if (!hasFilter && isValidFilter(inner)) {
+        const form = hasFilter ? null : rewriteFilter(inner);
+        if (form !== null) {
           hasFilter = true;
-          kept.push("--filter", `"${inner}"`);
+          kept.push("--filter", `"${form}"`);
+          if (form !== inner) {
+            rewritten.push(`${shortToken(`"${inner}"`)} as "${shortToken(form)}"`);
+          }
         } else {
+          // Dropping the filter would run every test of the project, so no form is printed.
           dropped.push(`--filter ${next}`);
+          refuseForm(
+            hasFilter
+              ? "a second --filter would be dropped, and the last one may be the one that selects"
+              : `the filter ${shortToken(`"${inner}"`)} has no spelling in the share filter language that selects the same tests`,
+          );
         }
       } else {
         dropped.push(t);
+        refuseForm("--filter has no value, so the command's selection is unclear");
       }
       continue;
     }
@@ -1086,11 +1146,27 @@ function buildDotnetTestExample(
       continue;
     }
     dropped.push(t);
+    if (SelectionOption.test(t)) {
+      refuseForm(`dropping ${shortToken(t)} would change which tests run`);
+    } else if (!t.startsWith("-")) {
+      droppedPositional ??= t;
+    }
+  }
+
+  if (unsafeReason !== null) {
+    return noForm(unsafeReason);
   }
 
   const hasAnyKept = keptPrefixes.length > 0 || kept.length > 0 || redirectStdout !== null || mergeStderr;
   if (!hasAnyKept) {
-    return { example: DefaultExample, dropped: [] };
+    return DefaultForm;
+  }
+
+  if (droppedPositional !== null && !hasProject) {
+    // A dropped path may name the project; without one the form runs the project of the current directory.
+    return noForm(
+      `dropping ${shortToken(droppedPositional)} would leave no project, and the form would run the one of the current directory`,
+    );
   }
 
   const parts: string[] = [];
@@ -1105,10 +1181,10 @@ function buildDotnetTestExample(
   if (mergeStderr) {
     parts.push("2>&1");
   }
-  return { example: parts.join(" "), dropped };
+  return formOf(parts.join(" "), dropped, rewritten);
 }
 
-function buildAcceptedExample(command: string, shell: ShellName, options?: RefusalOptions): ExtractedExample {
+function buildAcceptedExampleCore(command: string, shell: ShellName, options?: RefusalOptions): ExtractedExample {
   const trimmed = command.trim();
   const { keptPrefixes, droppedPrefixes, rest } = peelLeadingPrefixes(trimmed, shell);
 
@@ -1123,10 +1199,10 @@ function buildAcceptedExample(command: string, shell: ShellName, options?: Refus
       droppedPrefixes,
       omitSplitNoBuild,
     );
-    if (parseSharedCommand(built.example, shell) !== null) {
+    if (built.example === null || parseSharedCommand(built.example, shell) !== null) {
       return built;
     }
-    return { example: DefaultExample, dropped: [] };
+    return DefaultForm;
   }
 
   const allPrefixesDropped = [...keptPrefixes, ...droppedPrefixes];
@@ -1144,9 +1220,7 @@ function buildAcceptedExample(command: string, shell: ShellName, options?: Refus
       dropped.push(...tailTokens);
     }
     const example = `just mutate ${phase}`;
-    return parseSharedCommand(example, shell) !== null
-      ? { example, dropped }
-      : { example: DefaultExample, dropped: [] };
+    return parseSharedCommand(example, shell) !== null ? formOf(example, dropped) : DefaultForm;
   }
 
   const nodeMutateHead = /^node[ \t]+scripts\/human\/mutate\.js(?=$|[ \t\r\n;|&])/.exec(rest);
@@ -1168,9 +1242,7 @@ function buildAcceptedExample(command: string, shell: ShellName, options?: Refus
       }
     }
     const example = `just mutate ${phase}`;
-    return parseSharedCommand(example, shell) !== null
-      ? { example, dropped: [] }
-      : { example: DefaultExample, dropped: [] };
+    return parseSharedCommand(example, shell) !== null ? formOf(example, []) : DefaultForm;
   }
 
   const justRecipeHead = /^just[ \t]+([A-Za-z][A-Za-z0-9_-]*)(?=$|[ \t\r\n;|&])/.exec(rest);
@@ -1180,15 +1252,36 @@ function buildAcceptedExample(command: string, shell: ShellName, options?: Refus
     if (allowedByConfig) {
       const tailTokens = tokenizeForExample(rest.slice(justRecipeHead[0].length)).filter((t) => t !== "\n");
       const dropped = [...allPrefixesDropped, ...tailTokens];
+      const firstSeparator = tailTokens.findIndex(isCommandSeparator);
+      const recipeArgs = firstSeparator < 0 ? tailTokens : tailTokens.slice(0, firstSeparator);
+      if (recipeArgs.some((arg) => SelectionOption.test(arg) || !arg.startsWith("-"))) {
+        // A filter, a test name or another selecting argument of the recipe would be dropped, which widens the run.
+        return noForm(
+          `dropping the arguments of just ${recipeName} (${shortToken(recipeArgs.join(" "))}) would change which tests run`,
+        );
+      }
       const example = `just ${recipeName}`;
       if (parseSharedCommand(example, shell) !== null) {
-        return { example, dropped };
+        return formOf(example, dropped);
       }
     }
-    return { example: DefaultExample, dropped: [] };
+    return DefaultForm;
   }
 
-  return { example: DefaultExample, dropped: [] };
+  return DefaultForm;
+}
+
+/**
+ * The accepted form of a refused command, or a form with no example and its reason. The form never selects a test the
+ * command would not: a dropped or unrewritable `--filter` (or another option that picks tests) gives no form, and so does
+ * a fallback to the generic example when the command names a filter, since that example runs other tests.
+ */
+function buildAcceptedExample(command: string, shell: ShellName, options?: RefusalOptions): ExtractedExample {
+  const built = buildAcceptedExampleCore(command, shell, options);
+  if (built.example === DefaultExample && /--filter/i.test(command)) {
+    return noForm("no spelling of this command in the share language selects the same tests");
+  }
+  return built;
 }
 
 /** A token cut to 80 characters for the refusal message. */
@@ -1225,7 +1318,8 @@ export function formatOutsideLanguageRefusal(command: string, shell: ShellName, 
       `${tokenNote}: expected ${parsed.failure.expected}.`;
   }
 
-  const { example, dropped } = buildAcceptedExample(command, shell, options);
+  const { example, dropped, rewritten, reason } = buildAcceptedExample(command, shell, options);
+  const rewrittenNote = rewritten.length > 0 ? ` (filter rewritten, same tests: ${rewritten.join(", ")})` : "";
   const droppedNote =
     dropped.length > 0
       ? ` (dropped: ${dropped.slice(0, 4).map(shortToken).join(", ")}${dropped.length > 4 ? ", ..." : ""})`
@@ -1241,7 +1335,7 @@ export function formatOutsideLanguageRefusal(command: string, shell: ShellName, 
   }
   lines.push(
     `[gpu-share] ${where}`,
-    `Accepted form: ${example}${droppedNote}`,
+    example === null ? `No accepted form: ${reason}.` : `Accepted form: ${example}${rewrittenNote}${droppedNote}`,
     "Re-queue with --gpu-exclusive to run this command with exclusive GPU access.",
   );
   return lines.join("\n");
