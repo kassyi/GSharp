@@ -5,7 +5,7 @@
 # The peak is the peak private memory (commit charge) on Windows and the largest sample of the private resident
 # memory (RssAnon + RssShmem) on Linux; mapped files are not counted.
 #
-# Format: '<test project name>: <MB>[, stress <MB>[, large <MB>]]', one line per test project, at column 0. The first
+# Format: '<test project name>: <MB>[, stress <MB>][, large <MB>]', one line per test project, at column 0. The first
 # value holds for a run without Stress and Benchmark tests (just test); the stress value takes over when the first
 # Stress or Benchmark test starts (the CI filter Category!=GpuExecution&Category!=LargeMemory runs them); the large
 # value takes over when a LargeMemory test starts (CI runs those in a test host of their own). A profile only widens;

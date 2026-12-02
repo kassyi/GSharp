@@ -152,7 +152,7 @@ jobs:
       # (the large value of tests/memory-budgets.yml) and no longer hide a leak of the other tests. The final
       # memory check of the assembly is selected too, so that this test host is checked as a whole
       - name: Run Large Memory Tests
-        if: ${{ (success() || failure()) && matrix.suite != 'rest' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && matrix.suite != 'rest' }}
         env:
           GSHARP_TEST_NO_CUDA: "1"
           GH_TOKEN: ${{ github.token }}
@@ -297,6 +297,8 @@ jobs:
     env:
       GSHARP_TEST_NO_CUDA: "1"
       DiffEngine_Disabled: "true"
+      # Every test host appends its memory peaks here when its final check runs; printed below
+      GSHARP_TEST_MEMORY_REPORT: ${{ github.workspace }}/tmp/test-memory-report
       TEST_RESULTS_DIR: ${{ github.workspace }}/tmp/test-results
       CUDA_HEADER_VERSION: "13.4.49"
       CUDA_HEADER_SHA256: ec3df9f91560db23a064c6b395d4fde17b2893f5bf954c6bd193dd03a44de522
@@ -370,7 +372,7 @@ jobs:
       # (the large value of tests/memory-budgets.yml) and no longer hide a leak of the other tests. The final
       # memory check of the assembly is selected too, so that this test host is checked as a whole
       - name: Run Large Memory Tests
-        if: ${{ success() || failure() }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
           GSHARP_TEST_NO_CUDA: "1"
           GH_TOKEN: ${{ github.token }}
@@ -388,6 +390,21 @@ jobs:
           --filter "Category=GpuExecution&Category!=Stress&Category!=Benchmark"
           --no-build -c Release --logger trx --results-directory "${{ env.TEST_RESULTS_DIR }}"
           --blame-crash --blame-crash-dump-type mini
+
+      - name: Print the memory peaks
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          {
+            echo "### Memory peaks (Tests.Cpu, .NET SDK 11, ubuntu-latest)"
+            echo '```'
+            echo "peak MB, GC heap MB, budget MB, tests, profile, metric (tab separated)"
+            for f in tmp/test-memory-report/*.tsv; do
+              case "$f" in *.top.tsv) continue ;; esac
+              [ -f "$f" ] && cat "$f"
+            done
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload test results
         if: ${{ !cancelled() }}
