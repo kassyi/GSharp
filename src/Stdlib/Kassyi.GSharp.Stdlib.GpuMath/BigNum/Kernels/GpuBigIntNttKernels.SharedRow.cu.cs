@@ -10,7 +10,6 @@ public static partial class GpuBigIntNttKernels
     [GpuDeviceFunction]
     public static void ExecuteNttSharedRow(NumberTheoreticTransform args)
     {
-        var modulus = new NttPrimeModulus { P = args.P, Pm = args.Pm };
         int halfLength = args.CurrentL / 2;
 
         int maxLog2Length = 0;
@@ -29,14 +28,37 @@ public static partial class GpuBigIntNttKernels
 
         var sRows = new SharedMemory<uint>(rowsPerBatch * paddedLength);
 
-        // The rows of this block are BlockIndex.X + k * GridDimension.X, k = 0 .. rowsOfBlock - 1.
-        int rowsOfBlock = (args.MaxBlocks - BlockIndex.X + GridDimension.X - 1) / GridDimension.X;
-        for (int firstSlot = 0; firstSlot < rowsOfBlock; firstSlot += rowsPerBatch)
+        // The residue columns go one after the other with no grid synchronization between them: each lives in its own
+        // range of the buffers, and the last SyncThreads of a batch guards the shared rows. Every thread of a block
+        // takes the same residue, so the choice of the column and its modulus is uniform within the block.
+        int residueCount = args.ResidueCount < 1 ? 1 : args.ResidueCount;
+        for (int residue = 0; residue < residueCount; residue++)
         {
-            int batchRows = rowsOfBlock - firstSlot < rowsPerBatch ? rowsOfBlock - firstSlot : rowsPerBatch;
-            int firstRow = BlockIndex.X + firstSlot * GridDimension.X;
-            ExecuteNttSharedRowBatch(
-                sRows, args, modulus, halfLength, maxLog2Length, paddedLength, firstRow, batchRows);
+            // Row 0 of each column goes to a different block, so that when a pass has fewer rows than the grid has
+            // blocks, the columns use different blocks instead of queuing behind block 0.
+            int firstBlock = (residue * args.MaxBlocks) % GridDimension.X;
+            int virtualBlock = BlockIndex.X - firstBlock;
+            if (virtualBlock < 0)
+            {
+                virtualBlock += GridDimension.X;
+            }
+
+            int residueBase = residue * args.Grid.M;
+            var modulus = new NttPrimeModulus { P = args.P, Pm = args.Pm };
+            if (residueCount > 1)
+            {
+                modulus = PrimeModulusAt(residue);
+            }
+
+            // The rows of this block are virtualBlock + k * GridDimension.X, k = 0 .. rowsOfBlock - 1.
+            int rowsOfBlock = (args.MaxBlocks - virtualBlock + GridDimension.X - 1) / GridDimension.X;
+            for (int firstSlot = 0; firstSlot < rowsOfBlock; firstSlot += rowsPerBatch)
+            {
+                int batchRows = rowsOfBlock - firstSlot < rowsPerBatch ? rowsOfBlock - firstSlot : rowsPerBatch;
+                int firstRow = virtualBlock + firstSlot * GridDimension.X;
+                ExecuteNttSharedRowBatch(
+                    sRows, args, modulus, halfLength, maxLog2Length, paddedLength, firstRow, batchRows, residueBase);
+            }
         }
     }
 
@@ -50,14 +72,15 @@ public static partial class GpuBigIntNttKernels
         int maxLog2Length,
         int paddedLength,
         int firstRow,
-        int batchRows)
+        int batchRows,
+        int residueBase)
     {
         int batchThreads = batchRows * halfLength;
         for (int id = ThreadIndex.X; id < batchThreads; id += BlockDimension.X)
         {
             int slot = id >> (maxLog2Length - 1);
             ExecuteNttLoadAndTwiddleBefore(sRows, slot * paddedLength, args,
-                firstRow + slot * GridDimension.X, id & (halfLength - 1), maxLog2Length, modulus);
+                firstRow + slot * GridDimension.X, id & (halfLength - 1), maxLog2Length, modulus, residueBase);
         }
 
         Gpu.SyncThreads();
@@ -67,7 +90,8 @@ public static partial class GpuBigIntNttKernels
             for (int id = ThreadIndex.X; id < batchThreads; id += BlockDimension.X)
             {
                 int slot = id >> (maxLog2Length - 1);
-                ExecuteNttButterflyStep(sRows, slot * paddedLength, args, step, id & (halfLength - 1), modulus);
+                ExecuteNttButterflyStep(
+                    sRows, slot * paddedLength, args, step, id & (halfLength - 1), modulus, residueBase);
             }
 
             Gpu.SyncThreads();
@@ -77,7 +101,7 @@ public static partial class GpuBigIntNttKernels
         {
             int slot = id >> (maxLog2Length - 1);
             ExecuteNttTwiddleAfterAndStore(sRows, slot * paddedLength, args,
-                firstRow + slot * GridDimension.X, id & (halfLength - 1), modulus);
+                firstRow + slot * GridDimension.X, id & (halfLength - 1), modulus, residueBase);
         }
 
         Gpu.SyncThreads();
@@ -85,19 +109,19 @@ public static partial class GpuBigIntNttKernels
 
     [GpuDeviceFunction]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static int ElementIndex(NumberTheoreticTransform args, int rowIndex, int element) =>
+    private static int ElementIndex(NumberTheoreticTransform args, int rowIndex, int element, int residueBase) =>
         args.ColumnStride == 0
-            ? rowIndex * args.CurrentL + element
-            : rowIndex + element * args.ColumnStride;
+            ? residueBase + rowIndex * args.CurrentL + element
+            : residueBase + rowIndex + element * args.ColumnStride;
 
     [GpuDeviceFunction]
     private static void ExecuteNttLoadAndTwiddleBefore(
         SharedMemory<uint> sRows, int rowBase, NumberTheoreticTransform args,
-        int rowIndex, int threadId, int maxLog2Length, NttPrimeModulus modulus)
+        int rowIndex, int threadId, int maxLog2Length, NttPrimeModulus modulus, int residueBase)
     {
         int currentLength = args.CurrentL;
-        uint value1 = args.Buffer[ElementIndex(args, rowIndex, threadId)];
-        uint value2 = args.Buffer[ElementIndex(args, rowIndex, threadId + currentLength / 2)];
+        uint value1 = args.Buffer[ElementIndex(args, rowIndex, threadId, residueBase)];
+        uint value2 = args.Buffer[ElementIndex(args, rowIndex, threadId + currentLength / 2, residueBase)];
 
         uint reversedThreadId1 = Gpu.BitReverse((uint)threadId) >> (32 - maxLog2Length);
         uint reversedThreadId2 = Gpu.BitReverse((uint)(threadId + currentLength / 2)) >> (32 - maxLog2Length);
@@ -106,10 +130,10 @@ public static partial class GpuBigIntNttKernels
         {
             ulong transformMask = (ulong)(args.Grid.M - 1);
             ulong twiddleIndex1 = ((ulong)rowIndex * (ulong)threadId) & transformMask;
-            value1 = ModMul(value1, args.Twiddle[twiddleIndex1], modulus);
+            value1 = ModMul(value1, args.Twiddle[twiddleIndex1 + (ulong)residueBase], modulus);
 
             ulong twiddleIndex2 = ((ulong)rowIndex * (ulong)(threadId + (currentLength >> 1))) & transformMask;
-            value2 = ModMul(value2, args.Twiddle[twiddleIndex2], modulus);
+            value2 = ModMul(value2, args.Twiddle[twiddleIndex2 + (ulong)residueBase], modulus);
         }
 
         sRows[rowBase + (int)(reversedThreadId1 + (reversedThreadId1 >> 5))] = value1;
@@ -119,7 +143,7 @@ public static partial class GpuBigIntNttKernels
     [GpuDeviceFunction]
     private static void ExecuteNttButterflyStep(
         SharedMemory<uint> sRows, int rowBase, NumberTheoreticTransform args,
-        int step, int threadId, NttPrimeModulus modulus)
+        int step, int threadId, NttPrimeModulus modulus, int residueBase)
     {
         int halfLength = 1 << step;
         int blockIndex = threadId >> step;
@@ -127,7 +151,7 @@ public static partial class GpuBigIntNttKernels
         int position = (blockIndex << (step + 1)) + elementIndex;
 
         int twiddleFactorIndex = elementIndex * (args.Grid.M >> (step + 1));
-        uint twiddleFactor = args.Twiddle[twiddleFactorIndex];
+        uint twiddleFactor = args.Twiddle[residueBase + twiddleFactorIndex];
 
         int padPos = rowBase + position + (position >> 5);
         int posHalf = position + halfLength;
@@ -143,7 +167,7 @@ public static partial class GpuBigIntNttKernels
     [GpuDeviceFunction]
     private static void ExecuteNttTwiddleAfterAndStore(
         SharedMemory<uint> sRows, int rowBase, NumberTheoreticTransform args,
-        int rowIndex, int threadId, NttPrimeModulus modulus)
+        int rowIndex, int threadId, NttPrimeModulus modulus, int residueBase)
     {
         int currentLength = args.CurrentL;
         int halfL = currentLength / 2;
@@ -159,13 +183,13 @@ public static partial class GpuBigIntNttKernels
         {
             ulong transformMask = (ulong)(args.Grid.M - 1);
             ulong twiddleIndex1 = ((ulong)rowIndex * (ulong)threadId) & transformMask;
-            output1 = ModMul(output1, args.Twiddle[twiddleIndex1], modulus);
+            output1 = ModMul(output1, args.Twiddle[twiddleIndex1 + (ulong)residueBase], modulus);
 
             ulong twiddleIndex2 = ((ulong)rowIndex * (ulong)(threadId + (currentLength >> 1))) & transformMask;
-            output2 = ModMul(output2, args.Twiddle[twiddleIndex2], modulus);
+            output2 = ModMul(output2, args.Twiddle[twiddleIndex2 + (ulong)residueBase], modulus);
         }
 
-        args.TemporaryBuffer[ElementIndex(args, rowIndex, threadId)] = output1;
-        args.TemporaryBuffer[ElementIndex(args, rowIndex, idx2)] = output2;
+        args.TemporaryBuffer[ElementIndex(args, rowIndex, threadId, residueBase)] = output1;
+        args.TemporaryBuffer[ElementIndex(args, rowIndex, idx2, residueBase)] = output2;
     }
 }

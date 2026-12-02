@@ -127,16 +127,42 @@ internal readonly struct MethodEmissionPlan
         GetLoweredFor(profile.Dialect) == null && StackWarpEmitter.GetActiveMaskBody(in this, profile.Dialect) == null;
 
     /// <summary>
+    /// Whether the method is one the route of <paramref name="profile"/> may write from the IR: a device function that
+    /// is written as its declaration holds it. The plain native route takes the device functions that do not suspend.
+    /// The CUDA route takes the ones that suspend as well, which are ordinary functions there, but not a function that
+    /// reaches a dynamic <c>SharedMemory&lt;T&gt;</c>, whose signature takes the hidden table of regions. No route
+    /// takes a kernel yet.
+    /// </summary>
+    public bool IsInIrPopulation(CppBodyProfile profile)
+    {
+        // The kind comes before the body: asking whether a suspending function of the plain native route is written
+        // as declared would lower it to a state machine
+        var kindIsInRoute = profile.Route switch
+        {
+            IrBodyRoute.NativePlain => Kind == MethodEmissionKind.DeviceFunction,
+            IrBodyRoute.Cuda =>
+                Kind is MethodEmissionKind.DeviceFunction or MethodEmissionKind.SuspendingDeviceFunction,
+            _ => false
+        };
+        if (IsGpuKernelEntry || !kindIsInRoute || !WritesDeclaredBody(profile) || Symbol is not { } symbol)
+        {
+            return false;
+        }
+
+        return profile.Route != IrBodyRoute.Cuda ||
+               !DynamicSharedMemoryEmitter.TakesTable(symbol, profile.Dialect, SemanticModel.Compilation);
+    }
+
+    /// <summary>
     /// The IR body that the route of <paramref name="profile"/> writes in place of the declaration, or
     /// <see langword="null"/> when the syntax route writes the method: no IR route was asked for when the plan was
-    /// made, the route is not asked for, the method is not in the population of the route or the IR has no body for
-    /// it. Only the device functions of the plain native route take the IR route.
+    /// made, the route is not asked for, the method is not in the population of the route
+    /// (<see cref="IsInIrPopulation"/>) or the IR has no body for it.
     /// </summary>
     public IrBody? GetIrBodyFor(CppBodyProfile profile)
     {
         if (_irBodyCache is not { } cache || !IrRouteSwitch.Includes(_irRoutes, profile.Route) ||
-            profile.Route != IrBodyRoute.NativePlain || Kind != MethodEmissionKind.DeviceFunction ||
-            IsGpuKernelEntry || !WritesDeclaredBody(profile))
+            !IsInIrPopulation(profile))
         {
             return null;
         }

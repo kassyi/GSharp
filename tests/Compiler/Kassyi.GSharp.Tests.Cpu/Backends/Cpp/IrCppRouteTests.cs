@@ -173,22 +173,6 @@ public class IrCppRouteTests(ITestOutputHelper output)
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public void Generate_CudaDialect_StaysOnTheLegacyRoute()
-    {
-        var compilation = IrTestCases.Compile(DeviceFunctionCases);
-        foreach (var name in EligibleDeviceFunctions)
-        {
-            var method = IrTestCases.FindMethod(compilation, DeviceFunctionType, name);
-            var comparison = IrCppRouteComparer.Compare(compilation, method, new GSharpCudaDialect(),
-                IrRouteRequest.Native | IrRouteRequest.Cuda);
-
-            Assert.False(comparison.Ir.UsedIr, name);
-            Assert.Equal(comparison.Legacy.Source, comparison.Ir.Source);
-        }
-    }
-
-    [Fact]
-    [Scenario(TestScenario.SadPath)]
     public void Generate_StackDialect_StaysOnTheLegacyRoute()
     {
         var compilation = IrTestCases.Compile(DeviceFunctionCases);
@@ -200,31 +184,6 @@ public class IrCppRouteTests(ITestOutputHelper output)
             Assert.False(comparison.Ir.UsedIr, name);
             Assert.Equal(comparison.Legacy.Source, comparison.Ir.Source);
         }
-    }
-
-    [Fact]
-    [Scenario(TestScenario.SadPath)]
-    public void Generate_OneRoute_DoesNotDecideAnother()
-    {
-        var compilation = IrTestCases.Compile(DeviceFunctionCases);
-        var method = IrTestCases.FindMethod(compilation, DeviceFunctionType, "ConstantForms");
-        var (declaration, model) = IrCppRouteComparer.Declaration(compilation, method);
-        var legacyPlan = MethodEmissionPlan.Create(declaration, model, isKernel: false);
-        var cudaLegacy = IrCppRouteComparer.Generate(in legacyPlan, new GSharpCudaDialect());
-
-        MethodEmissionPlan plan;
-        using (IrCppRouteComparer.AskForIr(IrRouteRequest.Native | IrRouteRequest.Cuda))
-        {
-            plan = MethodEmissionPlan.Create(declaration, model, isKernel: false);
-        }
-
-        // The plain native route writes the method first; the CUDA route of the same plan is still the syntax route
-        var plain = IrCppRouteComparer.Generate(in plan, new StandardCppDialect());
-        var cuda = IrCppRouteComparer.Generate(in plan, new GSharpCudaDialect());
-
-        Assert.True(plain.UsedIr);
-        Assert.False(cuda.UsedIr);
-        Assert.Equal(cudaLegacy.Source, cuda.Source);
     }
 
     // Generated as a device function (isKernel: false) the plan is of the device function kind, so the attribute of the

@@ -38,8 +38,9 @@ internal static class ModPowNttHostController
         GpuBigIntMath.ShiftAndResize(reciprocalNorm, lz, reciprocalOfB);
 
         // 2. Square and Multiply MegaKernel (Zero-Sync GPU Offloading) - Chunked for TDR avoidance
-        // ModPow runs one block, so smCount is 1: ChooseBlockDim selects 256 up to 512 points, 512 at 1024, and the
-        // largest fitting block above.
+        // ModPow runs one block, so smCount is 1. A pass transforms both residue columns, so ChooseBlockDim sees twice
+        // the transform length: it selects 256 threads up to 512 points in all (256 per column), 512 up to 1024 (512
+        // per column), and the largest fitting block above.
         var shape = CooperativeMegaKernelLauncher.PrepareLaunchShape(
             workspace,
             CooperativeMegaKernelLauncher.ModPowMegaProductWords(n),

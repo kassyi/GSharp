@@ -243,8 +243,10 @@ Above `GpuWorkspace.SqrtPrecisionDoublingThresholdWords`, `SqrtFloor` (`GpuBigIn
 
 The Newton mega-kernels (`InverseSqrtNewtonRaphsonMegaKernel`, `ReciprocalNewtonRaphsonMegaKernel`,
 `ModPowNttMegaKernel`) multiply with a 2-prime NTT of `M` points, the power of two that holds twice the words of the
-product, inside one cooperative launch of `G` blocks of `B` threads (`G <= ` SM count). `GpuBigIntNttKernels` runs it in
-one of three shapes:
+product, inside one cooperative launch of `G` blocks of `B` threads (`G <= ` SM count). The two primes are two residue
+columns of `M` words each that lie back to back in one buffer (`NttResidues.Words`, `2M` words; the twiddle tables
+likewise), and every pass of a transform runs both columns before the next grid sync. `GpuBigIntNttKernels` runs it in
+one of three shapes (the syncs below are per transform, both columns together):
 
 | `M` | Shape | Grid syncs per transform |
 | :- | :- | -: |
@@ -253,7 +255,7 @@ one of three shapes:
 | larger | The same split with two transposes through `TemporaryBuffer` around the rows of length `N1` | 4 |
 
 - **Transform reuse**: operands that stay unchanged across products are transformed once into kept residue slots
-  (`NttConvolutionScratchContext.Kept1`..`Kept3`, each an `NttResidues` pair) and combined by pointwise multiplication
+  (`NttConvolutionScratchContext.Kept1`..`Kept3`, each an `NttResidues` of both columns) and combined by pointwise multiplication
   (`ExecuteNttPointwiseResidues`) without re-running the forward NTT. In `InverseSqrt`, `â` is transformed once before
   the loop (`Kept2`) and `x̂` once per iteration (`Kept1`); in `Reciprocal`, `b̂` (`Kept2`) and `x̂` (`Kept1`); in
   `ModPow`, `R̂` (`Kept2`) and `Q̂` (`Kept3`) are transformed once on `StartWord == 0` (persisting across chunked
@@ -265,9 +267,19 @@ one of three shapes:
   | `ReciprocalNewtonRaphsonMegaKernel` | 6 (4 forward + 2 inverse) | 4 (2 forward + 2 inverse; final correction 3 → 2) |
   | `ModPowNttMegaKernel` (bit 1 / bit 0) | 18 / 9 | 12 / 6 |
 
+- **Residue columns in one pass**: `ExecuteNttSharedRow` loops over the columns (`NumberTheoreticTransform.ResidueCount`)
+  inside one pass, with no grid sync between them: column `k` lives in its own range of the buffers, its modulus is
+  `PrimeModulusAt(k)`, and its element and twiddle indices start at `k * M`. Every thread of a block takes the same
+  column. Row 0 of column `k` goes to block `(k * rows) mod G`, so when a pass has fewer rows than the grid has blocks
+  (a single row up to 1024 points, or few rows of a small transform) the columns use different blocks instead of
+  queuing behind block 0. The transposes move the `2` matrices in one pass (`TransposeTileBatches`'s `matrixCount`),
+  and `TemporaryBuffer` holds `2M` words. The inverse transform's scale `1 / M` modulo each prime is passed in
+  (`Ntt.InverseLength1`, `Ntt.InverseLength2`), computed once on the host, so the CRT step raises nothing to a power
+  per thread. The public `NumberTheoreticTransform` kernels keep their single column when `ResidueCount` is 0 or 1.
 - **Rows in batches**: `ExecuteNttSharedRow` gives each butterfly one thread, so a block holds
   `rowsPerBatch = max(1, floor(B / (L / 2)))` rows of `L` points at once and synchronizes once per batch instead of once
-  per row. Block `b` takes rows `b + kG`, `k = 0 .. ceil((rows - b) / G) - 1`; the last batch of a block may be short.
+  per row. Block `b` takes rows `b + kG` (counted from the first block of its column), `k = 0 .. ceil((rows - b) / G) - 1`;
+  the last batch of a block may be short.
   Each row is computed exactly as alone, so the result does not depend on `B` or `G`.
 - **Columns in place**: row `x` of the first forward pass (the last inverse pass) is column `x` of the buffer, element
   `e` at `x + e * N2` (`NumberTheoreticTransform.ColumnStride`). This places the same values in the same words as
@@ -289,13 +301,16 @@ one of three shapes:
 - **Block size**: the launcher (`CooperativeMegaKernelLauncher.ChooseBlockDim`) takes the smallest candidate `c` of
   1024 / 768 / 512 / 256 threads, at most the largest that fits an SM, with `M <= 2 * SMs * c`, and else the largest
   that fits. Under that bound every block transforms its rows in one batch (a block gets at most `2c` points, one
-  butterfly per thread), so a larger block would only make more warps wait at each barrier and put
-  the same work on fewer SMs; above it the grid is capped at one block per SM and a larger block runs fewer batches.
-  The rule is a pure function of `M`, the SM count, the largest block that fits and the candidates; the result does
-  not depend on the block size. ModPow runs on one block and applies `ChooseBlockDim` with one SM (256 threads up to
-  512 points, 512 at 1024, and the largest block that fits above, 768 on sm_86 with 80 registers per thread).
-- **Registers**: a block of 1024 threads fits an SM only with at most 64 registers per thread (56 for the inverse square
-  root and the reciprocal). The occupancy test (`MegaKernelOccupancyTests`) asks the driver whether each mega-kernel
+  butterfly per thread), so a larger block would only make more warps wait at each barrier and put the same work on
+  fewer SMs; above it the grid is capped at one block per SM and a larger block runs fewer batches. A pass runs the
+  two residue columns one after the other, so a block holds the rows of one column at a time and the rule sees `M`,
+  not `2M` (measured: the rule on the points of both columns is no faster). The grid does count the columns,
+  `min(max(2, ceil(2M / B)), SMs)`: at least one block per column. The rule is a pure function of `M`, the SM count,
+  the largest block that fits and the candidates; the result does not depend on the block size. ModPow runs on one
+  block and applies `ChooseBlockDim` with one SM (256 threads up to 512 points, 512 at 1024, and the largest block that
+  fits above, 768 on sm_86 with 78 registers per thread).
+- **Registers**: a block of 1024 threads fits an SM only with at most 64 registers per thread (61 for the inverse square
+  root, and 64 for the reciprocal: exactly the limit, with no margin). The occupancy test (`MegaKernelOccupancyTests`) asks the driver whether each mega-kernel
   fits with 1024 threads (ModPow with 768) at the least and the most shared memory, since the launcher otherwise
   takes 768 threads without a word.
 

@@ -145,6 +145,13 @@ internal static class CppTypeWriter
         context.Writer.Append("/*unsupported:TypeParameter*/");
     }
 
+    /// <summary>
+    /// Whether <paramref name="dialect"/> writes the delegate type <paramref name="typeSymbol"/> as <c>auto</c>, which
+    /// names no type: a declaration or a null value of it needs the type of its initializer.
+    /// </summary>
+    public static bool IsSpelledAsAuto(ITranspilerDialect dialect, ITypeSymbol typeSymbol) =>
+        dialect.IsCuda && typeSymbol.TypeKind == TypeKind.Delegate;
+
     // The forms written without the type's C++ name: arrays, delegates, pointers, WMMA fragments, dialect-mapped types
     private static bool TryAppendSpecialType<TServices>(in CppTypeContext<TServices> context, ITypeSymbol typeSymbol)
         where TServices : struct, ICppTypeServices
@@ -157,7 +164,7 @@ internal static class CppTypeWriter
             return true;
         }
 
-        if (context.Dialect.IsCuda && typeSymbol.TypeKind == TypeKind.Delegate)
+        if (IsSpelledAsAuto(context.Dialect, typeSymbol))
         {
             context.Writer.Append("auto");
             return true;
