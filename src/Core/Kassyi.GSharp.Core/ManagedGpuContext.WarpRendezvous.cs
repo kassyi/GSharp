@@ -6,8 +6,8 @@ namespace Kassyi.GSharp.Core;
 
 // The lanes of a warp meet at the same instance of a warp collective (#1468). Each lane publishes its value with the
 // instance (the frame, the call and how often the frame reached it) and waits; the launcher runs it again when every
-// lane of the mask that has not exited published the same instance in an earlier round, and reports lanes that never
-// meet. The native CPU prelude (WarpAndHints.hpp) implements the same.
+// lane of the mask that has not exited (in an earlier round) published the same instance in an earlier round, and
+// reports lanes that never meet. The native CPU prelude (WarpAndHints.hpp) implements the same.
 public static partial class ManagedGpuContext
 {
     internal struct WarpRecord
@@ -40,6 +40,14 @@ public static partial class ManagedGpuContext
 
     private static bool[] WarpExited => BlockState.WarpExited ??= new bool[MaxThreadsPerBlock];
 
+    private static int[] WarpExitRound => BlockState.WarpExitRound ??= new int[MaxThreadsPerBlock];
+
+    // [WHY] An exit is visible from the round after it, as every other arrival is (a publish, a lane that reached the end
+    // of a branch): the lanes run one after another in a round, so a lane that exited earlier in the round than the
+    // lane that asks would otherwise count as gone and a later one as still there, and the value of Warp.ActiveMask()
+    // would depend on the order of the threads. The native prelude does the same
+    private static bool HasWarpExitedBefore(int tid, int round) => WarpExited[tid] && WarpExitRound[tid] < round;
+
     /// <summary>
     /// Forgets the warp collectives of the threads at the start of a block. The launcher then marks the threads of the
     /// block that have exited (<see cref="MarkWarpLaneExited"/>).
@@ -54,6 +62,7 @@ public static partial class ManagedGpuContext
         Array.Clear(WarpRecordNext);
         Array.Clear(WarpWaiting);
         Array.Clear(WarpExited);
+        Array.Clear(WarpExitRound);
         state.WarpRound = 0;
         if (state.WarpRegionDepth != null)
         {
@@ -64,18 +73,29 @@ public static partial class ManagedGpuContext
     }
 
     /// <summary>
-    /// Records that a thread of the block has exited: it no longer takes part in a warp collective.
+    /// Records that a thread of the block has exited in the current round: it no longer takes part in a warp collective
+    /// from the next round on. A thread marked before the first round (a cooperative kernel's earlier grid phase) is out
+    /// from the start.
     /// For generated code only.
     /// </summary>
     /// <param name="threadIndex">The linear index of the thread in its block.</param>
     [EditorBrowsable(EditorBrowsableState.Never)]
     // ReSharper disable once UnusedMember.Global -- Public API for code generators
-    public static void MarkWarpLaneExited(int threadIndex) => WarpExited[threadIndex] = true;
+    public static void MarkWarpLaneExited(int threadIndex)
+    {
+        if (WarpExited[threadIndex])
+        {
+            return;
+        }
+
+        WarpExited[threadIndex] = true;
+        WarpExitRound[threadIndex] = BlockState.WarpRound;
+    }
 
     /// <summary>
     /// Whether a thread of the block takes its next step in this round: it does not wait at a warp collective, or every
-    /// lane of the mask that has not exited published the same instance in an earlier round. The lanes of a group all
-    /// go on in the same round, so none of them publishes twice before the others have read.
+    /// lane of the mask that has not exited in an earlier round published the same instance in an earlier round. The
+    /// lanes of a group all go on in the same round, so none of them publishes twice before the others have read.
     /// For generated code only.
     /// </summary>
     /// <param name="threadIndex">The linear index of the thread in its block.</param>
@@ -376,7 +396,7 @@ public static partial class ManagedGpuContext
         for (var lane = 0; lane < 32; lane++)
         {
             var laneTid = warpBase + lane;
-            if (laneTid >= threads || laneTid == tid || WarpExited[laneTid])
+            if (laneTid >= threads || laneTid == tid || HasWarpExitedBefore(laneTid, round))
             {
                 continue;
             }
@@ -417,7 +437,7 @@ public static partial class ManagedGpuContext
         for (var lane = 0; lane < 32; lane++)
         {
             var laneTid = warpBase + lane;
-            if ((wait.Mask & (1u << lane)) == 0u || laneTid >= threads || WarpExited[laneTid])
+            if ((wait.Mask & (1u << lane)) == 0u || laneTid >= threads || HasWarpExitedBefore(laneTid, round))
             {
                 continue;
             }

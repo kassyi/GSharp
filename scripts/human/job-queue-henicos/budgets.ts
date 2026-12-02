@@ -11,6 +11,7 @@ import {
   readCommandLine,
   type ReadStep,
 } from "../job-queue/plugin-api.ts";
+import { filterTopLevel } from "./command-language.ts";
 
 interface TestProjectEntry {
   name: string;
@@ -390,10 +391,8 @@ export function stepExcludesGpuExecution(words: readonly string[]): boolean {
     return false;
   }
   const normalized = (filters[0] ?? "").toLowerCase().replace(/\s+/g, "");
-  if (normalized.includes("|")) {
-    return false;
-  }
-  return new Set(normalized.split("&")).has("category!=gpuexecution");
+  const top = filterTopLevel(normalized);
+  return !top.hasOr && new Set(top.terms).has("category!=gpuexecution");
 }
 
 function referencesCudaProject(projectFile: string, content: string): boolean {

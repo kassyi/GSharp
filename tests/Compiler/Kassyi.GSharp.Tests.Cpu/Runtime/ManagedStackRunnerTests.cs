@@ -225,6 +225,45 @@ public class ManagedStackRunnerTests
         }
     }
 
+    // Lanes 0 and 3 exit in round 3 after two warp syncs of their own; lane 1 waits for lane 0 and lane 2 for lane 3 in a
+    // ballot they never reach. An exit is visible from the next round, as every other arrival is, so lanes 1 and 2 go on
+    // and read together whichever order the lanes run in. In the order 0, 1, 2, 3 an exit seen in its own round gave
+    // lane 1 {1} and lane 2 {2}
+    [Theory]
+    [InlineData(0, 1, 2, 3)]
+    [InlineData(0, 3, 1, 2)]
+    [InlineData(3, 2, 1, 0)]
+    [InlineData(1, 2, 0, 3)]
+    [Scenario(TestScenario.Boundary)]
+    public void Run_MaskedLaneExitsWithoutArriving_ActiveMaskDoesNotDependOnTheThreadOrder(
+        int first, int second, int third, int fourth)
+    {
+        var masks = new uint[4];
+        int[] order = [first, second, third, fourth];
+
+        using (ManagedStackRunner.UseThreadOrder(_ => order))
+        {
+            ManagedStackRunner.Run(1, 1, 1, 4, 1, 1, 0, "Test.ExitWithoutArriving", reachesWarpCollective: true,
+                _ =>
+                {
+                    ManagedGpuContext.__gsharp_stack_warp_begin(5);
+                    int lane = ManagedGpuContext.ThreadIdxX;
+                    if (lane is 0 or 3)
+                    {
+                        ManagedGpuContext.__gsharp_stack_warp_syncwarp(0, 0, "Test.cs(1,1)", 1u << lane);
+                        ManagedGpuContext.__gsharp_stack_warp_syncwarp(0, 1, "Test.cs(2,1)", 1u << lane);
+                        return;
+                    }
+
+                    ManagedGpuContext.__gsharp_stack_warp_ballot_sync(
+                        0, 2, "Test.cs(3,1)", lane == 1 ? 0b0011u : 0b1100u, true);
+                    masks[lane] = ManagedGpuContext.__gsharp_stack_warp_active_mask(0, 3, "Test.cs(4,1)");
+                });
+        }
+
+        Assert.Equal([0u, 0b0110u, 0b0110u, 0u], masks);
+    }
+
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void Run_CustomOrder_FollowsTheOrderOfEachRound()

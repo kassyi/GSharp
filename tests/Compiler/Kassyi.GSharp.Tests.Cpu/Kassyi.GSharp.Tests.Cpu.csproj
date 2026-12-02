@@ -41,6 +41,12 @@
     <Compile Remove="Generator\Cases\**\*.cs" />
     <None Include="Generator\Cases\**\*.cs" />
     <Compile Include="..\Kassyi.GSharp.Tests.Shared\TestCases\Layout\HostLayoutCases.cs" />
+    <!-- The clone gate (CompilerClonesTests) hashes the bodies of the compiler trees with the normalizer of the Generators tool,
+         which is an executable the test project cannot reference: it links the sources that parse nothing. -->
+    <Compile Include="..\..\..\src\Compiler\Kassyi.GSharp.Compiler.Generators\BodyNormalizer.cs" Link="Transpiler\CloneGroups\BodyNormalizer.cs" />
+    <Compile Include="..\..\..\src\Compiler\Kassyi.GSharp.Compiler.Generators\ShapeHasher.cs" Link="Transpiler\CloneGroups\ShapeHasher.cs" />
+    <Compile Include="..\..\..\src\Compiler\Kassyi.GSharp.Compiler.Generators\NormalizedBody.cs" Link="Transpiler\CloneGroups\NormalizedBody.cs" />
+    <Compile Include="..\..\..\src\Compiler\Kassyi.GSharp.Compiler.Generators\CloneGroupIndex.cs" Link="Transpiler\CloneGroups\CloneGroupIndex.cs" />
   </ItemGroup>
 
   <ItemGroup>

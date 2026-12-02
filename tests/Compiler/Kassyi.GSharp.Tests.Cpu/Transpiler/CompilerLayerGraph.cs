@@ -16,7 +16,7 @@ internal sealed record CompilerLayerGraph(
     /// <summary>Compiles every compiler source and collects the direct and the indirect edges.</summary>
     public static CompilerLayerGraph Build()
     {
-        var compilation = RoslynTestUtility.CreateCompilerFullSourceCompilation();
+        var compilation = SharedCompilerFullSource.Get();
         var errors = new List<string>();
         foreach (var diagnostic in compilation.GetDeclarationDiagnostics())
         {

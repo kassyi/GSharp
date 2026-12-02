@@ -11,12 +11,14 @@ import type { AssertModule } from "../job-queue/plugin-api.ts";
 import { removeDirectory } from "../job-queue/self-test-support.ts";
 import { CommandShell } from "../job-queue/shell.ts";
 import { ProcessTable } from "../job-queue/system.ts";
+import { stepExcludesGpuExecution } from "./budgets.ts";
 import {
   AllowedFilterKeys,
   AllowedPrefixEnvNames,
   AllowedPrefixEnvValues,
   MaxCommandLength,
   formatOutsideLanguageRefusal,
+  filterTopLevel,
   parseSharedCommand,
   type AllowedPrefixEnvName,
 } from "./command-language.ts";
@@ -196,6 +198,13 @@ function buildPairwiseCases(shell: ShellName, absRedirectPrefix: string): { regu
     }
   }
 
+  // One leading name group followed by `&` terms
+  for (const q of shell === "cmd" ? ['"'] : ['"', "'"]) {
+    const w1 = BoundaryWords[wIdx++ % BoundaryWords.length] as string;
+    const w2 = BoundaryWords[wIdx++ % BoundaryWords.length] as string;
+    filters.push(`--filter ${q}(Name~${w1}|FullyQualifiedName=${w2})&Category!=Stress&Category!=GpuTrap${q}`);
+  }
+
   const redirectKinds = [
     "",
     " > tmp/out.log",
@@ -324,6 +333,15 @@ function checkFixedNegatives(assert: AssertModule): void {
     // Unquoted filter and parenthesized filter (intentionally excluded in rev 2.1)
     ["unquoted filter", "dotnet test tests/X --filter FullyQualifiedName~Foo"],
     ["parenthesized filter", 'dotnet test tests/X --filter "(Name~A|Name~B)"'],
+    ["group not at the start", 'dotnet test tests/X --filter "Category!=Stress&(Name~A|Name~B)"'],
+    ["two groups", 'dotnet test tests/X --filter "(Name~A|Name~B)&(Name~C|Name~D)"'],
+    ["nested group", 'dotnet test tests/X --filter "((Name~A|Name~B)|Name~C)&Category!=Stress"'],
+    ["negated term in group", 'dotnet test tests/X --filter "(Name!~A|Name~B)&Category!=Stress"'],
+    ["category term in group", 'dotnet test tests/X --filter "(Name~A|Category=Stress)&Category!=Stress"'],
+    ["or after group", 'dotnet test tests/X --filter "(Name~A|Name~B)&Category!=Stress|Name~C"'],
+    ["space inside group", 'dotnet test tests/X --filter "(Name~A | Name~B)&Category!=Stress"'],
+    ["unclosed group", 'dotnet test tests/X --filter "(Name~A|Name~B&Category!=Stress"'],
+    ["empty group", 'dotnet test tests/X --filter "()&Category!=Stress"'],
     ["space inside filter", 'dotnet test tests/X --filter "Name~A | Name~B"'],
     ["unknown filter key", 'dotnet test tests/X --filter "Trait=Slow"'],
     ["duplicate --filter", 'dotnet test tests/X --filter "Name~A" --filter "Name~B"'],
@@ -460,6 +478,22 @@ function checkFixedNegatives(assert: AssertModule): void {
   for (const shell of ["bash", "sh"] as const) {
     assert.notStrictEqual(parseSharedCommand("dotnet test tests/X > /c/x.log", shell), null, `${shell} takes /c/`);
   }
+  // One leading name group followed by `&` terms is accepted, in every shell
+  const grouped = "(FullyQualifiedName~MegaKernel|FullyQualifiedName~ModPow)&Category!=Stress&Category!=Benchmark";
+  for (const shell of allShells) {
+    const parsed = parseSharedCommand(`dotnet test tests/X --no-build --filter "${grouped}"`, shell);
+    assert.ok(parsed !== null && parsed.kind === "test" && parsed.filter === grouped, `grouped filter on ${shell}`);
+  }
+  assert.deepStrictEqual(filterTopLevel(grouped), { terms: ["Category!=Stress", "Category!=Benchmark"], hasOr: false });
+  // The offload safety reads the same top-level terms: a group does not hide `Category!=GpuExecution`, a top-level `|` does
+  const words = (filter: string): string[] => ["dotnet", "test", "--filter", filter];
+  assert.strictEqual(stepExcludesGpuExecution(words("(Name~A|Name~B)&Category!=GpuExecution")), true);
+  assert.strictEqual(stepExcludesGpuExecution(words("(Name~A|Name~B)&Category!=GpuExecution|Name~C")), false);
+  assert.strictEqual(stepExcludesGpuExecution(words("Name~A|Category!=GpuExecution")), false);
+  assert.deepStrictEqual(filterTopLevel("Name~A|Name~B&Category!=Stress"), {
+    terms: ["Name~A", "Name~B", "Category!=Stress"],
+    hasOr: true,
+  });
 }
 
 function listFilesRelative(dir: string): string[] {

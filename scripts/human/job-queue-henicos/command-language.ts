@@ -153,20 +153,66 @@ export function isValidProject(token: string): boolean {
   return segments.length > 0 && segments.every((seg) => ProjectSegment.test(seg) && seg !== "." && seg !== "..");
 }
 
-/** Validates a `FILTER` expression (`TERM { ("&" | "|") TERM }`, no parentheses or spaces). */
+/** The name keys of a positive name term (`FullyQualifiedName~Foo`); lower case. */
+export const NameFilterKeys: ReadonlySet<string> = new Set(["fullyqualifiedname", "name", "classname"]);
+
+const FilterTermPattern = /^([A-Za-z]+)(!=|!~|=|~)([A-Za-z0-9_.]+)$/;
+
+function isValidFilterTerm(term: string, caseInsensitiveKeys: boolean): boolean {
+  const m = FilterTermPattern.exec(term);
+  if (m === null || !FilterWord.test(m[3] as string)) {
+    return false;
+  }
+  const key = m[1] as string;
+  return caseInsensitiveKeys ? AllowedFilterKeyLowerSet.has(key.toLowerCase()) : AllowedFilterKeySet.has(key);
+}
+
+/** A positive name term (`FullyQualifiedName~Foo`, `Name=Foo`, `ClassName~Foo`): the only kind a group may hold. */
+function isPositiveNameTerm(term: string, caseInsensitiveKeys: boolean): boolean {
+  const m = FilterTermPattern.exec(term);
+  return (
+    m !== null &&
+    isValidFilterTerm(term, caseInsensitiveKeys) &&
+    NameFilterKeys.has((m[1] as string).toLowerCase()) &&
+    (m[2] === "~" || m[2] === "=")
+  );
+}
+
+/** A filter that starts with its one group: `(NAMETERM{|NAMETERM})` and at least one `&TERM` after it. */
+const GroupedFilterPattern = /^\(([^()&|]+(?:\|[^()&|]+)*)\)((?:&[^()&|]+)+)$/;
+
+/**
+ * The top-level shape of a validated filter: the terms joined by `&` outside the group, and whether a `|` joins them at
+ * the top level. A group is no top-level `|`: every `&` term applies to all of its alternatives. A filter that is not
+ * grouped has all its terms at the top level, joined by `&` or `|`.
+ */
+export function filterTopLevel(filter: string): { terms: string[]; hasOr: boolean } {
+  const grouped = GroupedFilterPattern.exec(filter);
+  if (grouped !== null) {
+    return { terms: (grouped[2] as string).slice(1).split("&"), hasOr: false };
+  }
+  return { terms: filter.split(/[&|]/), hasOr: filter.includes("|") };
+}
+
+/**
+ * Validates a `FILTER` expression: `TERM { ("&" | "|") TERM }` with no parentheses or spaces, or one leading group,
+ * `"(" NAMETERM { "|" NAMETERM } ")" "&" TERM { "&" TERM }`, where NAMETERM is a positive `FullyQualifiedName`, `Name`
+ * or `ClassName` term. No second group, no nesting, no group after a term, nothing after the group but `&` terms.
+ */
 export function isValidFilter(value: string, caseInsensitiveKeys = false): boolean {
   if (value.length === 0) {
     return false;
   }
-  const terms = value.split(/[&|]/);
-  return terms.every((term) => {
-    const m = /^([A-Za-z]+)(!=|!~|=|~)([A-Za-z0-9_.]+)$/.exec(term);
-    if (m === null || !FilterWord.test(m[3] as string)) {
-      return false;
-    }
-    const key = m[1] as string;
-    return caseInsensitiveKeys ? AllowedFilterKeyLowerSet.has(key.toLowerCase()) : AllowedFilterKeySet.has(key);
-  });
+  const grouped = GroupedFilterPattern.exec(value);
+  if (grouped !== null) {
+    const names = (grouped[1] as string).split("|");
+    const rest = (grouped[2] as string).slice(1).split("&");
+    return (
+      names.every((term) => isPositiveNameTerm(term, caseInsensitiveKeys)) &&
+      rest.every((term) => isValidFilterTerm(term, caseInsensitiveKeys))
+    );
+  }
+  return value.split(/[&|]/).every((term) => isValidFilterTerm(term, caseInsensitiveKeys));
 }
 
 /**

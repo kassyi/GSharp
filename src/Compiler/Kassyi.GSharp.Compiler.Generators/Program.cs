@@ -17,6 +17,7 @@ public static class Program
           prelude <resources directory> <output directory>
           internal-names <InternalNames.yml> <Prelude directory> <Core source directory> <output directory>
           demangle [<log|->] [<symbols>]   (demangle --help for details)
+          clones [--root <dir>] [--out <file>]   (bodies repeated under other names, as YAML)
         """;
 
     public static int Main(string[] args) => Run(args, Console.Error);
@@ -32,6 +33,11 @@ public static class Program
         if (args is ["demangle", ..])
         {
             return LogDemangler.Run(args[1..]);
+        }
+
+        if (args is ["clones", ..])
+        {
+            return CloneReport.Run(args[1..], error);
         }
 
         Action? generator = args switch

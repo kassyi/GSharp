@@ -85,6 +85,52 @@ public partial class GridSyncPhaseTests : TranspilerTestBase
         Assert.Equal(Enumerable.Range(0, threads).Select(g => (g + 32) % threads + 1), output);
     }
 
+    // A lane leaves in the first phase; in the second its partners call a ballot that names it, then Warp.ActiveMask().
+    // The CPU paths count the rounds from 1 again in each phase, so the exit of the first phase must not look like one of
+    // the second; the GPU gives the calling lane and a subset of the others
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void LaneExitingInFirstPhase_PartnersUseWarpCollectiveInSecond_LeavesItOut(bool forceManaged, bool activeMaskOnly)
+    {
+        const int Blocks = 2;
+        const int BlockSize = 4;
+        var result = new uint[Blocks * BlockSize];
+
+        Run(forceManaged, () =>
+        {
+            if (activeMaskOnly)
+            {
+                GridSyncPhaseKernels.LaunchLaneExitsBeforeGridSyncActiveMaskOnlyKernel(
+                    result, gridDimX: Blocks, blockDimX: BlockSize);
+            }
+            else
+            {
+                GridSyncPhaseKernels.LaunchLaneExitsBeforeGridSyncKernel(result, gridDimX: Blocks, blockDimX: BlockSize);
+            }
+        });
+
+        for (var i = 0; i < result.Length; i++)
+        {
+            var lane = i % BlockSize;
+            if (lane == 3)
+            {
+                Assert.Equal(0u, result[i]);
+            }
+            else if (IsCudaDialect)
+            {
+                Assert.True((result[i] & (1u << lane)) != 0u && (result[i] & ~0x7u) == 0u, $"entry {i} is 0x{result[i]:X8}");
+            }
+            else
+            {
+                Assert.Equal(0x7u, result[i]);
+            }
+        }
+    }
+
     // The managed path exists only on the CPU dialects
     private void Run(bool forceManaged, Action launch)
     {
