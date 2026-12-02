@@ -78,11 +78,11 @@ For each property, find one one-line change (a mutant) that breaks the property,
 2. Run only the affected tests (`dotnet test --filter` through `just`, or with `DiffEngine_Disabled=true`).
 3. Make sure that the test fails. If it does not, the check is too weak or no input reaches the branch; go back to §2 or §4.
 4. **Undo the change with Edit.** Do not use `git checkout` / `git restore`: they also discard other changes in the same file. After you undo it, confirm with `git diff` that no difference is left in that file, and that `grep -rn "// MUTANT:"` over the changed files finds nothing before every commit.
-5. Record the mutant in a comment above the check (the line number and the change below only show the format):
+5. Record the mutant in a comment above the check (the member and the change below only show the format). Name the member that holds the changed code (`File.cs:Member`), never a line number: lines move with every unrelated change. Quote the changed code so that it occurs exactly once in that member; in the GpuMath tests `node scripts/agent/check-gpumath-mutant-comments.js` checks this:
 
 ```csharp
 // The remainder is smaller than the divisor.
-// mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:212 `if (cmp >= 0)` -> `if (cmp > 0)`
+// mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:CorrectRemainder `if (cmp >= 0)` -> `if (cmp > 0)`
 // input: DivisorEqualsTopWords
 Assert.True(gpuR.ToBigInteger() < expectedB);
 ```

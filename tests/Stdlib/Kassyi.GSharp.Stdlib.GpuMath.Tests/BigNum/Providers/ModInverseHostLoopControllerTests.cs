@@ -47,7 +47,7 @@ public class ModInverseHostLoopControllerTests : IDisposable
     // (KernelAdvancedMathHandler.ModInverse) sends odd moduli, 1 included, to the binary GCD kernel and calls this
     // controller only for even moduli, so the controller is called directly here.
     // Value 1 ends the loop after one step with the starting d = 1 as the result; values 0 and 3 do not reach that.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/ModInverseHostLoopController.cs:21 delete `return;` after `resultBuffer.Clear();`
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/ModInverseHostLoopController.cs:Execute delete `return;` after `resultBuffer.Clear();`
     // input: value 1
     [Theory]
     [Category(TestCategory.Stdlib)]

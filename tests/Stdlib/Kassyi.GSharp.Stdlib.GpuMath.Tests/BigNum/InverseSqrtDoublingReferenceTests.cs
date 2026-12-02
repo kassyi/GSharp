@@ -20,7 +20,7 @@ public class InverseSqrtDoublingReferenceTests
 
     // The product schedule writes the stages the reference lists: each p_(k-1) = ceil(p_k / 2) + 1 down to 2, first
     // stage first. A stage too narrow leaves the next one more than twice as wide, beyond what the error bound allows.
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:57 `words - words / 2 + 1` -> `words - words / 2` (4, 9, 1002)
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:InverseSqrtDoublingSchedule `words - words / 2 + 1` -> `words - words / 2` (4, 9, 1002)
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [MemberData(nameof(ScheduleExamples))]
@@ -34,7 +34,7 @@ public class InverseSqrtDoublingReferenceTests
 
     // Every final width from 3 to 5000 words gives the stages of the reference port, which follows the Python model
     // line by line.
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:57 `words - words / 2 + 1` -> `words - words / 2` (from 4 words)
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:InverseSqrtDoublingSchedule `words - words / 2 + 1` -> `words - words / 2` (from 4 words)
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void InverseSqrtDoublingSchedule_EveryFinalWidthUpTo5000_MatchesReferencePort()
@@ -49,7 +49,7 @@ public class InverseSqrtDoublingReferenceTests
 
     // The widest final width has 33 stages, which fit the stack buffer of the product; it starts at 2 words and ends
     // at the full width without overflowing ceil(p / 2) + 1.
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:13 `40` -> `32` (ArgumentException: the schedule does not fit)
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:InverseSqrtDoublingMaxStages `40` -> `32` (ArgumentException: the schedule does not fit)
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void InverseSqrtDoublingSchedule_LargestWidth_FitsTheStageBuffer()
@@ -64,7 +64,7 @@ public class InverseSqrtDoublingReferenceTests
     }
 
     // The schedule needs a final stage of at least 3 words (an operand of at least 2 words).
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:38 `ThrowIfLessThan(finalWords, 3)` removed
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:InverseSqrtDoublingSchedule `ThrowIfLessThan(finalWords, 3)` removed
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void InverseSqrtDoublingSchedule_FinalWidthBelowThree_ThrowsArgumentOutOfRangeException()

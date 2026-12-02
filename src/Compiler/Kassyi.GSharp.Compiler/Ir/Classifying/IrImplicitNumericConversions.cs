@@ -6,37 +6,47 @@ namespace Kassyi.GSharp.Compiler.Ir.Classifying;
 /// </summary>
 internal static class IrImplicitNumericConversions
 {
+    // One bit per target type, at the position of its SpecialType value (all of them are below 64).
+    private const ulong ToShort = 1UL << (int)SpecialType.System_Int16;
+    private const ulong ToUShort = 1UL << (int)SpecialType.System_UInt16;
+    private const ulong ToInt = 1UL << (int)SpecialType.System_Int32;
+    private const ulong ToUInt = 1UL << (int)SpecialType.System_UInt32;
+    private const ulong ToLong = 1UL << (int)SpecialType.System_Int64;
+    private const ulong ToULong = 1UL << (int)SpecialType.System_UInt64;
+    private const ulong ToNInt = 1UL << (int)SpecialType.System_IntPtr;
+    private const ulong ToNUInt = 1UL << (int)SpecialType.System_UIntPtr;
+    private const ulong ToFloat = 1UL << (int)SpecialType.System_Single;
+    private const ulong ToDouble = 1UL << (int)SpecialType.System_Double;
+    private const ulong ToDecimal = 1UL << (int)SpecialType.System_Decimal;
+    private const ulong ToReal = ToFloat | ToDouble | ToDecimal;
+
     /// <summary>
     /// Whether C# has an implicit numeric conversion from <paramref name="from"/> to <paramref name="to"/>.
     /// </summary>
-    public static bool Exists(ITypeSymbol? from, ITypeSymbol? to) =>
-        (from?.SpecialType ?? SpecialType.None, to?.SpecialType ?? SpecialType.None) switch
-        {
-            (SpecialType.System_SByte, var target) => target is SpecialType.System_Int16 or
-                SpecialType.System_Int32 or SpecialType.System_Int64 or SpecialType.System_IntPtr || IsReal(target),
-            (SpecialType.System_Byte, var target) => target is SpecialType.System_Int16 or
-                SpecialType.System_UInt16 or SpecialType.System_Int32 or SpecialType.System_UInt32 or
-                SpecialType.System_Int64 or SpecialType.System_UInt64 or SpecialType.System_IntPtr or
-                SpecialType.System_UIntPtr || IsReal(target),
-            (SpecialType.System_Int16, var target) => target is SpecialType.System_Int32 or
-                SpecialType.System_Int64 or SpecialType.System_IntPtr || IsReal(target),
-            (SpecialType.System_UInt16 or SpecialType.System_Char, var target) => target is
-                SpecialType.System_Int32 or SpecialType.System_UInt32 or SpecialType.System_Int64 or
-                SpecialType.System_UInt64 or SpecialType.System_IntPtr or SpecialType.System_UIntPtr ||
-                (target == SpecialType.System_UInt16 && from?.SpecialType == SpecialType.System_Char) ||
-                IsReal(target),
-            (SpecialType.System_Int32, var target) => target is SpecialType.System_Int64 or
-                SpecialType.System_IntPtr || IsReal(target),
-            (SpecialType.System_UInt32, var target) => target is SpecialType.System_Int64 or
-                SpecialType.System_UInt64 or SpecialType.System_UIntPtr || IsReal(target),
-            (SpecialType.System_Int64 or SpecialType.System_UInt64, var target) => IsReal(target),
-            (SpecialType.System_IntPtr, var target) => target == SpecialType.System_Int64 || IsReal(target),
-            (SpecialType.System_UIntPtr, var target) => target == SpecialType.System_UInt64 || IsReal(target),
-            (SpecialType.System_Single, SpecialType.System_Double) => true,
-            _ => false
-        };
+    public static bool Exists(ITypeSymbol? from, ITypeSymbol? to)
+    {
+        int target = (int)(to?.SpecialType ?? SpecialType.None);
+        return target < 64 && ((TargetsOf(from?.SpecialType ?? SpecialType.None) >> target) & 1) != 0;
+    }
 
-    // float, double and decimal, which every integral type converts to implicitly
-    private static bool IsReal(SpecialType type) =>
-        type is SpecialType.System_Single or SpecialType.System_Double or SpecialType.System_Decimal;
+    /// <summary>
+    /// The targets of the implicit numeric conversions from <paramref name="source"/>. The arms follow the table of
+    /// C# spec §10.2.3: one line per source type, the targets in the order of the spec.
+    /// </summary>
+    private static ulong TargetsOf(SpecialType source) => source switch
+    {
+        SpecialType.System_SByte => ToShort | ToInt | ToLong | ToReal | ToNInt,
+        SpecialType.System_Byte => ToShort | ToUShort | ToInt | ToUInt | ToLong | ToULong | ToReal | ToNInt | ToNUInt,
+        SpecialType.System_Int16 => ToInt | ToLong | ToReal | ToNInt,
+        SpecialType.System_UInt16 => ToInt | ToUInt | ToLong | ToULong | ToReal | ToNInt | ToNUInt,
+        SpecialType.System_Int32 => ToLong | ToReal | ToNInt,
+        SpecialType.System_UInt32 => ToLong | ToULong | ToReal | ToNUInt,
+        SpecialType.System_Int64 => ToReal,
+        SpecialType.System_UInt64 => ToReal,
+        SpecialType.System_IntPtr => ToLong | ToReal,
+        SpecialType.System_UIntPtr => ToULong | ToReal,
+        SpecialType.System_Char => ToUShort | ToInt | ToUInt | ToLong | ToULong | ToReal | ToNInt | ToNUInt,
+        SpecialType.System_Single => ToDouble,
+        _ => 0
+    };
 }

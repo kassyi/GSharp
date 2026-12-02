@@ -36,10 +36,10 @@ public class BigIntExtensionsTests
         value.WriteLimbs(destination);
 
         // The destination holds |value| mod 2^(32 * length), little-endian, with every other word cleared.
-        // mutant: BigIntegerExtensions.cs:88 `if (TryWriteBytes(...))` negated (NineWordsIntoFour)
-        // mutant: BigIntegerExtensions.cs:95 `neededBytes <= 512` -> `> 512` / `true ?` (TwoHundredWordsIntoFour)
-        // mutant: BigIntegerExtensions.cs:101 `!TryWriteBytes` -> `TryWriteBytes`, `isUnsigned: false` (TopBitSet128WordsIntoFour), `isBigEndian: true`
-        // mutant: BigIntegerExtensions.cs:106 `Math.Min` -> `Math.Max`; :107 CopyTo removed; :111 `!= null` -> `== null`
+        // mutant: BigIntegerExtensions.cs:WriteLimbs `if (TryWriteBytes(...))` negated (NineWordsIntoFour)
+        // mutant: BigIntegerExtensions.cs:WriteLimbs `neededBytes <= 512` -> `> 512` / `true ?` (TwoHundredWordsIntoFour)
+        // mutant: BigIntegerExtensions.cs:WriteLimbs `!TryWriteBytes` -> `TryWriteBytes`, `isUnsigned: false` (TopBitSet128WordsIntoFour), `isBigEndian: true`
+        // mutant: BigIntegerExtensions.cs:WriteLimbs `Math.Min` -> `Math.Max`; :WriteLimbs CopyTo removed; :WriteLimbs `!= null` -> `== null`
         var modulus = BigInteger.One << (32 * destinationWords);
         Assert.Equal(ToWords(BigInteger.Abs(value) % modulus, destinationWords), destination);
     }
@@ -54,7 +54,7 @@ public class BigIntExtensionsTests
     public void ToBigInteger_IsNegative_NegatesMagnitude(uint[] words, bool isNegative, string expected)
     {
         // The words are an unsigned little-endian magnitude; isNegative negates it.
-        // mutant: BigIntegerExtensions.cs:70 `isNegative ? -big : big` -> `big` / `-big`
+        // mutant: BigIntegerExtensions.cs:ToBigInteger `isNegative ? -big : big` -> `big` / `-big`
         Assert.Equal(BigInteger.Parse(expected), BigIntExtensions.ToBigInteger(words, isNegative));
     }
 
@@ -84,7 +84,7 @@ public class BigIntExtensionsTests
 
         // r = floor(sqrt(v)) by the definition r² <= v < (r + 1)², and the same r as the test's own integer square root.
         // The CPU big-float Sqrt and Rsqrt and the CPU InverseSqrt rely on it being exact.
-        // mutant: BigIntegerExtensions.cs:42 `root * root > value` -> `root * root >= value` (every perfect square: One, Four,
+        // mutant: BigIntegerExtensions.cs:Sqrt `root * root > value` -> `root * root >= value` (every perfect square: One, Four,
         // Square, WideSquare, PowerOfTwoEven)
         Assert.True(root * root <= value && value < (root + 1) * (root + 1), $"{input}: {root} is not floor(sqrt({value}))");
         Assert.Equal(BigFloatReference.IntegerSqrt(value), root);

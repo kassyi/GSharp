@@ -215,15 +215,15 @@ public class GpuBigIntDivRemTests : IDisposable
 
     // Each named input reaches one branch of GpuBigIntDivRem.DivRem / TryDivRemSmallOrPowerOfTwo (lines of
     // src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs):
-    // - ZeroDividend, DividendShorterThanDivisor: a has fewer bits than b (line 208, q = 0 and r = a).
+    // - ZeroDividend, DividendShorterThanDivisor: a has fewer bits than b (:DivRemCore, q = 0 and r = a).
     // - DividendJustBelowDivisor: a = b - 1 has as many bits as b, so it runs the reciprocal path with q = 0.
-    // - DivisorOne (line 259), DivisorPowerOfTwoBelowWord (line 267), DivisorThree / DivisorMaxWord (DivideByUInt32,
-    //   line 295): divisors of 32 bits or less.
+    // - DivisorOne (:TryDivRemSmallOrPowerOfTwo), DivisorPowerOfTwoBelowWord (:TryDivRemSmallOrPowerOfTwo), DivisorThree / DivisorMaxWord (DivideByUInt32,
+    //   :TryDivRemSmallOrPowerOfTwo): divisors of 32 bits or less.
     // - DivisorPowerOfTwoWordAligned (2^64, remBits == 0), DivisorPowerOfTwoUnaligned (2^47, remBits != 0),
-    //   DivisorPowerOfTwoInTopWord (2^229): the multi-word power-of-two path (line 316).
-    // - DivisorTopWordPowerOfTwoWithLowBits (2^64 + 1): passes the top-word check (line 318) and is rejected by the
-    //   mask check (line 327), then runs the reciprocal path.
-    // - NormalizationShiftZero: the divisor fills its buffer with the top bit set, so lz == 0 (line 225).
+    //   DivisorPowerOfTwoInTopWord (2^229): the multi-word power-of-two path (:TryDivRemSmallOrPowerOfTwo).
+    // - DivisorTopWordPowerOfTwoWithLowBits (2^64 + 1): passes the top-word check (:TryDivRemSmallOrPowerOfTwo) and is rejected by the
+    //   mask check (:TryDivRemSmallOrPowerOfTwo), then runs the reciprocal path.
+    // - NormalizationShiftZero: the divisor fills its buffer with the top bit set, so lz == 0 (:DivRemCore).
     // - AllOnesDividend, ExactMultiple (r == 0), RemainderIsDivisorMinusOne (r == b - 1): the reciprocal path at the
     //   carries and at both ends of the remainder range.
     [SkippableTheory]
@@ -296,7 +296,7 @@ public class GpuBigIntDivRemTests : IDisposable
         using var gpuR = new GpuBigUInt(workspace, numWords);
 
         // A zero divisor is rejected before any kernel runs.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:201
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:DivRemCore
         //         `throw new DivideByZeroException();` -> `return;`
         // input: numWords 1, 33, 1025
         Assert.Throws<DivideByZeroException>(() => GpuBigIntDivRem.DivRem(gpuA, gpuB, gpuQ, gpuR));
@@ -323,7 +323,7 @@ public class GpuBigIntDivRemTests : IDisposable
         using var gpuR = new GpuBigUInt(workspace, NumWords);
 
         // Div returns the quotient and Mod the remainder of the same division.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:674
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:DivCore
         //         `DivRem(leftOperand, rightOperand, ResultBuffers.Head(resultBuffer, words), tempR)`
         //         -> `DivRem(leftOperand, rightOperand, tempR, ResultBuffers.Head(resultBuffer, words))`
         GpuBigIntDivRem.Div(gpuA, gpuB, gpuQ);
@@ -363,7 +363,7 @@ public class GpuBigIntDivRemTests : IDisposable
         using var result = new GpuBigUInt(workspace, 4);
 
         // Div and Mod pass the zero divisor on to DivRem, which rejects it.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:201
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:DivRemCore
         //         `throw new DivideByZeroException();` -> `return;`
         Assert.Throws<DivideByZeroException>(() => GpuBigIntDivRem.Div(gpuA, gpuZero, result));
         Assert.Throws<DivideByZeroException>(() => GpuBigIntDivRem.Mod(gpuA, gpuZero, result));
@@ -400,15 +400,15 @@ public class GpuBigIntDivRemTests : IDisposable
 
         // A buffer shorter than the result is rejected instead of truncating the quotient or the remainder, and the
         // message names the required and the given word counts.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:40
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:ThrowIfDivRemBufferTooSmall
         //         `if (quotientBuffer.NumWords < requiredQuotientWords)`
         //         -> `if (quotientBuffer.NumWords < requiredQuotientWords - 1)`
         // input: QuotientOneWordShort, SingleWordDivisorQuotientOneWordShort, LeadingZeroDivisorQuotientShort,
         // SmallDivisorInWideBufferQuotientShort
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:39 `aActualBits - bActualBits + 1`
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:ThrowIfDivRemBufferTooSmall `aActualBits - bActualBits + 1`
         //         -> `aActualBits - divisorWords * 32 + 1` (the word-count formula)
         // input: LeadingZeroDivisorQuotientShort, SmallDivisorInWideBufferQuotientShort
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:46
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:ThrowIfDivRemBufferTooSmall
         //         `if (remainderBuffer.NumWords < divisorWords)` -> `if (remainderBuffer.NumWords < divisorWords - 1)`
         // input: RemainderOneWordShort, DividendShorterThanDivisorRemainderShort
         var exception = Assert.Throws<ArgumentException>(() => GpuBigIntDivRem.DivRem(gpuA, gpuB, gpuQ, gpuR));
@@ -433,10 +433,10 @@ public class GpuBigIntDivRemTests : IDisposable
         "SmallDivisorInWideBufferExactQuotient",
         // Divisor 1 and 2^5 with a quotient buffer longer than the dividend (the divisor-one copy and the
         // single-word power-of-two shift through a temporary quotient), and 2^5 with a quotient shorter than nA.
-        // mutant: GpuBigIntDivRem.cs:261 `quotientBuffer.Clear()` removed (OversizedDivisorOne)
-        // mutant: GpuBigIntDivRem.cs:270 `quotientBuffer.NumWords == nA` -> `!=` (shift into a buffer of another size
+        // mutant: GpuBigIntDivRem.cs:TryDivRemSmallOrPowerOfTwo `if (divisor == 1u) { quotientBuffer.Clear();` removed (OversizedDivisorOne)
+        // mutant: GpuBigIntDivRem.cs:TryDivRemSmallOrPowerOfTwo `bActualBits - 1; if (quotientBuffer.NumWords == nA)` -> `!=` (shift into a buffer of another size
         //         throws)
-        // mutant: GpuBigIntDivRem.cs:278-279 `quotientBuffer.Clear()` / CopyFrom removed
+        // mutant: GpuBigIntDivRem.cs:TryDivRemSmallOrPowerOfTwo `ShiftRight(leftOperand, shift, tempQ); quotientBuffer.Clear(); quotientBuffer.CopyFrom(tempQ` removed
         //         (OversizedSmallPowerOfTwoDivisor, ShortQuotientSmallPowerOfTwoDivisor)
         "OversizedDivisorOne",
         "OversizedSmallPowerOfTwoDivisor",
@@ -465,10 +465,10 @@ public class GpuBigIntDivRemTests : IDisposable
         GpuBigIntDivRem.DivRem(gpuA, gpuB, gpuQ, gpuR);
 
         // The whole buffers are read back, so a word left at 0xFFFFFFFF above the result breaks the identity.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:211 `remainderBuffer.Clear();`
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:DivRemCore `remainderBuffer.Clear();`
         //         -> removed
         // input: OversizedDividendShorterThanDivisor
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:414 `quotientBuffer.Clear();`
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:ReduceCore `quotientBuffer.Clear();`
         //         -> removed
         // input: OversizedNormalizedDivisor
         AssertQuotientAndRemainder(sizes.Dividend, sizes.Divisor, gpuQ.ToBigInteger(), gpuR.ToBigInteger());
@@ -546,11 +546,11 @@ public class GpuBigIntDivRemTests : IDisposable
     // so that the estimate is known (CorrectUnderflow / CorrectRemainder in GpuBigIntDivRem.cs are excluded from
     // coverage, so the estimate is the witness):
     // - ExactReciprocal: x = floor(2^T / b), the estimate is q or q - 1.
-    // - QuotientOneTooSmall: estimate q - 1, so r = R + b < 2b and CorrectRemainder subtracts b once (line 629).
+    // - QuotientOneTooSmall: estimate q - 1, so r = R + b < 2b and CorrectRemainder subtracts b once (:CorrectRemainder).
     // - QuotientZero: x = 0, so r = a has more bits than b + 1 and CorrectRemainder takes the shifted
-    //   branch (line 605).
+    //   branch (:CorrectRemainder).
     // - QuotientOneTooLarge / QuotientThreeTooLarge: the estimate overshoots, a - q * b is negative and CorrectUnderflow
-    //   adds b back once / three times (line 440; the add-back step of the division).
+    //   adds b back once / three times (:ReduceCore; the add-back step of the division).
     [SkippableTheory]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Stdlib)]
@@ -603,16 +603,16 @@ public class GpuBigIntDivRemTests : IDisposable
         GpuBigIntDivRem.ReduceZeroSync(gpuA, gpuB, gpuX, reduce.TargetBits, ReduceDividendWords, gpuQ, gpuR);
 
         // r == a mod b, computed on the host from the words the test holds.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:541 `Math.Min(n, evalWords)`
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:ReduceZeroSyncCore `Math.Min(n, evalWords)`
         //         -> `Math.Min(n - 1, evalWords)`
         // input: ExactReciprocal, QuotientOneTooSmall, QuotientOneTooLarge
         Assert.Equal(reduce.Dividend % reduce.Divisor, gpuR.ToBigInteger());
 
         // The quotient is corrected by the same steps as the remainder, so q * b + r == a and 0 <= r < b hold.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:204 `delta--;`
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:CorrectIntoDivisorRange `delta--;`
         //         -> removed
         // input: QuotientOneTooLarge, QuotientThreeTooLarge
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:222 `delta++;`
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:CorrectIntoDivisorRange `delta++;`
         //         -> removed
         // input: QuotientOneTooSmall
         AssertQuotientAndRemainder(reduce.Dividend, reduce.Divisor, gpuQ.ToBigInteger(), gpuR.ToBigInteger());
@@ -639,7 +639,7 @@ public class GpuBigIntDivRemTests : IDisposable
         GpuBigIntDivRem.ReduceZeroSync(gpuA, gpuB, gpuX, reduce.TargetBits, ReduceDividendWords, gpuQ, gpuR);
 
         // Both results match the host values; the message shows both when either is wrong.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:518 `quotientBuffer.Clear();`
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:ReduceZeroSyncCore `quotientBuffer.Clear();`
         //         -> removed
         // input: this test (the quotient and the remainder are both wrong)
         var expectedQuotient = BigInteger.DivRem(reduce.Dividend, reduce.Divisor, out var expectedRemainder);
@@ -683,8 +683,8 @@ public class GpuBigIntDivRemTests : IDisposable
         GpuBigIntDivRem.ReduceZeroSync(gpuA, gpuB, gpuX, TargetBits, DividendWords, gpuQ, gpuR);
 
         // q * b + r == a and 0 <= r < b.
-        // mutant: GpuBigIntDivRem.cs:528 `quotientBuffer.NumWords + n + 1` -> `quotientBuffer.NumWords + n - 1`
-        // mutant: GpuBigIntDivRem.cs:528 `quotientBuffer.NumWords + n + 1` -> `quotientBuffer.NumWords - n + 1`
+        // mutant: GpuBigIntDivRem.cs:ReduceZeroSyncCore `quotientBuffer.NumWords + n + 1` -> `quotientBuffer.NumWords + n - 1`
+        // mutant: GpuBigIntDivRem.cs:ReduceZeroSyncCore `quotientBuffer.NumWords + n + 1` -> `quotientBuffer.NumWords - n + 1`
         //         (evalWords 0 throws)
         AssertQuotientAndRemainder(a, b, gpuQ.ToBigInteger(), gpuR.ToBigInteger());
     }
@@ -710,7 +710,7 @@ public class GpuBigIntDivRemTests : IDisposable
         GpuBigIntDivRem.ReduceZeroSync(gpuA, gpuB, gpuX, reduce.TargetBits, ReduceDividendWords, gpuQ, gpuR);
 
         // The whole remainder buffer is read back, so a word left at 0xFFFFFFFF breaks the identity.
-        // mutant: GpuBigIntDivRem.cs:550 `remainderBuffer.Clear()` removed
+        // mutant: GpuBigIntDivRem.cs:ReduceZeroSyncCore `remainderBuffer.Clear()` removed
         AssertQuotientAndRemainder(reduce.Dividend, reduce.Divisor, gpuQ.ToBigInteger(), gpuR.ToBigInteger());
     }
 
@@ -764,8 +764,8 @@ public class GpuBigIntDivRemTests : IDisposable
         "Words33"
     ];
 
-    // Zero / One / MaxSingleWord take the single-word path (GpuBigIntDivRem.Sqrt.cs:224); the others are normalized
-    // for SqrtFloor. Even / odd leading zeros reach both parities of 64r - L in the normalization shift (line 260).
+    // Zero / One / MaxSingleWord take the single-word path (GpuBigIntDivRem.Sqrt.cs:SqrtCore); the others are normalized
+    // for SqrtFloor. Even / odd leading zeros reach both parities of 64r - L in the normalization shift (:SqrtThroughSqrtFloor).
     [SkippableTheory]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Stdlib)]
@@ -893,8 +893,8 @@ public class GpuBigIntDivRemTests : IDisposable
             targetBits: TargetBits);
 
         // The final correction must refresh Kept1 = T(ResultBuffer) before computing b * x.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:86
-        //   `ExecuteNttTransformOperand(core, ops.ResultBuffer, resultWords, nttScratch.Kept1);` -> removed
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:ReciprocalNewtonRaphsonMegaKernel
+        //   `ExecuteNttTransformOperand(core, ops.ResultBuffer, resultWords, nttScratch.Kept1); ExecuteNttMultiplyKept(core, nttScratch.Kept1, nttScratch.Kept2, currentProduct, n + resultWords, chunkSize); int remainderWords` -> removed
         // input: ReciprocalMega_HandBuiltGuessWithoutIterations_IsCorrectedToExactFloor
         AssertExactReciprocal(b, TargetBits, gpuX.ToBigInteger());
     }
@@ -921,8 +921,8 @@ public class GpuBigIntDivRemTests : IDisposable
         GpuBigIntDivRem.Reciprocal(gpuB, gpuX, TargetBits);
 
         // The final correction must refresh Kept1 = T(ResultBuffer) on the default-iteration path too.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:86
-        //   `ExecuteNttTransformOperand(core, ops.ResultBuffer, resultWords, nttScratch.Kept1);` -> removed
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:ReciprocalNewtonRaphsonMegaKernel
+        //   `ExecuteNttTransformOperand(core, ops.ResultBuffer, resultWords, nttScratch.Kept1); ExecuteNttMultiplyKept(core, nttScratch.Kept1, nttScratch.Kept2, currentProduct, n + resultWords, chunkSize); int remainderWords` -> removed
         // input: b = 13, targetBits = 1008 (default 5 iterations)
         AssertExactReciprocal(b, TargetBits, gpuX.ToBigInteger());
         // The witness needs the default count of 5: with 6 the last refresh is no longer stale when it matters.
@@ -1070,17 +1070,17 @@ public class GpuBigIntDivRemTests : IDisposable
         using var oneWordTooLong = new GpuBigUInt(workspace, 5);
 
         // The reciprocal of zero does not exist.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:724
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:ExtractTopBitsAsBigInteger
         //         `throw new DivideByZeroException();` -> `return BigInteger.One;`
         Assert.Throws<DivideByZeroException>(() => GpuBigIntDivRem.Reciprocal(zero, reciprocal, 256));
 
         // Nor does the inverse square root of zero.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.Sqrt.cs:81
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.Sqrt.cs:PrepareInverseSqrt
         //         `throw new DivideByZeroException();` -> `return;`
         Assert.Throws<DivideByZeroException>(() => GpuBigIntDivRem.InverseSqrt(zero, exactSize, 0));
 
         // InverseSqrt writes exactly n + marginWords words, so any other size is rejected.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.Sqrt.cs:73 `!=` -> `<`
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.Sqrt.cs:PrepareInverseSqrt `!=` -> `<`
         Assert.Throws<ArgumentException>(() => GpuBigIntDivRem.InverseSqrt(normalized, oneWordTooLong, 0));
     }
 
@@ -1193,7 +1193,7 @@ public class GpuBigIntDivRemTests : IDisposable
             var actual = gpuResult.ToBigInteger();
 
             // g divides both operands, and every common factor that the input planted divides g.
-            // mutant: BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:133 `a.DevicePointer` -> `b.DevicePointer`
+            // mutant: BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:Gcd `resultBuffer.DevicePointer, a.DevicePointer` -> `b.DevicePointer`
             // input: all pairs (the result becomes 0)
             Assert.True(actual.Sign > 0, $"gcd({left}, {right}) returned {actual}");
             Assert.True(left % actual == 0 && right % actual == 0, $"gcd {actual} does not divide both operands");
@@ -1236,40 +1236,40 @@ public class GpuBigIntDivRemTests : IDisposable
         BigInteger remainder)
     {
         // q * b + r == a: the quotient and the remainder recombine to the dividend.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:633
-        //         `ctx.QuotientBuffer.CopyFrom(tempQuot, numWords: ctx.QuotientBuffer.NumWords);` -> removed
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:CorrectRemainder
+        //         `oneFallback, tempQuot); ctx.QuotientBuffer.CopyFrom(tempQuot, numWords: ctx.QuotientBuffer.NumWords);` -> removed
         // input: Reduce QuotientOneTooSmall
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:573
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:CorrectUnderflow
         //         `GpuBigIntMath.Sub(ctx.QuotientBuffer, one, tempQuot);`
         //         -> `GpuBigIntMath.Add(ctx.QuotientBuffer, one, tempQuot);`
         // input: Reduce QuotientOneTooLarge, QuotientThreeTooLarge
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:622
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:CorrectRemainder
         //         `CreatePowerOfTwo(ctx.Workspace, ctx.QuotientBuffer.NumWords, shift)`
         //         -> `CreatePowerOfTwo(ctx.Workspace, ctx.QuotientBuffer.NumWords, shift + 1)`
         // input: Reduce QuotientZero
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:215
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:DivRemCore
         //         `remainderBuffer.CopyFrom(leftOperand, ...)` -> `remainderBuffer.Clear()`
         // input: DivRem DividendShorterThanDivisor
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:262
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:TryDivRemSmallOrPowerOfTwo
         //         `quotientBuffer.CopyFrom(leftOperand, ...)` -> removed
         // input: DivRem DivisorOne
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:269 `var shift = bActualBits - 1;`
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:TryDivRemSmallOrPowerOfTwo `var shift = bActualBits - 1;`
         //         -> `var shift = bActualBits;`
         // input: DivRem DivisorPowerOfTwoBelowWord
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:308
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:TryDivRemSmallOrPowerOfTwo
         //         `WriteWord(remainderBuffer.DevicePointer, 0, rem, ...)`
         //         -> `WriteWord(remainderBuffer.DevicePointer, 0, 0u, ...)`
         // input: DivRem DivisorThree
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:347 `Math.Min(nA, fullWords)`
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:TryDivRemSmallOrPowerOfTwo `Math.Min(nA, fullWords)`
         //         -> `Math.Min(nA, fullWords - 1)`
         // input: DivRem DivisorPowerOfTwoWordAligned, DivisorPowerOfTwoUnaligned, DivisorPowerOfTwoInTopWord
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:327 `if (!bAndMask.IsZero())`
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:TryDivRemSmallOrPowerOfTwo `if (!bAndMask.IsZero())`
         //         -> `if (bAndMask.NumWords < 0 && !bAndMask.IsZero())`
         // input: DivRem DivisorTopWordPowerOfTwoWithLowBits
         Assert.Equal(dividend, quotient * divisor + remainder);
 
         // 0 <= r < b: with the identity above this fixes q and r uniquely.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:594
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:CorrectRemainder
         //         `while (!GpuBigIntMath.IsLessThan(...))` -> `while (loopCount < 0 && !GpuBigIntMath.IsLessThan(...))`
         // input: Reduce QuotientOneTooSmall, QuotientZero (the identity still holds, the remainder is too large)
         Assert.True(remainder.Sign >= 0 && remainder < divisor, $"remainder {remainder} is not in [0, {divisor})");
@@ -1284,11 +1284,11 @@ public class GpuBigIntDivRemTests : IDisposable
     private static void AssertFloorSquareRoot(BigInteger value, BigInteger root)
     {
         // s * s <= a < (s + 1) * (s + 1) defines floor(sqrt(a)) without a reference implementation.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.Sqrt.cs:271
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.Sqrt.cs:SqrtThroughSqrtFloor
         //         `ShiftAndResize(scaledRoot, -halfShift, resultBuffer)` ->
         //         `ShiftAndResize(scaledRoot, 0, resultBuffer)`
         // input: Sqrt SmallestTwoWord, EvenLeadingZeros, OddLeadingZeros
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.Sqrt.cs:242 `(uint)Math.Sqrt(val)`
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.Sqrt.cs:TryComputeSingleWordSqrt `(uint)Math.Sqrt(val)`
         //         -> `(uint)Math.Sqrt(val) + 1`
         // input: Sqrt One, MaxSingleWord
         Assert.True(root.Sign >= 0 && root * root <= value, $"{root}^2 exceeds {value}");
@@ -1298,14 +1298,14 @@ public class GpuBigIntDivRemTests : IDisposable
     private static void AssertExactReciprocal(BigInteger divisor, int targetBits, BigInteger reciprocal)
     {
         // b * x <= 2^T < b * (x + 1) defines x = floor(2^T / b) without a reference implementation.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:95
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:ReciprocalNewtonRaphsonMegaKernel
         //         `Gpu.SingleThread(() => AddSmallSigned(ops.ResultBuffer, resultWords, delta));` -> removed
         // input: ReciprocalMega hand-built guesses -3, -1, 1, 2 (the Newton results of the Reciprocal inputs above are
         // already exact, so only the hand-built guesses reach the correction)
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:204 `delta--;`
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:CorrectIntoDivisorRange `delta--;`
         //         -> removed
         // input: ReciprocalMega hand-built guesses 1, 2
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:222 `delta++;`
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:CorrectIntoDivisorRange `delta++;`
         //         -> removed
         // input: ReciprocalMega hand-built guesses -3, -1
         var twoToT = BigInteger.One << targetBits;
@@ -1320,20 +1320,20 @@ public class GpuBigIntDivRemTests : IDisposable
     private static void AssertExactInverseSqrt(BigInteger value, int precisionBits, BigInteger inverseRoot)
     {
         // a * x^2 <= 2^(2B) < a * (x + 1)^2 (B = (n + marginWords) * 32) defines x = floor(2^B / sqrt(a)).
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:271 `delta--;`
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtSlack `delta--;`
         //         -> removed
         // input: InverseSqrtMega hand-built guesses 1, 3
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:297 `delta++;`
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtSlack `delta++;`
         //         -> removed
         // input: InverseSqrtMega hand-built guesses -2, -1, InverseSqrt PowerOfFour4Words (Newton gives floor - 1)
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:32 carry chunk
-        //         `chunkSize` -> `256` (the chunk size before #602)
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:InverseSqrtNewtonRaphsonMegaKernel carry chunk
+        //         `int chunkSize` -> `256` (the chunk size before #602)
         // input: Random1023WordsMargin16 (products above 256 words are corrupted)
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:269 `ax -= a`
-        //         (DeviceAddSubAlignedParallel(ax, ..., -1, true)) -> removed
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtSlack `DeviceAddSubAlignedParallel(ax, axWords, operand, operandWords, ax, axWords, 0, 0, -1, true)`
+        //         (ax -= a) -> removed
         // input: InverseSqrtMega near-square-boundary guess 3 (the random-operand guesses do not detect it)
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:295 `ax += a`
-        //         (DeviceAddSubAlignedParallel(ax, ..., 1, true)) -> removed
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtSlack `DeviceAddSubAlignedParallel(ax, axWords, operand, operandWords, ax, axWords, 0, 0, 1, true)`
+        //         (ax += a) -> removed
         // input: InverseSqrtMega near-square-boundary guesses -1, -2 (the random-operand guesses do not detect it)
         var twoTo2B = BigInteger.One << (2 * precisionBits);
         Assert.True(inverseRoot.Sign >= 0 && value * inverseRoot * inverseRoot <= twoTo2B,

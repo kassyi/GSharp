@@ -101,7 +101,8 @@ public class KernelSignatureDiagnosticsTests
                 (Analyzer, 132, 24, 132, 35),
                 (Analyzer, 199, 24, 199, 37),
                 (Analyzer, 207, 24, 207, 46),
-                (Analyzer, 221, 24, 221, 41)
+                (Analyzer, 221, 24, 221, 41),
+                (Analyzer, 236, 24, 236, 57)
             ],
             diagnostics.Ranges(GSharpDiagnostics.KernelParameterSpaceExceeded.Id));
     }
