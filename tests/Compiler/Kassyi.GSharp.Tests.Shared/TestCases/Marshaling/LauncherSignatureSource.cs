@@ -21,4 +21,11 @@ namespace Signatures
         [GpuKernel]
         public static void Mixed(long value) { }
     }
+
+    public static partial class ReadOnlyKernels
+    {
+        // An in beside a read-only region only: nothing can write its memory, and the launcher still takes it as in
+        [GpuKernel]
+        public static void ReadOnlyIn(in int value, in Blit blit, ref readonly short narrow, ReadOnlySpan<float> data) { }
+    }
 }

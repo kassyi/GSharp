@@ -190,16 +190,25 @@ internal sealed class LocalFunctionOrder
         writer.Append(") -> ");
         RefLocals.AppendReturnType(method, ref context);
         writer.AppendLine();
-        using (writer.Scope())
+        var previousMaskInScope = context.Emitter.IterationMaskInScope;
+        context.Emitter.IterationMaskInScope |= method != null && IterationMaskEmitter.Takes(method, ref context);
+        try
         {
-            foreach (var other in group)
+            using (writer.Scope())
             {
-                WriteForwarder((LocalFunctionStatementSyntax)statements[other], group, statements, useSelves: true,
-                    ref context);
-            }
+                foreach (var other in group)
+                {
+                    WriteForwarder((LocalFunctionStatementSyntax)statements[other], group, statements,
+                        useSelves: true, ref context);
+                }
 
-            LambdaTranspilerHelper.TranspileLambdaBody(ref context, function.Body,
-                function.ExpressionBody?.Expression, returnType is { SpecialType: SpecialType.System_Void });
+                LambdaTranspilerHelper.TranspileLambdaBody(ref context, function.Body,
+                    function.ExpressionBody?.Expression, returnType is { SpecialType: SpecialType.System_Void });
+            }
+        }
+        finally
+        {
+            context.Emitter.IterationMaskInScope = previousMaskInScope;
         }
 
         writer.AppendLine(";");
@@ -264,6 +273,11 @@ internal sealed class LocalFunctionOrder
 
             context.Visitor.Visit(parameters[i]);
         }
+
+        if (TakesIterationMask(function, ref context))
+        {
+            IterationMaskEmitter.AppendParameter(parameters.Count > 0, ref context);
+        }
     }
 
     private static void AppendArguments(LocalFunctionStatementSyntax function, ref TranspileContext context)
@@ -278,5 +292,16 @@ internal sealed class LocalFunctionOrder
 
             CppNameResolver.AppendDeclaredName(parameters[i], parameters[i].Identifier, ref context);
         }
+
+        // The forwarder passes on the iteration mask that it was called with
+        if (TakesIterationMask(function, ref context))
+        {
+            context.Emitter.Writer.AppendIf(parameters.Count > 0, ", ");
+            context.Emitter.Writer.Append(GSharpInternalNames.Lowering.IterationMask);
+        }
     }
+
+    private static bool TakesIterationMask(LocalFunctionStatementSyntax function, ref TranspileContext context) =>
+        context.Query.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(function) is { } method &&
+        IterationMaskEmitter.Takes(method, ref context);
 }
