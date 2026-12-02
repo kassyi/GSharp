@@ -113,7 +113,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
     }
 
     // ModPowNttHostController launches one block (smCount: 1) and a pass transforms both residue columns, so
-    // ChooseBlockDim selects 256 threads for 16 words (M = 128, 256 points <= 2 * 1 * 256), 512 for 48 words (M = 512,
+    // ChooseBlockDim selects 256 threads for 16 words (M = 256, 512 points <= 2 * 1 * 256), 512 for 48 words (M = 512,
     // 1024 points <= 2 * 1 * 512), and the largest block that fits for 99 and 100 words (M = 1024 and 2048; 768 on
     // sm_86 with 78 registers per thread).
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/ModPowNttHostController.cs:Execute
@@ -121,7 +121,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
     //   input: numWords 48
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/ModPowNttHostController.cs:Execute
     //   `smCount: 1` -> `smCount: null`
-    //   input: numWords 16 and 48 on a multi-SM GPU
+    //   input: numWords 48 on a multi-SM GPU
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/CooperativeMegaKernelLauncher.cs:PrepareLaunchShape
     //   `var blockDim = ChooseBlockDim(passPoints, effectiveSmCount, largestFitting, candidates);`
     //   -> `largestFitting`

@@ -475,13 +475,14 @@ internal static class CooperativeMegaKernelLauncher
     // CUDA warps execute 32 threads in lockstep (at most 32 warps per 1024-thread block).
     internal const int WarpSize = 32;
 
-    private static void LaunchInverseSqrtMegaKernel(
+    internal static void LaunchInverseSqrtMegaKernel(
         GpuWorkspace workspace,
         in GpuBigIntSqrtKernels.AotContexts.NewtonRaphson ctx,
         uint gridDimX,
         uint blockDimX,
         uint sharedMemBytes)
     {
+        NttWorkspaceBuffers.ThrowIfUnsupportedResidueCount(ctx.Ntt.ResidueCount);
         workspace.RecordInverseSqrtMegaLaunchShape(blockDimX, gridDimX, sharedMemBytes);
         GpuBigIntSqrtKernels.LaunchInverseSqrtNewtonRaphsonMegaKernelPtr(
             ctx,
@@ -489,13 +490,14 @@ internal static class CooperativeMegaKernelLauncher
             hStream: workspace.Stream);
     }
 
-    private static void LaunchReciprocalMegaKernel(
+    internal static void LaunchReciprocalMegaKernel(
         GpuWorkspace workspace,
         in GpuBigIntDivRemKernels.AotContexts.NewtonRaphson ctx,
         uint gridDimX,
         uint blockDimX,
         uint sharedMemBytes)
     {
+        NttWorkspaceBuffers.ThrowIfUnsupportedResidueCount(ctx.Ntt.ResidueCount);
         workspace.RecordReciprocalMegaLaunchShape(blockDimX, gridDimX, sharedMemBytes);
         GpuBigIntDivRemKernels.LaunchReciprocalNewtonRaphsonMegaKernelPtr(
             ctx,

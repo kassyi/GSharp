@@ -55,6 +55,22 @@ internal readonly struct NttWorkspaceBuffers : IDisposable
         BlockCarries = workspace.RentTemp(NumBlocks * 2);
     }
 
+    /// <summary>
+    /// Throws when a mega-kernel context does not ask for exactly <see cref="ResidueCount"/> residue columns. The
+    /// kernels read the count from the context and use the first two primes, so a context built without it (0) would
+    /// unpack nothing and transform with a zero modulus, and a context with another count would read buffers of
+    /// another layout; the check costs nothing on the device.
+    /// </summary>
+    internal static void ThrowIfUnsupportedResidueCount(int residueCount)
+    {
+        if (residueCount != ResidueCount)
+        {
+            throw new InvalidOperationException(
+                $"A mega-kernel NTT context needs Ntt.ResidueCount = {ResidueCount} (two residue columns, the first " +
+                $"two NTT primes), but the context has {residueCount}.");
+        }
+    }
+
     public GpuBigIntSqrtKernels.AotContexts.NttConvolutionScratch ToSqrtScratch() => new()
     {
         Product = new GpuBigIntSqrtKernels.AotContexts.NttResidues { Words = ProductBuf.ToProxy() },

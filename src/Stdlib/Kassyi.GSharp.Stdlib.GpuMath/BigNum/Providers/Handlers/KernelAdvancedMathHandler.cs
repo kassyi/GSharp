@@ -341,11 +341,12 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         }
     };
 
-    private static void LaunchModPowChunks(
+    internal static void LaunchModPowChunks(
         GpuWorkspace workspace,
         ref GpuBigIntDivRemKernels.AotContexts.ModPowNtt ctx,
         int totalWords, uint gridDim, uint blockDim, uint sharedMemBytes)
     {
+        NttWorkspaceBuffers.ThrowIfUnsupportedResidueCount(ctx.Core.Ntt.ResidueCount);
         const int ChunkWords = 8;
         for (int start = 0; start < totalWords; start += ChunkWords)
         {
