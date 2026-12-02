@@ -67,12 +67,23 @@ public class KernelTwoFormsPlanTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void Create_UnrelatedTypeInKernel_PlansSingleFormWithoutSuffix()
+    public void Create_InBesideRefOfOtherType_PlansTwoForms()
     {
         var (plan, _) = PlanFor("UnrelatedTypeInKernel");
 
+        Assert.True(plan.HasTwoForms);
+        Assert.True(plan.IsPassedByAddress(0));
+        Assert.False(plan.IsPassedByAddress(1));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Create_InBesideReadOnlyRegionOnly_PlansSingleFormWithoutSuffix()
+    {
+        var (plan, _) = PlanFor("ReadOnlyRegionOnlyKernel");
+
         Assert.False(plan.HasTwoForms);
-        Assert.EndsWith("UnrelatedTypeInKernel", plan.ByValueKernelName);
+        Assert.EndsWith("ReadOnlyRegionOnlyKernel", plan.ByValueKernelName);
         Assert.Equal(plan.ByValueKernelName, plan.ByAddressKernelName);
         Assert.False(plan.IsPassedByAddress(0));
         Assert.False(plan.IsPassedByAddress(1));
@@ -98,7 +109,7 @@ public class KernelTwoFormsPlanTests
         var valueParam = nonMatchingMethod.Parameters[0];
         Assert.False(valueParam.IsPassedByPointer(isKernel: true));
 
-        var (_, unrelatedMethod) = PlanFor("UnrelatedTypeInKernel");
+        var (_, unrelatedMethod) = PlanFor("ReadOnlyRegionOnlyKernel");
         var unrelatedInParam = unrelatedMethod.Parameters[0];
         Assert.False(unrelatedInParam.IsPassedByPointer(isKernel: true));
     }

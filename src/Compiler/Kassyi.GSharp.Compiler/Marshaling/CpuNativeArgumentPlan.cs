@@ -100,6 +100,8 @@ internal readonly struct CpuNativeArgumentPlan
         { IsArray: true } => CpuNativeArgumentForm.ArrayProxy,
         { IsCpuConvertedStruct: true } => CpuNativeArgumentForm.ShadowAddress,
         { IsByRef: true } => CpuNativeArgumentForm.PinnedAddress,
+        // An in parameter of the launcher is a reference, whose address needs pinning
+        { IsCpuValueStruct: true, TakesInReference: true } => CpuNativeArgumentForm.PinnedAddress,
         { IsCpuValueStruct: true } => CpuNativeArgumentForm.ValueAddress,
         _ => CpuNativeArgumentForm.Value
     };

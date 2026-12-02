@@ -80,14 +80,13 @@ public class KernelOverloadTests
     [InlineData("Cuda")]
     public async Task OverloadsDifferOnlyByIn_LaunchMethodCollision_ReportsGSH0059ForLaunch(string dialect)
     {
-        // The later overload duplicates the managed Launch{Name}, which the message names
+        // The managed launchers differ by in; the later overload duplicates the pointer launcher, which the message names
         var diagnostics = await KernelDiagnostics.RunAsync(s_inModifierKernels, dialect);
         var reported = Assert.Single(diagnostics, d => d.Id == GSharpDiagnostics.IndistinguishableKernelOverloads.Id);
         Assert.Equal(
-            (DiagnosticOrigin.Analyzer, 12, 28, 12, 31),
+            (DiagnosticOrigin.Analyzer, 13, 28, 13, 31),
             (reported.Origin, reported.StartLine, reported.StartColumn, reported.EndLine, reported.EndColumn));
-        Assert.Contains("LaunchRun", reported.Message, StringComparison.Ordinal);
-        Assert.DoesNotContain("LaunchRunPtr", reported.Message, StringComparison.Ordinal);
+        Assert.Contains("LaunchRunPtr", reported.Message, StringComparison.Ordinal);
 
         var (_, output, _) = GeneratorTestRunner.RunGenerator(s_inModifierKernels, dialect);
         Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
