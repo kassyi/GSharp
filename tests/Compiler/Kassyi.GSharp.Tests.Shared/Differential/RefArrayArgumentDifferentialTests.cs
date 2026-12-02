@@ -72,6 +72,36 @@ public sealed class RefArrayArgumentDifferentialTests
         }
     }
 
+    // An in parameter that the kernel may take by address joins the launch beside the slot of the assigned array
+    [SkippableTheory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ReassignBesideIn_InValueOrElementOfOther_CallerGetsTheOtherArray(bool inIsElement)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] a = [1, 2, 3];
+            int[] other = [5, 6, 7, 8];
+            var o = new int[1];
+            var k = 40;
+            if (inIsElement)
+            {
+                path.Run(() => RefArrayArgumentDifferentialKernels.LaunchReassignBesideInKernel(ref a, other, in other[1],
+                    o, blockDimX: 4));
+            }
+            else
+            {
+                path.Run(() => RefArrayArgumentDifferentialKernels.LaunchReassignBesideInKernel(ref a, other, in k, o,
+                    blockDimX: 4));
+            }
+
+            Assert.True(ReferenceEquals(other, a), $"{path.Name}: a is not the other array");
+            Assert.Equal(inIsElement ? 6 + 4 : 40 + 4, o[0]);
+        }
+    }
+
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void AssignNull_RefArray_CallerGetsNull()

@@ -85,6 +85,20 @@ public static partial class RefArrayArgumentDifferentialKernels
         }
     }
 
+    /// <summary>
+    /// Assigns <paramref name="other"/> beside an <c>in</c> parameter that an element of <paramref name="other"/> may
+    /// alias (the kernel takes it by address in one of its two CUDA entry points), and stores it.
+    /// </summary>
+    [GpuKernel]
+    public static void ReassignBesideInKernel(ref int[] a, int[] other, in int k, int[] o)
+    {
+        a = other;
+        if (ThreadIndex.X == 0)
+        {
+            o[0] = k + a.Length;
+        }
+    }
+
     /// <summary>Assigns an array that a struct argument holds, which the launchers do not find yet.</summary>
     [GpuKernel]
     public static void AssignHeldKernel(ref int[] a, RefArrayHolder holder)
