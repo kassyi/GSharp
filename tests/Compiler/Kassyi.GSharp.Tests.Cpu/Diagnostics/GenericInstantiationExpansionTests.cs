@@ -88,14 +88,14 @@ public class GenericInstantiationExpansionTests
     {
         var source = RoslynTestUtility.ReadTestCase(Direct);
 
-        var (driver, output, _) = GeneratorTestRunner.RunGenerator(source);
+        var (driver, _, _) = GeneratorTestRunner.RunGenerator(source);
 
         // The run does not throw, and the generator still writes the kernel (the failure is in its text)
         var run = driver.GetRunResult();
         Assert.All(run.Results, static result => Assert.Null(result.Exception));
         Assert.NotEmpty(run.GeneratedTrees);
         Assert.Contains(
-            output.SyntaxTrees,
+            run.GeneratedTrees,
             static tree => tree.ToString().Contains("PolyKernel", System.StringComparison.Ordinal));
     }
 }
