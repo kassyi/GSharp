@@ -12,6 +12,13 @@ namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
 /// expression (<c>IrCppSpelling.NativePlain.expected.yml</c>). A form is supported only when every expression of its
 /// key is spelled alike.
 /// </summary>
+/// <remarks>
+/// The key <c>IrConstant/Null</c> is not compared with the syntax route, which spells <c>null</c>, <c>default</c>,
+/// <c>default(T)</c> and <c>(T)null</c> differently although the IR holds them as one constant. It is compared with
+/// the rule by type that the writer also implements, so its count checks the spelling of the type only. The real checks
+/// of null are the <c>NullSpelling</c> difference of <c>IrCppRouteTests</c> and the native run of
+/// <c>IrNullSpellingTests</c>.
+/// </remarks>
 [Category(TestCategory.Compiler)]
 [Collection(TestCollections.CorpusScan)]
 public class IrCppSpellingTests(ITestOutputHelper output)
@@ -28,7 +35,13 @@ public class IrCppSpellingTests(ITestOutputHelper output)
         "  matched:       of them, the expressions whose two texts are the same",
         "  legacyFailed:  expressions the syntax route threw on (not compared)",
         "  unobservable:  expressions the syntax route writes only together with what is around them, such as the",
-        "                 operand of a user-defined conversion (not compared)"
+        "                 operand of a user-defined conversion (not compared)",
+        "",
+        "  IrConstant/Null is the exception: it is NOT compared with the syntax route, which spells null, default,",
+        "  default(T) and (T)null differently while the IR holds them as one constant. It is compared with the rule by",
+        "  type that the writer implements too (the empty view for an array, the zero value for any other type), so",
+        "  its counts can only fail on the spelling of the type. The real checks of null are the NullSpelling",
+        "  difference in IrCppRouteDifferences.NativePlain.expected.yml and the native run of IrNullSpellingTests."
     ];
 
     private static readonly Lazy<IrSpellingReport> s_report = new(ScanCorpus);

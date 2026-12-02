@@ -19,11 +19,11 @@ public class IrNullSpellingTests
     public void NullSpellingKernel_NativeRun_SeesEveryNullAsNull()
     {
         DiffPaths.EnsureNativeLibrary(s_dllPath);
-        var flags = new int[4];
+        var flags = new int[7];
 
         IrNullSpellingKernels.LaunchNullSpellingKernel(flags, blockDimX: 1);
 
-        // The nullable ints have no value, the default array is null, and the kernel ran to its end
-        Assert.Equal([0, 0, 1, 1], flags);
+        // The two nullables have no value, the delegates and the arrays are null, and the kernel ran to its end
+        Assert.Equal([0, 0, 1, 1, 1, 1, 1], flags);
     }
 }

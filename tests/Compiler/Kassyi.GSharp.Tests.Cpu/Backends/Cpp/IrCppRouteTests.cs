@@ -26,6 +26,7 @@ public class IrCppRouteTests(ITestOutputHelper output)
     private const string DifferencesFile = "IrCppRouteDifferences.NativePlain.expected.yml";
     private const int SampleSize = 5;
     private const string NullSpellingKind = "NullSpelling";
+    private const string SessionFailure = "// GSharp Transpilation failed for ";
 
     private static readonly CppBodyProfile s_plain = CppBodyProfile.For(new StandardCppDialect());
 
@@ -111,8 +112,23 @@ public class IrCppRouteTests(ITestOutputHelper output)
 
         Assert.NotEmpty(eligible);
         Assert.Equal(eligible, reached);
+
+        // The writer ran (observed at its Write stage) for each of them, but for a method whose return type the
+        // session refuses: the generation stops before the body, in the syntax route as well
+        var stoppedBeforeTheBody = s_scan.Value.DeviceFunctions
+            .Where(static result => result.UsesIr &&
+                                    result.Comparison?.Legacy.Source.StartsWith(SessionFailure,
+                                        StringComparison.Ordinal) == true)
+            .Select(static result => result.Method.ToString())
+            .ToArray();
+        Assert.Equal(2, stoppedBeforeTheBody.Length);
         Assert.All(s_scan.Value.DeviceFunctions.Where(static result => result.UsesIr),
-            static result => Assert.True(result.Comparison?.Ir.UsedIr, result.Method.ToString()));
+            result => Assert.True(
+                result.Comparison?.Ir.UsedIr == true || stoppedBeforeTheBody.Contains(result.Method.ToString()),
+                result.Method.ToString()));
+        Assert.All(s_scan.Value.DeviceFunctions.Where(static result => result.UsesIr &&
+                                                                    result.Comparison?.Ir.UsedIr != true),
+            result => Assert.Equal(result.Comparison?.Legacy.Source, result.Comparison?.Ir.Source));
     }
 
     [Fact]
@@ -211,9 +227,13 @@ public class IrCppRouteTests(ITestOutputHelper output)
         Assert.Equal(cudaLegacy.Source, cuda.Source);
     }
 
-    [Fact]
+    // Generated as a device function (isKernel: false) the plan is of the device function kind, so the attribute of the
+    // kernel entry is the only thing that keeps it off the IR route; generated as a kernel, the kind does it
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     [Scenario(TestScenario.SadPath)]
-    public void Generate_KernelEntryWithADeviceAttribute_StaysOnTheLegacyRoute()
+    public void Generate_KernelEntryWithADeviceAttribute_StaysOnTheLegacyRoute(bool generatedAsKernel)
     {
         var compilation = RoslynTestUtility.CreateCompilation(
             "using Kassyi.GSharp.Core;\n" +
@@ -224,10 +244,30 @@ public class IrCppRouteTests(ITestOutputHelper output)
             "}\n");
         var method = IrTestCases.FindMethod(compilation, "IrBothAttributes", "Entry");
 
-        var comparison = IrCppRouteComparer.Compare(compilation, method, new StandardCppDialect());
+        var comparison = IrCppRouteComparer.Compare(compilation, method, new StandardCppDialect(),
+            isKernel: generatedAsKernel);
 
         Assert.False(comparison.Ir.UsedIr);
         Assert.Equal(comparison.Legacy.Source, comparison.Ir.Source);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Generate_NullSpellingKernels_DeviceFunctionsTakeTheIrRoute()
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(File.ReadAllText(RepositoryPaths.Combine("tests",
+            "Compiler", "Kassyi.GSharp.Tests.Cpu", "Backends", "Cpp", "IrNullSpellingKernels.cu.cs")));
+        const string Type = "Kassyi.GSharp.Tests.Cpu.Backends.Cpp.IrNullSpellingKernels";
+
+        // The IR writer ran for each of them (observed at its Write stage), and the syntax route did not
+        foreach (var name in new[] { "NullableInt", "NullableDouble", "NullDelegates", "NullArrays" })
+        {
+            var method = IrTestCases.FindMethod(compilation, Type, name);
+            var comparison = IrCppRouteComparer.Compare(compilation, method, new StandardCppDialect());
+
+            Assert.True(comparison.Ir.UsedIr, name + " did not take the IR route");
+            Assert.False(comparison.Legacy.UsedIr, name);
+        }
     }
 
     [Fact]

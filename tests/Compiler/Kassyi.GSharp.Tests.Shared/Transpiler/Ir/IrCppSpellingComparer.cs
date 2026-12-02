@@ -17,6 +17,14 @@ namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
 /// rules of the same dialect, and compares the two texts. The syntax route is the oracle: a form whose texts differ
 /// is not supported until the writer is fixed.
 /// </summary>
+/// <remarks>
+/// One key is the exception: <c>IrConstant/Null</c>. The IR holds <c>null</c>, <c>default</c>, <c>default(T)</c> and
+/// <c>(T)null</c> as one constant, which the syntax route spells by the shape of the syntax, so it cannot be the
+/// oracle there. That key is compared with the rule by type (the empty view for an array, the zero value for any other
+/// type, with the type spelled by the syntax route), which the writer also implements: its count is a check of the
+/// spelling of the type only and cannot fail on the rule. The real checks of null are the <c>NullSpelling</c> difference
+/// of <c>IrCppRouteTests</c> (the text of a whole method) and the native run of <c>IrNullSpellingTests</c> (the value).
+/// </remarks>
 internal static class IrCppSpellingComparer
 {
     /// <summary>
@@ -49,7 +57,7 @@ internal static class IrCppSpellingComparer
             IrCppReturnForm.DeviceFunction);
 
         var where = method.ContainingType.Name + "." + method.Name;
-        Walk(sequenced.Body, null, new Spelling(declaration.SyntaxTree.GetRoot(), visitor, context, profile, where,
+        Walk(sequenced.Body, null, null, new Spelling(declaration.SyntaxTree.GetRoot(), visitor, context, profile, where,
             report));
         return report;
     }
@@ -58,29 +66,29 @@ internal static class IrCppSpellingComparer
     private sealed record Spelling(SyntaxNode Root, RoslynToCudaVisitor Visitor, IrCppContext Context,
         CppBodyProfile Profile, string Method, IrSpellingReport Report);
 
-    private static void Walk(IrNode node, IrNode? parent, Spelling spelling)
+    private static void Walk(IrNode node, IrNode? parent, IrNode? grandparent, Spelling spelling)
     {
         if (node is IrExpression { Source.Synthesized: false } expression &&
             IrCppSupport.Of(expression, parent, spelling.Profile) is { IsSupported: true } support)
         {
-            CompareExpression(expression, parent, IrSupportKey.Of(spelling.Profile.Route, expression, support),
-                spelling);
+            CompareExpression(expression, parent, grandparent,
+                IrSupportKey.Of(spelling.Profile.Route, expression, support), spelling);
         }
 
         foreach (var child in IrNodeChildren.Of(node))
         {
-            Walk(child, node, spelling);
+            Walk(child, node, parent, spelling);
         }
     }
 
-    private static void CompareExpression(IrExpression expression, IrNode? parent, IrSupportKey key,
-        Spelling spelling)
+    private static void CompareExpression(IrExpression expression, IrNode? parent, IrNode? grandparent,
+        IrSupportKey key, Spelling spelling)
     {
         // The syntax route spells a conversion around the operand it converts in the one text that writes the operand.
         // While the writer has no row for the conversion, no body that holds it takes the IR route, and the text of
         // the operand alone is not one the syntax route ever writes
         if (parent is IrExpression { Source.Span: var parentSpan } &&
-            parentSpan == expression.Source.Span && !IrCppSupport.Of(parent, null, spelling.Profile).IsSupported)
+            parentSpan == expression.Source.Span && !IrCppSupport.Of(parent, grandparent, spelling.Profile).IsSupported)
         {
             spelling.Report.AddUnobservable(key);
             return;

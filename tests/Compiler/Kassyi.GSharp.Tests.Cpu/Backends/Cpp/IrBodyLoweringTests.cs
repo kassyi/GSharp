@@ -27,7 +27,8 @@ public class IrBodyLoweringTests
     public static readonly string[] EligibleDeviceFunctions =
     [
         "Empty", "Declarations", "ReturnsConstant", "ReturnsLocal", "ExpressionBody", "IfElse", "IfWithoutBraces",
-        "EarlyReturn", "WhileFlag", "NestedBlock", "MultiDeclarator", "ConstantForms", "VarDeclaration", "NullArray",
+        "EarlyReturn", "WhileFlag", "NestedBlock", "MultiDeclarator", "SiblingBlocks", "ConstantForms", "VarDeclaration",
+        "NullArray",
         "StructLocal"
     ];
 

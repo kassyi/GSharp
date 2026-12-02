@@ -27,6 +27,11 @@ public static partial class IrCppDeviceFunctions
     [GpuDeviceFunction] public static void NestedBlock(bool flag) { { int y = 1; } int z = 2; }
     [GpuDeviceFunction] public static void MultiDeclarator(bool flag) { int a = 1, b = a; int c = b; }
 
+    // Sibling blocks declare the same names: the writer puts them into one C++ scope, so the plan of names must tell
+    // them apart
+    [GpuDeviceFunction]
+    public static void SiblingBlocks(bool flag) { { int y = 1; int z = y; } { int y = 2; int z = y; } }
+
     [GpuDeviceFunction]
     public static void ConstantForms(bool flag)
     {

@@ -2,6 +2,7 @@
 using Kassyi.GSharp.Compiler.Backends;
 using Kassyi.GSharp.Compiler.Backends.Cpp;
 using Kassyi.GSharp.Compiler.ErrorSites;
+using Kassyi.GSharp.Compiler.Ir.Bodies;
 
 namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
 
@@ -63,11 +64,19 @@ internal static class IrCppRouteComparer
         var structs = new StructSourceCollector();
         var errorSites = new ErrorSiteTable();
         var throwSites = new ErrorSiteTable();
-        var source = MethodTranspiler.GenerateCudaSource(in plan, failure => failures.Add(failure.Format()), dialect,
-            out var includes, structs, errorSites, throwSites);
+        var writes = new WriteCounter();
+        string source;
+        HashSet<string> includes;
+        // The Write stage is measured around the IR writer only: a count above 0 is the writer that ran
+        using (IrBodyProbe.Observe(writes))
+        {
+            source = MethodTranspiler.GenerateCudaSource(in plan, failure => failures.Add(failure.Format()), dialect,
+                out includes, structs, errorSites, throwSites);
+        }
+
         return new IrRouteGeneration(
             source,
-            IrCppMethodBodies.Create(in plan, dialect) is not null,
+            writes.Count > 0,
             [.. includes.OrderBy(static include => include, StringComparer.Ordinal)],
             [.. errorSites.Entries],
             [.. throwSites.Entries],
@@ -76,9 +85,23 @@ internal static class IrCppRouteComparer
     }
 }
 
+// Counts the bodies that the IR writer wrote while it is observing
+file sealed class WriteCounter : IrBodyObserver
+{
+    public int Count { get; private set; }
+
+    public override void OnStage(IrBodyStage stage, long ticks)
+    {
+        if (stage == IrBodyStage.Write)
+        {
+            Count++;
+        }
+    }
+}
+
 /// <summary>The C++ of one method and what its generation produced besides the text.</summary>
 /// <param name="Source">The generated text: the structs, the signature and the body.</param>
-/// <param name="UsedIr">Whether the body was written from the IR: the method body chooser gave an IR body.</param>
+/// <param name="UsedIr">Whether the IR writer ran: observed at its Write stage, not predicted from the plan.</param>
 /// <param name="Includes">The includes the text needs, in order.</param>
 /// <param name="ErrorSites">The sites registered in the error table, in order.</param>
 /// <param name="ThrowSites">The sites registered in the table of throw statements, in order.</param>
