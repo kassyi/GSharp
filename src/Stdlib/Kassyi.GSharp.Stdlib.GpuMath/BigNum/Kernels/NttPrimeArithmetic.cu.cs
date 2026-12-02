@@ -36,12 +36,16 @@ public static partial class NttPrimeArithmetic
     }
 
     /// <summary>
-    /// Rebuilds the 96-bit value <c>x = v1 + P1 * k12 + P1 * P2 * k3</c> of a three-prime Garner reconstruction from the
-    /// three residues already multiplied by <c>1 / (P1 * P2 * P3)</c>.
+    /// Rebuilds the 96-bit value <c>x = v1 + P1 * k12 + P1 * P2 * k3</c> of a three-prime Garner reconstruction from
+    /// the residues of one convolution coefficient.
     /// </summary>
-    /// <param name="residue1">The residue modulo <see cref="Prime1"/>, below <see cref="Prime1"/>.</param>
-    /// <param name="residue2">The residue modulo <see cref="Prime2"/>, below <see cref="Prime2"/>.</param>
-    /// <param name="residue3">The residue modulo <see cref="Prime3"/>, below <see cref="Prime3"/>.</param>
+    /// <remarks>
+    /// The residues are those of the coefficient itself: a caller that holds inverse-transform output multiplies each
+    /// by the inverse of the transform length modulo its own prime first.
+    /// </remarks>
+    /// <param name="residue1">The coefficient modulo <see cref="Prime1"/>, below <see cref="Prime1"/>.</param>
+    /// <param name="residue2">The coefficient modulo <see cref="Prime2"/>, below <see cref="Prime2"/>.</param>
+    /// <param name="residue3">The coefficient modulo <see cref="Prime3"/>, below <see cref="Prime3"/>.</param>
     /// <param name="low">Bits 0 to 31 of the value.</param>
     /// <param name="middle">Bits 32 to 63 of the value.</param>
     /// <param name="high">Bits 64 to 95 of the value; below 2^31 because the value is below <c>P1 * P2 * P3</c>.</param>
