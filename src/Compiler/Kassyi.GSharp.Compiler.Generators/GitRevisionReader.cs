@@ -10,11 +10,14 @@ namespace Kassyi.GSharp.Compiler.Generators;
 /// </summary>
 internal sealed class GitRevisionReader : IDisposable
 {
+    private readonly string? _repository;
     private readonly Process _batch;
     private readonly Stream _batchOutput;
 
-    public GitRevisionReader()
+    /// <summary>Creates a reader of the repository in <paramref name="repository"/>, or of the current folder when it is <c>null</c>.</summary>
+    public GitRevisionReader(string? repository = null)
     {
+        _repository = repository;
         _batch = StartGit(["cat-file", "--batch"], redirectInput: true);
         _batchOutput = _batch.StandardOutput.BaseStream;
     }
@@ -55,7 +58,7 @@ internal sealed class GitRevisionReader : IDisposable
     }
 
     /// <summary>The paths of the <c>*.cs</c> files under <paramref name="folder"/> at <paramref name="revision"/>.</summary>
-    public static ImmutableArray<string> ListFiles(string revision, string folder)
+    public ImmutableArray<string> ListFiles(string revision, string folder)
     {
         var output = RunGit(["ls-tree", "-r", "--name-only", revision, "--", folder]);
         var paths = ImmutableArray.CreateBuilder<string>();
@@ -72,12 +75,13 @@ internal sealed class GitRevisionReader : IDisposable
 
     /// <summary>
     /// The lines the change from <paramref name="baseRevision"/> to <paramref name="headRevision"/> added, per file
-    /// under <paramref name="folder"/>, for added and modified files (not deleted or renamed away).
+    /// under <paramref name="folder"/>, for added and modified files. Renames are not followed (<c>--no-renames</c>): a
+    /// renamed file is a new file, so a method added to it is still seen, and the old name is a deleted file.
     /// </summary>
-    public static ImmutableDictionary<string, ImmutableHashSet<int>> AddedLines(
+    public ImmutableDictionary<string, ImmutableHashSet<int>> AddedLines(
         string baseRevision, string headRevision, string folder) =>
         UnifiedDiffLines.Parse(RunGit(
-            ["-c", "core.quotepath=false", "diff", "-U0", "--no-color", "--diff-filter=AM", baseRevision, headRevision, "--", folder]));
+            ["-c", "core.quotepath=false", "diff", "-U0", "--no-color", "--no-renames", "--diff-filter=AM", baseRevision, headRevision, "--", folder]));
 
     public void Dispose()
     {
@@ -103,7 +107,7 @@ internal sealed class GitRevisionReader : IDisposable
         }
     }
 
-    private static string RunGit(string[] arguments)
+    private string RunGit(string[] arguments)
     {
         using var process = StartGit(arguments, redirectInput: false);
         var error = process.StandardError.ReadToEndAsync();
@@ -117,7 +121,7 @@ internal sealed class GitRevisionReader : IDisposable
         return output;
     }
 
-    private static Process StartGit(string[] arguments, bool redirectInput)
+    private Process StartGit(string[] arguments, bool redirectInput)
     {
         var info = new ProcessStartInfo("git")
         {
@@ -127,6 +131,11 @@ internal sealed class GitRevisionReader : IDisposable
             StandardOutputEncoding = new UTF8Encoding(false),
             UseShellExecute = false,
         };
+        if (_repository is not null)
+        {
+            info.WorkingDirectory = _repository;
+        }
+
         foreach (var argument in arguments)
         {
             info.ArgumentList.Add(argument);

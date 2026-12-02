@@ -175,6 +175,25 @@ public class DuplicateCandidateFinderTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
+    public void Find_ParameterRenamedAndBodyEdited_IsNotAnAddedMethod()
+    {
+        var outcome = Run("EditedSignature");
+
+        Assert.Equal(0, outcome.AddedCount);
+        Assert.Empty(outcome.Candidates);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Find_EditedMethodBesideANewOverload_CountsOnlyTheOverload()
+    {
+        var outcome = Run("EditedBodyBesideNewOverload");
+
+        Assert.Equal(1, outcome.AddedCount);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
     public void Find_MethodWhoseBodyWasEditedUnderTheSameSignature_IsNotAnAddedMethod()
     {
         var outcome = Run("EditedBody");

@@ -19,8 +19,8 @@ public static class DuplicateCandidateReport
     private const string Usage =
         "error : duplicate-candidates --base <rev> --head <rev> --out <dir> [--pr <number>] [--title <text>]";
 
-    /// <summary>Runs the mode; <paramref name="args"/> excludes the mode name. Returns the exit code.</summary>
-    public static int Run(string[] args, TextWriter error)
+    /// <summary>Runs the mode; <paramref name="args"/> excludes the mode name; <paramref name="repository"/> is the repository folder (the current folder when <c>null</c>). Returns the exit code.</summary>
+    public static int Run(string[] args, TextWriter error, string? repository = null)
     {
         var options = new Dictionary<string, string>(StringComparer.Ordinal);
         for (var i = 0; i < args.Length; i += 2)
@@ -45,7 +45,7 @@ public static class DuplicateCandidateReport
         var title = options.GetValueOrDefault("--title", "");
         try
         {
-            using var reader = new GitRevisionReader();
+            using var reader = new GitRevisionReader(repository);
             var finder = new DuplicateCandidateFinder(
                 ReadBase(reader, baseRevision), path => reader.ReadFile(headRevision, path));
             var candidates = finder.Find(ReadChanged(reader, baseRevision, headRevision));
@@ -116,7 +116,7 @@ public static class DuplicateCandidateReport
 
     private static IEnumerable<CloneSource> ReadBase(GitRevisionReader reader, string revision)
     {
-        foreach (var path in GitRevisionReader.ListFiles(revision, CompilerFolder))
+        foreach (var path in reader.ListFiles(revision, CompilerFolder))
         {
             if (CloneGroupIndex.TryGetLabelPath(CompilerFolder, path, out _) && reader.ReadFile(revision, path) is { } text)
             {
@@ -127,7 +127,7 @@ public static class DuplicateCandidateReport
 
     private static IEnumerable<ChangedSource> ReadChanged(GitRevisionReader reader, string baseRevision, string headRevision)
     {
-        var added = GitRevisionReader.AddedLines(baseRevision, headRevision, CompilerFolder);
+        var added = reader.AddedLines(baseRevision, headRevision, CompilerFolder);
         foreach (var pair in added)
         {
             if (pair.Key.EndsWith(".cs", StringComparison.Ordinal)

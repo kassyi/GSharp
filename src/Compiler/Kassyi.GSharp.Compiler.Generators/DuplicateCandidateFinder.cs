@@ -68,9 +68,10 @@ internal sealed class DuplicateCandidateFinder
         var added = new List<MethodRecord>();
         foreach (var file in changed)
         {
-            foreach (var method in MethodCatalog.Read(file.Path, file.HeadText))
+            var inFile = MethodCatalog.Read(file.Path, file.HeadText);
+            foreach (var method in inFile)
             {
-                if (file.AddedLines.Contains(method.Line) && !WasAlreadyThere(method)
+                if (file.AddedLines.Contains(method.Line) && !WasAlreadyThere(method) && !IsEditOfBaseMethod(method, inFile)
                     && method.Body.TokenCount >= MinimumAddedTokens)
                 {
                     added.Add(method);
@@ -137,6 +138,37 @@ internal sealed class DuplicateCandidateFinder
     // a forwarder under another name is compared like any other method
     private static bool IsSameNameForwarder(MethodRecord added, MethodRecord old) =>
         added.Name == old.Name && (added.Body.IsForwarder || old.Body.IsForwarder);
+
+    // A method whose signature line changed but that has a base counterpart of its name in the same file (the file holds
+    // no more methods of that name than before) was edited, not added: a renamed parameter, a changed return type.
+    // A file with one more method of the name has a new overload instead.
+    private bool IsEditOfBaseMethod(MethodRecord method, ImmutableArray<MethodRecord> inFile)
+    {
+        if (!_baseByName.TryGetValue(method.Name, out var sameName))
+        {
+            return false;
+        }
+
+        var atBase = 0;
+        foreach (var old in sameName)
+        {
+            if (old.Path == method.Path)
+            {
+                atBase++;
+            }
+        }
+
+        var atHead = 0;
+        foreach (var current in inFile)
+        {
+            if (current.Name == method.Name)
+            {
+                atHead++;
+            }
+        }
+
+        return atBase > 0 && atHead <= atBase;
+    }
 
     // The other methods of the same change with the same body: a helper written twice in one pull request
     private static List<MethodRecord> SameChangeFor(MethodRecord method, List<MethodRecord> added)
