@@ -8,7 +8,7 @@ namespace Kassyi.GSharp.Compiler.Generators;
 public static class CloneGroupFinder
 {
     // The compiler is parsed with its own symbol, as the full-source compilation of the tests parses it
-    private static readonly CSharpParseOptions s_parseOptions =
+    internal static readonly CSharpParseOptions s_parseOptions =
         new(LanguageVersion.Preview, DocumentationMode.None, preprocessorSymbols: ["GSHARP_COMPILER"]);
 
     /// <summary>
