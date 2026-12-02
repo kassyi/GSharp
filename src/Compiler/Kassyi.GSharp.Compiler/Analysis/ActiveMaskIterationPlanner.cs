@@ -3,7 +3,10 @@ using Microsoft.CodeAnalysis.Operations;
 namespace Kassyi.GSharp.Compiler.Analysis;
 
 /// <summary>
-/// Builds <see cref="ActiveMaskIterationPlan"/> for a kernel or device function body on CUDA.
+/// Builds <see cref="ActiveMaskIterationPlan"/> for a kernel or device function body on CUDA. The calls it keys are
+/// those of <c>Warp.ActiveMask()</c> and those of a callee that takes the hidden iteration mask
+/// (<see cref="IterationMaskParameters"/>): the callee narrows its own <c>Warp.ActiveMask()</c> to the lanes that the
+/// call passes.
 /// </summary>
 internal static class ActiveMaskIterationPlanner
 {
@@ -11,14 +14,15 @@ internal static class ActiveMaskIterationPlanner
         MethodDeclarationSyntax declaration,
         SemanticModel semanticModel,
         IMethodSymbol method,
-        bool isDeviceFunction)
+        bool isDeviceFunction,
+        ITranspilerDialect dialect)
     {
         if (declaration.Body is not { } body)
         {
             return ActiveMaskIterationPlan.Empty;
         }
 
-        var activeMaskCalls = CollectDirectActiveMaskCalls(body, semanticModel);
+        var activeMaskCalls = CollectMaskCalls(body, semanticModel, dialect);
         if (activeMaskCalls.Length == 0)
         {
             return ActiveMaskIterationPlan.Empty;
@@ -276,9 +280,11 @@ internal static class ActiveMaskIterationPlanner
         return targeted;
     }
 
-    private static ImmutableArray<InvocationExpressionSyntax> CollectDirectActiveMaskCalls(
+    // The calls of Warp.ActiveMask() and the calls of a callee that takes the iteration mask, outside nested callables
+    private static ImmutableArray<InvocationExpressionSyntax> CollectMaskCalls(
         BlockSyntax body,
-        SemanticModel semanticModel)
+        SemanticModel semanticModel,
+        ITranspilerDialect dialect)
     {
         var calls = ImmutableArray.CreateBuilder<InvocationExpressionSyntax>();
         foreach (var node in RemovedCalls.DescendantNodesThatRun(
@@ -288,7 +294,8 @@ internal static class ActiveMaskIterationPlanner
         {
             if (node is InvocationExpressionSyntax invocation &&
                 semanticModel.GetSymbol(invocation) is IMethodSymbol callee &&
-                SyncIntrinsicClassifier.IsWarpActiveMask(callee))
+                (SyncIntrinsicClassifier.IsWarpActiveMask(callee) ||
+                 IterationMaskParameters.Takes(callee, dialect, semanticModel.Compilation)))
             {
                 calls.Add(invocation);
             }

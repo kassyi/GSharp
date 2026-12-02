@@ -147,6 +147,10 @@ Lowering:
     # Per-iteration 64-bit counter of a keyed loop on CUDA, reset in front of the loop and incremented in its body or after its label:
     # unsigned long long __gsharp_iteration_<n> = 0ull;
     IterationCounterPrefix: __gsharp_iteration_
+    # The hidden last parameter of a CUDA device function that reaches Warp.ActiveMask(), and the argument that fills it: the lanes of the
+    # caller that are in the same iteration of its loops (0xFFFFFFFFu from a kernel). Warp.ActiveMask() in the function narrows to them:
+    # unsigned int __gsharp_iteration_mask
+    IterationMask: __gsharp_iteration_mask
     # The raw element of a C++ range-for whose loop variable converts it with a .NET conversion helper (#995):
     # for (auto __gsharp_foreach_e_<n> : <source>) { int x = __gsharp_to_i32(__gsharp_foreach_e_<n>); ... }
     ForEachElementPrefix: __gsharp_foreach_e_
