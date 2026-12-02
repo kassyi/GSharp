@@ -289,6 +289,7 @@ const plugin = {
       true,
       budgets,
       (cmd) => !onlyListsTests(cmd) && (selectsCategory(cmd, ["Stress", "Benchmark"]) || selectsKernelBenchmarks(cmd)),
+      (cmd) => !onlyListsTests(cmd) && selectsCategory(cmd, ["LargeMemory"]),
     );
     const testsDir = resolveTestsDir(
       context.worktree,
