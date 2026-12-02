@@ -11,7 +11,8 @@ internal static class MethodSignatureTranspiler
     /// A CUDA device function that reaches a dynamic <c>SharedMemory&lt;T&gt;</c> declaration is a template over the
     /// table type of its kernel and takes the table as the last parameter (<see cref="DynamicSharedMemoryEmitter"/>). The
     /// native stack form of a device function that reaches a warp collective takes the offset of its frame as the last
-    /// parameter (<see cref="StackWarpEmitter"/>).
+    /// parameter (<see cref="StackWarpEmitter"/>). A CUDA device function that reaches <c>Warp.ActiveMask()</c> takes the
+    /// mask of the lanes of its caller's iteration as the last parameter (<see cref="IterationMaskEmitter"/>).
     /// </summary>
     /// <param name="plan">The method.</param>
     /// <param name="hasContext">Whether the kernel runs as a state machine with a per-thread context.</param>
@@ -47,6 +48,8 @@ internal static class MethodSignatureTranspiler
         var takesTable = isDevice && methodSymbol != null &&
                          DynamicSharedMemoryEmitter.TakesTable(methodSymbol, context.Emitter.Dialect,
                              context.Query.SemanticModel.Compilation);
+        var takesIterationMask = isDevice && methodSymbol != null &&
+                                 IterationMaskEmitter.Takes(methodSymbol, ref context);
         var takesWarpFrame = isDevice && methodSymbol != null &&
                              StackWarpEmitter.TakesFrame(methodSymbol, context.Emitter.Dialect,
                                  context.Query.SemanticModel.Compilation);
@@ -103,6 +106,12 @@ internal static class MethodSignatureTranspiler
             if (takesWarpFrame)
             {
                 StackWarpEmitter.AppendFrameParameter(hasPrecedingParams, ref context);
+            }
+
+            // The lanes of the caller's iteration, after the table that a CUDA device function may also take
+            if (takesIterationMask)
+            {
+                IterationMaskEmitter.AppendParameter(hasPrecedingParams || takesTable, ref context);
             }
 
             if (contextName != null)
