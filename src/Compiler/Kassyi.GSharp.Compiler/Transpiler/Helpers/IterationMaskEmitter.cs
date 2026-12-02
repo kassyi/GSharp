@@ -11,18 +11,8 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
 /// </remarks>
 internal static class IterationMaskEmitter
 {
-    // The mask of every lane, for a call that sits in a kernel (or a struct member) outside any keyed loop
+    // The mask of every lane, for a call that sits in a kernel outside any keyed loop
     private const string AllLanes = "0xFFFFFFFFu";
-
-    /// <summary>The GSH0003 text for a method that takes the iteration mask, named without being called.</summary>
-    public const string PassedAsDelegate =
-        "method group of a device function that reaches Warp.ActiveMask(): the hidden iteration mask parameter " +
-        "cannot be passed through a delegate";
-
-    /// <summary>The GSH0003 text for a call that G# writes without a call in the source, of a callee with the mask.</summary>
-    public const string ImplicitCall =
-        "call of a device function that reaches Warp.ActiveMask() from a form without a call expression: the " +
-        "hidden iteration mask parameter cannot be passed";
 
     /// <summary>
     /// Whether <paramref name="method"/> takes the hidden iteration mask for the dialect of <paramref name="context"/>.
@@ -88,20 +78,6 @@ internal static class IterationMaskEmitter
     /// </summary>
     public static void AppendActiveMask(in IterationMaskExpression expression, ref TranspileContext context) =>
         AppendLanes(in expression, ref context);
-
-    /// <summary>
-    /// Records a failure (GSH0003) when <paramref name="reference"/> names <paramref name="method"/> without calling it
-    /// (a method group) and the method takes the iteration mask: the hidden argument cannot be passed through a
-    /// delegate.
-    /// </summary>
-    public static void FailIfReferencedWithoutCall(ExpressionSyntax reference, IMethodSymbol method,
-        ref TranspileContext context)
-    {
-        if (!CallTargetClassifier.IsCalledReference(reference) && Takes(method, ref context))
-        {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, reference, PassedAsDelegate);
-        }
-    }
 
     // [(]<keys around __activemask()>[&__gsharp_iteration_mask)]
     private static void AppendLanes(in IterationMaskExpression expression, ref TranspileContext context)

@@ -215,8 +215,7 @@ internal static class SuspensionAnalysis
         return reaches;
     }
 
-    // One walk of the body of the local function: Warp.ActiveMask() answers at once; a device function it calls is asked
-    // as a function, and a local function it calls is walked where it is called
+    // One walk of the body of the local function
     private static bool LocalFunctionReaches(IMethodSymbol localFunction, Compilation compilation,
         HashSet<IMethodSymbol> visited)
     {
@@ -227,34 +226,46 @@ internal static class SuspensionAnalysis
 
         foreach (var reference in localFunction.DeclaringSyntaxReferences)
         {
-            if (reference.GetSyntax() is not LocalFunctionStatementSyntax declaration ||
-                ((SyntaxNode?)declaration.Body ?? declaration.ExpressionBody) is not { } body ||
-                !compilation.ContainsSyntaxTree(body.SyntaxTree))
-            {
-                continue;
-            }
-
-            var semanticModel = compilation.GetCachedSemanticModel(body.SyntaxTree);
-            if (RemovedCalls.DescendantNodesThatRun(body, semanticModel)
-                .AsStackEnumerable()
-                .Any(semanticModel, static (node, model) =>
-                    node is InvocationExpressionSyntax invocation &&
-                    model.GetSymbol(invocation) is IMethodSymbol callee &&
-                    SyncIntrinsicClassifier.Classify(callee).Shuffle == WarpShuffleKind.ActiveMask))
+            if (reference.GetSyntax() is LocalFunctionStatementSyntax declaration &&
+                ((SyntaxNode?)declaration.Body ?? declaration.ExpressionBody) is { } body &&
+                BodyReaches(body, compilation, visited))
             {
                 return true;
             }
+        }
 
-            foreach (var site in DirectCallees.Of([body], TypeArgumentMap.None, compilation))
+        return false;
+    }
+
+    // Warp.ActiveMask() answers at once; a device function the body calls is asked as a function, and a local function it
+    // calls is walked where it is called
+    private static bool BodyReaches(SyntaxNode body, Compilation compilation, HashSet<IMethodSymbol> visited)
+    {
+        if (!compilation.ContainsSyntaxTree(body.SyntaxTree))
+        {
+            return false;
+        }
+
+        var semanticModel = compilation.GetCachedSemanticModel(body.SyntaxTree);
+        if (RemovedCalls.DescendantNodesThatRun(body, semanticModel)
+            .AsStackEnumerable()
+            .Any(semanticModel, static (node, model) =>
+                node is InvocationExpressionSyntax invocation &&
+                model.GetSymbol(invocation) is IMethodSymbol callee &&
+                SyncIntrinsicClassifier.Classify(callee).Shuffle == WarpShuffleKind.ActiveMask))
+        {
+            return true;
+        }
+
+        foreach (var site in DirectCallees.Of([body], TypeArgumentMap.None, compilation))
+        {
+            var callee = ToCanonicalDefinitionPart(site.Callee.GetConstructedReducedFrom() ?? site.Callee);
+            if (callee.MethodKind == MethodKind.LocalFunction
+                    ? LocalFunctionReaches(callee.OriginalDefinition, compilation, visited)
+                    : IsFollowedCallee(callee, compilation) &&
+                      Reaches(callee, s_activeMaskOnStack, compilation))
             {
-                var callee = ToCanonicalDefinitionPart(site.Callee.GetConstructedReducedFrom() ?? site.Callee);
-                if (callee.MethodKind == MethodKind.LocalFunction
-                        ? LocalFunctionReaches(callee.OriginalDefinition, compilation, visited)
-                        : IsFollowedCallee(callee, compilation) &&
-                          Reaches(callee, s_activeMaskOnStack, compilation))
-                {
-                    return true;
-                }
+                return true;
             }
         }
 

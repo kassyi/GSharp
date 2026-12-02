@@ -103,13 +103,8 @@ internal static class CollectionInitializerElements
             return CollectionAddFailure.OmittedArguments;
         }
 
-        if (SuspensionAnalysis.IsSuspendingFunction(method, compilation))
-        {
-            return CollectionAddFailure.Suspending;
-        }
-
-        return IterationMaskParameters.Takes(method, dialect, compilation)
-            ? CollectionAddFailure.IterationMask
+        return SuspensionAnalysis.IsSuspendingFunction(method, compilation)
+            ? CollectionAddFailure.Suspending
             : CollectionAddFailure.None;
     }
 
@@ -178,8 +173,6 @@ internal static class CollectionInitializerElements
         CollectionAddFailure.OmittedArguments =>
             "a collection initializer element that omits optional parameters of its Add",
         CollectionAddFailure.Suspending => "a collection initializer element whose Add reaches a barrier",
-        CollectionAddFailure.IterationMask =>
-            "a collection initializer element whose Add reaches Warp.ActiveMask() (its hidden iteration mask parameter cannot be passed)",
         _ => throw new ArgumentOutOfRangeException(nameof(failure), failure, "Not a failure of an unsupported Add.")
     };
 

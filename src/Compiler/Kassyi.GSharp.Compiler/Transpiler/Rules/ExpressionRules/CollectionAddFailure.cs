@@ -33,10 +33,4 @@ internal enum CollectionAddFailure
     /// call (GSH0003).
     /// </summary>
     Suspending,
-
-    /// <summary>
-    /// An <c>Add</c> that reaches <c>Warp.ActiveMask()</c> on CUDA, which takes the iteration mask of its caller as a
-    /// hidden parameter that an element has no call expression to pass (GSH0003).
-    /// </summary>
-    IterationMask,
 }
