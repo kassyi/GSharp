@@ -109,8 +109,38 @@ public struct RingC
     }
 }
 
+// A cycle of bodies in which an inline array struct holds one of the structs by value
+[System.Runtime.CompilerServices.InlineArray(2)]
+public struct CycleArray
+{
+    private CycleBack _first;
+}
+
+public struct CycleHolder
+{
+    public CycleArray Items;
+
+    public CycleBack Make => new CycleBack { V = 3 };
+}
+
+public struct CycleBack
+{
+    public int V;
+
+    public CycleHolder Holder => new CycleHolder();
+}
+
 public static partial class StructCycleKernels
 {
+    [GpuKernel]
+    public static void InlineArrayCycleKernel(int[] data)
+    {
+        int tid = ThreadIndex.X;
+        var holder = new CycleHolder();
+        holder.Items[1] = holder.Make;
+        data[tid] = holder.Items[1].V + holder.Items[0].V + tid;
+    }
+
     [GpuKernel]
     public static void GetterCycleKernel(float[] data)
     {

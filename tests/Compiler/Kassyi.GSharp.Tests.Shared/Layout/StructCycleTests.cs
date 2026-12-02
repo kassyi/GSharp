@@ -61,6 +61,22 @@ public class StructCycleTests
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.Boundary)]
+    public void InlineArrayCycleKernel_InlineArrayInsideACycleOfBodies_MatchesCSharp()
+    {
+        var holder = new CycleHolder();
+        holder.Items[1] = holder.Make;
+        var expected = holder.Items[1].V + holder.Items[0].V;
+        var actual = new int[3];
+
+        StructCycleKernels.LaunchInlineArrayCycleKernel(actual, blockDimX: 3);
+
+        Assert.Equal([expected, expected + 1, expected + 2], actual);
+    }
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Compiler)]
+    [Scenario(TestScenario.Boundary)]
     public void ThreeWayConstructorCycleKernel_RingOfThreeStructs_MatchesCSharp()
     {
         int[] input = [0, 1, 2, 3, 4];
