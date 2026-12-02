@@ -3761,4 +3761,221 @@ public static partial class WarpActiveMaskDifferentialKernels
 
         result[t + 64] = Warp.ActiveMask();
     }
+
+    // The statement a lane reaches when it leaves a loop reads one mask: the exit branch X of an else-if chain, the
+    // branch that only continues last. Slots: 0..31 at X, 32..63 at Y. The lanes with t % 3 != 2 leave at X in pass 1
+    // or 2, the others at Y in pass 2 (stop = 1)
+    [GpuKernel]
+    public static void ElseIfExitWhileKernel(uint[] result, int stop)
+    {
+        int t = ThreadIndex.X;
+        int pass = 0;
+        while (true)
+        {
+            pass++;
+            if (pass == (t % 3) + 1)
+            {
+                result[t] = Warp.ActiveMask();
+                break;
+            }
+            else if (pass > stop)
+            {
+                result[32 + t] = Warp.ActiveMask();
+                break;
+            }
+            else
+            {
+                continue;
+            }
+        }
+    }
+
+    // The same exits in a for loop
+    [GpuKernel]
+    public static void ElseIfExitForKernel(uint[] result, int stop)
+    {
+        int t = ThreadIndex.X;
+        for (int pass = 1; ; pass++)
+        {
+            if (pass == (t % 3) + 1)
+            {
+                result[t] = Warp.ActiveMask();
+                break;
+            }
+            else if (pass > stop)
+            {
+                result[32 + t] = Warp.ActiveMask();
+                break;
+            }
+            else
+            {
+                continue;
+            }
+        }
+    }
+
+    // The same exits in a goto loop; slots 64..95 after the loop
+    [GpuKernel]
+    public static void ElseIfExitGotoKernel(uint[] result, int stop)
+    {
+        int t = ThreadIndex.X;
+        int pass = 0;
+    top:
+        pass++;
+        if (pass == (t % 3) + 1)
+        {
+            result[t] = Warp.ActiveMask();
+            goto done;
+        }
+        else if (pass > stop)
+        {
+            result[32 + t] = Warp.ActiveMask();
+            goto done;
+        }
+        else
+        {
+            goto top;
+        }
+
+    done:
+        result[64 + t] = Warp.ActiveMask();
+    }
+
+    // The exit branch in the middle of a chain of three: the first branch continues, the third falls to the end of the
+    // body, the last continues. Slots: 0..31 at X (every lane leaves there), 32..63 the number of times a lane took the
+    // first or the third branch
+    [GpuKernel]
+    public static void ElseIfChainMiddleExitKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        int pass = 0;
+        while (true)
+        {
+            pass++;
+            if ((t & 4) != 0 && pass == 1)
+            {
+                result[32 + t]++;
+                continue;
+            }
+            else if (pass >= (t % 3) + 1)
+            {
+                result[t] = Warp.ActiveMask();
+                break;
+            }
+            else if ((t & 1) == 0)
+            {
+                result[32 + t]++;
+            }
+            else
+            {
+                continue;
+            }
+        }
+    }
+
+    // An exit branch whose if has no branch that only continues, and an if inside the exit. Slots: 0..31 even lanes,
+    // 32..63 odd lanes
+    [GpuKernel]
+    public static void NestedIfInExitKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        int pass = 0;
+        while (true)
+        {
+            pass++;
+            if (pass >= (t % 3) + 1)
+            {
+                if ((t & 1) == 0)
+                {
+                    result[t] = Warp.ActiveMask();
+                }
+                else
+                {
+                    result[32 + t] = Warp.ActiveMask();
+                }
+
+                break;
+            }
+            else
+            {
+                if ((t & 2) == 0)
+                {
+                    continue;
+                }
+
+                pass++;
+            }
+        }
+    }
+
+    // A section of a switch in a loop is the exit. Slots: 0..31 in the section, 32..63 after the loop
+    [GpuKernel]
+    public static void SwitchSectionExitWhileKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        int pass = 0;
+        while (true)
+        {
+            pass++;
+            switch ((t + pass) % 3)
+            {
+                case 0:
+                    result[t] = Warp.ActiveMask();
+                    goto done;
+                default:
+                    continue;
+            }
+        }
+
+    done:
+        result[32 + t] = Warp.ActiveMask();
+    }
+
+    // The same in a goto loop
+    [GpuKernel]
+    public static void SwitchSectionExitGotoKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        int pass = 0;
+    top:
+        pass++;
+        switch ((t + pass) % 3)
+        {
+            case 0:
+                result[t] = Warp.ActiveMask();
+                goto done;
+            default:
+                goto top;
+        }
+
+    done:
+        result[32 + t] = Warp.ActiveMask();
+    }
+
+    // The lanes still in the loop are told apart at the statement before the exit branch, which can come back to the
+    // start of the loop. Slots: 0..95 at that statement in pass 1, 2 and 3; 96..127 at the exit
+    [GpuKernel]
+    public static void CallBeforeTheExitBranchKernel(uint[] result, int stop)
+    {
+        int t = ThreadIndex.X;
+        int pass = 0;
+        while (true)
+        {
+            pass++;
+            result[(pass - 1) * 32 + t] = Warp.ActiveMask();
+            if (pass == (t % 3) + 1)
+            {
+                result[96 + t] = Warp.ActiveMask();
+                break;
+            }
+            else if (pass > stop)
+            {
+                break;
+            }
+            else
+            {
+                continue;
+            }
+        }
+    }
 }
