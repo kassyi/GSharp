@@ -26,6 +26,13 @@ public struct NumberTheoreticTransform
     public bool ApplyTwiddleBefore;
     /// <summary>Indicates whether twiddle multiplication is applied after transform.</summary>
     public bool ApplyTwiddleAfter;
+    /// <summary>
+    /// The number of residue columns that one pass transforms. 0 and 1 transform the single column of
+    /// <see cref="Buffer"/> modulo <see cref="P"/>. 2 or more transform that many columns of <c>Grid.M</c> words back to
+    /// back in <see cref="Buffer"/>, <see cref="TemporaryBuffer"/> and <see cref="Twiddle"/>, column <c>k</c> modulo the
+    /// <c>k + 1</c>-th NTT prime (<see cref="P"/> and <see cref="Pm"/> are not read).
+    /// </summary>
+    public int ResidueCount;
     /// <summary>The maximum number of GPU blocks to dispatch.</summary>
     public int MaxBlocks;
     /// <summary>The current transform stage length L.</summary>

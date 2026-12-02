@@ -6,18 +6,23 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
 /// Rents and exposes the shared 2-prime NTT residue and carry-resolution scratch buffers for cooperative
 /// mega-kernel launches.
 /// </summary>
+/// <remarks>
+/// Every residue slot holds <see cref="ResidueCount"/> columns of <see cref="TransformLength"/> words back to back, and
+/// so does <see cref="TmpBuf"/>, which the transposes of a transform use as the second copy of the slot.
+/// </remarks>
 internal readonly struct NttWorkspaceBuffers : IDisposable
 {
+    /// <summary>The number of residue columns (primes) the mega-kernel products transform in one pass.</summary>
+    public const int ResidueCount = 2;
+
     public readonly int TransformLength;
+    public readonly uint InverseLength1;
+    public readonly uint InverseLength2;
     public readonly KernelAdvancedMathHandler.TwiddleCache Twiddle;
-    public readonly GpuBigUInt ProductBuf1;
-    public readonly GpuBigUInt ProductBuf2;
-    public readonly GpuBigUInt Kept1Buf1;
-    public readonly GpuBigUInt Kept1Buf2;
-    public readonly GpuBigUInt Kept2Buf1;
-    public readonly GpuBigUInt Kept2Buf2;
-    public readonly GpuBigUInt? Kept3Buf1;
-    public readonly GpuBigUInt? Kept3Buf2;
+    public readonly GpuBigUInt ProductBuf;
+    public readonly GpuBigUInt Kept1Buf;
+    public readonly GpuBigUInt Kept2Buf;
+    public readonly GpuBigUInt? Kept3Buf;
     public readonly GpuBigUInt TmpBuf;
     public readonly GpuBigUInt UncarriedLow;
     public readonly GpuBigUInt UncarriedHigh;
@@ -29,19 +34,18 @@ internal readonly struct NttWorkspaceBuffers : IDisposable
         KernelAdvancedMathHandler handler, bool rentsModulusSlot = false)
     {
         var m = CooperativeMegaKernelLauncher.TransformLengthFor(requiredLen);
+        var slotWords = ResidueCount * m;
 
         TransformLength = m;
+        InverseLength1 = Ntt35ConvolutionLauncher.PrimeModulusSpec.All[0].InverseOfLength(m);
+        InverseLength2 = Ntt35ConvolutionLauncher.PrimeModulusSpec.All[1].InverseOfLength(m);
         Twiddle = handler.GetOrCreateTwiddleFactors(workspace, m);
 
-        ProductBuf1 = workspace.RentTemp(m);
-        ProductBuf2 = workspace.RentTemp(m);
-        Kept1Buf1 = workspace.RentTemp(m);
-        Kept1Buf2 = workspace.RentTemp(m);
-        Kept2Buf1 = workspace.RentTemp(m);
-        Kept2Buf2 = workspace.RentTemp(m);
-        Kept3Buf1 = rentsModulusSlot ? workspace.RentTemp(m) : null;
-        Kept3Buf2 = rentsModulusSlot ? workspace.RentTemp(m) : null;
-        TmpBuf = workspace.RentTemp(m);
+        ProductBuf = workspace.RentTemp(slotWords);
+        Kept1Buf = workspace.RentTemp(slotWords);
+        Kept2Buf = workspace.RentTemp(slotWords);
+        Kept3Buf = rentsModulusSlot ? workspace.RentTemp(slotWords) : null;
+        TmpBuf = workspace.RentTemp(slotWords);
 
         UncarriedLow = workspace.RentTemp(m);
         UncarriedHigh = workspace.RentTemp(m);
@@ -53,21 +57,9 @@ internal readonly struct NttWorkspaceBuffers : IDisposable
 
     public GpuBigIntSqrtKernels.AotContexts.NttConvolutionScratch ToSqrtScratch() => new()
     {
-        Product = new GpuBigIntSqrtKernels.AotContexts.NttResidues
-        {
-            Buffer1 = ProductBuf1.ToProxy(),
-            Buffer2 = ProductBuf2.ToProxy()
-        },
-        Kept1 = new GpuBigIntSqrtKernels.AotContexts.NttResidues
-        {
-            Buffer1 = Kept1Buf1.ToProxy(),
-            Buffer2 = Kept1Buf2.ToProxy()
-        },
-        Kept2 = new GpuBigIntSqrtKernels.AotContexts.NttResidues
-        {
-            Buffer1 = Kept2Buf1.ToProxy(),
-            Buffer2 = Kept2Buf2.ToProxy()
-        },
+        Product = new GpuBigIntSqrtKernels.AotContexts.NttResidues { Words = ProductBuf.ToProxy() },
+        Kept1 = new GpuBigIntSqrtKernels.AotContexts.NttResidues { Words = Kept1Buf.ToProxy() },
+        Kept2 = new GpuBigIntSqrtKernels.AotContexts.NttResidues { Words = Kept2Buf.ToProxy() },
         TmpBuf = TmpBuf.ToProxy(),
         UncarriedLow = UncarriedLow.ToProxy(),
         UncarriedHigh = UncarriedHigh.ToProxy(),
@@ -76,27 +68,11 @@ internal readonly struct NttWorkspaceBuffers : IDisposable
 
     public GpuBigIntDivRemKernels.AotContexts.NttConvolutionScratch ToDivRemScratch() => new()
     {
-        Product = new GpuBigIntDivRemKernels.AotContexts.NttResidues
-        {
-            Buffer1 = ProductBuf1.ToProxy(),
-            Buffer2 = ProductBuf2.ToProxy()
-        },
-        Kept1 = new GpuBigIntDivRemKernels.AotContexts.NttResidues
-        {
-            Buffer1 = Kept1Buf1.ToProxy(),
-            Buffer2 = Kept1Buf2.ToProxy()
-        },
-        Kept2 = new GpuBigIntDivRemKernels.AotContexts.NttResidues
-        {
-            Buffer1 = Kept2Buf1.ToProxy(),
-            Buffer2 = Kept2Buf2.ToProxy()
-        },
-        Kept3 = Kept3Buf1 is { } kept3Buf1 && Kept3Buf2 is { } kept3Buf2
-            ? new GpuBigIntDivRemKernels.AotContexts.NttResidues
-            {
-                Buffer1 = kept3Buf1.ToProxy(),
-                Buffer2 = kept3Buf2.ToProxy()
-            }
+        Product = new GpuBigIntDivRemKernels.AotContexts.NttResidues { Words = ProductBuf.ToProxy() },
+        Kept1 = new GpuBigIntDivRemKernels.AotContexts.NttResidues { Words = Kept1Buf.ToProxy() },
+        Kept2 = new GpuBigIntDivRemKernels.AotContexts.NttResidues { Words = Kept2Buf.ToProxy() },
+        Kept3 = Kept3Buf is { } kept3Buf
+            ? new GpuBigIntDivRemKernels.AotContexts.NttResidues { Words = kept3Buf.ToProxy() }
             : default,
         TmpBuf = TmpBuf.ToProxy(),
         UncarriedLow = UncarriedLow.ToProxy(),
@@ -106,14 +82,10 @@ internal readonly struct NttWorkspaceBuffers : IDisposable
 
     public void Dispose()
     {
-        ProductBuf1.Dispose();
-        ProductBuf2.Dispose();
-        Kept1Buf1.Dispose();
-        Kept1Buf2.Dispose();
-        Kept2Buf1.Dispose();
-        Kept2Buf2.Dispose();
-        Kept3Buf1?.Dispose();
-        Kept3Buf2?.Dispose();
+        ProductBuf.Dispose();
+        Kept1Buf.Dispose();
+        Kept2Buf.Dispose();
+        Kept3Buf?.Dispose();
 
         TmpBuf.Dispose();
         UncarriedLow.Dispose();

@@ -169,9 +169,21 @@ internal static class CooperativeMegaKernelLauncher
         return (uint)((rowWords + (rowWords >> 5)) * 4 + 256);
     }
 
-    internal static uint ComputeClampedGridDim(int transformLength, uint blockDim, int deviceSmCount)
+    /// <summary>
+    /// The grid size of a mega-kernel whose passes transform <paramref name="residueCount"/> residue columns of
+    /// <paramref name="transformLength"/> points together: one block per <paramref name="blockDim"/> points, at least
+    /// one per column (so that every column has a block of its own to start from), and at most one per multiprocessor.
+    /// </summary>
+    internal static uint ComputeClampedGridDim(
+        int residueCount, int transformLength, uint blockDim, int deviceSmCount)
     {
-        var gridDim = (uint)((transformLength + blockDim - 1) / blockDim);
+        var points = (long)residueCount * transformLength;
+        var gridDim = (uint)((points + blockDim - 1) / blockDim);
+        if (gridDim < (uint)residueCount)
+        {
+            gridDim = (uint)residueCount;
+        }
+
         var maxResidentBlocks = (uint)deviceSmCount;
         return gridDim > maxResidentBlocks ? maxResidentBlocks : gridDim;
     }
@@ -309,9 +321,10 @@ internal static class CooperativeMegaKernelLauncher
     }
 
     /// <summary>
-    /// The block size of a cooperative mega-kernel for a transform of <paramref name="transformLength"/> points: the
-    /// smallest candidate, at most <paramref name="largestFitting"/>, with which every block still transforms its rows
-    /// in one batch (<c>transformLength &lt;= 2 * deviceSmCount * candidate</c>), or <paramref name="largestFitting"/>.
+    /// The block size of a cooperative mega-kernel for a pass of <paramref name="transformLength"/> points (the
+    /// points of all the residue columns together): the smallest candidate, at most <paramref name="largestFitting"/>,
+    /// with which every block still transforms its rows in one batch
+    /// (<c>transformLength &lt;= 2 * deviceSmCount * candidate</c>), or <paramref name="largestFitting"/>.
     /// </summary>
     internal static uint ChooseBlockDim(int transformLength, int deviceSmCount, uint largestFitting,
         ReadOnlySpan<int> candidates)
@@ -353,8 +366,13 @@ internal static class CooperativeMegaKernelLauncher
         ReadOnlySpan<int> candidates = overrideCandidates is null
             ? CooperativeBlockSize.DefaultCandidates
             : overrideCandidates;
-        var blockDim = ChooseBlockDim(transformLength, effectiveSmCount, largestFitting, candidates);
-        var gridDim = ComputeClampedGridDim(transformLength, blockDim, effectiveSmCount);
+
+        // One pass transforms all the residue columns, so the rule sees their points together; the shared memory
+        // holds the rows of one column and stays that of one transform.
+        var passPoints = NttWorkspaceBuffers.ResidueCount * transformLength;
+        var blockDim = ChooseBlockDim(passPoints, effectiveSmCount, largestFitting, candidates);
+        var gridDim = ComputeClampedGridDim(
+            NttWorkspaceBuffers.ResidueCount, transformLength, blockDim, effectiveSmCount);
         return new LaunchShape(blockDim, gridDim, sharedMemBytes);
     }
 
@@ -383,12 +401,13 @@ internal static class CooperativeMegaKernelLauncher
             Ntt = new GpuBigIntSqrtKernels.AotContexts.Ntt
             {
                 TransformLength = buffers.TransformLength,
+                ResidueCount = NttWorkspaceBuffers.ResidueCount,
+                InverseLength1 = buffers.InverseLength1,
+                InverseLength2 = buffers.InverseLength2,
                 TwiddleFactors = new GpuBigIntSqrtKernels.AotContexts.TwiddleFactor
                 {
-                    Forward1 = buffers.Twiddle.Forward1,
-                    Forward2 = buffers.Twiddle.Forward2,
-                    Inverse1 = buffers.Twiddle.Inverse1,
-                    Inverse2 = buffers.Twiddle.Inverse2
+                    Forward = buffers.Twiddle.Forward,
+                    Inverse = buffers.Twiddle.Inverse
                 }
             },
             Workspace = new GpuBigIntSqrtKernels.AotContexts.WorkspaceState
@@ -430,12 +449,13 @@ internal static class CooperativeMegaKernelLauncher
             Ntt = new GpuBigIntDivRemKernels.AotContexts.Ntt
             {
                 TransformLength = buffers.TransformLength,
+                ResidueCount = NttWorkspaceBuffers.ResidueCount,
+                InverseLength1 = buffers.InverseLength1,
+                InverseLength2 = buffers.InverseLength2,
                 TwiddleFactors = new GpuBigIntDivRemKernels.AotContexts.TwiddleFactor
                 {
-                    Forward1 = buffers.Twiddle.Forward1,
-                    Forward2 = buffers.Twiddle.Forward2,
-                    Inverse1 = buffers.Twiddle.Inverse1,
-                    Inverse2 = buffers.Twiddle.Inverse2
+                    Forward = buffers.Twiddle.Forward,
+                    Inverse = buffers.Twiddle.Inverse
                 }
             },
             Workspace = new GpuBigIntDivRemKernels.AotContexts.WorkspaceState

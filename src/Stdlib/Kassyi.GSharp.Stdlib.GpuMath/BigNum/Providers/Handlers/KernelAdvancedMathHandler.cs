@@ -315,12 +315,13 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
             Ntt = new GpuBigIntDivRemKernels.AotContexts.Ntt
             {
                 TransformLength = buffers.TransformLength,
+                ResidueCount = NttWorkspaceBuffers.ResidueCount,
+                InverseLength1 = buffers.InverseLength1,
+                InverseLength2 = buffers.InverseLength2,
                 TwiddleFactors = new GpuBigIntDivRemKernels.AotContexts.TwiddleFactor
                 {
-                    Forward1 = buffers.Twiddle.Forward1,
-                    Forward2 = buffers.Twiddle.Forward2,
-                    Inverse1 = buffers.Twiddle.Inverse1,
-                    Inverse2 = buffers.Twiddle.Inverse2
+                    Forward = buffers.Twiddle.Forward,
+                    Inverse = buffers.Twiddle.Inverse
                 }
             },
             Workspace = new GpuBigIntDivRemKernels.AotContexts.WorkspaceState
@@ -375,13 +376,12 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
 
     // --- 2-prime cooperative MegaKernel support ---
 
-    // The twiddle tables of one transform length, each as many words as the length
+    // The twiddle tables of one transform length: the table of each prime (as many words as the length), back to
+    // back in prime order, forward and inverse
     internal sealed class TwiddleCache
     {
-        public GSharpArrayProxy Forward1 { get; init; }
-        public GSharpArrayProxy Forward2 { get; init; }
-        public GSharpArrayProxy Inverse1 { get; init; }
-        public GSharpArrayProxy Inverse2 { get; init; }
+        public GSharpArrayProxy Forward { get; init; }
+        public GSharpArrayProxy Inverse { get; init; }
     }
 
     /// <summary>
@@ -393,16 +393,14 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         var key = (CudaModuleCache.CurrentContextId, m);
         var lazy = _twiddleCache.GetOrAdd(key, k => new Lazy<TwiddleCache>(() =>
         {
-            var (dF1, dI1) = UploadTwiddles(workspace, NttPrimeArithmetic.Prime1, NttPrimeArithmetic.NttG1, k.Length);
-            var (dF2, dI2) = UploadTwiddles(workspace, NttPrimeArithmetic.Prime2, NttPrimeArithmetic.NttG2, k.Length);
+            var (dForward, dInverse) = UploadTwiddles(workspace, k.Length, NttWorkspaceBuffers.ResidueCount);
             workspace.Provider.SynchronizeStream(workspace.Stream);
 
+            var words = NttWorkspaceBuffers.ResidueCount * k.Length;
             return new TwiddleCache
             {
-                Forward1 = new GSharpArrayProxy(dF1, k.Length),
-                Forward2 = new GSharpArrayProxy(dF2, k.Length),
-                Inverse1 = new GSharpArrayProxy(dI1, k.Length),
-                Inverse2 = new GSharpArrayProxy(dI2, k.Length)
+                Forward = new GSharpArrayProxy(dForward, words),
+                Inverse = new GSharpArrayProxy(dInverse, words)
             };
         }));
 
@@ -451,29 +449,36 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         return count;
     }
 
-    private static (IntPtr Forward, IntPtr Inverse) UploadTwiddles(
-        GpuWorkspace workspace, uint prime, uint root, int m)
+    private static (IntPtr Forward, IntPtr Inverse) UploadTwiddles(GpuWorkspace workspace, int m, int residueCount)
     {
-        var w = Ntt35ConvolutionLauncher.PrimeModulusSpec.ModPowScalar(root, (prime - 1u) / (uint)m, prime);
-        var iw = Ntt35ConvolutionLauncher.PrimeModulusSpec.ModPowScalar(w, prime - 2u, prime);
+        var words = residueCount * m;
+        var forward = new uint[words];
+        var inverse = new uint[words];
 
-        ulong currentWeight = 1;
-        ulong currentInverseWeight = 1;
-        var forward = new uint[m];
-        var inverse = new uint[m];
-
-        for (var i = 0; i < m; i++)
+        for (var residue = 0; residue < residueCount; residue++)
         {
-            forward[i] = (uint)currentWeight;
-            inverse[i] = (uint)currentInverseWeight;
-            currentWeight = (currentWeight * w) % prime;
-            currentInverseWeight = (currentInverseWeight * iw) % prime;
+            var spec = Ntt35ConvolutionLauncher.PrimeModulusSpec.All[residue];
+            var prime = spec.Prime;
+            var w = Ntt35ConvolutionLauncher.PrimeModulusSpec.ModPowScalar(
+                spec.PrimitiveRoot, (prime - 1u) / (uint)m, prime);
+            var iw = Ntt35ConvolutionLauncher.PrimeModulusSpec.ModPowScalar(w, prime - 2u, prime);
+
+            ulong currentWeight = 1;
+            ulong currentInverseWeight = 1;
+            var tableStart = residue * m;
+            for (var i = 0; i < m; i++)
+            {
+                forward[tableStart + i] = (uint)currentWeight;
+                inverse[tableStart + i] = (uint)currentInverseWeight;
+                currentWeight = (currentWeight * w) % prime;
+                currentInverseWeight = (currentInverseWeight * iw) % prime;
+            }
         }
 
-        var dForward = workspace.Provider.AllocateMemory(m);
-        var dInverse = workspace.Provider.AllocateMemory(m);
-        workspace.Provider.CopyHostToDevice(dForward, forward, m, workspace.Stream);
-        workspace.Provider.CopyHostToDevice(dInverse, inverse, m, workspace.Stream);
+        var dForward = workspace.Provider.AllocateMemory(words);
+        var dInverse = workspace.Provider.AllocateMemory(words);
+        workspace.Provider.CopyHostToDevice(dForward, forward, words, workspace.Stream);
+        workspace.Provider.CopyHostToDevice(dInverse, inverse, words, workspace.Stream);
         return (dForward, dInverse);
     }
 
