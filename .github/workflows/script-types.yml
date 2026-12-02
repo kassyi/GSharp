@@ -104,6 +104,11 @@ jobs:
       - name: Job queue hook self-test
         run: node scripts/agent/check-queued-command.js --self-test
 
+      # The weekly duplicate review (duplicate-review.yml): its API calls, key handling and result parsing run against a
+      # fake API; no key is read and no request is sent
+      - name: Duplicate review self-test
+        run: node scripts/human/duplicate-review.js --self-test
+
       # The GPU lock (both seats, stale takeover, a run killed while it holds the seats) needs no GPU: without
       # nvidia-smi the hold is recorded as not sampled. It uses a private lock path, never the real lock.
       - name: GPU lock self-test
