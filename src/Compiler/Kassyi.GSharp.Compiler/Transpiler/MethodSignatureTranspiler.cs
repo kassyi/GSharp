@@ -71,6 +71,7 @@ internal static class MethodSignatureTranspiler
             }
 
             NullableLayoutAssertEmitter.Write(methodSymbol, ref context);
+            TupleLayoutAssertEmitter.Write(methodSymbol, ref context);
             WriteKernelMethodPrefix(ref context);
             methodName = context.Emitter.Dialect.IsCuda && context.Emitter.TwoFormsPlan.HasTwoForms
                 ? context.Emitter.TwoFormsPlan.GetKernelName(context.Emitter.CurrentKernelForm)

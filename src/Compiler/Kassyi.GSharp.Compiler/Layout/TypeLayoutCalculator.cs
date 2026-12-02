@@ -13,10 +13,12 @@ internal static class TypeLayoutCalculator
     public static bool IsUserStruct(ITypeSymbol type)
     {
         // [WHY] Array-like structs (ImmutableArray<T> in System.Collections.Immutable) are marshaled as GSharpArray, not as native shadow structs.
+        // [WHY] A ValueTuple crosses as a struct of its element fields (Item1 ... Item7, Rest): the CLR lays it out
+        // automatically, so the launchers convert it member by member like a user struct whose layouts differ
         return type is INamedTypeSymbol { TypeKind: TypeKind.Struct } named &&
                !named.IsArrayLikeType() &&
-               !named.ContainingNamespace.IsSystemOrNumerics() &&
-               !named.ContainingNamespace.IsCoreNamespace();
+               (named.IsTupleType ||
+                (!named.ContainingNamespace.IsSystemOrNumerics() && !named.ContainingNamespace.IsCoreNamespace()));
     }
 
     /// <summary>

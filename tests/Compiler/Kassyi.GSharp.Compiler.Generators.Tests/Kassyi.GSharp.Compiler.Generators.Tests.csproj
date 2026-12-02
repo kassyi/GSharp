@@ -16,6 +16,10 @@
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Inputs of the clone finder tests: read as text, never compiled -->
+    <Compile Remove="TestCases\**" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- The build-time generator tool (an executable): the tests call its Program and generators in process -->
     <ProjectReference Include="..\..\..\src\Compiler\Kassyi.GSharp.Compiler.Generators\Kassyi.GSharp.Compiler.Generators.csproj" />
   </ItemGroup>

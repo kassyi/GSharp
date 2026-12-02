@@ -29,15 +29,40 @@ internal static class NullableLayoutAssertEmitter
     /// <summary>Writes the asserts of <see cref="Plan"/>.</summary>
     // static_assert(sizeof(System_Nullable<T>)==<D>,"<T?>: size");
     // static_assert(offsetof(System_Nullable<T>,Value)==<offset>,"<T?>: value offset");
+    // A value whose C++ type has a template argument list with a comma (System_ValueTuple<int, int>) is named through an
+    // alias first: offsetof is a macro, which would take the comma as its own
+    // using __gsharp_nullable_layout_<key> = System_Nullable<T>;
+    // static_assert(offsetof(__gsharp_nullable_layout_<key>,Value)==<offset>,"<T?>: value offset");
     public static void Write(IMethodSymbol kernel, ref TranspileContext context)
     {
         foreach (var (type, size, valueOffset) in Plan(kernel, context.Emitter.Dialect))
         {
             var name = TypeLayoutCalculator.FormatTypeName(type);
             WriteAssert(type, "sizeof", null, $"=={size},\"{name}: size\"", ref context);
-            WriteAssert(type, "offsetof", ",Value", $"=={valueOffset},\"{name}: value offset\"", ref context);
+            if (!SpellsTemplateComma(type))
+            {
+                WriteAssert(type, "offsetof", ",Value", $"=={valueOffset},\"{name}: value offset\"", ref context);
+                continue;
+            }
+
+            using var key = new SourceWriter();
+            key.AppendMarshalTypeKey(type);
+            var alias = GSharpInternalNames.Launcher.NullableLayoutPrefix + key.ToString();
+            var writer = context.Emitter.Writer;
+            writer.Append($"using {alias} = ");
+            context.Emitter.Dialect.AppendType(ref context, type);
+            writer.AppendLine(";");
+            writer.AppendLine($"static_assert(offsetof({alias},Value)=={valueOffset},\"{name}: value offset\");");
         }
     }
+
+    // Whether the C++ spelling of type holds a template argument list of two or more arguments, at any depth
+    private static bool SpellsTemplateComma(ITypeSymbol type) =>
+        type is INamedTypeSymbol named &&
+        (named.TypeArguments.Length >= 2 ||
+         named.TypeArguments
+             .AsStackEnumerable()
+             .Any(static argument => SpellsTemplateComma(argument)));
 
     // static_assert(<operator>(<type><operand>)<condition>);
     private static void WriteAssert(ITypeSymbol type, string op, string? operand, string condition,

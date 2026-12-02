@@ -10,7 +10,7 @@
 #   occurrences:  every node the C++ writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 4500
+  Kernel: 4514
   DeviceFunction: 1286
   SuspendingDeviceFunction: 468
   Iterator: 120
@@ -61,8 +61,8 @@ split:
   - {key: "SuspendingCall", count: 3}
   - {key: "WarpShuffle", count: 1}
 firstHit:
-  - {key: "NativePlain:IrBinary/-", count: 322}
-  - {key: "NativePlain:IrAssignment/-", count: 190}
+  - {key: "NativePlain:IrBinary/-", count: 323}
+  - {key: "NativePlain:IrAssignment/-", count: 189}
   - {key: "NativePlain:IrCompoundAssignment/-", count: 100}
   - {key: "NativePlain:IrCall/DeviceFunction", count: 40}
   - {key: "NativePlain:IrIncrement/-", count: 36}
@@ -92,11 +92,11 @@ firstHit:
   - {key: "NativePlain:IrUnary/-", count: 1}
   - {key: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
 occurrences:
-  - {key: "NativePlain:IrBinary/-", count: 1183}
-  - {key: "NativePlain:IrFieldReference/-", count: 538}
-  - {key: "NativePlain:IrAssignment/-", count: 528}
+  - {key: "NativePlain:IrBinary/-", count: 1184}
+  - {key: "NativePlain:IrFieldReference/-", count: 539}
+  - {key: "NativePlain:IrAssignment/-", count: 527}
   - {key: "NativePlain:IrVariableReference/Ref", count: 457}
-  - {key: "NativePlain:IrElementReference/NullChecked", count: 367}
+  - {key: "NativePlain:IrElementReference/NullChecked", count: 366}
   - {key: "NativePlain:IrConversion/Transparent", count: 322}
   - {key: "NativePlain:IrCall/DeviceFunction", count: 177}
   - {key: "NativePlain:IrCompoundAssignment/-", count: 125}
