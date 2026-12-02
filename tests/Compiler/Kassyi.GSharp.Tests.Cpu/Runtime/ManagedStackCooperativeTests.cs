@@ -218,6 +218,8 @@ public class ManagedStackCooperativeTests
         // the process counts among its threads
         ManagedStackRunner.Run(blocks, 1, 1, threadsPerBlock, 1, 1, 0, "Test.ReuseThreadWarmup",
             reachesWarpCollective: false, cooperative: true, _ => ManagedGpuContext.__gsharp_stack_grid_barrier());
+        Assert.True(ManagedStackRunner.IdleThreadCount >= (int)(blocks * threadsPerBlock));
+        int createdBefore = ManagedStackRunner.CreatedThreadCount;
         string? previous = Environment.GetEnvironmentVariable(ThreadLimitEnvVar);
 
         Environment.SetEnvironmentVariable(ThreadLimitEnvVar, "1500");
@@ -236,5 +238,6 @@ public class ManagedStackCooperativeTests
         }
 
         Assert.All(reached, static value => Assert.Equal(1, value));
+        Assert.Equal(createdBefore, ManagedStackRunner.CreatedThreadCount);
     }
 }
