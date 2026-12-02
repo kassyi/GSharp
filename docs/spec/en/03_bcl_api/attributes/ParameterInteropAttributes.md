@@ -40,7 +40,10 @@ public static void VectorAdd([In] float[] a, [In] float[] b, [Out] float[] c, in
   one of them yet). A launch on a CUDA stream that is being captured into a graph throws `InvalidOperationException`
   before it starts, because the launcher synchronizes to read the slot back. A stack array assigned to such a parameter is
   [GSH0091](../diagnostics/GSH0091.md).
-  `Launch{Kernel}Ptr` takes such a parameter as `ref GSharpArrayProxy` and gives back the proxy the kernel left.
+  `Launch{Kernel}Ptr` takes such a parameter as `ref GSharpArrayProxy` and gives back the proxy the kernel left. One proxy variable passed there for two such parameters whose types differ (`int[]` and `Span<int>`,
+  `int[]` and `float[]`), which C# cannot pass one variable for, throws `ArgumentException` before the launch.
+  An `in` or `ref readonly` array parameter is taken by value by the launchers, so it holds the array the caller's
+  variable held at the call.
 - **One array passed to several parameters**: In C# two parameters that receive the same array refer to one object, so
   a write through one of them is seen through the other. The launcher keeps this: every `T[]` argument, and every struct
   field or converted element, that holds the same array (compared by reference, whatever the element type: an `int[]`

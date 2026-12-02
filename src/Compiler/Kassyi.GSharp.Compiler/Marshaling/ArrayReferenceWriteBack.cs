@@ -65,6 +65,35 @@ internal static class ArrayReferenceWriteBack
         return false;
     }
 
+    // if (Unsafe.AreSame(ref <later>, ref <earlier>)) throw ArrayReferenceMatch.OneProxyForTwoTypes("<kernel>", "<earlier>", "<later>");
+    /// <summary>
+    /// Rejects, in a <c>Launch{Kernel}Ptr</c> launcher, one proxy variable passed for two slot parameters whose types
+    /// differ (<c>int[]</c> and <c>Span&lt;int&gt;</c>, <c>int[]</c> and <c>float[]</c>), which take the same
+    /// <c>GSharpArrayProxy</c> there: C# cannot pass one variable for both, so the kernel has no meaning for the call.
+    /// </summary>
+    public static void WritePointerProxyAliasChecks(SourceWriter writer, in KernelHostModel kernel)
+    {
+        var parameters = kernel.Parameters;
+        for (var j = 0; j < parameters.Length; j++)
+        {
+            for (var i = 0; i < j; i++)
+            {
+                var earlier = parameters[i];
+                var later = parameters[j];
+                // A Nullable takes a GSharpArrayProxy? and another parameter a GSharpArrayProxy: never one variable
+                if (!earlier.IsArrayReference || !later.IsArrayReference ||
+                    earlier.IsNullableValue != later.IsNullableValue || MayBeSameVariable(earlier, later))
+                {
+                    continue;
+                }
+
+                writer.Append($"if ({HostTypeNames.Unsafe}.AreSame(ref {later.Identifier}, ref {earlier.Identifier})) ");
+                writer.AppendLine(
+                    $"throw {Match}.OneProxyForTwoTypes({Literal(kernel.MessageName)}, {Literal(earlier.Name)}, {Literal(later.Name)});");
+            }
+        }
+    }
+
     // Unsafe.AreSame(ref <name>, ref <earlier>) ? <earlier slot> : ... : <own slot>
     // [WHY] In C# an assignment through either parameter is what the other reads, so both pass one slot; the
     // comparison of the two references is the only cost, and only for parameters of one type

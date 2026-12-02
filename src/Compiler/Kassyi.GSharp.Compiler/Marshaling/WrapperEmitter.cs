@@ -392,7 +392,8 @@ internal static class WrapperEmitter
     /// Emits the checks of the <c>GSharpArrayProxy</c> arguments of the <c>Launch{Kernel}Ptr</c> launcher: a proxy with
     /// a negative length, or with no data and a length other than 0, describes no array and is rejected. Any other
     /// proxy is passed as it is: <c>Data == 0</c> is a null array, and an empty array has a non-null <c>Data</c>
-    /// (<c>GSharpArrayProxy.EmptyArrayData</c>).
+    /// (<c>GSharpArrayProxy.EmptyArrayData</c>). One proxy variable passed for two <c>ref</c> / <c>out</c> array
+    /// parameters of different types is rejected as well (<see cref="ArrayReferenceWriteBack.WritePointerProxyAliasChecks"/>).
     /// </summary>
     internal static void WritePointerArrayArgumentChecks(SourceWriter writer, in KernelHostModel kernel)
     {
@@ -428,6 +429,8 @@ internal static class WrapperEmitter
                 writer.AppendLine($"{Literal(shape.Name)});");
             }
         }
+
+        ArrayReferenceWriteBack.WritePointerProxyAliasChecks(writer, kernel);
     }
 
     private static void WriteErrorSiteTableField(SourceWriter writer, EquatableArray<ErrorSiteEntry> errorSites)

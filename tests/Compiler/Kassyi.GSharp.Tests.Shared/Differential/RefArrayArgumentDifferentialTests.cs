@@ -480,6 +480,183 @@ public sealed class RefArrayArgumentDifferentialTests
         }
     }
 
+    // Two variables that hold one array are still two variables: each keeps its own assignment
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignBoth_SeparateVariablesOfOneArray_EachGetsItsOwnAssignment()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] first = [2];
+            int[] second = [3];
+            int[] x = [1];
+            var y = x;
+            var observed = new int[1];
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchAssignBothKernel(ref x, ref y, first, second,
+                observed, blockDimX: 1));
+            Assert.True(observed[0] == 2, $"{path.Name}: a[0] read {observed[0]}, not the first array's 2");
+            Assert.True(ReferenceEquals(first, x), $"{path.Name}: x is not the first array");
+            Assert.True(ReferenceEquals(second, y), $"{path.Name}: y is not the second array");
+        }
+    }
+
+    // The launcher takes an in or ref readonly array by value (InParameterAliasing.IsInReferenceOfKernel), so the caller
+    // cannot pass it the variable of the assigned ref parameter: k holds the array x held at the call
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void InBesideAssigned_ValueOfTheAssignedVariable_ReadsTheArrayOfTheCall(bool refReadOnly)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] source = [7];
+            int[] x = [1];
+            var o = new int[1];
+            if (refReadOnly)
+            {
+                path.Run(() => RefArrayArgumentDifferentialKernels.LaunchRefReadOnlyBesideAssignedKernel(ref x, x,
+                    source, o, blockDimX: 1));
+            }
+            else
+            {
+                path.Run(() => RefArrayArgumentDifferentialKernels.LaunchInBesideAssignedKernel(ref x, x, source, o,
+                    blockDimX: 1));
+            }
+
+            Assert.True(o[0] == 1, $"{path.Name}: k[0] read {o[0]}, not the 1 of x at the call");
+            Assert.True(ReferenceEquals(source, x), $"{path.Name}: x is not the source array");
+        }
+    }
+
+    // One proxy variable for two ref parameters of different types has no C# meaning: the pointer launcher rejects it
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(1, "a", "b")]
+    [InlineData(2, "a", "c")]
+    [InlineData(3, "b", "c")]
+    public unsafe void AssignThreeTypesPtr_OneProxyForTwoTypes_Throws(int pair, string first, string second)
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            int[] host = [1, 2];
+            fixed (int* p = host)
+            {
+                var shared = new GSharpArrayProxy((IntPtr)p, host.Length);
+                var other = new GSharpArrayProxy((IntPtr)p, host.Length);
+                var third = new GSharpArrayProxy((IntPtr)p, host.Length);
+                var unused = new GSharpArrayProxy((IntPtr)p, host.Length);
+                var thrown = pair switch
+                {
+                    1 => Record.Exception(() => RefArrayArgumentDifferentialKernels.LaunchAssignThreeTypesKernelPtr(
+                        ref shared, ref shared, ref third, unused, unused, unused, unused, blockDimX: 1)),
+                    2 => Record.Exception(() => RefArrayArgumentDifferentialKernels.LaunchAssignThreeTypesKernelPtr(
+                        ref shared, ref other, ref shared, unused, unused, unused, unused, blockDimX: 1)),
+                    _ => Record.Exception(() => RefArrayArgumentDifferentialKernels.LaunchAssignThreeTypesKernelPtr(
+                        ref other, ref shared, ref shared, unused, unused, unused, unused, blockDimX: 1))
+                };
+                var error = Assert.IsType<ArgumentException>(thrown);
+                Assert.Equal(
+                    $"G#: kernel 'RefArrayArgumentDifferentialKernels.AssignThreeTypesKernel' got one proxy variable for " +
+                    $"its ref/out parameters '{first}' and '{second}', whose types differ; C# cannot pass one variable " +
+                    $"for both. Pass a separate proxy for each. (Parameter '{second}')",
+                    error.Message);
+            }
+        }
+    }
+
+    // Two ref spans the caller passed one variable for: the second slice starts from the first
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TwoSpans_SameOrSeparateVariables_SliceAsCSharp(bool sameVariable)
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            int[] data = [10, 11, 12, 13];
+            var o = new int[1];
+            var sStart = -1;
+            var tStart = -1;
+            path.Run(() =>
+            {
+                Span<int> s = data;
+                Span<int> t = data;
+                if (sameVariable)
+                {
+                    RefArrayArgumentDifferentialKernels.LaunchTwoSpansKernel(ref s, ref s, o, blockDimX: 1);
+                    t = s;
+                }
+                else
+                {
+                    RefArrayArgumentDifferentialKernels.LaunchTwoSpansKernel(ref s, ref t, o, blockDimX: 1);
+                }
+
+                sStart = s.Length > 0 ? s[0] : -1;
+                tStart = t.Length > 0 ? t[0] : -1;
+            });
+            Assert.True(o[0] == (sameVariable ? 12 : 11), $"{path.Name}: s[0] read {o[0]}");
+            Assert.True(sStart == (sameVariable ? 12 : 11) && tStart == (sameVariable ? 12 : 11),
+                $"{path.Name}: s starts at {sStart}, t at {tStart}");
+        }
+    }
+
+    // The out parameter that shares the ref one's slot has the caller's elements on the device
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void OutFromRefIncrement_SameVariable_IncrementsTheCallersElement()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] x = [4, 5];
+            var original = x;
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchOutFromRefIncrementKernel(out x, ref x,
+                blockDimX: 1));
+            Assert.True(ReferenceEquals(original, x), $"{path.Name}: x is not the caller's array");
+            Assert.True(x is [5, 5], $"{path.Name}: x is [{string.Join(", ", x)}], not [5, 5]");
+        }
+    }
+
+    // Reading the ref parameter after assigning the out one sees the assignment only through a shared slot
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void OutThenRead_SameOrSeparateVariables_ReadsAsCSharp(bool sameVariable)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] x = [1];
+            int[] other = [8];
+            var o = new int[1];
+            if (sameVariable)
+            {
+                path.Run(() => RefArrayArgumentDifferentialKernels.LaunchOutThenReadKernel(out x, ref x, other, o,
+                    blockDimX: 1));
+                Assert.True(o[0] == 8, $"{path.Name}: source[0] read {o[0]}, not other's 8");
+                Assert.True(ReferenceEquals(other, x), $"{path.Name}: x is not the other array");
+                continue;
+            }
+
+            var original = x;
+            int[]? destination = null;
+            path.Run(() =>
+            {
+                RefArrayArgumentDifferentialKernels.LaunchOutThenReadKernel(out var d, ref x, other, o, blockDimX: 1);
+                destination = d;
+            });
+            Assert.True(o[0] == 1, $"{path.Name}: source[0] read {o[0]}, not x's 1");
+            Assert.True(ReferenceEquals(other, destination), $"{path.Name}: destination is not the other array");
+            Assert.True(ReferenceEquals(original, x), $"{path.Name}: x changed");
+        }
+    }
+
     // A ref array and another argument holding the same array are one array: neither copy-back undoes the other's write
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]

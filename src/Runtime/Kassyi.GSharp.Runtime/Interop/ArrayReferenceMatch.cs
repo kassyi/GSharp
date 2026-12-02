@@ -67,4 +67,17 @@ public static class ArrayReferenceMatch
     public static InvalidOperationException NotAnArgument(string kernel, string parameter) =>
         new($"G#: kernel '{kernel}' assigned to its ref/out parameter '{parameter}' an array that is not one of the " +
             "launch's arguments; the device cannot create an array for the caller.");
+
+    /// <summary>
+    /// Creates the exception of a <c>Launch{Kernel}Ptr</c> call that passed one proxy variable for two <c>ref</c> /
+    /// <c>out</c> array parameters whose types differ: C# cannot pass one variable for both, so the kernel has no
+    /// meaning for that call.
+    /// </summary>
+    /// <param name="kernel">The kernel as the user wrote it.</param>
+    /// <param name="first">The first of the two parameters.</param>
+    /// <param name="second">The second of the two parameters.</param>
+    /// <returns>The exception to throw.</returns>
+    public static ArgumentException OneProxyForTwoTypes(string kernel, string first, string second) =>
+        new($"G#: kernel '{kernel}' got one proxy variable for its ref/out parameters '{first}' and '{second}', whose " +
+            "types differ; C# cannot pass one variable for both. Pass a separate proxy for each.", second);
 }

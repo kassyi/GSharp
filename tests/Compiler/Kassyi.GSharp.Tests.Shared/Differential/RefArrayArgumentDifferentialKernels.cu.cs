@@ -175,6 +175,67 @@ public static partial class RefArrayArgumentDifferentialKernels
     }
 
     /// <summary>
+    /// Assigns <paramref name="source"/> to <paramref name="a"/> and stores <c>k[0]</c>, which is <c>source[0]</c>
+    /// when the caller passes one variable for both.
+    /// </summary>
+    [GpuKernel]
+    public static void InBesideAssignedKernel(ref int[] a, in int[] k, int[] source, int[] o)
+    {
+        a = source;
+        o[0] = k[0];
+    }
+
+    /// <summary>The <see cref="InBesideAssignedKernel"/> shape with a <c>ref readonly</c> parameter.</summary>
+    [GpuKernel]
+    public static void RefReadOnlyBesideAssignedKernel(ref int[] a, ref readonly int[] k, int[] source, int[] o)
+    {
+        a = source;
+        o[0] = k[0];
+    }
+
+    /// <summary>Narrows both spans by one element and stores <c>s[0]</c>.</summary>
+    [GpuKernel]
+    public static void TwoSpansKernel(ref Span<int> s, ref Span<int> t, int[] o)
+    {
+        s = s.Slice(1);
+        t = t.Slice(1);
+        o[0] = s[0];
+    }
+
+    /// <summary>
+    /// Assigns three parameters of different types; their pointer launcher takes one <c>GSharpArrayProxy</c> type for
+    /// all three.
+    /// </summary>
+    [GpuKernel]
+    public static void AssignThreeTypesKernel(ref int[] a, ref Span<int> b, ref float[] c, int[] first, int[] second,
+        float[] third, int[] observed)
+    {
+        a = first;
+        b = second;
+        c = third;
+        observed[0] = a[0];
+    }
+
+    /// <summary>The <c>out</c> parameter gets <paramref name="source"/>; its element 0 is then incremented.</summary>
+    [GpuKernel]
+    public static void OutFromRefIncrementKernel(out int[] destination, ref int[] source)
+    {
+        destination = source;
+        destination[0] += 1;
+    }
+
+    /// <summary>
+    /// Assigns <paramref name="other"/> to the <c>out</c> parameter, then stores <c>source[0]</c>, which is
+    /// <c>other[0]</c> when the caller passes one variable for both.
+    /// </summary>
+    [GpuKernel]
+    public static void OutThenReadKernel(out int[] destination, ref int[] source, int[] other, int[] o)
+    {
+        destination = other;
+        o[0] = source[0];
+    }
+
+    /// <summary>
     /// Assigns <paramref name="other"/> through the null-forgiving operator, in a deconstruction that also stores 1 in
     /// <c>o[0]</c>.
     /// </summary>
