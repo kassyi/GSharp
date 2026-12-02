@@ -1,3 +1,7 @@
+using Kassyi.GSharp.Compiler.Backends;
+using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.GSharp.Compiler.Ir.Bodies;
+
 namespace Kassyi.GSharp.Compiler.Transpiler;
 
 /// <summary>
@@ -15,9 +19,15 @@ internal readonly struct MethodEmissionPlan
 {
     private readonly DeferredLowering? _lowering;
 
+    // Shared by the copies of the plan like the lowering, so each route lowers the method to the IR once; null when
+    // no IR route was asked for when the plan was made
+    private readonly IrBodyCache? _irBodyCache;
+    private readonly IrRouteRequest _irRoutes;
+
     private MethodEmissionPlan(MethodDeclarationSyntax declaration, SemanticModel semanticModel, MethodEmissionKind kind,
         IMethodSymbol? symbol, DeferredLowering? lowering, bool isGpuKernelEntry, bool hasAutoResult,
-        KernelTwoFormsPlan twoFormsPlan = default)
+        KernelTwoFormsPlan twoFormsPlan = default, IrBodyCache? irBodyCache = null,
+        IrRouteRequest irRoutes = IrRouteRequest.None)
     {
         Declaration = declaration;
         SemanticModel = semanticModel;
@@ -27,6 +37,8 @@ internal readonly struct MethodEmissionPlan
         IsGpuKernelEntry = isGpuKernelEntry;
         HasAutoResult = hasAutoResult;
         TwoFormsPlan = twoFormsPlan;
+        _irBodyCache = irBodyCache;
+        _irRoutes = irRoutes;
     }
 
     // Shared by the copies of the plan (it is passed by value), so the method is lowered once for each form
@@ -103,6 +115,38 @@ internal readonly struct MethodEmissionPlan
     public bool IsSuspendingOn(ITranspilerDialect dialect) =>
         Kind == MethodEmissionKind.SuspendingDeviceFunction && dialect.EmulatesThreadsWithStateMachine();
 
+    /// <summary>Whether an IR route was asked for when the plan was made, for a method that has a body.</summary>
+    public bool AsksForIrRoutes => _irBodyCache != null;
+
+    /// <summary>
+    /// Whether the body of the method is the one its declaration holds, written as it is: not a state machine, not a
+    /// lowered tree and not the stack body of a method that reaches <c>Warp.ActiveMask()</c>.
+    /// </summary>
+    public bool WritesDeclaredBody(CppBodyProfile profile) =>
+        Symbol != null && Declaration.HasBody() && Kind != MethodEmissionKind.Iterator &&
+        GetLoweredFor(profile.Dialect) == null && StackWarpEmitter.GetActiveMaskBody(in this, profile.Dialect) == null;
+
+    /// <summary>
+    /// The IR body that the route of <paramref name="profile"/> writes in place of the declaration, or
+    /// <see langword="null"/> when the syntax route writes the method: no IR route was asked for when the plan was
+    /// made, the route is not asked for, the method is not in the population of the route or the IR has no body for
+    /// it. Only the device functions of the plain native route take the IR route.
+    /// </summary>
+    public IrBody? GetIrBodyFor(CppBodyProfile profile)
+    {
+        if (_irBodyCache is not { } cache || !IrRouteSwitch.Includes(_irRoutes, profile.Route) ||
+            profile.Route != IrBodyRoute.NativePlain || Kind != MethodEmissionKind.DeviceFunction ||
+            IsGpuKernelEntry || !WritesDeclaredBody(profile))
+        {
+            return null;
+        }
+
+        return cache.For(profile).Body;
+    }
+
+    /// <summary>Whether the route of <paramref name="profile"/> writes the method from the IR.</summary>
+    public bool UsesIr(CppBodyProfile profile) => GetIrBodyFor(profile) != null;
+
     /// <summary>
     /// The by-value parameters that the state machine copies into its frame, as symbols of the method, in the order of
     /// <see cref="LoweredStateMachine.CopiedParameters"/>.
@@ -138,6 +182,23 @@ internal readonly struct MethodEmissionPlan
     /// <paramref name="declaration"/> or <paramref name="semanticModel"/> is <see langword="null"/>.
     /// </exception>
     public static MethodEmissionPlan Create(MethodDeclarationSyntax declaration, SemanticModel semanticModel, bool isKernel)
+    {
+        var plan = CreateWithoutIr(declaration, semanticModel, isKernel);
+
+        // The routes are read here, once: a plan made inside a request keeps them after the request ends
+        var routes = IrRouteSwitch.RequestedRoutes(declaration.SyntaxTree);
+        if (routes == IrRouteRequest.None || plan.Symbol is not { } symbol || !declaration.HasBody())
+        {
+            return plan;
+        }
+
+        return new MethodEmissionPlan(declaration, semanticModel, plan.Kind, symbol, plan._lowering,
+            plan.IsGpuKernelEntry, plan.HasAutoResult, plan.TwoFormsPlan,
+            new IrBodyCache(symbol, semanticModel.Compilation), routes);
+    }
+
+    private static MethodEmissionPlan CreateWithoutIr(MethodDeclarationSyntax declaration,
+        SemanticModel semanticModel, bool isKernel)
     {
         if (declaration is null)
         {
