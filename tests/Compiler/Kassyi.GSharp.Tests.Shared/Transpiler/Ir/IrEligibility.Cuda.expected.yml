@@ -14,7 +14,7 @@
 #   nativeOnly:   the methods that take the IR route of NativePlain and not of Cuda, and why not (what Cuda
 #                 does with them): the reason, or NotInPopulation and the emission kind
 kinds:
-  Kernel: 4514
+  Kernel: 4545
   DeviceFunction: 1286
   SuspendingDeviceFunction: 468
   Iterator: 120
