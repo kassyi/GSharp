@@ -1848,6 +1848,16 @@ return &record;
 return nullptr;
 }
 
+// Whether a lane exited in a round before the given one. An exit is visible from the next round, as every other arrival
+// is: the lanes run one after another in a round, so a lane that exited earlier in the round than the lane that asks
+// would otherwise count as gone and a later one as still there, and the value of Warp.ActiveMask() would depend on the
+// order of the threads. A lane takes no step after it exited, so its round is the one of its last step
+// (__gsharp_warp_can_run); the launcher of a cooperative kernel clears it at the start of a grid phase
+template<typename TContext>
+inline bool __gsharp_warp_exited_before(const TContext& lane, uint32_t round) {
+return lane.__gsharp_state == -1 && lane.__gsharp_warp_round < round;
+}
+
 // The lanes of the mask of wait that have not exited and have not published the same instance before the given round
 template<typename TContext>
 inline uint32_t __gsharp_warp_missing_lanes(const TContext* contexts, uint32_t tid, uint32_t threads, uint32_t round,
@@ -1856,7 +1866,8 @@ uint32_t warpBase = tid & ~31u;
 uint32_t missing = 0u;
 for (uint32_t lane = 0u; lane < 32u; lane++) {
 uint32_t laneTid = warpBase + lane;
-if ((wait.mask & (1u << lane)) == 0u || laneTid >= threads || contexts[laneTid].__gsharp_state == -1) {
+if ((wait.mask & (1u << lane)) == 0u || laneTid >= threads ||
+__gsharp_warp_exited_before(contexts[laneTid], round)) {
 continue;
 }
 const __gsharp_warp_record* record = __gsharp_warp_find(contexts[laneTid], wait.path, wait.site, wait.visit);
@@ -1930,7 +1941,7 @@ uint32_t warpBase = tid & ~31u;
 uint32_t missing = 0u;
 for (uint32_t lane = 0u; lane < 32u; lane++) {
 uint32_t laneTid = warpBase + lane;
-if (laneTid >= threads || laneTid == tid || contexts[laneTid].__gsharp_state == -1) {
+if (laneTid >= threads || laneTid == tid || __gsharp_warp_exited_before(contexts[laneTid], round)) {
 continue;
 }
 const TContext& other = contexts[laneTid];

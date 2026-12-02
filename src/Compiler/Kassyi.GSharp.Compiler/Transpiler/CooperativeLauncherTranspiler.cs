@@ -90,12 +90,18 @@ internal static class CooperativeLauncherTranspiler
                 HostLauncherTranspiler.WriteBlockCoordinates(ref context);
                 context.Emitter.Writer.AppendLine($"{BindSharedMemory}(&{BlockArenas}[{BlockLoopIndex}]);");
                 HostLauncherTranspiler.WriteBlockContexts(contextName, ref context);
-                // The threads that wait at the grid sync go on in this phase
+                // The threads that wait at the grid sync go on in this phase. The rounds count from 1 again, so a thread
+                // that exited in an earlier phase has exited before the first round of this one (the round of its last
+                // step is cleared)
                 context.Emitter.Writer.AppendLine(
                     $"for (int32_t {ThreadLoopIndex} = 0; {ThreadLoopIndex} < {ThreadsPerBlock}; {ThreadLoopIndex}++)");
                 using (context.Emitter.Writer.Scope())
                 {
                     context.Emitter.Writer.AppendLine($"{Contexts}[{ThreadLoopIndex}].{YieldedForGridSync} = false;");
+                    if (step.ReachesWarpShuffle)
+                    {
+                        context.Emitter.Writer.AppendLine($"{Contexts}[{ThreadLoopIndex}].{WarpRound} = 0;");
+                    }
                 }
 
                 context.Emitter.Writer.AppendLine($"std::atomic<bool> {AnyActive}{{true}};");

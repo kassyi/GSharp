@@ -1128,6 +1128,7 @@ __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__BlockBarrierStepKernels__S
 for (int32_t __gsharp_thread_index = 0; __gsharp_thread_index < __gsharp_threads_per_block; __gsharp_thread_index++)
 {
 __gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_grid_sync = false;
+__gsharp_contexts[__gsharp_thread_index].__gsharp_warp_round = 0;
 }
 std::atomic<bool> __gsharp_any_active{true};
 bool __gsharp_grid_sync_reached = false;
