@@ -17,14 +17,16 @@
 # filter (Windows and Linux), rounded up to 64 MB. How to measure and update: .agents/rules/test-execution.md.
 # The large values of Tests.Cpu and Tests.Cuda are set by the 2 GiB buffer round trips (the host copy plus the buffer,
 # about 4.5 GB, by design); they run apart from the stress tests so that a leak of that size in another test shows.
-# The Linux peaks were measured on WSL with four processors; the Windows peaks were the larger ones. One value still comes from the Linux VmHWM measured before Linux counted private memory only:
+# The Linux peaks were measured on WSL with four processors and on the GitHub runners (the job log prints them);
+# the largest peak of each profile sets its value (the Windows peaks, and the Windows runner for the large value of
+# Tests.Cpu: 4649 MB). One value still comes from the Linux VmHWM measured before Linux counted private memory only:
 # FuzzDiff.Tests (1420 MB on the Ubuntu CI runner, which local runs do not reach). Measure it again before lowering it.
 
 Henicos.Benchmarks.Tests: 576
 Kassyi.GSharp.Compiler.Generators.Tests: 64
 Kassyi.GSharp.Stdlib.GpuMath.Tests: 1536
-Kassyi.GSharp.Tests.Cpu: 2880, stress 3392, large 5760
-Kassyi.GSharp.Tests.Cuda: 2496, large 5696
+Kassyi.GSharp.Tests.Cpu: 2880, stress 3392, large 5632
+Kassyi.GSharp.Tests.Cuda: 2496, large 5376
 Kassyi.GSharp.Tests.Infrastructure.Tests: 320
 Kassyi.GSharp.Tests.Integration: 128
 Kassyi.GSharp.Tools.CollectEnv.Tests: 64
