@@ -30,12 +30,18 @@ The only C# members that may contain underscores:
 Benchmark methods are not an exception: name them in PascalCase and give BenchmarkDotNet a display name with
 `[Benchmark(Description = "...")]` when the report needs one.
 
-A layer word that starts every type of a compiler layer is part of the PascalCase name, not a forbidden prefix:
-the types of the intermediate representation are `Ir*` (`IrBinary`, `IrConversion`, `IIrCppEnvironment`), as Roslyn
-names its bound tree `Bound*`. It keeps them apart from the Roslyn types they sit beside in the same files
-(`IrConversion` and `Microsoft.CodeAnalysis.CSharp.Conversion`). It is written `Ir`, not `IR`: the Design Guidelines
-capitalize both letters of a two-letter acronym, but `IRNode` reads as an interface named `RNode`, and an interface
-would become `IIRCppEnvironment`. New layers follow the same form; do not add such a word to a single type.
+One layer word is allowed at the start of a type name, and it is part of the PascalCase name, not a forbidden
+prefix: `Ir` for the intermediate representation. Every top-level type under `Compiler/Ir/` starts with it (`IrBinary`,
+`IrConversion`), and so do the types under `Compiler/Backends/` that read the IR (`IrCppNames`, the interface
+`IIrCppEnvironment`); a private type nested in one of them does not repeat it. Roslyn does the same with its bound
+tree (`BoundExpression`). The word keeps the IR types apart from the Roslyn types they sit beside in the same files,
+which often have the same name (`IrConversion` and `Microsoft.CodeAnalysis.CSharp.Conversion`).
+
+It is written `Ir`, not `IR`, at the start and inside a name alike (`CreateIrPass`). The Design Guidelines capitalize
+both letters of a two-letter acronym, but `IRNode` reads as an interface named `RNode`, and in `IIRCppEnvironment`
+the interface `I` runs into the acronym. A new layer word needs the same two reasons (a layer of many types beside
+Roslyn types of the same names, and a reading that the plain name would break) and a line here; `Kernel`, `Device`
+and similar words describe one type, not a layer, and stay forbidden as prefixes.
 
 ## 2. Naming Conventions by Category
 
