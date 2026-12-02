@@ -76,7 +76,7 @@ public class TwiddleCacheContextTests
             {
                 var inIsolated = handler.GetOrCreateTwiddleFactors(isolated, TransformLength);
                 Assert.NotSame(inShared, inIsolated);
-                Assert.NotEqual(inShared.Forward1.Data, inIsolated.Forward1.Data);
+                Assert.NotEqual(inShared.Forward.Data, inIsolated.Forward.Data);
                 Assert.Same(inIsolated, handler.GetOrCreateTwiddleFactors(isolated, TransformLength));
             }
 

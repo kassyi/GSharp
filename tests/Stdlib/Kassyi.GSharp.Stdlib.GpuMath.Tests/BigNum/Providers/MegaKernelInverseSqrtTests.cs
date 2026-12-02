@@ -14,23 +14,27 @@ public class MegaKernelInverseSqrtTests
 {
     // The product of InverseSqrt has 4 * numWords + 3 * marginWords words and its transform M = the power of two that
     // holds twice as many points. A transform of L-point rows runs rowsPerBatch = max(1, B / (L / 2)) rows at once per
-    // block, on G = min(smCount, ceil(M / B)) blocks; smCount 0 keeps the SM count of the machine. Each input is
-    // paired with the defect it catches:
+    // block, on G = min(max(2, ceil(2M / B)), smCount) blocks (the 2M points of both residue columns share each pass);
+    // smCount 0 keeps the SM count of the machine. Each input is paired with the defect it catches:
     // - (16, 4, 0): M = 256 (2^8, single-row), inequality and override checks in the helper body below.
     // - (1024, 16, 0), (1025, 16, 0): M = 16384 (2^14 = 128 x 128, column-read), carry-chunk boundary checks below.
-    // - (50, 8, 0): M = 512, one row; B = 256 gives G = 2 (block 1 has no row).
+    // - (50, 8, 0): M = 512, one row per column; B = 256 gives G = 4 on a GPU of 4 SMs or more: row 0 of column 0
+    //   is in block 0 and row 0 of column 1 in block 1 ((1 * 1) % G), so block 0 has no row of column 1.
     //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRow `int rowsOfBlock`
-    //           without `+ GridDimension.X - 1` or `- BlockIndex.X`
+    //           without `+ GridDimension.X - 1` or `- virtualBlock`;
+    //           :ExecuteNttSharedRow `virtualBlock += GridDimension.X;` removed (block 0 takes a row at a negative
+    //           index of column 1)
     // - (60, 6, 0): M = 1024, one row; B = 256 has L / 2 = 512 > B; B = 768 leaves 256 threads idle.
     //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRowBatch `id & (halfLength - 1), maxLog2Length` -> `id`;
     //           :ExecuteNttSharedRowBatch `int slot = id >> (maxLog2Length - 1); ExecuteNttLoadAndTwiddleBefore` -> `id >> maxLog2Length`
-    // - (250, 8, 1): M = 2048 = 32 x 64 (N1 != N2), G = 1; B = 768 has short last batch [48, 16] / [24, 8].
+    // - (250, 8, 1): M = 2048 = 32 x 64 (N1 != N2), G = 1 (both columns in block 0); B = 768 has short last batch
+    //   [48, 16] / [24, 8].
     //   mutant: GpuBigIntNttKernels.cu.cs:ConfigureColumnPassArgs `args.ColumnStride = args.Grid.N2;` -> `args.Grid.N1`;
     //           GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRow
     //           `rowsOfBlock - firstSlot < rowsPerBatch ? ... : rowsPerBatch;` -> `rowsPerBatch`
-    // - (250, 8, 3): M = 2048 = 32 x 64, B = 256, G = 3 (short last batch differs per block); B = 1024 gives G = 2.
+    // - (250, 8, 3): M = 2048 = 32 x 64, G = 3 for every block size (short last batch differs per block).
     //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRow
-    //           `int firstRow = BlockIndex.X + firstSlot * GridDimension.X;` -> `+ firstSlot`;
+    //           `int firstRow = virtualBlock + firstSlot * GridDimension.X;` -> `+ firstSlot`;
     //           :ExecuteNttSharedRowBatch `firstRow + slot * GridDimension.X, id & (halfLength - 1), modulus` -> `firstRow + slot`
     // - (600, 10, 3): M = 8192 = 64 x 128, B = 1024, G = 3 (several batches at the largest block).
     //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRow `firstSlot += rowsPerBatch` -> `+= 1`;
@@ -41,7 +45,7 @@ public class MegaKernelInverseSqrtTests
     //           `rowIndex + element * args.ColumnStride;` -> `rowIndex * args.CurrentL + element`
     // - (8000, 4000, 3): M = 131072 = 256 x 512, above StridedColumnMaxTransformLength (transposes, N1 != N2), G = 3.
     //   mutant: GpuBigIntNttKernels.cu.cs:ExecuteForwardNtt / :ExecuteInverseNtt
-    //           `TransposeTiles(buffer, temporaryBuffer, length2, length1);` -> `(..., length1, length2)`;
+    //           `TransposeTiles(buffer, temporaryBuffer, length2, length1, matrixCount);` -> `(..., length1, length2, matrixCount)`;
     //           :ConfigureColumnPassArgs `args.Buffer = args.TemporaryBuffer;` -> `args.Buffer`;
     //           GpuBigIntFermatKernels.cu.cs:TransposeTileBatches
     //           `int tile = BlockIndex.X + (firstSlot + slot) * GridDimension.X;` -> `+ firstSlot + slot`
@@ -66,9 +70,9 @@ public class MegaKernelInverseSqrtTests
     }
 
     // The inputs above at the block size the launcher's rule chooses (no override): the smallest candidate c with
-    // M <= 2 * SMs * c, else the largest that fits. (50, 8, 0) and (60, 6, 0) run at 256 threads on any GPU of 2 SMs
-    // or more, (250, 8, 1) at 1024, (250, 8, 3) at 512, (600, 10, 3) and (8000, 4000, 3) at the largest block that
-    // fits.
+    // 2M <= 2 * SMs * c (the points of both residue columns), else the largest that fits. (50, 8, 0) runs at 256
+    // threads on any GPU of 2 SMs or more and (60, 6, 0) on one of 4 SMs or more, (250, 8, 1) at 1024, (250, 8, 3) at
+    // 768, (600, 10, 3) and (8000, 4000, 3) at the largest block that fits.
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData(16, 4, 0)]

@@ -98,12 +98,12 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
     // - (1024, 2 * 1024 * 32 + 512, 0), (1025, 2 * 1025 * 32 + 512, 0): M = 16384 (2^14 = 128 x 128, column-read),
     //   carry-chunk boundary checks in the method body below.
     // - (200, 16000, 3): M = 4096 = 64 x 64, six-step transform of Reciprocal, G = 3; B = 512: [16, 6] / [16, 5].
-    //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRow `int firstRow = BlockIndex.X + firstSlot * GridDimension.X;` -> `+ firstSlot`;
+    //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRow `int firstRow = virtualBlock + firstSlot * GridDimension.X;` -> `+ firstSlot`;
     //           :ExecuteNttSharedRowBatch `firstRow + slot * GridDimension.X, id & (halfLength - 1), modulus` -> `firstRow + slot`
     // - (3000, 2 * 3000 * 32 + 512, 5): M = 32768 = 128 x 256 (N1 != N2, column-read path), G = 5.
     //   mutant: GpuBigIntNttKernels.cu.cs:ConfigureColumnPassArgs `args.ColumnStride = args.Grid.N2;` -> `args.Grid.N1`
     // - (8000, 2 * 8000 * 32 + 512, 3): M = 131072 = 256 x 512 (N1 != N2, transposes), G = 3.
-    //   mutant: GpuBigIntNttKernels.cu.cs:ExecuteForwardNtt / :ExecuteInverseNtt `TransposeTiles(buffer, temporaryBuffer, length2, length1);` -> `(..., length1, length2)`;
+    //   mutant: GpuBigIntNttKernels.cu.cs:ExecuteForwardNtt / :ExecuteInverseNtt `TransposeTiles(buffer, temporaryBuffer, length2, length1, matrixCount);` -> `(..., length1, length2, matrixCount)`;
     //           GpuBigIntFermatKernels.cu.cs:TransposeTileBatches `int tile = BlockIndex.X + (firstSlot + slot) * GridDimension.X;` -> `+ firstSlot + slot`
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
@@ -121,7 +121,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
     }
 
     // The inputs above at the block size the launcher's rule chooses (no override). (200, 16000, 3): M = 4096 with
-    // 3 SMs, so the rule takes 768 threads (4096 <= 2 * 3 * 768).
+    // 3 SMs, so the rule takes the largest block that fits (8192 points of both residue columns > 2 * 3 * 768).
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData(16, 1024, 0)]
@@ -228,19 +228,20 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
         }
     }
 
-    // The launch takes the block size of the rule: with 3 SMs a product of 258 words (M = 1024 <= 2 * 3 * 256) runs
-    // 256 threads on min(3, 1024 / 256) = 3 blocks, and one of 2430 words (M = 8192 > 2 * 3 * 1024) the largest block
-    // that fits, on 3 blocks.
+    // The launch takes the block size of the rule on the points of both residue columns: with 3 SMs a product of 258
+    // words (M = 1024, 2048 points > 2 * 3 * 256) runs 512 threads (2048 <= 2 * 3 * 512) on
+    // min(max(2, 2048 / 512), 3) = 3 blocks, and one of 2430 words (M = 8192, 16384 points > 2 * 3 * 1024) the largest
+    // block that fits, on 3 blocks.
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
     //         CooperativeMegaKernelLauncher.cs:PrepareLaunchShape
-    //         `var blockDim = ChooseBlockDim(transformLength, effectiveSmCount, largestFitting, candidates);`
+    //         `var blockDim = ChooseBlockDim(passPoints, effectiveSmCount, largestFitting, candidates);`
     //         -> `largestFitting`
     // input: 258 words
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData(false, 258, 256)]
+    [InlineData(false, 258, 512)]
     [InlineData(false, 2430, 0)]
-    [InlineData(true, 258, 256)]
+    [InlineData(true, 258, 512)]
     [InlineData(true, 2430, 0)]
     public void PrepareLaunchShape_ThreeSms_ChoosesTheBlockSizeOfTheRule(
         bool isReciprocal, int requiredLen, int expectedBlockSize)
@@ -268,20 +269,21 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
     }
 
     // A single-candidate override must govern the launched block and grid dimensions, not fall back to the default
-    // rule (on 258 words with 3 SMs, the default rule falls back to 256 threads on 3 blocks for every override).
+    // rule (on 258 words with 3 SMs, the default rule takes 512 threads on 3 blocks for every override). The grid is
+    // min(max(2, ceil(2048 / c)), 3) for the 2048 points of both residue columns.
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
     //         CooperativeMegaKernelLauncher.cs:PrepareLaunchShape
     //         `var overrideCandidates = CandidateBlockSizesOverride;` -> `null`
     // input: candidateBlockSize = 512 (or 768 / 1024) on 258 words, 3 SMs
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData(false, 1024, 1u)]
-    [InlineData(false, 768, 2u)]
-    [InlineData(false, 512, 2u)]
+    [InlineData(false, 1024, 2u)]
+    [InlineData(false, 768, 3u)]
+    [InlineData(false, 512, 3u)]
     [InlineData(false, 256, 3u)]
-    [InlineData(true, 1024, 1u)]
-    [InlineData(true, 768, 2u)]
-    [InlineData(true, 512, 2u)]
+    [InlineData(true, 1024, 2u)]
+    [InlineData(true, 768, 3u)]
+    [InlineData(true, 512, 3u)]
     [InlineData(true, 256, 3u)]
     public void PrepareLaunchShape_ThreeSmsWithCandidateOverride_LaunchesWithTheOverrideBlockSize(
         bool isReciprocal, int candidateBlockSize, uint expectedGridDim)

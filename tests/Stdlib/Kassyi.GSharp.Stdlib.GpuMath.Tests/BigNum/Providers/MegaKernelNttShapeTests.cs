@@ -127,6 +127,28 @@ public class MegaKernelNttShapeTests
             CooperativeMegaKernelLauncher.ChooseBlockDim(transformLength, smCount, largestFitting, candidates));
     }
 
+    // The grid of a pass that transforms all the residue columns: one block per B points of the columns together, at
+    // least one per column, at most one per multiprocessor. Expected values are min(max(K, ceil(K * M / B)), SMs).
+    // mutant: CooperativeMegaKernelLauncher.cs:ComputeClampedGridDim `if (gridDim < (uint)residueCount)` -> `if (gridDim < 0u)`
+    //         (input 2 columns of 64 points, 256 threads: 1 block instead of 2)
+    // mutant: CooperativeMegaKernelLauncher.cs:ComputeClampedGridDim `(long)residueCount * transformLength`
+    //         -> `transformLength` (input 2 columns of 512 points: 2 blocks instead of 4)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(2, 64, 256u, 48, 2u)]
+    [InlineData(2, 512, 256u, 48, 4u)]
+    [InlineData(2, 1000, 256u, 48, 8u)]
+    [InlineData(2, 1 << 17, 1024u, 48, 48u)]
+    [InlineData(2, 1 << 17, 1024u, 1000, 256u)]
+    [InlineData(2, 64, 256u, 1, 1u)]
+    [InlineData(1, 64, 256u, 48, 1u)]
+    public void ComputeClampedGridDim_ResidueColumns_IsOneBlockPerBlockSizeOfPointsAtLeastOnePerColumn(
+        int residueCount, int transformLength, uint blockDim, int smCount, uint expected)
+    {
+        Assert.Equal(expected,
+            CooperativeMegaKernelLauncher.ComputeClampedGridDim(residueCount, transformLength, blockDim, smCount));
+    }
+
     // A transform up to 1024 points runs as one shared-memory row: above it the six-step split is faster at every
     // block size (measured), at 1024 the single row is faster with blocks of 512 threads or more. No result depends on
     // the value, so only this test notices a change of it.
