@@ -54,6 +54,9 @@ public class DialectGeneratorTests
     [InlineData("  System.Int32: { cpp: \"int\", size: four, align: 4 }", 5, "'size' must be a positive integer")]
     [InlineData("  System.Int32: { cpp: \"int\", forcedAlign: true }", 5, "together with 'align'")]
     [InlineData("  System.Int32: { cpp: \"int\", size: 4, align: 4, forcedAlign: yes }", 5, "as true or false")]
+    [InlineData("  System.Int32: { cpp: \"int\", size: 4, align: 4, forcedAlign: [true] }", 5, "as true or false")]
+    [InlineData("  System.Int32: { cpp: \"int\", size: 4, align: 4, forcedAlign: { on: true } }", 5, "as true or false")]
+    [InlineData("  System.Int32: { cpp: \"int\", size: 4, align: 4, forcedAlign: }", 5, "as true or false")]
     public void BrokenTypeEntry_FailsWithFileAndLine(string typeLine, int line, string message)
     {
         using var scratch = new ScratchDirectory();

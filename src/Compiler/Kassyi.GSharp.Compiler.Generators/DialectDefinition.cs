@@ -136,15 +136,17 @@ public class DialectDefinition
             }
 
             var forcedAlign = false;
-            if (flow.TryGetScalar("forcedAlign", out var forced))
+            if (flow.TryGetValue("forcedAlign", out var forcedNode))
             {
-                if (!align.HasValue || (forced != "true" && forced != "false"))
+                // A mapping, a sequence or an empty value is as wrong as a word that is not true or false
+                if (!align.HasValue || forcedNode is not YamlScalar { IsNull: false } forced ||
+                    (forced.Value != "true" && forced.Value != "false"))
                 {
                     throw new GeneratorInputException(path, entry.Value.Line,
                         $"The type '{entry.Key}' must give 'forcedAlign' as true or false, together with 'align'.");
                 }
 
-                forcedAlign = forced == "true";
+                forcedAlign = forced.Value == "true";
             }
 
             return new DialectTypeMapping(cppType, size, align, forcedAlign);
