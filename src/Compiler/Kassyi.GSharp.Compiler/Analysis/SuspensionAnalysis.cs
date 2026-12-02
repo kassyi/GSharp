@@ -89,6 +89,8 @@ internal static class SuspensionAnalysis
 
     private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_recursion = new();
 
+    private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_localActiveMask = new();
+
     /// <summary>Whether <paramref name="method"/> is a device function that reaches a phase barrier.</summary>
     public static bool IsSuspendingFunction(IMethodSymbol method, Compilation compilation) =>
         Reaches(method, s_splitting, compilation);
@@ -190,6 +192,74 @@ internal static class SuspensionAnalysis
     /// </remarks>
     public static bool ReachesActiveMaskOnStack(IMethodSymbol method, Compilation compilation) =>
         Reaches(method, s_activeMaskOnStack, compilation);
+
+    /// <summary>
+    /// Whether the body of <paramref name="localFunction"/> reaches <c>Warp.ActiveMask()</c>, directly or through
+    /// device functions and other local functions it calls.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] A local function is not a device function, so <see cref="ReachesActiveMaskOnStack"/> does not ask about it;
+    /// its body is part of the body that declares it. The CUDA dialect gives the local functions that reach
+    /// <c>Warp.ActiveMask()</c> the same hidden iteration mask parameter as the device functions that do.
+    /// </remarks>
+    public static bool LocalFunctionReachesActiveMask(IMethodSymbol localFunction, Compilation compilation)
+    {
+        var target = localFunction.OriginalDefinition;
+        var answers = s_localActiveMask.For(compilation);
+        if (!answers.TryGetValue(target, out var reaches))
+        {
+            reaches = LocalFunctionReaches(target, compilation, new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default));
+            answers.TryAdd(target, reaches);
+        }
+
+        return reaches;
+    }
+
+    // One walk of the body of the local function: Warp.ActiveMask() answers at once; a device function it calls is asked
+    // as a function, and a local function it calls is walked where it is called
+    private static bool LocalFunctionReaches(IMethodSymbol localFunction, Compilation compilation,
+        HashSet<IMethodSymbol> visited)
+    {
+        if (!visited.Add(localFunction))
+        {
+            return false;
+        }
+
+        foreach (var reference in localFunction.DeclaringSyntaxReferences)
+        {
+            if (reference.GetSyntax() is not LocalFunctionStatementSyntax declaration ||
+                ((SyntaxNode?)declaration.Body ?? declaration.ExpressionBody) is not { } body ||
+                !compilation.ContainsSyntaxTree(body.SyntaxTree))
+            {
+                continue;
+            }
+
+            var semanticModel = compilation.GetCachedSemanticModel(body.SyntaxTree);
+            if (RemovedCalls.DescendantNodesThatRun(body, semanticModel)
+                .AsStackEnumerable()
+                .Any(semanticModel, static (node, model) =>
+                    node is InvocationExpressionSyntax invocation &&
+                    model.GetSymbol(invocation) is IMethodSymbol callee &&
+                    SyncIntrinsicClassifier.Classify(callee).Shuffle == WarpShuffleKind.ActiveMask))
+            {
+                return true;
+            }
+
+            foreach (var site in DirectCallees.Of([body], TypeArgumentMap.None, compilation))
+            {
+                var callee = ToCanonicalDefinitionPart(site.Callee.GetConstructedReducedFrom() ?? site.Callee);
+                if (callee.MethodKind == MethodKind.LocalFunction
+                        ? LocalFunctionReaches(callee.OriginalDefinition, compilation, visited)
+                        : IsFollowedCallee(callee, compilation) &&
+                          Reaches(callee, s_activeMaskOnStack, compilation))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>
     /// Whether <paramref name="method"/> reaches a phase barrier and calls itself, directly or through other device

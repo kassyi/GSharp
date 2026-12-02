@@ -85,8 +85,11 @@ internal static class ImplicitDeviceCall
             return SuspendingMethod;
         }
 
-        return DynamicSharedMemoryEmitter.TakesTable(function, context.Emitter.Dialect, compilation)
-            ? DynamicSharedMemoryMethod
-            : null;
+        if (DynamicSharedMemoryEmitter.TakesTable(function, context.Emitter.Dialect, compilation))
+        {
+            return DynamicSharedMemoryMethod;
+        }
+
+        return IterationMaskEmitter.Takes(function, ref context) ? IterationMaskEmitter.ImplicitCall : null;
     }
 }

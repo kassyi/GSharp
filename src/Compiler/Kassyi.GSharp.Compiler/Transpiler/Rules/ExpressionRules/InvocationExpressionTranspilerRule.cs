@@ -158,6 +158,10 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
 
             TranspileArguments(symbol, node, in sequence, ref context, convertArguments, checks);
             DynamicSharedMemoryEmitter.AppendTableArgument(node, symbol, ref context);
+            IterationMaskEmitter.AppendArgument(node, symbol,
+                symbol.Parameters.Length > 0 ||
+                DynamicSharedMemoryEmitter.TakesTable(symbol, context.Emitter.Dialect, context.Query.SemanticModel.Compilation),
+                ref context);
             if (stackWarp.Kind == StackWarpCallKind.FrameCall)
             {
                 StackWarpEmitter.AppendFrameArgument(in stackWarp, symbol.Parameters.Length > 0, ref context);
@@ -215,6 +219,7 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
             context.Emitter.Writer.AppendIf(symbol.Parameters.Length > 0, ",");
             TranspileArguments(symbol, node, in sequence, ref context, checks: checks);
             DynamicSharedMemoryEmitter.AppendTableArgument(node, callee, ref context);
+            IterationMaskEmitter.AppendArgument(node, callee, hasPrecedingOperands: true, ref context);
         }
     }
 

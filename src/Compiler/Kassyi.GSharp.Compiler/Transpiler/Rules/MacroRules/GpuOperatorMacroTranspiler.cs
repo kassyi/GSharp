@@ -368,6 +368,12 @@ internal static class GpuOperatorMacroTranspiler
     {
         var writer = context.Emitter.Writer;
 
+        // The call has no place for the hidden iteration mask of a target that reaches Warp.ActiveMask()
+        if (IterationMaskEmitter.Takes(call.Target, ref context))
+        {
+            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, site, IterationMaskEmitter.ImplicitCall);
+        }
+
         // [WHY] The same resolver as the declaration, so the call names the renamed (and overload-numbered) function.
         CppNameResolver.AppendSymbolName(call.Target, ref context);
         using (writer.Parentheses())

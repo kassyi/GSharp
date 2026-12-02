@@ -109,6 +109,7 @@ public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerR
         if (symbol is IMethodSymbol method && CppNameResolver.IsEmittedDeviceFunction(method, context.Emitter.Dialect))
         {
             DynamicSharedMemoryEmitter.FailIfReferencedWithoutCall(node, method, ref context);
+            IterationMaskEmitter.FailIfReferencedWithoutCall(node, method, ref context);
             NonNullProofEmitter.FailIfReferencedWithoutCall(node, method, ref context);
             SuspendingCallReference.FailIfReferencedWithoutCall(node, method, ref context);
             context.Emitter.Writer.AppendCppName(CppNameResolver.Resolve(method, method.Name, context.Emitter.Dialect));
@@ -156,6 +157,7 @@ public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerR
         }
 
         DynamicSharedMemoryEmitter.FailIfReferencedWithoutCall(node, extension, ref context);
+        IterationMaskEmitter.FailIfReferencedWithoutCall(node, extension, ref context);
         if (!SuspendingCallReference.FailIfReferencedWithoutCall(node, extension, ref context))
         {
             WriteBoundExtensionLambda(node.Expression, method, extension, ref context);
