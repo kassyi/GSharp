@@ -20,8 +20,13 @@ internal static class StructTranspiler
         {
             if (placement == StructBodyPlacement.Definition)
             {
-                // The bodies of a struct of a cycle: functions, which no pack of the definition applies to
-                StructDefinitionEmitter.WriteStandardStructDefinition(structSym, ref context, placement);
+                // The bodies of a struct of a cycle: functions, which no pack of the definition applies to. An inline
+                // array struct has none: its definition is written whole in the declaration stage
+                if (structSym.GetAttribute(KnownAttributes.InlineArray) == null)
+                {
+                    StructDefinitionEmitter.WriteStandardStructDefinition(structSym, ref context, placement);
+                }
+
                 return;
             }
 

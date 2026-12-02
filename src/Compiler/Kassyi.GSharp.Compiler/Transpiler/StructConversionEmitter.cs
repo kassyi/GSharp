@@ -72,8 +72,21 @@ internal static class StructConversionEmitter
         if (structSym.IsRefLikeType)
         {
             // The members of a ref struct are declared in the definition whichever the placement; the functions and the
-            // member definitions come with the bodies
-            if (placement != StructBodyPlacement.Declaration)
+            // member definitions come with the bodies, and a function is declared before them, for a body of another
+            // struct of the cycle that calls it
+            if (placement == StructBodyPlacement.Declaration)
+            {
+                foreach (var member in structSym.GetMembers())
+                {
+                    if (member is IMethodSymbol conversion &&
+                        HasRefStructConversionBody(conversion, compilation) &&
+                        TryGetConversionDeclaration(conversion, out var declaration))
+                    {
+                        WriteOperatorFunction(conversion, declaration, ref context, placement);
+                    }
+                }
+            }
+            else
             {
                 WriteRefStructConversions(structSym, ref context);
             }

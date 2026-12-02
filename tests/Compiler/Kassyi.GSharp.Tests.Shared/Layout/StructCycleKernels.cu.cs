@@ -114,6 +114,9 @@ public struct RingC
 public struct CycleArray
 {
     private CycleBack _first;
+
+    // A computed property of an inline array struct: the definition stage does not declare accessors for it
+    public int Tag => 7;
 }
 
 public struct CycleHolder

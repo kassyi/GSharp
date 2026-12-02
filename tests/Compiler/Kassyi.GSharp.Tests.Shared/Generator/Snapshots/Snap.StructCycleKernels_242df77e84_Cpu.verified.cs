@@ -31,15 +31,15 @@ public partial class StructCycleKernels
 {
 private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2134314354u, "StructCycleKernels.cs", 141, 9, "InlineArrayCycleKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2033041779u, "StructCycleKernels.cs", 148, 40, "GetterCycleKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(297946434u, "StructCycleKernels.cs", 149, 9, "GetterCycleKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(207676038u, "StructCycleKernels.cs", 156, 9, "ConstructorCycleKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(749872841u, "StructCycleKernels.cs", 156, 35, "ConstructorCycleKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1171589451u, "StructCycleKernels.cs", 163, 41, "ConversionCycleKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1926707270u, "StructCycleKernels.cs", 165, 9, "ConversionCycleKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(798436830u, "StructCycleKernels.cs", 172, 9, "ThreeWayConstructorCycleKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1416883241u, "StructCycleKernels.cs", 172, 31, "ThreeWayConstructorCycleKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(151247294u, "StructCycleKernels.cs", 144, 9, "InlineArrayCycleKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(880881163u, "StructCycleKernels.cs", 151, 40, "GetterCycleKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1896515910u, "StructCycleKernels.cs", 152, 9, "GetterCycleKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1683616318u, "StructCycleKernels.cs", 159, 9, "ConstructorCycleKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1207418947u, "StructCycleKernels.cs", 159, 35, "ConstructorCycleKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1851447409u, "StructCycleKernels.cs", 166, 41, "ConversionCycleKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1525593670u, "StructCycleKernels.cs", 168, 9, "ConversionCycleKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1617768578u, "StructCycleKernels.cs", 175, 9, "ThreeWayConstructorCycleKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1262895507u, "StructCycleKernels.cs", 175, 31, "ThreeWayConstructorCycleKernel", "G#: a null array is read"),
 };
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -107,9 +107,6 @@ __device__ inline __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__CycleHolder
 return __gsharp_type<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__CycleHolder>();
 }
 #endif
-#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__CycleArray_BODIES__
-#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__CycleArray_BODIES__
-#endif
 #ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__CycleHolder_BODIES__
 #define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__CycleHolder_BODIES__
 __device__ inline __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__CycleBack __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__CycleHolder::__gsharp_mb_Make() const {
@@ -137,7 +134,7 @@ __gsharp_switch_1_state_0:
 int __gsharp_id_1_tid = (int)threadIdx.x;
 auto __gsharp_id_2_holder = __gsharp_type<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__CycleHolder>();
 __gsharp_id_2_holder.__gsharp_mb_Items[1]=__gsharp_id_2_holder.__gsharp_mb_Make();
-__gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 2134314354u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_2_holder.__gsharp_mb_Items[1].__gsharp_mb_V,__gsharp_id_2_holder.__gsharp_mb_Items[0].__gsharp_mb_V),__gsharp_id_1_tid);
+__gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 151247294u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_2_holder.__gsharp_mb_Items[1].__gsharp_mb_V,__gsharp_id_2_holder.__gsharp_mb_Items[0].__gsharp_mb_V),__gsharp_id_1_tid);
 __gsharp_state=-1;
 return;
 }
@@ -490,9 +487,9 @@ __gsharp_switch_1_state_0:
 {
 int __gsharp_id_1_tid = (int)threadIdx.x;
 auto __gsharp_id_2_cart = ([&]() {
-__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__ProbeCart __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_X = __gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 2033041779u); return __gsharp_tmp; }
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__ProbeCart __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_X = __gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 880881163u); return __gsharp_tmp; }
 ());
-__gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 297946434u)=__gsharp_id_2_cart.__gsharp_mb_Polar().__gsharp_mb_Cart().__gsharp_mb_X;
+__gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 1896515910u)=__gsharp_id_2_cart.__gsharp_mb_Polar().__gsharp_mb_Cart().__gsharp_mb_X;
 __gsharp_state=-1;
 return;
 }
@@ -860,7 +857,7 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 int __gsharp_id_1_tid = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 207676038u)=__gsharp_ctor_Kassyi__GSharp__Tests__Shared__Layout__CtorFirst(__gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 749872841u)).__gsharp_mb_V;
+__gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 1683616318u)=__gsharp_ctor_Kassyi__GSharp__Tests__Shared__Layout__CtorFirst(__gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 1207418947u)).__gsharp_mb_V;
 __gsharp_state=-1;
 return;
 }
@@ -1207,10 +1204,10 @@ __gsharp_switch_1_state_0:
 {
 int __gsharp_id_1_tid = (int)threadIdx.x;
 auto __gsharp_id_2_first = ([&]() {
-__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__ConvFirst __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_V = __gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 1171589451u); return __gsharp_tmp; }
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__ConvFirst __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_V = __gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 1851447409u); return __gsharp_tmp; }
 ());
 auto __gsharp_id_3_second = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__ConvFirst__op_uExplicit(__gsharp_id_2_first);
-__gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 1926707270u)=(__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__ConvSecond__op_uExplicit(__gsharp_id_3_second)).__gsharp_mb_V;
+__gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 1525593670u)=(__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__ConvSecond__op_uExplicit(__gsharp_id_3_second)).__gsharp_mb_V;
 __gsharp_state=-1;
 return;
 }
@@ -1613,7 +1610,7 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 int __gsharp_id_1_tid = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 798436830u)=__gsharp_ctor_Kassyi__GSharp__Tests__Shared__Layout__RingA(__gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 1416883241u)).__gsharp_mb_V;
+__gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 1617768578u)=__gsharp_ctor_Kassyi__GSharp__Tests__Shared__Layout__RingA(__gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 1262895507u)).__gsharp_mb_V;
 __gsharp_state=-1;
 return;
 }
