@@ -81,7 +81,7 @@ Each stage lists the folder, the type to open first, what goes in and out, and t
 
 - Folder: `Ir/Sequencing/`. Open `IrSequencer.Sequence`.
 - C# evaluates operands left to right; a C++ expression does not promise that, and C++17 evaluates the right side of an assignment first. The pass finds operands whose C# order would be lost and moves them into an `IrSequence` node: temporaries declared and assigned in order, then the value. Operands that do not interfere are left in place, so the output stays as dense as the source.
-- Example. `a[i++] = f(i);` must run `a`, then `i++`, then `f(i)` (which sees the new `i`), then the store. Because the target writes `i` and the value reads it, the pass moves the array, the index and the value into temporaries in that order and then stores. `a[i] = f(j);` has no interference and is untouched.
+- Example. `a[i++] = f(i);` must run `a`, then `i++`, then `f(i)` (which sees the new `i`), then the store. Because the target writes `i` and the value reads it, the pass evaluates the operands that would otherwise run out of order into temporaries, in C# order, and then stores. `a[i] = f(j);` has no interference and is untouched.
 - The pass reads a decided tree and makes no decision of its own. Whether two operands interfere comes from the effects of the original operands, by the rule the syntax path uses (`OperandEvaluationOrder.LastSpilledOperand`, reached through `IrSequenceGate`), so the IR holds no second copy of it.
 - Check: `IrSequenceInvariants.Verify` (each temporary is declared once, in order, with the type of its initializer; the shapes a writer reads).
 
@@ -153,7 +153,7 @@ Tests of the IR are mostly agreements with the syntax route, which is the oracle
 | Opaque coverage | `IrCoverageTests`, `IrOpaqueCoverage.expected.yml` | The nodes the builder keeps opaque, per method; also builds every method and runs `IrInvariants` |
 | Agreement of decisions | `IrNullAgreementComparer`, `IrSequenceAgreementTests`, `IrSpillEquivalence` | Decisions, sequences and split plans against the syntax passes they replace |
 
-An expected file is rebuilt by the test on every run, and any difference fails it. A pull request that teaches a writer a form therefore changes the expected files, and the diff of those files is the review of what became supported. The same rule holds for a method: a new test case changes only its own lines.
+An expected file is rebuilt by the test on every run, and any difference fails it. A pull request that teaches a writer a form therefore changes the expected files, and the diff of those files is the review of what became supported. The files count the whole corpus, so a pull request that only adds test cases also moves their totals; regenerate them from the test and check that only the counts the new cases explain have changed.
 
 The layer gate is `CompilerLayerArchitectureTests`. `Ir/`, `Semantics/`, `Dialects/` and `Backends/` must hold no direct reference to a type or extension method declared in `Transpiler/` or `Lowering/`. References that reach them through other folders, such as `Analysis/`, are listed in `CompilerLayerIndirect.expected.yml` and may only shrink.
 
