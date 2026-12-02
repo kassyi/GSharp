@@ -80,42 +80,44 @@ public class PackedVectorLayoutTests
         Assert.Equal((13, 1, 1), (cuda.Device.Size, cuda.Device.Alignment, cuda.DeviceFields[1].Offset));
     }
 
-    // The vector types that nvcc declares with __builtin_align__ are those wider than their element (float2, float4,
-    // int2, int4, uint2, uint4, double2, double4, longlong2, longlong4, ulonglong2, ulonglong4), and the System.Numerics
-    // types that map to float2 and float4
+    // The alignments are those of vector_types.h: float2, int2 and uint2 8; float4, int4 and uint4 16; double2 16;
+    // longlong2 and ulonglong2 16; double4, longlong4 and ulonglong4 16 (__builtin_align__(16)); the three-component
+    // types keep the alignment of their element and Pack lowers them (floor 1). The expected values are written out so
+    // that a wrong mapping cannot make the test agree with itself
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("Kassyi.GSharp.Core.Float2", 4)]
-    [InlineData("Kassyi.GSharp.Core.Float3", 4)]
-    [InlineData("Kassyi.GSharp.Core.Float4", 4)]
-    [InlineData("Kassyi.GSharp.Core.Int2", 4)]
-    [InlineData("Kassyi.GSharp.Core.Int3", 4)]
-    [InlineData("Kassyi.GSharp.Core.Int4", 4)]
-    [InlineData("Kassyi.GSharp.Core.UInt2", 4)]
-    [InlineData("Kassyi.GSharp.Core.UInt3", 4)]
-    [InlineData("Kassyi.GSharp.Core.UInt4", 4)]
-    [InlineData("Kassyi.GSharp.Core.Double2", 8)]
-    [InlineData("Kassyi.GSharp.Core.Double3", 8)]
-    [InlineData("Kassyi.GSharp.Core.Double4", 8)]
-    [InlineData("Kassyi.GSharp.Core.Long2", 8)]
-    [InlineData("Kassyi.GSharp.Core.Long3", 8)]
-    [InlineData("Kassyi.GSharp.Core.Long4", 8)]
-    [InlineData("Kassyi.GSharp.Core.ULong2", 8)]
-    [InlineData("Kassyi.GSharp.Core.ULong3", 8)]
-    [InlineData("Kassyi.GSharp.Core.ULong4", 8)]
-    [InlineData("System.Numerics.Vector2", 4)]
-    [InlineData("System.Numerics.Vector3", 4)]
-    [InlineData("System.Numerics.Vector4", 4)]
-    public void CudaDialect_ForcedAlignTypes_AreTheVectorTypesWiderThanTheirElements(
+    [InlineData("Kassyi.GSharp.Core.Float2", 8, 8)]
+    [InlineData("Kassyi.GSharp.Core.Float3", 4, 1)]
+    [InlineData("Kassyi.GSharp.Core.Float4", 16, 16)]
+    [InlineData("Kassyi.GSharp.Core.Int2", 8, 8)]
+    [InlineData("Kassyi.GSharp.Core.Int3", 4, 1)]
+    [InlineData("Kassyi.GSharp.Core.Int4", 16, 16)]
+    [InlineData("Kassyi.GSharp.Core.UInt2", 8, 8)]
+    [InlineData("Kassyi.GSharp.Core.UInt3", 4, 1)]
+    [InlineData("Kassyi.GSharp.Core.UInt4", 16, 16)]
+    [InlineData("Kassyi.GSharp.Core.Double2", 16, 16)]
+    [InlineData("Kassyi.GSharp.Core.Double3", 8, 1)]
+    [InlineData("Kassyi.GSharp.Core.Double4", 16, 16)]
+    [InlineData("Kassyi.GSharp.Core.Long2", 16, 16)]
+    [InlineData("Kassyi.GSharp.Core.Long3", 8, 1)]
+    [InlineData("Kassyi.GSharp.Core.Long4", 16, 16)]
+    [InlineData("Kassyi.GSharp.Core.ULong2", 16, 16)]
+    [InlineData("Kassyi.GSharp.Core.ULong3", 8, 1)]
+    [InlineData("Kassyi.GSharp.Core.ULong4", 16, 16)]
+    [InlineData("System.Numerics.Vector2", 8, 8)]
+    [InlineData("System.Numerics.Vector3", 4, 1)]
+    [InlineData("System.Numerics.Vector4", 16, 16)]
+    public void CudaDialect_VectorTypes_HaveTheAlignmentOfTheCudaHeaders(
         string typeName,
-        int elementAlignment)
+        int expectedAlignment,
+        int expectedPackFloor)
     {
         var compilation = RoslynTestUtility.CreateCompilation("public struct Unused { }");
         var type = GetType(compilation, typeName);
 
         Assert.True(s_cudaDialect.TryGetTypeLayout(type, out var layout));
 
-        Assert.Equal(layout.Alignment > elementAlignment ? layout.Alignment : 1, layout.PackFloor);
+        Assert.Equal((expectedAlignment, expectedPackFloor), (layout.Alignment, layout.PackFloor));
     }
 
     private static INamedTypeSymbol GetType(Compilation compilation, string name) =>
