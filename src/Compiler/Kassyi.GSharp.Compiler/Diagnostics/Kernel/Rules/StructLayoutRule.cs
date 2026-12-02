@@ -208,7 +208,8 @@ internal sealed class StructLayoutRule :
         return true;
     }
 
-    // [WHY] A struct that holds itself by value is CS0523, which no field order fixes, so the advice is left out
+    // [WHY] A struct that holds itself by value is CS0523, which no field order fixes, so the advice is left out. No field
+    // order fixes a tuple either (the runtime always lays it out): the advice names a struct instead
     private static void ReportConverted(ITypeSymbol type, SyntaxNode typeSyntax, ref ValidationContext context)
     {
         var difference = TransferClassifier.DescribeLayoutDifference(type, context.Dialect, out var holdsItself);
@@ -217,7 +218,10 @@ internal sealed class StructLayoutRule :
             typeSyntax,
             TypeLayoutCalculator.FormatTypeName(type),
             difference,
-            holdsItself ? "" : " Reorder the fields or avoid array fields to transfer them as one block.");
+            holdsItself ? ""
+            : type.UnwrapNullable() is INamedTypeSymbol { IsTupleType: true }
+                ? " Use a struct with the same fields to transfer them as one block."
+                : " Reorder the fields or avoid array fields to transfer them as one block.");
     }
 
     // The element of the first [InlineArray] in the struct, its nested structs included, that is converted element by

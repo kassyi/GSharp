@@ -11,4 +11,16 @@ public static partial class TupleParameterManagedElementKernels
     {
         o[0] = entry.Id;
     }
+
+    // A struct field of a tuple type whose elements have a device form is laid out like any other field: no diagnostic
+    [GpuKernel]
+    public static void HolderKernel(TupleFieldHolder holder, long[] o)
+    {
+        o[0] = holder.Pair.Left + holder.Pair.Right;
+    }
+}
+
+public struct TupleFieldHolder
+{
+    public (int Left, long Right) Pair;
 }
