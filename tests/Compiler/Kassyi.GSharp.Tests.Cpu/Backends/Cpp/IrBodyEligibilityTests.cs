@@ -105,6 +105,9 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
         Assert.Contains(IrBodyIneligibility.UnsupportedForm, reasons);
     }
 
+    /// <summary>The scan of the corpus for the plain native route, made once for every test that reads it.</summary>
+    internal static IReadOnlyList<Entry> Entries => s_entries.Value;
+
     internal static string ExpectedFileFor(IrBodyRoute route) => $"IrEligibility.{route}.expected.yml";
 
     internal static IReadOnlyList<Entry> Scan(CppBodyProfile profile)
