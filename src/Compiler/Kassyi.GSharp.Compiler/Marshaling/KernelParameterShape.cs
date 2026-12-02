@@ -173,11 +173,12 @@ internal readonly record struct KernelParameterShape
     public bool IsCudaConvertedArray => IsArray && Cuda.ConvertedElementAotStructPath is not null;
 
     /// <summary>
-    /// Whether the parameter is a <c>T[]</c> passed by value, which another such argument or a struct field may hold as
-    /// well: the launchers then give every holder the same array (one device region on CUDA, #721). Only a <c>T[]</c> has
-    /// an identity to compare; a span or a segment over an array is a slice, whose overlaps are #857.
+    /// Whether the parameter is a <c>T[]</c> passed by value, or a <c>ref</c> / <c>out</c> one (whose array the launcher
+    /// passes as a value or through a slot), which another such argument or a struct field may hold as well: the
+    /// launchers then give every holder the same array (one device region on CUDA, #721). Only a <c>T[]</c> has an
+    /// identity to compare; a span or a segment over an array is a slice, whose overlaps are #857.
     /// </summary>
-    public bool IsSharableArray => IsArray && Container == ArrayContainerKind.Array && !IsByRef;
+    public bool IsSharableArray => IsArray && Container == ArrayContainerKind.Array && !IsInReference;
 
     /// <summary>
     /// Whether the CUDA launcher's <c>Marshal_</c> calls for this parameter copy arrays: a user struct with

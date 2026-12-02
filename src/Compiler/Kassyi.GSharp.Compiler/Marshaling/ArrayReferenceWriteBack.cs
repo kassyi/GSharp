@@ -33,6 +33,59 @@ internal static class ArrayReferenceWriteBack
             .AsStackEnumerable()
             .Any(static shape => shape.IsArrayReference);
 
+    /// <summary>
+    /// Whether the caller may pass one variable for parameters <paramref name="first"/> and <paramref name="second"/>,
+    /// both <c>ref</c> / <c>out</c> arrays: C# passes one variable only to parameters of one type.
+    /// </summary>
+    public static bool MayBeSameVariable(in KernelParameterShape first, in KernelParameterShape second) =>
+        first.IsArray && second.IsArray && first.RefKind is RefKind.Ref or RefKind.Out &&
+        second.RefKind is RefKind.Ref or RefKind.Out && first.Container == second.Container &&
+        first.ElementTypeName == second.ElementTypeName && first.IsNullableValue == second.IsNullableValue;
+
+    /// <summary>
+    /// Whether slot parameter <paramref name="ordinal"/> may take the slot of an earlier slot parameter, when the caller
+    /// passes one variable for both (<see cref="MayBeSameVariable"/>).
+    /// </summary>
+    public static bool SharesSlot(in KernelHostModel kernel, int ordinal)
+    {
+        var parameters = kernel.Parameters;
+        if (!parameters[ordinal].IsArrayReference)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < ordinal; i++)
+        {
+            if (parameters[i].IsArrayReference && MayBeSameVariable(parameters[i], parameters[ordinal]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Unsafe.AreSame(ref <name>, ref <earlier>) ? <earlier slot> : ... : <own slot>
+    // [WHY] In C# an assignment through either parameter is what the other reads, so both pass one slot; the
+    // comparison of the two references is the only cost, and only for parameters of one type
+    private static void WriteSlotChoice(SourceWriter writer, in KernelHostModel kernel, int ordinal,
+        Func<KernelParameterShape, string> slot)
+    {
+        var parameters = kernel.Parameters;
+        var shape = parameters[ordinal];
+        for (var i = 0; i < ordinal; i++)
+        {
+            var earlier = parameters[i];
+            if (earlier.IsArrayReference && MayBeSameVariable(earlier, shape))
+            {
+                writer.Append(
+                    $"{HostTypeNames.Unsafe}.AreSame(ref {shape.Identifier}, ref {earlier.Identifier}) ? {slot(earlier)} : ");
+            }
+        }
+
+        writer.Append(slot(shape));
+    }
+
     // ArrayReferenceMatch.ThrowIfCapturing(hStream, "<kernel>", "<first slot parameter>");
     /// <summary>
     /// Rejects a CUDA launch with a slot on a stream that is being captured into a CUDA graph, before anything is
@@ -169,12 +222,36 @@ internal static class ArrayReferenceWriteBack
         writer.AppendLine($"{KernelLaunchEmitter.KernelParams}[{paramIndex}] = &{slot};");
     }
 
+    // IntPtr __gsharp_slot_at_<n> = Unsafe.AreSame(ref <name>, ref <earlier>) ? __gsharp_slot_<earlier> : __gsharp_slot_<n>;
+    // __gsharp_kernel_params[<n>] = &__gsharp_slot_at_<n>;
+    /// <summary>
+    /// Gives each CUDA slot parameter that the caller may have passed the variable of an earlier one for the slot of
+    /// that one when it did (<see cref="SharesSlot"/>), after every slot is written.
+    /// </summary>
+    public static void WriteCudaSlotSharing(SourceWriter writer, in KernelHostModel kernel)
+    {
+        for (var i = 0; i < kernel.Parameters.Length; i++)
+        {
+            if (!SharesSlot(kernel, i))
+            {
+                continue;
+            }
+
+            var shared = KernelHostNames.GetLocal(LauncherLocal.SharedReferenceSlot, kernel.Parameters[i]);
+            writer.Append($"{IntPtrType} {shared} = ");
+            WriteSlotChoice(writer, kernel, i, static shape => KernelHostNames.GetLocal(LauncherLocal.ReferenceSlot, shape));
+            writer.AppendLine(";");
+            writer.AppendLine($"{KernelLaunchEmitter.KernelParams}[{i}] = &{shared};");
+        }
+    }
+
     // IntPtr* __gsharp_back_<n> = stackalloc IntPtr[2 or 3]; <copy of the slot into it>
     /// <summary>Reads every slot of a CUDA launch back to the host, after the launch and the copies of the elements.</summary>
     public static void WriteCudaReadBack(SourceWriter writer, in KernelHostModel kernel)
     {
-        foreach (var shape in kernel.Parameters)
+        for (var i = 0; i < kernel.Parameters.Length; i++)
         {
+            var shape = kernel.Parameters[i];
             if (!shape.IsArrayReference)
             {
                 continue;
@@ -182,11 +259,12 @@ internal static class ArrayReferenceWriteBack
 
             var back = KernelHostNames.GetLocal(LauncherLocal.ReferenceReadBack, shape);
             var bytes = SlotBytes(shape);
+            var slot = KernelHostNames.GetLocal(
+                SharesSlot(kernel, i) ? LauncherLocal.SharedReferenceSlot : LauncherLocal.ReferenceSlot, shape);
             writer.AppendLine($"// Read back ref/out array: {shape.Identifier}");
             writer.AppendLine($"{IntPtrType}* {back} = stackalloc {IntPtrType}[{bytes / 8}];");
             KernelLaunchEmitter.WriteSynchronizedCopy(writer, KernelLaunchEmitter.CopyDirection.DeviceToHost,
-                $"({IntPtrType}){back}", KernelHostNames.GetLocal(LauncherLocal.ReferenceSlot, shape),
-                bytes.ToString(CultureInfo.InvariantCulture));
+                $"({IntPtrType}){back}", slot, bytes.ToString(CultureInfo.InvariantCulture));
         }
     }
 
@@ -258,6 +336,38 @@ internal static class ArrayReferenceWriteBack
 
             writer.AppendLine(";");
         }
+
+        WriteCpuSlotSharing(writer, kernel);
+    }
+
+    // <slot type>* __gsharp_slot_at_<n> = Unsafe.AreSame(ref <name>, ref <earlier>) ? &<earlier slot> : &<own slot>;
+    // The native call passes it for a parameter that SharesSlot, and the slot is read back through it
+    private static void WriteCpuSlotSharing(SourceWriter writer, in KernelHostModel kernel)
+    {
+        for (var i = 0; i < kernel.Parameters.Length; i++)
+        {
+            if (!SharesSlot(kernel, i))
+            {
+                continue;
+            }
+
+            var shape = kernel.Parameters[i];
+            var type = shape.IsNullableValue ? $"global::System.Nullable<{ArrayProxyType}>" : ArrayProxyType;
+            writer.Append($"{type}* {KernelHostNames.GetLocal(LauncherLocal.SharedReferenceSlot, shape)} = ");
+            WriteSlotChoice(writer, kernel, i, static slotShape => "&" + CpuSlot(slotShape));
+            writer.AppendLine(";");
+        }
+    }
+
+    // <slot> = *__gsharp_slot_at_<n>;   for each slot that SharesSlot, after the native call
+    private static void WriteCpuSharedSlotReads(SourceWriter writer, in KernelHostModel kernel)
+    {
+        for (var i = 0; i < kernel.Parameters.Length; i++)
+        {
+            var shape = kernel.Parameters[i];
+            writer.AppendLineIf(SharesSlot(kernel, i),
+                $"{CpuSlot(shape)} = *{KernelHostNames.GetLocal(LauncherLocal.SharedReferenceSlot, shape)};");
+        }
     }
 
     /// <summary>
@@ -267,6 +377,7 @@ internal static class ArrayReferenceWriteBack
     public static void WriteCpuAssignments(SourceWriter writer, in KernelHostModel kernel,
         in CpuNativeArgumentPlan arguments, bool isPointerLauncher)
     {
+        WriteCpuSharedSlotReads(writer, kernel);
         if (isPointerLauncher)
         {
             foreach (var shape in kernel.Parameters)

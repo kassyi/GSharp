@@ -190,9 +190,10 @@ internal readonly struct LaunchAliasPlan
         return sources.ToImmutable();
     }
 
-    // An array-like argument passed by value, or a scalar or struct passed by ref / out
+    // An array-like argument passed by value or by ref / out (the launcher passes its array as a value or through a
+    // slot), or a scalar or struct passed by ref / out
     private static bool IsCandidate(in KernelParameterShape shape) =>
-        shape.IsArray ? !shape.IsByRef : shape.IsByRef;
+        shape.IsArray ? !shape.IsInReference : shape.IsByRef;
 
     // An array of elements, or a struct by reference, that the launcher of the dialect converts through a shadow
     private static bool IsConverted(in KernelParameterShape shape, ITranspilerDialect dialect) =>

@@ -29,6 +29,13 @@ internal static class CpuNativeCallEmitter
             for (var i = 0; i < parameters.Length; i++)
             {
                 writer.Append(", ");
+                if (ArrayReferenceWriteBack.SharesSlot(kernel, i))
+                {
+                    // The slot of an earlier parameter when the caller passed one variable for both
+                    writer.Append(KernelHostNames.GetLocal(LauncherLocal.SharedReferenceSlot, parameters[i]));
+                    continue;
+                }
+
                 WriteArgument(writer, parameters[i], arguments.Arguments[i]);
             }
 

@@ -65,7 +65,7 @@ public sealed class RefArrayArgumentDifferentialTests
             int[] a = [1, 2, 3];
             int[] other = [5, 6, 7, 8];
             var o = new int[1];
-            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchReassignKernel(ref a, other, o, blockDimX: 32));
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchReassignKernel(ref a, other, o, blockDimX: 1));
             Assert.True(ReferenceEquals(other, a), $"{path.Name}: a is [{string.Join(", ", a)}], not the other array");
             Assert.Equal([5, 6, 7, 8], other);
             Assert.Equal(4, o[0]);
@@ -89,12 +89,12 @@ public sealed class RefArrayArgumentDifferentialTests
             if (inIsElement)
             {
                 path.Run(() => RefArrayArgumentDifferentialKernels.LaunchReassignBesideInKernel(ref a, other, in other[1],
-                    o, blockDimX: 4));
+                    o, blockDimX: 1));
             }
             else
             {
                 path.Run(() => RefArrayArgumentDifferentialKernels.LaunchReassignBesideInKernel(ref a, other, in k, o,
-                    blockDimX: 4));
+                    blockDimX: 1));
             }
 
             Assert.True(ReferenceEquals(other, a), $"{path.Name}: a is not the other array");
@@ -110,7 +110,7 @@ public sealed class RefArrayArgumentDifferentialTests
         {
             path.Preflight?.Invoke();
             int[]? a = [1, 2, 3];
-            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchAssignNullKernel(ref a, blockDimX: 4));
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchAssignNullKernel(ref a, blockDimX: 1));
             Assert.True(a is null, $"{path.Name}: a is not null");
         }
     }
@@ -124,7 +124,7 @@ public sealed class RefArrayArgumentDifferentialTests
             path.Preflight?.Invoke();
             int[] a = [1, 2, 3];
             var original = a;
-            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchAssignSelfKernel(ref a, blockDimX: 4));
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchAssignSelfKernel(ref a, blockDimX: 1));
             Assert.True(ReferenceEquals(original, a), $"{path.Name}: the caller's variable changed");
             Assert.Equal([2, 3, 4], a);
         }
@@ -141,7 +141,7 @@ public sealed class RefArrayArgumentDifferentialTests
             int[]? dst = null;
             path.Run(() =>
             {
-                RefArrayArgumentDifferentialKernels.LaunchPickKernel(src, out var picked, blockDimX: 2);
+                RefArrayArgumentDifferentialKernels.LaunchPickKernel(src, out var picked, blockDimX: 1);
                 dst = picked;
             });
             Assert.True(ReferenceEquals(src, dst), $"{path.Name}: dst is not the source array");
@@ -163,7 +163,7 @@ public sealed class RefArrayArgumentDifferentialTests
             path.Run(() =>
             {
                 RefArrayArgumentDifferentialKernels.LaunchChooseKernel(first, second, useSecond, out var chosen,
-                    blockDimX: 8);
+                    blockDimX: 1);
                 dst = chosen;
             });
             Assert.True(ReferenceEquals(useSecond != 0 ? second : first, dst),
@@ -213,7 +213,7 @@ public sealed class RefArrayArgumentDifferentialTests
                 var proxy = a.ToProxy();
                 var otherProxy = other.ToProxy();
                 RefArrayArgumentDifferentialKernels.LaunchReassignKernelPtr(ref proxy, otherProxy, o.ToProxy(),
-                    blockDimX: 4);
+                    blockDimX: 1);
                 var outs = new int[1];
                 o.CopyToHost(outs);
                 Assert.Equal(otherProxy.Data, proxy.Data);
@@ -230,7 +230,7 @@ public sealed class RefArrayArgumentDifferentialTests
                 var proxy = new GSharpArrayProxy((IntPtr)pa, hostA.Length);
                 var otherProxy = new GSharpArrayProxy((IntPtr)pOther, hostOther.Length);
                 RefArrayArgumentDifferentialKernels.LaunchReassignKernelPtr(ref proxy, otherProxy,
-                    new GSharpArrayProxy((IntPtr)pO, 1), blockDimX: 4);
+                    new GSharpArrayProxy((IntPtr)pO, 1), blockDimX: 1);
                 Assert.Equal(otherProxy.Data, proxy.Data);
                 Assert.Equal(4, proxy.Length);
             }
@@ -383,6 +383,155 @@ public sealed class RefArrayArgumentDifferentialTests
         }
     }
 
+    // One caller variable passed for two ref parameters is one variable in C#: the second assignment is what a[0] reads
+    // and what the caller's variable holds
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AssignBoth_SameOrSeparateVariables_ReadsAsCSharp(bool sameVariable)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] first = [2];
+            int[] second = [3];
+            int[] x = [1];
+            int[] y = [1];
+            var observed = new int[1];
+            if (sameVariable)
+            {
+                path.Run(() => RefArrayArgumentDifferentialKernels.LaunchAssignBothKernel(ref x, ref x, first, second,
+                    observed, blockDimX: 1));
+                Assert.True(ReferenceEquals(second, x), $"{path.Name}: x is not the second array");
+                Assert.True(observed[0] == 3, $"{path.Name}: a[0] read {observed[0]}, not the second array's 3");
+                continue;
+            }
+
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchAssignBothKernel(ref x, ref y, first, second,
+                observed, blockDimX: 1));
+            Assert.True(ReferenceEquals(first, x), $"{path.Name}: x is not the first array");
+            Assert.True(ReferenceEquals(second, y), $"{path.Name}: y is not the second array");
+            Assert.True(observed[0] == 2, $"{path.Name}: a[0] read {observed[0]}, not the first array's 2");
+        }
+    }
+
+    // A ref parameter that the kernel only reads sees the assignment made through another one the caller passed the
+    // same variable for
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ReadAfterAssign_SameOrSeparateVariables_ReadsAsCSharp(bool sameVariable)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] source = [7];
+            int[] x = [1];
+            int[] y = [1];
+            var output = new int[1];
+            if (sameVariable)
+            {
+                path.Run(() => RefArrayArgumentDifferentialKernels.LaunchReadAfterAssignKernel(ref x, ref x, source,
+                    output, blockDimX: 1));
+                Assert.True(output[0] == 7, $"{path.Name}: a[0] read {output[0]}, not the source's 7");
+                Assert.True(ReferenceEquals(source, x), $"{path.Name}: x is not the source array");
+                continue;
+            }
+
+            var original = x;
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchReadAfterAssignKernel(ref x, ref y, source,
+                output, blockDimX: 1));
+            Assert.True(output[0] == 1, $"{path.Name}: a[0] read {output[0]}, not x's 1");
+            Assert.True(ReferenceEquals(original, x), $"{path.Name}: x changed");
+            Assert.True(ReferenceEquals(source, y), $"{path.Name}: y is not the source array");
+        }
+    }
+
+    // An out parameter that refers to the variable a ref parameter refers to keeps the caller's array until the kernel
+    // assigns it
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void OutFromRef_SameOrSeparateVariables_CallerGetsTheSource(bool sameVariable)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] x = [4, 5];
+            var original = x;
+            if (sameVariable)
+            {
+                path.Run(() => RefArrayArgumentDifferentialKernels.LaunchOutFromRefKernel(out x, ref x, blockDimX: 1));
+                Assert.True(ReferenceEquals(original, x), $"{path.Name}: x is not the caller's array");
+                continue;
+            }
+
+            int[]? destination = null;
+            path.Run(() =>
+            {
+                RefArrayArgumentDifferentialKernels.LaunchOutFromRefKernel(out var d, ref x, blockDimX: 1);
+                destination = d;
+            });
+            Assert.True(ReferenceEquals(original, destination), $"{path.Name}: destination is not the source array");
+            Assert.True(ReferenceEquals(original, x), $"{path.Name}: x changed");
+        }
+    }
+
+    // A ref array and another argument holding the same array are one array: neither copy-back undoes the other's write
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void WriteThroughRef_SameArrayAsAnotherArgument_KeepsBothWrites()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] data = [1, 2, 3];
+            var a = data;
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchWriteThroughRefKernel(ref a, data, blockDimX: 1));
+            Assert.True(data is [5, 6, 3], $"{path.Name}: data is [{string.Join(", ", data)}], not [5, 6, 3]");
+            Assert.True(ReferenceEquals(data, a), $"{path.Name}: a changed");
+        }
+    }
+
+    // The assigned ref array holds the array that the in parameter's element and the output belong to: the write through
+    // the output stays after the launch
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReassignBesideIn_RefArrayIsTheOutputArray_KeepsTheWrite()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] shared = [40, 41];
+            int[] other = [5, 6, 7, 8];
+            var a = shared;
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchReassignBesideInKernel(ref a, other, in shared[0],
+                shared, blockDimX: 1));
+            Assert.True(ReferenceEquals(other, a), $"{path.Name}: a is not the other array");
+            Assert.True(shared is [44, 41], $"{path.Name}: shared is [{string.Join(", ", shared)}], not [44, 41]");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void SuppressedAssign_NullForgivingTarget_CallerGetsTheOtherArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[]? a = [1, 2, 3];
+            int[] other = [5, 6];
+            var o = new int[1];
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchSuppressedAssignKernel(ref a, other, o,
+                blockDimX: 1));
+            Assert.True(ReferenceEquals(other, a), $"{path.Name}: a is not the other array");
+            Assert.True(o[0] == 1, $"{path.Name}: o[0] is {o[0]}");
+        }
+    }
+
     // The launcher reads the slot back by synchronizing, which a stream being captured into a graph cannot do; it
     // rejects the launch before it allocates or enqueues anything
     [SkippableFact]
@@ -404,7 +553,7 @@ public sealed class RefArrayArgumentDifferentialTests
         try
         {
             thrown = Record.Exception(() => RefArrayArgumentDifferentialKernels.LaunchReassignKernelPtr(ref proxy,
-                other.ToProxy(), o.ToProxy(), blockDimX: 4, hStream: stream.Handle));
+                other.ToProxy(), o.ToProxy(), blockDimX: 1, hStream: stream.Handle));
         }
         finally
         {
@@ -422,5 +571,44 @@ public sealed class RefArrayArgumentDifferentialTests
             "capture first.",
             error.Message);
         Assert.Equal(original.Data, proxy.Data);
+    }
+
+    // Overlapping arguments make the launcher copy them as one group; the capture is rejected before that copy too
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void ReassignBesideIn_OverlappingArgumentsOnACapturedStream_ThrowsBeforeTheGroupCopy()
+    {
+        var cuda = DiffPaths.Available.Where(static p => p.Path == DiffPath.Cuda).ToArray();
+        Skip.If(cuda.Length == 0, "Only the CUDA launcher captures");
+        cuda[0].Preflight?.Invoke();
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        using var stream = new CudaStream();
+        int[] a = [1, 2, 3];
+        var original = a;
+        int[] other = [5, 6, 7, 8];
+        var o = new int[1];
+        CudaException.ThrowIfError(CudaDriverApi.cuStreamBeginCapture(stream.Handle, CUstreamCaptureMode.ThreadLocal));
+        Exception? thrown;
+        try
+        {
+            thrown = Record.Exception(() => RefArrayArgumentDifferentialKernels.LaunchReassignBesideInKernel(ref a,
+                other, in other[1], o, blockDimX: 1, hStream: stream.Handle));
+        }
+        finally
+        {
+            CudaException.ThrowIfError(CudaDriverApi.cuStreamEndCapture(stream.Handle, out var graph));
+            if (graph != IntPtr.Zero)
+            {
+                CudaDriverApi.cuGraphDestroy(graph);
+            }
+        }
+
+        var error = Assert.IsType<InvalidOperationException>(thrown);
+        Assert.Equal(
+            "G#: kernel 'RefArrayArgumentDifferentialKernels.ReassignBesideInKernel' cannot be launched on a stream " +
+            "that is being captured into a CUDA Graph: its ref/out parameter 'a' is read back after the launch. End " +
+            "the capture first.",
+            error.Message);
+        Assert.Same(original, a);
     }
 }

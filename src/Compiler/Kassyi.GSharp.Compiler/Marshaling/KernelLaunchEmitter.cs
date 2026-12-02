@@ -103,14 +103,16 @@ internal static class KernelLaunchEmitter
         in ArraySharingPlan plan, bool isDevicePtr, bool isCheckedBuild = false)
     {
         var kernelParamCount = WriteKernelParamsDeclaration(writer, kernel.Host);
+        // [WHY] Before the groups of overlapping arguments, which allocate and copy on the stream
+        ArrayReferenceWriteBack.WriteCudaCaptureCheck(writer, kernel.Host);
         AliasGroupEmitter.WriteCudaGroups(writer, plan);
         if (!isDevicePtr && CudaTwoFormsLaunchEmitter.HasTwoForms(kernel.Host))
         {
             CudaTwoFormsLaunchEmitter.WriteDynamicSelection(writer, kernel, plan);
         }
 
-        ArrayReferenceWriteBack.WriteCudaCaptureCheck(writer, kernel.Host);
         WriteParameterMarshals(writer, plan, isDevicePtr);
+        ArrayReferenceWriteBack.WriteCudaSlotSharing(writer, kernel.Host);
         AutoResultEmitter.WriteCudaMarshal(writer, kernel.Host, kernel.Host.Parameters.Length);
         // The epoch is the last slot, the grid scratch the one before it
         WriteGridScratchAllocation(writer, kernel.Host, kernelParamCount - 2);
@@ -1045,7 +1047,7 @@ internal static class KernelLaunchEmitter
                 $"if ({shadow} != null) {HostTypeNames.ArrayPoolShared}.Return({shadow});");
         }
 
-        var freesOwnRegion = shape.IsByRef || (shape.IsArray && !(plan.UsesTable && plan.IsShared(paramIndex)));
+        var freesOwnRegion = shape.IsArray ? !(plan.UsesTable && plan.IsShared(paramIndex)) : shape.IsByRef;
         if (!freesOwnRegion)
         {
             return;

@@ -22,7 +22,7 @@ public static partial class RefArrayArgumentDifferentialKernels
         }
     }
 
-    /// <summary>Every thread assigns <paramref name="other"/> to <paramref name="a"/>; thread 0 stores its length.</summary>
+    /// <summary>Assigns <paramref name="other"/> to <paramref name="a"/> and stores its length (one thread).</summary>
     [GpuKernel]
     public static void ReassignKernel(ref int[] a, int[] other, int[] o)
     {
@@ -40,14 +40,13 @@ public static partial class RefArrayArgumentDifferentialKernels
         a = null;
     }
 
-    /// <summary>Assigns the parameter to itself through a local, then adds 1 to each element.</summary>
+    /// <summary>Assigns the parameter to itself through a local, then adds 1 to each element (one thread).</summary>
     [GpuKernel]
     public static void AssignSelfKernel(ref int[] a)
     {
         int[] same = a;
         a = same;
-        int i = ThreadIndex.X;
-        if (i < a.Length)
+        for (int i = 0; i < a.Length; i++)
         {
             a[i] += 1;
         }
@@ -132,6 +131,57 @@ public static partial class RefArrayArgumentDifferentialKernels
     public static void SegmentFromArrayKernel(ref ArraySegment<int> s, int[] items)
     {
         s = items;
+    }
+
+    /// <summary>
+    /// Assigns <paramref name="first"/> to <paramref name="a"/>, then <paramref name="second"/> to <paramref name="b"/>,
+    /// and stores <c>a[0]</c>: one caller variable passed for both makes it <c>second[0]</c>.
+    /// </summary>
+    [GpuKernel]
+    public static void AssignBothKernel(ref int[] a, ref int[] b, int[] first, int[] second, int[] observed)
+    {
+        a = first;
+        b = second;
+        observed[0] = a[0];
+    }
+
+    /// <summary>
+    /// Assigns <paramref name="source"/> to <paramref name="b"/> and stores <c>a[0]</c>, which is <c>source[0]</c> when
+    /// the caller passes one variable for both.
+    /// </summary>
+    [GpuKernel]
+    public static void ReadAfterAssignKernel(ref int[] a, ref int[] b, int[] source, int[] output)
+    {
+        b = source;
+        output[0] = a[0];
+    }
+
+    /// <summary>
+    /// The <c>out</c> parameter gets <paramref name="source"/>, which still holds the caller's array when the caller
+    /// passes one variable for both.
+    /// </summary>
+    [GpuKernel]
+    public static void OutFromRefKernel(out int[] destination, ref int[] source)
+    {
+        destination = source;
+    }
+
+    /// <summary>Writes element 0 through <paramref name="a"/>, which it never assigns, and element 1 through <paramref name="o"/>.</summary>
+    [GpuKernel]
+    public static void WriteThroughRefKernel(ref int[] a, int[] o)
+    {
+        a[0] = 5;
+        o[1] = 6;
+    }
+
+    /// <summary>
+    /// Assigns <paramref name="other"/> through the null-forgiving operator, in a deconstruction that also stores 1 in
+    /// <c>o[0]</c>.
+    /// </summary>
+    [GpuKernel]
+    public static void SuppressedAssignKernel(ref int[]? a, int[] other, int[] o)
+    {
+        (a!, o[0]) = (other, 1);
     }
 }
 

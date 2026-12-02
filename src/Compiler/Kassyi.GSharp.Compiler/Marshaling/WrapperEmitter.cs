@@ -325,6 +325,8 @@ internal static class WrapperEmitter
     // Unsafe.SkipInit(out <name>);   for each out parameter that is not an array
     // <name> = default;   instead, for an out struct that holds arrays and that the launcher does not compare, and for an
     // out array, whose null array the launcher passes in the slot the kernel assigns (ArrayReferenceWriteBack)
+    // Unsafe.SkipInit(out <name>); if (!Unsafe.AreSame(ref <name>, ref <ref array>) && ...) <name> = default;
+    //                     for an out array beside ref arrays of its type, which the caller may have passed its variable
     // [WHY] The launcher must assign its out parameters before it returns, and the launch assigns them when it ends.
     // Writing default at the start would clear the caller's variable before the kernel reads it through a ref or in
     // parameter that refers to the same variable, which C# reads as it was. An out struct that holds arrays is also
@@ -341,10 +343,47 @@ internal static class WrapperEmitter
                 continue;
             }
 
+            if (p.IsArray && HasRefArrayOfItsVariable(kernel, p))
+            {
+                WriteOutArrayClearedUnlessShared(writer, kernel, p);
+                continue;
+            }
+
             writer.AppendLine((p.HasArrayFields && aliases.MemberIndexOf(i) < 0) || p.IsArray
                 ? $"{p.Identifier} = default;"
                 : $"{HostTypeNames.Unsafe}.SkipInit(out {p.Identifier});");
         }
+    }
+
+    // A ref array parameter that the caller may have passed the variable of the out array for
+    private static bool HasRefArrayOfItsVariable(in KernelHostModel kernel, KernelParameterShape outArray) =>
+        kernel.Parameters
+            .AsStackEnumerable()
+            .Any(outArray, static (shape, o) => shape.RefKind == RefKind.Ref &&
+                ArrayReferenceWriteBack.MayBeSameVariable(shape, o));
+
+    // [WHY] The kernel reads the caller's array through the ref parameter until it assigns the out one, so the variable
+    // keeps it when the two are one; the launchers then pass the two one slot (ArrayReferenceWriteBack.SharesSlot)
+    private static void WriteOutArrayClearedUnlessShared(SourceWriter writer, in KernelHostModel kernel,
+        in KernelParameterShape outArray)
+    {
+        writer.AppendLine($"{HostTypeNames.Unsafe}.SkipInit(out {outArray.Identifier});");
+        writer.Append("if ");
+        using (writer.Parentheses())
+        {
+            var first = true;
+            foreach (var shape in kernel.Parameters)
+            {
+                if (shape.RefKind == RefKind.Ref && ArrayReferenceWriteBack.MayBeSameVariable(shape, outArray))
+                {
+                    writer.AppendIf(!first, " && ");
+                    writer.Append($"!{HostTypeNames.Unsafe}.AreSame(ref {outArray.Identifier}, ref {shape.Identifier})");
+                    first = false;
+                }
+            }
+        }
+
+        writer.AppendLine($" {outArray.Identifier} = default;");
     }
 
     private static string Literal(string value) => SymbolDisplay.FormatLiteral(value, quote: true);
