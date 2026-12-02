@@ -58,6 +58,7 @@ internal static class IrNullCallAgreementComparer
             SpanWriteClassifier.ClassifyMethod(called) != SpanMemberKind.None ||
             NullableGetValueOrDefaultRule.Claims(syntax, called) ||
             MathAbsTranspilerRule.Claims(method) ||
+            StringIsNullOrEmptyTranspilerRule.Claims(method) ||
             StackLinqHelper.IsStackLinqMethod(method))
         {
             return IrCallClaim.OtherRule;

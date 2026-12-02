@@ -59,16 +59,15 @@ internal static class CallerInfoArgument
     }
 
     /// <summary>
-    /// The value <see cref="GetValue"/> gives when device code can hold it: a number; <see langword="null"/> when the
-    /// parameter takes its default value or the value is a string, which has no device form yet.
+    /// The value <see cref="GetValue"/> gives when device code can hold it: a number or a string (a view of its UTF-16
+    /// code units); <see langword="null"/> when the parameter takes its default value.
     /// </summary>
     public static object? GetDeviceValue(IParameterSymbol parameter, SyntaxNode call, SemanticModel semanticModel) =>
-        GetValue(parameter, call, semanticModel) is { } value and not string ? value : null;
+        GetValue(parameter, call, semanticModel);
 
     /// <summary>
     /// The literal of the value <see cref="GetValue"/> gives, as an expression that device code can hold;
-    /// <see langword="null"/> when the parameter takes its default value or the value is a string, which has no device
-    /// form.
+    /// <see langword="null"/> when the parameter takes its default value.
     /// </summary>
     public static LiteralExpressionSyntax? CreateDeviceArgument(IParameterSymbol parameter, SyntaxNode call,
         SemanticModel semanticModel) =>

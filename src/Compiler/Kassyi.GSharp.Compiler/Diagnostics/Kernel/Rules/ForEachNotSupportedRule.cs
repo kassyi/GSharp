@@ -18,11 +18,12 @@ internal sealed class ForEachNotSupportedRule : ISyntaxValidationRule<ForEachSta
             return;
         }
 
-        // Allowed: Array, InlineArray, Span/ReadOnlySpan, or a [GpuDeviceFunction] iterator source
+        // Allowed: Array, InlineArray, Span/ReadOnlySpan, a string the device holds, or a [GpuDeviceFunction] iterator source
         if (type is IArrayTypeSymbol ||
             type.HasAttribute(KnownAttributes.InlineArray) ||
             (type.Name is TypeConstants.SpanType or TypeConstants.ReadOnlySpanType &&
              type.ContainingNamespace.IsSystemNamespace()) ||
+            GpuCodeConstraints.IsString(type) && DeviceStringValue.IsSupported(node.Expression, context.SemanticModel) ||
             IteratorTypeResolver.IsIteratorForEachSource(node.Expression, context.SemanticModel))
         {
             return;

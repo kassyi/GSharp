@@ -29,8 +29,9 @@ public sealed class ElementAccessExpressionTranspilerRule : SyntaxNodeTranspiler
             return;
         }
 
-        // A string exists on the device only as a constant; C# indexes it by UTF-16 code unit
-        if (ConstantStringElement.TryAppend(node, ref context))
+        // A string exists on the device only as a constant, null or a parameter; C# indexes it by UTF-16 code unit
+        if (ConstantStringElement.TryAppend(node, ref context) ||
+            DeviceStringEmitter.TryAppendElement(node, ref context))
         {
             return;
         }

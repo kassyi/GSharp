@@ -26,7 +26,7 @@ internal static class AotModuleWriter
         var isCuda = config.IsCuda;
         var distinctDeviceMethods = NativeModuleAssembler.GetDistinctDeviceMethods(deviceMethods);
         var commonDeviceSource = imports.Source + NativeModuleAssembler.AssembleDeviceSource(distinctDeviceMethods, isCuda);
-        var preludeSource = BuildPreludeSource(config);
+        var preludeSource = BuildPreludeSource(config, commonDeviceSource);
         var symbolSites = CollectSymbolSites(context, kernelMethods);
         var kernelSources = CollectKernelSources(kernelMethods, isCuda, out var kernelItems);
 
@@ -86,9 +86,9 @@ internal static class AotModuleWriter
         return scopes;
     }
 
-    private static string BuildPreludeSource(GeneratorConfig config)
+    private static string BuildPreludeSource(GeneratorConfig config, string deviceSource)
     {
-        var preludeSource = NativeModuleAssembler.GetPreludeSource(in config);
+        var preludeSource = NativeModuleAssembler.GetPreludeSource(in config, deviceSource);
         if (config.IsCuda && config.IsCheckedBuild)
         {
             preludeSource = "#define GSHARP_CHECKED 1\n" + preludeSource;

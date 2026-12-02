@@ -20,9 +20,69 @@ internal static class NativeModuleAssembler
         return distinct;
     }
 
+    /// <summary>
+    /// The headers that a module gets only when its device code names a type they define, as the name that marks the
+    /// need and the header text. A new header (a type of the base class library that the device needs) is one more row.
+    /// </summary>
+    public static readonly ImmutableArray<(string Mark, string Source)> OnDemandHeaders =
+    [
+        (GSharpInternalNames.Prelude.StringView, GSharpPreludeResources.StringView),
+    ];
+
     /// <summary>The prelude that precedes the device code in the dialect's native module.</summary>
     public static string GetPreludeSource(ITranspilerDialect dialect) =>
         dialect.IsCuda ? GSharpPreludeResources.Cuda : GSharpPreludeResources.Cpp;
+
+    /// <summary>
+    /// <see cref="GetPreludeSource(ITranspilerDialect)"/> followed by the <see cref="OnDemandHeaders"/> that
+    /// <paramref name="deviceSource"/> (the device code of the module, imported code included) names.
+    /// </summary>
+    public static string GetPreludeSource(ITranspilerDialect dialect, string deviceSource) =>
+        AppendOnDemandHeaders(GetPreludeSource(dialect), deviceSource);
+
+    /// <summary>
+    /// <see cref="GetPreludeSource(in GeneratorConfig)"/> followed by the <see cref="OnDemandHeaders"/> that
+    /// <paramref name="deviceSource"/> names.
+    /// </summary>
+    public static string GetPreludeSource(in GeneratorConfig config, string deviceSource) =>
+        AppendOnDemandHeaders(GetPreludeSource(in config), deviceSource);
+
+    /// <summary>
+    /// Appends to <paramref name="preludeSource"/> the header of each <see cref="OnDemandHeaders"/> row whose mark
+    /// <paramref name="deviceSource"/> spells as a whole identifier (<c>__gsharp_string</c> is not found in
+    /// <c>__gsharp_string_char</c>); a module that names none gets the prelude unchanged.
+    /// </summary>
+    public static string AppendOnDemandHeaders(string preludeSource, string deviceSource)
+    {
+        foreach (var (mark, source) in OnDemandHeaders)
+        {
+            if (ContainsIdentifier(deviceSource, mark))
+            {
+                preludeSource += "\n" + source;
+            }
+        }
+
+        return preludeSource;
+    }
+
+    private static bool ContainsIdentifier(string text, string identifier)
+    {
+        var index = text.IndexOf(identifier, StringComparison.Ordinal);
+        while (index >= 0)
+        {
+            var end = index + identifier.Length;
+            if ((index == 0 || !IsIdentifierChar(text[index - 1])) && (end == text.Length || !IsIdentifierChar(text[end])))
+            {
+                return true;
+            }
+
+            index = text.IndexOf(identifier, index + 1, StringComparison.Ordinal);
+        }
+
+        return false;
+    }
+
+    private static bool IsIdentifierChar(char c) => c is '_' or (>= '0' and <= '9') or (>= 'a' and <= 'z') or (>= 'A' and <= 'Z');
 
     /// <summary>
     /// The prelude that precedes the device code in the dialect's native module, with the native stack runtime header

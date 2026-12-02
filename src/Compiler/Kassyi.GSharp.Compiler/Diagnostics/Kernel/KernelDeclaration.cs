@@ -83,10 +83,11 @@ internal static class KernelDeclaration
     /// <summary>
     /// The reference type that makes a device function parameter of <paramref name="type"/> have no device
     /// representation: <see cref="FindManagedReference(ITypeSymbol)"/> without the delegates, which a device function
-    /// takes as a callable value.
+    /// takes as a callable value, and without a <see cref="string"/> parameter, which it takes as a view of UTF-16
+    /// code units (a string inside an array, a tuple or a nullable still has none).
     /// </summary>
     public static ITypeSymbol? FindDeviceFunctionManagedReference(ITypeSymbol type) =>
-        FindManagedReference(type, skipDelegates: true);
+        type.SpecialType == SpecialType.System_String ? null : FindManagedReference(type, skipDelegates: true);
 
     private static ITypeSymbol? FindManagedReference(ITypeSymbol type, bool skipDelegates)
     {

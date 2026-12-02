@@ -100,6 +100,11 @@ internal static class CppTypeWriter
         {
             AppendStorageType(in context, typeSymbol);
         }
+        else if (typeSymbol is { SpecialType: SpecialType.System_String })
+        {
+            // A string parameter is a view of UTF-16 code units (StringView.hpp, added to a module that names it)
+            context.Writer.Append(GSharpInternalNames.Prelude.StringView);
+        }
         else if (isArray)
         {
             context.Writer.Append("GSharpArray<");
