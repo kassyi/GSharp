@@ -11,9 +11,10 @@ namespace Kassyi.GSharp.Tests.Infrastructure;
 /// <remarks>
 /// The first value is the budget of a run without Stress and Benchmark tests (<c>just test</c>); the optional
 /// <c>stress</c> value applies from the moment a Stress or Benchmark test starts (the CI filter
-/// <c>Category!=GpuExecution</c> runs them); the optional <c>large</c> value, which needs a <c>stress</c> value before
-/// it, applies from the moment a <c>LargeMemory</c> test starts (a test whose peak is set by the size it tests, run in a
-/// test host of its own by CI). Only this flat subset of YAML is accepted:
+/// <c>Category!=GpuExecution</c> runs them); the optional <c>large</c> value, which may follow <c>stress</c> or come
+/// right after the first value, applies from the moment a <c>LargeMemory</c> test starts (a test whose peak is set by
+/// the size it tests, run in a test host of its own by CI). A value is at most <see cref="MaxMegabytes"/>. Only this
+/// flat subset of YAML is accepted:
 /// <c>tests/Directory.Build.props</c> reads the same lines with regular expressions to set
 /// <c>System.GC.HeapHardLimit</c>, so the format must stay one entry per line at column 0.
 /// </remarks>
@@ -23,6 +24,11 @@ public static class MemoryBudgetFile
     /// The path of the budget file relative to the repository root.
     /// </summary>
     public const string RelativePath = "tests/memory-budgets.yml";
+
+    /// <summary>
+    /// The largest value of a budget, in MB (1 TiB); a larger one could wrap negative when multiplied to bytes.
+    /// </summary>
+    public const long MaxMegabytes = 1 << 20;
 
     private const string StressKeyword = "stress";
     private const string LargeKeyword = "large";
@@ -104,9 +110,16 @@ public static class MemoryBudgetFile
             return true;
         }
 
+        // "stress <MB>", "stress <MB>, large <MB>" or "large <MB>", in this order
         values = values[(comma + 1)..];
         comma = values.IndexOf(',');
-        if (!TryParseKeyword(comma < 0 ? values : values[..comma], StressKeyword, out stressMegabytes))
+        ReadOnlySpan<char> second = comma < 0 ? values : values[..comma];
+        if (TryParseKeyword(second, LargeKeyword, out largeMegabytes))
+        {
+            return comma < 0;
+        }
+
+        if (!TryParseKeyword(second, StressKeyword, out stressMegabytes))
         {
             return false;
         }
@@ -126,7 +139,8 @@ public static class MemoryBudgetFile
     }
 
     private static bool TryParseMegabytes(ReadOnlySpan<char> text, out long megabytes) =>
-        long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out megabytes) && megabytes > 0;
+        long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out megabytes)
+        && megabytes is > 0 and <= MaxMegabytes;
 }
 
 /// <summary>

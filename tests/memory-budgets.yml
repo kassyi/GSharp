@@ -8,9 +8,10 @@
 # Format: '<test project name>: <MB>[, stress <MB>[, large <MB>]]', one line per test project, at column 0. The first
 # value holds for a run without Stress and Benchmark tests (just test); the stress value takes over when the first
 # Stress or Benchmark test starts (the CI filter Category!=GpuExecution&Category!=LargeMemory runs them); the large
-# value takes over when a LargeMemory test starts (CI runs those in a test host of their own). A profile only widens,
-# so a stress value below the first value (Tests.Cuda: the first value is measured with a GPU) leaves the first one in
-# force. tests/Directory.Build.props caps the managed heap at twice the largest value (System.GC.HeapHardLimit).
+# value takes over when a LargeMemory test starts (CI runs those in a test host of their own). A profile only widens;
+# a stress value is left out when it would not exceed the first value (Tests.Cuda: the first value is measured with a
+# GPU), and the large value may follow the first value directly. tests/Directory.Build.props caps the managed heap at
+# twice the largest value (System.GC.HeapHardLimit).
 #
 # Each value is 1.2 times the largest peak of that profile over three runs each of just test (Windows) and the CI
 # filter (Windows and Linux), rounded up to 64 MB. How to measure and update: .agents/rules/test-execution.md.
@@ -23,7 +24,7 @@ Henicos.Benchmarks.Tests: 576
 Kassyi.GSharp.Compiler.Generators.Tests: 64
 Kassyi.GSharp.Stdlib.GpuMath.Tests: 1536
 Kassyi.GSharp.Tests.Cpu: 2880, stress 3392, large 5760
-Kassyi.GSharp.Tests.Cuda: 2496, stress 1600, large 5696
+Kassyi.GSharp.Tests.Cuda: 2496, large 5696
 Kassyi.GSharp.Tests.Infrastructure.Tests: 320
 Kassyi.GSharp.Tests.Integration: 128
 Kassyi.GSharp.Tools.CollectEnv.Tests: 64

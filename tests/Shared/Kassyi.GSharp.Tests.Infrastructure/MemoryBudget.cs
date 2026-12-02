@@ -165,19 +165,31 @@ public static class MemoryBudget
 
     /// <summary>
     /// Switches the watchdog to the large budget of the assembly; <see cref="MemoryBudgetTrackingAttribute"/> calls it
-    /// before a LargeMemory test starts. An assembly without a <c>large</c> value keeps the stress budget for it.
+    /// before a LargeMemory test starts. An assembly without a <c>large</c> value keeps the stress budget for it, and
+    /// the first budget when it has no stress value either.
     /// </summary>
     public static void EnterLargeProfile() =>
-        Current?.EnterLargeProfile(s_largeBudgetBytes > 0 ? s_largeBudgetBytes : s_stressBudgetBytes);
+        Current?.EnterLargeProfile(LargeProfileBytes(s_largeBudgetBytes, s_stressBudgetBytes));
 
-    // GSHARP_TEST_MEMORY_BUDGET_MB replaces both budgets; an assembly missing from the file gets none (Megabytes 0)
+    /// <summary>
+    /// Gets the budget a LargeMemory test asks for: the large value, else the stress value, else <c>0</c> (the
+    /// watchdog then keeps the first budget).
+    /// </summary>
+    /// <param name="largeBudgetBytes">The large value in bytes; <c>0</c> when the assembly has none.</param>
+    /// <param name="stressBudgetBytes">The stress value in bytes; <c>0</c> when the assembly has none.</param>
+    /// <returns>The budget to widen to, in bytes.</returns>
+    public static long LargeProfileBytes(long largeBudgetBytes, long stressBudgetBytes) =>
+        largeBudgetBytes > 0 ? largeBudgetBytes : stressBudgetBytes;
+
+    // GSHARP_TEST_MEMORY_BUDGET_MB replaces all the budgets (first, stress and large); an assembly missing from the
+    // file gets none (Megabytes 0)
     private static MemoryBudgetEntry ReadBudget(string assemblyName)
     {
         string? overrideText = Environment.GetEnvironmentVariable(BudgetVariable);
         if (!string.IsNullOrEmpty(overrideText))
         {
             bool valid = long.TryParse(overrideText, NumberStyles.None, CultureInfo.InvariantCulture, out long value);
-            return valid && value > 0
+            return valid && value is > 0 and <= MemoryBudgetFile.MaxMegabytes
                 ? new MemoryBudgetEntry(assemblyName, value, 0)
                 : throw new FormatException($"{BudgetVariable} must be a positive number of MB, got '{overrideText}'.");
         }

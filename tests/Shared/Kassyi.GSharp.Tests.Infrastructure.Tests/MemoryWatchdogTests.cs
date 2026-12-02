@@ -242,6 +242,18 @@ public class MemoryWatchdogTests
         Assert.Equal(900 * Megabyte, watchdog.BudgetBytes);
     }
 
+    [Theory]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(900L, 300L, 900L)]
+    [InlineData(0L, 300L, 300L)]
+    [InlineData(0L, 0L, 0L)]
+    public void LargeProfileBytes_LargeThenStressThenNone_PicksTheFirstGiven(long large, long stress, long expected)
+    {
+        Assert.Equal(expected * Megabyte, MemoryBudget.LargeProfileBytes(large * Megabyte, stress * Megabyte));
+    }
+
     [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
