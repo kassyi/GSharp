@@ -280,8 +280,8 @@ public class GpuUIntBigIntegerCoreTests : IDisposable
     public void ClearWord_ClearsOnlyThatWord()
     {
         // ClearWord(i) zeroes word i of the element.
-        // mutant: GpuBigUInt.cs:398 `wordIndex * 4` -> `wordIndex / 4`
-        // mutant: GpuBigUInt.cs:399 copy removed
+        // mutant: GpuBigUInt.cs:389 `0u` -> `1u`
+        // mutant: GpuBigUInt.cs:389 `wordIndex` -> `wordIndex + 1`
         using var array = CreateFilledArray();
         array.GetElement(1).ClearWord(1);
         Assert.Equal(new uint[] { 1u, 2u, 3u, 4u, 5u, 0u, 7u, 8u, 9u, 10u, 11u, 12u }, ReadArray(array));
