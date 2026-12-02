@@ -192,7 +192,23 @@ public class IrBodyLoweringTests
         Assert.Equal(IrBodyRoute.Cuda, cuda.Route);
         Assert.Equal(IrSplitPolicy.ExcludeEverySplit, plain.Splits);
         Assert.Equal(IrSplitPolicy.ExcludeEverySplit, stack.Splits);
-        Assert.Equal(IrSplitPolicy.ExcludeEverySplit, cuda.Splits);
+        Assert.Equal(IrSplitPolicy.SpellAsCalls, cuda.Splits);
+    }
+
+    // A barrier, a warp operation and a suspending call are ordinary calls in CUDA, so they are no reason for the
+    // scan: the body of BarrierInBody stops at the call that the writer has no row for, and the foreach that follows
+    // the barrier of BarrierThenForeach is the first reason there
+    [Theory]
+    [InlineData("BarrierInBody", "UnsupportedForm", "Cuda:IrCall/")]
+    [InlineData("BarrierThenForeach", "OpaqueNode", "UnsupportedOperation/ForEachStatement")]
+    [Scenario(TestScenario.SadPath)]
+    public void TryLower_CudaRoute_DoesNotStopAtASplitCall(string name, string reason, string detail)
+    {
+        var result = Lower(ReasonCases, ReasonType, name, new GSharpCudaDialect());
+
+        Assert.Equal(reason, result.Reason.ToString());
+        Assert.StartsWith(detail, result.Detail, StringComparison.Ordinal);
+        Assert.Equal(IrBodyRoute.Cuda, result.Route);
     }
 
     [Fact]
@@ -254,6 +270,20 @@ public class IrBodyLoweringTests
 
         Assert.Equal((IrBodyIneligibility.OpaqueNode, "UnsupportedOperation/ForEachStatement"),
             withOpaqueOnly.Reason(IrSplitPolicy.ExcludeEverySplit));
+
+        // The same facts under a policy that spells splits as calls: the split is no reason, the opaque node is
+        Assert.Equal((IrBodyIneligibility.OpaqueNode, "UnsupportedOperation/ForEachStatement"),
+            withSplitAndOpaque.Reason(IrSplitPolicy.SpellAsCalls));
+        var withSplitOnly = new IrBodyScanResult(
+            hasStrykerMutant: false,
+            splitCalls: [IrSplitKind.WarpShuffle, IrSplitKind.SuspendingCall],
+            firstOpaqueDetail: "",
+            hasRemovedCall: false,
+            firstMacroDetail: "",
+            hasSharedMemoryLocal: false);
+        Assert.Equal((IrBodyIneligibility.None, ""), withSplitOnly.Reason(IrSplitPolicy.SpellAsCalls));
+        Assert.Equal((IrBodyIneligibility.SplitCall, "WarpShuffle"),
+            withSplitOnly.Reason(IrSplitPolicy.ExcludeEverySplit));
     }
 
     [Fact]

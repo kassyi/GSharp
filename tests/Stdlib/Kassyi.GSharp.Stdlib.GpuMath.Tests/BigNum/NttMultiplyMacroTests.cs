@@ -74,12 +74,13 @@ public class NttMultiplyMacroTests
         Ntt = new NttMultiplyMacroTestKernels.AotContexts.Ntt
         {
             TransformLength = buffers.TransformLength,
+            ResidueCount = NttWorkspaceBuffers.ResidueCount,
+            InverseLength1 = buffers.InverseLength1,
+            InverseLength2 = buffers.InverseLength2,
             TwiddleFactors = new NttMultiplyMacroTestKernels.AotContexts.TwiddleFactor
             {
-                Forward1 = buffers.Twiddle.Forward1,
-                Forward2 = buffers.Twiddle.Forward2,
-                Inverse1 = buffers.Twiddle.Inverse1,
-                Inverse2 = buffers.Twiddle.Inverse2
+                Forward = buffers.Twiddle.Forward,
+                Inverse = buffers.Twiddle.Inverse
             }
         },
         Workspace = new NttMultiplyMacroTestKernels.AotContexts.WorkspaceState
@@ -92,18 +93,15 @@ public class NttMultiplyMacroTests
             {
                 Product = new NttMultiplyMacroTestKernels.AotContexts.NttResidues
                 {
-                    Buffer1 = buffers.ProductBuf1.ToProxy(),
-                    Buffer2 = buffers.ProductBuf2.ToProxy()
+                    Words = buffers.ProductBuf.ToProxy()
                 },
                 Kept1 = new NttMultiplyMacroTestKernels.AotContexts.NttResidues
                 {
-                    Buffer1 = buffers.Kept1Buf1.ToProxy(),
-                    Buffer2 = buffers.Kept1Buf2.ToProxy()
+                    Words = buffers.Kept1Buf.ToProxy()
                 },
                 Kept2 = new NttMultiplyMacroTestKernels.AotContexts.NttResidues
                 {
-                    Buffer1 = buffers.Kept2Buf1.ToProxy(),
-                    Buffer2 = buffers.Kept2Buf2.ToProxy()
+                    Words = buffers.Kept2Buf.ToProxy()
                 },
                 TmpBuf = buffers.TmpBuf.ToProxy(),
                 UncarriedLow = buffers.UncarriedLow.ToProxy(),

@@ -16,8 +16,8 @@ internal static class IrCppSupportLeaves
     {
         IrSupport? row = node switch
         {
-            IrConstant constant => OfConstant(constant),
-            IrVariableReference reference => OfReference(reference),
+            IrConstant constant => OfConstant(constant, profile),
+            IrVariableReference reference => OfReference(reference, profile),
             // The legacy route spells a default by its position (a braced list or a typed value); the IR has no plan
             // of that position yet
             IrDefaultValue => IrSupport.Unspelled("Default"),
@@ -31,7 +31,7 @@ internal static class IrCppSupportLeaves
         return row.HasValue;
     }
 
-    private static IrSupport OfConstant(IrConstant constant)
+    private static IrSupport OfConstant(IrConstant constant, CppBodyProfile profile)
     {
         var type = constant.Type;
         if (type.UnwrapNullable().SpecialType is SpecialType.System_Decimal or SpecialType.System_String)
@@ -39,7 +39,7 @@ internal static class IrCppSupportLeaves
             return IrSupport.Unspelled(NonDeviceValue);
         }
 
-        if (IrCppSupportTypes.UnspellableShape(type) is { } shape)
+        if (IrCppSupportTypes.UnspellableShape(type, profile) is { } shape)
         {
             return IrCppSupportTypes.Unspelled(shape);
         }
@@ -66,7 +66,7 @@ internal static class IrCppSupportLeaves
             : IrSupport.Unspelled(NonDeviceValue);
     }
 
-    private static IrSupport OfReference(IrVariableReference reference)
+    private static IrSupport OfReference(IrVariableReference reference, CppBodyProfile profile)
     {
         var variable = reference.Variable;
         if (variable.Kind == IrVariableKind.This)
@@ -84,7 +84,7 @@ internal static class IrCppSupportLeaves
             return IrSupport.Unspelled("Ref");
         }
 
-        if (IrCppSupportTypes.UnspellableShape(variable.Type) is { } shape)
+        if (IrCppSupportTypes.UnspellableShape(variable.Type, profile) is { } shape)
         {
             return IrCppSupportTypes.Unspelled(shape);
         }

@@ -24,11 +24,12 @@ namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
 public class IrCppSpellingTests(ITestOutputHelper output)
 {
     private const string ExpectedFile = "IrCppSpelling.NativePlain.expected.yml";
+    private const string CudaExpectedFile = "IrCppSpelling.Cuda.expected.yml";
 
-    private static readonly string[] s_header =
+    private static string[] Header(IrBodyRoute route) =>
     [
         "The expressions of the IR corpus (the files of TestCases/ and every kernel file) that the C++ writer of",
-        "NativePlain supports, spelled from the IR and by the syntax route, and compared. IrCppSpellingTests",
+        $"{route} supports, spelled from the IR and by the syntax route, and compared. IrCppSpellingTests",
         "builds the tables again on every run and fails on any difference; a received file goes to tmp/.",
         "",
         "  compared:      expressions spelled both ways",
@@ -41,19 +42,64 @@ public class IrCppSpellingTests(ITestOutputHelper output)
         "  default(T) and (T)null differently while the IR holds them as one constant. It is compared with the rule by",
         "  type that the writer implements too (the empty view for an array, the zero value for any other type), so",
         "  its counts can only fail on the spelling of the type. The real checks of null are the NullSpelling",
-        "  difference in IrCppRouteDifferences.NativePlain.expected.yml and the native run of IrNullSpellingTests."
+        $"  difference in IrCppRouteDifferences.{route}.expected.yml and the native run of IrNullSpellingTests."
     ];
 
-    private static readonly Lazy<IrSpellingReport> s_report = new(ScanCorpus);
+    private static readonly Lazy<IrSpellingReport> s_report = new(static () => ScanCorpus(new StandardCppDialect()));
+
+    private static readonly Lazy<IrSpellingReport> s_cudaReport = new(static () => ScanCorpus(new GSharpCudaDialect()));
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void Spelling_Corpus_MatchesTheExpectedFile()
     {
-        var rendered = Render(s_report.Value);
+        var rendered = Render(s_report.Value, IrBodyRoute.NativePlain);
         output.WriteLine(rendered);
 
         IrExpectedFiles.AssertMatches(ExpectedFile, rendered, output);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Spelling_CudaCorpus_MatchesTheExpectedFile()
+    {
+        var rendered = Render(s_cudaReport.Value, IrBodyRoute.Cuda);
+        output.WriteLine(rendered);
+
+        IrExpectedFiles.AssertMatches(CudaExpectedFile, rendered, output);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Spelling_CudaSupportedKeys_AreSpelledAlikeByBothRoutes()
+    {
+        var report = s_cudaReport.Value;
+
+        Assert.NotEmpty(report.Keys);
+        var differing = report.Keys
+            .Where(key => report.Matched(key) != report.Compared(key))
+            .Select(static key => key.ToString())
+            .ToArray();
+        Assert.True(differing.Length == 0,
+            "Not spelled alike: " + string.Join(", ", differing) + "\n" + string.Join("\n",
+                report.Mismatches.Select(static mismatch =>
+                    $"{mismatch.Key} in {mismatch.Method}: syntax '{mismatch.Legacy}', IR '{mismatch.Ir}'")));
+    }
+
+    [Theory]
+    [InlineData("Cuda:IrConstant/Literal")]
+    [InlineData("Cuda:IrConstant/Value")]
+    [InlineData("Cuda:IrConstant/Null")]
+    [InlineData("Cuda:IrVariableReference/Local")]
+    [InlineData("Cuda:IrVariableReference/Parameter")]
+    [Scenario(TestScenario.Boundary)]
+    public void Spelling_CudaCorpus_ReachesTheKey(string key)
+    {
+        var report = s_cudaReport.Value;
+        var found = report.Keys.SingleOrDefault(candidate => candidate.ToString() == key);
+
+        Assert.NotEqual(default, found);
+        Assert.True(report.Compared(found) >= 1, key + " was never compared");
     }
 
     [Fact]
@@ -102,7 +148,7 @@ public class IrCppSpellingTests(ITestOutputHelper output)
         Assert.All(report.Keys, static key => Assert.Equal(IrBodyRoute.Cuda, key.Route));
     }
 
-    private static IrSpellingReport ScanCorpus()
+    private static IrSpellingReport ScanCorpus(ITranspilerDialect dialect)
     {
         var total = new IrSpellingReport();
         var gate = new object();
@@ -117,7 +163,7 @@ public class IrCppSpellingTests(ITestOutputHelper output)
                     if (model.GetDeclaredSymbol(declaration) is { } symbol && GpuExecutionSpace.IsGpuFunction(symbol) &&
                         !GenericDefinitions.IsLeftOut(symbol, compilation) && declaration.HasBody())
                     {
-                        local.Add(IrCppSpellingComparer.Compare(compilation, symbol, new StandardCppDialect()));
+                        local.Add(IrCppSpellingComparer.Compare(compilation, symbol, dialect));
                     }
                 }
             }
@@ -130,10 +176,10 @@ public class IrCppSpellingTests(ITestOutputHelper output)
         return total;
     }
 
-    private static string Render(IrSpellingReport report)
+    private static string Render(IrSpellingReport report, IrBodyRoute route)
     {
         var lines = new List<string>();
-        lines.AddRange(s_header.Select(static line => line.Length == 0 ? "#" : "# " + line));
+        lines.AddRange(Header(route).Select(static line => line.Length == 0 ? "#" : "# " + line));
         lines.Add("keys:");
         lines.AddRange(report.Keys.Select(key =>
             $"  - {{key: \"{key}\", compared: {report.Compared(key)}, matched: {report.Matched(key)}, " +
