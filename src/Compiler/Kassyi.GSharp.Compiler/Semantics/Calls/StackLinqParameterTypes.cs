@@ -1,0 +1,60 @@
+namespace Kassyi.GSharp.Compiler.Semantics;
+
+/// <summary>
+/// The parameters of a device function whose type is a StackLinq query. The C++ type of such a query is a template
+/// instance of the prelude (<c>ArrayEnumerator&lt;T&gt;</c>, <c>WhereEnumerator&lt;TSource, TPredicate&gt;</c> with a
+/// lambda for <c>TPredicate</c>) that has no name to write, so the device function is a template with one type
+/// parameter per such parameter, and a call deduces them.
+/// </summary>
+internal static class StackLinqParameterTypes
+{
+    /// <summary>
+    /// Whether <paramref name="parameter"/> is a parameter of a device function (not a kernel) whose type is a StackLinq
+    /// query.
+    /// </summary>
+    public static bool IsTemplated(IParameterSymbol parameter) =>
+        parameter.ContainingSymbol is IMethodSymbol method &&
+        !method.HasAttribute(KnownAttributes.GpuKernel) &&
+        StackLinqSymbols.IsStackLinqType(parameter.Type);
+
+    /// <summary>
+    /// The name of the C++ type parameter of <paramref name="parameter"/>, <c>__gsharp_tq_&lt;n&gt;</c> with <c>n</c>
+    /// counting the StackLinq parameters of the method from 0.
+    /// </summary>
+    public static string GetTypeParameterName(IParameterSymbol parameter)
+    {
+        var index = 0;
+        if (parameter.ContainingSymbol is IMethodSymbol method)
+        {
+            foreach (var other in method.Parameters)
+            {
+                if (SymbolEqualityComparer.Default.Equals(other, parameter))
+                {
+                    break;
+                }
+
+                if (IsTemplated(other))
+                {
+                    index++;
+                }
+            }
+        }
+
+        return GSharpInternalNames.StackLinq.ParameterTypePrefix + index;
+    }
+
+    /// <summary>The names of the C++ type parameters of <paramref name="method"/>, in parameter order.</summary>
+    public static ImmutableArray<string> GetTypeParameterNames(IMethodSymbol method)
+    {
+        var names = ImmutableArray.CreateBuilder<string>();
+        foreach (var parameter in method.Parameters)
+        {
+            if (IsTemplated(parameter))
+            {
+                names.Add(GetTypeParameterName(parameter));
+            }
+        }
+
+        return names.ToImmutable();
+    }
+}

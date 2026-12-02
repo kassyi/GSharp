@@ -52,11 +52,8 @@ internal static class MethodSignatureTranspiler
                                  context.Query.SemanticModel.Compilation);
         if (isDevice)
         {
-            if (takesTable)
-            {
-                DynamicSharedMemoryEmitter.AppendTemplateHeader(ref context);
-            }
-
+            StackLinqParameterTemplate.AppendHeader(methodSymbol,
+                takesTable ? DynamicSharedMemoryEmitter.TableTypeParameter : null, ref context);
             WriteDeviceMethodPrefix(methodSymbol, ref context);
             methodName = methodSymbol != null && CppNameResolver.IsEmittedDeviceFunction(methodSymbol, context.Emitter.Dialect)
                 ? GlobalCppNames.GetFunctionName(methodSymbol)
@@ -181,7 +178,8 @@ internal static class MethodSignatureTranspiler
             ? GlobalCppNames.GetFunctionName(methodSymbol)
             : method.Identifier.Text;
         var inlineKeyword = GetInliningKeyword(methodSymbol, context.Emitter.Dialect.IsCuda);
-        context.Emitter.Writer.Append($"template <typename TRoot> {inlineKeyword} bool {methodName}");
+        StackLinqParameterTemplate.AppendHeader(methodSymbol, "TRoot", ref context);
+        context.Emitter.Writer.Append($"{inlineKeyword} bool {methodName}");
         using (context.Emitter.Writer.Parentheses())
         {
             WriteParameters(method.ParameterList.Parameters, true, ref context, copiedParameters);

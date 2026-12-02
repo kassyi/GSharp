@@ -538,6 +538,9 @@ Sort:
 StackLinq:
   Summary: Fused StackLinq chains in device code (StackLinqFusionRule).
   Names:
+    # The prefix of the C++ type parameters of a device function that takes StackLinq queries, __gsharp_tq_<n>
+    # (StackLinqParameterTypes, StackLinqParameterTemplate)
+    ParameterTypePrefix: __gsharp_tq_
     ClampCount: { Value: __gsharp_clamp_count, Prelude: ../StackLinq.cuh }
     LinqEquals: { Value: __gsharp_linq_equals, Prelude: ../StackLinq.cuh }
     LinqIsNaN: { Value: __gsharp_linq_is_nan, Prelude: ../StackLinq.cuh }
