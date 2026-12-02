@@ -19,7 +19,7 @@ public class GSharpKernelProviderTests
         {
             var provider = GSharpKernelProvider.Instance;
 
-            // mutant: GSharpKernelProvider.cs:44 graph provider always `_graph` (cuStreamBeginCapture(0) fails)
+            // mutant: GSharpKernelProvider.cs:GraphProvider graph provider always `_graph` (cuStreamBeginCapture(0) fails)
             provider.BeginCapture(IntPtr.Zero);
             var graph = provider.EndCapture(IntPtr.Zero);
             Assert.Equal(IntPtr.Zero, graph);

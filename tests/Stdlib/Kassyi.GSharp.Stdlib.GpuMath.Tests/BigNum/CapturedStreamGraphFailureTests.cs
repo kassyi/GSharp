@@ -8,7 +8,7 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 /// </summary>
 public sealed partial class CapturedStreamGraphTests
 {
-    // mutant: CapturedStreamGraph.cs:344
+    // mutant: CapturedStreamGraph.cs:ReleaseCaptured
     // `RunCleanupStep((manager, captured), static s => s.manager.ReturnDeferred(s.captured.Buffers),` -> omitted
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
@@ -30,7 +30,7 @@ public sealed partial class CapturedStreamGraphTests
         Assert.Equal(new BigInteger(42), _result.ToBigInteger());
     }
 
-    // mutant: CapturedStreamGraph.cs:320
+    // mutant: CapturedStreamGraph.cs:AbortCapture
     // `ThrowIfCleanupFailed("CUDA graph capture failed, and so did its cleanup.", original, cleanupErrors);`
     // -> omitted
     [SkippableFact]
@@ -73,7 +73,7 @@ public sealed partial class CapturedStreamGraphTests
         Assert.Equal(new BigInteger(42), _result.ToBigInteger());
     }
 
-    // mutant: CapturedStreamGraph.cs:320
+    // mutant: CapturedStreamGraph.cs:AbortCapture
     // `ThrowIfCleanupFailed("CUDA graph capture failed, and so did its cleanup.", original, cleanupErrors);`
     // -> omitted
     [SkippableFact]
@@ -95,10 +95,10 @@ public sealed partial class CapturedStreamGraphTests
     }
 
     // ReleaseAfterFailure must destroy the partial graph and return deferred buffers when InstantiateGraph throws.
-    // mutant: CapturedStreamGraph.cs:340
+    // mutant: CapturedStreamGraph.cs:ReleaseCaptured
     // `RunCleanupStep((graphProvider, graph), static s => s.graphProvider.DestroyGraph(s.graph, IntPtr.Zero),`
     // -> omitted (DestroyCallCount stays 0)
-    // mutant: CapturedStreamGraph.cs:344
+    // mutant: CapturedStreamGraph.cs:ReleaseCaptured
     // `RunCleanupStep((manager, captured), static s => s.manager.ReturnDeferred(s.captured.Buffers),`
     // -> omitted (DeferredBuffers stays high)
     [SkippableFact]
@@ -121,7 +121,7 @@ public sealed partial class CapturedStreamGraphTests
 
     // When both InstantiateGraph and DestroyGraph throw, ReleaseAfterFailure must still return deferred buffers and
     // combine both exceptions into an AggregateException with the original first.
-    // mutant: CapturedStreamGraph.cs:331
+    // mutant: CapturedStreamGraph.cs:ReleaseAfterFailure
     // `ThrowIfCleanupFailed("Creating the CUDA graph failed, and so did its cleanup.", original, cleanupErrors);`
     // -> omitted (only original InvalidOperationException is thrown)
     [SkippableFact]
@@ -147,7 +147,7 @@ public sealed partial class CapturedStreamGraphTests
     }
 
     // When EndCapture throws, RecordStream must release deferred buffers via ReleaseAfterFailure without leaking.
-    // mutant: CapturedStreamGraph.cs:228
+    // mutant: CapturedStreamGraph.cs:EndRecording
     // `ReleaseAfterFailure(manager, graphProvider, manager.Sessions.End(deferral), graph, original);`
     // -> omitted (deferral stays active and DeferredBuffers leaks)
     [SkippableFact]

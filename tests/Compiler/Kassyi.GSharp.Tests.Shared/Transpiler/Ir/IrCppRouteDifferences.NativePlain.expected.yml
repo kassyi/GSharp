@@ -1,0 +1,10 @@
+# The differences between the IR route and the syntax route of the device functions of the corpus that
+# take the IR route of NativePlain, by kind of difference: the kind, the method and the number of lines
+# that differ. Generate_CorpusEligibleMethods_AreIdenticalExceptTheListedDifferences fails on a
+# difference that fits no kind.
+#
+#   NullSpelling: the IR holds null, default and default(T) as one constant and spells it by its type (the
+#                 empty view for an array, the zero value for any other type); the syntax route spells
+#                 each by the shape of the syntax. The value is the same.
+differences:
+  - {kind: "NullSpelling", method: "TestCases/Ir/IrCppDeviceFunctions.cs IrCppDeviceFunctions.NullForms", lines: 6}

@@ -55,19 +55,19 @@ public class CorrectionStatusTests : IDisposable
         GpuBigIntDivRem.ReduceZeroSync(gpuA, gpuB, zeroReciprocal, TargetBits, DividendWords, gpuQ, gpuR);
 
         // The unconverged correction is reported at the next read, naming the operation.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:228
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:CorrectIntoDivisorRange
         //         `Gpu.AtomicAdd(ref status[0], 1u);` -> `status[1] = failureCode;` (not counted)
         // input: this test and every ReciprocalMega test
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:548
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:ReduceZeroSyncCore
         //         `rightOperand.Workspace.CorrectionStatus?.MarkPending();` -> removed
         // input: this test (no read checks the word)
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/GSharpKernelProvider.cs:81 `status?.EndRead();` (CopyDeviceToHost) -> removed
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/GSharpKernelProvider.cs:CopyDeviceToHost `status?.EndRead();` (CopyDeviceToHost) -> removed
         // input: this test, ReciprocalMega and InverseSqrtMega tests that read with ToBigInteger
         var exception = Assert.Throws<InvalidOperationException>(() => gpuR.ToBigInteger());
         Assert.Contains("ReduceZeroSync", exception.Message);
 
         // The status was reset: the same workspace reduces correctly with an exact reciprocal.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:242 `if (count <= current)`
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:Claim `if (count <= current)`
         //         -> `if (count <= 0)` (every positive count reported again)
         // input: this test, every read kind, InverseSqrtMega (the read after the exception throws again)
         using var reciprocal = new GpuBigUInt(workspace, ToWords((BigInteger.One << TargetBits) / b, RecipWords));
@@ -111,7 +111,7 @@ public class CorrectionStatusTests : IDisposable
 
             workspace.Provider.LaunchGraph(graphExec, workspace.Stream);
 
-            // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/GSharpKernelProvider.cs:324
+            // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/GSharpKernelProvider.cs:LaunchGraph
             //         `GpuCorrectionStatus.Find(stream)?.MarkPending();` (LaunchGraph) -> removed
             // input: this test
             var exception = Assert.Throws<InvalidOperationException>(() => gpuR.ToBigInteger());
@@ -151,18 +151,18 @@ public class CorrectionStatusTests : IDisposable
 
         RunReciprocalMega(workspace, gpuB, gpuX, iterations: 0);
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/GSharpKernelProvider.cs:81 `status?.EndRead();` (CopyDeviceToHost) -> removed
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/GSharpKernelProvider.cs:CopyDeviceToHost `status?.EndRead();` (CopyDeviceToHost) -> removed
         // input: CopyDeviceToHost
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/GSharpKernelProvider.cs:132 `status?.EndRead();` (ReadWord) -> removed
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/GSharpKernelProvider.cs:ReadWord `status?.EndRead();` (ReadWord) -> removed
         // input: ReadWord
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelBasicMathHandler.cs:52 `status?.EndRead();` -> removed
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelBasicMathHandler.cs:EvaluateKernelResult `status?.EndRead();` -> removed
         // input: KernelResult
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/GSharpKernelProvider.cs:156 `status?.EndRead();` (SynchronizeStream) -> removed
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/GSharpKernelProvider.cs:SynchronizeStream `status?.EndRead();` (SynchronizeStream) -> removed
         // input: SynchronizeStream
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:418 `owner.EndRead();` (asynchronous
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:OnReadCompleted `owner.EndRead();` (asynchronous
         //         reads) -> removed
         // input: SynchronizeStreamAsync, CopyDeviceToHostAsync
-        // mutant: CooperativeMegaKernelLauncher.cs:121
+        // mutant: CooperativeMegaKernelLauncher.cs:ReciprocalMega
         //         `workspace.CorrectionStatus?.MarkPending();` (ReciprocalMega) -> removed
         // input: every read kind
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(async () =>
@@ -242,10 +242,10 @@ public class CorrectionStatusTests : IDisposable
         new KernelAdvancedMathHandler().InverseSqrtMega(workspace, gpuA, gpuX, MarginWords,
             actualBits: NumWords * 32, iterations: 0);
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:303
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtSlack
         //         `Gpu.AtomicAdd(ref status[0], 1u);` -> `status[1] = failureCode;` (not counted)
         // input: both offsets
-        // mutant: CooperativeMegaKernelLauncher.cs:76
+        // mutant: CooperativeMegaKernelLauncher.cs:InverseSqrtMega
         //         `workspace.CorrectionStatus?.MarkPending();` (InverseSqrtMega) -> removed
         // input: both offsets
         var exception = Assert.Throws<InvalidOperationException>(() => gpuX.ToBigInteger());
@@ -277,7 +277,7 @@ public class CorrectionStatusTests : IDisposable
         RunReciprocalMega(other, otherB, otherX, iterations: 0);
         RunReciprocalMega(failing, gpuB, gpuX, iterations: 0);
 
-        // mutant: GpuCorrectionStatus.cs:103 `s_byStream[stream] = this;` and :125 `TryGetValue(stream, ...)` -> the
+        // mutant: GpuCorrectionStatus.cs:GpuCorrectionStatus `s_byStream[stream] = this;` and :Find `TryGetValue(stream, ...)` -> the
         //         fixed key `(IntPtr)1`
         // input: this test (the failing stream finds the other status, whose read copies its own clean word)
         Assert.Equal(floorY, otherX.ToBigInteger());
@@ -304,7 +304,7 @@ public class CorrectionStatusTests : IDisposable
 
         RunReciprocalMega(workspace, gpuB, gpuX, iterations: 0);
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:189
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:CorrectIntoDivisorRange
         //         `step <= maxSteps` -> `step < maxSteps` (no check after the last move)
         // input: offsets -1000 and 1000
         Assert.Equal(floorY, gpuX.ToBigInteger());
@@ -326,7 +326,7 @@ public class CorrectionStatusTests : IDisposable
 
         RunReciprocalMega(workspace, gpuB, gpuX, iterations: 0);
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:93
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:ReciprocalNewtonRaphsonMegaKernel
         //         `CorrectIntoDivisorRange(..., n, 1000,` -> `1001`
         // input: both offsets
         Assert.Throws<InvalidOperationException>(() => gpuX.ToBigInteger());
@@ -346,7 +346,7 @@ public class CorrectionStatusTests : IDisposable
         {
             RunInverseSqrtMega(workspace, gpuA, gpuX);
 
-            // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:252
+            // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtSlack
             //         `step <= maxSteps` -> `step < maxSteps`
             // input: offsets -1000 and 1000
             Assert.Equal(floorY, gpuX.ToBigInteger());
@@ -368,7 +368,7 @@ public class CorrectionStatusTests : IDisposable
         {
             RunInverseSqrtMega(workspace, gpuA, gpuX);
 
-            // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:115
+            // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtFinal
             //         `slackWords, axWords, n, 1000,` (the step limit of CorrectInverseSqrtSlack) -> `1001`
             // input: both offsets
             Assert.Throws<InvalidOperationException>(() => gpuX.ToBigInteger());
@@ -394,11 +394,11 @@ public class CorrectionStatusTests : IDisposable
     // SqrtFloorCorrection moves an estimate to floor(sqrt(a)) from below (stepping up while (r + 1)² <= a) and from
     // above (stepping down while r² > a), up to its limit of 4 steps, and keeps an exact estimate. The largest
     // remainder 2r is the boundary of the step-up test: r + 1 must not be taken there.
-    // mutant: GpuBigIntSqrtKernels.cu.cs:179 `AddSmallSigned(root, rootWords, -1)` removed (offsets 1 and 4)
-    // mutant: GpuBigIntSqrtKernels.cu.cs:178 `AddSmallSigned(slack, slackWords, -1)` removed (offsets 1 and 4 with the
+    // mutant: GpuBigIntSqrtKernels.cu.cs:SqrtFloorCorrectionKernel `AddSmallSigned(root, rootWords, -1)` removed (offsets 1 and 4)
+    // mutant: GpuBigIntSqrtKernels.cu.cs:SqrtFloorCorrectionKernel `AddSmallSigned(slack, slackWords, -1)` removed (offsets 1 and 4 with the
     //         largest
     // remainder: the slack after stepping down is one too large, so r + 1 looks allowed)
-    // mutant: GpuBigIntSqrtKernels.cu.cs:161 `step <= maxSteps` -> `step < maxSteps` (offsets -4 and 4)
+    // mutant: GpuBigIntSqrtKernels.cu.cs:SqrtFloorCorrectionKernel `step <= maxSteps` -> `step < maxSteps` (offsets -4 and 4)
     [SkippableTheory]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Stdlib)]
@@ -419,7 +419,7 @@ public class CorrectionStatusTests : IDisposable
 
     // An estimate 5 steps away is not confirmed within the limit: the next read reports SqrtFloor, and the workspace
     // corrects an estimate within the limit afterwards.
-    // mutant: KernelAdvancedMathHandler.cs:21 `SqrtCorrectionMaxSteps = 4` -> `5` (both offsets are confirmed)
+    // mutant: KernelAdvancedMathHandler.cs:SqrtCorrectionMaxSteps `SqrtCorrectionMaxSteps = 4` -> `5` (both offsets are confirmed)
     [SkippableTheory]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Stdlib)]
@@ -462,7 +462,7 @@ public class CorrectionStatusTests : IDisposable
         using var shortTrial = new GpuBigUInt(workspace, 8);
         using var shortSquare = new GpuBigUInt(workspace, 7);
 
-        // mutant: KernelAdvancedMathHandler.cs:219 `trial.NumWords < slackWords` -> `trial.NumWords < slackWords - 1`
+        // mutant: KernelAdvancedMathHandler.cs:SqrtFloorCorrection `trial.NumWords < slackWords` -> `trial.NumWords < slackWords - 1`
         Assert.Throws<ArgumentException>(() =>
             workspace.Provider.SqrtFloorCorrection(workspace, operand, square, root, slack, shortTrial));
         Assert.Throws<ArgumentException>(() =>
@@ -529,10 +529,10 @@ public class CorrectionStatusTests : IDisposable
             _ = workspace.Provider.CopyDeviceToHostAsync(tooShort, gpuX.DevicePointer, 4, workspace.Stream);
         });
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:186 `MarkPending();` (in AbandonRead)
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:AbandonRead `MarkPending();` (in AbandonRead)
         //         -> removed
         // input: this test
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/GSharpKernelProvider.cs:104 `status?.AbandonRead();` (CopyDeviceToHostAsync) -> removed
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/GSharpKernelProvider.cs:CopyDeviceToHostAsync `status?.AbandonRead();` (CopyDeviceToHostAsync) -> removed
         // input: this test
         var exception = Assert.Throws<InvalidOperationException>(() => gpuX.ToBigInteger());
         Assert.Contains("Reciprocal", exception.Message);
@@ -604,7 +604,7 @@ public class CorrectionStatusTests : IDisposable
             workspace.Provider.DestroyGraph(graph, IntPtr.Zero);
         }
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:156 `return null;` (stream being
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:BeginRead `captureStatus != CUstreamCaptureStatus.None) { ... return null;` (stream being
         //         captured) -> removed
         // input: this test (the copy goes into the graph and the request is consumed)
         var exception = Assert.Throws<InvalidOperationException>(() => gpuX.ToBigInteger());
@@ -643,7 +643,7 @@ public class CorrectionStatusTests : IDisposable
             workspace.Stream);
         status.MarkPending();
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:371
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:LaunchModPowChunks
         //         `status?.EndRead();` -> removed
         // input: this test
         var exception = Assert.Throws<InvalidOperationException>(() =>
@@ -689,7 +689,7 @@ public class CorrectionStatusTests : IDisposable
         await Assert.ThrowsAsync<InvalidOperationException>(async () =>
             await workspace.Provider.SynchronizeStreamAsync(workspace.Stream));
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:364 `_core.Reset();` -> removed
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:TryStart `_core.Reset();` -> removed
         // input: this test (the clean read replays the first exception; the late completion crashes the test host)
         status.MarkPending();
         await workspace.Provider.SynchronizeStreamAsync(workspace.Stream);
@@ -718,7 +718,7 @@ public class CorrectionStatusTests : IDisposable
             SpinUntilConsumed(workspace.Provider.SynchronizeStreamAsync(workspace.Stream));
         }
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:396 `Volatile.Write(ref _busy, 0);`
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:GetResult `Volatile.Write(ref _busy, 0);`
         //         -> removed (every later read takes the allocating path)
         // input: this test
         var allocatedPerWindow = new long[3];
@@ -767,7 +767,7 @@ public class CorrectionStatusTests : IDisposable
             gate.Open();
         }
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:411 `owner.AbandonRead();` (canceled
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:OnReadCompleted `owner.AbandonRead();` (canceled
         //         read) -> removed
         // input: this test
         var exception = Assert.Throws<InvalidOperationException>(() => gpuX.ToBigInteger());
@@ -803,7 +803,7 @@ public class CorrectionStatusTests : IDisposable
 
         var outcomes = await Task.WhenAll(Outcome(first), Outcome(second));
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:242 `if (count <= current)`
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:Claim `if (count <= current)`
         //         -> `if (count <= 0)`
         // input: this test (both reads and the later read report the same failure)
         Assert.Equal(1, outcomes.Count(failed => failed));
@@ -902,7 +902,7 @@ public class CorrectionStatusTests : IDisposable
         }
 
         // Every failing launch is counted and reported; a read may report several at once.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:228
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:CorrectIntoDivisorRange
         //         `Gpu.AtomicAdd(ref status[0], 1u);` -> `status[0] = 1u;`
         // input: this test (the count stays at 1)
         Assert.Equal(Threads * Iterations, status.ReportedFailures);
@@ -932,10 +932,10 @@ public class CorrectionStatusTests : IDisposable
         RunReciprocalMega(workspace, gpuB, gpuX, iterations: 0);
         Assert.Throws<InvalidOperationException>(() => gpuX.ToBigInteger());
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:213
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:CorrectIntoDivisorRange
         //         `if (belowZero || step == maxSteps)` -> `if (belowZero)` (moves on the last pass)
         // input: offset -1001
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:196
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:CorrectIntoDivisorRange
         //         `if (step == maxSteps)` -> `if (step > maxSteps)` (moves on the last pass)
         // input: offset 1001
         Assert.Equal(floorY + Math.Sign(offset), gpuX.ToBigInteger());
@@ -958,7 +958,7 @@ public class CorrectionStatusTests : IDisposable
             read = workspace.Provider.SynchronizeStreamAsync(workspace.Stream);
             status.Dispose();
 
-            // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:329
+            // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:TryReleaseSlot
             //         `Volatile.Read(ref _readsInFlight) != 0 ||` -> removed (released at Dispose)
             // input: this test
             Assert.False(status.SlotReleased);
@@ -991,7 +991,7 @@ public class CorrectionStatusTests : IDisposable
         var discardedBefore = GpuCorrectionStatus.DiscardedSlots;
         workspace.Dispose();
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:335
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:TryReleaseSlot
         //         `if (Volatile.Read(ref _slotAbandoned) == 0)` -> `if (true)` (an abandoned slot is reused)
         // input: this test
         Assert.True(status.SlotReleased);

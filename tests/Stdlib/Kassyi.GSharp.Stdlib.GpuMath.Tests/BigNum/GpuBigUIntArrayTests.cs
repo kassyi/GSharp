@@ -31,7 +31,7 @@ public sealed class GpuBigUIntArrayTests : IDisposable
     public void Properties_ReflectShape()
     {
         // The array owns one buffer of Length * WordsPerElement words.
-        // mutant: GpuBigUIntArray.cs:39 `Length * WordsPerElement` -> `Length / WordsPerElement`
+        // mutant: GpuBigUIntArray.cs:TotalWords `Length * WordsPerElement` -> `Length / WordsPerElement`
         // mutant: GpuBigUIntArray(GpuWorkspace, int, int) allocates a borrowed handle (OwnsBuffer false)
         using var array = new GpuBigUIntArray(Workspace, Length, WordsPerElement);
         Assert.Equal(
@@ -47,7 +47,7 @@ public sealed class GpuBigUIntArrayTests : IDisposable
     public void GetElement_OutOfRange_Throws(int index)
     {
         // Only 0 <= index < Length names an element.
-        // mutant: GpuBigUIntArrayView.cs:80 `index < 0` -> `index <= 0` / `index >= Length` -> `index > Length` / `||`
+        // mutant: GpuBigUIntArrayView.cs:GetElement `index < 0` -> `index <= 0` / `index >= Length` -> `index > Length` / `||`
         //         -> `&&`
         using var array = new GpuBigUIntArray(Workspace, Length, WordsPerElement);
         var error = Assert.Throws<ArgumentOutOfRangeException>(() => array.GetElement(index));
@@ -61,7 +61,7 @@ public sealed class GpuBigUIntArrayTests : IDisposable
     public void GetElement_InRange_ViewsTheElementWords(int index)
     {
         // Element i is the WordsPerElement words starting at word i * WordsPerElement of the array.
-        // mutant: GpuBigUIntArrayView.cs:80 `index < 0` -> `index <= 0` (index 0)
+        // mutant: GpuBigUIntArrayView.cs:GetElement `index < 0` -> `index <= 0` (index 0)
         using var array = new GpuBigUIntArray(Workspace, Length, WordsPerElement);
         var element = array.GetElement(index);
         Assert.Equal(
@@ -79,7 +79,7 @@ public sealed class GpuBigUIntArrayTests : IDisposable
     public void Slice_OutOfRange_Throws(int offset, int count)
     {
         // A slice must lie inside 0..Length.
-        // mutant: GpuBigUIntArrayView.cs:97 each comparison and `||` (one row per condition)
+        // mutant: GpuBigUIntArrayView.cs:Slice each comparison and `|| elementCount` (one row per condition)
         using var array = new GpuBigUIntArray(Workspace, Length, WordsPerElement);
         Assert.Throws<ArgumentOutOfRangeException>(() => array.Slice(offset, count));
     }
@@ -93,8 +93,8 @@ public sealed class GpuBigUIntArrayTests : IDisposable
     public void Slice_InRange_ViewsTheElements(int offset, int count)
     {
         // A slice of `count` elements at `offset` starts offset * WordsPerElement words in and spans count elements.
-        // mutant: GpuBigUIntArrayView.cs:97 `>` -> `>=` (rows that end at Length)
-        // mutant: GpuBigUIntArrayView.cs:103 `elementCount * WordsPerElement` -> `elementCount / WordsPerElement`
+        // mutant: GpuBigUIntArrayView.cs:Slice `>` -> `>=` (rows that end at Length)
+        // mutant: GpuBigUIntArrayView.cs:Slice `elementCount * WordsPerElement` -> `elementCount / WordsPerElement`
         using var array = new GpuBigUIntArray(Workspace, Length, WordsPerElement);
         var slice = array.Slice(offset, count);
         Assert.Equal(
@@ -108,7 +108,7 @@ public sealed class GpuBigUIntArrayTests : IDisposable
     public void SliceOfSlice_AndElementOfSlice_AddTheOffsets()
     {
         // Offsets add up: a slice of a slice and an element of a slice start after the outer slice's offset.
-        // mutant: GpuBigIntMemoryHandle.cs:175 `WordOffset + wordOffset` -> `WordOffset - wordOffset` (both the slice
+        // mutant: GpuBigIntMemoryHandle.cs:Slice `WordOffset + wordOffset` -> `WordOffset - wordOffset` (both the slice
         //         and the
         //         element of a slice go through GpuBigIntMemoryHandle.Slice)
         using var array = new GpuBigUIntArray(Workspace, Length, WordsPerElement);
@@ -122,7 +122,7 @@ public sealed class GpuBigUIntArrayTests : IDisposable
     public void GpuBigIntArray_MismatchedLengths_Throws()
     {
         // The values and the signs of a signed array have one entry per element.
-        // mutant: GpuBigIntArray.cs:55 `values.Length != signs.Length` -> `==` / throw removed
+        // mutant: GpuBigIntArray.cs:GpuBigIntArray `values.Length != signs.Length` -> `==` / throw removed
         using var values = new GpuBigUIntArray(Workspace, 3, 2);
         using var signs = new GpuBigUIntArray(Workspace, 2, 1);
         Assert.Throws<ArgumentException>(() => new GpuBigIntArray(values, signs));

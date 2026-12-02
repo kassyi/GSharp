@@ -108,7 +108,7 @@ public class GpuBigUFloatTests : IDisposable
 
     // a - b with a < b has no unsigned value; like checked uint subtraction it throws OverflowException, through the
     // method and through the implicit evaluation of the deferred expression (#629).
-    // mutant: GpuBigFloatExpressionVisitor.cs:111 `if (!left.CanBeNegative && res.IsNegative)` -> `if (false)` (all three;
+    // mutant: GpuBigFloatExpressionVisitor.cs:Execute `if (!left.CanBeNegative && res.IsNegative)` -> `if (false)` (all three;
     // GpuBigUFloat.Create then throws ArgumentOutOfRangeException instead)
     [SkippableTheory]
     [Category(TestCategory.Stdlib)]
@@ -183,14 +183,14 @@ public class GpuBigUFloatTests : IDisposable
         CudaCapability.EnsureGpuAvailable();
 
         // The value 12 * 2^-3 = 1.5 lies in [2^0, 2^1): EffectiveScale = bit length 4 + exponent -3 = 1.
-        // mutant: GpuBigUFloat.cs:49 `Exponent + GetBitLength()` -> `Exponent - GetBitLength()`
+        // mutant: GpuBigUFloat.cs:EffectiveScale `Exponent + GetBitLength()` -> `Exponent - GetBitLength()`
         using var twelveSig = new GpuBigUInt(Context, [12u]);
         using var scaled = new GpuBigUFloat(twelveSig, -3);
         Assert.Equal(1L, scaled.EffectiveScale);
 
         // An unsigned value cannot be negative, except zero, whose sign carries no value.
-        // mutant: GpuBigUFloat.cs:63 `isNegative && !IsZero()` -> `isNegative || !IsZero()` / `isNegative && IsZero()`,
-        // L65 `throw` removed
+        // mutant: GpuBigUFloat.cs:Create `isNegative && !IsZero()` -> `isNegative || !IsZero()` / `isNegative && IsZero()`,
+        // :Create `throw` removed
         using var nonZero = new GpuBigUInt(Context, [7u]);
         Assert.Throws<ArgumentOutOfRangeException>(() => GpuBigUFloat.Create(nonZero, 0, isNegative: true));
         using var zero = new GpuBigUInt(Context, [0u]);
@@ -200,7 +200,7 @@ public class GpuBigUFloatTests : IDisposable
         Assert.Equal(new BigInteger(7), positive.Significand.ToBigInteger());
 
         // Equal values with different representations are neither greater nor less than each other.
-        // mutant: GpuBigUFloat.cs:285 `CompareTo(right) > 0` -> `>= 0` (and the same for `<` at L277)
+        // mutant: GpuBigUFloat.cs:operator> `CompareTo(right) > 0` -> `>= 0` (and the same for `<` at :operator<)
         using var aSig = new GpuBigUInt(Context, [12u]);
         using var cSig = new GpuBigUInt(Context, [3u]);
         using var a = new GpuBigUFloat(aSig, 0);
@@ -214,17 +214,17 @@ public class GpuBigUFloatTests : IDisposable
     public static TheoryData<uint, int, int, bool, uint, int> NormalizeCases => new()
     {
         // No carry and no shift keeps the value and its exponent.
-        // mutant: GpuBigUFloat.cs:136 `IsZero() && !carryOut` -> `IsZero() || !carryOut` / `!(...)`
+        // mutant: GpuBigUFloat.cs:Normalize `IsZero() && !carryOut` -> `IsZero() || !carryOut` / `!(...)`
         //         (returns exponent 0)
         { 10u, 5, 0, false, 10u, 5 },
         // Zero without a carry becomes the canonical zero with exponent 0.
-        // mutant: GpuBigUFloat.cs:136 `!carryOut` -> `carryOut`, L137 block removed
+        // mutant: GpuBigUFloat.cs:Normalize `!carryOut` -> `carryOut`, :Normalize block removed
         { 0u, 7, 0, false, 0u, 0 },
         // A carry out halves the significand and raises the exponent by one.
-        // mutant: GpuBigUFloat.cs:148 `>> 1` -> `<< 1`, L151 `Exponent + 1` -> `Exponent - 1`
+        // mutant: GpuBigUFloat.cs:Normalize `>> 1` -> `<< 1`, :Normalize `Exponent + 1` -> `Exponent - 1`
         { 10u, 5, 0, true, 5u, 6 },
         // Leading zeros shift the significand left and lower the exponent by the same amount.
-        // mutant: GpuBigUFloat.cs:156 `<< leadingZeros` -> `>> leadingZeros`, L159 `Exponent - leadingZeros` -> `+`
+        // mutant: GpuBigUFloat.cs:Normalize `<< leadingZeros` -> `>> leadingZeros`, :Normalize `Exponent - leadingZeros` -> `+`
         { 10u, 5, 3, false, 80u, 2 },
     };
 
@@ -268,7 +268,7 @@ public class GpuBigUFloatTests : IDisposable
         using var sig = new GpuBigUInt(Context, [10u]);
         using var value = new GpuBigUFloat(sig.AsBorrowed(), 3);
 
-        // mutant: GpuBigUFloat.cs:182 body removed / `Exponent` replaced
+        // mutant: GpuBigUFloat.cs:DivideByUInt32 body removed / `Exponent` replaced
         var (quotient, remainder) = value.DivideByUInt32(3);
         using (quotient)
         {

@@ -275,7 +275,7 @@ public class GSharpKernelFloatProviderTests : IDisposable
 
         var res = arith.Add(ref context, in left, in right, resSig.Handle);
 
-        // mutant: GSharpKernelFloatProvider.cs:140 `Math.Max` -> `Math.Min`, `NumWords + ...` -> `NumWords - ...`,
+        // mutant: GSharpKernelFloatProvider.cs:AddAligned `Math.Max` -> `Math.Min`, `NumWords + ...` -> `NumWords - ...`,
         // `(shiftBits + 31L) / 32` -> `(shiftBits - 31L) / 32` (the aligned buffer becomes 2 words and the 65-bit sum
         // is cut)
         var expected = (new BigInteger(0xFFFFFFFFu) << 33) + (rightIsNegative ? -1 : 1);
@@ -298,7 +298,7 @@ public class GSharpKernelFloatProviderTests : IDisposable
         using var resSig = new GpuBigUInt(workspace, 4);
 
         // Normalize(-0 * 2^5) is +0 * 2^0.
-        // mutant: GSharpKernelFloatProvider.cs:67 `return new GpuFloatResult(0, false);` removed / `false` -> `true`
+        // mutant: GSharpKernelFloatProvider.cs:NormalizeScaled `return new GpuFloatResult(0, false);` removed / `false` -> `true`
         {
             var context = CreateContext(workspace);
             var negZero = new GpuFloatOperand(zeroSig.Handle, 5, true);
@@ -307,7 +307,7 @@ public class GSharpKernelFloatProviderTests : IDisposable
         }
 
         // 0 / 0 is a division by zero, not the early return for a zero dividend.
-        // mutant: GSharpKernelFloatProvider.cs:224 `throw` removed
+        // mutant: GSharpKernelFloatProvider.cs:Divide `throw` removed
         Assert.Throws<DivideByZeroException>(() =>
         {
             var context = CreateContext(workspace);
@@ -316,7 +316,7 @@ public class GSharpKernelFloatProviderTests : IDisposable
         });
 
         // 0 / -3 is +0 and clears every word of a result that held garbage.
-        // mutant: GSharpKernelFloatProvider.cs:242 ClearMemoryAsync removed, L243 `false` -> `true`
+        // mutant: GSharpKernelFloatProvider.cs:Divide ClearMemoryAsync removed, :Divide `false` -> `true`
         {
             using var dirty = new GpuBigUInt(workspace, [0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu]);
             var context = CreateContext(workspace);
@@ -328,7 +328,7 @@ public class GSharpKernelFloatProviderTests : IDisposable
         }
 
         // Sqrt(0) is +0 and clears the result.
-        // mutant: GSharpKernelFloatProvider.cs:320 ClearMemoryAsync removed, L321 `false` -> `true`
+        // mutant: GSharpKernelFloatProvider.cs:Sqrt ClearMemoryAsync removed, :Sqrt `return new GpuFloatResult(0, false)` -> `true`
         {
             using var dirty = new GpuBigUInt(workspace, [0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu]);
             var context = CreateContext(workspace);
@@ -339,7 +339,7 @@ public class GSharpKernelFloatProviderTests : IDisposable
         }
 
         // ln 0 is undefined.
-        // mutant: GpuBigFloatTranscendentals.cs:268 `throw` removed
+        // mutant: GpuBigFloatTranscendentals.cs:ComputeLog `throw new` removed
         Assert.Throws<InvalidOperationException>(() =>
         {
             var context = CreateContext(workspace);
@@ -348,7 +348,7 @@ public class GSharpKernelFloatProviderTests : IDisposable
         });
 
         // (-2)^3: a negative base is not supported.
-        // mutant: GSharpKernelFloatProvider.cs:540 `throw` removed (GpuBigFloatTranscendentals.Pow ignores the sign of the
+        // mutant: GSharpKernelFloatProvider.cs:Pow `throw` removed (GpuBigFloatTranscendentals.Pow ignores the sign of the
         // base and would return 8)
         var powError = Assert.Throws<InvalidOperationException>(() =>
         {
@@ -430,8 +430,8 @@ public class GSharpKernelFloatProviderTests : IDisposable
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.Boundary)]
-    // mutant: GSharpKernelFloatProvider.cs:401 `- 32L * (words + marginWords)` -> `... + 1` (4 and 16, inverse)
-    // mutant: GpuBigIntDivRem.Sqrt.cs:175 `SqrtFloorCorrection(...)` removed (9: the estimate 3 - 2^-126 is kept)
+    // mutant: GSharpKernelFloatProvider.cs:Rsqrt `- 32L * (words + marginWords)` -> `... + 1` (4 and 16, inverse)
+    // mutant: GpuBigIntDivRem.Sqrt.cs:CorrectSqrtFloor `SqrtFloorCorrection(...)` removed (9: the estimate 3 - 2^-126 is kept)
     [InlineData(4u, false, 2, 1)]
     [InlineData(9u, false, 3, 1)]
     [InlineData(4u, true, 1, 2)]
@@ -459,7 +459,7 @@ public class GSharpKernelFloatProviderTests : IDisposable
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.Boundary)]
-    // mutant: GSharpKernelFloatProvider.cs:396 `resultSig.NumWords - words / 2` -> `resultSig.NumWords - words`
+    // mutant: GSharpKernelFloatProvider.cs:Rsqrt `resultSig.NumWords - words / 2` -> `resultSig.NumWords - words`
     //         (2 and 3, inverse: 113 bits)
     [InlineData(2u, false)]
     [InlineData(2u, true)]
@@ -491,8 +491,8 @@ public class GSharpKernelFloatProviderTests : IDisposable
     // and one of 5957 or 6500 words takes the precision doubling; either way the result is RZ_p of the root, p = 32
     // words.
     // The other float tests stop at 16 words, so without this test no float root reaches the doubling by default.
-    // mutant: GpuBigIntDivRem.Sqrt.cs:127 `>` -> `>=` (5956 counts a doubling run)
-    // mutant: GpuWorkspace.cs:150 `} = 5956;` -> `} = 5957;` (5957 counts no doubling run)
+    // mutant: GpuBigIntDivRem.Sqrt.cs:SqrtFloor `>` -> `>=` (5956 counts a doubling run)
+    // mutant: GpuWorkspace.cs:SqrtPrecisionDoublingThresholdWords `} = 5956;` -> `} = 5957;` (5957 counts no doubling run)
     [SkippableTheory]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Stdlib)]

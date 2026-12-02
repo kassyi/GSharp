@@ -38,8 +38,8 @@ public class GSharpKernelFloatProviderDispatchTests
         var results = RunEveryOperation(workspace, provider);
 
         // With a GPU the provider runs its own kernels: the fallback is never consulted.
-        // mutant: GSharpKernelFloatProvider.cs:47 `is not GSharpKernelProvider || IsCpuFallbackMode` -> `... || !IsCpuFallbackMode`
-        // (and the same negation at L80, L194, L227, L270, L309, L353, L504, L523, L543)
+        // mutant: GSharpKernelFloatProvider.cs:Normalize `is not GSharpKernelProvider || IsCpuFallbackMode` -> `... || !IsCpuFallbackMode`
+        // (and the same negation at :Add, :Multiply, :Divide, :Reciprocal, :Sqrt, :Rsqrt, :Exp, :Log, :Pow)
         Assert.Empty(spy.Calls);
 
         // The kernel path computes the same exact values as the reference.
@@ -63,9 +63,9 @@ public class GSharpKernelFloatProviderDispatchTests
             var results = RunEveryOperation(workspace, provider);
 
             // In CPU fallback mode each operation is forwarded to the fallback exactly once.
-            // mutant: GSharpKernelFloatProvider.cs:47 `||` -> `&&` (and L80, L194, L227, L270, L309, L353, L504, L523,
-            // L543)
-            // mutant: GSharpKernelFloatProvider.cs:559 `&&` -> `||`
+            // mutant: GSharpKernelFloatProvider.cs:Normalize `||` -> `&&` (and :Add, :Multiply, :Divide, :Reciprocal, :Sqrt, :Rsqrt, :Exp, :Log,
+            // :Pow)
+            // mutant: GSharpKernelFloatProvider.cs:DivideByUInt32 `&&` -> `||`
             // mutant: GSharpKernelFloatProvider.cs Pow `return fallbackStrategy.Pow(...)` -> `return
             // GpuBigFloatTranscendentals.Pow(...)` (Pow not forwarded)
             foreach (var operation in s_dispatchedOperations)
