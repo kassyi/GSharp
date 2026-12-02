@@ -894,7 +894,7 @@ public class GpuBigIntDivRemTests : IDisposable
 
         // The final correction must refresh Kept1 = T(ResultBuffer) before computing b * x.
         // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:ReciprocalNewtonRaphsonMegaKernel
-        //   `one step after convergence. ExecuteNttTransformOperand(core, ops.ResultBuffer, resultWords, nttScratch.Kept1);` -> removed
+        //   `ExecuteNttTransformOperand(core, ops.ResultBuffer, resultWords, nttScratch.Kept1); ExecuteNttMultiplyKept(core, nttScratch.Kept1, nttScratch.Kept2, currentProduct, n + resultWords, chunkSize); int remainderWords` -> removed
         // input: ReciprocalMega_HandBuiltGuessWithoutIterations_IsCorrectedToExactFloor
         AssertExactReciprocal(b, TargetBits, gpuX.ToBigInteger());
     }
@@ -922,7 +922,7 @@ public class GpuBigIntDivRemTests : IDisposable
 
         // The final correction must refresh Kept1 = T(ResultBuffer) on the default-iteration path too.
         // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:ReciprocalNewtonRaphsonMegaKernel
-        //   `one step after convergence. ExecuteNttTransformOperand(core, ops.ResultBuffer, resultWords, nttScratch.Kept1);` -> removed
+        //   `ExecuteNttTransformOperand(core, ops.ResultBuffer, resultWords, nttScratch.Kept1); ExecuteNttMultiplyKept(core, nttScratch.Kept1, nttScratch.Kept2, currentProduct, n + resultWords, chunkSize); int remainderWords` -> removed
         // input: b = 13, targetBits = 1008 (default 5 iterations)
         AssertExactReciprocal(b, TargetBits, gpuX.ToBigInteger());
         // The witness needs the default count of 5: with 6 the last refresh is no longer stale when it matters.
@@ -1329,11 +1329,11 @@ public class GpuBigIntDivRemTests : IDisposable
         // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:InverseSqrtNewtonRaphsonMegaKernel carry chunk
         //         `int chunkSize` -> `256` (the chunk size before #602)
         // input: Random1023WordsMargin16 (products above 256 words are corrupted)
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtSlack `ax -= a`
-        //         (DeviceAddSubAlignedParallel(ax, ..., -1, true)) -> removed
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtSlack `DeviceAddSubAlignedParallel(ax, axWords, operand, operandWords, ax, axWords, 0, 0, -1, true)`
+        //         (ax -= a) -> removed
         // input: InverseSqrtMega near-square-boundary guess 3 (the random-operand guesses do not detect it)
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtSlack `ax += a`
-        //         (DeviceAddSubAlignedParallel(ax, ..., 1, true)) -> removed
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtSlack `DeviceAddSubAlignedParallel(ax, axWords, operand, operandWords, ax, axWords, 0, 0, 1, true)`
+        //         (ax += a) -> removed
         // input: InverseSqrtMega near-square-boundary guesses -1, -2 (the random-operand guesses do not detect it)
         var twoTo2B = BigInteger.One << (2 * precisionBits);
         Assert.True(inverseRoot.Sign >= 0 && value * inverseRoot * inverseRoot <= twoTo2B,

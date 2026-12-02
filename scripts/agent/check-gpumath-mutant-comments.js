@@ -9,25 +9,30 @@
 //
 // Citation forms: `File.cs:Member` (sets the file for what follows) and `:Member` (the same file, another
 // member), e.g. `File.cs:Foo / :Bar`. A comment without a file name uses the last `File.cs` named earlier in
-// the same file. A line number is not accepted in any form (`File.cs:N`, `:N`, `LN`, `line N`, `/ N`): lines
-// move with every unrelated change, members do not.
+// the same file. A line number is not accepted in any form (`File.cs:N`, `File.cs: N`, `:N`, `LN`, `L N`,
+// `line N`, `lines N-M`, `/ N`): lines move with every unrelated change, members do not. A qualified name
+// (`File.cs:Type.Member`) is refused too: cite the member by its own name.
 //
 // The range of a member is the declaration from its first token to the closing brace (or the `;` of an
 // expression body), local functions and lambdas included. Overloads and same-named members of other types in
 // the file are one range: all their bodies together. A file that has no such member, or whose braces cannot be
-// matched, fails; the range is never widened.
+// matched, fails; the range is never widened. Comments in the range are not code: they are masked before a
+// quote is counted (string literals stay).
 //
 // Match rules, applied to the range of the cited member only:
 //   exact       the backtick quote, whitespace-normalized, is in the range exactly once; `...` in a quote
-//               matches anything, and a trailing `;` may be left out. Zero occurrences is "gone" and two or
-//               more is "ambiguous" (lengthen the quote until it is unique); both fail.
-//   FUZZY       accepted, but printed on every run so that it stays visible:
-//     qualifier the quote leaves out a receiver (`Type.`) or a numeric cast that the code has; counted once
-//               like an exact quote, on the code without them.
+//               matches anything, but at most 3 source lines (blank ones not counted) after the part before
+//               it, and a trailing `;` may be left out. Zero occurrences is "gone" and two or more is
+//               "ambiguous" (lengthen the quote until it is unique); both fail.
+//   FUZZY       accepted, but printed on every run so that it stays visible, and counted by the same rule:
+//     qualifier the quote leaves out a receiver (`Type.`) or a numeric cast that the code has; counted
+//               on the code without them.
 //     helper    the clause names a helper in parentheses after the quote (`ax -= a` (DeviceAddSub(...)))
-//               and that helper is called in the range.
+//               and that helper is called in the range; its calls are the occurrences.
 //     shift     a shift shorthand (`>> 1`, `<< n`) for a `Shift*` helper call in the range with the
-//               same operand.
+//               same operand; the lines with such a call are the occurrences.
+// One quote over several members (`:Foo / :Bar`) must be in each of them once. With `and the like` after
+// it, the quote stands for the same code in all of them: in at least one, and at most once in each.
 // A quote after `after` (`after \`x\``) is context and is matched like any other quote.
 // A citation without a quote: a few prose words (ThrowIfNull, Array.Copy, PadTo, WriteLimbs, memset,
 // throw removed) must be in the range.
@@ -93,7 +98,7 @@ function listCsFiles(dir, out = []) {
 }
 
 function readText(file) {
-    return fs.readFileSync(file, 'utf8').replace(/^﻿/, '');
+    return fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
 }
 
 function readLines(file) {
@@ -105,7 +110,9 @@ function readLines(file) {
 
 // The source with comments, string and character literals and preprocessor lines replaced by spaces
 // (newlines kept), so that braces can be counted and declarations read without being fooled by them.
-function maskSource(src) {
+// With `keepLiterals`, string and character literals stay (only comments and preprocessor lines go): the
+// text of a member as code, in which a quote may name a literal.
+function maskSource(src, keepLiterals = false) {
     const out = src.split('');
     const n = src.length;
     const blank = (from, to) => {
@@ -144,14 +151,18 @@ function maskSource(src) {
             const m = stringStart.exec(src);
             if (m) {
                 end = maskStringEnd(src, i + m[0].length, m[0].slice(0, -1).includes('@'));
-                blank(i, end);
+                if (!keepLiterals) {
+                    blank(i, end);
+                }
             }
         } else if (c === '\'') {
             charLiteral.lastIndex = i;
             const m = charLiteral.exec(src);
             if (m) {
                 end = i + m[0].length;
-                blank(i, end);
+                if (!keepLiterals) {
+                    blank(i, end);
+                }
             }
         }
         for (let k = i; k < end; k++) {
@@ -260,6 +271,16 @@ function isInitializerHeader(header) {
     return LoneEquals.test(blankParens(stripAttributes(header)));
 }
 
+// The name of the type (or `extension`) that a type header declares.
+function typeName(header) {
+    const h = blankParens(stripAttributes(header));
+    if (/^\s*extension\s*(?:<|$)/.test(h.split('(')[0])) {
+        return 'extension';
+    }
+    const m = h.match(/\b(?:class|struct|interface|enum|record|namespace)\s+(?:(?:class|struct)\s+)?([A-Za-z_][\w.]*)/);
+    return m ? m[1] : 'extension';
+}
+
 function isTypeHeader(header) {
     const beforeParen = blankParens(stripAttributes(header)).split('(')[0];
     return /\b(?:class|struct|interface|enum|record|namespace)\b/.test(beforeParen) ||
@@ -338,6 +359,7 @@ function scanMembers(src) {
     };
 
     const members = [];
+    const typeNames = [];
     let typeDepth = 0;
     let headerStart = 0;
     let i = 0;
@@ -353,6 +375,7 @@ function scanMembers(src) {
                 i = close + 1;
             } else if (isTypeHeader(header)) {
                 typeDepth++;
+                typeNames.push(typeName(header));
                 i++;
                 headerStart = i;
             } else {
@@ -362,13 +385,17 @@ function scanMembers(src) {
                 }
                 const name = memberName(header);
                 if (name) {
-                    members.push({ name, startLine: lineAt(firstCode(headerStart, i)), endLine: lineAt(close) });
+                    members.push({
+                        name, type: typeNames[typeNames.length - 1] || '', startLine: lineAt(firstCode(headerStart, i)),
+                        endLine: lineAt(close),
+                    });
                 }
                 i = close + 1;
                 headerStart = i;
             }
         } else if (c === '}') {
             typeDepth--;
+            typeNames.pop();
             if (typeDepth < 0) {
                 return { members, error: `unmatched '}' at line ${lineAt(i)}` };
             }
@@ -379,7 +406,10 @@ function scanMembers(src) {
             if (header.trim() && !/^\s*(?:using|namespace|extern|global)\b/.test(header)) {
                 const name = memberName(header);
                 if (name) {
-                    members.push({ name, startLine: lineAt(firstCode(headerStart, i)), endLine: lineAt(i) });
+                    members.push({
+                        name, type: typeNames[typeNames.length - 1] || '', startLine: lineAt(firstCode(headerStart, i)),
+                        endLine: lineAt(i),
+                    });
                 }
             }
             i++;
@@ -398,6 +428,7 @@ function createProductIndex(repoRoot, srcRoot) {
     const files = listCsFiles(srcRoot);
     const linesCache = new Map();
     const membersCache = new Map();
+    const codeLinesCache = new Map();
     return {
         resolve(spec) {
             const normalized = spec.replace(/\\/g, '/');
@@ -417,7 +448,14 @@ function createProductIndex(repoRoot, srcRoot) {
             }
             return linesCache.get(full);
         },
-        // { byName: Map(name -> [{ startLine, endLine }]), error }
+        // The lines with comments and preprocessor lines blanked (literals kept): the code of a member.
+        codeLines(full) {
+            if (!codeLinesCache.has(full)) {
+                codeLinesCache.set(full, maskSource(readText(full), true).split(/\r?\n/));
+            }
+            return codeLinesCache.get(full);
+        },
+        // { byName: Map(name -> [{ name, type, startLine, endLine }]), error }
         members(full) {
             if (!membersCache.has(full)) {
                 const scan = scanMembers(readText(full));
@@ -462,13 +500,14 @@ function extractBlocks(lines) {
 }
 
 // A member token: an identifier, or `operator` followed by its symbol (`operator==`).
-const MemberToken = '(operator[^\\s\\w,;.`()]+|[A-Za-z_]\\w*)';
+// A dotted name (`Type.Member`) is matched whole so that it can be refused, not read as `Type`.
+const MemberToken = '(operator[^\\s\\w,;.`()]+|[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*)';
 const FileMemberPattern = new RegExp('([A-Za-z0-9_./\\\\]+\\.cs):' + MemberToken, 'g');
-const FileLinePattern = /([A-Za-z0-9_./\\]+\.cs):(\d+)(?:-(\d+))?/g;
+const FileLinePattern = /([A-Za-z0-9_./\\]+\.cs):\s*(\d+)(?:-(\d+))?/g;
 const ColonMemberPattern = new RegExp('(?<=[\\s,;(/:]|^):' + MemberToken, 'g');
 const ColonLinePattern = /(?<=[\s,;(/:]|^):(\d+)(?:-(\d+))?/g;
-const LLinePattern = /\bL(\d+)(?:-(\d+))?\b/g;
-const LineWordPattern = /\bline\s+(\d+)(?:-(\d+))?\b/g;
+const LLinePattern = /\bL\s?(\d+)(?:-(\d+))?\b/g;
+const LineWordPattern = /\blines?\s+(\d+)(?:-(\d+))?\b/g;
 
 const ContinuationPattern = new RegExp(
     '^(\\s*\\/\\s*|\\s*\\([^)]*\\)\\s*,\\s*)(\\d+)(?:-(\\d+))?' +
@@ -626,8 +665,44 @@ function normalizeWs(s) {
     return s.replace(/\s+/g, ' ').trim();
 }
 
-// How many times the quote is in the haystack; `...` in the quote matches anything.
-function countParts(haystack, parts) {
+// The most source lines that a `...` in a quote may skip: the next part of the quote must start at most this
+// many lines (blank lines not counted) after the end of the part before it.
+const MaxWildcardGapLines = 3;
+
+// The code of a member as whitespace-normalized text: `lines` are its source lines (comments already
+// masked), blank ones dropped; `starts[k]` is the offset in `text` where the k-th line begins.
+function makeCode(lines) {
+    const parts = [];
+    const starts = [];
+    let pos = 0;
+    for (const line of lines) {
+        const normalized = normalizeWs(line);
+        if (normalized) {
+            starts.push(pos);
+            parts.push(normalized);
+            pos += normalized.length + 1;
+        }
+    }
+    return { lines, text: parts.join(' '), starts };
+}
+
+// The index (among the non-blank lines) of the line that holds the offset.
+function codeLineAt(code, offset) {
+    let line = 0;
+    while (line + 1 < code.starts.length && code.starts[line + 1] <= offset) {
+        line++;
+    }
+    return line;
+}
+
+// The code with receivers and numeric casts removed, line by line.
+function strippedCode(code) {
+    return makeCode(code.lines.map(stripQualifiersAndCasts));
+}
+
+// How many times the quote is in the code; `...` in the quote skips at most MaxWildcardGapLines lines.
+function countParts(code, parts) {
+    const haystack = code.text;
     let count = 0;
     let from = haystack.indexOf(parts[0]);
     while (from !== -1) {
@@ -635,9 +710,8 @@ function countParts(haystack, parts) {
         let all = true;
         for (let i = 1; i < parts.length && all; i++) {
             const idx = haystack.indexOf(parts[i], pos);
-            if (idx === -1) {
-                all = false;
-            } else {
+            all = idx !== -1 && codeLineAt(code, idx) - codeLineAt(code, pos - 1) <= MaxWildcardGapLines;
+            if (all) {
                 pos = idx + parts[i].length;
             }
         }
@@ -650,16 +724,16 @@ function countParts(haystack, parts) {
 }
 
 // A trailing `;` of the quote may be left out.
-function countWildcard(haystack, quote) {
+function countWildcard(code, quote) {
     const parts = quote.split('...').map(normalizeWs).filter(Boolean);
     if (parts.length === 0) {
         return 0;
     }
-    const count = countParts(haystack, parts);
+    const count = countParts(code, parts);
     const last = parts[parts.length - 1];
     if (count === 0 && last.endsWith(';')) {
         const shortened = [...parts.slice(0, -1), last.slice(0, -1).trim()].filter(Boolean);
-        return shortened.length > 0 ? countParts(haystack, shortened) : 0;
+        return shortened.length > 0 ? countParts(code, shortened) : 0;
     }
     return count;
 }
@@ -674,23 +748,33 @@ function stripQualifiersAndCasts(s) {
 }
 
 // { kind, count } with kind 'exact', 'qualifier', 'helper' or 'shift', or null when the quote is not in the
-// code. `codes` are the whitespace-normalized texts of the ranges; the quote is counted across all of them.
+// code. `codes` are the codes (makeCode) of the ranges; the occurrences are counted across all of them.
+// A helper or shift match counts the calls of the helper (the lines with the shifted operand).
 function matchQuote(codes, quote, clause) {
-    const exact = codes.reduce((sum, code) => sum + countWildcard(code, quote), 0);
+    const sum = count => codes.reduce((total, code) => total + count(code), 0);
+    const exact = sum(code => countWildcard(code, quote));
     if (exact > 0) {
         return { kind: 'exact', count: exact };
     }
-    const stripped = codes.reduce((sum, code) => sum + countWildcard(stripQualifiersAndCasts(code), quote), 0);
+    const stripped = sum(code => countWildcard(strippedCode(code), quote));
     if (stripped > 0) {
         return { kind: 'qualifier', count: stripped };
     }
     const helperHint = maskBackticks(clause).match(/\(([A-Za-z_][A-Za-z0-9_.]*)\s*\(/);
-    if (helperHint && codes.some(code => new RegExp(`\\b${helperHint[1].split('.').pop()}\\s*[<(]`).test(code))) {
-        return { kind: 'helper', count: 1 };
+    if (helperHint) {
+        const helper = new RegExp(`\\b${helperHint[1].split('.').pop()}\\s*[<(]`, 'g');
+        const calls = sum(code => (code.text.match(helper) || []).length);
+        if (calls > 0) {
+            return { kind: 'helper', count: calls };
+        }
     }
     const shift = quote.match(/^(>>|<<)\s*([A-Za-z0-9_]+)$/);
-    if (shift && codes.some(code => new RegExp(`\\bShift[A-Za-z0-9_]*\\s*\\(.*\\b${shift[2]}\\b`).test(code))) {
-        return { kind: 'shift', count: 1 };
+    if (shift) {
+        const shifted = new RegExp(`\\bShift[A-Za-z0-9_]*\\s*\\(.*\\b${shift[2]}\\b`);
+        const calls = sum(code => code.lines.filter(line => shifted.test(line)).length);
+        if (calls > 0) {
+            return { kind: 'shift', count: calls };
+        }
     }
     return null;
 }
@@ -718,13 +802,18 @@ function resolveCitation(products, repoRoot, citation) {
     if (scan.error) {
         return { error: `${prodRel}: cannot determine member ranges (${scan.error})` };
     }
+    if (citation.member.includes('.')) {
+        return {
+            error: `'${citation.member}' is a qualified name; cite the member by its own name ` +
+                `('${citation.member.split('.').pop()}'), all members of that name in the file are one range`,
+        };
+    }
     const ranges = scan.byName.get(citation.member);
     if (!ranges) {
         return { error: `${prodRel} has no member named '${citation.member}'` };
     }
-    const lines = products.lines(full);
-    const codes = ranges.map(r =>
-        normalizeWs(lines.slice(r.startLine - 1, r.endLine).map(l => l.trim()).join(' ')));
+    const lines = products.codeLines(full);
+    const codes = ranges.map(r => makeCode(lines.slice(r.startLine - 1, r.endLine)));
     return { prodRel, member: citation.member, label: `${prodRel}:${citation.member}`, codes };
 }
 
@@ -755,6 +844,25 @@ function checkQuote(result, where, targets, quote, clause) {
     }
 }
 
+// A quote that stands for the same code in several members (`and the like`): in at least one of them, and at
+// most once in each.
+function checkRepresentativeQuote(result, where, targets, quote, clause) {
+    const matches = targets.map(target => matchQuote(target.codes, quote.text, clause));
+    const labels = targets.map(t => t.label).join(' / ');
+    const found = matches.filter(match => match !== null);
+    const crowded = targets.filter((target, k) => matches[k] !== null && matches[k].count > 1);
+    if (found.length === 0) {
+        result.failures.push(`${where}: ${labels} quote \`${quote.text}\` is gone from every member`);
+    } else if (crowded.length > 0) {
+        result.failures.push(`${where}: ${crowded.map(t => t.label).join(' / ')} quote \`${quote.text}\` ` +
+            'is ambiguous (more than once in a member; lengthen it until it is unique)');
+    } else if (found.every(match => match.kind === 'exact')) {
+        result.exact.push(`${where} -> ${labels} \`${quote.text}\``);
+    } else {
+        result.fuzzy.push(`${where} -> ${labels} \`${quote.text}\` (${found.find(m => m.kind !== 'exact').kind})`);
+    }
+}
+
 function checkGroup(result, products, repoRoot, relTest, group) {
     const where = `${relTest}:${group.testLine}`;
     const targets = [];
@@ -775,7 +883,7 @@ function checkGroup(result, products, repoRoot, relTest, group) {
 
     const quotes = extractOriginalQuotes(group.clause);
     if (quotes.length === 0) {
-        const combined = targets.flatMap(t => t.codes).join(' ');
+        const combined = targets.flatMap(t => t.codes).map(code => code.text).join(' ');
         for (const [trigger, expected] of ProseChecks) {
             if (trigger.test(group.clause) && !expected.test(combined)) {
                 result.failures.push(`${where}: ${targets.map(t => t.label).join(' / ')} ` +
@@ -786,11 +894,14 @@ function checkGroup(result, products, repoRoot, relTest, group) {
     }
 
     result.quotedClauses++;
-    // One quote over several members (`:Foo / :Bar`) must be in each of them, unless the
-    // clause says they are representative (`and the like`).
-    const eachTarget = targets.length > 1 && quotes.length === 1 && !/\band the like\b/i.test(group.clause);
+    // One quote over several members (`:Foo / :Bar`) must be in each of them once. When the clause says
+    // they are representative (`and the like`), it must be in at least one of them, and once in each.
+    const representative = targets.length > 1 && quotes.length === 1 && /\band the like\b/i.test(group.clause);
+    const eachTarget = targets.length > 1 && quotes.length === 1 && !representative;
     for (const quote of quotes) {
-        if (eachTarget) {
+        if (representative) {
+            checkRepresentativeQuote(result, where, targets, quote, group.clause);
+        } else if (eachTarget) {
             for (const target of targets) {
                 checkQuote(result, where, [target], quote, group.clause);
             }
@@ -919,9 +1030,69 @@ const SelfTestExpected = {
     Pairs: [[76, 79]],
 };
 
+// The code of a member written as source lines, comments masked as for a product file.
+function selfTestCode(...lines) {
+    return makeCode(maskSource(lines.join('\n'), true).split('\n'));
+}
+
+// Checks of the quote counting, the group rules and the citation forms; returns the failures.
+function selfTestMatching() {
+    const failures = [];
+    const expect = (name, got, want) => {
+        if (JSON.stringify(got) !== JSON.stringify(want)) {
+            failures.push(`${name}: expected ${JSON.stringify(want)}, got ${JSON.stringify(got)}`);
+        }
+    };
+    const count = (codes, quote, clause = '') => {
+        const match = matchQuote(codes, quote, clause);
+        return match === null ? 0 : match.count;
+    };
+
+    // A comment is not code; a string literal is.
+    expect('comment masked', count([selfTestCode('x = 1u; // was 0u', '/* 0u */ y = 2u;')], '0u'), 0);
+    expect('string kept', count([selfTestCode('s = "0u";')], '0u'), 1);
+
+    // A helper or shift match counts its calls.
+    const twoCalls = [selfTestCode('Add(a, 1);', 'Add(b, 2);')];
+    expect('helper twice', count(twoCalls, 'ax -= a', '(Add(ax, ...))'), 2);
+    expect('helper once', count([selfTestCode('Add(a, 1);')], 'ax -= a', '(Add(ax, ...))'), 1);
+    expect('helper none', count([selfTestCode('Sub(a, 1);')], 'ax -= a', '(Add(ax, ...))'), 0);
+    expect('shift twice', count([selfTestCode('ShiftRight(a, 1);', 'ShiftRight(b, 1);')], '>> 1'), 2);
+
+    // A `...` skips at most MaxWildcardGapLines lines.
+    const gapped = lines => count([selfTestCode('first;', ...lines, 'last;')], 'first; ... last;');
+    expect('gap within the bound', gapped(['', 'a;', 'b;']), 1);
+    expect('gap beyond the bound', gapped(['a;', 'b;', 'c;', 'd;']), 0);
+
+    // `and the like`: in at least one member, at most once in each.
+    const target = (label, ...lines) => ({ label, codes: [selfTestCode(...lines)] });
+    const represent = (...targets) => {
+        const result = { exact: [], fuzzy: [], failures: [] };
+        checkRepresentativeQuote(result, 'w', targets, { text: 'q();' }, '');
+        return result.failures.length;
+    };
+    expect('like: once in each', represent(target('A', 'q();'), target('B', 'q();')), 0);
+    expect('like: in one only', represent(target('A', 'q();'), target('B', 'r();')), 0);
+    expect('like: twice in one', represent(target('A', 'q();', 'q();'), target('B', 'q();')), 1);
+    expect('like: in none', represent(target('A', 'r();'), target('B', 'r();')), 1);
+
+    // Line numbers are refused in every form; a qualified name is refused.
+    const lineForms = ['File.cs:389', 'File.cs: 389', ':389', 'L12', 'L 12', 'line 12', 'lines 10-12'];
+    for (const form of lineForms) {
+        const citations = parseLineCitations(`mutant: ${form} x`, { file: 'File.cs' });
+        expect(`refused '${form}'`, citations.length > 0 && citations.every(c => c.lineNumber !== undefined), true);
+    }
+    const accepted = parseLineCitations('mutant: File.cs:Foo / :Bar x', { file: null });
+    expect('member forms', accepted.map(c => `${c.fileSpec}:${c.member}`), ['File.cs:Foo', 'File.cs:Bar']);
+    const stub = { resolve: () => 'File.cs', members: () => ({ byName: new Map(), error: null }) };
+    const qualified = parseLineCitations('mutant: File.cs:Type.Foo x', { file: null })[0];
+    expect('qualified name', /qualified/.test(resolveCitation(stub, '', qualified).error || ''), true);
+    return failures;
+}
+
 function runSelfTest() {
     const scan = scanMembers(SelfTestSource);
-    const failures = [];
+    const failures = selfTestMatching();
     if (scan.error) {
         failures.push(`scan error: ${scan.error}`);
     }
