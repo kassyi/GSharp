@@ -72,7 +72,7 @@ public static partial class AotContexts
 {
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 8)]
-public unsafe partial struct __gsharp_tuple_of_Int32_Int32
+public unsafe partial struct __gsharp_tuple_of_2_Int32_Int32
 {
 public const string DebugName_Item1 = "global::System.Int32";
 [global::System.Runtime.InteropServices.FieldOffset(0)]
@@ -81,19 +81,19 @@ public const string DebugName_Item2 = "global::System.Int32";
 [global::System.Runtime.InteropServices.FieldOffset(4)]
 public global::System.Int32 Item2;
 }
-public static unsafe void Marshal___gsharp_tuple_of_Int32_Int32(ref (global::System.Int32, global::System.Int32) host, ref AotContexts.__gsharp_tuple_of_Int32_Int32 native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
+public static unsafe void Marshal___gsharp_tuple_of_2_Int32_Int32(ref (global::System.Int32, global::System.Int32) host, ref AotContexts.__gsharp_tuple_of_2_Int32_Int32 native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
 {
 native = default;
 native.Item1 = host.Item1;
 native.Item2 = host.Item2;
 }
-public static unsafe void Unmarshal___gsharp_tuple_of_Int32_Int32(ref (global::System.Int32, global::System.Int32) host, ref AotContexts.__gsharp_tuple_of_Int32_Int32 native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal___gsharp_tuple_of_2_Int32_Int32(ref (global::System.Int32, global::System.Int32) host, ref AotContexts.__gsharp_tuple_of_2_Int32_Int32 native, global::System.IntPtr hStream = default)
 {
 host.Item1 = native.Item1;
 host.Item2 = native.Item2;
 }
 [global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 24)]
-public unsafe partial struct __gsharp_tuple_of_Byte_Int64_Int16
+public unsafe partial struct __gsharp_tuple_of_3_Byte_Int64_Int16
 {
 public const string DebugName_Item1 = "global::System.Byte";
 [global::System.Runtime.InteropServices.FieldOffset(0)]
@@ -105,21 +105,21 @@ public const string DebugName_Item3 = "global::System.Int16";
 [global::System.Runtime.InteropServices.FieldOffset(16)]
 public global::System.Int16 Item3;
 }
-public static unsafe void Marshal___gsharp_tuple_of_Byte_Int64_Int16(ref (global::System.Byte, global::System.Int64, global::System.Int16) host, ref AotContexts.__gsharp_tuple_of_Byte_Int64_Int16 native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
+public static unsafe void Marshal___gsharp_tuple_of_3_Byte_Int64_Int16(ref (global::System.Byte, global::System.Int64, global::System.Int16) host, ref AotContexts.__gsharp_tuple_of_3_Byte_Int64_Int16 native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
 {
 native = default;
 native.Item1 = host.Item1;
 native.Item2 = host.Item2;
 native.Item3 = host.Item3;
 }
-public static unsafe void Unmarshal___gsharp_tuple_of_Byte_Int64_Int16(ref (global::System.Byte, global::System.Int64, global::System.Int16) host, ref AotContexts.__gsharp_tuple_of_Byte_Int64_Int16 native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal___gsharp_tuple_of_3_Byte_Int64_Int16(ref (global::System.Byte, global::System.Int64, global::System.Int16) host, ref AotContexts.__gsharp_tuple_of_3_Byte_Int64_Int16 native, global::System.IntPtr hStream = default)
 {
 host.Item1 = native.Item1;
 host.Item2 = native.Item2;
 host.Item3 = native.Item3;
 }
 [global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 36)]
-public unsafe partial struct __gsharp_tuple_of_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32
+public unsafe partial struct __gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32
 {
 public const string DebugName_Item1 = "global::System.Int32";
 [global::System.Runtime.InteropServices.FieldOffset(0)]
@@ -144,9 +144,9 @@ public const string DebugName_Item7 = "global::System.Int32";
 public global::System.Int32 Item7;
 public const string DebugName_Rest = "(global::System.Int32, global::System.Int32)";
 [global::System.Runtime.InteropServices.FieldOffset(28)]
-public AotContexts.__gsharp_tuple_of_Int32_Int32 Rest;
+public AotContexts.__gsharp_tuple_of_2_Int32_Int32 Rest;
 }
-public static unsafe void Marshal___gsharp_tuple_of_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32(ref (global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32) host, ref AotContexts.__gsharp_tuple_of_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32 native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
+public static unsafe void Marshal___gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32(ref (global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32) host, ref AotContexts.__gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32 native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
 {
 native = default;
 native.Item1 = host.Item1;
@@ -156,9 +156,9 @@ native.Item4 = host.Item4;
 native.Item5 = host.Item5;
 native.Item6 = host.Item6;
 native.Item7 = host.Item7;
-Marshal___gsharp_tuple_of_Int32_Int32(ref host.Rest, ref native.Rest, allocatedPtrs, hStream);
+Marshal___gsharp_tuple_of_2_Int32_Int32(ref host.Rest, ref native.Rest, allocatedPtrs, hStream);
 }
-public static unsafe void Unmarshal___gsharp_tuple_of_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32(ref (global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32) host, ref AotContexts.__gsharp_tuple_of_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32 native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal___gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32(ref (global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32, global::System.Int32) host, ref AotContexts.__gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32 native, global::System.IntPtr hStream = default)
 {
 host.Item1 = native.Item1;
 host.Item2 = native.Item2;
@@ -167,10 +167,10 @@ host.Item4 = native.Item4;
 host.Item5 = native.Item5;
 host.Item6 = native.Item6;
 host.Item7 = native.Item7;
-Unmarshal___gsharp_tuple_of_Int32_Int32(ref host.Rest, ref native.Rest, hStream);
+Unmarshal___gsharp_tuple_of_2_Int32_Int32(ref host.Rest, ref native.Rest, hStream);
 }
 [global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 16)]
-public unsafe partial struct __gsharp_tuple_of_Int32_Int64
+public unsafe partial struct __gsharp_tuple_of_2_Int32_Int64
 {
 public const string DebugName_Item1 = "global::System.Int32";
 [global::System.Runtime.InteropServices.FieldOffset(0)]
@@ -179,19 +179,19 @@ public const string DebugName_Item2 = "global::System.Int64";
 [global::System.Runtime.InteropServices.FieldOffset(8)]
 public global::System.Int64 Item2;
 }
-public static unsafe void Marshal___gsharp_tuple_of_Int32_Int64(ref (global::System.Int32, global::System.Int64) host, ref AotContexts.__gsharp_tuple_of_Int32_Int64 native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
+public static unsafe void Marshal___gsharp_tuple_of_2_Int32_Int64(ref (global::System.Int32, global::System.Int64) host, ref AotContexts.__gsharp_tuple_of_2_Int32_Int64 native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
 {
 native = default;
 native.Item1 = host.Item1;
 native.Item2 = host.Item2;
 }
-public static unsafe void Unmarshal___gsharp_tuple_of_Int32_Int64(ref (global::System.Int32, global::System.Int64) host, ref AotContexts.__gsharp_tuple_of_Int32_Int64 native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal___gsharp_tuple_of_2_Int32_Int64(ref (global::System.Int32, global::System.Int64) host, ref AotContexts.__gsharp_tuple_of_2_Int32_Int64 native, global::System.IntPtr hStream = default)
 {
 host.Item1 = native.Item1;
 host.Item2 = native.Item2;
 }
 [global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 16)]
-public unsafe partial struct __gsharp_tuple_of_Int32_Vector3
+public unsafe partial struct __gsharp_tuple_of_2_Int32_Vector3
 {
 public const string DebugName_Item1 = "global::System.Int32";
 [global::System.Runtime.InteropServices.FieldOffset(0)]
@@ -200,7 +200,7 @@ public const string DebugName_Item2 = "global::System.Numerics.Vector3";
 [global::System.Runtime.InteropServices.FieldOffset(4)]
 public fixed byte Item2[12];
 }
-public static unsafe void Marshal___gsharp_tuple_of_Int32_Vector3(ref (global::System.Int32, global::System.Numerics.Vector3) host, ref AotContexts.__gsharp_tuple_of_Int32_Vector3 native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
+public static unsafe void Marshal___gsharp_tuple_of_2_Int32_Vector3(ref (global::System.Int32, global::System.Numerics.Vector3) host, ref AotContexts.__gsharp_tuple_of_2_Int32_Vector3 native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
 {
 native = default;
 native.Item1 = host.Item1;
@@ -209,7 +209,7 @@ fixed (byte* pField = native.Item2)
 *((global::System.Numerics.Vector3*)pField) = host.Item2;
 }
 }
-public static unsafe void Unmarshal___gsharp_tuple_of_Int32_Vector3(ref (global::System.Int32, global::System.Numerics.Vector3) host, ref AotContexts.__gsharp_tuple_of_Int32_Vector3 native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal___gsharp_tuple_of_2_Int32_Vector3(ref (global::System.Int32, global::System.Numerics.Vector3) host, ref AotContexts.__gsharp_tuple_of_2_Int32_Vector3 native, global::System.IntPtr hStream = default)
 {
 host.Item1 = native.Item1;
 fixed (byte* pField = native.Item2)
@@ -218,7 +218,7 @@ host.Item2 = *((global::System.Numerics.Vector3*)pField);
 }
 }
 [global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 24)]
-public unsafe partial struct __gsharp_tuple_of_Int32_Array_Int32
+public unsafe partial struct __gsharp_tuple_of_2_Int32_Array_Int32
 {
 public const string DebugName_Item1 = "global::System.Int32";
 [global::System.Runtime.InteropServices.FieldOffset(0)]
@@ -227,7 +227,7 @@ public const string DebugName_Item2 = "global::System.Int32[]";
 [global::System.Runtime.InteropServices.FieldOffset(8)]
 public global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy Item2;
 }
-public static unsafe void Marshal___gsharp_tuple_of_Int32_Array_Int32(ref (global::System.Int32, global::System.Int32[]) host, ref AotContexts.__gsharp_tuple_of_Int32_Array_Int32 native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
+public static unsafe void Marshal___gsharp_tuple_of_2_Int32_Array_Int32(ref (global::System.Int32, global::System.Int32[]) host, ref AotContexts.__gsharp_tuple_of_2_Int32_Array_Int32 native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
 {
 native = default;
 native.Item1 = host.Item1;
@@ -240,7 +240,7 @@ native.Item2.Data = handle.AddrOfPinnedObject();
 native.Item2.Length = host.Item2.Length;
 }
 }
-public static unsafe void Unmarshal___gsharp_tuple_of_Int32_Array_Int32(ref (global::System.Int32, global::System.Int32[]) host, ref AotContexts.__gsharp_tuple_of_Int32_Array_Int32 native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal___gsharp_tuple_of_2_Int32_Array_Int32(ref (global::System.Int32, global::System.Int32[]) host, ref AotContexts.__gsharp_tuple_of_2_Int32_Array_Int32 native, global::System.IntPtr hStream = default)
 {
 host.Item1 = native.Item1;
 if (native.Item2.Data == global::System.IntPtr.Zero)
@@ -248,21 +248,21 @@ if (native.Item2.Data == global::System.IntPtr.Zero)
 host.Item2 = default;
 }
 }
-public static unsafe void UnmarshalArrays___gsharp_tuple_of_Int32_Array_Int32(in (global::System.Int32, global::System.Int32[]) host, ref AotContexts.__gsharp_tuple_of_Int32_Array_Int32 native, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays___gsharp_tuple_of_2_Int32_Array_Int32(in (global::System.Int32, global::System.Int32[]) host, ref AotContexts.__gsharp_tuple_of_2_Int32_Array_Int32 native, global::System.IntPtr hStream = default)
 {
 }
-public static void AliasHeldArrays___gsharp_tuple_of_Int32_Array_Int32(ref (global::System.Int32, global::System.Int32[]) host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
+public static void AliasHeldArrays___gsharp_tuple_of_2_Int32_Array_Int32(ref (global::System.Int32, global::System.Int32[]) host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
 {
 if (host.Item2 != null)
 {
 held.Add(host.Item2, 4, 0, false);
 }
 }
-public static void CopyArrays___gsharp_tuple_of_Int32_Array_Int32(ref (global::System.Int32, global::System.Int32[]) host, global::Kassyi.GSharp.Runtime.Interop.HostArrayCopies copies)
+public static void CopyArrays___gsharp_tuple_of_2_Int32_Array_Int32(ref (global::System.Int32, global::System.Int32[]) host, global::Kassyi.GSharp.Runtime.Interop.HostArrayCopies copies)
 {
 _ = copies.Copy(ref host.Item2);
 }
-public static bool HoldsArray___gsharp_tuple_of_Int32_Array_Int32((global::System.Int32, global::System.Int32[]) host, object array)
+public static bool HoldsArray___gsharp_tuple_of_2_Int32_Array_Int32((global::System.Int32, global::System.Int32[]) host, object array)
 {
 if (global::System.Object.ReferenceEquals(host.Item2, array))
 {
@@ -270,11 +270,11 @@ return true;
 }
 return false;
 }
-public static bool HoldsArray___gsharp_tuple_of_Int32_Array_Int32(global::System.ReadOnlySpan<(global::System.Int32, global::System.Int32[])> items, object array)
+public static bool HoldsArray___gsharp_tuple_of_2_Int32_Array_Int32(global::System.ReadOnlySpan<(global::System.Int32, global::System.Int32[])> items, object array)
 {
 for (int i = 0; i < items.Length; i++)
 {
-if (HoldsArray___gsharp_tuple_of_Int32_Array_Int32(items[i], array))
+if (HoldsArray___gsharp_tuple_of_2_Int32_Array_Int32(items[i], array))
 {
 return true;
 }
@@ -286,7 +286,7 @@ public unsafe partial struct TupleHolder
 {
 public const string DebugName_T = "(global::System.Int32 A, global::System.Int64 B)";
 [global::System.Runtime.InteropServices.FieldOffset(0)]
-public AotContexts.__gsharp_tuple_of_Int32_Int64 T;
+public AotContexts.__gsharp_tuple_of_2_Int32_Int64 T;
 public const string DebugName_Tag = "global::System.Int32";
 [global::System.Runtime.InteropServices.FieldOffset(16)]
 public global::System.Int32 Tag;
@@ -294,12 +294,12 @@ public global::System.Int32 Tag;
 public static unsafe void Marshal_TupleHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.TupleHolder host, ref AotContexts.TupleHolder native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
 {
 native = default;
-Marshal___gsharp_tuple_of_Int32_Int64(ref host.T, ref native.T, allocatedPtrs, hStream);
+Marshal___gsharp_tuple_of_2_Int32_Int64(ref host.T, ref native.T, allocatedPtrs, hStream);
 native.Tag = host.Tag;
 }
 public static unsafe void Unmarshal_TupleHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.TupleHolder host, ref AotContexts.TupleHolder native, global::System.IntPtr hStream = default)
 {
-Unmarshal___gsharp_tuple_of_Int32_Int64(ref host.T, ref native.T, hStream);
+Unmarshal___gsharp_tuple_of_2_Int32_Int64(ref host.T, ref native.T, hStream);
 host.Tag = native.Tag;
 }
 #pragma warning restore CS8500
@@ -310,6 +310,11 @@ __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDiffe
 bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 };
+using __gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32 = System_ValueTuple<int, int>;
+static_assert(sizeof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32)==8,""(int, int): size"");
+static_assert(alignof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32)==4,""(int, int): alignment"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32,Item1)==0,""(int, int).Item1: offset"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32,Item2)==4,""(int, int).Item2: offset"");
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__TupleKernel(System_ValueTuple<int, int> __gsharp_id_0_pair, GSharpArray<int> __gsharp_id_1_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__TupleKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
@@ -434,7 +439,7 @@ return;
 }
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
-private unsafe delegate void __gsharp_delegate_TupleKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32* pair, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o);
+private unsafe delegate void __gsharp_delegate_TupleKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int32* pair, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o);
 #pragma warning disable CS8500
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -568,17 +573,17 @@ if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32 __gsharp_native_0 = default;
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int32 __gsharp_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 try
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Marshal___gsharp_tuple_of_Int32_Int32(ref pair, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Marshal___gsharp_tuple_of_2_Int32_Int32(ref pair, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 fixed (global::System.Int32* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(o))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (o?.Length ?? 0) });
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Unmarshal___gsharp_tuple_of_Int32_Int32(ref pair, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Unmarshal___gsharp_tuple_of_2_Int32_Int32(ref pair, ref __gsharp_native_0, hStream);
 }
 finally
 {
@@ -589,7 +594,7 @@ foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) glo
 #pragma warning disable CS8500
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-public static unsafe void LaunchTupleKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32 pair, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+public static unsafe void LaunchTupleKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int32 pair, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 if (o.Length < 0){
 throw new global::System.ArgumentOutOfRangeException("o", o.Length, "The array length must not be negative.");
@@ -610,7 +615,7 @@ if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(
 {
 throw new global::System.NotSupportedException("LaunchTupleKernelPtr runs only on the native CPU path: the managed CPU path (KernelExecution.Managed, or a build without the native library) does not run pointer launchers yet. Build the native library, or call LaunchTupleKernel, which runs on both paths.");
 }
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__TupleKernel", __gsharp_dll_path);
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int32*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int32*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__TupleKernel", __gsharp_dll_path);
 if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
@@ -625,6 +630,11 @@ __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDiffe
 bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 };
+using __gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32 = System_ValueTuple<int, int>;
+static_assert(sizeof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32)==8,""(int A, int B): size"");
+static_assert(alignof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32)==4,""(int A, int B): alignment"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32,Item1)==0,""(int A, int B).Item1: offset"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32,Item2)==4,""(int A, int B).Item2: offset"");
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__NamedTupleKernel(System_ValueTuple<int, int> __gsharp_id_0_pair, GSharpArray<int> __gsharp_id_1_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__NamedTupleKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
@@ -749,7 +759,7 @@ return;
 }
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
-private unsafe delegate void __gsharp_delegate_NamedTupleKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32* pair, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o);
+private unsafe delegate void __gsharp_delegate_NamedTupleKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int32* pair, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o);
 #pragma warning disable CS8500
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -883,17 +893,17 @@ if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32 __gsharp_native_0 = default;
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int32 __gsharp_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 try
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Marshal___gsharp_tuple_of_Int32_Int32(ref pair, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Marshal___gsharp_tuple_of_2_Int32_Int32(ref pair, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 fixed (global::System.Int32* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(o))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (o?.Length ?? 0) });
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Unmarshal___gsharp_tuple_of_Int32_Int32(ref pair, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Unmarshal___gsharp_tuple_of_2_Int32_Int32(ref pair, ref __gsharp_native_0, hStream);
 }
 finally
 {
@@ -904,7 +914,7 @@ foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) glo
 #pragma warning disable CS8500
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-public static unsafe void LaunchNamedTupleKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32 pair, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+public static unsafe void LaunchNamedTupleKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int32 pair, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 if (o.Length < 0){
 throw new global::System.ArgumentOutOfRangeException("o", o.Length, "The array length must not be negative.");
@@ -925,7 +935,7 @@ if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(
 {
 throw new global::System.NotSupportedException("LaunchNamedTupleKernelPtr runs only on the native CPU path: the managed CPU path (KernelExecution.Managed, or a build without the native library) does not run pointer launchers yet. Build the native library, or call LaunchNamedTupleKernel, which runs on both paths.");
 }
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__NamedTupleKernel", __gsharp_dll_path);
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int32*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int32*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__NamedTupleKernel", __gsharp_dll_path);
 if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
@@ -940,6 +950,12 @@ __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDiffe
 bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 };
+using __gsharp_tuple_layout___gsharp_tuple_of_3_Byte_Int64_Int16 = System_ValueTuple<unsigned char, long long, short>;
+static_assert(sizeof(__gsharp_tuple_layout___gsharp_tuple_of_3_Byte_Int64_Int16)==24,""(byte Small, long Large, short Middle): size"");
+static_assert(alignof(__gsharp_tuple_layout___gsharp_tuple_of_3_Byte_Int64_Int16)==8,""(byte Small, long Large, short Middle): alignment"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_3_Byte_Int64_Int16,Item1)==0,""(byte Small, long Large, short Middle).Item1: offset"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_3_Byte_Int64_Int16,Item2)==8,""(byte Small, long Large, short Middle).Item2: offset"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_3_Byte_Int64_Int16,Item3)==16,""(byte Small, long Large, short Middle).Item3: offset"");
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__ReorderedKernel(System_ValueTuple<unsigned char, long long, short> __gsharp_id_0_t, GSharpArray<long long> __gsharp_id_1_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__ReorderedKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
@@ -1066,7 +1082,7 @@ return;
 }
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
-private unsafe delegate void __gsharp_delegate_ReorderedKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Byte_Int64_Int16* t, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o);
+private unsafe delegate void __gsharp_delegate_ReorderedKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_3_Byte_Int64_Int16* t, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o);
 #pragma warning disable CS8500
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1200,17 +1216,17 @@ if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Byte_Int64_Int16 __gsharp_native_0 = default;
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_3_Byte_Int64_Int16 __gsharp_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 try
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Marshal___gsharp_tuple_of_Byte_Int64_Int16(ref t, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Marshal___gsharp_tuple_of_3_Byte_Int64_Int16(ref t, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 fixed (global::System.Int64* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(o))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (o?.Length ?? 0) });
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Unmarshal___gsharp_tuple_of_Byte_Int64_Int16(ref t, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Unmarshal___gsharp_tuple_of_3_Byte_Int64_Int16(ref t, ref __gsharp_native_0, hStream);
 }
 finally
 {
@@ -1221,7 +1237,7 @@ foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) glo
 #pragma warning disable CS8500
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-public static unsafe void LaunchReorderedKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Byte_Int64_Int16 t, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+public static unsafe void LaunchReorderedKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_3_Byte_Int64_Int16 t, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 if (o.Length < 0){
 throw new global::System.ArgumentOutOfRangeException("o", o.Length, "The array length must not be negative.");
@@ -1242,7 +1258,7 @@ if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(
 {
 throw new global::System.NotSupportedException("LaunchReorderedKernelPtr runs only on the native CPU path: the managed CPU path (KernelExecution.Managed, or a build without the native library) does not run pointer launchers yet. Build the native library, or call LaunchReorderedKernel, which runs on both paths.");
 }
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Byte_Int64_Int16*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Byte_Int64_Int16*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__ReorderedKernel", __gsharp_dll_path);
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_3_Byte_Int64_Int16*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_3_Byte_Int64_Int16*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__ReorderedKernel", __gsharp_dll_path);
 if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
@@ -1257,6 +1273,22 @@ __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDiffe
 bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 };
+using __gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32 = System_ValueTuple<int, int>;
+static_assert(sizeof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32)==8,""(int, int): size"");
+static_assert(alignof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32)==4,""(int, int): alignment"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32,Item1)==0,""(int, int).Item1: offset"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32,Item2)==4,""(int, int).Item2: offset"");
+using __gsharp_tuple_layout___gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32 = System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int, int>>;
+static_assert(sizeof(__gsharp_tuple_layout___gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32)==36,""(int, int, int, int, int, int, int, int, int): size"");
+static_assert(alignof(__gsharp_tuple_layout___gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32)==4,""(int, int, int, int, int, int, int, int, int): alignment"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item1)==0,""(int, int, int, int, int, int, int, int, int).Item1: offset"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item2)==4,""(int, int, int, int, int, int, int, int, int).Item2: offset"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item3)==8,""(int, int, int, int, int, int, int, int, int).Item3: offset"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item4)==12,""(int, int, int, int, int, int, int, int, int).Item4: offset"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item5)==16,""(int, int, int, int, int, int, int, int, int).Item5: offset"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item6)==20,""(int, int, int, int, int, int, int, int, int).Item6: offset"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item7)==24,""(int, int, int, int, int, int, int, int, int).Item7: offset"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Rest)==28,""(int, int, int, int, int, int, int, int, int).Rest: offset"");
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__NineKernel(System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int, int>> __gsharp_id_0_t, GSharpArray<int> __gsharp_id_1_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__NineKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
@@ -1385,7 +1417,7 @@ return;
 }
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
-private unsafe delegate void __gsharp_delegate_NineKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32* t, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o);
+private unsafe delegate void __gsharp_delegate_NineKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32* t, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o);
 #pragma warning disable CS8500
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1519,17 +1551,17 @@ if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32 __gsharp_native_0 = default;
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32 __gsharp_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 try
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Marshal___gsharp_tuple_of_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32(ref t, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Marshal___gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32(ref t, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 fixed (global::System.Int32* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(o))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (o?.Length ?? 0) });
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Unmarshal___gsharp_tuple_of_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32(ref t, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Unmarshal___gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32(ref t, ref __gsharp_native_0, hStream);
 }
 finally
 {
@@ -1540,7 +1572,7 @@ foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) glo
 #pragma warning disable CS8500
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-public static unsafe void LaunchNineKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32 t, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+public static unsafe void LaunchNineKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32 t, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 if (o.Length < 0){
 throw new global::System.ArgumentOutOfRangeException("o", o.Length, "The array length must not be negative.");
@@ -1561,7 +1593,7 @@ if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(
 {
 throw new global::System.NotSupportedException("LaunchNineKernelPtr runs only on the native CPU path: the managed CPU path (KernelExecution.Managed, or a build without the native library) does not run pointer launchers yet. Build the native library, or call LaunchNineKernel, which runs on both paths.");
 }
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__NineKernel", __gsharp_dll_path);
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__NineKernel", __gsharp_dll_path);
 if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
@@ -1576,6 +1608,11 @@ __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDiffe
 bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 };
+using __gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int64 = System_ValueTuple<int, long long>;
+static_assert(sizeof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int64)==16,""(int Key, long Value): size"");
+static_assert(alignof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int64)==8,""(int Key, long Value): alignment"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int64,Item1)==0,""(int Key, long Value).Item1: offset"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int64,Item2)==8,""(int Key, long Value).Item2: offset"");
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__ArrayKernel(GSharpArray<System_ValueTuple<int, long long>> __gsharp_id_0_a, __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__ArrayKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
@@ -1843,15 +1880,15 @@ global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dl
 }
 byte[]? __gsharp_shadow_0 = null;
 global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
-int __gsharp_size_0 = checked((a?.Length ?? 0) * sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int64));
+int __gsharp_size_0 = checked((a?.Length ?? 0) * sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int64));
 try
 {
 __gsharp_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__gsharp_size_0);
-global::System.Span<global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int64> __gsharp_native_0 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int64>(__gsharp_shadow_0.AsSpan(0, __gsharp_size_0));
+global::System.Span<global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int64> __gsharp_native_0 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int64>(__gsharp_shadow_0.AsSpan(0, __gsharp_size_0));
 global::System.Span<(global::System.Int32 Key, global::System.Int64 Value)> __gsharp_host_0 = a;
 for (int __gsharp_index_0 = 0; __gsharp_index_0 < __gsharp_native_0.Length; __gsharp_index_0++)
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Marshal___gsharp_tuple_of_Int32_Int64(ref __gsharp_host_0[__gsharp_index_0], ref __gsharp_native_0[__gsharp_index_0], __gsharp_allocated_ptrs_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Marshal___gsharp_tuple_of_2_Int32_Int64(ref __gsharp_host_0[__gsharp_index_0], ref __gsharp_native_0[__gsharp_index_0], __gsharp_allocated_ptrs_0, hStream);
 }
 fixed (byte* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(__gsharp_shadow_0))
 {
@@ -1860,7 +1897,7 @@ global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dl
 }
 for (int __gsharp_index_0 = 0; __gsharp_index_0 < __gsharp_native_0.Length; __gsharp_index_0++)
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Unmarshal___gsharp_tuple_of_Int32_Int64(ref __gsharp_host_0[__gsharp_index_0], ref __gsharp_native_0[__gsharp_index_0], hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Unmarshal___gsharp_tuple_of_2_Int32_Int64(ref __gsharp_host_0[__gsharp_index_0], ref __gsharp_native_0[__gsharp_index_0], hStream);
 }
 }
 finally
@@ -1909,6 +1946,11 @@ __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDiffe
 bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 };
+using __gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32 = System_ValueTuple<int, int>;
+static_assert(sizeof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32)==8,""(int X, int Y): size"");
+static_assert(alignof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32)==4,""(int X, int Y): alignment"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32,Item1)==0,""(int X, int Y).Item1: offset"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32,Item2)==4,""(int X, int Y).Item2: offset"");
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__RefKernel(System_ValueTuple<int, int>* __gsharp_id_0_p, __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__RefKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
@@ -2039,7 +2081,7 @@ return;
 }
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
-private unsafe delegate void __gsharp_delegate_RefKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32* p);
+private unsafe delegate void __gsharp_delegate_RefKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int32* p);
 #pragma warning disable CS8500
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -2171,14 +2213,14 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_RefKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_RefKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__RefKernel", __gsharp_dll_path);
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32 __gsharp_native_0 = default;
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int32 __gsharp_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 try
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Marshal___gsharp_tuple_of_Int32_Int32(ref p, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Marshal___gsharp_tuple_of_2_Int32_Int32(ref p, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0);
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Unmarshal___gsharp_tuple_of_Int32_Int32(ref p, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Unmarshal___gsharp_tuple_of_2_Int32_Int32(ref p, ref __gsharp_native_0, hStream);
 }
 finally
 {
@@ -2204,8 +2246,8 @@ if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(
 {
 throw new global::System.NotSupportedException("LaunchRefKernelPtr runs only on the native CPU path: the managed CPU path (KernelExecution.Managed, or a build without the native library) does not run pointer launchers yet. Build the native library, or call LaunchRefKernel, which runs on both paths.");
 }
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32*, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32*, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__RefKernel", __gsharp_dll_path);
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, (global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32*)p);
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int32*, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int32*, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__RefKernel", __gsharp_dll_path);
+__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, (global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int32*)p);
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 }
 #pragma warning restore CS8500
@@ -2215,6 +2257,11 @@ __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDiffe
 bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 };
+using __gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Vector3 = System_ValueTuple<int, float3>;
+static_assert(sizeof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Vector3)==16,""(int Id, System.Numerics.Vector3 Position): size"");
+static_assert(alignof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Vector3)==4,""(int Id, System.Numerics.Vector3 Position): alignment"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Vector3,Item1)==0,""(int Id, System.Numerics.Vector3 Position).Item1: offset"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Vector3,Item2)==4,""(int Id, System.Numerics.Vector3 Position).Item2: offset"");
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__VectorKernel(System_ValueTuple<int, float3> __gsharp_id_0_t, GSharpArray<float> __gsharp_id_1_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__VectorKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
@@ -2343,7 +2390,7 @@ return;
 }
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
-private unsafe delegate void __gsharp_delegate_VectorKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Vector3* t, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o);
+private unsafe delegate void __gsharp_delegate_VectorKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Vector3* t, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o);
 #pragma warning disable CS8500
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -2477,17 +2524,17 @@ if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Vector3 __gsharp_native_0 = default;
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Vector3 __gsharp_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 try
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Marshal___gsharp_tuple_of_Int32_Vector3(ref t, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Marshal___gsharp_tuple_of_2_Int32_Vector3(ref t, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 fixed (global::System.Single* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(o))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (o?.Length ?? 0) });
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Unmarshal___gsharp_tuple_of_Int32_Vector3(ref t, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Unmarshal___gsharp_tuple_of_2_Int32_Vector3(ref t, ref __gsharp_native_0, hStream);
 }
 finally
 {
@@ -2498,7 +2545,7 @@ foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) glo
 #pragma warning disable CS8500
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-public static unsafe void LaunchVectorKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Vector3 t, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+public static unsafe void LaunchVectorKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Vector3 t, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 if (o.Length < 0){
 throw new global::System.ArgumentOutOfRangeException("o", o.Length, "The array length must not be negative.");
@@ -2519,7 +2566,7 @@ if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(
 {
 throw new global::System.NotSupportedException("LaunchVectorKernelPtr runs only on the native CPU path: the managed CPU path (KernelExecution.Managed, or a build without the native library) does not run pointer launchers yet. Build the native library, or call LaunchVectorKernel, which runs on both paths.");
 }
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Vector3*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Vector3*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__VectorKernel", __gsharp_dll_path);
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Vector3*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Vector3*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__VectorKernel", __gsharp_dll_path);
 if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
@@ -2534,6 +2581,11 @@ __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDiffe
 bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 };
+using __gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Array_Int32 = System_ValueTuple<int, GSharpArray<int>>;
+static_assert(sizeof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Array_Int32)==24,""(int Scale, int[] Items): size"");
+static_assert(alignof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Array_Int32)==8,""(int Scale, int[] Items): alignment"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Array_Int32,Item1)==0,""(int Scale, int[] Items).Item1: offset"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Array_Int32,Item2)==8,""(int Scale, int[] Items).Item2: offset"");
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__ArrayElementKernel(System_ValueTuple<int, GSharpArray<int>> __gsharp_id_0_t, __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__ArrayElementKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
@@ -2665,7 +2717,7 @@ return;
 }
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
-private unsafe delegate void __gsharp_delegate_ArrayElementKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Array_Int32* t);
+private unsafe delegate void __gsharp_delegate_ArrayElementKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Array_Int32* t);
 #pragma warning disable CS8500
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -2798,14 +2850,14 @@ if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Array_Int32 __gsharp_native_0 = default;
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Array_Int32 __gsharp_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 try
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Marshal___gsharp_tuple_of_Int32_Array_Int32(ref t, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Marshal___gsharp_tuple_of_2_Int32_Array_Int32(ref t, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0);
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Unmarshal___gsharp_tuple_of_Int32_Array_Int32(ref t, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Unmarshal___gsharp_tuple_of_2_Int32_Array_Int32(ref t, ref __gsharp_native_0, hStream);
 }
 finally
 {
@@ -2816,7 +2868,7 @@ foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) glo
 #pragma warning disable CS8500
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-public static unsafe void LaunchArrayElementKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Array_Int32 t, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+public static unsafe void LaunchArrayElementKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Array_Int32 t, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "TupleArgumentDifferentialKernels.ArrayElementKernel");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "TupleArgumentDifferentialKernels.ArrayElementKernel");
@@ -2831,7 +2883,7 @@ if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(
 {
 throw new global::System.NotSupportedException("LaunchArrayElementKernelPtr runs only on the native CPU path: the managed CPU path (KernelExecution.Managed, or a build without the native library) does not run pointer launchers yet. Build the native library, or call LaunchArrayElementKernel, which runs on both paths.");
 }
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Array_Int32*, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Array_Int32*, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__ArrayElementKernel", __gsharp_dll_path);
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Array_Int32*, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Array_Int32*, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__ArrayElementKernel", __gsharp_dll_path);
 if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
@@ -3176,6 +3228,11 @@ __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDiffe
 bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 };
+using __gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32 = System_ValueTuple<int, int>;
+static_assert(sizeof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32)==8,""(int A, int B): size"");
+static_assert(alignof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32)==4,""(int A, int B): alignment"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32,Item1)==0,""(int A, int B).Item1: offset"");
+static_assert(offsetof(__gsharp_tuple_layout___gsharp_tuple_of_2_Int32_Int32,Item2)==4,""(int A, int B).Item2: offset"");
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__DeviceFunctionKernel(System_ValueTuple<int, int> __gsharp_id_0_pair, GSharpArray<int> __gsharp_id_1_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__DeviceFunctionKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
@@ -3298,7 +3355,7 @@ return;
 }
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
-private unsafe delegate void __gsharp_delegate_DeviceFunctionKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32* pair, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o);
+private unsafe delegate void __gsharp_delegate_DeviceFunctionKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int32* pair, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o);
 #pragma warning disable CS8500
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -3432,17 +3489,17 @@ if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32 __gsharp_native_0 = default;
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int32 __gsharp_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 try
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Marshal___gsharp_tuple_of_Int32_Int32(ref pair, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Marshal___gsharp_tuple_of_2_Int32_Int32(ref pair, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 fixed (global::System.Int32* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(o))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (o?.Length ?? 0) });
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Unmarshal___gsharp_tuple_of_Int32_Int32(ref pair, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.Unmarshal___gsharp_tuple_of_2_Int32_Int32(ref pair, ref __gsharp_native_0, hStream);
 }
 finally
 {
@@ -3453,7 +3510,7 @@ foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) glo
 #pragma warning disable CS8500
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-public static unsafe void LaunchDeviceFunctionKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32 pair, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+public static unsafe void LaunchDeviceFunctionKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int32 pair, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 if (o.Length < 0){
 throw new global::System.ArgumentOutOfRangeException("o", o.Length, "The array length must not be negative.");
@@ -3474,7 +3531,7 @@ if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(
 {
 throw new global::System.NotSupportedException("LaunchDeviceFunctionKernelPtr runs only on the native CPU path: the managed CPU path (KernelExecution.Managed, or a build without the native library) does not run pointer launchers yet. Build the native library, or call LaunchDeviceFunctionKernel, which runs on both paths.");
 }
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_Int32_Int32*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__DeviceFunctionKernel", __gsharp_dll_path);
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int32*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Differential.TupleArgumentDifferentialKernels.AotContexts.__gsharp_tuple_of_2_Int32_Int32*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__DeviceFunctionKernel", __gsharp_dll_path);
 if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);

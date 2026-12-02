@@ -22,8 +22,8 @@ internal static class NativeModuleAssembler
 
     // System.ValueTuple as the device code spells it: the legacy name that CppNameFormatter writes for a type of the
     // base class library, as for System_Nullable, not a __gsharp_ name of InternalNames.yml
-    private const string ValueTupleTypeName = "System_ValueTuple";
-
+    private const string ValueTupleTypeName = "System_ValueTuple";
+
     /// <summary>
     /// The headers that a module gets only when its device code names a type they define or a function of it, as the
     /// names that mark the need (the first is the type) and the header text. A new header (a type of the base class library that the device needs) is one more row.

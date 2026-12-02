@@ -133,11 +133,12 @@ internal static class AotHostNames
         }
 
         // [WHY] Every tuple is a ValueTuple: (int, long) and (byte, long, short) need keys of their own, and (int A, int B)
-        // the key of (int, int), whose shadow it shares
+        // the key of (int, int), whose shadow it shares. The element count comes first, so that a nested tuple ends
+        // where its count says: ((int, int), int, int) is 3_2_..., ((int, int, int), int) is 2_3_...
         if (symbol is INamedTypeSymbol { IsTupleType: true } tuple)
         {
-            writer.Append(GSharpInternalNames.Launcher.TupleShadowPrefix);
             var elements = tuple.TupleElements;
+            writer.Append($"{GSharpInternalNames.Launcher.TupleShadowPrefix}{elements.Length}_");
             for (var i = 0; i < elements.Length; i++)
             {
                 writer.AppendIf(i > 0, "_");
