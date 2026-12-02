@@ -16,6 +16,16 @@ internal static class InvocationRuleClaims
         } &&
         symbol.ContainingType is { Name: "Math", ContainingNamespace: { Name: "System", ContainingNamespace.IsGlobalNamespace: true } };
 
+    /// <summary>Whether <paramref name="symbol"/> is <c>string.IsNullOrEmpty(string)</c>.</summary>
+    public static bool ClaimsStringIsNullOrEmpty(IMethodSymbol symbol) =>
+        symbol is
+        {
+            Name: nameof(string.IsNullOrEmpty),
+            IsStatic: true,
+            ContainingType.SpecialType: SpecialType.System_String,
+            Parameters: [{ Type.SpecialType: SpecialType.System_String }]
+        };
+
     /// <summary>
     /// Whether a call of <paramref name="symbol"/> (with <paramref name="isMemberAccessCall"/> indicating member-access
     /// syntax) is a call of <c>GetValueOrDefault</c> on <c>Nullable&lt;T&gt;</c>.

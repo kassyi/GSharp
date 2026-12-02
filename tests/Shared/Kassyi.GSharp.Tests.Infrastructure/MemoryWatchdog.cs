@@ -33,6 +33,9 @@ public sealed class MemoryWatchdog(
     TimeSpan snapshotWait = default)
 {
     private const long BytesPerMegabyte = 1024 * 1024;
+    private const string DefaultProfile = "default";
+    private const string StressProfile = "stress";
+    private const string LargeProfile = "large";
     private const int TopGrowthCount = 20;
     private const int TopGrowthInMessage = 5;
 
@@ -49,7 +52,7 @@ public sealed class MemoryWatchdog(
     private string? _error;
     private Task<string>? _snapshot;
     private long _budgetBytes = budgetBytes;
-    private bool _stressProfile;
+    private string _profile = DefaultProfile;
 
     /// <summary>
     /// Gets the budget in bytes; <c>0</c> when the assembly has no budget.
@@ -66,8 +69,8 @@ public sealed class MemoryWatchdog(
     }
 
     /// <summary>
-    /// Gets the budget profile in use: <c>stress</c> once a Stress or Benchmark test has started, otherwise
-    /// <c>default</c>.
+    /// Gets the budget profile in use: <c>large</c> once a LargeMemory test has started, <c>stress</c> once a Stress
+    /// or Benchmark test has started, otherwise <c>default</c>.
     /// </summary>
     public string Profile
     {
@@ -75,7 +78,7 @@ public sealed class MemoryWatchdog(
         {
             lock (_gate)
             {
-                return _stressProfile ? "stress" : "default";
+                return _profile;
             }
         }
     }
@@ -89,17 +92,42 @@ public sealed class MemoryWatchdog(
     {
         lock (_gate)
         {
-            if (_stressProfile)
+            // The profile only widens: a later Stress test does not narrow the budget of a LargeMemory test back
+            if (_profile != DefaultProfile)
             {
                 return;
             }
 
-            _stressProfile = true;
-            // The peak never falls, so a smaller stress budget would fail tests for growth the first budget allowed
-            if (stressBudgetBytes > _budgetBytes && _budgetBytes > 0)
+            _profile = StressProfile;
+            Widen(stressBudgetBytes);
+        }
+    }
+
+    /// <summary>
+    /// Switches to the budget of a LargeMemory test, whose peak is set by the size it tests, before the first of them
+    /// starts. It follows the stress profile and is never narrowed back.
+    /// </summary>
+    /// <param name="largeBudgetBytes">The large budget in bytes; a value not above the current budget keeps it.</param>
+    public void EnterLargeProfile(long largeBudgetBytes)
+    {
+        lock (_gate)
+        {
+            if (_profile == LargeProfile)
             {
-                _budgetBytes = stressBudgetBytes;
+                return;
             }
+
+            _profile = LargeProfile;
+            Widen(largeBudgetBytes);
+        }
+    }
+
+    // The peak never falls, so a smaller budget would fail tests for growth the previous budget allowed
+    private void Widen(long budgetBytes)
+    {
+        if (budgetBytes > _budgetBytes && _budgetBytes > 0)
+        {
+            _budgetBytes = budgetBytes;
         }
     }
 

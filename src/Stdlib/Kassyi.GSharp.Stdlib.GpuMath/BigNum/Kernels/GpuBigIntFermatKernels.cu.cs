@@ -152,7 +152,7 @@ public static partial class GpuBigIntFermatKernels
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void LoadTile(
         SharedMemory<uint> sTiles, int tileBase, [GpuReadOnly] uint[] idata,
-        int bx, int by, int tx, int ty, int width, int height)
+        int bx, int by, int tx, int ty, int width, int height, int matrixBase)
     {
         var xIndex = bx * 32 + tx;
         var yIndex = by * 32 + ty;
@@ -161,7 +161,7 @@ public static partial class GpuBigIntFermatKernels
         {
             if (xIndex < width && yIndex + i < height)
             {
-                sTiles[tileBase + (ty + i) * 33 + tx] = idata[(yIndex + i) * width + xIndex];
+                sTiles[tileBase + (ty + i) * 33 + tx] = idata[matrixBase + (yIndex + i) * width + xIndex];
             }
         }
     }
@@ -170,7 +170,7 @@ public static partial class GpuBigIntFermatKernels
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void StoreTile(
         SharedMemory<uint> sTiles, int tileBase, uint[] odata,
-        int bx, int by, int tx, int ty, int width, int height)
+        int bx, int by, int tx, int ty, int width, int height, int matrixBase)
     {
         var outXIndex = by * 32 + tx;
         var outYIndex = bx * 32 + ty;
@@ -179,7 +179,7 @@ public static partial class GpuBigIntFermatKernels
         {
             if (outXIndex < height && outYIndex + i < width)
             {
-                odata[(outYIndex + i) * height + outXIndex] = sTiles[tileBase + tx * 33 + (ty + i)];
+                odata[matrixBase + (outYIndex + i) * height + outXIndex] = sTiles[tileBase + tx * 33 + (ty + i)];
             }
         }
     }
@@ -202,14 +202,14 @@ public static partial class GpuBigIntFermatKernels
 
             if (ThreadIndex.X < 256)
             {
-                LoadTile(sMem, 0, idata, bx, by, ThreadIndex.X % 32, ThreadIndex.X / 32, width, height);
+                LoadTile(sMem, 0, idata, bx, by, ThreadIndex.X % 32, ThreadIndex.X / 32, width, height, 0);
             }
 
             Gpu.SyncThreads();
 
             if (ThreadIndex.X < 256)
             {
-                StoreTile(sMem, 0, odata, bx, by, ThreadIndex.X % 32, ThreadIndex.X / 32, width, height);
+                StoreTile(sMem, 0, odata, bx, by, ThreadIndex.X % 32, ThreadIndex.X / 32, width, height, 0);
             }
 
             if (syncThreads)
@@ -220,15 +220,18 @@ public static partial class GpuBigIntFermatKernels
     }
 
     /// <summary>
-    /// Transposes a 2D matrix of dimensions <paramref name="height"/> x <paramref name="width"/> into
-    /// <paramref name="odata"/>, moving up to three 32 x 32 tiles per block in parallel.
+    /// Transposes <paramref name="matrixCount"/> 2D matrices of dimensions <paramref name="height"/> x
+    /// <paramref name="width"/>, stored back to back in <paramref name="idata"/>, into <paramref name="odata"/> (in the
+    /// same layout), moving up to three 32 x 32 tiles per block in parallel.
     /// </summary>
     /// <remarks>
     /// Precondition: <c>BlockDimension.X &gt;= 256</c>; every 256 threads move one tile (eight rows at a time), and
-    /// threads past the last whole group of 256 stay idle.
+    /// threads past the last whole group of 256 stay idle. The tiles of all the matrices are numbered as one range, so
+    /// one pass moves them all.
     /// </remarks>
     [GpuDeviceFunction]
-    internal static void TransposeTileBatches([GpuReadOnly] uint[] idata, uint[] odata, int width, int height)
+    internal static void TransposeTileBatches(
+        [GpuReadOnly] uint[] idata, uint[] odata, int width, int height, int matrixCount)
     {
         var sTiles = new SharedMemory<uint>(MaxTilesPerBatch * TileWords);
 
@@ -248,7 +251,8 @@ public static partial class GpuBigIntFermatKernels
 
         var gridX = (width + 31) / 32;
         var gridY = (height + 31) / 32;
-        var totalTiles = gridX * gridY;
+        var tilesPerMatrix = gridX * gridY;
+        var totalTiles = tilesPerMatrix * matrixCount;
 
         // The tiles of this block are BlockIndex.X + k * GridDimension.X, k = 0 .. tilesOfBlock - 1.
         int tilesOfBlock = (totalTiles - BlockIndex.X + GridDimension.X - 1) / GridDimension.X;
@@ -262,19 +266,22 @@ public static partial class GpuBigIntFermatKernels
         {
             bool moves = slot < tilesPerBatch && firstSlot + slot < tilesOfBlock;
             int tile = BlockIndex.X + (firstSlot + slot) * GridDimension.X;
-            var bx = tile % gridX;
-            var by = tile / gridX;
+            var matrix = tile / tilesPerMatrix;
+            var tileInMatrix = tile - matrix * tilesPerMatrix;
+            var bx = tileInMatrix % gridX;
+            var by = tileInMatrix / gridX;
+            var matrixBase = matrix * width * height;
 
             if (moves)
             {
-                LoadTile(sTiles, tileBase, idata, bx, by, tx, ty, width, height);
+                LoadTile(sTiles, tileBase, idata, bx, by, tx, ty, width, height, matrixBase);
             }
 
             Gpu.SyncThreads();
 
             if (moves)
             {
-                StoreTile(sTiles, tileBase, odata, bx, by, tx, ty, width, height);
+                StoreTile(sTiles, tileBase, odata, bx, by, tx, ty, width, height, matrixBase);
             }
 
             Gpu.SyncThreads();

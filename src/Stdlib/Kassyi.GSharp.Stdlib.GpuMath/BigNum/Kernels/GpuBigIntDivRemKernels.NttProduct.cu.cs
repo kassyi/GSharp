@@ -11,8 +11,38 @@ public static partial class GpuBigIntDivRemKernels
     }
 
     /// <summary>
-    /// Unpacks <paramref name="operand"/> into 16-bit limbs and runs the forward dual-prime NTT into
-    /// <paramref name="destination"/>. Ends with a grid synchronization.
+    /// Writes the 16-bit limbs of <paramref name="source"/> (<paramref name="numWords"/> words, zero beyond) into each
+    /// of the <paramref name="residueCount"/> residue columns of <paramref name="residues"/>, <paramref name="m"/>
+    /// words per column. The limbs are below every NTT prime, so the same value is the residue in every column.
+    /// </summary>
+    [GpuDeviceFunction]
+    internal static void ExecuteNttUnpack16Residues(
+        [GpuReadOnly] uint[] source,
+        int numWords,
+        uint[] residues,
+        int m,
+        int residueCount)
+    {
+        Gpu.GridStrideLoop(m, i =>
+        {
+            uint limb = 0u;
+            int wordIdx = i >> 1;
+            if (wordIdx < numWords)
+            {
+                uint word = source[wordIdx];
+                limb = (i & 1) == 0 ? (word & 0xFFFFu) : (word >> 16);
+            }
+
+            for (int residue = 0; residue < residueCount; residue++)
+            {
+                residues[residue * m + i] = limb;
+            }
+        });
+    }
+
+    /// <summary>
+    /// Unpacks <paramref name="operand"/> into 16-bit limbs and runs the forward NTT of every residue column in one
+    /// pass into <paramref name="destination"/>. Ends with a grid synchronization.
     /// </summary>
     [GpuDeviceFunction]
     internal static void ExecuteNttTransformOperand(
@@ -22,31 +52,29 @@ public static partial class GpuBigIntDivRemKernels
         NttResidues destination)
     {
         var m = core.Ntt.TransformLength;
-        var grid = GpuBigIntNttKernels.CreateNttGridContext(m);
+        var residueCount = core.Ntt.ResidueCount;
         var nttScratch = core.Workspace.NttScratch;
-        var dst1 = Gpu.NotNull(destination.Buffer1);
-        var dst2 = Gpu.NotNull(destination.Buffer2);
+        var words = Gpu.NotNull(destination.Words);
 
-        GpuBigIntFermatKernels.DeviceUnpack16(operand, dst1, dst2, m, numWords);
+        ExecuteNttUnpack16Residues(operand, numWords, words, m, residueCount);
         Gpu.SyncGrid();
 
-        var forward = new DualNtt
+        var forward = new NumberTheoreticTransform
         {
-            Buffer1 = dst1,
-            Buffer2 = dst2,
+            Buffer = words,
             TemporaryBuffer = nttScratch.TmpBuf,
-            Twiddle1 = core.Ntt.TwiddleFactors.Forward1,
-            Twiddle2 = core.Ntt.TwiddleFactors.Forward2,
-            Grid = grid
+            Twiddle = core.Ntt.TwiddleFactors.Forward,
+            Grid = GpuBigIntNttKernels.CreateNttGridContext(m),
+            ResidueCount = residueCount
         };
-        GpuBigIntNttKernels.ExecuteDualForwardNtt(forward);
+        GpuBigIntNttKernels.ExecuteForwardNtt(forward);
     }
 
     /// <summary>
     /// Multiplies <paramref name="left"/> and <paramref name="right"/> pointwise in the NTT domain into
-    /// <paramref name="destination"/>. <paramref name="destination"/> may alias <paramref name="left"/> or
-    /// <paramref name="right"/>, and <paramref name="left"/> may equal <paramref name="right"/> for squaring.
-    /// Ends with a grid synchronization.
+    /// <paramref name="destination"/>, every residue column modulo its own prime. <paramref name="destination"/> may
+    /// alias <paramref name="left"/> or <paramref name="right"/>, and <paramref name="left"/> may equal
+    /// <paramref name="right"/> for squaring. Ends with a grid synchronization.
     /// </summary>
     [GpuDeviceFunction]
     internal static void ExecuteNttPointwiseResidues(
@@ -56,24 +84,28 @@ public static partial class GpuBigIntDivRemKernels
         NttResidues destination)
     {
         var m = core.Ntt.TransformLength;
-        var left1 = Gpu.NotNull(left.Buffer1);
-        var left2 = Gpu.NotNull(left.Buffer2);
-        var right1 = Gpu.NotNull(right.Buffer1);
-        var right2 = Gpu.NotNull(right.Buffer2);
-        var dst1 = Gpu.NotNull(destination.Buffer1);
-        var dst2 = Gpu.NotNull(destination.Buffer2);
+        var leftWords = Gpu.NotNull(left.Words);
+        var rightWords = Gpu.NotNull(right.Words);
+        var destinationWords = Gpu.NotNull(destination.Words);
 
-        Gpu.GridStrideLoop(m, index =>
+        // The residue column of an element is its index divided by the transform length, a power of two.
+        int log2M = 0;
+        while ((1 << log2M) < m)
         {
-            dst1[index] = ModMul1(left1[index], right1[index]);
-            dst2[index] = ModMul2(left2[index], right2[index]);
+            log2M++;
+        }
+
+        Gpu.GridStrideLoop(core.Ntt.ResidueCount * m, index =>
+        {
+            var modulus = PrimeModulusAt(index >> log2M);
+            destinationWords[index] = ModMul(leftWords[index], rightWords[index], modulus);
         });
         Gpu.SyncGrid();
     }
 
     /// <summary>
-    /// Runs the inverse dual-prime NTT on <paramref name="residues"/>, recombines via 2-prime CRT, and resolves
-    /// carries into <paramref name="resultDest"/>. Ends with a grid synchronization.
+    /// Runs the inverse NTT of every residue column of <paramref name="residues"/> in one pass, recombines the columns
+    /// via 2-prime CRT, and resolves carries into <paramref name="resultDest"/>. Ends with a grid synchronization.
     /// </summary>
     [GpuDeviceFunction]
     internal static void ExecuteNttResiduesToWords(
@@ -84,24 +116,22 @@ public static partial class GpuBigIntDivRemKernels
         int chunkSize)
     {
         var m = core.Ntt.TransformLength;
-        var grid = GpuBigIntNttKernels.CreateNttGridContext(m);
         var nttScratch = core.Workspace.NttScratch;
-        var res1 = Gpu.NotNull(residues.Buffer1);
-        var res2 = Gpu.NotNull(residues.Buffer2);
+        var words = Gpu.NotNull(residues.Words);
 
-        var inverse = new DualNtt
+        var inverse = new NumberTheoreticTransform
         {
-            Buffer1 = res1,
-            Buffer2 = res2,
+            Buffer = words,
             TemporaryBuffer = nttScratch.TmpBuf,
-            Twiddle1 = core.Ntt.TwiddleFactors.Inverse1,
-            Twiddle2 = core.Ntt.TwiddleFactors.Inverse2,
-            Grid = grid
+            Twiddle = core.Ntt.TwiddleFactors.Inverse,
+            Grid = GpuBigIntNttKernels.CreateNttGridContext(m),
+            IsInverse = true,
+            ResidueCount = core.Ntt.ResidueCount
         };
-        GpuBigIntNttKernels.ExecuteDualInverseNtt(inverse);
+        GpuBigIntNttKernels.ExecuteInverseNtt(inverse);
 
-        GpuBigIntNttKernels.ExecuteCrtComputeCoefficients(res1, res2,
-            nttScratch.UncarriedLow, nttScratch.UncarriedHigh, m);
+        GpuBigIntNttKernels.ExecuteNttCrt2Residues(words, m, core.Ntt.InverseLength1, core.Ntt.InverseLength2,
+            nttScratch.UncarriedLow, nttScratch.UncarriedHigh);
         Gpu.SyncGrid();
 
         int numBlocks = (numWordsResult + chunkSize - 1) / chunkSize;

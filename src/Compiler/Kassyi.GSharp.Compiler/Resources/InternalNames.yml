@@ -513,6 +513,15 @@ Prelude:
     # The UTF-16 code unit at a run-time index of a constant string (ConstantStringElement, ConstantStringForEach).
     # Declared by Types.hpp and by the CUDA prelude.
     StringChar: { Value: __gsharp_string_char, Prelude: Types.hpp }
+    # A C# string that device code holds: a view of constant UTF-16 code units (DeviceStringValue, DeviceStringEmitter).
+    # StringView.hpp is not in the prelude: a module gets it only when its device code names the type
+    # (NativeModuleAssembler.OnDemandHeaders).
+    StringView: { Value: __gsharp_string, Prelude: StringView.hpp }
+    StringOf: { Value: __gsharp_string_of, Prelude: StringView.hpp }
+    StringLength: { Value: __gsharp_string_length, Prelude: StringView.hpp }
+    StringAt: { Value: __gsharp_string_at, Prelude: StringView.hpp }
+    StringEquals: { Value: __gsharp_string_equals, Prelude: StringView.hpp }
+    StringIsNullOrEmpty: { Value: __gsharp_string_is_null_or_empty, Prelude: StringView.hpp }
     # NaN and infinity of float and double, which have no C++ literal (ConstexprLiteral). Declared by Platform.hpp for
     # the CPU dialects and by the CUDA prelude (../Prelude.cu).
     NaNSingle: { Value: __gsharp_nan_f, Prelude: Platform.hpp }
@@ -540,6 +549,9 @@ Sort:
 StackLinq:
   Summary: Fused StackLinq chains in device code (StackLinqFusionRule).
   Names:
+    # The prefix of the C++ type parameters of a device function that takes StackLinq queries, __gsharp_tq_<n>
+    # (StackLinqParameterTypes, StackLinqParameterTemplate)
+    ParameterTypePrefix: __gsharp_tq_
     ClampCount: { Value: __gsharp_clamp_count, Prelude: ../StackLinq.cuh }
     LinqEquals: { Value: __gsharp_linq_equals, Prelude: ../StackLinq.cuh }
     LinqIsNaN: { Value: __gsharp_linq_is_nan, Prelude: ../StackLinq.cuh }

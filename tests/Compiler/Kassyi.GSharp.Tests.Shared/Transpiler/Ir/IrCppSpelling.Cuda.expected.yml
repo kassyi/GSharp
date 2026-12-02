@@ -1,0 +1,21 @@
+# The expressions of the IR corpus (the files of TestCases/ and every kernel file) that the C++ writer of
+# Cuda supports, spelled from the IR and by the syntax route, and compared. IrCppSpellingTests
+# builds the tables again on every run and fails on any difference; a received file goes to tmp/.
+#
+#   compared:      expressions spelled both ways
+#   matched:       of them, the expressions whose two texts are the same
+#   legacyFailed:  expressions the syntax route threw on (not compared)
+#   unobservable:  expressions the syntax route writes only together with what is around them, such as the
+#                  operand of a user-defined conversion (not compared)
+#
+#   IrConstant/Null is the exception: it is NOT compared with the syntax route, which spells null, default,
+#   default(T) and (T)null differently while the IR holds them as one constant. It is compared with the rule by
+#   type that the writer implements too (the empty view for an array, the zero value for any other type), so
+#   its counts can only fail on the spelling of the type. The real checks of null are the NullSpelling
+#   difference in IrCppRouteDifferences.Cuda.expected.yml and the native run of IrNullSpellingTests.
+keys:
+  - {key: "Cuda:IrConstant/Literal", compared: 17560, matched: 17560, legacyFailed: 0, unobservable: 214}
+  - {key: "Cuda:IrConstant/Null", compared: 14, matched: 14, legacyFailed: 0, unobservable: 7}
+  - {key: "Cuda:IrConstant/Value", compared: 619, matched: 619, legacyFailed: 0, unobservable: 61}
+  - {key: "Cuda:IrVariableReference/Local", compared: 19122, matched: 19122, legacyFailed: 0, unobservable: 516}
+  - {key: "Cuda:IrVariableReference/Parameter", compared: 14999, matched: 14999, legacyFailed: 0, unobservable: 462}

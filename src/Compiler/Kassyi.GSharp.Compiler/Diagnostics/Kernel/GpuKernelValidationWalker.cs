@@ -46,6 +46,24 @@ internal sealed class GpuKernelValidationWalker : PooledWalker<GpuKernelValidati
         base.VisitForEachStatement(node);
     }
 
+    public override void VisitIsPatternExpression(IsPatternExpressionSyntax node)
+    {
+        Analyze(node);
+        base.VisitIsPatternExpression(node);
+    }
+
+    public override void VisitArgument(ArgumentSyntax node)
+    {
+        Analyze(node);
+        base.VisitArgument(node);
+    }
+
+    public override void VisitElementAccessExpression(ElementAccessExpressionSyntax node)
+    {
+        Analyze(node);
+        base.VisitElementAccessExpression(node);
+    }
+
     public override void VisitQueryExpression(QueryExpressionSyntax node)
     {
         Analyze(node);

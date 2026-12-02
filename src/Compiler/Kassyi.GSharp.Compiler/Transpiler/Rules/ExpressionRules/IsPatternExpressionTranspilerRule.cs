@@ -11,7 +11,8 @@ public sealed class IsPatternExpressionTranspilerRule : SyntaxNodeTranspilerRule
         var pattern = node.Pattern is UnaryPatternSyntax { RawKind: (int)SyntaxKind.NotPattern } not
             ? not.Pattern
             : node.Pattern;
-        if (TryTranspileEmptyPattern(node, pattern, negated, ref context) ||
+        if (DeviceStringEmitter.TryAppendNullTest(node, ref context) ||
+            TryTranspileEmptyPattern(node, pattern, negated, ref context) ||
             TryTranspileTypePattern(node, pattern, negated, ref context))
         {
             return;

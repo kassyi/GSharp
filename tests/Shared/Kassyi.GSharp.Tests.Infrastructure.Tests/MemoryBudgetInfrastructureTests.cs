@@ -123,7 +123,7 @@ public class MemoryBudgetInfrastructureTests
     {
         MemoryBudgetEntry entry = MemoryBudgetFile.Parse(File.ReadAllText(MemoryBudgetFile.FullPath))
             .Single(static e => e.Name == "Kassyi.GSharp.Tests.Infrastructure.Tests");
-        long budgetMegabytes = Math.Max(entry.Megabytes, entry.StressMegabytes);
+        long budgetMegabytes = Math.Max(entry.Megabytes, Math.Max(entry.StressMegabytes, entry.LargeMegabytes));
 
         // TotalAvailableMemoryBytes is the heap hard limit when one is set (tests/Directory.Build.props)
         long limit = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;

@@ -51,11 +51,18 @@ resident memory (`RssAnon` + `RssShmem`; `RssShmem` holds the JIT's code under W
 largest sample. Native allocations count; mapped files (the runtime and the loaded assemblies) do not, on either
 system.
 
-- **Two budgets per assembly**: `<test project name>: <MB>[, stress <MB>]`, one line per test project at column 0
+- **Up to three budgets per assembly**: `<test project name>: <MB>[, stress <MB>][, large <MB>]`, one line per test project at column 0
   (`MemoryBudgetFileTests` fails when a test project has no line or a line names no test project). The first value
   holds for a run without Stress and Benchmark tests (`just test`); the `stress` value takes over when the first test
   with `[Category(TestCategory.Stress)]` or `[Category(TestCategory.Benchmark)]` starts (the CI filter
-  `Category!=GpuExecution` runs them). The build configuration does not change the peaks measurably, so it does not
+  `Category!=GpuExecution` runs them). The `large` value (after `stress`, or right after the first value) takes over when a test
+  with `[Category(TestCategory.LargeMemory)]` starts: a test whose peak is set by the size it tests, not by leaks (the
+  2 GiB buffer round trips of `GpuBufferTests`, which also carry `Stress`). The profile only widens within a process
+  (default, stress, large); an assembly without a `large` value keeps its stress value for such a test (the first value when it has no stress value either). A value that would never apply (a `stress` value not above the first, a `large` value not above the ones before it) is left out; `MemoryBudgetFileTests` checks it. A value is at most 1048576 MB. CI runs
+  `(Category=LargeMemory&Category!=GpuExecution)|FullyQualifiedName=<the final check>` (the final check is selected too, so
+  that this host is checked as a whole and writes its report line; the GPU variant needs a GPU and stays out of the
+  GPU-less jobs) in a test host of its own after the main step, which filters it out
+  with `Category!=LargeMemory`, so the large budget does not hide a leak of the other tests. The build configuration does not change the peaks measurably, so it does not
   select a budget.
 - **Breach**: every test that was running when the peak passed the budget fails with `MemoryBudgetExceededException`.
   The message gives the peak, the budget and its profile, the running tests (one of them caused the growth), the five
@@ -90,9 +97,11 @@ To measure and update the budgets: set `GSHARP_TEST_MEMORY_REPORT=<dir>` (under 
 `<peak MB>\t<GC heap peak MB>\t<budget MB>\t<tests run>\t<profile>\t<metric>` to `<dir>/<assembly>.tsv`, and its top
 growth to `<assembly>.top.tsv`, when its final check runs. Run the suite three times each on Windows as `just test` and
 as CI runs it (`-c Release --filter "Category!=GpuExecution"` with `GSHARP_TEST_NO_CUDA=1`), and on Linux (WSL) as CI
-runs it. Per assembly, the first budget is 1.2 times the largest peak of the `default` profile lines and the `stress`
-budget 1.2 times the largest peak of the `stress` lines, each rounded up to a multiple of 64 MB.
-`GSHARP_TEST_MEMORY_BUDGET_MB` alone replaces both budgets of every assembly of the run.
+runs it, with the filter of that CI step as a run of its own for the `large` value. Per assembly, the first
+budget is 1.2 times the largest peak of the `default` profile lines, the `stress` budget 1.2 times the largest peak of
+the `stress` lines and the `large` budget 1.2 times the largest peak of the `large` lines, each rounded up to a multiple
+of 64 MB.
+`GSHARP_TEST_MEMORY_BUDGET_MB` alone replaces all the budgets (first, stress and large) of every assembly of the run.
 
 ## CI (GitHub Actions)
 

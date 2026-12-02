@@ -18,7 +18,8 @@ public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerR
             return;
         }
 
-        if (ConstantStringLength.TryAppend(node, symbol, ref context))
+        if (ConstantStringLength.TryAppend(node, symbol, ref context) ||
+            DeviceStringEmitter.TryAppendLength(node, symbol, ref context))
         {
             return;
         }
