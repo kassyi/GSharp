@@ -13,15 +13,17 @@ namespace Kassyi.GSharp.Compiler.Semantics;
 /// The expression outside the outermost such field: the aligned struct that holds it; <see langword="null"/> when that
 /// struct is <c>this</c>, written as <c>this.I</c> or as the bare name <c>I</c> in a struct constructor or instance member.
 /// </param>
-/// <param name="Members">The fields from <paramref name="Base"/> to the end of the location, outermost first.</param>
-internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, ImmutableArray<IFieldSymbol> Members)
+/// <param name="Members">
+/// The fields and auto-properties from <paramref name="Base"/> to the end of the location, outermost first.
+/// </param>
+internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, ImmutableArray<ISymbol> Members)
 {
     /// <summary>
     /// Whether <paramref name="location"/> names a field whose effective alignment in its struct is lower than the
     /// natural alignment of its type, at any level of a chain of fields, under <paramref name="dialect"/> (the layouts
-    /// differ per dialect: a CUDA <c>float2</c> is 8-byte aligned, the C++ one 4). A chain that starts at a
-    /// <c>ref</c>, <c>out</c> or <c>in</c> variable is not looked at: the C++ side of those is a pointer, and the
-    /// reference that a call receives is the caller's concern.
+    /// differ per dialect: a CUDA <c>float2</c> is 8-byte aligned, the C++ one 4). A member is a field or an
+    /// auto-property of the native layout. A chain that starts at a <c>ref</c>, <c>out</c> or <c>in</c> variable counts
+    /// as well: the struct that it points to is the aligned base to bind.
     /// </summary>
     public static bool TryFind(ExpressionSyntax location, SemanticModel model, ITranspilerDialect dialect,
         out UnalignedMemberPath path)
@@ -29,19 +31,19 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
         path = default;
         // Each link: the expression that holds the field (null for the bare name of a field of this), the field, whether
         // its offset is unaligned for its type
-        var chain = new List<(ExpressionSyntax? Holder, IFieldSymbol Field, bool IsUnaligned)>();
+        var chain = new List<(ExpressionSyntax? Holder, ISymbol Member, bool IsUnaligned)>();
         var current = location.UnwrapParentheses();
         while (true)
         {
             if (current is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } access &&
-                model.GetSymbol(access) is IFieldSymbol { IsStatic: false } field &&
+                model.GetSymbol(access) is { } field && IsInstanceMember(field) &&
                 model.GetTypeSymbol(access.Expression) is INamedTypeSymbol { TypeKind: TypeKind.Struct } owner)
             {
                 chain.Add((access.Expression, field, IsUnaligned(owner, field, dialect)));
                 current = access.Expression.UnwrapParentheses();
             }
             else if (current is IdentifierNameSyntax &&
-                     model.GetSymbol(current) is IFieldSymbol { IsStatic: false, IsConst: false } selfField &&
+                     model.GetSymbol(current) is { } selfField && IsInstanceMember(selfField) &&
                      selfField.ContainingType is { TypeKind: TypeKind.Struct } selfOwner)
             {
                 // A field of this, named without this
@@ -67,15 +69,10 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
             holder = null;
         }
 
-        if (holder is not null && StartsAtReference(holder, model))
-        {
-            return false;
-        }
-
-        var members = ImmutableArray.CreateBuilder<IFieldSymbol>(outermost + 1);
+        var members = ImmutableArray.CreateBuilder<ISymbol>(outermost + 1);
         for (var i = outermost; i >= 0; i--)
         {
-            members.Add(chain[i].Field);
+            members.Add(chain[i].Member);
         }
 
         path = new UnalignedMemberPath(holder, members.ToImmutable());
@@ -84,11 +81,12 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
 
     // The effective alignment in the owner's layout (lowered by Pack, kept for a CUDA vector) against the natural
     // alignment of the field's type
-    private static bool IsUnaligned(INamedTypeSymbol owner, IFieldSymbol field, ITranspilerDialect dialect)
+    private static bool IsUnaligned(INamedTypeSymbol owner, ISymbol member, ITranspilerDialect dialect)
     {
         foreach (var laidOut in TypeLayoutCalculator.GetStructLayout(owner, dialect).DeviceFields)
         {
-            if (SymbolEqualityComparer.Default.Equals(laidOut.Member.StorageField, field))
+            if (SymbolEqualityComparer.Default.Equals(laidOut.Member.StorageField, member) ||
+                SymbolEqualityComparer.Default.Equals(laidOut.Member.Symbol, member))
             {
                 return laidOut.Layout.Alignment <
                        TypeLayoutCalculator.GetDeviceLayout(laidOut.Member.Type, dialect).Alignment;
@@ -98,26 +96,7 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
         return false;
     }
 
-    // The root of the base expression is a ref, out or in variable (a pointer in C++)
-    private static bool StartsAtReference(ExpressionSyntax baseExpression, SemanticModel model)
-    {
-        var root = baseExpression.UnwrapParentheses();
-        while (root is MemberAccessExpressionSyntax or ElementAccessExpressionSyntax)
-        {
-            root = root switch
-            {
-                MemberAccessExpressionSyntax member => member.Expression.UnwrapParentheses(),
-                ElementAccessExpressionSyntax element => element.Expression.UnwrapParentheses(),
-                _ => root
-            };
-        }
-
-        // this is the struct itself: the caller binds the struct value, not a pointer to a member
-        return root is not ThisExpressionSyntax && model.GetSymbol(root) switch
-        {
-            IParameterSymbol parameter => parameter.RefKind != RefKind.None,
-            ILocalSymbol local => local.RefKind != RefKind.None,
-            _ => false
-        };
-    }
+    // A field or an auto-property of a struct: a member of its native layout when it has a slot there
+    private static bool IsInstanceMember(ISymbol symbol) =>
+        symbol is IFieldSymbol { IsStatic: false, IsConst: false } or IPropertySymbol { IsStatic: false };
 }

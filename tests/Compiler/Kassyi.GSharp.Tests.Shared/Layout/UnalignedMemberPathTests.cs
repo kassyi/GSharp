@@ -73,7 +73,6 @@ public class UnalignedMemberPathTests
     [Scenario(TestScenario.Boundary)]
     [InlineData(1)] // a byte of a packed struct is aligned at any offset
     [InlineData(2)] // the same layout without Pack
-    [InlineData(5)] // a ref parameter is a pointer in C++
     public void UnalignedMemberPath_TryFind_AlignedMember_ReturnsFalse(int index)
     {
         var (model, locations) = Parse();
@@ -117,6 +116,45 @@ public class UnalignedMemberPathTests
         Assert.Null(barePath.Base);
         Assert.Null(thisPath.Base);
         Assert.Equal(["I"], barePath.Members.Select(static field => field.Name));
+    }
+
+    // An auto-property, a member reached through a ref parameter and a vector component are members like a field: the
+    // location is bound through the aligned struct around the unaligned member
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void UnalignedMemberPath_TryFind_AutoPropertyRefRootAndVectorComponent_ReturnsThePath()
+    {
+        const string ExtraSource = """
+            using System.Numerics;
+            using System.Runtime.InteropServices;
+
+            [StructLayout(LayoutKind.Sequential, Pack = 1)]
+            public struct Extra { public byte A; public int P { get; set; } public int I; public Vector3 V; }
+
+            public static class Stores
+            {
+                public static void Run(ref Extra p, Extra[] d)
+                {
+                    p.I = 1;
+                    d[0].P = 2;
+                    d[0].V.X = 3;
+                }
+            }
+            """;
+        var compilation = RoslynTestUtility.CreateCompilation(ExtraSource);
+        var tree = compilation.SyntaxTrees.Last();
+        var model = compilation.GetSemanticModel(tree);
+        var assignments = tree.GetRoot().DescendantNodes().OfType<AssignmentExpressionSyntax>().ToArray();
+
+        var viaRef = UnalignedMemberPath.TryFind(assignments[0].Left, model, s_cudaDialect, out var refPath);
+        var property = UnalignedMemberPath.TryFind(assignments[1].Left, model, s_cudaDialect, out var propertyPath);
+        var component = UnalignedMemberPath.TryFind(assignments[2].Left, model, s_cudaDialect, out var componentPath);
+
+        Assert.Equal((true, true, true), (viaRef, property, component));
+        Assert.IsType<IdentifierNameSyntax>(refPath.Base);
+        Assert.Equal(["I"], refPath.Members.Select(static member => member.Name));
+        Assert.Equal(["P"], propertyPath.Members.Select(static member => member.Name));
+        Assert.Equal(["V", "X"], componentPath.Members.Select(static member => member.Name));
     }
 
     // Outer is packed and holds Inner, whose int is aligned inside Inner: the unaligned field is In, so the base is the

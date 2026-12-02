@@ -132,7 +132,13 @@ internal static class EvaluationOrder
 
         foreach (var member in path.Members)
         {
-            context.Emitter.Writer.Append('.').Append(StructMemberEmitter.GetMemberName(member, ref context));
+            // The name that an ordinary member access writes: a vector component is x, not X
+            var name = member.ContainingType is { } owner &&
+                       context.Emitter.Dialect.TryMapMemberAccess(owner, member.Name, out var mapped, out var isCall) &&
+                       !isCall && mapped is not null
+                ? mapped
+                : StructMemberEmitter.GetMemberName(member, ref context);
+            context.Emitter.Writer.Append('.').Append(name);
         }
     }
 

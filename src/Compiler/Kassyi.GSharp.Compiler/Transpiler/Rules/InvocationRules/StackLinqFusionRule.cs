@@ -87,12 +87,39 @@ public sealed class StackLinqFusionRule : IInvocationTranspilerRule
 
         using (writer.ImmediatelyInvokedLambda("auto"))
         {
-            // [WHY] A reference to an array proxy held in a packed struct would be read with the proxy's alignment
-            var isUnaligned = UnalignedMemberPath.TryFind(
-                chain.SourceArrayExpression, context.Query.SemanticModel, context.Emitter.Dialect, out _);
-            writer.Append(isUnaligned ? "auto " : "auto&& ").Append(FusionSource).Append(" = ");
-            ArrayNullCheckEmitter.AppendLinqSource(chain.SourceArrayExpression, ref context);
-            writer.AppendLine(";");
+            // [WHY] A reference to an array proxy held in a packed struct would be read with the proxy's alignment, also
+            // by the null check that takes it as an argument: the proxy is copied out through the aligned struct around it,
+            // and the check reads the copy
+            if (UnalignedMemberPath.TryFind(
+                    chain.SourceArrayExpression, context.Query.SemanticModel, context.Emitter.Dialect, out _))
+            {
+                var location = EvaluationOrder.DeclareLocation(ref context, chain.SourceArrayExpression);
+                writer.Append($"auto {FusionSource}Raw = ");
+                EvaluationOrder.AppendLocation(ref context, in location);
+                writer.AppendLine(";");
+                writer.Append($"auto {FusionSource} = ");
+                if (ArrayNullCheckEmitter.PlanLinqSource(chain.SourceArrayExpression, ref context) is { } site)
+                {
+                    writer.Append(GSharpInternalNames.Prelude.SourceArgument);
+                    using (writer.Parentheses())
+                    {
+                        writer.Append($"{FusionSource}Raw, ");
+                        Backends.Cpp.NullCheckSiteWriter.AppendSite(writer, site);
+                    }
+                }
+                else
+                {
+                    writer.Append($"{FusionSource}Raw");
+                }
+
+                writer.AppendLine(";");
+            }
+            else
+            {
+                writer.Append($"auto&& {FusionSource} = ");
+                ArrayNullCheckEmitter.AppendLinqSource(chain.SourceArrayExpression, ref context);
+                writer.AppendLine(";");
+            }
 
             EmitInitializations(in chain, folded, ref context, terminalStrategy, in terminalStage);
             EmitRange(in chain, folded, ref context);

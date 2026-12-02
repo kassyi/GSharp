@@ -50,6 +50,82 @@ public class PackedAssignmentTests
         Assert.Equal(expected.Select(static item => (item.B, item.I)), actual.Select(static item => (item.B, item.I)));
     }
 
+    private static PackedExtra[] NewExtras() =>
+        Enumerable.Range(0, 4)
+            .Select(static i => new PackedExtra { A = (byte)i, P = 10 * i, I = 100 * i, V = new System.Numerics.Vector3(i, 0, 0) })
+            .ToArray();
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Compiler)]
+    [Scenario(TestScenario.HappyPath)]
+    public void PackedRefParameterKernel_StoreThroughRefToUnalignedMember_MatchesCSharp()
+    {
+        var expected = NewExtras();
+        for (var i = 0; i < expected.Length; i++)
+        {
+            PackedAssignmentKernels.BumpThroughRef(ref expected[i]);
+        }
+
+        var actual = NewExtras();
+        PackedAssignmentKernels.LaunchPackedRefParameterKernel(actual, blockDimX: (uint)actual.Length);
+
+        Assert.Equal(expected.Select(static e => e.I), actual.Select(static e => e.I));
+        Assert.Equal([100 * 0 + 5, 105, 205, 305], actual.Select(static e => e.I));
+    }
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Compiler)]
+    [Scenario(TestScenario.HappyPath)]
+    public void PackedAutoPropertyKernel_OrderedAssignmentToAutoProperty_MatchesCSharp()
+    {
+        var expected = NewExtras();
+        for (var tid = 0; tid < expected.Length; tid++)
+        {
+            var k = tid;
+            expected[k++].P = k;
+        }
+
+        var actual = NewExtras();
+        PackedAssignmentKernels.LaunchPackedAutoPropertyKernel(actual, blockDimX: (uint)actual.Length);
+
+        Assert.Equal(expected.Select(static e => e.P), actual.Select(static e => e.P));
+    }
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Compiler)]
+    [Scenario(TestScenario.HappyPath)]
+    public void PackedVectorComponentKernel_OrderedAssignmentToVectorComponent_MatchesCSharp()
+    {
+        var expected = NewExtras();
+        for (var tid = 0; tid < expected.Length; tid++)
+        {
+            var k = tid;
+            expected[k++].V.X = k;
+        }
+
+        var actual = NewExtras();
+        PackedAssignmentKernels.LaunchPackedVectorComponentKernel(actual, blockDimX: (uint)actual.Length);
+
+        Assert.Equal(expected.Select(static e => e.V.X), actual.Select(static e => e.V.X));
+    }
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Compiler)]
+    [Scenario(TestScenario.HappyPath)]
+    public void PackedFusedSourceKernel_ArrayProxyAtAnOddOffset_SumsTheArray()
+    {
+        PackedSource[] data = [new PackedSource { A = 1, Items = [1, 2, 3, 4, 5] }];
+        var result = new int[4];
+
+        PackedAssignmentKernels.LaunchPackedFusedSourceKernel(data, result, blockDimX: 4);
+
+        Assert.Equal([15, 15, 15, 15], result);
+    }
+
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Compiler)]
