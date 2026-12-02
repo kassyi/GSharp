@@ -39,7 +39,7 @@ public class SqrtKarpMarksteinReferenceTests
 
     // R-P2: floor(InitialGuess(A, B) / 2^(E - 64)) == InitialGuess(A, 16w + 62), and the ReadLeadingBits window gives
     // the same first Y bit for bit.
-    // mutant: GpuBigIntDivRem.cs:831 `(actualBits & 1) == 0 ? 2 : 3` -> `(actualBits & 1) == 0 ? 3 : 2`
+    // mutant: GpuBigIntDivRem.cs:InitialGuessSquareRootFromLeadingBits `(actualBits & 1) == 0 ? 2 : 3` -> `(actualBits & 1) == 0 ? 3 : 2`
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [MemberData(nameof(FirstYInputs))]

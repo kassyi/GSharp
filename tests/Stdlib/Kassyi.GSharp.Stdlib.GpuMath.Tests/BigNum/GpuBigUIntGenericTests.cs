@@ -221,21 +221,21 @@ public class GpuBigUIntGenericTests
             // The quotient is floor(v / 2^s); guard is bit s-1, round is bit s-2 and sticky is (v mod 2^(s-2)) != 0.
             // Positions below 0 and above bit 127 are 0, so a shift by 128 or more gives 0 and the flags read the bits
             // that exist.
-            // mutant: GpuBigUIntGeneric.cs:206 `TestBit(src, bits - 2)` -> `TestBit(src, bits - 1)` (random values, s = 2)
-            // mutant: GpuBigUIntGeneric.cs:207 `AnyBitBelow(src, bits - 2)` -> `AnyBitBelow(src, bits - 1)` (value [0, 0x8000_0000, 0, 0], s = 65)
-            // mutant: GpuBigUIntGeneric.cs:205 `bits >= 1` -> `bits >= 0` (value [0x8000_0000, 0, 0, 0], s = 0)
-            // mutant: GpuBigUIntGeneric.cs:239 `val << (32 - bitShift)` -> `val >> (32 - bitShift)` (random values, s = 1)
-            // mutant: GpuBigUIntGeneric.cs:249 `limb < src.Length` -> `limb <= src.Length` (s = 129: index out of range)
-            // mutant: GpuBigUIntGeneric.cs:258 `src[i] != 0` -> `src[i] == 0` (random values, s = 34)
-            // mutant: GpuBigUIntGeneric.cs:264 `(1u << (count % 32)) - 1u` -> `1u << (count % 32)` (random values, s = 3)
-            // mutant: GpuBigUIntGeneric.cs:231 `return result;` of the bitShift == 0 copy removed (s = 0, 32, 64, 96: the carry
+            // mutant: GpuBigUIntGeneric.cs:ShiftRight `TestBit(src, bits - 2)` -> `TestBit(src, bits - 1)` (random values, s = 2)
+            // mutant: GpuBigUIntGeneric.cs:ShiftRight `AnyBitBelow(src, bits - 2)` -> `AnyBitBelow(src, bits - 1)` (value [0, 0x8000_0000, 0, 0], s = 65)
+            // mutant: GpuBigUIntGeneric.cs:ShiftRight `bits >= 1` -> `bits >= 0` (value [0x8000_0000, 0, 0, 0], s = 0)
+            // mutant: GpuBigUIntGeneric.cs:ShiftRightCore `val << (32 - bitShift);` -> `val >> (32 - bitShift)` (random values, s = 1)
+            // mutant: GpuBigUIntGeneric.cs:TestBit `limb < src.Length` -> `limb <= src.Length` (s = 129: index out of range)
+            // mutant: GpuBigUIntGeneric.cs:AnyBitBelow `src[i] != 0` -> `src[i] == 0` (random values, s = 34)
+            // mutant: GpuBigUIntGeneric.cs:AnyBitBelow `(1u << (count % 32)) - 1u` -> `1u << (count % 32)` (random values, s = 3)
+            // mutant: GpuBigUIntGeneric.cs:ShiftRightCore `dst[i - limbShift] = src[i]; } return result;` of the bitShift == 0 copy removed (s = 0, 32, 64, 96: the carry
             // loop then shifts by 32, which C# masks to 0)
             var expected = (shift, value >> shift, Bit(value, shift - 1), Bit(value, shift - 2), shift > 2 && !(value % (BigInteger.One << (shift - 2))).IsZero);
             Assert.Equal(expected, (shift, ToBigInteger(result), guard, round, sticky));
 
             // The sticky-only overload returns the same quotient, and its flag is set when any discarded bit is 1:
             // (v mod 2^s) != 0.
-            // mutant: GpuBigUIntGeneric.cs:184 `guardBit || roundBit || lowerBits` -> `lowerBits` (s = 1, 2, 3)
+            // mutant: GpuBigUIntGeneric.cs:ShiftRight `guardBit || roundBit || lowerBits` -> `lowerBits` (s = 1, 2, 3)
             var quotientOnly = source.ShiftRight(shift, out bool anyDiscarded);
             Assert.Equal(
                 (shift, value >> shift, shift > 0 && !(value % (BigInteger.One << shift)).IsZero),
@@ -266,7 +266,7 @@ public class GpuBigUIntGenericTests
 
         // The only set bit is shifted out, so the quotient is 0 and the inexact flag is set whichever of guard, round
         // or sticky the bit lands in.
-        // mutant: GpuBigUIntGeneric.cs:184 `guardBit || roundBit || lowerBits` -> `lowerBits` (all four inputs)
+        // mutant: GpuBigUIntGeneric.cs:ShiftRight `guardBit || roundBit || lowerBits` -> `lowerBits` (all four inputs)
         var result = source.ShiftRight(shift, out bool anyDiscarded);
         Assert.Equal((BigInteger.Zero, true), (ToBigInteger(result), anyDiscarded));
     }
@@ -279,7 +279,7 @@ public class GpuBigUIntGenericTests
         var source = FromLimbs([1u, 2u, 3u, 4u]);
 
         // A negative shift count has no meaning; both overloads reject it instead of masking it to a positive count.
-        // mutant: GpuBigUIntGeneric.cs:203 `ThrowIfNegative(bits)` removed (-1 masks to a 31-bit shift and returns a value)
+        // mutant: GpuBigUIntGeneric.cs:ShiftRight `ThrowIfNegative(bits)` removed (-1 masks to a 31-bit shift and returns a value)
         Assert.Throws<ArgumentOutOfRangeException>(() => source.ShiftRight(-1, out _, out _, out _));
         Assert.Throws<ArgumentOutOfRangeException>(() => source.ShiftRight(-33, out bool _));
     }
@@ -293,7 +293,7 @@ public class GpuBigUIntGenericTests
 
         // ShiftLeft rejects a negative count like ShiftRight: -1 would give bitShift = -1, which C# masks to a 31-bit
         // shift, and -33 a negative limb index.
-        // mutant: GpuBigUIntGeneric.cs:275 `ThrowIfNegative(bits)` removed (-1 returns a meaningless value)
+        // mutant: GpuBigUIntGeneric.cs:ShiftLeft `ThrowIfNegative(bits)` removed (-1 returns a meaningless value)
         Assert.Throws<ArgumentOutOfRangeException>(() => source.ShiftLeft(-1));
         Assert.Throws<ArgumentOutOfRangeException>(() => source.ShiftLeft(-33));
     }
@@ -311,9 +311,9 @@ public class GpuBigUIntGenericTests
         foreach (var shift in s_shiftLeftAmounts)
         {
             // The result is (v << s) mod 2^128.
-            // mutant: GpuBigUIntGeneric.cs:302 `val >> (32 - bitShift)` -> `val << (32 - bitShift)` (value [0x8000_0000, 0, 0, 0], s = 1)
-            // mutant: GpuBigUIntGeneric.cs:298 `src.Length - limbShift` -> `src.Length + limbShift` (s = 40, index out of range)
-            // mutant: GpuBigUIntGeneric.cs:294 `return result;` of the bitShift == 0 copy removed (s = 0, 32, 64: the carry
+            // mutant: GpuBigUIntGeneric.cs:ShiftLeft `val >> (32 - bitShift);` -> `val << (32 - bitShift)` (value [0x8000_0000, 0, 0, 0], s = 1)
+            // mutant: GpuBigUIntGeneric.cs:ShiftLeft `uint carry = 0; for (var i = 0; i < src.Length - limbShift` -> `src.Length + limbShift` (s = 40, index out of range)
+            // mutant: GpuBigUIntGeneric.cs:ShiftLeft `dst[i + limbShift] = src[i]; } return result;` of the bitShift == 0 copy removed (s = 0, 32, 64: the carry
             // loop then shifts by 32, which C# masks to 0)
             var expected = (value << shift) % s_modulus;
             Assert.Equal((shift, expected), (shift, ToBigInteger(source.ShiftLeft(shift))));
@@ -332,14 +332,14 @@ public class GpuBigUIntGenericTests
         var b = FromLimbs(s_operands[rightIndex]);
 
         // The sum is (a + b) mod 2^128, and the carry is set exactly when a + b overflows 128 bits.
-        // mutant: GpuBigUIntGeneric.cs:136 `c != 0` -> `c == 0`
+        // mutant: GpuBigUIntGeneric.cs:Add `c != 0` -> `c == 0`
         var sum = a.Add(b, out var carry);
         Assert.Equal(((left + right) % s_modulus, left + right >= s_modulus), (ToBigInteger(sum), carry));
         Assert.Equal((left + right) % s_modulus, ToBigInteger(a + b));
 
         // The difference is (a - b) mod 2^128, and the borrow is set exactly when a < b.
-        // mutant: GpuBigUIntGeneric.cs:157 `diff < 0` -> `diff <= 0` ([0, 1, 0, 0] - [0, 1, 0, 0])
-        // mutant: GpuBigUIntGeneric.cs:163 else block removed ([0, 5, 0, 0] - [1, 1, 0, 0])
+        // mutant: GpuBigUIntGeneric.cs:Subtract `diff < 0` -> `diff <= 0` ([0, 1, 0, 0] - [0, 1, 0, 0])
+        // mutant: GpuBigUIntGeneric.cs:Subtract else block removed ([0, 5, 0, 0] - [1, 1, 0, 0])
         var difference = a.Subtract(b, out var borrow);
         var expectedDifference = ((left - right) % s_modulus + s_modulus) % s_modulus;
         Assert.Equal((expectedDifference, left < right), (ToBigInteger(difference), borrow));
@@ -358,8 +358,8 @@ public class GpuBigUIntGenericTests
         var b = FromLimbs(s_operands[rightIndex]);
 
         // Each operator agrees with BigInteger; the pairs include a == b, where > and < must be false.
-        // mutant: GpuBigUIntGeneric.cs:86 `> 0` -> `>= 0` (a == b)
-        // mutant: GpuBigUIntGeneric.cs:95 `< 0` -> `<= 0` (a == b)
+        // mutant: GpuBigUIntGeneric.cs:operator> `> 0` -> `>= 0` (a == b)
+        // mutant: GpuBigUIntGeneric.cs:operator< `< 0` -> `<= 0` (a == b)
         Assert.Equal(
             (left > right, left < right, left >= right, left <= right, left == right, left != right, left.CompareTo(right)),
             (a > b, a < b, a >= b, a <= b, a == b, a != b, Math.Sign(a.CompareTo(b)))
@@ -377,13 +377,13 @@ public class GpuBigUIntGenericTests
         var source = FromLimbs(limbs);
 
         // SetMsb ORs bit 127 in and keeps every other bit; applying it twice changes nothing.
-        // mutant: GpuBigUIntGeneric.cs:318 `|=` -> `^=` (values whose bit 127 is already set)
+        // mutant: GpuBigUIntGeneric.cs:SetMsb `|=` -> `^=` (values whose bit 127 is already set)
         var once = source.SetMsb();
         Assert.Equal(value | (BigInteger.One << 127), ToBigInteger(once));
         Assert.Equal(ToBigInteger(once), ToBigInteger(once.SetMsb()));
 
         // An unsigned value is never negative.
-        // mutant: GpuBigUIntGeneric.cs:21 / :24 `false` -> `true`
+        // mutant: GpuBigUIntGeneric.cs:IsNegative / :CanBeNegative `false` -> `true`
         Assert.False(source.IsNegative);
         Assert.False(source.CanBeNegative);
     }
@@ -402,7 +402,7 @@ public class GpuBigUIntGenericTests
         // A fifth limb does not fit and is rejected by the builder's own check, which names the capacity.
         // Without that check Span.CopyTo also throws ArgumentException ("Destination is too short"), so the
         // message tells the two apart.
-        // mutant: GpuBigUIntBuilder.cs:23 `>` -> `>=` (four limbs) / throw removed (five limbs)
+        // mutant: GpuBigUIntBuilder.cs:Create `> maxLength` -> `>=` (four limbs) / throw removed (five limbs)
         var ex = Assert.Throws<ArgumentException>(() => GpuBigUIntBuilder.Create<LimbBuffer4>([1u, 2u, 3u, 4u, 5u]));
         Assert.Contains("hold 4 elements", ex.Message);
     }

@@ -41,7 +41,7 @@ public class MegaKernelNttShapeTests
     }
 
     // The sizes themselves: 2 * 1024 points of rows up to 2^22 points, then one row of N2 = 4096 and 8192 points.
-    // mutant: CooperativeMegaKernelLauncher.cs:169 `(rowWords + (rowWords >> 5)) * 4 + 256` -> `... * 4`
+    // mutant: CooperativeMegaKernelLauncher.cs:ComputeMegaKernelSharedMemoryBytes `(rowWords + (rowWords >> 5)) * 4 + 256` -> `... * 4`
     // input: any pinned transform length (512, 1024, 1 << 24, 1 << 25)
     [Theory]
     [Scenario(TestScenario.Boundary)]
@@ -112,10 +112,10 @@ public class MegaKernelNttShapeTests
 
     // Every block keeps its rows in one batch while M <= 2 * SMs * c: below that a larger block only waits longer at
     // each barrier, above it a larger block runs fewer batches.
-    // mutant: CooperativeMegaKernelLauncher.cs:322 `transformLength <= 2L * ...` -> `<` (input 24576)
-    // mutant: CooperativeMegaKernelLauncher.cs:322 `2L * deviceSmCount` -> `1L * deviceSmCount` (input 16384)
-    // mutant: CooperativeMegaKernelLauncher.cs:322 `candidate < chosen` -> `candidate > chosen` (input 512, 48)
-    // mutant: CooperativeMegaKernelLauncher.cs:322 `candidate < chosen &&` -> removed
+    // mutant: CooperativeMegaKernelLauncher.cs:ChooseBlockDim `transformLength <= 2L * ...` -> `<` (input 24576)
+    // mutant: CooperativeMegaKernelLauncher.cs:ChooseBlockDim `2L * deviceSmCount` -> `1L * deviceSmCount` (input 16384)
+    // mutant: CooperativeMegaKernelLauncher.cs:ChooseBlockDim `candidate < chosen` -> `candidate > chosen` (input 512, 48)
+    // mutant: CooperativeMegaKernelLauncher.cs:ChooseBlockDim `candidate < chosen &&` -> removed
     //         (inputs 512 with [256, 512, 768, 1024]; 2048, 1, 768)
     [Theory]
     [Scenario(TestScenario.Boundary)]

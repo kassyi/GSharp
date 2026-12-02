@@ -300,9 +300,9 @@ public sealed class WhereDeviceCountTests : IDisposable
     {
         // P: System.Linq divides only the elements, so a zero divisor over a Where that selects nothing divides
         // nothing: Count 0, Sum 0 and an empty Evaluate, while the capacity stays 3.
-        // mutant: ZeroDivisorCheck.cs:33 `if (count.Read(workspace) == 0)` -> `if (count.Capacity == 0)`
+        // mutant: ZeroDivisorCheck.cs:ThrowIfAnyElement `if (count.Read(workspace) == 0)` -> `if (count.Capacity == 0)`
         // input: SelectDivide, SelectModulo (DivideByZeroException from the capacity)
-        // mutant: VectorDivByUInt32Expression.cs:17 the `if (divisor == 0)` check moved back before the count is read
+        // mutant: VectorDivByUInt32Expression.cs:EvaluateElements the `if (divisor == 0)` check moved back before the count is read
         // input: SelectDivideByUInt32
         BigInteger[] values = [1, -2, 3];
         var selected = values.Where((_, i) => flags[i] == 1).Skip(skip).ToArray();
@@ -325,11 +325,11 @@ public sealed class WhereDeviceCountTests : IDisposable
     {
         // P: a zero divisor throws as soon as one element is divided, as System.Linq does; the only selected element
         // is the middle one, so the count (1) and not the capacity (3) decides.
-        // mutant: ZeroDivisorCheck.cs:38 `PendingThrows.RecordOrThrow(0, new DivideByZeroException());` removed
+        // mutant: ZeroDivisorCheck.cs:ThrowIfAnyElement `PendingThrows.RecordOrThrow(0, new DivideByZeroException());` removed
         // input: SelectDivide, SelectModulo (the division is skipped and Sum is 0)
-        // mutant: VectorUnaryExpressions.cs:53 `if (elements > 0)` -> `if (elements > 1)`
+        // mutant: VectorUnaryExpressions.cs:Apply `if (elements > 0)` -> `if (elements > 1)`
         // input: SelectDivideByUInt32
-        // equivalent: removing the check at VectorDivByUInt32Expression.cs:17 `if (divisor == 0)`; the element
+        // equivalent: removing the check at VectorDivByUInt32Expression.cs:EvaluateElements `if (divisor == 0)`; the element
         // division throws the same exception
         BigInteger[] values = [1, -2, 3];
         uint[] flags = [0, 1, 0];
@@ -349,7 +349,7 @@ public sealed class WhereDeviceCountTests : IDisposable
     public void ScalarDivision_ZeroDivisorOverAnEmptyVector_ReturnsEmptyResult(string operation)
     {
         // P: a vector of capacity 0 has no element to divide: an empty result and Sum 0, as System.Linq.
-        // mutant: VectorDivByUInt32Expression.cs:17 the `if (divisor == 0)` check moved back before the count is read
+        // mutant: VectorDivByUInt32Expression.cs:EvaluateElements the `if (divisor == 0)` check moved back before the count is read
         // input: SelectDivideByUInt32 (it threw before the count was known)
         var array = CreateArray([]);
         var expected = Array.Empty<BigInteger>().Select(v => Reference(v, operation, 0)).ToArray();
@@ -367,9 +367,9 @@ public sealed class WhereDeviceCountTests : IDisposable
     {
         // P: the zero divisor handling leaves the division by a non-zero divisor as it was: the selected elements
         // divided (truncated toward zero, the remainder with the sign of the dividend), as BigInteger.
-        // mutant: VectorBinaryScalarExpressions.cs:64 `DispatchKernel(workspace, operands, (uint)evalCount);` removed
+        // mutant: VectorBinaryScalarExpressions.cs:Apply `DispatchKernel(workspace, operands, (uint)evalCount);` removed
         // input: SelectDivide, SelectModulo (the results are whatever the cache held)
-        // mutant: VectorDivByUInt32Expression.cs:17 `if (divisor == 0)` -> `if (divisor == 1)`
+        // mutant: VectorDivByUInt32Expression.cs:EvaluateElements `if (divisor == 0)` -> `if (divisor == 1)`
         // input: SelectDivideByUInt32 by 1 (DivideByZeroException)
         BigInteger[] values = [7, -9, 10, -11, 4];
         uint[] flags = [1, 0, 1, 1, 0];
@@ -392,7 +392,7 @@ public sealed class WhereDeviceCountTests : IDisposable
         // The zero test of a scalar divisor reads the scalar back, which a capture cannot record: NotSupportedException
         // with the reason, instead of a CUDA error that invalidates the capture; the workspace still works afterwards.
         // The zero divisor goes over a Where that selects none, so the warm-up run before the capture divides nothing.
-        // mutant: VectorDivScalarExpression.cs:13 `ThrowIfCapturingScalarTest(workspace)` removed
+        // mutant: VectorDivScalarExpression.cs:DividesByZero `ThrowIfCapturingScalarTest(workspace)` removed
         // input: SelectDivide (AggregateException, CudaErrorStreamCaptureInvalidated)
         var array = CreateArray([4, 9, 16, 25]);
         uint[] flags = divisor == 0 ? [0, 0, 0, 0] : [1, 0, 1, 1];

@@ -227,7 +227,7 @@ public class CSharpCpuBigIntProviderTests : IDisposable
 
     // The CPU provider has the exact integer square root on the host: it writes floor(sqrt(a)) whatever the estimate,
     // r² <= a < (r + 1)², over an estimate of all ones.
-    // mutant: CSharpCpuBigIntProvider.cs:359 `a.Sqrt()` -> `a.Sqrt() + 1` (all three)
+    // mutant: CSharpCpuBigIntProvider.cs:SqrtFloorCorrection `a.Sqrt()` -> `a.Sqrt() + 1` (all three)
     [Theory]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.HappyPath)]
@@ -275,13 +275,13 @@ public class CSharpCpuBigIntProviderTests : IDisposable
         using var a = new GpuBigUInt(_workspace, [0u, 0u, 0u, 0x80000000u]);
         using var one = new GpuBigUInt(_workspace, [1u, 0u, 0u, 0u]);
 
-        // mutant: CSharpCpuBigIntProvider.cs:41 `isUnsigned: true` -> `false`
+        // mutant: CSharpCpuBigIntProvider.cs:Read `isUnsigned: true` -> `false`
         Assert.Equal(1, _provider.CompareTo(_workspace, a, one));
         Assert.Equal(128, _provider.GetBitLength(_workspace, a));
     }
 
     // ClearMemoryAsync(p, k) zeroes exactly the first k words; k = 0 changes nothing.
-    // (A null pointer is not passed: the `||` mutant of L88 would then write through null and crash the test host.)
+    // (A null pointer is not passed: the `||` mutant of :ClearMemoryAsync would then write through null and crash the test host.)
     [Fact]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.Boundary)]
@@ -294,8 +294,8 @@ public class CSharpCpuBigIntProviderTests : IDisposable
             Array.Fill(dirty, Sentinel);
             _provider.CopyHostToDevice(ptr, dirty, 8);
 
-            // mutant: CSharpCpuBigIntProvider.cs:88 `numWords > 0` -> `numWords < 0`, `!= IntPtr.Zero` -> `== IntPtr.Zero`;
-            // L90 InitBlock removed, `numWords * 4` -> `numWords / 4`
+            // mutant: CSharpCpuBigIntProvider.cs:ClearMemoryAsync `numWords > 0` -> `numWords < 0`, `!= IntPtr.Zero` -> `== IntPtr.Zero`;
+            // :ClearMemoryAsync InitBlock removed, `numWords * 4` -> `numWords / 4`
             _provider.ClearMemoryAsync(ptr, 4, IntPtr.Zero);
             _provider.ClearMemoryAsync(ptr, 0, IntPtr.Zero);
 
@@ -322,7 +322,7 @@ public class CSharpCpuBigIntProviderTests : IDisposable
             var host = new uint[8];
             Array.Fill(host, 0xDEADBEEFu);
 
-            // mutant: CSharpCpuBigIntProvider.cs:120 `Math.Min` -> `Math.Max`
+            // mutant: CSharpCpuBigIntProvider.cs:CopyDeviceToHost `Math.Min` -> `Math.Max`
             _provider.CopyDeviceToHost(host, ptr, 4);
 
             Assert.Equal(new[] { 1u, 2u, 3u, 4u, 0xDEADBEEFu, 0xDEADBEEFu, 0xDEADBEEFu, 0xDEADBEEFu }, host);
@@ -344,7 +344,7 @@ public class CSharpCpuBigIntProviderTests : IDisposable
         var aValue = ToBigInteger(aWords);
         using var a = new GpuBigUInt(_workspace, aWords);
 
-        // mutant: CSharpCpuBigIntProvider.cs:201 / 211 / 333 `Write(...)` removed (the sentinel would remain)
+        // mutant: CSharpCpuBigIntProvider.cs:Add `+ rightOperand; Write(`, :Sub `- rightOperand; Write(`, :Mul `* rightOperand; Write(`: the Write call removed (the sentinel would remain)
         using (var res = CreateSentinelBuffer(4))
         {
             _provider.Add(_workspace, a, 7u, res);
@@ -364,7 +364,7 @@ public class CSharpCpuBigIntProviderTests : IDisposable
         }
 
         // Square of the 2-word value 2^64 - 1 fills all 4 words of the buffer in place.
-        // mutant: CSharpCpuBigIntProvider.cs:270 `logicalWords * 2` -> `logicalWords / 2`, L271 `true` -> `false`
+        // mutant: CSharpCpuBigIntProvider.cs:Square `logicalWords * 2` -> `logicalWords / 2`, :Square `true` -> `false`
         using var square = new GpuBigUInt(_workspace, [Sentinel, Sentinel, 0u, 0u]);
         Assert.True(_provider.Square(_workspace, square.DevicePointer, 2));
         var max64 = (BigInteger.One << 64) - 1;
@@ -391,7 +391,7 @@ public class CSharpCpuBigIntProviderTests : IDisposable
         var x = ToBigInteger(xWords);
         using var operand = new GpuBigUInt(_workspace, xWords);
 
-        // mutant: CSharpCpuBigIntProvider.cs:347 `+ marginWords` -> `- marginWords`, L348 `/ x` -> `* x`
+        // mutant: CSharpCpuBigIntProvider.cs:InverseSqrtMega `+ marginWords` -> `- marginWords`, :InverseSqrtMega `/ x` -> `* x`
         using (var res = CreateSentinelBuffer(8))
         {
             _provider.InverseSqrtMega(_workspace, operand, res, MarginWords, 0, 0);
@@ -400,7 +400,7 @@ public class CSharpCpuBigIntProviderTests : IDisposable
             Assert.Equal(expected, ToBigInteger(res.ToHostArray()));
         }
 
-        // mutant: CSharpCpuBigIntProvider.cs:373 `/ x` -> `* x`, L374 `Write(...)` removed
+        // mutant: CSharpCpuBigIntProvider.cs:ReciprocalMega `/ x` -> `* x`, :ReciprocalMega `Write(...)` removed
         using (var res = CreateSentinelBuffer(8))
         {
             _provider.ReciprocalMega(
@@ -414,8 +414,8 @@ public class CSharpCpuBigIntProviderTests : IDisposable
     [Theory]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.HappyPath)]
-    // mutant: CSharpCpuBigIntProvider.cs:401 `v - t * x` -> `v + t * x`, L409 `v < 0` -> `v > 0` / `!(v < 0)`,
-    // L411 `(v + n) % n` -> `(v + n) * n` / `(v - n) % n`
+    // mutant: CSharpCpuBigIntProvider.cs:ModInverse `v - t * x` -> `v + t * x`, :ModInverse `v < 0` -> `v > 0` / `!(v < 0)`,
+    // :ModInverse `(v + n) % n` -> `(v + n) * n` / `(v - n) % n`
     [InlineData(17u, 3120u, 2753u)]
     [InlineData(42u, 2017u, 1969u)]
     [InlineData(7u, 40u, 23u)]
