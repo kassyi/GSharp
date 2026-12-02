@@ -29,8 +29,12 @@ public static class PreludeGenerator
         var cppStackThreads = LoadAndResolvePrelude(resourcesDir, Path.Combine("Prelude", "StackThreads.hpp"),
             isCuda: false);
 
-        // The headers that a module gets only when its device code names their type (NativeModuleAssembler)
-        var stringView = LoadAndResolvePrelude(resourcesDir, Path.Combine("Prelude", "StringView.hpp"), isCuda: false);
+        // The headers that a module gets only when its device code names their type (NativeModuleAssembler); a resource
+        // folder without one has none of that type, so the header is optional
+        var stringViewPath = Path.Combine("Prelude", "StringView.hpp");
+        var stringView = File.Exists(Path.Combine(resourcesDir, stringViewPath))
+            ? LoadAndResolvePrelude(resourcesDir, stringViewPath, isCuda: false)
+            : "";
 
         var internalNames = File.ReadAllText(Path.Combine(resourcesDir, "InternalNames.yml"), Encoding.UTF8);
         var source = GenerateSource(cudaPrelude, cppPrelude, cppStackThreads, stringView, internalNames);
