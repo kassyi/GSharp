@@ -11,11 +11,11 @@
 #   eligible:     the methods of the population with an IR body
 kinds:
   Kernel: 4411
-  DeviceFunction: 1242
+  DeviceFunction: 1243
   SuspendingDeviceFunction: 455
   Iterator: 120
 reasons:
-  None: 100
+  None: 101
   IrNotBuilt: 0
   StrykerMutant: 1
   SplitCall: 11
@@ -129,4 +129,4 @@ occurrences:
   - {key: "NativePlain:IrLocalDeclaration/Type:String", count: 1}
   - {key: "NativePlain:IrVariableReference/Declaration", count: 1}
   - {key: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
-eligible: 100
+eligible: 101
