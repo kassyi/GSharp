@@ -94,12 +94,20 @@ internal static class GenericExpansion
     /// parameters (<see cref="GetExpandingCallees"/>), a member of the definition of <paramref name="created"/>: the
     /// creation of <c>Deep&lt;Wrap&lt;T&gt;&gt;</c> in the constructor of <c>Deep&lt;T&gt;</c>, which makes a larger
     /// construction each time it runs. A creation with a constant type argument is not one.
+    /// <paramref name="isRelevant"/> limits the members that count (the bodies that the device definition of the struct
+    /// emits, not a host-only method that happens to recurse).
     /// </summary>
-    public static bool IsExpandingCreation(INamedTypeSymbol owner, INamedTypeSymbol created, Compilation compilation)
+    public static bool IsExpandingCreation(INamedTypeSymbol owner, INamedTypeSymbol created, Compilation compilation,
+        Func<IMethodSymbol, bool>? isRelevant = null)
     {
         var createdDefinition = created.OriginalDefinition;
         foreach (var method in GetMethods(owner, compilation))
         {
+            if (isRelevant != null && !isRelevant(method))
+            {
+                continue;
+            }
+
             foreach (var callee in GetExpandingCallees(method, compilation))
             {
                 if (SymbolEqualityComparer.Default.Equals(callee.ContainingType.OriginalDefinition, createdDefinition))

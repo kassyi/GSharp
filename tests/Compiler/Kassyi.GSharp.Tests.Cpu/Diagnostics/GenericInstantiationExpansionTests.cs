@@ -51,6 +51,21 @@ public class GenericInstantiationExpansionTests
         Assert.Single(diagnostics.Ranges(GSharpDiagnostics.GenericInstantiationDoesNotTerminate.Id));
     }
 
+    // A finite device constructor next to a method that only host code runs and that recurses with a larger type
+    // argument: the host method is not part of the device definition, so nothing is reported
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.Boundary)]
+    public async Task Analyze_FiniteDeviceConstructorWithHostOnlyRecursion_ReportsNothing(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(
+            "Diagnostics/GenericInstantiationFiniteWithHostRecursion.cu.cs",
+            dialect);
+
+        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.GenericInstantiationDoesNotTerminate.Id));
+    }
+
     // The generator alone, without the analyzers, also returns
     [Fact]
     [Scenario(TestScenario.SadPath)]

@@ -65,6 +65,23 @@ internal static class StructBodyDependencies
         return result.ToImmutable();
     }
 
+    /// <summary>
+    /// Whether <paramref name="method"/> is a body that the device definition of its struct emits: an emitted
+    /// constructor, the accessor of a computed property, an emitted conversion, or an emitted truth operator. Another
+    /// method of the struct is a device function of its own, or host code.
+    /// </summary>
+    public static bool IsEmittedBody(IMethodSymbol method, Compilation compilation) =>
+        method.MethodKind switch
+        {
+            MethodKind.Constructor => StructConstructorEmitter.IsEmittedStructConstructor(method, compilation),
+            MethodKind.PropertyGet or MethodKind.PropertySet =>
+                method.AssociatedSymbol is IPropertySymbol property && StructAbiMembers.HasAccessorFunctions(property),
+            MethodKind.Conversion => StructConversionEmitter.IsEmittedStructConversion(method, compilation) ||
+                                     StructConversionEmitter.HasRefStructConversionBody(method, compilation),
+            MethodKind.UserDefinedOperator => StructTruthOperatorEmitter.IsEmittedTruthOperator(method, compilation),
+            _ => false
+        };
+
     // The types of the syntax of one member that the device definition emits as code
     private static void AddMemberTypes(MemberDeclarationSyntax member, SemanticModel model, Compilation compilation,
         Dictionary<ITypeSymbol, Location> types)

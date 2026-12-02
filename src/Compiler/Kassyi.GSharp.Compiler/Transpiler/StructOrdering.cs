@@ -83,7 +83,8 @@ internal static class StructOrdering
         usedStructs
             .AsStackEnumerable()
             .Any(created, static (used, later) => GrowingGenericStructs.GrowsOutOf(later, used)) &&
-        GenericExpansion.IsExpandingCreation(owner, created, compilation);
+        GenericExpansion.IsExpandingCreation(owner, created, compilation,
+            method => StructBodyDependencies.IsEmittedBody(method, compilation));
 
     // [WHY] A body that creates a larger construction of a definition in use, at every turn of a cycle of its type
     // parameters (Deep<T> creating Deep<Wrap<T>>), would register one more construction for ever, and G# emits each
