@@ -8,7 +8,7 @@ public class GpuBigUIntBorrowWordsTests
 {
     private static readonly uint[] s_words = [10, 11, 12, 13, 14, 15, 16, 17];
 
-    // mutant: GpuBigUInt.cs:461 `Handle.Slice(wordOffset, numWords)` -> `Handle.Slice(0, numWords)` (the view reads the
+    // mutant: GpuBigUInt.cs:BorrowWords `Handle.Slice(wordOffset, numWords)` -> `Handle.Slice(0, numWords)` (the view reads the
     //         first words)
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]

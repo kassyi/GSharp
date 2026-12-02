@@ -58,28 +58,28 @@ public class GpuBigFloatWideOperandTests : IDisposable
     // P1: Rsqrt is RZ_p(1 / sqrt(a)) (BigFloatReference.RzRsqrt) and the same bits as the CPU provider. P2: the operand
     // is truncated exactly when its normalized width w is at least n + 2 + g, and the full-width check runs exactly
     // when the low word of the estimate from the top n + 2 words is 0.
-    // mutant: WideOperandOptions.cs:96 `>= ThresholdWords` -> `>` (At*,
+    // mutant: WideOperandOptions.cs:CutsRadicand `>= ThresholdWords` -> `>` (At*,
     // OddExponentFullWidthOntoThreshold* and the w = n + 6 cases: the path count; WideOperandThreshold_SwitchesThePath)
-    // mutant: GSharpKernelFloatProvider.cs:470 `ReadWord(...) == 0` -> never true (the skip condition always true:
+    // mutant: GSharpKernelFloatProvider.cs:RsqrtOfTruncatedRadicand `ReadWord(...) == 0` -> never true (the skip condition always true:
     // PowerOfFourPlus1*, HardDecrement* stay one too large)
-    // mutant: GSharpKernelFloatProvider.cs:470 `ReadWord(...) == 0` -> always true (Random*, HardSkip*, At*: the check
+    // mutant: GSharpKernelFloatProvider.cs:RsqrtOfTruncatedRadicand `ReadWord(...) == 0` -> always true (Random*, HardSkip*, At*: the check
     // count)
-    // mutant: GSharpKernelFloatProvider.cs:465 `Slice(words - truncatedWords` -> `... - 1` (j one word short in
+    // mutant: GSharpKernelFloatProvider.cs:RsqrtOfTruncatedRadicand `Slice(words - truncatedWords` -> `... - 1` (j one word short in
     // the slice: every truncated case)
-    // mutant: GSharpKernelFloatProvider.cs:469 `16L * (words - truncatedWords)` -> `16L * (words - truncatedWords - 1)`
+    // mutant: GSharpKernelFloatProvider.cs:RsqrtOfTruncatedRadicand `16L * (words - truncatedWords)` -> `16L * (words - truncatedWords - 1)`
     // (j one word short in B: every truncated case)
-    // mutant: GSharpKernelFloatProvider.cs:478 `CorrectTruncatedEstimate(...)` removed (PowerOfFourPlus1*,
+    // mutant: GSharpKernelFloatProvider.cs:RsqrtOfTruncatedRadicand `CorrectTruncatedEstimate(...)` removed (PowerOfFourPlus1*,
     // HardDecrement*)
-    // mutant: GSharpKernelFloatProvider.cs:463 `NumWords + 2` -> `NumWords + 0` (K = n: Random*, HardSkip*,
+    // mutant: GSharpKernelFloatProvider.cs:RsqrtOfTruncatedRadicand `NumWords + 2` -> `NumWords + 0` (K = n: Random*, HardSkip*,
     // HardDecrement*)
-    // mutant: GSharpKernelFloatProvider.cs:464 `(NumWords + 1) / 2` -> `NumWords / 2` (HardDecrement1, HardDecrement3:
+    // mutant: GSharpKernelFloatProvider.cs:RsqrtOfTruncatedRadicand `(NumWords + 1) / 2` -> `NumWords / 2` (HardDecrement1, HardDecrement3:
     // for odd n the estimate has p + 17 bits, so a set low word no longer means a set discarded bit)
-    // mutant: GpuBigIntDivRemKernels.cu.cs:152 `left > right ? 2ul : 1ul` -> `1ul : 2ul` (the check inverted:
+    // mutant: GpuBigIntDivRemKernels.cu.cs:TruncatedBoundCorrectionKernel `left > right ? 2ul : 1ul` -> `1ul : 2ul` (the check inverted:
     // PowerOfFourPlus1*, HardDecrement* keep the estimate)
-    // mutant: GpuBigIntDivRemKernels.cu.cs:157 `== 2ul` -> `!= 1ul` (product >= bound: PowerOfFour* drop to one below)
-    // mutant: GpuBigIntDivRemKernels.cu.cs:157 `== 2ul` -> `!= 0ul` (any difference: HardExact*,
+    // mutant: GpuBigIntDivRemKernels.cu.cs:TruncatedBoundCorrectionKernel `== 2ul` -> `!= 1ul` (product >= bound: PowerOfFour* drop to one below)
+    // mutant: GpuBigIntDivRemKernels.cu.cs:TruncatedBoundCorrectionKernel `== 2ul` -> `!= 0ul` (any difference: HardExact*,
     // where x_hi²·A < 2^(2B), drop to one below)
-    // mutant: GpuBigIntDivRemKernels.cu.cs:159 `AddSmallSigned(estimate, estimateWords, -1)` -> `0` (PowerOfFourPlus1*,
+    // mutant: GpuBigIntDivRemKernels.cu.cs:TruncatedBoundCorrectionKernel `AddSmallSigned(estimate, estimateWords, -1)` -> `0` (PowerOfFourPlus1*,
     // HardDecrement*)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
@@ -104,26 +104,26 @@ public class GpuBigFloatWideOperandTests : IDisposable
     // P1: Divide is RZ_p(L / R) (BigFloatReference.RoundTowardZero) and the same bits as the CPU provider. P2: the
     // operand is truncated exactly when R has at least n + 2 + g words, and the full-width check runs exactly when R
     // was cut (j > 0) and the low 2 bits of the estimate are both 0.
-    // mutant: WideOperandOptions.cs:88 `>= ThresholdWords` -> `>` (At*, LeadingZeroDivisor* and the
+    // mutant: WideOperandOptions.cs:CutsDivisor `>= ThresholdWords` -> `>` (At*, LeadingZeroDivisor* and the
     // w = n + 6 cases: the path count; WideOperandThreshold_SwitchesThePath)
-    // mutant: GSharpKernelFloatProvider.cs:444 `truncation > 0` -> `truncation >= 0` (LeadingZeroDivisor*: the check
+    // mutant: GSharpKernelFloatProvider.cs:DivideByTruncatedDivisor `truncation > 0` -> `truncation >= 0` (LeadingZeroDivisor*: the check
     // count)
-    // mutant: GSharpKernelFloatProvider.cs:444 `& 3) == 0` -> never true (the skip condition always true: PowerPlus1*,
+    // mutant: GSharpKernelFloatProvider.cs:DivideByTruncatedDivisor `& 3) == 0` -> never true (the skip condition always true: PowerPlus1*,
     // HardDecrement* stay one too large)
-    // mutant: GSharpKernelFloatProvider.cs:444 `& 3) == 0` -> always true (the check count)
-    // mutant: GSharpKernelFloatProvider.cs:427 `rightBits - 32 * truncatedWords` -> `... - 32` (j one word short: the
+    // mutant: GSharpKernelFloatProvider.cs:DivideByTruncatedDivisor `& 3) == 0` -> always true (the check count)
+    // mutant: GSharpKernelFloatProvider.cs:DivideByTruncatedDivisor `rightBits - 32 * truncatedWords` -> `... - 32` (j one word short: the
     // cut divisor has k + 32 bits and DivRem rejects the quotient buffer in WideOperands_LargeWidths and others)
-    // equivalent: GSharpKernelFloatProvider.cs:427 `rightBits - 32 * truncatedWords` -> `... + 32` (j one word longer)
+    // equivalent: GSharpKernelFloatProvider.cs:DivideByTruncatedDivisor `rightBits - 32 * truncatedWords` -> `... + 32` (j one word longer)
     //             survives: the cut divisor keeps k -
     // 32 bits, the excess stays below 2^(p + 37 - k) = 2^-27, and the estimate is still the floor or one above; only
     // the cost changes
-    // mutant: GSharpKernelFloatProvider.cs:428 `rightBits + 32 * n + 2` -> `rightBits + 32 * n` (HardDecrement1, 4, 8:
+    // mutant: GSharpKernelFloatProvider.cs:DivideByTruncatedDivisor `rightBits + 32 * n + 2` -> `rightBits + 32 * n` (HardDecrement1, 4, 8:
     // the estimate keeps fewer than 2 discarded bits, so its low bits no longer decide; and the check count)
-    // mutant: GSharpKernelFloatProvider.cs:448 `CorrectTruncatedEstimate(...)` removed (PowerPlus1*, HardDecrement*)
-    // mutant: GSharpKernelFloatProvider.cs:425 `n + 2` -> `n` (K = n: the excess reaches 2^5; NarrowDividend*,
+    // mutant: GSharpKernelFloatProvider.cs:DivideByTruncatedDivisor `CorrectTruncatedEstimate(...)` removed (PowerPlus1*, HardDecrement*)
+    // mutant: GSharpKernelFloatProvider.cs:DivideByTruncatedDivisor `truncatedWords = n + 2` -> `n` (K = n: the excess reaches 2^5; NarrowDividend*,
     // WiderDividend*, Hard*)
-    // mutant: GpuBigIntDivRemKernels.cu.cs:152 `left > right ? 2ul : 1ul` -> `1ul : 2ul` (PowerPlus1*, HardDecrement*)
-    // mutant: GpuBigIntDivRemKernels.cu.cs:157 `== 2ul` -> `!= 1ul` (SameValue*, HardExact*: an exact quotient drops)
+    // mutant: GpuBigIntDivRemKernels.cu.cs:TruncatedBoundCorrectionKernel `left > right ? 2ul : 1ul` -> `1ul : 2ul` (PowerPlus1*, HardDecrement*)
+    // mutant: GpuBigIntDivRemKernels.cu.cs:TruncatedBoundCorrectionKernel `== 2ul` -> `!= 1ul` (SameValue*, HardExact*: an exact quotient drops)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [MemberData(nameof(DivideCaseNames))]
@@ -167,8 +167,8 @@ public class GpuBigFloatWideOperandTests : IDisposable
 
     // A zero dividend over a wide divisor is 0 (the result words cleared, the sign not negative) without cutting the
     // divisor; the bit length read of the dividend decides it before any other work.
-    // mutant: GSharpKernelFloatProvider.cs:419 ClearMemoryAsync removed (the result keeps its old words)
-    // mutant: GSharpKernelFloatProvider.cs:420 `new GpuFloatResult(0, false)` -> `new GpuFloatResult(0, true)`
+    // mutant: GSharpKernelFloatProvider.cs:DivideByTruncatedDivisor ClearMemoryAsync removed (the result keeps its old words)
+    // mutant: GSharpKernelFloatProvider.cs:DivideByTruncatedDivisor `new GpuFloatResult(0, false)` -> `new GpuFloatResult(0, true)`
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(1)]
@@ -227,7 +227,7 @@ public class GpuBigFloatWideOperandTests : IDisposable
 
     // A workspace starts with the measured defaults, and a negative threshold is rejected (the setting keeps its
     // value).
-    // mutant: WideOperandOptions.cs:66 `ThrowIfNegative(value)` removed
+    // mutant: WideOperandOptions.cs:ThresholdWords `ThrowIfNegative(value)` removed
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void WideOperandOptions_DefaultsAndNegativeThreshold()
@@ -249,15 +249,15 @@ public class GpuBigFloatWideOperandTests : IDisposable
     // n = DivideMaxResultWords and not for one word more, and a divisor of DivideMinDivisorWords words and not one word
     // narrower; Rsqrt cuts the radicand for n = RsqrtMaxResultWords and not for one more. The operands have n + 2 + g
     // words (the narrowest that is cut) or, for the divisor width, n = 4; every result is RZ_p either way.
-    // mutant: WideOperandOptions.cs:86 `resultWords <= DivideMaxResultWords` -> `<` (the Divide at the limit is not
+    // mutant: WideOperandOptions.cs:CutsDivisor `resultWords <= DivideMaxResultWords` -> `<` (the Divide at the limit is not
     // cut)
-    // mutant: WideOperandOptions.cs:86 `resultWords <= DivideMaxResultWords` removed (the Divide above the limit is
+    // mutant: WideOperandOptions.cs:CutsDivisor `resultWords <= DivideMaxResultWords` removed (the Divide above the limit is
     // cut)
-    // mutant: WideOperandOptions.cs:87 `divisorWords >= DivideMinDivisorWords` -> `>` (the divisor at the limit is not
+    // mutant: WideOperandOptions.cs:CutsDivisor `divisorWords >= DivideMinDivisorWords` -> `>` (the divisor at the limit is not
     // cut)
-    // mutant: WideOperandOptions.cs:87 `divisorWords >= DivideMinDivisorWords` removed (the narrower divisor is cut)
-    // mutant: WideOperandOptions.cs:96 `resultWords <= RsqrtMaxResultWords` -> `<` (the Rsqrt at the limit is not cut)
-    // mutant: WideOperandOptions.cs:96 `resultWords <= RsqrtMaxResultWords` removed (the Rsqrt above the limit is cut)
+    // mutant: WideOperandOptions.cs:CutsDivisor `divisorWords >= DivideMinDivisorWords` removed (the narrower divisor is cut)
+    // mutant: WideOperandOptions.cs:CutsRadicand `resultWords <= RsqrtMaxResultWords` -> `<` (the Rsqrt at the limit is not cut)
+    // mutant: WideOperandOptions.cs:CutsRadicand `resultWords <= RsqrtMaxResultWords` removed (the Rsqrt above the limit is cut)
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void WideOperandLimits_SwitchThePath()

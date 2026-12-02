@@ -361,11 +361,11 @@ internal static class CpuHostLaunchEmitter
         using var notMember = member is not null && unmarshals ? writer.Scope() : default;
         switch (shape)
         {
-            case { IsCpuConvertedStruct: true, IsInReference: false, UnmarshalMethodName: { } unmarshal }:
+            case { IsCpuConvertedStruct: true, TakesInReference: false, UnmarshalMethodName: { } unmarshal }:
                 var native = KernelHostNames.GetLocal(LauncherLocal.Native, shape);
                 writer.AppendLine($"{unmarshal}(ref {shape.Identifier}, ref {native}, hStream);");
                 break;
-            case { IsCpuConvertedStruct: true, IsInReference: true, UnmarshalArraysMethodName: { } unmarshalArrays }:
+            case { IsCpuConvertedStruct: true, TakesInReference: true, UnmarshalArraysMethodName: { } unmarshalArrays }:
                 var nativeArrays = KernelHostNames.GetLocal(LauncherLocal.Native, shape);
                 writer.AppendLine($"{unmarshalArrays}(in {shape.Identifier}, ref {nativeArrays}, hStream);");
                 break;
@@ -436,7 +436,7 @@ internal static class CpuHostLaunchEmitter
                 writer.AppendLine($"fixed ({elementType}* {pinned} = &{shape.PinnableReferenceExpression})");
                 hasFixed = true;
             }
-            else if (shape is { IsByRef: true, IsCpuConvertedStruct: false })
+            else if (shape.IsCpuConvertedStruct is false && (shape.IsByRef || shape.TakesInReference && shape.IsCpuValueStruct))
             {
                 var target = sharing.TakesInReferenceGroupCopy(shape.Ordinal)
                     ? KernelHostNames.GetLocal(LauncherLocal.AliasReference, shape)

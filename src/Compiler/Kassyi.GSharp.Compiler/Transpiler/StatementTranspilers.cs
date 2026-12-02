@@ -14,12 +14,32 @@ internal static class StatementTranspilers
         context.Emitter.Writer.Append(" = ");
         var plan = LambdaCapture.Create(node.Body, node.ExpressionBody?.Expression);
         LambdaCapture.Append(context.Emitter.Writer, plan);
-        context.Visitor.Visit(node.ParameterList);
-        context.Emitter.Writer.Append(' ');
-        RefLocals.AppendReferenceReturn(context.Query.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(node),
-            ref context);
+        var method = context.Query.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(node);
+        // A local function that reaches Warp.ActiveMask() takes the iteration mask as its last parameter, as a device
+        // function does; its body then names its own
+        var takesIterationMask = method != null && IterationMaskEmitter.Takes(method, ref context);
+        if (takesIterationMask)
+        {
+            IterationMaskEmitter.AppendParameterList(node.ParameterList, ref context);
+        }
+        else
+        {
+            context.Visitor.Visit(node.ParameterList);
+        }
 
-        LambdaTranspilerHelper.TranspileLambdaBody(ref context, node.Body, node.ExpressionBody?.Expression);
+        context.Emitter.Writer.Append(' ');
+        RefLocals.AppendReferenceReturn(method, ref context);
+
+        var previousMaskInScope = context.Emitter.IterationMaskInScope;
+        context.Emitter.IterationMaskInScope |= takesIterationMask;
+        try
+        {
+            LambdaTranspilerHelper.TranspileLambdaBody(ref context, node.Body, node.ExpressionBody?.Expression);
+        }
+        finally
+        {
+            context.Emitter.IterationMaskInScope = previousMaskInScope;
+        }
 
         context.Emitter.Writer.AppendLine(";");
     }

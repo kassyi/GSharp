@@ -74,12 +74,22 @@ public static void VectorAdd([In] float[] a, [In] float[] b, [Out] float[] c, in
   array (`T[]`, `ArraySegment<T>`, `ImmutableArray<T>`); those members must agree on the size of their elements, and
   elements that hold references are never reinterpreted. A group that breaks this throws `NotSupportedException` on
   the CPU paths only.
-- **An `in` parameter beside a `ref` or `out` parameter**: C# passes `in` by reference, so a write through a `ref` or
-  `out` parameter that receives the same variable (or a field of it, or the struct that holds it) shows through the `in`
-  parameter. A kernel whose `in` (or `ref readonly`) parameter has a `ref` or `out` parameter of its own type, or one
-  that holds it or is held by it as a field at any depth, receives that `in` parameter by address; the launcher takes it
-  by reference (`in`), copies it in only, and compares it with the other by-reference arguments as above. Any other
-  `in` parameter of a kernel is a value, as before.
+- **An `in` parameter beside an argument the kernel can write**: C# passes `in` by reference, so a write through any
+  other reference to the same memory shows through the `in` parameter, whatever type the writer sees the memory as (a
+  `ref` of another type, `Unsafe.As`, `MemoryMarshal.Cast`, an explicit-layout union). A kernel whose `in` (or
+  `ref readonly`) parameter has another parameter with memory the kernel can write receives that `in` parameter by
+  address: a `ref` or `out` parameter, a writable array, span or view (an `[In]` array too, which the kernel can write),
+  the arrays and views that a struct argument or an `in` struct holds, at any depth, and a pointer. A read-only
+  container (`ReadOnlySpan<T>`, `ReadOnlyMemory<T>`, `ImmutableArray<T>`, a `[GpuReadOnly]` array) is no such memory.
+  The types do not matter: a reference may reach memory of any type, and the kernel reads the `in` value again after
+  every write. The launcher compares the `in` argument with the other by-reference arguments as above, copies it in
+  only, and runs the by-address form of the kernel only when it overlaps one of them; a launch without an alias runs the
+  by-value form. A write through an `in` struct to the arrays it holds reaches the caller's arrays, and the struct
+  itself is not written back. The launcher takes every `in` and `ref readonly` parameter of a kernel (that is no array,
+  span or other `ref struct`) as `in T`, so the signature does not depend on which arguments the kernel can write; a
+  call may omit the `in` keyword, as in C#, and passes a copy then (a literal, a converted value, a property). A method
+  group of such a launcher no longer converts to a delegate type whose parameter is not `in`. Any other parameter is a
+  value.
 
 Using these attributes appropriately is highly recommended for performance-critical kernels, as redundant PCIe transfers can drastically degrade performance compared to native C++ CUDA.
 

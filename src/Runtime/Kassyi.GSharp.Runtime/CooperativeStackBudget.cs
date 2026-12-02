@@ -17,22 +17,37 @@ internal static partial class CooperativeStackBudget
     /// </summary>
     /// <param name="totalBlocks">The total number of blocks in the grid.</param>
     /// <param name="threadsPerBlock">The number of threads in each block.</param>
+    /// <param name="idleThreads">
+    /// The idle workers of the pool that the launch takes before it starts new threads. Their stacks and their OS threads
+    /// already exist and are already counted among the threads of the process, so only the rest is charged.
+    /// </param>
     /// <param name="kernelName">The kernel as <c>Type.Method</c>, for the exception message.</param>
     /// <exception cref="InsufficientMemoryException">
-    /// The estimated stack memory exceeds half of the available memory, or on Linux the thread count plus existing
-    /// threads exceeds 80% of a readable OS thread limit.
+    /// The estimated stack memory of the new threads exceeds half of the available memory, or on Linux the new threads
+    /// plus existing threads exceed 80% of a readable OS thread limit.
     /// </exception>
-    internal static void Check(long totalBlocks, long threadsPerBlock, string kernelName)
+    internal static void Check(long totalBlocks, long threadsPerBlock, int idleThreads, string kernelName)
     {
-        var threadCount = checked((ulong)totalBlocks * (ulong)threadsPerBlock);
+        var gridThreads = checked((ulong)totalBlocks * (ulong)threadsPerBlock);
+        // [WHY] A launch of the same size as an earlier one reuses its workers and starts no thread; another launch that
+        // takes idle workers between this check and the rent only makes the rent start more threads, which reports its
+        // own failure (ManagedStackThreadPool.TryRent)
+        var reused = (ulong)Math.Max(0, idleThreads);
+        var threadCount = gridThreads > reused ? gridThreads - reused : 0UL;
+        if (threadCount == 0UL)
+        {
+            return;
+        }
+
         var needBytes128 = (UInt128)threadCount * (ulong)CooperativeStackBytesPerThread;
         if (TryReadAvailableCooperativeMemoryBytes(out var availableBytes) && needBytes128 > availableBytes / 2UL)
         {
             var needMb = Math.Max(1UL, (ulong)((needBytes128 + (1024UL * 1024UL - 1UL)) / (1024UL * 1024UL)));
             var availMb = availableBytes / (1024UL * 1024UL);
             throw new InsufficientMemoryException(
-                $"G#: the cooperative launch of {kernelName} keeps all {threadCount} GPU threads of its grid alive " +
-                $"at once on the managed CPU path, one OS thread each; they need about {needMb} MB, but only " +
+                $"G#: the cooperative launch of {kernelName} keeps all {gridThreads} GPU threads of its grid alive " +
+                $"at once on the managed CPU path, one OS thread each; the {threadCount} new ones need about " +
+                $"{needMb} MB, but only " +
                 $"{availMb} MB are available (half of the free memory is the limit). The GPU runs the launch.");
         }
 

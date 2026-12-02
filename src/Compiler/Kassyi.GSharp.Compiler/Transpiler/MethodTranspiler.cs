@@ -486,6 +486,12 @@ public static class MethodTranspiler
             context.Emitter.StructSelf = new StructSelfReference(receiverType, SelfForm.ReceiverParameter);
         }
 
+        // The body names the iteration mask that its own signature declares (a device function that reaches
+        // Warp.ActiveMask() on CUDA); a kernel has none
+        var previousMaskInScope = context.Emitter.IterationMaskInScope;
+        context.Emitter.IterationMaskInScope = plan.Kind != MethodEmissionKind.Kernel && plan.Symbol is { } symbol &&
+                                               IterationMaskEmitter.Takes(symbol, ref context);
+
         try
         {
             using (context.Emitter.Writer.Scope())
@@ -516,6 +522,10 @@ public static class MethodTranspiler
                 {
                     context.Visitor.Visit(activeMaskBody);
                 }
+                else if (IrCppMethodBodies.Create(in plan, context.Emitter.Dialect) is { } irBody)
+                {
+                    irBody.WriteBody(ref context);
+                }
                 else if (plan.Declaration.Body != null)
                 {
                     var previousIterations = context.Emitter.ActiveMaskIterations;
@@ -527,7 +537,8 @@ public static class MethodTranspiler
                                 plan.Declaration,
                                 context.Query.SemanticModel,
                                 plan.Symbol,
-                                isDeviceFunction: plan.Kind != MethodEmissionKind.Kernel);
+                                isDeviceFunction: plan.Kind != MethodEmissionKind.Kernel,
+                                context.Emitter.Dialect);
                             context.Emitter.ActiveMaskIterations = iterationPlan;
                             ActiveMaskIterationEmitter.EmitDeclarations(iterationPlan, ref context);
                         }
@@ -548,6 +559,7 @@ public static class MethodTranspiler
         finally
         {
             context.Emitter.StructSelf = previousSelf;
+            context.Emitter.IterationMaskInScope = previousMaskInScope;
         }
     }
 

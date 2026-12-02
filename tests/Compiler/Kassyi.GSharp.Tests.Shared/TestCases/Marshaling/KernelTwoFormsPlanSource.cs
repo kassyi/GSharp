@@ -18,4 +18,9 @@ public static class TestKernels
     public static void UnrelatedTypeInKernel(in int first, ref float second)
     {
     }
+
+    [GpuKernel]
+    public static void ReadOnlyRegionOnlyKernel(in int first, System.ReadOnlySpan<float> second)
+    {
+    }
 }

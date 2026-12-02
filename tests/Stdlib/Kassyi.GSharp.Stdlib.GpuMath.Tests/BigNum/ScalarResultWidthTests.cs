@@ -152,7 +152,7 @@ public sealed class ScalarResultWidthTests : IDisposable
 
     // In place, the borrow of 2^(32 words - 1) - 1 runs through every word, also across the passes of one block (1500,
     // 3000), and the result fits the operand: the exact value and no domain error.
-    // mutant: GpuBigIntScalarKernels.cu.cs:58 `subtract == 1 ? 1u : 0u` -> `0u` (x - 2 in every word count)
+    // mutant: GpuBigIntScalarKernels.cu.cs:DeviceScalarAddSub `subtract == 1 ? 1u : 0u` -> `0u` (x - 2 in every word count)
     [Theory]
     [InlineData(3)]
     [InlineData(68)]

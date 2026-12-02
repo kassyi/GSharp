@@ -184,6 +184,13 @@ public struct Emitter(
     internal ActiveMaskIterationPlan? ActiveMaskIterations;
 
     /// <summary>
+    /// Whether the code being emitted can name <c>__gsharp_iteration_mask</c>: it is in a CUDA device function or local
+    /// function that takes the hidden iteration mask (<see cref="IterationMaskParameters"/>), or in a lambda inside one.
+    /// A kernel and a struct member have no such mask: every lane is theirs.
+    /// </summary>
+    internal bool IterationMaskInScope;
+
+    /// <summary>
     /// The struct whose definition or <c>Dispose</c> body is currently being emitted, used to substitute generic type
     /// parameters with the concrete type arguments of the specialization.
     /// </summary>

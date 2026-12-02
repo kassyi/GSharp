@@ -170,9 +170,9 @@ public sealed class GpuBigIntMathTests : IDisposable
     {
         // Shifting a value in place: 2048 words take two passes of a 1024-thread block, and the second pass of a left
         // shift reads words that the first pass writes, so an in-place kernel would corrupt the result.
-        // mutant: GpuBigIntMath.cs:590 `Overlaps(...)` -> `!Overlaps(...)` (the kernel runs in place)
-        // mutant: GpuBigIntMath.cs:593 / :594 temporary copy or launch removed
-        // mutant: GpuBigIntMath.cs:609 `return` removed (the host path shifts a second time)
+        // mutant: GpuBigIntMath.cs:ShiftAndResizeCore `Overlaps(...)` -> `!Overlaps(...)` (the kernel runs in place)
+        // mutant: GpuBigIntMath.cs:ShiftAndResizeCore / :ShiftAndResizeCore temporary copy or launch removed
+        // mutant: GpuBigIntMath.cs:ShiftAndResizeCore `return` removed (the host path shifts a second time)
         const int Words = 2048;
         var value = RandomValue(seed: 598, Words);
         using var buffer = GpuBigUInt.FromBigInteger(Workspace, value, Words);
@@ -195,9 +195,9 @@ public sealed class GpuBigIntMathTests : IDisposable
     {
         // The host path shifts left for a positive amount and right for a negative one, truncated or zero-extended to
         // the result size.
-        // mutant: GpuBigIntMath.cs:616 copy removed; :619-620 `val << signedBitShift` -> `val >> signedBitShift`,
+        // mutant: GpuBigIntMath.cs:ShiftAndResizeCore copy removed; :ShiftAndResizeCore `val << signedBitShift` -> `val >> signedBitShift`,
         //         `val >> -signedBitShift` -> `val << -signedBitShift` / `val >> +signedBitShift`
-        // mutant: GpuBigIntMath.cs:621 / :622 WriteLimbs or upload removed
+        // mutant: GpuBigIntMath.cs:ShiftAndResizeCore / :ShiftAndResizeCore WriteLimbs or upload removed
         // ForceCpuFallback is AsyncLocal, so the override cannot leak into other tests.
         GpuKernelLoader.ForceCpuFallback = true;
         try
@@ -229,7 +229,7 @@ public sealed class GpuBigIntMathTests : IDisposable
     public void NormalizeToMsb_ZeroSource_ClearsPrefilledResult()
     {
         // A zero source has no top bit: the result is cleared and the shift and bit count are 0.
-        // mutant: GpuBigIntMath.cs:653 `ClearMemoryAsync(resultBuffer...)` removed
+        // mutant: GpuBigIntMath.cs:NormalizeToMsbCore `ClearMemoryAsync(resultBuffer...)` removed
         using var source = new GpuBigUInt(Workspace, 4);
         using var result = new GpuBigUInt(Workspace, Enumerable.Repeat(uint.MaxValue, 6).ToArray());
 
@@ -246,7 +246,7 @@ public sealed class GpuBigIntMathTests : IDisposable
     public void Pow10_ResultHasMinimalWords(int exponent)
     {
         // 10^e is exact and trimmed to the words its bit length needs.
-        // mutant: GpuBigIntMath.cs:878 `(actualBits + 31) / 32` -> `(actualBits + 31) * 32`
+        // mutant: GpuBigIntMath.cs:MulAndTrim `(actualBits + 31) / 32` -> `(actualBits + 31) * 32`
         var expected = BigInteger.Pow(10, exponent);
         using var power = GpuBigIntMath.Pow10(Workspace, exponent);
 
@@ -259,7 +259,7 @@ public sealed class GpuBigIntMathTests : IDisposable
     {
         // The largest documented exponent is accepted; one more is rejected. 10^50,000,000 has about 5.2 million words
         // (under a second on an RTX 3070 Ti); the value is checked by its bit length (log2(10) * e, rounded up).
-        // mutant: GpuBigIntMath.cs:814 `exponent > MaxPow10Exponent` -> `exponent >= MaxPow10Exponent`
+        // mutant: GpuBigIntMath.cs:Pow10 `exponent > MaxPow10Exponent` -> `exponent >= MaxPow10Exponent`
         const int MaxExponent = 50_000_000;
         Assert.Throws<ArgumentOutOfRangeException>(() => GpuBigIntMath.Pow10(Workspace, MaxExponent + 1));
         Assert.Throws<ArgumentOutOfRangeException>(() => GpuBigIntMath.Pow10(Workspace, -1));

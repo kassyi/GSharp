@@ -91,7 +91,7 @@ public class GpuBigFloatObjTests
         using var a = new GpuBigFloat(new GpuBigUInt(ctx, [12u]), 0, false);
         using var b = new GpuBigFloat(new GpuBigUInt(ctx, [3u]), 0, true);
 
-        // mutant: GpuBigFloat.cs:146 / 153 / 160 / 167 `this + other` -> `this - other` and the like
+        // mutant: GpuBigFloat.cs:Add / :Subtract / :Multiply / :Divide `this + other` -> `this - other` and the like
         using var sum = a.Add(b);
         using var difference = a.Subtract(b);
         using var product = a.Multiply(b);
@@ -102,7 +102,7 @@ public class GpuBigFloatObjTests
         AssertExactValue(-4, quotient);
 
         // -12 / 5 = -2 remainder 2 on the magnitude; the sign and the exponent are kept.
-        // mutant: GpuBigFloat.cs:138 body of DivideByUInt32 removed (returns default)
+        // mutant: GpuBigFloat.cs:DivideByUInt32 body of DivideByUInt32 removed (returns default)
         using var negTwelve = new GpuBigFloat(new GpuBigUInt(ctx, [12u]), 0, true);
         var (q, remainder) = negTwelve.DivideByUInt32(5);
         using (q)
@@ -117,24 +117,24 @@ public class GpuBigFloatObjTests
     public static TheoryData<uint[], int, bool, uint[], int, bool, int> CompareCases => new()
     {
         // Same scale, the bit lengths differ by 32: the right reader shifts by one whole word.
-        // 2^40 vs 257 * 2^32 = 2^40 + 2^32. mutant: GpuBigNumberAlgorithms.cs:18 `- _wordShift` -> `+ _wordShift`
+        // 2^40 vs 257 * 2^32 = 2^40 + 2^32. mutant: GpuBigNumberAlgorithms.cs:GetWord `- _wordShift` -> `+ _wordShift`
         { [0u, 256u], 0, false, [257u], 32, false, -1 },
         // Both negative, different scales: the larger magnitude is the smaller value.
-        // mutant: GpuBigNumberAlgorithms.cs:89 `left.IsNegative ? -1 : 1` -> `1 : -1` / `true`
+        // mutant: GpuBigNumberAlgorithms.cs:Compare `sign = left.IsNegative ? -1 : 1` -> `1 : -1` / `true`
         { [1u], 10, true, [1u], 5, true, -1 },
         // +0 and -0 with the same exponent are equal (fast path).
-        // mutant: GpuBigNumberAlgorithms.cs:56-58 `return 0;` removed
+        // mutant: GpuBigNumberAlgorithms.cs:Compare `left.IsZero() && right.IsZero()) { return 0;` removed
         { [0u], 3, false, [0u], 3, true, 0 },
         // Zero on the left with a different exponent: the sign of the right operand decides.
-        // mutant: GpuBigNumberAlgorithms.cs:76 `right.IsNegative ? 1 : -1` mutated (`true` / `false` / `+1`)
+        // mutant: GpuBigNumberAlgorithms.cs:Compare `right.IsNegative ? 1 : -1` mutated (`true` / `false` / `+1`)
         { [0u], 0, false, [1u], 5, true, 1 },
         { [0u], 0, false, [1u], 5, false, -1 },
         // Zero on the right: the sign of the left operand decides.
-        // mutant: GpuBigNumberAlgorithms.cs:81 `left.IsNegative ? -1 : 1` mutated
+        // mutant: GpuBigNumberAlgorithms.cs:Compare `rightZero) { return left.IsNegative ? -1 : 1;` mutated
         { [1u], 5, false, [0u], 0, false, 1 },
         { [1u], 5, true, [0u], 0, false, -1 },
         // Different signs, different exponents: the negative one is smaller, whatever the magnitudes.
-        // mutant: GpuBigNumberAlgorithms.cs:86 `left.IsNegative ? -1 : 1` mutated
+        // mutant: GpuBigNumberAlgorithms.cs:Compare `left.IsNegative != right.IsNegative) { return left.IsNegative ? -1 : 1;` mutated
         { [1u], 0, false, [1u], 5, true, 1 },
         { [1u], 5, true, [1u], 0, false, -1 },
     };
@@ -159,7 +159,7 @@ public class GpuBigFloatObjTests
         Assert.Equal(-expected, Math.Sign(GpuBigNumberAlgorithms.Compare(right, left)));
 
         // The strict operators agree with Compare; equal values (+0 and -0) are neither less nor greater.
-        // mutant: GpuBigFloat.cs:231 `< 0` -> `<= 0`, L239 `> 0` -> `>= 0`
+        // mutant: GpuBigFloat.cs:operator< `< 0` -> `<= 0`, :operator> `> 0` -> `>= 0`
         Assert.Equal(expected < 0, left < right);
         Assert.Equal(expected > 0, left > right);
     }

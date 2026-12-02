@@ -347,6 +347,10 @@
     ir:     spill(a[l]) spill(b[l]) split(Warp.ShuffleSync(0xffffffffu, x, 0))
     syntax: split(Warp.ShuffleSync(0xffffffffu, x, 0))
 #991 the read of a compound assignment target
+  IterationMaskUnsupportedForms.cu.cs MaskBagExtensions.Add: bag.Bits += value + Warp.ActiveMask();
+    ir:     spill(bag.Bits) split(Warp.ActiveMask())
+    syntax: split(Warp.ActiveMask())
+#991 the read of a compound assignment target
   ManagedStackEligibilityCases.cs WarpEligibilityKernels.ActiveMaskAt: data[i] += (int)Warp.ActiveMask();
     ir:     spill(data[i]) split(Warp.ActiveMask())
     syntax: split(Warp.ActiveMask())

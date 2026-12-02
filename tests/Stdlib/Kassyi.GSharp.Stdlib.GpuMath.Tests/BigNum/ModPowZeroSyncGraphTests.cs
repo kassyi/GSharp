@@ -50,11 +50,11 @@ public sealed class ModPowZeroSyncGraphTests
         Assert.Equal(88L, workspace.ModPowGraphLaunches - launchesBefore);
 
         // Neither the concurrent legacy-stream copy nor ModPow may fail, and the result must match BigInteger.ModPow.
-        // mutant: CapturedStreamGraph.cs:182 `graphProvider.BeginCapture(captureStream);`
+        // mutant: CapturedStreamGraph.cs:TryBeginRecording `graphProvider.BeginCapture(captureStream);`
         // -> `graphProvider.BeginCapture(workspace.BaseStream);`
-        // mutant: CapturedStreamGraph.cs:11 `private const uint NonBlockingStreamFlag = 1;`
+        // mutant: CapturedStreamGraph.cs:NonBlockingStreamFlag `private const uint NonBlockingStreamFlag = 1;`
         // -> `private const uint NonBlockingStreamFlag = 0;`
-        // mutant: GpuWorkspace.cs:57 `public IntPtr Stream => _manager?.Sessions.CurrentStream ?? _stream;`
+        // mutant: GpuWorkspace.cs:Stream `public IntPtr Stream => _manager?.Sessions.CurrentStream ?? _stream;`
         // -> `public IntPtr Stream => _stream;`
         Assert.Null(legacyCopy.Error);
         Assert.True(operands.Expected == operands.Result.ToBigInteger(), $"seed {Seed} mismatch");
@@ -98,7 +98,7 @@ public sealed class ModPowZeroSyncGraphTests
         }
 
         // Non-blocking capture stream keeps concurrent legacy-stream copies free of implicit capture conflicts.
-        // mutant: CapturedStreamGraph.cs:11 `private const uint NonBlockingStreamFlag = 1;`
+        // mutant: CapturedStreamGraph.cs:NonBlockingStreamFlag `private const uint NonBlockingStreamFlag = 1;`
         // -> `private const uint NonBlockingStreamFlag = 0;`
         Assert.Equal(0, copyLoop.Failures);
         Assert.Null(copyLoop.FirstError);
@@ -157,7 +157,7 @@ public sealed class ModPowZeroSyncGraphTests
         {
             // When another thread holds the workspace capture session, ExecuteLadder must fall back to the plain
             // loop (skipping the eager first step) instead of throwing InvalidOperationException.
-            // mutant: ModPowZeroSyncController.cs:95
+            // mutant: ModPowZeroSyncController.cs:ExecuteLadder
             // `if (!TryCaptureStepGraphs(buffers, out var multiplyGraph, out var squareGraph))`
             // -> throw InvalidOperationException instead of running the plain-loop fallback
             GpuBigIntDivRem.ModPow(operands.Base, operands.Exp, operands.Mod, operands.Result);
@@ -206,7 +206,7 @@ public sealed class ModPowZeroSyncGraphTests
         var actual = gpuResult.ToBigInteger();
 
         // Result must match host BigInteger.ModPow and use CUDA Graph launches for wide moduli.
-        // mutant: ModPowZeroSyncController.cs:406 `squareGraph.Launch();`
+        // mutant: ModPowZeroSyncController.cs:OnSquare `squareGraph.Launch();`
         // -> `squareGraph.Launch(); squareGraph.Launch();`
         Assert.True(expected == actual, $"seed {seed}: expected {expected}, actual {actual}");
         Assert.True(workspace.ModPowGraphLaunches - launchesBefore > 0);
@@ -234,8 +234,8 @@ public sealed class ModPowZeroSyncGraphTests
         GpuBigIntDivRem.ModPow(operands.Base, operands.Exp, operands.Mod, operands.Result);
 
         // Every multiply and square step must execute; exact graph launches equal steps - 1 (after 1 eager step).
-        // mutant: ModPowZeroSyncController.cs:395 `multiplyGraph.Launch();` -> removed
-        // mutant: ModPowZeroSyncController.cs:407 `workspace.CountModPowGraphLaunch();` -> removed
+        // mutant: ModPowZeroSyncController.cs:OnMultiply `multiplyGraph.Launch();` -> removed
+        // mutant: ModPowZeroSyncController.cs:OnSquare `workspace.CountModPowGraphLaunch();` -> removed
         Assert.True(operands.Expected == operands.Result.ToBigInteger(), $"seed {seed} mismatch");
         Assert.Equal(expectedSteps - 1L, workspace.ModPowGraphLaunches - launchesBefore);
         workspace.ThrowIfDeviceErrors();
@@ -261,7 +261,7 @@ public sealed class ModPowZeroSyncGraphTests
 
         // Outer all-zero break must stop at word 7 rather than launching 56 full words of 32 squarings plus 1
         // squaring of the last word (1793 extra launches).
-        // mutant: ModPowZeroSyncController.cs:207 `break;` -> removed
+        // mutant: ModPowZeroSyncController.cs:WalkLadder `IsRemainingAllZero(hostExp, i, expWords)) { break;` -> removed
         Assert.True(operands.Expected == operands.Result.ToBigInteger(), $"seed {Seed} mismatch");
         Assert.Equal(ExpectedLaunches, workspace.ModPowGraphLaunches - launchesBefore);
         workspace.ThrowIfDeviceErrors();
@@ -291,7 +291,7 @@ public sealed class ModPowZeroSyncGraphTests
         GpuBigIntDivRem.ModPow(operands.Base, operands.Exp, operands.Mod, operands.Result);
 
         // Below MinimumGraphSteps (5) the plain loop must run with 0 graph launches; at 5 steps, graph playback runs.
-        // mutant: ModPowZeroSyncController.cs:15 `internal const int MinimumGraphSteps = 5;` -> `... = 0;`
+        // mutant: ModPowZeroSyncController.cs:MinimumGraphSteps `internal const int MinimumGraphSteps = 5;` -> `... = 0;`
         Assert.True(operands.Expected == operands.Result.ToBigInteger(), $"seed {seed}, exp {expWord} mismatch");
         Assert.Equal(expectedLaunches, workspace.ModPowGraphLaunches - launchesBefore);
         workspace.ThrowIfDeviceErrors();
@@ -325,7 +325,7 @@ public sealed class ModPowZeroSyncGraphTests
         {
             workspace.Provider.BeginCapture(workspace.Stream);
             // CaptureChecks.IsCapturing(workspace) must skip nested graph capture inside a user-started capture.
-            // mutant: ModPowZeroSyncController.cs:77 `CaptureChecks.IsCapturing(buffers.Workspace) ||` -> removed
+            // mutant: ModPowZeroSyncController.cs:ExecuteLadder `CaptureChecks.IsCapturing(buffers.Workspace) ||` -> removed
             ModPowZeroSyncController.ExecuteLadder(buffers, hostExp, 2);
             graph = workspace.Provider.EndCapture(workspace.Stream);
             graphExec = workspace.Provider.InstantiateGraph(graph);

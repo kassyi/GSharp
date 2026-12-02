@@ -84,7 +84,7 @@ public class GpuBigIntModPowTests
         using var m = new GpuBigUInt(ctx, mArr);
         using var result = new GpuBigUInt(ctx, NumWords);
 
-        // mutant: ModPowZeroSyncController.cs:220 `e == 0 && i == expWords - 1` -> `e != 0 && ...`
+        // mutant: ModPowZeroSyncController.cs:WalkLadder `e == 0 && i == expWords - 1` -> `e != 0 && ...`
         // (the last word would stop after its first bit)
         GpuBigIntDivRem.ModPow(a, e, m, result);
 
@@ -130,10 +130,10 @@ public class GpuBigIntModPowTests
         GpuBigIntDivRem.ModPow(a, e, m, result);
 
         // x^0 mod m is 1 mod m: 0 for m = 1, 1 otherwise. The expected value comes from the inputs the test holds.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.ModPow.cu.cs:133
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.ModPow.cu.cs:InitializeModPowState
         //   `idx == 0 ? oneModulo : 0u` -> `idx == 0 ? 1u : 0u`
         // input: (16, One) (NTT MegaKernel path)
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.ModPow.cu.cs:35 `result[0] = OneModulo(modulus, numWords);` -> `result[0] = 1u;`
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.ModPow.cu.cs:InitializeOneModuloKernel `result[0] = OneModulo(modulus, numWords);` -> `result[0] = 1u;`
         // input: (64, One) (ZeroSync path)
         Assert.Equal(BigInteger.ModPow(baseValue, BigInteger.Zero, modulusValue), result.ToBigInteger());
     }
@@ -263,7 +263,7 @@ public class GpuBigIntModPowTests
         {
             // ModPow reads modulus bit length (and exponent on the zero-sync path) on the host, so it must refuse
             // capture via CaptureChecks.ThrowIfCapturing without invalidating the caller's active stream capture.
-            // mutant: GpuBigIntDivRem.ModPow.cs:40
+            // mutant: GpuBigIntDivRem.ModPow.cs:ModPowCore
             // `CaptureChecks.ThrowIfCapturing(baseVal.Workspace, "The bit length of the modulus and the exponent");`
             // -> removed
             Assert.Throws<NotSupportedException>(() => GpuBigIntDivRem.ModPow(a, e, m, result));

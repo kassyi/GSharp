@@ -200,8 +200,8 @@ public class GpuBigFloatStackLinqTests : GpuBigFloatWorkspaceTestBase
         var b = new[] { CreateNumber<T>(3), CreateNumber<T>(2) };
         var scalar = CreateNumber<T>(3);
 
-        // mutant: GpuBigNumberStackLinqExtensions.cs:47 / 59 / 67 / 75 (parallel Select*), and the generic operators
-        // GpuBigFloat.cs:307 / GpuBigUFloat.cs:355 `left - right` -> `left + right`, GpuBigUFloat.cs:359 `*` -> `/`
+        // mutant: GpuBigNumberStackLinqExtensions.cs:SelectAdd / :SelectSubtract / :SelectMultiply / :SelectDivide (parallel Select*), and the generic operators
+        // GpuBigFloat.cs:operator- / GpuBigUFloat.cs:operator- `left - right` -> `left + right`, GpuBigUFloat.cs:operator* `* right` -> `/`
         AssertExactSum("parallel SelectAdd", 21, 1, a.AsStackEnumerable().AsParallel().SelectAdd(scalar).Sum());
         AssertExactSum(
             "parallel SelectSubtract",
@@ -215,13 +215,13 @@ public class GpuBigFloatStackLinqTests : GpuBigFloatWorkspaceTestBase
             a.AsStackEnumerable().AsParallel().SelectMultiply(scalar).Sum());
         AssertExactSum("parallel SelectDivide", 5, 1, a.AsStackEnumerable().AsParallel().SelectDivide(scalar).Sum());
 
-        // mutant: GpuBigNumberStackLinqExtensions.cs:178 / 191 / 200 / 209 (sequential Select*)
+        // mutant: GpuBigNumberStackLinqExtensions.cs:SelectAdd / :SelectSubtract / :SelectMultiply / :SelectDivide (sequential Select*)
         AssertExactSum("SelectAdd", 21, 1, a.AsStackEnumerable().SelectAdd(scalar).Sum());
         AssertExactSum("SelectSubtract", 9, 1, a.AsStackEnumerable().SelectSubtract(scalar).Sum());
         AssertExactSum("SelectMultiply", 45, 1, a.AsStackEnumerable().SelectMultiply(scalar).Sum());
         AssertExactSum("SelectDivide", 5, 1, a.AsStackEnumerable().SelectDivide(scalar).Sum());
 
-        // mutant: GpuBigNumberStackLinqExtensions.cs:282 / 305 / 324 / 343 (parallel Zip*)
+        // mutant: GpuBigNumberStackLinqExtensions.cs:ZipAdd / :ZipSubtract / :ZipMultiply / :ZipDivide (parallel Zip*)
         AssertExactSum(
             "parallel ZipAdd",
             20,
@@ -243,7 +243,7 @@ public class GpuBigFloatStackLinqTests : GpuBigFloatWorkspaceTestBase
             2,
             a.AsStackEnumerable().AsParallel().ZipDivide(b.AsStackEnumerable().AsParallel()).Sum());
 
-        // mutant: GpuBigNumberStackLinqExtensions.cs:404 / 427 / 446 / 465 (sequential Zip*)
+        // mutant: GpuBigNumberStackLinqExtensions.cs:ZipAdd / :ZipSubtract / :ZipMultiply / :ZipDivide (sequential Zip*)
         AssertExactSum("ZipAdd", 20, 1, a.AsStackEnumerable().ZipAdd(b.AsStackEnumerable()).Sum());
         AssertExactSum("ZipSubtract", 10, 1, a.AsStackEnumerable().ZipSubtract(b.AsStackEnumerable()).Sum());
         AssertExactSum("ZipMultiply", 36, 1, a.AsStackEnumerable().ZipMultiply(b.AsStackEnumerable()).Sum());
@@ -263,7 +263,7 @@ public class GpuBigFloatStackLinqTests : GpuBigFloatWorkspaceTestBase
     // An unsigned element-wise difference below zero throws OverflowException when the sequence is evaluated, on the
     // parallel and the sequential enumerable (#629). a = [6, 2], scalar 3, b = [3, 5]: the second element of each
     // difference is negative, the first is not.
-    // mutant: GpuBigFloatExpressionVisitor.cs:111 `if (!left.CanBeNegative && res.IsNegative)` -> `if (false)`
+    // mutant: GpuBigFloatExpressionVisitor.cs:Execute `if (!left.CanBeNegative && res.IsNegative)` -> `if (false)`
     [Fact]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.SadPath)]

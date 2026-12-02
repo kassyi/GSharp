@@ -84,19 +84,19 @@ public class ModPowPolyAlgorithmTests : IDisposable
     // (1 chunk of 512), n = 100 gives 516 words (1 chunk of 768), n = 200 gives 1016 words (2 chunks of 768, more than
     // a 1024-word chunk allocation holds), and n = 3270 gives 16366 words (22 chunks of 768).
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
-    //   NttWorkspaceBuffers.cs:49 `ChunkSize = carryChunkSize;` -> `ChunkSize = 1024;`
+    //   NttWorkspaceBuffers.cs:NttWorkspaceBuffers `ChunkSize = carryChunkSize;` -> `ChunkSize = 1024;`
     //   input: numWords 200 and 3270 (ThrowIfBlockCarriesTooSmall throws before the launch)
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.NttProduct.cu.cs:107
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.NttProduct.cu.cs:ExecuteNttResiduesToWords
     //   `int numBlocks = (numWordsResult + chunkSize - 1) / chunkSize;` -> `int numBlocks = 1;`
     //   input: numWords 3270 (the carries across chunks 1..20 are lost and the result differs from BigInteger.ModPow)
     // numWords 99 transforms 1024 points as one shared-memory row on 512 threads (one butterfly per thread); numWords
     // 100 and 200 transform 2048 points as 32 x 64 (768 threads batch 24 rows of 32 points and 12 rows of 64); numWords
     // 3270 transforms 2^15 = 128 x 256 points (N1 != N2, column read).
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntNttKernels.cu.cs:377
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntNttKernels.cu.cs:ConfigureColumnPassArgs
     //   `args.ColumnStride = args.Grid.N2;` -> `args.Grid.N1`
     //   input: numWords 3270
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntNttKernels.SharedRow.cu.cs:80
-    //   `firstRow + slot * GridDimension.X` -> `firstRow + slot`
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRowBatch
+    //   `firstRow + slot * GridDimension.X, id & (halfLength - 1), modulus` -> `firstRow + slot`
     //   input: numWords 3270
     [SkippableTheory]
     [Category(TestCategory.Stdlib)]
@@ -114,13 +114,13 @@ public class ModPowPolyAlgorithmTests : IDisposable
     // ModPowNttHostController launches one block (smCount: 1), so ChooseBlockDim selects 256 threads for 48 words
     // (M = 512 <= 2 * 1 * 256), 512 for 99 words (M = 1024 <= 2 * 1 * 512), and the largest block that fits for 100
     // words (M = 2048; 768 on sm_86 with 80 registers per thread).
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/ModPowNttHostController.cs:54
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/ModPowNttHostController.cs:Execute
     //   `gridDim: 1, blockDim: shape.BlockDim` -> `blockDim: 256`
     //   input: numWords 99 and 100
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/ModPowNttHostController.cs:48
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/ModPowNttHostController.cs:Execute
     //   `smCount: 1` -> `smCount: null`
     //   input: numWords 99 and 100 on a multi-SM GPU
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/CooperativeMegaKernelLauncher.cs:356
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/CooperativeMegaKernelLauncher.cs:PrepareLaunchShape
     //   `var blockDim = ChooseBlockDim(transformLength, effectiveSmCount, largestFitting, candidates);`
     //   -> `largestFitting`
     //   input: numWords 48 and 99
@@ -166,7 +166,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
 
     // A 9-word exponent (288 bits) spans two ModPowNttMegaKernel launches (chunkWords = 8: [0, 8) and [8, 9)).
     // The second launch continues the state initialized at StartWord == 0 (TempResult, TempBase, Kept2, Kept3).
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.ModPow.cu.cs:165
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.ModPow.cu.cs:ModPowNttMegaKernel
     //   `if (expSlice.StartWord == 0)` -> `if (expSlice.StartWord == 0 && expSlice.EndWord == expWords)`
     //   input: numWords 48, 9-word exponent (288 bits)
     [SkippableFact]
@@ -203,7 +203,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
 
     // 6600 words transforms 2^17 = 256 x 512 points (N1 != N2) on one block of the largest fitting block size (768
     // threads on sm_86) through the transposes.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntNttKernels.cu.cs:425 / :469
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntNttKernels.cu.cs:ExecuteForwardNtt / :ExecuteInverseNtt
     //   `TransposeTiles(buffer, temporaryBuffer, length2, length1);` -> `(..., length1, length2)`
     //   input: numWords 6600
     [SkippableFact]
@@ -294,7 +294,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
 
     // ExecuteModPowNttMegaKernel must reject invalid blockDim before NttWorkspaceBuffers allocation or kernel launch;
     // otherwise n = 64 with blockDim = 260 returns a wrong result without throwing.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:270
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:ExecuteModPowNttMegaKernel
     //         `ThrowIfInvalidMegaKernelBlockDim(blockDim);` -> removed
     // input: n = 64, targetBits = 96 * 64 + 512, exp = 65537, blockDim = 260
     [SkippableTheory]
@@ -328,7 +328,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
                     NumWords, TargetBits, gridDim: 1, blockDim: blockDim));
 
             Assert.Equal("blockDim", exception.ParamName);
-            // mutant: KernelAdvancedMathHandler.cs:270 `ThrowIfInvalidMegaKernelBlockDim(blockDim);` moved after the
+            // mutant: KernelAdvancedMathHandler.cs:ExecuteModPowNttMegaKernel `ThrowIfInvalidMegaKernelBlockDim(blockDim);` moved after the
             //         first RentTemp (260u then throws only after renting)
             var afterStats = Context.GetMemoryStatistics();
             Assert.Equal(beforeStats.PeakLiveBuffers, afterStats.PeakLiveBuffers);
@@ -339,7 +339,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
     // A block size that passes the warp rules can still be too large for the registers of the ModPow kernel (1024
     // threads on an sm_86 device): the cooperative launch then fails with CUDA error 720 after the buffers are rented.
     // The method must reject it with ArgumentOutOfRangeException before renting.
-    // mutant: KernelAdvancedMathHandler.cs:276 `ThrowIfModPowBlockDimDoesNotFit(` call removed (CudaException)
+    // mutant: KernelAdvancedMathHandler.cs:ExecuteModPowNttMegaKernel `ThrowIfModPowBlockDimDoesNotFit(` call removed (CudaException)
     // input: n = 64, blockDim = 1024 (skipped on a device where one block of 1024 threads fits)
     [SkippableFact]
     [Category(TestCategory.Stdlib)]
@@ -414,7 +414,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
 
     // When m > 65536 (n = 6600 -> m = 131072), TransposeTileBatches requires blockDim >= 256; warp multiples below
     // 256 must throw ArgumentOutOfRangeException before any NttWorkspaceBuffers or twiddle allocation.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:275
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:ExecuteModPowNttMegaKernel
     //         `ThrowIfStridedColumnBlockDimTooSmall(blockDim, transformLength);` -> removed
     // input: n = 6600, targetBits = 96 * 6600 + 512, exp = 3, blockDim = 32, 96, 224
     [SkippableTheory]
@@ -456,7 +456,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
 
     // Boundary check at m = 131072 > 65536: blockDim = 256 meets TransposeTileBatches' 8-warp tile minimum and
     // matches BigInteger.ModPow.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:546
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:ThrowIfStridedColumnBlockDimTooSmall
     //         `blockDim < StridedColumnMinBlockDim` -> `blockDim <= StridedColumnMinBlockDim` (256u throws)
     // input: n = 6600, targetBits = 96 * 6600 + 512, exp = 3, blockDim = 256
     [SkippableFact]

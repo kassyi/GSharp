@@ -127,8 +127,9 @@ internal static class LauncherSignatures
                 {
                     RefKind.Ref => "ref",
                     RefKind.Out => "out",
-                    // An in parameter that the kernel receives by address is the caller's variable, as a ref one is
-                    _ when shape.IsInReference && kind == LauncherKind.Managed => "in",
+                    // An in parameter is the caller's variable, as a ref one is: the kernel receives it by address when
+                    // another argument may write its memory, and the launcher takes it as in either way
+                    _ when shape.TakesInReference && kind == LauncherKind.Managed => "in",
                     _ => string.Empty
                 };
                 var signature = modifier.Length > 0 ? "ref " + shape.TypeName : shape.TypeName;
