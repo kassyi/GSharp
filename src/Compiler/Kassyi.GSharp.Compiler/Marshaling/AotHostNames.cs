@@ -92,7 +92,8 @@ internal static class AotHostNames
     /// </summary>
     public static string GetNativeStructName(ISymbol symbol)
     {
-        if (symbol is not ITypeSymbol type || !HostShadowStructs.TryGetNullableValue(type, out _))
+        if (symbol is not ITypeSymbol type ||
+            (!HostShadowStructs.TryGetNullableValue(type, out _) && type is not INamedTypeSymbol { IsTupleType: true }))
         {
             return TrimContextSuffix(symbol.Name).ToCSharpIdentifier();
         }
@@ -129,6 +130,21 @@ internal static class AotHostNames
         {
             writer.Append(GSharpInternalNames.Launcher.NullableShadowPrefix);
             return ref writer.AppendMarshalTypeKey(value);
+        }
+
+        // [WHY] Every tuple is a ValueTuple: (int, long) and (byte, long, short) need keys of their own, and (int A, int B)
+        // the key of (int, int), whose shadow it shares
+        if (symbol is INamedTypeSymbol { IsTupleType: true } tuple)
+        {
+            writer.Append(GSharpInternalNames.Launcher.TupleShadowPrefix);
+            var elements = tuple.TupleElements;
+            for (var i = 0; i < elements.Length; i++)
+            {
+                writer.AppendIf(i > 0, "_");
+                writer.AppendMarshalTypeKey(elements[i].Type);
+            }
+
+            return ref writer;
         }
 
         // [WHY] The name of an array-like type says nothing of its element: Memory<int>? and Memory<float>?, and nested

@@ -207,6 +207,11 @@ internal static class CSharpTypeNameWriter
                 AppendTypeName(writer, nullableType.TypeArguments[0], useKeywords);
                 writer.Append('?');
                 break;
+            // (T1 Name1, T2, ...): the element names are part of the type C# code reads them through (pair.A); a
+            // ValueTuple<T> of one element has no tuple syntax and keeps its name
+            case INamedTypeSymbol { IsTupleType: true, TupleElements.Length: >= 2 } tupleType:
+                AppendTupleTypeName(writer, tupleType, useKeywords);
+                break;
             case INamedTypeSymbol namedType when useKeywords && namedType.SpecialType.GetCsharpKeyword() is { } keyword:
                 writer.Append(keyword);
                 break;
@@ -220,6 +225,24 @@ internal static class CSharpTypeNameWriter
         {
             writer.Append('?');
         }
+    }
+
+    // (<element type>[ <name>], ...): a name only where the user gave one (not the default Item1, Item2, ...)
+    private static void AppendTupleTypeName(in SourceWriter writer, INamedTypeSymbol tupleType, bool useKeywords)
+    {
+        writer.Append('(');
+        var elements = tupleType.TupleElements;
+        for (var i = 0; i < elements.Length; i++)
+        {
+            writer.AppendIf(i > 0, ", ");
+            AppendTypeName(writer, elements[i].Type, useKeywords);
+            if (elements[i].Name != elements[i].CorrespondingTupleField?.Name)
+            {
+                writer.Append(' ').AppendCsharpIdentifier(elements[i].Name);
+            }
+        }
+
+        writer.Append(')');
     }
 
     // <pointed-at type>*, or a function pointer type

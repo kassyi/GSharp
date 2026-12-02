@@ -337,6 +337,9 @@ Launcher:
     # The AotContexts shadow struct of a Nullable<T>, and the key of its Marshal_ / Unmarshal_ methods; the rest of the
     # name is the marshal key of T
     NullableShadowPrefix: __gsharp_nullable_of_
+    # The AotContexts shadow struct of a ValueTuple, and the key of its Marshal_ / Unmarshal_ methods; the rest of the
+    # name is the marshal keys of its element types, joined by _
+    TupleShadowPrefix: __gsharp_tuple_of_
     NativePrefix: __gsharp_native_
     PinnedPrefix: __gsharp_p_
     PinnedTempPrefix: __gsharp_p_temp_

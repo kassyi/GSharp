@@ -134,13 +134,21 @@ internal sealed class StructLayoutRule :
     }
 
     // The user struct of a marshaled type or of its Nullable. A StackLinq enumerable is a StackLinq.cuh template on the
-    // device, not a struct laid out from its C# fields (#1086)
+    // device, not a struct laid out from its C# fields (#1086). A tuple that holds a managed reference ((int, string))
+    // is GSH0112 at the parameter (KernelDeclaration.FindManagedReference), reported once there
     private static INamedTypeSymbol? AsUserStruct(ITypeSymbol marshaledType) =>
         marshaledType.UnwrapNullable() is INamedTypeSymbol structType &&
         TypeLayoutCalculator.IsUserStruct(structType) &&
-        !StackLinqHelper.IsStackLinqType(structType)
+        !StackLinqHelper.IsStackLinqType(structType) &&
+        !HoldsManagedTupleElement(structType)
             ? structType
             : null;
+
+    private static bool HoldsManagedTupleElement(INamedTypeSymbol structType) =>
+        structType.IsTupleType &&
+        structType.TupleElements
+            .AsStackEnumerable()
+            .Any(static element => element.Type.IsReferenceType && !element.Type.IsArrayLikeType());
 
     // GSH0079 when a member type has no device representation, GSH0078 for any other reason. Returns whether it
     // reported.
