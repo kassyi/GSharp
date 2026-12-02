@@ -1,7 +1,17 @@
 #nullable enable
+using System;
+using System.Collections.Generic;
 using Kassyi.GSharp.Core;
 
 namespace IrCppCases;
+
+public delegate int IrNullFn(int value);
+
+public struct IrPair
+{
+    public int First;
+    public int Second;
+}
 
 public static partial class IrCppDeviceFunctions
 {
@@ -25,6 +35,23 @@ public static partial class IrCppDeviceFunctions
 
     [GpuDeviceFunction] public static void VarDeclaration(bool flag) { var x = 3; var b = flag; }
     [GpuDeviceFunction] public static void NullArray(bool flag) { int[]? a = null; }
+
+    // A struct local is spelled from a parameter: a default or a creation has no row of the writer yet
+    [GpuDeviceFunction] public static void StructLocal(IrPair pair) { IrPair copy = pair; var again = copy; }
+
+    // The IR holds null, default and default(T) as one constant that the writer spells by its type: the syntax route
+    // spells each by the shape of the syntax, so this method differs from it in these locals only
+    [GpuDeviceFunction]
+    public static void NullForms(bool flag)
+    {
+        Comparison<int>? a = default(Comparison<int>);
+        IrNullFn? b = (IrNullFn?)null;
+        int? c = (int?)null;
+        double? d = (double?)null;
+        IComparer<int>? e = (IComparer<int>?)null;
+        int[]? f = (int[]?)null;
+        int[]? g = default(int[]);
+    }
 
     // A recursive device function that reaches a barrier (GSH0061) is a plain device function of the emission plan,
     // since a frame of no static size cannot be a state machine; its barrier keeps it off the IR route
