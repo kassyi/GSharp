@@ -19,6 +19,9 @@ Context parameters for NTT-related operations (`Ntt`, formerly `NttContext`) and
 public struct Ntt
 {
     public int TransformLength;
+    public int ResidueCount;
+    public uint InverseLength1;
+    public uint InverseLength2;
     public BufferContext Buffers;
     public TwiddleFactorContext TwiddleFactors;
 }
@@ -35,8 +38,7 @@ public struct DualNtt
 
 public struct NttResidues
 {
-    public uint[]? Buffer1;
-    public uint[]? Buffer2;
+    public uint[]? Words;
 }
 ```
 
@@ -46,7 +48,7 @@ public struct NttResidues
 | --- | --- |
 | [Ntt](#ntt-struct) | Context parameters for NTT-related operations in Fermat and Newton-Raphson sequences. |
 | [DualNtt](#dualntt-struct) | Context parameters for dual-pass NTT GPU execution. |
-| [NttResidues](#nttresidues-struct) | Prime-1 and prime-2 NTT residue buffers of one operand in transform order, reused across mega-kernel products. |
+| [NttResidues](#nttresidues-struct) | The NTT residue columns of one operand (one per prime, back to back) in transform order, reused across mega-kernel products. |
 
 ## Ntt Struct
 
@@ -56,10 +58,15 @@ Context parameters for NTT-related operations in Fermat and Newton-Raphson seque
 public struct Ntt
 {
     public int TransformLength;
+    public int ResidueCount;
+    public uint InverseLength1;
+    public uint InverseLength2;
     public BufferContext Buffers;
     public TwiddleFactorContext TwiddleFactors;
 }
 ```
+
+`ResidueCount` is the number of residue columns (primes) that each transform of a Newton-Raphson mega-kernel runs in one pass (2 for the dual-prime products). `InverseLength1` and `InverseLength2` are `1 / TransformLength` modulo the first and second NTT prime, the scale of the inverse transform.
 
 ## DualNtt Struct
 
@@ -81,13 +88,12 @@ public struct DualNtt
 
 ## NttResidues Struct
 
-Holds the prime-1 and prime-2 NTT residue buffers of one operand in transform order. Used by `NttConvolutionScratchContext` (`Product`, `Kept1`, `Kept2`, and `Kept3`) to reuse forward transforms across cooperative mega-kernel products.
+Holds the NTT residue columns of one operand in transform order, one column per prime, in one array: with a transform of `M` points, column `k` (prime `k + 1`) is the range `[k * M, (k + 1) * M)` of `Words`. Used by `NttConvolutionScratchContext` (`Product`, `Kept1`, `Kept2`, and `Kept3`) to reuse forward transforms across cooperative mega-kernel products.
 
 ```csharp
 public struct NttResidues
 {
-    public uint[]? Buffer1;
-    public uint[]? Buffer2;
+    public uint[]? Words;
 }
 ```
 

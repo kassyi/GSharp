@@ -5,23 +5,28 @@
 # The peak is the peak private memory (commit charge) on Windows and the largest sample of the private resident
 # memory (RssAnon + RssShmem) on Linux; mapped files are not counted.
 #
-# Format: '<test project name>: <MB>[, stress <MB>]', one line per test project, at column 0. The first value holds
-# for a run without Stress and Benchmark tests (just test); the stress value takes over when the first Stress or
-# Benchmark test starts (the CI filter Category!=GpuExecution runs them). tests/Directory.Build.props caps the managed
-# heap at twice the larger value (System.GC.HeapHardLimit).
+# Format: '<test project name>: <MB>[, stress <MB>][, large <MB>]', one line per test project, at column 0. The first
+# value holds for a run without Stress and Benchmark tests (just test); the stress value takes over when the first
+# Stress or Benchmark test starts (the CI filter Category!=GpuExecution&Category!=LargeMemory runs them); the large
+# value takes over when a LargeMemory test starts (CI runs those in a test host of their own). A profile only widens;
+# a stress value is left out when it would not exceed the first value (Tests.Cuda: the first value is measured with a
+# GPU), and the large value may follow the first value directly. tests/Directory.Build.props caps the managed heap at
+# twice the largest value (System.GC.HeapHardLimit).
 #
 # Each value is 1.2 times the largest peak of that profile over three runs each of just test (Windows) and the CI
 # filter (Windows and Linux), rounded up to 64 MB. How to measure and update: .agents/rules/test-execution.md.
-# The stress budgets of Tests.Cpu and Tests.Cuda are set by one 2 GiB buffer test (about 4 GB of the peak).
-# Two values still come from the Linux VmHWM measured before Linux counted private memory only: FuzzDiff.Tests
-# (1420 MB on the Ubuntu CI runner, which local runs do not reach) and the stress budget of Tests.Cpu (Linux 5591 MB;
-# the Windows peak alone gives 6592 MB). Measure them again before lowering them.
+# The large values of Tests.Cpu and Tests.Cuda are set by the 2 GiB buffer round trips (the host copy plus the buffer,
+# about 4.5 GB, by design); they run apart from the stress tests so that a leak of that size in another test shows.
+# The Linux peaks were measured on WSL with four processors and on the GitHub runners (the job log prints them);
+# the largest peak of each profile sets its value (the Windows peaks, and the runners for the large values: Tests.Cpu
+# 4649 MB on the Windows runner, Tests.Cuda 4629 MB on the Ubuntu runner). One value still comes from the Linux VmHWM measured before Linux counted private memory only:
+# FuzzDiff.Tests (1420 MB on the Ubuntu CI runner, which local runs do not reach). Measure it again before lowering it.
 
 Henicos.Benchmarks.Tests: 576
 Kassyi.GSharp.Compiler.Generators.Tests: 64
 Kassyi.GSharp.Stdlib.GpuMath.Tests: 1536
-Kassyi.GSharp.Tests.Cpu: 2880, stress 6720
-Kassyi.GSharp.Tests.Cuda: 2496, stress 6784
+Kassyi.GSharp.Tests.Cpu: 2880, stress 3392, large 5632
+Kassyi.GSharp.Tests.Cuda: 2496, large 5568
 Kassyi.GSharp.Tests.Infrastructure.Tests: 320
 Kassyi.GSharp.Tests.Integration: 128
 Kassyi.GSharp.Tools.CollectEnv.Tests: 64

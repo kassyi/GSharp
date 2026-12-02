@@ -11,7 +11,8 @@ internal static class MethodSignatureTranspiler
     /// A CUDA device function that reaches a dynamic <c>SharedMemory&lt;T&gt;</c> declaration is a template over the
     /// table type of its kernel and takes the table as the last parameter (<see cref="DynamicSharedMemoryEmitter"/>). The
     /// native stack form of a device function that reaches a warp collective takes the offset of its frame as the last
-    /// parameter (<see cref="StackWarpEmitter"/>).
+    /// parameter (<see cref="StackWarpEmitter"/>). A CUDA device function that reaches <c>Warp.ActiveMask()</c> takes the
+    /// mask of the lanes of its caller's iteration as the last parameter (<see cref="IterationMaskEmitter"/>).
     /// </summary>
     /// <param name="plan">The method.</param>
     /// <param name="hasContext">Whether the kernel runs as a state machine with a per-thread context.</param>
@@ -47,16 +48,15 @@ internal static class MethodSignatureTranspiler
         var takesTable = isDevice && methodSymbol != null &&
                          DynamicSharedMemoryEmitter.TakesTable(methodSymbol, context.Emitter.Dialect,
                              context.Query.SemanticModel.Compilation);
+        var takesIterationMask = isDevice && methodSymbol != null &&
+                                 IterationMaskEmitter.Takes(methodSymbol, ref context);
         var takesWarpFrame = isDevice && methodSymbol != null &&
                              StackWarpEmitter.TakesFrame(methodSymbol, context.Emitter.Dialect,
                                  context.Query.SemanticModel.Compilation);
         if (isDevice)
         {
-            if (takesTable)
-            {
-                DynamicSharedMemoryEmitter.AppendTemplateHeader(ref context);
-            }
-
+            StackLinqParameterTemplate.AppendHeader(methodSymbol,
+                takesTable ? DynamicSharedMemoryEmitter.TableTypeParameter : null, ref context);
             WriteDeviceMethodPrefix(methodSymbol, ref context);
             methodName = methodSymbol != null && CppNameResolver.IsEmittedDeviceFunction(methodSymbol, context.Emitter.Dialect)
                 ? GlobalCppNames.GetFunctionName(methodSymbol)
@@ -106,6 +106,12 @@ internal static class MethodSignatureTranspiler
             if (takesWarpFrame)
             {
                 StackWarpEmitter.AppendFrameParameter(hasPrecedingParams, ref context);
+            }
+
+            // The lanes of the caller's iteration, after the table that a CUDA device function may also take
+            if (takesIterationMask)
+            {
+                IterationMaskEmitter.AppendParameter(hasPrecedingParams || takesTable, ref context);
             }
 
             if (contextName != null)
@@ -181,7 +187,8 @@ internal static class MethodSignatureTranspiler
             ? GlobalCppNames.GetFunctionName(methodSymbol)
             : method.Identifier.Text;
         var inlineKeyword = GetInliningKeyword(methodSymbol, context.Emitter.Dialect.IsCuda);
-        context.Emitter.Writer.Append($"template <typename TRoot> {inlineKeyword} bool {methodName}");
+        StackLinqParameterTemplate.AppendHeader(methodSymbol, "TRoot", ref context);
+        context.Emitter.Writer.Append($"{inlineKeyword} bool {methodName}");
         using (context.Emitter.Writer.Parentheses())
         {
             WriteParameters(method.ParameterList.Parameters, true, ref context, copiedParameters);
@@ -212,8 +219,35 @@ internal static class MethodSignatureTranspiler
             return;
         }
 
+        var isKernel = methodSymbol.HasAttribute(KnownAttributes.GpuKernel);
         foreach (var parameter in methodSymbol.Parameters)
         {
+            // A string parameter is passed as a view by value; ref, out and in have no device form
+            if (!isKernel && parameter.RefKind != RefKind.None && GpuCodeConstraints.IsString(parameter.Type) &&
+                parameter.TryGetDeclaringSyntax<ParameterSyntax>(out var stringRefSyntax))
+            {
+                context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, stringRefSyntax,
+                    DeviceStringEmitter.ReferenceParameter);
+                continue;
+            }
+
+            // A device function parameter that holds a reference to a managed object has no C++ type (GSH0112, which the
+            // analyzer reports as well; object, Delegate and dynamic are GSH0003)
+            if (!isKernel &&
+                KernelDeclaration.FindDeviceFunctionManagedReference(parameter.Type) is { } reference &&
+                GpuCodeConstraints.GetRuntimeOnlyTypeName(reference) is null &&
+                !GpuCodeConstraints.IsHeapObjectType(parameter.Type) &&
+                parameter.TryGetDeclaringSyntax<ParameterSyntax>(out var referenceSyntax))
+            {
+                context.Reporter.Fail(
+                    GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation,
+                    referenceSyntax,
+                    parameter.Name,
+                    $"device function '{methodSymbol.ContainingType.Name}.{methodSymbol.Name}'",
+                    IteratorTypeResolver.FormatType(parameter.Type));
+                continue;
+            }
+
             if (!GpuCodeConstraints.IsFunctionPointer(parameter.Type) ||
                 !parameter.TryGetDeclaringSyntax<ParameterSyntax>(out var paramSyntax) ||
                 paramSyntax.Type is not { } typeSyntax)

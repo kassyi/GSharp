@@ -2,8 +2,9 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
 /// Checks the signature of a kernel or device function: its return type (GSH0004), an instance device function
-/// (GSH0066), multidimensional array, function pointer and device-function heap object parameters (GSH0003), and the
-/// CUDA kernel parameter space (GSH0064).
+/// (GSH0066), multidimensional array, function pointer and device-function heap object parameters (GSH0003), the
+/// device function parameters that hold references to managed objects (GSH0112), and the CUDA kernel parameter space
+/// (GSH0064).
 /// </summary>
 internal sealed class KernelSignatureRule : ISyntaxValidationRule<MethodDeclarationSyntax>
 {
@@ -23,6 +24,7 @@ internal sealed class KernelSignatureRule : ISyntaxValidationRule<MethodDeclarat
         GSharpDiagnostics.KernelReturnMustBeVoidOrBlittable,
         GSharpDiagnostics.InstanceDeviceFunctionNotSupported,
         GSharpDiagnostics.UnsupportedSyntax,
+        GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation,
         GSharpDiagnostics.KernelParameterSpaceExceeded,
         GSharpDiagnostics.KernelParameterConflictsWithLaunchParameter);
 
@@ -65,6 +67,10 @@ internal sealed class KernelSignatureRule : ISyntaxValidationRule<MethodDeclarat
                 parameterSyntax.Type is { } typeSyntax)
             {
                 ReportParameterType(parameter.Type, typeSyntax, isKernel, ref context);
+                if (!isKernel)
+                {
+                    ReportDeviceFunctionParameterReference(method, parameter, parameterSyntax, ref context);
+                }
             }
         }
 
@@ -90,6 +96,24 @@ internal sealed class KernelSignatureRule : ISyntaxValidationRule<MethodDeclarat
         if (message is not null)
         {
             context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, typeSyntax, message);
+        }
+    }
+
+    // A device function parameter that holds a reference to a managed object has no device representation (GSH0112, as for
+    // a kernel); object, Delegate and dynamic are GSH0003 and a delegate is passed as a callable value
+    private static void ReportDeviceFunctionParameterReference(IMethodSymbol method, IParameterSymbol parameter,
+        ParameterSyntax parameterSyntax, ref ValidationContext context)
+    {
+        if (KernelDeclaration.FindDeviceFunctionManagedReference(parameter.Type) is { } reference &&
+            GpuCodeConstraints.GetRuntimeOnlyTypeName(reference) is null &&
+            !GpuCodeConstraints.IsHeapObjectType(parameter.Type))
+        {
+            context.ReportDiagnostic(
+                GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation,
+                parameterSyntax,
+                parameter.Name,
+                $"device function '{method.ContainingType.Name}.{method.Name}'",
+                IteratorTypeResolver.FormatType(parameter.Type));
         }
     }
 
@@ -134,14 +158,14 @@ internal sealed class KernelSignatureRule : ISyntaxValidationRule<MethodDeclarat
     }
 
     // The bytes of the declared parameters in one entry point: ref and out by pointer always, an in parameter that may
-    // share memory by pointer only in the by-address entry point (SymbolExtensions.IsKernelInPassedByAddress)
+    // share memory by pointer only in the by-address entry point (InParameterAliasing.IsAliasable)
     private static int GetParameterSpace(IMethodSymbol kernel, bool inByAddress)
     {
         var offset = 0;
         foreach (var parameter in kernel.Parameters)
         {
             var byPointer = parameter.RefKind is RefKind.Ref or RefKind.Out ||
-                (inByAddress && parameter.IsKernelInPassedByAddress());
+                (inByAddress && InParameterAliasing.IsAliasable(parameter));
             var layout = byPointer
                 ? new TypeLayout(DevicePointerBytes, DevicePointerBytes)
                 : TypeLayoutCalculator.GetDeviceLayout(parameter.Type.UnwrapNullableArrayLike() ?? parameter.Type, s_cudaDialect);

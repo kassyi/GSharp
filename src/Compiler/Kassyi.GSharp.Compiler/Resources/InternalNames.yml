@@ -147,6 +147,10 @@ Lowering:
     # Per-iteration 64-bit counter of a keyed loop on CUDA, reset in front of the loop and incremented in its body or after its label:
     # unsigned long long __gsharp_iteration_<n> = 0ull;
     IterationCounterPrefix: __gsharp_iteration_
+    # The hidden last parameter of a CUDA device function that reaches Warp.ActiveMask(), and the argument that fills it: the lanes of the
+    # caller that are in the same iteration of its loops (0xFFFFFFFFu from a kernel). Warp.ActiveMask() in the function narrows to them:
+    # unsigned int __gsharp_iteration_mask
+    IterationMask: __gsharp_iteration_mask
     # The raw element of a C++ range-for whose loop variable converts it with a .NET conversion helper (#995):
     # for (auto __gsharp_foreach_e_<n> : <source>) { int x = __gsharp_to_i32(__gsharp_foreach_e_<n>); ... }
     ForEachElementPrefix: __gsharp_foreach_e_
@@ -502,6 +506,15 @@ Prelude:
     # The UTF-16 code unit at a run-time index of a constant string (ConstantStringElement, ConstantStringForEach).
     # Declared by Types.hpp and by the CUDA prelude.
     StringChar: { Value: __gsharp_string_char, Prelude: Types.hpp }
+    # A C# string that device code holds: a view of constant UTF-16 code units (DeviceStringValue, DeviceStringEmitter).
+    # StringView.hpp is not in the prelude: a module gets it only when its device code names the type
+    # (NativeModuleAssembler.OnDemandHeaders).
+    StringView: { Value: __gsharp_string, Prelude: StringView.hpp }
+    StringOf: { Value: __gsharp_string_of, Prelude: StringView.hpp }
+    StringLength: { Value: __gsharp_string_length, Prelude: StringView.hpp }
+    StringAt: { Value: __gsharp_string_at, Prelude: StringView.hpp }
+    StringEquals: { Value: __gsharp_string_equals, Prelude: StringView.hpp }
+    StringIsNullOrEmpty: { Value: __gsharp_string_is_null_or_empty, Prelude: StringView.hpp }
     # NaN and infinity of float and double, which have no C++ literal (ConstexprLiteral). Declared by Platform.hpp for
     # the CPU dialects and by the CUDA prelude (../Prelude.cu).
     NaNSingle: { Value: __gsharp_nan_f, Prelude: Platform.hpp }
@@ -529,6 +542,9 @@ Sort:
 StackLinq:
   Summary: Fused StackLinq chains in device code (StackLinqFusionRule).
   Names:
+    # The prefix of the C++ type parameters of a device function that takes StackLinq queries, __gsharp_tq_<n>
+    # (StackLinqParameterTypes, StackLinqParameterTemplate)
+    ParameterTypePrefix: __gsharp_tq_
     ClampCount: { Value: __gsharp_clamp_count, Prelude: ../StackLinq.cuh }
     LinqEquals: { Value: __gsharp_linq_equals, Prelude: ../StackLinq.cuh }
     LinqIsNaN: { Value: __gsharp_linq_is_nan, Prelude: ../StackLinq.cuh }

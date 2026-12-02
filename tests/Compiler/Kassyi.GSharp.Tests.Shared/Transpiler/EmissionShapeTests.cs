@@ -317,6 +317,44 @@ public partial class EmissionShapeTests
         Assert.Contains($"int __gsharp_il_3_4_v = {Helper}(__gsharp_il_1_0_n,2,__gsharp_dsmem);", cuda, StringComparison.Ordinal);
     }
 
+    // A call in a loop of a device function that has a mask of its own passes the lanes of its iteration, narrowed to
+    // that mask; a kernel passes every lane
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void IterationMask_CallInLoopOfDeviceFunction_PassesKeysNarrowedToOwnMask()
+    {
+        var cuda = Generate("IterationMaskCallKernels", "Cuda");
+        const string Kernels = "__gsharp_fn_" + Ns + "IterationMaskCallKernels__";
+
+        Assert.Contains(
+            $"__gsharp_id_1_mask={Kernels}MaskOf((__match_any_sync(__activemask(),(unsigned int)__gsharp_id_2_i)&__gsharp_iteration_mask));",
+            cuda,
+            StringComparison.Ordinal);
+        Assert.Contains($"{Kernels}InLoop(__gsharp_id_1_t,0xFFFFFFFFu)", cuda, StringComparison.Ordinal);
+        Assert.Contains(
+            $"unsigned int {Kernels}InLoop(int __gsharp_id_0_t, unsigned int __gsharp_iteration_mask){{",
+            cuda,
+            StringComparison.Ordinal);
+    }
+
+    // Local functions that call each other: the implementation lambdas take the hidden parameter after their own, and
+    // each forwarder passes on the one it was called with
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void IterationMask_RecursiveLocalFunctions_ForwardTheMask()
+    {
+        var cuda = Generate("IterationMaskCallKernels", "Cuda");
+
+        Assert.Contains(
+            "auto __gsharp_lf_impl___gsharp_id_1_Down = [&](auto& __gsharp_lf_self___gsharp_id_1_Down, auto& __gsharp_lf_self___gsharp_id_2_Up, unsigned int __gsharp_iteration_mask) -> unsigned int",
+            cuda,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "return __gsharp_lf_impl___gsharp_id_1_Down(__gsharp_lf_impl___gsharp_id_1_Down, __gsharp_lf_impl___gsharp_id_2_Up, __gsharp_iteration_mask);",
+            cuda,
+            StringComparison.Ordinal);
+    }
+
     // A method group of a helper that takes the table cannot become a delegate (GSH0003 on the method name)
     [Fact]
     [Scenario(TestScenario.SadPath)]

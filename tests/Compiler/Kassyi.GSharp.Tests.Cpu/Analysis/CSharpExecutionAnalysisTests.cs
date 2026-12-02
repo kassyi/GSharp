@@ -90,7 +90,7 @@ public class CSharpExecutionAnalysisTests
     // mutant: CSharpExecutionPlan.PlanArgument plans every in parameter as InReference (the pin of a value is missing)
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void Create_InParameterWithoutARefOfItsType_PassesACopy()
+    public void Create_InParameterBesideReadOnlyRegionOnly_PassesACopy()
     {
         var plan = CSharpExecutionPlan.Create(Host("InParameter"), isDevicePtr: false);
 

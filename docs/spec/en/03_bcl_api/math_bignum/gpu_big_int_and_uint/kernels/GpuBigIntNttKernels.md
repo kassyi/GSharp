@@ -21,7 +21,7 @@ Contains the core GPU kernels, device functions, and prime/Barrett constants req
 public static partial class GpuBigIntNttKernels
 ```
 
-The NTT primes, the Barrett constants and the modular arithmetic device functions are members of `NttPrimeArithmetic` (`Prime1`, `Prime2`, `Prime3`, `NttG1`-`NttG3`, `BarrettMagic1`-`BarrettMagic3`, the Garner CRT constants, `ModAdd`, `ModSub`, `ModMulBarrett`, `ModMul`, `ModMul1`-`ModMul3`, `ModReduce64Barrett` and `ModPow`; see [Device Kernels](../00_index.md#device-kernels)). This class uses them through `using static NttPrimeArithmetic`.
+The NTT primes, the Barrett constants and the modular arithmetic device functions are members of `NttPrimeArithmetic` (`Prime1`, `Prime2`, `Prime3`, `NttG1`-`NttG3`, `BarrettMagic1`-`BarrettMagic3`, the Garner CRT constants, `PrimeModulusAt`, `ModAdd`, `ModSub`, `ModMulBarrett`, `ModMul`, `ModMul1`-`ModMul3`, `ModReduce64Barrett` and `ModPow`; see [Device Kernels](../00_index.md#device-kernels)). This class uses them through `using static NttPrimeArithmetic`.
 
 ## Methods
 

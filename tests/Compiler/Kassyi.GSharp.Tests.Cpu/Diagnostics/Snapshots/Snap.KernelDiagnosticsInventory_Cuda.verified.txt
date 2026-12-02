@@ -33,6 +33,7 @@
 (44,23)-(44,30) GSH0003 analyzer: The syntax 'SpreadElement' is not supported in GSharp GPU kernels
 
 ## Diagnostics/WithExpressionUnsupported.cu.cs
+(42,35)-(42,57) GSH0112 analyzer: Parameter 'source' of device function 'WithExpressionUnsupportedKernels.ClassRecord' has the type 'WithRecordClass', which holds references to managed objects and has no device representation. Pass the values the code reads, or structs, instead.
 (44,20)-(44,41) GSH0003 analyzer: The syntax 'with expression on a reference type (heap allocation)' is not supported in GSharp GPU kernels
 (62,44)-(62,49) GSH0003 analyzer: The syntax 'with expression assigning the [GpuReadOnly] member 'Fixed'' is not supported in GSharp GPU kernels
 
@@ -186,6 +187,7 @@
 (199,24)-(199,37) GSH0064 analyzer: The parameters of kernel 'StructSizeDiagnosticKernels.InLargeKernel' take 40980 bytes with the ones G# adds, which exceeds the 32764-byte kernel parameter limit of CUDA, so nvcc rejects the kernel. Pass large data through an array or a device buffer instead of by value.
 (207,24)-(207,46) GSH0064 analyzer: The parameters of kernel 'StructSizeDiagnosticKernels.InBesideRefLargeKernel' take 32772 bytes with the ones G# adds, which exceeds the 32764-byte kernel parameter limit of CUDA, so nvcc rejects the kernel. Pass large data through an array or a device buffer instead of by value.
 (221,24)-(221,41) GSH0064 analyzer: The parameters of kernel 'StructSizeDiagnosticKernels.GridScratchKernel' take 32772 bytes with the ones G# adds, which exceeds the 32764-byte kernel parameter limit of CUDA, so nvcc rejects the kernel. Pass large data through an array or a device buffer instead of by value.
+(236,24)-(236,57) GSH0064 analyzer: The parameters of kernel 'StructSizeDiagnosticKernels.InBytesBesideRefOfOtherTypeKernel' take 32788 bytes with the ones G# adds, which exceeds the 32764-byte kernel parameter limit of CUDA, so nvcc rejects the kernel. Pass large data through an array or a device buffer instead of by value.
 
 ## Generator/DialectDiagnostics.cu.cs
 

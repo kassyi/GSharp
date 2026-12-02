@@ -25,6 +25,14 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
     /// <inheritdoc />
     public override void Transpile(AssignmentExpressionSyntax node, ref TranspileContext context)
     {
+        // A string parameter is a read-only view: the device does not rewrite it
+        if (context.Query.SemanticModel.GetSymbol(node.Left) is IParameterSymbol { Type.SpecialType: SpecialType.System_String })
+        {
+            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, DeviceStringEmitter.AssignmentToParameter);
+            context.Visitor.AppendUnsupportedPlaceholder(node);
+            return;
+        }
+
         if (DeconstructionAssignment.IsDeconstruction(node))
         {
             DeconstructionAssignment.Transpile(node, ref context);

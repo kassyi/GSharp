@@ -22,6 +22,11 @@ public sealed class ArgumentTranspilerRule : SyntaxNodeTranspilerRuleBase<Argume
         {
             RefSyntaxHelper.TranspileAsByRefArgument(ref context, node.Expression);
         }
+        else if (DeviceStringEmitter.IsDeviceFunctionStringArgument(node, context.Query.SemanticModel))
+        {
+            // A string exists on the device only as a view of constant code units, null or a parameter
+            DeviceStringEmitter.AppendValue(node.Expression, ref context);
+        }
         else
         {
             context.Visitor.Visit(node.Expression);

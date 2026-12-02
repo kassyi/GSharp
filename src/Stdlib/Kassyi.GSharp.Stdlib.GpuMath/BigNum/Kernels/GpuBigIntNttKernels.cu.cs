@@ -99,6 +99,45 @@ public static partial class GpuBigIntNttKernels
         });
     }
 
+    /// <summary>
+    /// Recombines the two residue columns of an inverse transform (column 0 modulo <see cref="Prime1"/>, column 1
+    /// modulo <see cref="Prime2"/>, <paramref name="transformLength"/> words each, back to back) into the 64-bit
+    /// coefficients <paramref name="uncarriedLow"/> and <paramref name="uncarriedHigh"/>.
+    /// </summary>
+    /// <remarks>
+    /// The scales <paramref name="inverseLength1"/> and <paramref name="inverseLength2"/> are
+    /// <c>1 / transformLength</c> modulo each prime, computed once on the host, so no thread raises anything to a
+    /// power.
+    /// </remarks>
+    [GpuDeviceFunction]
+    internal static void ExecuteNttCrt2Residues(
+        [GpuReadOnly] uint[] residues,
+        int transformLength,
+        uint inverseLength1,
+        uint inverseLength2,
+        uint[] uncarriedLow,
+        uint[] uncarriedHigh)
+    {
+        Gpu.GridStrideLoop(transformLength, index =>
+        {
+            const ulong Modulus1 = Prime1;
+            const ulong Modulus2 = Prime2;
+
+            ulong value1 = ModMul1(residues[index], inverseLength1);
+            ulong value2 = ModMul2(residues[transformLength + index], inverseLength2);
+
+            ulong v1Mod2 = value1 % Modulus2;
+            ulong difference = value2 >= v1Mod2 ? value2 - v1Mod2 : value2 + Modulus2 - v1Mod2;
+
+            const ulong Prime1InverseModPrime2 = Prime1InvModPrime2;
+            var crtCoefficient = (difference * Prime1InverseModPrime2) % Modulus2;
+            var recombinedValue = value1 + Modulus1 * crtCoefficient;
+
+            uncarriedLow[index] = (uint)(recombinedValue & 0xFFFFFFFF);
+            uncarriedHigh[index] = (uint)(recombinedValue >> 32);
+        });
+    }
+
     [GpuDeviceFunction]
     public static void ExecuteCrtComputeCoefficientsTransposed([GpuReadOnly] uint[] deviceResult1,
         [GpuReadOnly] uint[] deviceResult2,
@@ -345,9 +384,9 @@ public static partial class GpuBigIntNttKernels
     // block of 1024 threads.
     [GpuDeviceFunction]
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static void TransposeTiles(uint[] source, uint[] destination, int width, int height)
+    private static void TransposeTiles(uint[] source, uint[] destination, int width, int height, int matrixCount)
     {
-        GpuBigIntFermatKernels.TransposeTileBatches(source, destination, width, height);
+        GpuBigIntFermatKernels.TransposeTileBatches(source, destination, width, height, matrixCount);
     }
 
     [GpuDeviceFunction]
@@ -414,6 +453,9 @@ public static partial class GpuBigIntNttKernels
         // Above it, the matrix is transposed into the scratch buffer and back. Every thread takes the same branch,
         // so all of them reach the same grid syncs.
         bool transposes = transformLength > StridedColumnMaxTransformLength;
+
+        // The residue columns lie back to back, and each transpose moves all of them in one pass.
+        int matrixCount = args.ResidueCount < 1 ? 1 : args.ResidueCount;
         var argsRow1 = args;
         ConfigureColumnPassArgs(ref argsRow1, transposes);
         argsRow1.ApplyTwiddleAfter = true;
@@ -422,7 +464,7 @@ public static partial class GpuBigIntNttKernels
 
         if (transposes)
         {
-            TransposeTiles(buffer, temporaryBuffer, length2, length1);
+            TransposeTiles(buffer, temporaryBuffer, length2, length1, matrixCount);
             Gpu.SyncGrid();
         }
 
@@ -430,7 +472,7 @@ public static partial class GpuBigIntNttKernels
         Gpu.SyncGrid();
         if (transposes)
         {
-            TransposeTiles(temporaryBuffer, buffer, length1, length2);
+            TransposeTiles(temporaryBuffer, buffer, length1, length2, matrixCount);
             Gpu.SyncGrid();
         }
 
@@ -458,6 +500,7 @@ public static partial class GpuBigIntNttKernels
 
         // The second pass reads the columns in place or between two transposes (see ExecuteForwardNtt).
         bool transposes = transformLength > StridedColumnMaxTransformLength;
+        int matrixCount = args.ResidueCount < 1 ? 1 : args.ResidueCount;
         var argsRow2 = args;
         ConfigureColumnPassArgs(ref argsRow2, transposes);
         argsRow2.ApplyTwiddleBefore = true;
@@ -466,7 +509,7 @@ public static partial class GpuBigIntNttKernels
         Gpu.SyncGrid();
         if (transposes)
         {
-            TransposeTiles(buffer, temporaryBuffer, length2, length1);
+            TransposeTiles(buffer, temporaryBuffer, length2, length1, matrixCount);
             Gpu.SyncGrid();
         }
 
@@ -474,7 +517,7 @@ public static partial class GpuBigIntNttKernels
         Gpu.SyncGrid();
         if (transposes)
         {
-            TransposeTiles(temporaryBuffer, buffer, length1, length2);
+            TransposeTiles(temporaryBuffer, buffer, length1, length2, matrixCount);
             Gpu.SyncGrid();
         }
     }
