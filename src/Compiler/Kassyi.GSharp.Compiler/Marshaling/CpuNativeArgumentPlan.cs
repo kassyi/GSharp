@@ -81,6 +81,8 @@ internal readonly struct CpuNativeArgumentPlan
     {
         switch (shape)
         {
+            case { IsArrayReference: true, IsNullableValue: false }:
+                return HostTypeNames.ArrayProxy + "*";
             case { IsArray: true, IsNullableValue: true }:
                 return NullableProxyPointer;
             case { IsArray: true }:
@@ -96,6 +98,7 @@ internal readonly struct CpuNativeArgumentPlan
     // [WHY] A converted struct is tested before by-reference: ref MyStruct goes through the native shadow as well
     private static CpuNativeArgumentForm GetForm(in KernelParameterShape shape) => shape switch
     {
+        { IsArrayReference: true, IsNullableValue: false } => CpuNativeArgumentForm.SlotAddress,
         { IsArray: true, IsNullableValue: true } => CpuNativeArgumentForm.NullableProxyAddress,
         { IsArray: true } => CpuNativeArgumentForm.ArrayProxy,
         { IsCpuConvertedStruct: true } => CpuNativeArgumentForm.ShadowAddress,
@@ -110,6 +113,7 @@ internal readonly struct CpuNativeArgumentPlan
         PointerLaunchPlan.Classify(shape) switch
         {
             PointerArgumentKind.Array => new(HostTypeNames.ArrayProxy, CpuNativeArgumentForm.ProxyCopy),
+            PointerArgumentKind.ArrayReference => new(GetTypeName(shape), GetForm(shape)),
             PointerArgumentKind.NullableArray => new(NullableProxyPointer, CpuNativeArgumentForm.NullableProxyAddress),
             PointerArgumentKind.Reference => new(GetTypeName(shape), CpuNativeArgumentForm.PointerCast),
             PointerArgumentKind.ShadowStruct => new(GetShadowPath(shape) + "*", CpuNativeArgumentForm.ValueAddress),

@@ -323,7 +323,8 @@ internal static class WrapperEmitter
     }
 
     // Unsafe.SkipInit(out <name>);   for each out parameter that is not an array
-    // <name> = default;   instead, for an out struct that holds arrays and that the launcher does not compare
+    // <name> = default;   instead, for an out struct that holds arrays and that the launcher does not compare, and for an
+    // out array, whose null array the launcher passes in the slot the kernel assigns (ArrayReferenceWriteBack)
     // [WHY] The launcher must assign its out parameters before it returns, and the launch assigns them when it ends.
     // Writing default at the start would clear the caller's variable before the kernel reads it through a ref or in
     // parameter that refers to the same variable, which C# reads as it was. An out struct that holds arrays is also
@@ -335,12 +336,12 @@ internal static class WrapperEmitter
         for (var i = 0; i < kernel.Parameters.Length; i++)
         {
             var p = kernel.Parameters[i];
-            if (p.RefKind is not RefKind.Out || p.IsArray)
+            if (p.RefKind is not RefKind.Out)
             {
                 continue;
             }
 
-            writer.AppendLine(p.HasArrayFields && aliases.MemberIndexOf(i) < 0
+            writer.AppendLine((p.HasArrayFields && aliases.MemberIndexOf(i) < 0) || p.IsArray
                 ? $"{p.Identifier} = default;"
                 : $"{HostTypeNames.Unsafe}.SkipInit(out {p.Identifier});");
         }

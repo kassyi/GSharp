@@ -133,14 +133,16 @@ internal sealed class KernelSignatureRule : ISyntaxValidationRule<MethodDeclarat
         }
     }
 
-    // The bytes of the declared parameters in one entry point: ref and out by pointer always, an in parameter that may
-    // share memory by pointer only in the by-address entry point (SymbolExtensions.IsKernelInPassedByAddress)
+    // The bytes of the declared parameters in one entry point: ref and out by pointer (but a ref array that the kernel
+    // never assigns, a value: ArrayReferenceParameters), an in parameter that may share memory by pointer only in the
+    // by-address entry point (SymbolExtensions.IsKernelInPassedByAddress)
     private static int GetParameterSpace(IMethodSymbol kernel, bool inByAddress)
     {
         var offset = 0;
         foreach (var parameter in kernel.Parameters)
         {
-            var byPointer = parameter.RefKind is RefKind.Ref or RefKind.Out ||
+            var byPointer = (parameter.RefKind is RefKind.Ref or RefKind.Out &&
+                             !ArrayReferenceParameters.IsPassedByValue(parameter)) ||
                 (inByAddress && parameter.IsKernelInPassedByAddress());
             var layout = byPointer
                 ? new TypeLayout(DevicePointerBytes, DevicePointerBytes)

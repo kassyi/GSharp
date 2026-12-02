@@ -459,7 +459,9 @@ internal static class GpuOperatorMacroTranspiler
             return;
         }
 
-        if (variable is IParameterSymbol { RefKind: RefKind.Ref or RefKind.Out } or ILocalSymbol { IsRef: true } ||
+        if ((variable is IParameterSymbol { RefKind: RefKind.Ref or RefKind.Out } refParameter &&
+             !context.Emitter.IsArrayPassedByValue(refParameter)) ||
+            variable is ILocalSymbol { IsRef: true } ||
             (variable is IParameterSymbol { RefKind: RefKind.In or RefKind.RefReadOnlyParameter, ContainingSymbol: IMethodSymbol paramMethod } &&
              !paramMethod.HasAttribute(KnownAttributes.GpuKernel)))
         {

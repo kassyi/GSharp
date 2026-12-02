@@ -76,6 +76,7 @@ internal static class KernelLaunchEmitter
             }
         }
 
+        ArrayReferenceWriteBack.WriteCudaSlotDeclarations(writer, kernel);
         AutoResultEmitter.WriteCudaDeclaration(writer, kernel);
 
         writer.AppendLineIf(kernel.GridScratchSlotBytes > 0, $"{IntPtrType} {DeviceGridScratch} = {IntPtrType}.Zero;");
@@ -121,7 +122,11 @@ internal static class KernelLaunchEmitter
         }
 
         AutoResultEmitter.WriteCudaCopyBack(writer, kernel.Host);
+        // [WHY] The slots are read after the elements went back, and resolved after the launch's error is thrown: a
+        // kernel that failed reports its own error, not an array it did not finish assigning
+        ArrayReferenceWriteBack.WriteCudaReadBack(writer, kernel.Host);
         WritePostLaunchRead(writer, DecidePostLaunchRead(isDevicePtr, isCheckedBuild, kernel.Host));
+        ArrayReferenceWriteBack.WriteCudaAssignments(writer, kernel.Host, isDevicePtr);
     }
 
     // How the launcher reads the device error record of its launch after the kernel and the copy-back
@@ -177,12 +182,13 @@ internal static class KernelLaunchEmitter
         }
     }
 
-    // Whether the copy-back of the managed-array launcher synchronizes the stream in every launch: a ref / out scalar
-    // or a by-ref struct is copied back in every launch, an array or the auto result only when it is not empty
+    // Whether the copy-back of the managed-array launcher synchronizes the stream in every launch: a ref / out scalar,
+    // the slot of a ref / out array or a by-ref struct is copied back in every launch, an array or the auto result only
+    // when it is not empty
     private static bool CopyBackAlwaysSynchronizes(in KernelHostModel kernel) =>
         kernel.Parameters
             .AsStackEnumerable()
-            .Any(static shape => shape.Kind == KernelParameterKind.RefScalar ||
+            .Any(static shape => shape.Kind is KernelParameterKind.RefScalar or KernelParameterKind.ArrayReference ||
                 (shape.Kind == KernelParameterKind.CustomStruct && shape.IsByRef && !shape.IsDirectCudaValueStruct));
 
     // void** __gsharp_kernel_params = stackalloc void*[<parameters>[ + auto result][ + grid scratch] + epoch];
@@ -257,6 +263,7 @@ internal static class KernelLaunchEmitter
         }
 
         writer.AppendLineIf(plan.UsesTable, $"{DeviceArrays}.Free(hStream);");
+        ArrayReferenceWriteBack.WriteCudaFree(writer, kernel);
         AliasGroupEmitter.WriteCudaFree(writer, plan.Aliases);
 
         if (kernel.GridScratchSlotBytes > 0)
@@ -290,7 +297,7 @@ internal static class KernelLaunchEmitter
         {
             var kind = shape.Kind switch
             {
-                KernelParameterKind.Array => "array",
+                KernelParameterKind.Array or KernelParameterKind.ArrayReference => "array",
                 KernelParameterKind.CustomStruct => "struct",
                 _ => "scalar"
             };
@@ -304,7 +311,7 @@ internal static class KernelLaunchEmitter
                 writer.AppendLine($"{proxy}[0] = {value}.Data;");
                 writer.AppendLine($"((int*)({proxy} + 1))[0] = {value}.Length;");
                 WriteReservedWord(writer, proxy);
-                writer.AppendLine($"{KernelParams}[{paramIndex}] = {GetArgumentPointer(shape)};");
+                WriteArgumentPointer(writer, shape, paramIndex);
             }
             else
             {
@@ -320,6 +327,7 @@ internal static class KernelLaunchEmitter
                 WriteCustomStructMarshal(writer, plan, paramIndex);
                 break;
             case KernelParameterKind.Array:
+            case KernelParameterKind.ArrayReference:
                 WriteArrayMarshal(writer, plan, paramIndex);
                 break;
             case KernelParameterKind.RefScalar:
@@ -416,7 +424,7 @@ internal static class KernelLaunchEmitter
             writer.AppendLine($"{proxy}[0] = {device};");
         }
 
-        writer.AppendLine($"{KernelParams}[{paramIndex}] = {GetArgumentPointer(shape)};");
+        WriteArgumentPointer(writer, shape, paramIndex);
     }
 
     // if (__gsharp_aliases?.IsMember(<k>) == true) { __gsharp_d_<ord> = __gsharp_aliases.GetDevicePointer(<k>); }
@@ -478,6 +486,19 @@ internal static class KernelLaunchEmitter
     // The address of the kernel argument: the proxy, or the Nullable that holds it (WriteProxyDeclaration)
     private static string GetArgumentPointer(in KernelParameterShape shape) =>
         KernelHostNames.GetLocal(shape.IsNullableValue ? LauncherLocal.NullableProxy : LauncherLocal.Proxy, shape);
+
+    // __gsharp_kernel_params[<n>] = <argument pointer>;   or the device slot of a ref / out array that the kernel may
+    // assign, which holds a copy of the proxy (ArrayReferenceWriteBack)
+    private static void WriteArgumentPointer(SourceWriter writer, in KernelParameterShape shape, int paramIndex)
+    {
+        if (shape.IsArrayReference)
+        {
+            ArrayReferenceWriteBack.WriteCudaSlot(writer, shape, paramIndex, GetArgumentPointer(shape));
+            return;
+        }
+
+        writer.AppendLine($"{KernelParams}[{paramIndex}] = {GetArgumentPointer(shape)};");
+    }
 
     // __gsharp_proxy_<ord>[0] = <null test> ? IntPtr.Zero : (IntPtr)GSharpArrayProxy.EmptyArrayData;
     // [WHY] A null array (or a span-like value over none) is a null pointer, and an empty array a non-null one that is
@@ -646,7 +667,7 @@ internal static class KernelLaunchEmitter
             writer.AppendLine($"{proxy}[0] = {device};");
         }
 
-        writer.AppendLine($"{KernelParams}[{paramIndex}] = {GetArgumentPointer(shape)};");
+        WriteArgumentPointer(writer, shape, paramIndex);
     }
 
     private static void WriteConvertedArrayAllocationAndCopyIn(SourceWriter writer, in KernelParameterShape shape,
@@ -797,6 +818,7 @@ internal static class KernelLaunchEmitter
                 WriteCustomStructUnmarshal(writer, plan, paramIndex);
                 break;
             case KernelParameterKind.Array:
+            case KernelParameterKind.ArrayReference:
                 WriteArrayUnmarshal(writer, plan, paramIndex);
                 break;
             case KernelParameterKind.RefScalar:

@@ -1,0 +1,50 @@
+using System.ComponentModel;
+
+namespace Kassyi.GSharp.Runtime.Interop;
+
+/// <summary>
+/// Finds the array that a kernel assigned to its <c>ref</c> or <c>out</c> array parameter among the arrays of the
+/// launch. The device cannot create an array for the caller, so the array it read back is one of the launch's arguments,
+/// or a slice of one; the generated launcher compares its address with each of them and gives the caller that argument,
+/// as C# would have assigned it.
+/// </summary>
+[EditorBrowsable(EditorBrowsableState.Never)]
+public static class ArrayReferenceMatch
+{
+    /// <summary>
+    /// Gets the element offset of <paramref name="value"/> in an argument whose elements start at
+    /// <paramref name="argumentData"/>, or -1 when <paramref name="value"/> does not lie within it.
+    /// </summary>
+    /// <param name="value">The array that the kernel left in the parameter, as the launch read it back.</param>
+    /// <param name="argumentData">The address of the argument's first element, as the launch passed it.</param>
+    /// <param name="argumentLength">The number of elements of the argument.</param>
+    /// <param name="elementSize">The size in bytes of one element in the memory the kernel read.</param>
+    /// <returns>The offset of <paramref name="value"/>'s first element, or -1.</returns>
+    public static int OffsetIn(GSharpArrayProxy value, IntPtr argumentData, int argumentLength, int elementSize)
+    {
+        if (value.Data == IntPtr.Zero || argumentData == IntPtr.Zero || elementSize <= 0)
+        {
+            return -1;
+        }
+
+        var bytes = (long)value.Data - (long)argumentData;
+        if (bytes < 0 || bytes % elementSize != 0)
+        {
+            return -1;
+        }
+
+        var offset = bytes / elementSize;
+        return offset + value.Length <= argumentLength ? (int)offset : -1;
+    }
+
+    /// <summary>
+    /// Creates the exception of a kernel that assigned to its <c>ref</c> or <c>out</c> array parameter an array that is
+    /// none of the launch's arguments.
+    /// </summary>
+    /// <param name="kernel">The kernel as the user wrote it.</param>
+    /// <param name="parameter">The parameter.</param>
+    /// <returns>The exception to throw.</returns>
+    public static InvalidOperationException NotAnArgument(string kernel, string parameter) =>
+        new($"G#: kernel '{kernel}' assigned to its ref/out parameter '{parameter}' an array that is not one of the " +
+            "launch's arguments; the device cannot create an array for the caller.");
+}

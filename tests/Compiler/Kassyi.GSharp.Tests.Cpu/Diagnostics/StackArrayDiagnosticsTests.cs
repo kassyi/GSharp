@@ -18,6 +18,7 @@ public class StackArrayDiagnosticsTests
     private const string ArrayLikeMultidimensionalField = "Analyzers/ArrayLikeMultidimensionalField.cu.cs";
     private const string CyclicStructParameter = "Analyzers/CyclicStructParameter.cu.cs";
     private const string CollectionSpanSpread = "Analyzers/StackArrays/CollectionSpanSpreadWithBarrier.cu.cs";
+    private const string RefArrayParameter = "Analyzers/StackArrays/RefArrayParameterStackArray.cu.cs";
 
     [Theory]
     [InlineData("Cpu")]
@@ -96,6 +97,21 @@ public class StackArrayDiagnosticsTests
         Assert.Contains(
             diagnostics.Ranges(GSharpDiagnostics.StackArrayEscapes.Id, messagePart),
             range => range.StartLine == line);
+    }
+
+    // The launcher gives the caller the array a ref or out parameter holds after the kernel, whose C++ scope has ended
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task StackArrayEscape_AssignedToRefOrOutArrayParameter_ReportsGsh0091AtAssignment(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(RefArrayParameter, dialect);
+
+        Assert.Equal(
+            [(Analyzer, 14, 9, 14, 18), (Analyzer, 21, 9, 21, 18)],
+            diagnostics.Ranges(GSharpDiagnostics.StackArrayEscapes.Id,
+                "'local' cannot be stored in a field, an element, a parameter or a ref local"));
     }
 
     [Theory]

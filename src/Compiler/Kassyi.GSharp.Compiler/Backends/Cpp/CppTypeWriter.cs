@@ -76,20 +76,22 @@ internal static class CppTypeWriter
     /// <summary>
     /// Emits the target C++ parameter type: an array as <c>GSharpArray&lt;T&gt;</c> (<c>const T</c> with
     /// <c>[GpuReadOnly]</c>), a <c>SharedMemory&lt;T&gt;</c> as <c>T*</c>, and a pointer for <c>ref</c> / <c>out</c>
-    /// (and <c>in</c> outside kernels or when <paramref name="isPassedByAddress"/> holds).
+    /// (and <c>in</c> outside kernels or when <paramref name="isPassedByAddress"/> holds); a kernel's <c>ref</c> array
+    /// that <paramref name="isArrayPassedByValue"/> names is a value.
     /// </summary>
     public static void AppendParameter<TServices>(
         in CppTypeContext<TServices> context,
         ITypeSymbol? typeSymbol,
         IParameterSymbol? parameterSymbol,
-        bool isPassedByAddress)
+        bool isPassedByAddress,
+        bool isArrayPassedByValue = false)
         where TServices : struct, ICppTypeServices
     {
         var isKernel = parameterSymbol?.ContainingSymbol is IMethodSymbol method &&
                        method.HasAttribute(KnownAttributes.GpuKernel);
         var isRefPointer = parameterSymbol is not null
             ? (isKernel
-                ? parameterSymbol.RefKind is RefKind.Ref or RefKind.Out || isPassedByAddress
+                ? (parameterSymbol.RefKind is RefKind.Ref or RefKind.Out && !isArrayPassedByValue) || isPassedByAddress
                 : parameterSymbol.IsPassedByPointer(isKernel: false))
             : isPassedByAddress;
 

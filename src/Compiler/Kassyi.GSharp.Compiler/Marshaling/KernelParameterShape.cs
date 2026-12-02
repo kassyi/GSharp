@@ -146,7 +146,23 @@ internal readonly record struct KernelParameterShape
     /// <summary>The same alignment in the native CPU layout.</summary>
     public int CpuAliasAlignment { get; init; }
 
-    public bool IsArray => Kind == KernelParameterKind.Array;
+    /// <summary>
+    /// Whether the parameter is array-like: <see cref="KernelParameterKind.Array"/>, or
+    /// <see cref="KernelParameterKind.ArrayReference"/>, which is marshaled the same way.
+    /// </summary>
+    public bool IsArray => Kind is KernelParameterKind.Array or KernelParameterKind.ArrayReference;
+
+    /// <summary>
+    /// Whether the kernel takes the parameter through a slot that the launcher reads back
+    /// (<see cref="KernelParameterKind.ArrayReference"/>).
+    /// </summary>
+    public bool IsArrayReference => Kind == KernelParameterKind.ArrayReference;
+
+    /// <summary>
+    /// Whether the parameter is an array-like <c>ref</c> parameter that the kernel never assigns, which the device takes
+    /// as a value (<c>ArrayReferenceParameters.IsPassedByValue</c>).
+    /// </summary>
+    public bool IsArrayPassedByValue => Kind == KernelParameterKind.Array && RefKind == RefKind.Ref;
 
     public bool IsCustomStruct => Kind == KernelParameterKind.CustomStruct;
 
@@ -315,7 +331,12 @@ internal readonly record struct KernelParameterShape
 
         if (marshaledType.TryGetArrayLikeElementType(out var elementType))
         {
-            return ClassifyArray(shape, marshaledType, elementType, kernelClass);
+            return ClassifyArray(shape with
+            {
+                Kind = ArrayReferenceParameters.IsWritten(parameter)
+                    ? KernelParameterKind.ArrayReference
+                    : KernelParameterKind.Array
+            }, marshaledType, elementType, kernelClass);
         }
 
         return shape.IsByRef ? ClassifyReference(parameter, shape, kernelClass) : shape;
@@ -364,13 +385,13 @@ internal readonly record struct KernelParameterShape
         var cpu = ParameterTransfer.Create(marshaledType, HostDialects.Cpu, kernelClass);
         return shape with
         {
-            Kind = KernelParameterKind.Array,
             CudaAliasAlignment = GetAliasAlignment(elementType, HostDialects.Cuda),
             CpuAliasAlignment = GetAliasAlignment(elementType, HostDialects.Cpu),
             Container = GetContainer(marshaledType),
             ElementTypeName = elementType.GetFullyQualifiedCsharpName(),
-            BufferElementTypeName = GetBufferElementTypeName(elementType, kernelClass),
-            IsShadowStructBuffer = IsShadowStructElement(elementType),
+            // A typed GpuBuffer<T> cannot take the array that the kernel assigns: the typed launcher takes the proxy
+            BufferElementTypeName = shape.IsArrayReference ? null : GetBufferElementTypeName(elementType, kernelClass),
+            IsShadowStructBuffer = !shape.IsArrayReference && IsShadowStructElement(elementType),
             HoldsViewFields = cpu.ConvertedElementHasArrayFields && HostShadowStructs.HoldsViewFields(elementType),
             HoldsSeveralArrayLikes = cpu.ConvertedElementHasArrayFields,
             CpuHoldsArrayMethodName = cpu.ConvertedElementHasArrayFields

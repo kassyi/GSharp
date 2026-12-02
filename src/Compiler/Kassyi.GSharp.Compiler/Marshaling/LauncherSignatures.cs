@@ -102,6 +102,16 @@ internal static class LauncherSignatures
                     $"global::System.Nullable<{HostTypeNames.ArrayProxy}>",
                     explicitDefault
                 );
+            case PointerArgumentKind.ArrayReference:
+                // The caller's proxy gets the array the kernel left in the parameter, for out as well
+                return shape.IsNullableValue
+                    ? new LauncherParameter(
+                        "ref",
+                        HostTypeNames.ArrayProxy + "?",
+                        $"ref global::System.Nullable<{HostTypeNames.ArrayProxy}>",
+                        null
+                    )
+                    : new LauncherParameter("ref", HostTypeNames.ArrayProxy, "ref " + HostTypeNames.ArrayProxy, null);
             case PointerArgumentKind.Reference:
                 return Plain(HostTypeNames.IntPtr, explicitDefault);
             case PointerArgumentKind.ShadowStruct:
