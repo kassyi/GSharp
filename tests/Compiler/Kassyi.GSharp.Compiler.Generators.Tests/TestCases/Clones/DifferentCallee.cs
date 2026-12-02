@@ -30,7 +30,7 @@ public static class Second
         {
             if (value > limit)
             {
-                total += Math.Max(value, 0);
+                total += Math.Sign(value);
             }
             else
             {

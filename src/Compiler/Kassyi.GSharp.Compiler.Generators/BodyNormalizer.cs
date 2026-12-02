@@ -3,8 +3,8 @@ namespace Kassyi.GSharp.Compiler.Generators;
 /// <summary>
 /// Turns the body of a method, constructor, accessor or local function into a token sequence that two copies of the
 /// same code share: trivia is dropped, and each parameter or local variable (also those of a lambda, a local function,
-/// a pattern, an <c>out var</c>, a <c>foreach</c>, a <c>for</c> and a <c>catch</c>) is replaced by its number in order
-/// of first use. Called methods, types, members and literals stay as written, so a different callee or constant
+/// a pattern, an <c>out var</c>, a <c>foreach</c>, a <c>for</c> and a <c>catch</c>, and the names of local
+/// functions) is replaced by its number in order of first use. Called methods, types, members and literals stay as written, so a different callee or constant
 /// is a different shape.
 /// </summary>
 internal static class BodyNormalizer
@@ -34,6 +34,9 @@ internal static class BodyNormalizer
                     break;
                 case CatchDeclarationSyntax catchDeclaration:
                     AddName(declared, catchDeclaration.Identifier);
+                    break;
+                case LocalFunctionStatementSyntax localFunction:
+                    AddName(declared, localFunction.Identifier);
                     break;
                 case AccessorDeclarationSyntax accessor
                     when accessor.Keyword.IsKind(SyntaxKind.SetKeyword)
@@ -115,20 +118,40 @@ internal static class BodyNormalizer
             expression = parenthesized.Expression;
         }
 
-        if (expression is not InvocationExpressionSyntax)
+        if (expression is not InvocationExpressionSyntax invocation || IsNameOf(invocation))
         {
             return false;
         }
 
-        var calls = 0;
-        foreach (var node in expression.DescendantNodesAndSelf())
+        // A callee that is itself reached through a call (a chain) is more than one step of work
+        foreach (var node in invocation.Expression.DescendantNodesAndSelf())
         {
             if (node is InvocationExpressionSyntax)
             {
-                calls++;
+                return false;
             }
         }
 
-        return calls == 1;
+        foreach (var argument in invocation.ArgumentList.Arguments)
+        {
+            if (!IsSimple(argument.Expression))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
+
+    // An argument that passes a value along without computing anything
+    private static bool IsSimple(ExpressionSyntax expression) => expression switch
+    {
+        IdentifierNameSyntax or LiteralExpressionSyntax or ThisExpressionSyntax or DefaultExpressionSyntax => true,
+        MemberAccessExpressionSyntax access => IsSimple(access.Expression),
+        InvocationExpressionSyntax invocation => IsNameOf(invocation),
+        _ => false,
+    };
+
+    private static bool IsNameOf(InvocationExpressionSyntax invocation) =>
+        invocation.Expression is IdentifierNameSyntax { Identifier.Text: "nameof" };
 }

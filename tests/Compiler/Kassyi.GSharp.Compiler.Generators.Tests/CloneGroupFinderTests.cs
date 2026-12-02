@@ -40,6 +40,24 @@ public class CloneGroupFinderTests
     }
 
     [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Find_CallWhoseArgumentIsASwitchExpression_IsNotAForwarder()
+    {
+        var groups = Find("ForwarderWithLogic.cs");
+
+        Assert.Equal(["ForwarderWithLogic.cs:First.Convert", "ForwarderWithLogic.cs:Second.Translate"], Assert.Single(groups));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Find_RenamedLocalFunction_IsTheSameGroup()
+    {
+        var groups = Find("LocalFunctionNames.cs");
+
+        Assert.Contains(["LocalFunctionNames.cs:First.Run", "LocalFunctionNames.cs:Second.Run"], groups, new SequenceComparer());
+    }
+
+    [Fact]
     [Scenario(TestScenario.SadPath)]
     public void Find_DifferentMemberName_AreNotGrouped()
     {
