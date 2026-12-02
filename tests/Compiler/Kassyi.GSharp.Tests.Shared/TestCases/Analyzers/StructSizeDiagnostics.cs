@@ -229,6 +229,14 @@ public static partial class StructSizeDiagnosticKernels
     {
         data[0] = pad[0];
     }
+
+    // Four `in` bytes beside a `ref float` (a type that is no byte): the by-value entry point is 32744 + 8 + 4 + 4 (epoch)
+    // = 32760 bytes, within the limit, and the by-address one with four pointers of 8 bytes is 32788, over it
+    [GpuKernel]
+    public static void InBytesBesideRefOfOtherTypeKernel(Longs32744 pad, ref float target, in byte a, in byte b, in byte c, in byte d)
+    {
+        target = pad[0] + a + b + c + d;
+    }
 }
 
 // 32,744 bytes, 8-byte aligned: with the 16-byte array header 32,760, which leaves room for the epoch alone
