@@ -11,9 +11,9 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Providers;
 [Category(TestCategory.Stdlib)]
 public class MegaKernelLaunchShapeTests
 {
-    // Both launches below are a product of 258 words: M = 1024, and a pass of both residue columns has 2048 points. On
-    // 3 SMs the rule takes the smallest block c with 2048 <= 2 * 3 * c, 512, and a grid of
-    // min(max(2, ceil(2048 / c)), 3) blocks: 2 at c = 1024, 3 at 768, 512 and 256.
+    // Both launches below are a product of 258 words: M = 1024. On 3 SMs the rule takes the smallest block c with
+    // 1024 <= 2 * 3 * c, 256, and a grid of min(max(2, ceil(2 * 1024 / c)), 3) blocks (the points of both residue
+    // columns): 2 at c = 1024, 3 at 768, 512 and 256.
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
     public void InverseSqrtMega_ThreeSmsDefaultRule_LaunchesWithRuleBlockAndGridDim()
@@ -24,7 +24,7 @@ public class MegaKernelLaunchShapeTests
             marginWords: 6,
             smCount: 3,
             candidateOverride: [],
-            expectedShape: new CooperativeMegaKernelLauncher.LaunchShape(512u, 3u, 8704u));
+            expectedShape: new CooperativeMegaKernelLauncher.LaunchShape(256u, 3u, 8704u));
     }
 
     // InverseSqrtMega must launch with the rule-clamped GridDim (up to DeviceSmCount), not a single block;
@@ -62,7 +62,7 @@ public class MegaKernelLaunchShapeTests
             targetBits: 3200,
             smCount: 3,
             candidateOverride: [],
-            expectedShape: new CooperativeMegaKernelLauncher.LaunchShape(512u, 3u, 8704u));
+            expectedShape: new CooperativeMegaKernelLauncher.LaunchShape(256u, 3u, 8704u));
     }
 
     // ReciprocalMega must launch with the rule-clamped GridDim (up to DeviceSmCount), not a single block;

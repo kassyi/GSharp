@@ -121,7 +121,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
     }
 
     // The inputs above at the block size the launcher's rule chooses (no override). (200, 16000, 3): M = 4096 with
-    // 3 SMs, so the rule takes the largest block that fits (8192 points of both residue columns > 2 * 3 * 768).
+    // 3 SMs, so the rule takes 768 threads (4096 <= 2 * 3 * 768).
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData(16, 1024, 0)]
@@ -228,20 +228,19 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
         }
     }
 
-    // The launch takes the block size of the rule on the points of both residue columns: with 3 SMs a product of 258
-    // words (M = 1024, 2048 points > 2 * 3 * 256) runs 512 threads (2048 <= 2 * 3 * 512) on
-    // min(max(2, 2048 / 512), 3) = 3 blocks, and one of 2430 words (M = 8192, 16384 points > 2 * 3 * 1024) the largest
-    // block that fits, on 3 blocks.
+    // The launch takes the block size of the rule: with 3 SMs a product of 258 words (M = 1024 <= 2 * 3 * 256) runs
+    // 256 threads on min(max(2, 2 * 1024 / 256), 3) = 3 blocks, and one of 2430 words (M = 8192 > 2 * 3 * 1024) the
+    // largest block that fits, on 3 blocks.
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
     //         CooperativeMegaKernelLauncher.cs:PrepareLaunchShape
-    //         `var blockDim = ChooseBlockDim(passPoints, effectiveSmCount, largestFitting, candidates);`
+    //         `var blockDim = ChooseBlockDim(transformLength, effectiveSmCount, largestFitting, candidates);`
     //         -> `largestFitting`
     // input: 258 words
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData(false, 258, 512)]
+    [InlineData(false, 258, 256)]
     [InlineData(false, 2430, 0)]
-    [InlineData(true, 258, 512)]
+    [InlineData(true, 258, 256)]
     [InlineData(true, 2430, 0)]
     public void PrepareLaunchShape_ThreeSms_ChoosesTheBlockSizeOfTheRule(
         bool isReciprocal, int requiredLen, int expectedBlockSize)
@@ -269,7 +268,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
     }
 
     // A single-candidate override must govern the launched block and grid dimensions, not fall back to the default
-    // rule (on 258 words with 3 SMs, the default rule takes 512 threads on 3 blocks for every override). The grid is
+    // rule (on 258 words with 3 SMs, the default rule takes 256 threads on 3 blocks for every override). The grid is
     // min(max(2, ceil(2048 / c)), 3) for the 2048 points of both residue columns.
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
     //         CooperativeMegaKernelLauncher.cs:PrepareLaunchShape

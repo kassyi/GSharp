@@ -127,8 +127,9 @@ public class MegaKernelNttShapeTests
             CooperativeMegaKernelLauncher.ChooseBlockDim(transformLength, smCount, largestFitting, candidates));
     }
 
-    // The grid of a pass that transforms all the residue columns: one block per B points of the columns together, at
-    // least one per column, at most one per multiprocessor. Expected values are min(max(K, ceil(K * M / B)), SMs).
+    // The grid of a pass that transforms all the residue columns (the block size rule sees one column, see
+    // ChooseBlockDim above): one block per B points of the columns together, at least one per column, at most one per
+    // multiprocessor. Expected values are min(max(K, ceil(K * M / B)), SMs).
     // mutant: CooperativeMegaKernelLauncher.cs:ComputeClampedGridDim `if (gridDim < (uint)residueCount)` -> `if (gridDim < 0u)`
     //         (input 2 columns of 64 points, 256 threads: 1 block instead of 2)
     // mutant: CooperativeMegaKernelLauncher.cs:ComputeClampedGridDim `(long)residueCount * transformLength`

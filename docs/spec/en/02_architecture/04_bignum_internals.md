@@ -299,14 +299,16 @@ one of three shapes (the syncs below are per transform, both columns together):
   up to 1024 threads asks for, since the size is fixed before the block size is chosen: 8704 bytes up to `2^22` points,
   17152 at `2^23` and `2^24`, 34048 at `2^25`. The kernels add 13072 bytes of static shared memory (12672 bytes for the tiles and 400 bytes of other buffers).
 - **Block size**: the launcher (`CooperativeMegaKernelLauncher.ChooseBlockDim`) takes the smallest candidate `c` of
-  1024 / 768 / 512 / 256 threads, at most the largest that fits an SM, with `2M <= 2 * SMs * c` (`2M`, the points of
-  both columns in one pass), and else the largest that fits. The grid is `min(max(2, ceil(2M / B)), SMs)`: at least one
-  block per column. Under that bound every block transforms its rows in one batch (a block gets at most `2c` points, one
-  butterfly per thread), so a larger block would only make more warps wait at each barrier and put
-  the same work on fewer SMs; above it the grid is capped at one block per SM and a larger block runs fewer batches.
-  The rule is a pure function of `M`, the SM count, the largest block that fits and the candidates; the result does
-  not depend on the block size. ModPow runs on one block and applies `ChooseBlockDim` with one SM (256 threads up to
-  256 points per column, 512 at 512, and the largest block that fits above, 768 on sm_86 with 78 registers per thread).
+  1024 / 768 / 512 / 256 threads, at most the largest that fits an SM, with `M <= 2 * SMs * c`, and else the largest
+  that fits. Under that bound every block transforms its rows in one batch (a block gets at most `2c` points, one
+  butterfly per thread), so a larger block would only make more warps wait at each barrier and put the same work on
+  fewer SMs; above it the grid is capped at one block per SM and a larger block runs fewer batches. A pass runs the
+  two residue columns one after the other, so a block holds the rows of one column at a time and the rule sees `M`,
+  not `2M` (measured: the rule on the points of both columns is no faster). The grid does count the columns,
+  `min(max(2, ceil(2M / B)), SMs)`: at least one block per column. The rule is a pure function of `M`, the SM count,
+  the largest block that fits and the candidates; the result does not depend on the block size. ModPow runs on one
+  block and applies `ChooseBlockDim` with one SM (256 threads up to 512 points, 512 at 1024, and the largest block that
+  fits above, 768 on sm_86 with 78 registers per thread).
 - **Registers**: a block of 1024 threads fits an SM only with at most 64 registers per thread (61 for the inverse square
   root, and 64 for the reciprocal: exactly the limit, with no margin). The occupancy test (`MegaKernelOccupancyTests`) asks the driver whether each mega-kernel
   fits with 1024 threads (ModPow with 768) at the least and the most shared memory, since the launcher otherwise

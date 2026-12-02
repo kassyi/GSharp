@@ -70,9 +70,9 @@ public class MegaKernelInverseSqrtTests
     }
 
     // The inputs above at the block size the launcher's rule chooses (no override): the smallest candidate c with
-    // 2M <= 2 * SMs * c (the points of both residue columns), else the largest that fits. (50, 8, 0) runs at 256
-    // threads on any GPU of 2 SMs or more and (60, 6, 0) on one of 4 SMs or more, (250, 8, 1) at 1024, (250, 8, 3) at
-    // 768, (600, 10, 3) and (8000, 4000, 3) at the largest block that fits.
+    // M <= 2 * SMs * c, else the largest that fits. (50, 8, 0) and (60, 6, 0) run at 256 threads on any GPU of 2 SMs
+    // or more, (250, 8, 1) at 1024, (250, 8, 3) at 512, (600, 10, 3) and (8000, 4000, 3) at the largest block that
+    // fits.
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData(16, 4, 0)]

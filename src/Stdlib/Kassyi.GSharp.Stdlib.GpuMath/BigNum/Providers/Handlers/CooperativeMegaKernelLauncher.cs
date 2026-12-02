@@ -321,10 +321,9 @@ internal static class CooperativeMegaKernelLauncher
     }
 
     /// <summary>
-    /// The block size of a cooperative mega-kernel for a pass of <paramref name="transformLength"/> points (the
-    /// points of all the residue columns together): the smallest candidate, at most <paramref name="largestFitting"/>,
-    /// with which every block still transforms its rows in one batch
-    /// (<c>transformLength &lt;= 2 * deviceSmCount * candidate</c>), or <paramref name="largestFitting"/>.
+    /// The block size of a cooperative mega-kernel for a transform of <paramref name="transformLength"/> points: the
+    /// smallest candidate, at most <paramref name="largestFitting"/>, with which every block still transforms its rows
+    /// in one batch (<c>transformLength &lt;= 2 * deviceSmCount * candidate</c>), or <paramref name="largestFitting"/>.
     /// </summary>
     internal static uint ChooseBlockDim(int transformLength, int deviceSmCount, uint largestFitting,
         ReadOnlySpan<int> candidates)
@@ -367,10 +366,10 @@ internal static class CooperativeMegaKernelLauncher
             ? CooperativeBlockSize.DefaultCandidates
             : overrideCandidates;
 
-        // One pass transforms all the residue columns, so the rule sees their points together; the shared memory
-        // holds the rows of one column and stays that of one transform.
-        var passPoints = NttWorkspaceBuffers.ResidueCount * transformLength;
-        var blockDim = ChooseBlockDim(passPoints, effectiveSmCount, largestFitting, candidates);
+        // A pass runs the residue columns one after the other, so a block holds the rows of one column at a time: the
+        // block size rule sees the points of one column (measured: the rule on the points of both columns is no
+        // faster), and only the grid counts the columns, with at least one block for each.
+        var blockDim = ChooseBlockDim(transformLength, effectiveSmCount, largestFitting, candidates);
         var gridDim = ComputeClampedGridDim(
             NttWorkspaceBuffers.ResidueCount, transformLength, blockDim, effectiveSmCount);
         return new LaunchShape(blockDim, gridDim, sharedMemBytes);
