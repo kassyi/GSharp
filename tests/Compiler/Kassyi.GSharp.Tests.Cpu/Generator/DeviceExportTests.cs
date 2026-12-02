@@ -165,7 +165,7 @@ public class DeviceExportTests
             "InternalNames.yml"));
         var hash = new Fnv1A64();
         var preludes = GSharpPreludeResources.Cuda + GSharpPreludeResources.Cpp +
-                       GSharpPreludeResources.CppStackThreads + names;
+                       GSharpPreludeResources.CppStackThreads + GSharpPreludeResources.StringView + names;
         foreach (var c in preludes.Where(static c => c != '\r'))
         {
             hash.Append(c);

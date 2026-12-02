@@ -100,6 +100,20 @@ internal static class CppTypeWriter
         {
             AppendStorageType(in context, typeSymbol);
         }
+        else if (parameterSymbol is not null && StackLinqParameterTypes.IsTemplated(parameterSymbol))
+        {
+            // A StackLinq query has no C++ name to write: the device function is a template over its type
+            context.Writer.Append(StackLinqParameterTypes.GetTypeParameterName(parameterSymbol));
+        }
+        else if (parameterSymbol is not null && StackLinqParameterTypes.IsLocalFunctionParameter(parameterSymbol))
+        {
+            context.Writer.Append("auto");
+        }
+        else if (typeSymbol is { SpecialType: SpecialType.System_String })
+        {
+            // A string parameter is a view of UTF-16 code units (StringView.hpp, added to a module that names it)
+            context.Writer.Append(GSharpInternalNames.Prelude.StringView);
+        }
         else if (isArray)
         {
             context.Writer.Append("GSharpArray<");

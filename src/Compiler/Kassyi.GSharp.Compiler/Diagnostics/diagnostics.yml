@@ -803,8 +803,8 @@
 
 - name: KernelParameterHasNoDeviceRepresentation
   id: GSH0112
-  title: "Kernel parameter type has no device representation"
-  messageFormat: "Parameter '{0}' of kernel '{1}' has the type '{2}', which holds references to managed objects and has no device representation. Pass the values the kernel reads, or structs, instead."
+  title: "Parameter type has no device representation"
+  messageFormat: "Parameter '{0}' of {1} has the type '{2}', which holds references to managed objects and has no device representation. Pass the values the code reads, or structs, instead."
   category: GSharpCompiler
   defaultSeverity: Error
   isEnabledByDefault: true
