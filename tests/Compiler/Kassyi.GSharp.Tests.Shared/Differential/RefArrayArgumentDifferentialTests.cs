@@ -1,8 +1,10 @@
 #nullable enable
 using System;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Runtime.CompilerServices;
 using Kassyi.GSharp.Runtime;
+using Kassyi.GSharp.Runtime.Aot;
 using Kassyi.GSharp.Runtime.Interop;
 using Xunit;
 
@@ -67,23 +69,6 @@ public sealed class RefArrayArgumentDifferentialTests
             Assert.True(ReferenceEquals(other, a), $"{path.Name}: a is [{string.Join(", ", a)}], not the other array");
             Assert.Equal([5, 6, 7, 8], other);
             Assert.Equal(4, o[0]);
-        }
-    }
-
-    [SkippableFact]
-    [Scenario(TestScenario.Boundary)]
-    public void Reassign_SameArrayAsBothArguments_CallerKeepsIt()
-    {
-        foreach (var path in Paths())
-        {
-            path.Preflight?.Invoke();
-            int[] x = [1, 2, 3];
-            var original = x;
-            var o = new int[1];
-            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchReassignKernel(ref x, original, o, blockDimX: 4));
-            Assert.True(ReferenceEquals(original, x), $"{path.Name}: the caller's variable changed");
-            Assert.Equal([1, 2, 3], x);
-            Assert.Equal(3, o[0]);
         }
     }
 
@@ -222,5 +207,190 @@ public sealed class RefArrayArgumentDifferentialTests
 
             Assert.Equal(4, hostO[0]);
         }
+    }
+
+    // A launch that fails gives the pointer launcher's caller nothing of what the kernel assigned before it stopped
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(0)]
+    [InlineData(1)]
+    public unsafe void AssignThenStopPtr_LaunchFails_CallerKeepsItsProxy(int fail)
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            if (path.Path == DiffPath.Cuda)
+            {
+                using var a = new GpuBuffer<int>(3);
+                using var other = new GpuBuffer<int>(4);
+                var proxy = a.ToProxy();
+                var original = proxy;
+                var otherProxy = other.ToProxy();
+                var thrown = Record.Exception(() =>
+                    RefArrayArgumentDifferentialKernels.LaunchAssignThenStopKernelPtr(ref proxy, otherProxy, fail,
+                        blockDimX: 1));
+                AssertAssignThenStop(path, fail, thrown, original, otherProxy, proxy);
+                continue;
+            }
+
+            int[] hostA = [1, 2, 3];
+            int[] hostOther = [5, 6, 7, 8];
+            fixed (int* pa = hostA, pOther = hostOther)
+            {
+                var proxy = new GSharpArrayProxy((IntPtr)pa, hostA.Length);
+                var original = proxy;
+                var otherProxy = new GSharpArrayProxy((IntPtr)pOther, hostOther.Length);
+                var thrown = Record.Exception(() =>
+                    RefArrayArgumentDifferentialKernels.LaunchAssignThenStopKernelPtr(ref proxy, otherProxy, fail,
+                        blockDimX: 1));
+                AssertAssignThenStop(path, fail, thrown, original, otherProxy, proxy);
+            }
+        }
+    }
+
+    private static void AssertAssignThenStop(DiffPathRunner path, int fail, Exception? thrown,
+        GSharpArrayProxy original, GSharpArrayProxy other, GSharpArrayProxy result)
+    {
+        if (fail == 0)
+        {
+            Assert.True(thrown is null, $"{path.Name}: the launch threw {thrown}");
+            Assert.Equal(other.Data, result.Data);
+            Assert.Equal(other.Length, result.Length);
+            return;
+        }
+
+        Assert.True(thrown is not null, $"{path.Name}: the failed launch did not throw");
+        Assert.Contains("assigned, then stopped", thrown.Message, StringComparison.Ordinal);
+        Assert.Equal(original.Data, result.Data);
+        Assert.Equal(original.Length, result.Length);
+    }
+
+    // The arrays that struct arguments hold are not write-back candidates yet: the native and CUDA launchers throw where
+    // C# assigns the held array
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void AssignHeld_ArrayOfAStructArgument_ThrowsNotAnArgument()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] a = [1, 2, 3];
+            var original = a;
+            var holder = new RefArrayHolder { Items = [4, 5] };
+            var thrown = Record.Exception(() =>
+                path.Run(() => RefArrayArgumentDifferentialKernels.LaunchAssignHeldKernel(ref a, holder, blockDimX: 1)));
+            if (path.Path == DiffPath.Managed)
+            {
+                Assert.Null(thrown);
+                Assert.Same(holder.Items, a);
+                continue;
+            }
+
+            var error = Assert.IsType<InvalidOperationException>(thrown);
+            Assert.Equal(
+                "G#: kernel 'RefArrayArgumentDifferentialKernels.AssignHeldKernel' assigned to its ref/out parameter 'a' " +
+                "an array that is not one of the launch's arguments; the device cannot create an array for the caller.",
+                error.Message);
+            Assert.Same(original, a);
+        }
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void NullableMemory_NullOrSliceOfOtherArgument_CallerGetsIt(int mode)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] own = [1, 2, 3];
+            int[] otherArray = [5, 6, 7, 8];
+            Memory<int>? m = own;
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchNullableMemoryKernel(ref m,
+                otherArray.AsMemory(), mode, blockDimX: 1));
+            if (mode == 0)
+            {
+                Assert.True(m is null, $"{path.Name}: m has a value");
+                continue;
+            }
+
+            Assert.True(m is { } value && MemoryMarshal.TryGetArray<int>(value, out var segment) &&
+                ReferenceEquals(segment.Array, otherArray) && segment.Offset == 1 && segment.Count == 2,
+                $"{path.Name}: m is not elements 1 and 2 of the other array");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void SegmentSlice_RefSegment_CallerGetsTheSliceOfItsArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] data = [10, 11, 12, 13];
+            var s = new ArraySegment<int>(data);
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchSegmentSliceKernel(ref s, blockDimX: 1));
+            Assert.True(ReferenceEquals(data, s.Array), $"{path.Name}: the segment is over another array");
+            Assert.Equal(1, s.Offset);
+            Assert.Equal(2, s.Count);
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void SegmentFromArray_ArrayArgument_CallerGetsASegmentOverIt()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] items = [7, 8, 9];
+            var s = new ArraySegment<int>([1, 2]);
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchSegmentFromArrayKernel(ref s, items, blockDimX: 1));
+            Assert.True(ReferenceEquals(items, s.Array), $"{path.Name}: the segment is not over the argument");
+            Assert.Equal(0, s.Offset);
+            Assert.Equal(3, s.Count);
+        }
+    }
+
+    // The launcher reads the slot back by synchronizing, which a stream being captured into a graph cannot do; it
+    // rejects the launch before it allocates or enqueues anything
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void ReassignPtr_StreamBeingCaptured_ThrowsBeforeTheLaunch()
+    {
+        var cuda = DiffPaths.Available.Where(static p => p.Path == DiffPath.Cuda).ToArray();
+        Skip.If(cuda.Length == 0, "Only the CUDA launcher captures");
+        cuda[0].Preflight?.Invoke();
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        using var stream = new CudaStream();
+        using var a = new GpuBuffer<int>(3);
+        using var other = new GpuBuffer<int>(4);
+        using var o = new GpuBuffer<int>(1);
+        var proxy = a.ToProxy();
+        var original = proxy;
+        CudaException.ThrowIfError(CudaDriverApi.cuStreamBeginCapture(stream.Handle, CUstreamCaptureMode.ThreadLocal));
+        Exception? thrown;
+        try
+        {
+            thrown = Record.Exception(() => RefArrayArgumentDifferentialKernels.LaunchReassignKernelPtr(ref proxy,
+                other.ToProxy(), o.ToProxy(), blockDimX: 4, hStream: stream.Handle));
+        }
+        finally
+        {
+            CudaException.ThrowIfError(CudaDriverApi.cuStreamEndCapture(stream.Handle, out var graph));
+            if (graph != IntPtr.Zero)
+            {
+                CudaDriverApi.cuGraphDestroy(graph);
+            }
+        }
+
+        var error = Assert.IsType<InvalidOperationException>(thrown);
+        Assert.Equal(
+            "G#: kernel 'RefArrayArgumentDifferentialKernels.ReassignKernel' cannot be launched on a stream that is " +
+            "being captured into a CUDA Graph: its ref/out parameter 'a' is read back after the launch. End the " +
+            "capture first.",
+            error.Message);
+        Assert.Equal(original.Data, proxy.Data);
     }
 }

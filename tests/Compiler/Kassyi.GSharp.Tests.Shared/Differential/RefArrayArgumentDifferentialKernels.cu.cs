@@ -73,4 +73,56 @@ public static partial class RefArrayArgumentDifferentialKernels
     {
         s = s.Slice(1, 2);
     }
+
+    /// <summary>Assigns <paramref name="other"/>, then every thread stops when <paramref name="fail"/> is not 0.</summary>
+    [GpuKernel]
+    public static void AssignThenStopKernel(ref int[] a, int[] other, int fail)
+    {
+        a = other;
+        if (fail != 0)
+        {
+            throw new InvalidOperationException("assigned, then stopped");
+        }
+    }
+
+    /// <summary>Assigns an array that a struct argument holds, which the launchers do not find yet.</summary>
+    [GpuKernel]
+    public static void AssignHeldKernel(ref int[] a, RefArrayHolder holder)
+    {
+        a = holder.Items;
+    }
+
+    /// <summary><paramref name="mode"/> 0 assigns <see langword="null"/>, 1 elements 1 and 2 of <paramref name="other"/>.</summary>
+    [GpuKernel]
+    public static void NullableMemoryKernel(ref Memory<int>? m, Memory<int> other, int mode)
+    {
+        if (mode == 0)
+        {
+            m = null;
+        }
+        else
+        {
+            m = other.Slice(1, 2);
+        }
+    }
+
+    /// <summary>Narrows the segment to its elements 1 and 2.</summary>
+    [GpuKernel]
+    public static void SegmentSliceKernel(ref ArraySegment<int> s)
+    {
+        s = s.Slice(1, 2);
+    }
+
+    /// <summary>The segment gets the whole of <paramref name="items"/>.</summary>
+    [GpuKernel]
+    public static void SegmentFromArrayKernel(ref ArraySegment<int> s, int[] items)
+    {
+        s = items;
+    }
+}
+
+/// <summary>A struct argument that holds an array.</summary>
+public struct RefArrayHolder
+{
+    public int[] Items;
 }

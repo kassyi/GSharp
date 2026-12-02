@@ -26,8 +26,11 @@ internal static class KernelLaunchEmitter
     /// copy-back, and every launcher of the checked build in SynchronizeAndThrowIfLaunchError, which neither
     /// synchronizes nor reads while the stream is being captured. Such a launcher owns its launch epoch until it reads
     /// the record or the launch ends (LaunchErrorRecords).
+    /// A Ptr launcher with a <c>ref</c> / <c>out</c> array that the kernel may assign reads it as well: it synchronizes
+    /// to read the slot back, and must not give the caller what a failed launch left in it.
     /// </summary>
-    internal static bool ReadsOwnRecord(bool isDevicePtr, bool isCheckedBuild) => isCheckedBuild || !isDevicePtr;
+    internal static bool ReadsOwnRecord(bool isDevicePtr, bool isCheckedBuild, in KernelHostModel kernel) =>
+        isCheckedBuild || !isDevicePtr || ArrayReferenceWriteBack.HasSlots(kernel);
 
     internal enum CopyDirection
     {
@@ -106,6 +109,7 @@ internal static class KernelLaunchEmitter
             CudaTwoFormsLaunchEmitter.WriteDynamicSelection(writer, kernel, plan);
         }
 
+        ArrayReferenceWriteBack.WriteCudaCaptureCheck(writer, kernel.Host);
         WriteParameterMarshals(writer, plan, isDevicePtr);
         AutoResultEmitter.WriteCudaMarshal(writer, kernel.Host, kernel.Host.Parameters.Length);
         // The epoch is the last slot, the grid scratch the one before it
@@ -152,6 +156,8 @@ internal static class KernelLaunchEmitter
     private static PostLaunchRead DecidePostLaunchRead(bool isDevicePtr, bool isCheckedBuild,
         in KernelHostModel kernel) =>
         isCheckedBuild ? PostLaunchRead.CheckedSynchronizeAndRead
+        // The read-back of a slot has synchronized the stream (ArrayReferenceWriteBack)
+        : isDevicePtr && ArrayReferenceWriteBack.HasSlots(kernel) ? PostLaunchRead.ReadRecord
         : isDevicePtr ? PostLaunchRead.None
         : CopyBackAlwaysSynchronizes(kernel) ? PostLaunchRead.ReadRecord
         : PostLaunchRead.SynchronizeAndReadRecord;

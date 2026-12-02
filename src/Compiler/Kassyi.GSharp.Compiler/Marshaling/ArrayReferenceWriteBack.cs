@@ -27,6 +27,31 @@ internal static class ArrayReferenceWriteBack
     /// <summary>The bytes of the slot of <paramref name="shape"/>: a <c>GSharpArray</c>, or a <c>Nullable</c> of one.</summary>
     public static int SlotBytes(in KernelParameterShape shape) => shape.IsNullableValue ? 24 : 16;
 
+    /// <summary>Whether <paramref name="kernel"/> has a parameter that goes through a slot.</summary>
+    public static bool HasSlots(in KernelHostModel kernel) =>
+        kernel.Parameters
+            .AsStackEnumerable()
+            .Any(static shape => shape.IsArrayReference);
+
+    // ArrayReferenceMatch.ThrowIfCapturing(hStream, "<kernel>", "<first slot parameter>");
+    /// <summary>
+    /// Rejects a CUDA launch with a slot on a stream that is being captured into a CUDA graph, before anything is
+    /// allocated: the launcher synchronizes to read the slot back, and a captured copy would record the address of a
+    /// buffer on the launcher's stack.
+    /// </summary>
+    public static void WriteCudaCaptureCheck(SourceWriter writer, in KernelHostModel kernel)
+    {
+        foreach (var shape in kernel.Parameters)
+        {
+            if (shape.IsArrayReference)
+            {
+                writer.AppendLine(
+                    $"{Match}.ThrowIfCapturing(hStream, {Literal(kernel.MessageName)}, {Literal(shape.Name)});");
+                return;
+            }
+        }
+    }
+
     /// <summary>Plans the write-back of every <see cref="KernelParameterKind.ArrayReference"/> of <paramref name="kernel"/>.</summary>
     public static ImmutableArray<ArrayReferenceTarget> Plan(in KernelHostModel kernel)
     {

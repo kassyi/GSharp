@@ -38,6 +38,26 @@ public static class ArrayReferenceMatch
     }
 
     /// <summary>
+    /// Throws when <paramref name="stream"/> is being captured into a CUDA graph: a launch that hands an assigned array
+    /// back synchronizes to read it, and a captured copy would record the address of a buffer that ends with the
+    /// launcher.
+    /// </summary>
+    /// <param name="stream">The stream of the launch.</param>
+    /// <param name="kernel">The kernel as the user wrote it.</param>
+    /// <param name="parameter">The parameter that the launcher reads back.</param>
+    /// <exception cref="InvalidOperationException">The stream is being captured.</exception>
+    public static void ThrowIfCapturing(IntPtr stream, string kernel, string parameter)
+    {
+        CudaException.ThrowIfError(CudaDriverApi.cuStreamIsCapturing(stream, out var captureStatus));
+        if (captureStatus != CUstreamCaptureStatus.None)
+        {
+            throw new InvalidOperationException(
+                $"G#: kernel '{kernel}' cannot be launched on a stream that is being captured into a CUDA Graph: its " +
+                $"ref/out parameter '{parameter}' is read back after the launch. End the capture first.");
+        }
+    }
+
+    /// <summary>
     /// Creates the exception of a kernel that assigned to its <c>ref</c> or <c>out</c> array parameter an array that is
     /// none of the launch's arguments.
     /// </summary>
