@@ -10,12 +10,17 @@
 #   occurrences:  every node the C++ writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
+<<<<<<< HEAD
   Kernel: 4409
   DeviceFunction: 1241
+=======
+  Kernel: 4411
+  DeviceFunction: 1243
+>>>>>>> origin/main
   SuspendingDeviceFunction: 455
   Iterator: 120
 reasons:
-  None: 98
+  None: 101
   IrNotBuilt: 0
   StrykerMutant: 1
   SplitCall: 11
@@ -129,4 +134,4 @@ occurrences:
   - {key: "NativePlain:IrLocalDeclaration/Type:String", count: 1}
   - {key: "NativePlain:IrVariableReference/Declaration", count: 1}
   - {key: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
-eligible: 98
+eligible: 101

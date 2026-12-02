@@ -42,12 +42,7 @@ async function checkReportAfterPoll(fixture: QueueFixture, port: number): Promis
     );
     a.close();
     // The observation of the processes reads the process table (PowerShell on Windows): seconds on a busy machine
-    const freed = await waitFor(
-      port,
-      "the slot of the ended command is free",
-      (s) => (s.used === 0 ? s : undefined),
-      30000,
-    );
+    const freed = await waitFor(port, "the slot of the ended command is free", (s) => (s.used === 0 ? s : undefined));
     return { requestA, id: Number(granted.id), b, freed };
   };
 

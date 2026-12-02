@@ -114,12 +114,34 @@ export function exchange(socket: net.Socket, message: ClientMessage): Promise<In
   });
 }
 
+/** Hooks for testing `SchedulerLauncher.start` without spawning WMI or child processes. */
+export interface SchedulerLauncherHooks {
+  openLog?: (logPath: string, flags: string) => number;
+  closeLog?: (fd: number) => void;
+  startThroughWmi?: (args: string[], stateDirectory: string, logPath: string) => boolean;
+  spawnChild?: typeof spawn;
+  /** The platform whose log-sharing rules apply (default process.platform). */
+  platform?: NodeJS.Platform;
+}
+
 /** The scheduler of an endpoint, started on demand. */
 export class SchedulerLauncher {
   readonly endpoint: Endpoint;
+  private readonly openLog: (logPath: string, flags: string) => number;
+  private readonly closeLog: (fd: number) => void;
+  private readonly startThroughWmi: (args: string[], stateDirectory: string, logPath: string) => boolean;
+  private readonly spawnChild: typeof spawn;
+  private readonly platform: NodeJS.Platform;
+  /** The last code of a log open that start() let pass, for the error of a connect that never succeeds. */
+  private lastBusyCode: string | null = null;
 
-  constructor(endpoint: Endpoint) {
+  constructor(endpoint: Endpoint, hooks: SchedulerLauncherHooks = {}) {
     this.endpoint = endpoint;
+    this.openLog = hooks.openLog ?? fs.openSync;
+    this.closeLog = hooks.closeLog ?? fs.closeSync;
+    this.startThroughWmi = hooks.startThroughWmi ?? SchedulerLauncher.startThroughWmi;
+    this.spawnChild = hooks.spawnChild ?? spawn;
+    this.platform = hooks.platform ?? process.platform;
   }
 
   /** Connects, starting the scheduler when none listens, for up to 15 seconds. */
@@ -144,7 +166,9 @@ export class SchedulerLauncher {
         }
       }
       if (Date.now() > deadline) {
-        throw new Error(`could not reach or start the scheduler on 127.0.0.1:${endpoint.port}`);
+        const busy =
+          this.lastBusyCode === null ? "" : ` (the last open of server.log failed with ${this.lastBusyCode})`;
+        throw new Error(`could not reach or start the scheduler on 127.0.0.1:${endpoint.port}${busy}`);
       }
       await delay(200);
     }
@@ -186,7 +210,7 @@ export class SchedulerLauncher {
   }
 
   /** Starts the scheduler detached in the state directory (never a worktree), its output appended to server.log. */
-  private start(): void {
+  start(): void {
     const endpoint = this.endpoint;
     const stateDirectory = resolveStateDirectory();
     fs.mkdirSync(stateDirectory, { recursive: true });
@@ -218,18 +242,38 @@ export class SchedulerLauncher {
     if (configPath) {
       args.push("--config", configPath);
     }
-    if (process.platform === "win32" && SchedulerLauncher.startThroughWmi(args, stateDirectory, logPath)) {
+    if (process.platform === "win32" && this.startThroughWmi(args, stateDirectory, logPath)) {
       return;
     }
-    const logFd = fs.openSync(logPath, "a");
-    const child = spawn(process.execPath, args, {
-      cwd: stateDirectory,
-      detached: true,
-      stdio: ["ignore", logFd, logFd],
-      windowsHide: true,
-    });
-    child.unref();
-    fs.closeSync(logFd);
+    let logFd: number;
+    try {
+      logFd = this.openLog(logPath, "a");
+    } catch (error) {
+      const code = errorCode(error);
+      // Only Windows shares a log like this: a sharing violation arrives as EBUSY or EPERM (a read-only file also
+      // arrives as EPERM there; it is retried until connectOrStart's limit, and the last code is in its error).
+      // Anywhere else, or for EACCES, the file or folder really cannot be written and the error says so at once.
+      if (this.platform === "win32" && (code === "EBUSY" || code === "EPERM")) {
+        // A concurrent client's WMI launch (`cmd.exe >> server.log`) or starting scheduler still holds the log;
+        // let connectOrStart keep polling and retry start() later instead of failing immediately.
+        this.lastBusyCode = code;
+        prefix(`could not open ${logPath} (${code}): another starting scheduler holds the log`);
+        return;
+      }
+      throw error;
+    }
+    this.lastBusyCode = null;
+    try {
+      const child = this.spawnChild(process.execPath, args, {
+        cwd: stateDirectory,
+        detached: true,
+        stdio: ["ignore", logFd, logFd],
+        windowsHide: true,
+      });
+      child.unref();
+    } finally {
+      this.closeLog(logFd);
+    }
   }
 
   /**

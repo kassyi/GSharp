@@ -41,7 +41,7 @@ public class GpuBigIntApproximateInverseSqrtTests(ITestOutputHelper output)
     // The approximate inverse root x of a normalized operand (bit length 32n or 32n - 1) is never above
     // floor(2^B / sqrt(a)) and at most ApproximateInverseSqrtMaxError below it; the oracle is
     // floor(2^B / sqrt(a)) = isqrt(floor(2^(2B) / a)). ApproximateInverseSqrt always uses the mega-kernel.
-    // mutant: GpuBigIntDivRem.Sqrt.cs:87 `CalculateNewtonRaphsonIterationCount(CurrentBits, targetBits)` -> `... - 2`
+    // mutant: GpuBigIntDivRem.Sqrt.cs:PrepareInverseSqrt `CalculateNewtonRaphsonIterationCount(CurrentBits, targetBits)` -> `... - 2`
     //         (38 of the 73 rows fail, n = 2 and 7 among them; the line is in the PrepareInverseSqrt shared by
     //         InverseSqrt, so the mutant changes its iteration count as well; one fewer survives: the count keeps a
     //         spare iteration)
@@ -74,7 +74,7 @@ public class GpuBigIntApproximateInverseSqrtTests(ITestOutputHelper output)
     // floor comes back unchanged (the exact InverseSqrtMega corrects the same guess to the floor, see
     // GpuBigIntDivRemTests.InverseSqrtMega_HandBuiltGuessWithoutIterations_IsCorrectedToExactFloor). Without this
     // test, running the correction on the approximate path would pass every other test.
-    // mutant: KernelAdvancedMathHandler.cs:211 `correctsToFloor: false` -> `true` (the guess is corrected to the floor)
+    // mutant: KernelAdvancedMathHandler.cs:ApproximateInverseSqrtMega `correctsToFloor: false` -> `true` (the guess is corrected to the floor)
     [SkippableFact]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.HappyPath)]

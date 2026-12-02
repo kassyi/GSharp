@@ -28,10 +28,10 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
 
     // The golden cases run on the GPU give the same width and Y in every stage and the same x~ as the Python model.
     // Only an equality per stage shows a wrong intermediate stage; the final x~ alone can hide it.
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:57 `words - words / 2 + 1` -> `words - words / 2`
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:172 `-(32 * residualWords + 1)` -> `-(32 * residualWords +
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:InverseSqrtDoublingSchedule `words - words / 2 + 1` -> `words - words / 2`
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:RunInverseSqrtDoublingStage `-(32 * residualWords + 1)` -> `-(32 * residualWords +
     //         (words == finalWords ? 1 : 2))` (an intermediate stage)
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:182 `Math.Max(2, words - words / 2)` -> `... - 1`
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:InverseSqrtDoublingResidualWords `Math.Max(2, words - words / 2)` -> `... - 1`
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
     [MemberData(nameof(InverseSqrtDoublingReference.GoldenCases), MemberType = typeof(InverseSqrtDoublingReference))]
@@ -81,8 +81,8 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
     // T1Y: the last Y is within ProvenBound of floor(Y*), Y* = 2^(B + 32 p_K - E) / sqrt(A): an error in an
     //      intermediate stage that the final shift hides still shows here.
     // T1: x~ is within ProvenBound of floor(x*), x* = 2^B / sqrt(A).
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:57 `words - words / 2 + 1` -> `words - words / 2` (R, T1Y, T1)
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:172 `-(32 * residualWords + 1)` -> `-(32 * residualWords +
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:InverseSqrtDoublingSchedule `words - words / 2 + 1` -> `words - words / 2` (R, T1Y, T1)
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:RunInverseSqrtDoublingStage `-(32 * residualWords + 1)` -> `-(32 * residualWords +
     //         (words == finalWords ? 1 : 2))` (R, T1Y, T1)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
@@ -149,7 +149,7 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
     // A first Y 2^24 above floor(Y*) at 2 words makes the first D negative, which the initial guess (never above the
     // root) does not reach: the offset representation of D and of Yt·D must still give the model's stages bit for bit.
     // The start is outside the premise of the proof, so x~ is held to ApproximateInverseSqrtMaxError only.
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:151 and :168 D unsigned: `residualShift + 32 * residualWords - 1`
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:RunInverseSqrtDoublingStage D unsigned: `residualShift + 32 * residualWords - 1`
     //         -> `64 * words + 60 - 32 * padWords` and `ShiftAndResize(yTop, 32 * residualWords - 1, offset)` ->
     //         `offset.Clear()` (the first stage differs)
     [SkippableTheory]
@@ -184,8 +184,8 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
 #if DEBUG
     // Debug builds check |D| < 2^(32 dw - 1) on the device. With Y = 0 the first stage has D = 2^64, which does not fit
     // in dw = 2 words with the offset: the stage readback throws OverflowException, and the error is reported once.
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:156 `CheckFitsBits(...)` removed (no exception)
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:182 `Math.Max(2, words - words / 2)` -> `... - 1` (the golden
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:RunInverseSqrtDoublingStage `CheckFitsBits(...)` removed (no exception)
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:InverseSqrtDoublingResidualWords `Math.Max(2, words - words / 2)` -> `... - 1` (the golden
     //         and normalized inputs throw)
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
@@ -207,7 +207,7 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
     // model gives D = -1 or -(2^32 + 1) in the last or an intermediate stage); the first-Y test reaches D < 0 only in
     // the first stage. The stages follow the model, x~ is within one of the floor, and SqrtFloor of an operand with
     // these top words is the floor.
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:151 `residualShift + 32 * residualWords - 1` ->
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:RunInverseSqrtDoublingStage `residualShift + 32 * residualWords - 1` ->
     //         `64 * words + 60 - 32 * padWords` (D without its offset: the negative D differs)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
@@ -257,7 +257,7 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
     // exact search found: relative error 2^-29.67809, just inside the provable bound 5*2^-32 (2^-29.67807) that the
     // proof assumes. The stages follow the model, the model's D keeps its spare bits, and x~ stays within one of the
     // floor.
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:104 word 0 and :105 word 1 swapped (every stage differs)
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:WriteInverseSqrtDoublingFirstY word 0 and :WriteInverseSqrtDoublingFirstY word 1 swapped (every stage differs)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(2)]
@@ -315,10 +315,10 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
 
     // A-P1: for any final width p_K >= 3, every stage agrees bit for bit with RunTo, and |Y_K - floor(Y*(p_K))| <= 2
     // (the integer form of the 5/4 + 2^-21 bound for stages of at least three words).
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:247 `+ finalWords + 1` -> `+ finalWords`
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:Rent `+ finalWords + 1` -> `+ finalWords`
     //         (ArgumentOutOfRangeException)
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:104 word 0 and :105 word 1 swapped (first stage differs)
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:113 `y.NumWords` -> `operand.NumWords + 1` (finalWords < n + 2)
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:WriteInverseSqrtDoublingFirstY word 0 and :WriteInverseSqrtDoublingFirstY word 1 swapped (first stage differs)
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:RunInverseSqrtDoublingStages `y.NumWords` -> `operand.NumWords + 1` (finalWords < n + 2)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [MemberData(nameof(AnyFinalWidthInputs))]
@@ -347,7 +347,7 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
     }
 
     // A final width below 3 is outside the schedule's domain and throws ArgumentOutOfRangeException.
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:38 `ThrowIfLessThan(finalWords, 3)` ->
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:InverseSqrtDoublingSchedule `ThrowIfLessThan(finalWords, 3)` ->
     //         `ThrowIfLessThan(finalWords, 2)`
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
@@ -362,8 +362,8 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
     }
 
     // A first Y of 2^64 does not fit in the top two words of y and throws ArgumentOutOfRangeException.
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:87 `firstY.GetBitLength() > 64` -> `firstY.GetBitLength() > 65`
-    //         (the conversion at :105 throws OverflowException instead)
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:InverseSqrtDoublingStagesForTest `firstY.GetBitLength() > 64` -> `firstY.GetBitLength() > 65`
+    //         (the conversion at :WriteInverseSqrtDoublingFirstY throws OverflowException instead)
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void InverseSqrtDoublingStages_FirstYAbove64Bits_ThrowsArgumentOutOfRangeException()
@@ -460,8 +460,8 @@ public class GpuBigIntInverseSqrtDoublingCpuFallbackTests
     // In CPU fallback mode the switch is taken as well, and every step of the doubling runs through the BigInteger
     // branches of the host helpers. SqrtFloorCorrection then writes the exact root, so the stages are compared with the
     // model here, and Sqrt is the floor.
-    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:172 `-(32 * residualWords + 1)` -> `-(32 * residualWords + 2)`
-    // mutant: GpuBigIntDivRem.Sqrt.cs:127 `root.NumWords > workspace.SqrtPrecisionDoublingThresholdWords` -> `false`
+    // mutant: GpuBigIntDivRem.InverseSqrtDoubling.cs:RunInverseSqrtDoublingStage `-(32 * residualWords + 1)` -> `-(32 * residualWords + 2)`
+    // mutant: GpuBigIntDivRem.Sqrt.cs:SqrtFloor `root.NumWords > workspace.SqrtPrecisionDoublingThresholdWords` -> `false`
     //         (Sqrt counts no doubling run)
     [Theory]
     [Scenario(TestScenario.Boundary)]

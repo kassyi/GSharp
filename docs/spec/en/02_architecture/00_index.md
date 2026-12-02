@@ -24,6 +24,8 @@ This section details the inner workings of the transpilation engine, binary veri
   Architecture and compilation strategy for arbitrary-precision arithmetic (`GpuBigInt`, `GpuBigFloat`) and lazy expression evaluation.
 - **[2.5 Barrier Uniformity Analysis](05_uniformity_analysis.md)**
   How the analyzer decides which values, branches and memory may differ between threads, and which barriers only some threads reach.
+- **[2.6 Intermediate Representation](06_intermediate_representation.md)**
+  A map of the compiler's IR: why it exists, the passes in order, where to start reading each one, and how it is tested.
 
 ## See also
 

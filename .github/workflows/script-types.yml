@@ -3,6 +3,8 @@ name: Script types
 # Type-checks the TypeScript scripts (scripts/**/*.ts) with tsc, checks the frontmatter of the agent rule files, and
 # runs the self-tests of the job queue and the GPU lock on Ubuntu and Windows. Node runs the scripts as they are by
 # stripping the types, so a type error would otherwise only show when the code runs. It needs no .NET build, only Node.
+# The self-tests also read the justfile, job-queue.config.json, and the test projects (their GSharpTargetDialect),
+# so a change to one of those runs them too.
 on:
   push:
     branches: ["main"]
@@ -12,6 +14,9 @@ on:
       - "AGENTS.md"
       - "CLAUDE.md"
       - ".github/workflows/script-types.yml"
+      - "justfile"
+      - "job-queue.config.json"
+      - "tests/**/*.csproj"
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
@@ -20,6 +25,9 @@ on:
       - "AGENTS.md"
       - "CLAUDE.md"
       - ".github/workflows/script-types.yml"
+      - "justfile"
+      - "job-queue.config.json"
+      - "tests/**/*.csproj"
 
 permissions:
   contents: read
@@ -53,6 +61,7 @@ jobs:
       - name: Install just
         shell: bash
         env:
+          GH_TOKEN: ${{ github.token }}
           JUST_VERSION: "1.49.0"
           JUST_SHA256_LINUX: 05eb2f068b641b06e5b318796c2e27d4dcca608e65b34329a08c1b9f582611bd
           JUST_SHA256_WINDOWS: 657338772efd17a31d67285bb5ed691da87741e44311c0366273c6cb7d913b15
@@ -65,7 +74,12 @@ jobs:
           fi
           dir="$RUNNER_TEMP/just"
           mkdir -p "$dir"
-          curl -fsSL -o "$dir/$asset" "https://github.com/casey/just/releases/download/$JUST_VERSION/$asset"
+          # Through gh with the job token: anonymous downloads from the ubuntu runners were refused (HTTP 618)
+          for attempt in 1 2 3; do
+            gh release download "$JUST_VERSION" --repo casey/just --pattern "$asset" --dir "$dir" --clobber && break
+            [ "$attempt" = 3 ] && exit 1
+            sleep $((attempt * 10))
+          done
           echo "$sum  $dir/$asset" | sha256sum -c -
           if [ "$RUNNER_OS" = "Windows" ]; then unzip -q "$dir/$asset" just.exe -d "$dir"; else tar -xzf "$dir/$asset" -C "$dir" just; fi
           echo "$dir" >> "$GITHUB_PATH"

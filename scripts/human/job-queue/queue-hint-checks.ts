@@ -241,7 +241,7 @@ function checkHere(assert: AssertModule): void {
 }
 
 /** What `body` writes to stderr, kept off the console. */
-async function stderrOf(body: () => Promise<void>): Promise<string> {
+async function stderrOf(body: (said: () => string) => Promise<void>): Promise<string> {
   const write = process.stderr.write;
   let text = "";
   process.stderr.write = ((chunk: string | Uint8Array) => {
@@ -249,7 +249,7 @@ async function stderrOf(body: () => Promise<void>): Promise<string> {
     return true;
   }) as typeof process.stderr.write;
   try {
-    await body();
+    await body(() => text);
   } finally {
     process.stderr.write = write;
   }
@@ -319,7 +319,8 @@ async function checkWorktreeChange(assert: AssertModule): Promise<void> {
       };
       const plugins = new PluginHost([plugin], [undefined], process.cwd(), () => {});
       const host = new FakeHost();
-      const text = await stderrOf(async () => {
+      const line = /j8739: the worktree changed after it was queued \(\d\d:\d\d\); it builds what is there now/;
+      const text = await stderrOf(async (said) => {
         void new QueuedRun(
           { ...options },
           { weight: 1, pin: null, before: null },
@@ -346,13 +347,21 @@ async function checkWorktreeChange(assert: AssertModule): Promise<void> {
         if (expected === 2) {
           await until("both digests were taken", () => calls.length === 2);
         }
-        await new Promise((resolve) => setTimeout(resolve, 50));
+        if (told) {
+          await until(
+            "the worktree notice is printed",
+            () => line.test(said()),
+            () => JSON.stringify(said()),
+          );
+        } else {
+          // Negative: no notice comes in a short window after the digests were taken
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        }
         delete process.env[DigestVariable];
         accepted.socket.destroy();
         // The client notices the drop and tries to come back (to a host that never connects): keep its note here
-        await new Promise((resolve) => setTimeout(resolve, 100));
+        await until("the client tries to come back", () => host.connects.length === 2);
       });
-      const line = /j8739: the worktree changed after it was queued \(\d\d:\d\d\); it builds what is there now/;
       assert.strictEqual(line.test(text), told, `case ${index}: the notice`);
       // A GPU holder takes none (its turn did), nor does a job whose first digest had not come when it was granted
       assert.strictEqual(calls.length, expected, `case ${index}: the digests taken`);

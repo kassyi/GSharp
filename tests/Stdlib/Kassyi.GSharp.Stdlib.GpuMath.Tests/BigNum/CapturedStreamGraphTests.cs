@@ -111,7 +111,7 @@ public sealed partial class CapturedStreamGraphTests : IDisposable
         Assert.Equal(0, allocated);
     }
 
-    // mutant: CapturedStreamGraph.cs:292 `_manager.ReturnDeferred(_captured.Buffers);`
+    // mutant: CapturedStreamGraph.cs:Dispose `_manager.ReturnDeferred(_captured.Buffers);`
     // -> omitted (DeferredBuffers stays high)
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
@@ -190,7 +190,7 @@ public sealed partial class CapturedStreamGraphTests : IDisposable
         Assert.Equal((start.DeferredBuffers, start.LiveBuffers), (end.DeferredBuffers, end.LiveBuffers));
     }
 
-    // mutant: CapturedStreamGraph.cs:284 `using (Workspace.ActivateContext())`
+    // mutant: CapturedStreamGraph.cs:Dispose `using (Workspace.ActivateContext())`
     // -> omitted (pool thread lacks isolated context)
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
@@ -330,7 +330,7 @@ public sealed class CapturedStreamGraphCpuFallbackTests
 
     // When original is already an AggregateException, ThrowIfCleanupFailed must preserve it intact at
     // InnerExceptions[0] rather than flattening its inner exceptions.
-    // mutant: CapturedStreamGraph.cs:371 `errors.Insert(0, original);`
+    // mutant: CapturedStreamGraph.cs:ThrowIfCleanupFailed `errors.Insert(0, original);`
     // -> flattened into aggregate.InnerExceptions (InnerExceptions[0] is no longer original)
     [Fact]
     [Scenario(TestScenario.Boundary)]

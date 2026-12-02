@@ -22,9 +22,23 @@ import { ProbeChecks } from "./server-probe-checks.ts";
 import { SharedServerChecks } from "./server-shared-checks.ts";
 import { ClientChecks } from "./self-test-client.ts";
 import { ShareClientChecks } from "./client-share-checks.ts";
+import { ProcessTable } from "./system.ts";
 import { gitBashPath, quoteArgument } from "./shell.ts";
 import { MachineProfile, MinimumSlots } from "./machine.ts";
-import { delay, firstTestPort, stopChild, QueueFixture, registration } from "./self-test-support.ts";
+import {
+  delay,
+  exitsOf,
+  firstTestPort,
+  getSelfTestWaitMs,
+  parseSelfTestWaitMs,
+  runWithOverallTimeout,
+  SelfTestWaitEnvVar,
+  setSelfTestWaitMs,
+  stopAndWait,
+  stopChild,
+  QueueFixture,
+  registration,
+} from "./self-test-support.ts";
 import { checkPlacementAndDependencies } from "./self-test-dependencies.ts";
 import { checkGpuTurnsEndToEnd, checkRegrant, checkStart, checkWait } from "./self-test-parts.ts";
 import { checkReconnects } from "./self-test-reconnect.ts";
@@ -34,12 +48,12 @@ import { checkView } from "./self-test-view.ts";
 import { checkLib } from "./lib-checks.ts";
 import { checkPlugins } from "./plugin-checks.ts";
 import { runPluginChecks } from "./plugin-host.ts";
+import { SelfTestWaitChecks } from "./self-test-wait-checks.ts";
 
-// How long a test waits for the slot of a lost client to come back: the orphan poll reads the processes through
-// PowerShell on Windows, which can take seconds on a busy machine (a CI runner)
-const OrphanReleaseMs = 30000;
-/** How long a waiting run may take to print its queued line (it prints it as soon as the scheduler answers). */
-const QueuedLineMs = 30000;
+/** Where the self-test is: the unit check that runs, or the part of the end-to-end checks; named when it times out. */
+let currentCheck = "the start of the self-test";
+/** The fixture of the end-to-end checks while they run, so that a self-test that times out stops what it started. */
+let activeFixture: QueueFixture | null = null;
 
 /** Checks of the pure helpers: quoting and machine hardware defaults. */
 function checkShellHelpers(): void {
@@ -66,6 +80,7 @@ function checkMachineDefaults(): void {
 
 /** Runs one check; a failure names it before the error, which alone does not say which check it came from. */
 async function named(name: string, check: () => void | Promise<void>): Promise<void> {
+  currentCheck = name;
   try {
     await check();
   } catch (error) {
@@ -75,16 +90,19 @@ async function named(name: string, check: () => void | Promise<void>): Promise<v
 }
 
 /**
- * Strips `GSHARP_JOB_QUEUE_*` (except `GSHARP_JOB_QUEUE_LANGUAGE_FUZZ`), `GSHARP_GPU_LOCK_HELD`, `MSBUILDCORELIMIT`,
- * and `MSBUILDNODECOREALLOCATIONWEIGHT` from `env` so a self-test run inside a queued job does not inherit the outer
- * job's nesting or MSBuild-limit state, and returns a restore callback.
+ * Strips `GSHARP_JOB_QUEUE_*` (except `GSHARP_JOB_QUEUE_LANGUAGE_FUZZ` and `GSHARP_JOB_QUEUE_SELFTEST_WAIT_MS`, which
+ * configure the self-test itself), `GSHARP_GPU_LOCK_HELD`, `MSBUILDCORELIMIT`, and `MSBUILDNODECOREALLOCATIONWEIGHT`
+ * from `env` so a self-test run inside a queued job does not inherit the outer job's nesting or MSBuild-limit state,
+ * and returns a restore callback.
  */
 export function stripQueueEnv(env: NodeJS.ProcessEnv = process.env): () => void {
   const saved = new Map<string, string | undefined>();
   for (const key of Object.keys(env)) {
     const upper = key.toUpperCase();
     if (
-      (upper.startsWith("GSHARP_JOB_QUEUE_") && upper !== "GSHARP_JOB_QUEUE_LANGUAGE_FUZZ") ||
+      (upper.startsWith("GSHARP_JOB_QUEUE_") &&
+        upper !== "GSHARP_JOB_QUEUE_LANGUAGE_FUZZ" &&
+        upper !== SelfTestWaitEnvVar) ||
       upper === GpuLockHeldVariable ||
       upper === "MSBUILDCORELIMIT" ||
       upper === "MSBUILDNODECOREALLOCATIONWEIGHT"
@@ -110,6 +128,7 @@ function checkStripQueueEnv(): void {
     GSHARP_JOB_QUEUE_JOB: "42",
     GSHARP_JOB_QUEUE_PORT: "47117",
     GSHARP_JOB_QUEUE_LANGUAGE_FUZZ: "12",
+    GSHARP_JOB_QUEUE_SELFTEST_WAIT_MS: "90000",
     GSHARP_GPU_LOCK_HELD: "tmp/gpu-test-lock",
     MSBUILDCORELIMIT: "3",
     MSBUILDNODECOREALLOCATIONWEIGHT: "100",
@@ -122,6 +141,7 @@ function checkStripQueueEnv(): void {
   assert.strictEqual(testEnv.MSBUILDCORELIMIT, undefined, "MSBUILDCORELIMIT stripped");
   assert.strictEqual(testEnv.MSBUILDNODECOREALLOCATIONWEIGHT, undefined, "MSBUILDNODECOREALLOCATIONWEIGHT stripped");
   assert.strictEqual(testEnv.GSHARP_JOB_QUEUE_LANGUAGE_FUZZ, "12", "language fuzz setting preserved");
+  assert.strictEqual(testEnv.GSHARP_JOB_QUEUE_SELFTEST_WAIT_MS, "90000", "self-test wait setting preserved");
   assert.strictEqual(testEnv.UNRELATED_VAR, "keep", "unrelated env preserved");
   restore();
   assert.strictEqual(testEnv.GSHARP_JOB_QUEUE_JOB, "42", "GSHARP_JOB_QUEUE_JOB restored");
@@ -130,10 +150,24 @@ function checkStripQueueEnv(): void {
   assert.strictEqual(testEnv.MSBUILDCORELIMIT, "3", "MSBUILDCORELIMIT restored");
   assert.strictEqual(testEnv.MSBUILDNODECOREALLOCATIONWEIGHT, "100", "MSBUILDNODECOREALLOCATIONWEIGHT restored");
   assert.strictEqual(testEnv.GSHARP_JOB_QUEUE_LANGUAGE_FUZZ, "12", "language fuzz still preserved");
+  assert.strictEqual(testEnv.GSHARP_JOB_QUEUE_SELFTEST_WAIT_MS, "90000", "self-test wait setting still preserved");
   assert.strictEqual(testEnv.UNRELATED_VAR, "keep", "unrelated env still preserved");
 }
 
 export async function selfTest(options?: { languageFuzz?: number }): Promise<void> {
+  // A bad value fails here, before any check runs, instead of as a strange limit in the middle of the run
+  setSelfTestWaitMs(parseSelfTestWaitMs(process.env[SelfTestWaitEnvVar]));
+  await runWithOverallTimeout(
+    () => selfTestChecks(options),
+    () => (activeFixture !== null ? activeFixture.part : currentCheck),
+    undefined,
+    async () => {
+      await activeFixture?.cleanup();
+    },
+  );
+}
+
+async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void> {
   const restoreQueueEnv = stripQueueEnv(process.env);
   const prevFuzz = process.env.GSHARP_JOB_QUEUE_LANGUAGE_FUZZ;
   if (options?.languageFuzz !== undefined && options.languageFuzz > 0) {
@@ -177,6 +211,7 @@ export async function selfTest(options?: { languageFuzz?: number }): Promise<voi
         ...RemoteChecks,
         ...ResourceChecks,
         ...JobStateChecks,
+        ...SelfTestWaitChecks,
       })) {
         await named(name, () => check(assert));
       }
@@ -205,6 +240,7 @@ export async function selfTest(options?: { languageFuzz?: number }): Promise<voi
     process.stdout.write(`job-queue self-test: ${unitAssertions} assertions in the unit checks\n`);
 
     const fixture = new QueueFixture();
+    activeFixture = fixture;
     const { dir, env, children, servers, ports } = fixture;
     const { client, sleeper, gated, open, started, whenExists, startScheduler } = fixture;
     const { statusOf, usedWithin, waitFor, jobWith, runningWith, jobsWith, rawClient } = fixture;
@@ -231,6 +267,11 @@ export async function selfTest(options?: { languageFuzz?: number }): Promise<voi
       // /F` ends a command with exit code 1, like a failure)
       const holder = client(port, sleeper(59999));
       await runningWith(port, sleeper(59999));
+      const holderCommandPid = (
+        await waitFor(port, "the holder's command pid is known", (s) =>
+          s.running.find((j) => j.command === sleeper(59999) && (j.commandPid ?? 0) > 0),
+        )
+      ).commandPid;
       const runs: Promise<number | null>[] = [];
       for (const i of [0, 1, 2, 3]) {
         runs.push(client(port, job(i)).done);
@@ -267,7 +308,7 @@ export async function selfTest(options?: { languageFuzz?: number }): Promise<voi
       // client waits until the gate below opens)
       let printed = "";
       const queuedId = await new Promise<number>((resolve) => {
-        const limit = setTimeout(() => resolve(0), QueuedLineMs);
+        const limit = setTimeout(() => resolve(0), getSelfTestWaitMs());
         asking.stderr.on("data", (data: Buffer) => {
           printed += data.toString();
           const match = /queued j(\d+): (\d+) ahead, expected start/.exec(printed);
@@ -283,7 +324,7 @@ export async function selfTest(options?: { languageFuzz?: number }): Promise<voi
       });
       assert.ok(
         queuedId > 0,
-        `run prints "queued j<nnnn>: <n> ahead, expected start ..." while it waits; within ${QueuedLineMs} ms it printed: ${JSON.stringify(printed)}`,
+        `run prints "queued j<nnnn>: <n> ahead, expected start ..." while it waits; within ${getSelfTestWaitMs()} ms it printed: ${JSON.stringify(printed)}`,
       );
       const one = spawnSync(
         process.execPath,
@@ -304,6 +345,11 @@ export async function selfTest(options?: { languageFuzz?: number }): Promise<voi
       // milliseconds apart, and commands that take longer than that to start log their starts in either order.
       assert.deepStrictEqual(await Promise.all(runs), [0, 0, 0, 0]);
       stopChild(holder);
+      // This part checks that the scheduler keeps the slots of a client that is gone until its command ends, not that
+      // taskkill /T reaches the command: on Windows under load it loses it (#2140, job-queue cancel leaves
+      // grandchildren running), so the command is stopped by its own pid, after the client.
+      assert.ok((holderCommandPid ?? 0) > 0, "the holder's command pid is known");
+      ProcessTable.killTree(holderCommandPid ?? undefined);
       const events = fs
         .readFileSync(marker, "utf8")
         .trim()
@@ -323,7 +369,7 @@ export async function selfTest(options?: { languageFuzz?: number }): Promise<voi
         [0, 1, 2, 3],
         "arrival order",
       );
-      assert.strictEqual(await usedWithin(port, 0, OrphanReleaseMs), 0, "every slot came back");
+      assert.strictEqual(await usedWithin(port, 0), 0, "every slot came back");
 
       // 2. A client killed alone (its command keeps running) keeps the slot until the command exits.
       fixture.part = "part 2 (a client killed alone keeps its slot)";
@@ -336,7 +382,7 @@ export async function selfTest(options?: { languageFuzz?: number }): Promise<voi
       const orphaned = await statusOf(port);
       assert.strictEqual(orphaned.used, 1, "the slot stays while the command of a lost client runs");
       assert.strictEqual(orphaned.running[0]?.orphan, true);
-      assert.strictEqual(await usedWithin(port, 0, 8000 + OrphanReleaseMs), 0, "the slot comes back when it exits");
+      assert.strictEqual(await usedWithin(port, 0, 8000 + getSelfTestWaitMs()), 0, "the slot comes back when it exits");
 
       // 3. cancel-all stops running jobs and empties the queue; the clients exit with 4.
       fixture.part = "part 3 (cancel-all, recorded run times)";
@@ -348,7 +394,7 @@ export async function selfTest(options?: { languageFuzz?: number }): Promise<voi
       assert.strictEqual((result?.cancelled as number[]).length, 3);
       assert.deepStrictEqual(await Promise.all([r1.done, r2.done, w1.done]), [4, 4, 4]);
       // A cancelled running job keeps its slot until its client has stopped the command and closed
-      assert.strictEqual(await usedWithin(port, 0, 5000), 0);
+      assert.strictEqual(await usedWithin(port, 0), 0);
       const empty = await statusOf(port);
       assert.deepStrictEqual([empty.used, empty.running.length, empty.waiting.length], [0, 0, 0]);
       // Run times are recorded for the commands that ended by themselves, not for killed, lost or cancelled ones, nor
@@ -365,7 +411,8 @@ export async function selfTest(options?: { languageFuzz?: number }): Promise<voi
       await rawRun("ran to its end", true);
       // The scheduler records when it sees the close, after our side closed; the early run's close came before
       let recorded = new RunHistory(path.join(dir, "history.json"), () => {});
-      for (let i = 0; i < 30 && recorded.estimate("ran to its end") === null; i++) {
+      const recordDeadline = Date.now() + getSelfTestWaitMs();
+      while (recorded.estimate("ran to its end") === null && Date.now() < recordDeadline) {
         await delay(100);
         recorded = new RunHistory(path.join(dir, "history.json"), () => {});
       }
@@ -397,7 +444,8 @@ export async function selfTest(options?: { languageFuzz?: number }): Promise<voi
       let maxUsed = 0;
       let adoptedSince = Infinity;
       // At least 3 s of samples, and on until a running job was seen (the next scheduler may take a while to start)
-      for (let i = 0; i < 100 && (i < 20 || adoptedSince === Infinity); i++) {
+      const adoptDeadline = Date.now() + getSelfTestWaitMs();
+      for (let i = 0; i < 20 || (adoptedSince === Infinity && Date.now() < adoptDeadline); i++) {
         const snapshot = await request(port, { type: "status" }).catch(() => null); // the scheduler may be restarting
         if (snapshot !== null && snapshot.type === "status") {
           const status = snapshot as unknown as StatusReply;
@@ -476,7 +524,7 @@ export async function selfTest(options?: { languageFuzz?: number }): Promise<voi
       // 8. A client that lost only its connection re-registers: its kept slot is replaced under the same id, and a
       //    waiting job does not get it in between (capacity 2: A weighs 2, W waits with 2).
       fixture.part = "part 8 (a client that lost its connection re-registers)";
-      await usedWithin(port, 0, 5000);
+      await usedWithin(port, 0);
       // Unix: a group leader, as the command a client starts, so that the scheduler sees its group alive
       const sleeperProcess = spawn(process.execPath, ["-e", "setTimeout(function(){},20000)"], {
         windowsHide: true,
@@ -515,8 +563,8 @@ export async function selfTest(options?: { languageFuzz?: number }): Promise<voi
       // 5. A job whose client was lost before a restart still holds its slot after it (restored from jobs-<port>.json).
       fixture.part = "part 5 (the job of a lost client is restored after a restart)";
       // Part 8 closed A's connection and stopped its command: both slots come back once the scheduler has observed the
-      // processes, as for any lost client (OrphanReleaseMs), and the job below cannot start before that
-      assert.strictEqual(await usedWithin(port, 0, OrphanReleaseMs), 0, "the slots of part 8 came back");
+      // processes, as for any lost client, and the job below cannot start before that
+      assert.strictEqual(await usedWithin(port, 0), 0, "the slots of part 8 came back");
       const lostStarted = path.join(dir, "started-5");
       const lost = client(port, started(8000, lostStarted));
       await whenExists(lostStarted);
@@ -524,19 +572,22 @@ export async function selfTest(options?: { languageFuzz?: number }): Promise<voi
       const beforeRestart = await waitFor(port, "the client is seen lost", (s) =>
         s.running[0]?.orphan ? s : undefined,
       );
-      await request(port, { type: "stop" });
-      await delay(300);
+      await stopAndWait(port);
       await startScheduler(port, 2);
       const restored = await statusOf(port);
       assert.strictEqual(restored.used, 1, "the job of the lost client is restored after the restart");
       assert.strictEqual(restored.running[0]?.orphan, true);
       assert.strictEqual(restored.running[0]?.id, beforeRestart.running[0]?.id, "a job keeps its id across a restart");
-      const fresh = client(port, sleeper(100));
-      await delay(StartupGraceMs + 800);
-      assert.ok(fresh.exitCode === 0 || (await fresh.done) === 0);
+      // The restored state file is current: the new job is granted without a startup grace, and ends by itself
+      const fresh = await exitsOf([client(port, sleeper(100))]);
+      assert.deepStrictEqual(fresh.codes, [0], fresh.said);
       const newIds = JSON.parse(fs.readFileSync(path.join(dir, `jobs-${port}.json`), "utf8")) as { nextId: number };
       assert.ok(newIds.nextId > (beforeRestart.running[0]?.id ?? Infinity), "new ids continue after the saved ones");
-      assert.strictEqual(await usedWithin(port, 0, 8000 + OrphanReleaseMs), 0, "and released when its command exits");
+      assert.strictEqual(
+        await usedWithin(port, 0, 8000 + getSelfTestWaitMs()),
+        0,
+        "and released when its command exits",
+      );
 
       // 9. hrrn re-grants while jobs wait, not only when a job ends: a short job that overtakes the waiting wide one
       //    starts within RegrantMs, although nothing ends before the running job (20 s).
@@ -578,6 +629,7 @@ export async function selfTest(options?: { languageFuzz?: number }): Promise<voi
       throw error;
     } finally {
       await fixture.cleanup();
+      activeFixture = null;
     }
   } finally {
     if (prevFuzz === undefined) {

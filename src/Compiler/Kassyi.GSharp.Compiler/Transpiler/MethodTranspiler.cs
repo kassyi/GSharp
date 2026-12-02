@@ -575,6 +575,10 @@ public static class MethodTranspiler
                 {
                     context.Visitor.Visit(activeMaskBody);
                 }
+                else if (IrCppMethodBodies.Create(in plan, context.Emitter.Dialect) is { } irBody)
+                {
+                    irBody.WriteBody(ref context);
+                }
                 else if (plan.Declaration.Body != null)
                 {
                     var previousIterations = context.Emitter.ActiveMaskIterations;

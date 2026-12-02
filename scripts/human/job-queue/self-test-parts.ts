@@ -10,10 +10,10 @@ import { spawnSync } from "node:child_process";
 import { EntryScript, RegrantMs, StartupGraceMs, StateDirectoryVariable } from "./constants.ts";
 import { request } from "./client-connect.ts";
 import { RunHistory } from "./history.ts";
-import { delay, removeDirectory, type QueueFixture } from "./self-test-support.ts";
+import { delay, getSelfTestWaitMs, removeDirectory, stopAndWait, type QueueFixture } from "./self-test-support.ts";
 
 export async function checkRegrant(fixture: QueueFixture, port: number): Promise<void> {
-  const { env, client, sleeper, ports, startScheduler, statusOf, usedWithin } = fixture;
+  const { env, client, sleeper, ports, startScheduler, statusOf, usedWithin, waitFor } = fixture;
   const hrrnDir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-self-test-hrrn-"));
   const longRun = sleeper(20000);
   const shortRun = sleeper(300);
@@ -35,8 +35,10 @@ export async function checkRegrant(fixture: QueueFixture, port: number): Promise
     await startScheduler(port, 2, { ...env, [StateDirectoryVariable]: hrrnDir });
     await delay(StartupGraceMs);
     client(port, longRun);
-    assert.strictEqual(await usedWithin(port, 1, 5000), 1, "the long job runs before the wide one arrives");
+    assert.strictEqual(await usedWithin(port, 1), 1, "the long job runs before the wide one arrives");
     client(port, wideRun, ["--weight", "2"]); // one minute; waits for both slots
+    // The head start below counts from when the scheduler has the wide job, not from when its client was spawned
+    await waitFor(port, "the wide job waits", (s) => s.waiting.find((j) => j.command === wideRun));
     await delay(4000);
     // The short job arrives behind the wide one, which has waited about 4 s longer: their ratios cross about 2 s
     // later ((t + 20) / 20 = (t + 4 + 60) / 60), so it first waits, then starts at a re-grant, not at enqueue.
@@ -44,7 +46,7 @@ export async function checkRegrant(fixture: QueueFixture, port: number): Promise
     client(port, shortRun);
     let seenWaitingAt = 0;
     let startedAfterWaiting = Infinity;
-    const pollUntil = Date.now() + 20000;
+    const pollUntil = Date.now() + getSelfTestWaitMs();
     while (Date.now() < pollUntil) {
       const now = await statusOf(port);
       if (seenWaitingAt === 0 && now.waiting.some((j) => j.command === shortRun)) {
@@ -62,7 +64,7 @@ export async function checkRegrant(fixture: QueueFixture, port: number): Promise
       `the short job started ${startedAfterWaiting} ms after it was seen waiting, not at the next end`,
     );
     await request(port, { type: "cancel", all: true });
-    await usedWithin(port, 0, 5000); // the cancelled clients are gone before the stop: none re-registers
+    await usedWithin(port, 0); // the cancelled clients are gone before the stop: none re-registers
     await request(port, { type: "stop" });
   } finally {
     removeDirectory(hrrnDir);
@@ -126,7 +128,7 @@ export async function checkGpuTurnsEndToEnd(fixture: QueueFixture, port: number)
     1,
     "one run recorded per --gpu run",
   );
-  await usedWithin(port, 0, 15000);
+  await usedWithin(port, 0);
   await checkCancelGpuHolder(fixture, port);
   await request(port, { type: "stop" });
 }
@@ -170,8 +172,8 @@ export async function checkWait(fixture: QueueFixture, port: number): Promise<vo
   const waiting = waiter(runningJob.id);
   await delay(1500);
   assert.strictEqual(waiting.exitCode, null, "wait blocks while the job runs");
-  await request(port, { type: "stop" });
-  await delay(500);
+  // The scheduler has exited before the job ends, so that the end reaches wait across the restart
+  await stopAndWait(port);
   open(gate);
   assert.strictEqual(await running.done, 0);
   assert.strictEqual(await waiting.done, 0, "wait exits 0 for a job that succeeded, across a restart");
@@ -185,7 +187,8 @@ export async function checkWait(fixture: QueueFixture, port: number): Promise<vo
   const queuedJob = await jobWith(port, gated(0, queuedGate));
   const waitingOnQueued = waiter(queuedJob.id);
   await delay(1000);
-  await request(port, { type: "stop" });
+  await stopAndWait(port);
+  // Negative: the stopped scheduler is gone, and wait must not take that for the job's end
   await delay(1500);
   assert.strictEqual(waitingOnQueued.exitCode, null, "a stop does not end a waiting job for wait");
   open(holdGate);

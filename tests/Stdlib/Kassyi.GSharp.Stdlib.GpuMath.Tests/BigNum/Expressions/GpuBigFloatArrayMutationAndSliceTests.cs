@@ -21,10 +21,10 @@ public class GpuBigFloatArrayMutationAndSliceTests : GpuBigFloatWorkspaceTestBas
     [Theory]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.Boundary)]
-    // mutant: GpuBigUIntArrayView.cs:96 `elementOffset < 0` -> `<= 0`, `> Length` -> `>= Length`
+    // mutant: GpuBigUIntArrayView.cs:Slice `elementOffset < 0` -> `<= 0`, `> Length` -> `>= Length`
     [InlineData(0, 4)]
     [InlineData(4, 0)]
-    // mutant: GpuBigUIntArrayView.cs:96 `elementCount < 0` -> `<= 0`
+    // mutant: GpuBigUIntArrayView.cs:Slice `elementCount < 0` -> `<= 0`
     [InlineData(1, 0)]
     public void GpuBigFloatArray_Slice_InsideBounds_Succeeds(int offset, int count)
     {
@@ -41,10 +41,10 @@ public class GpuBigFloatArrayMutationAndSliceTests : GpuBigFloatWorkspaceTestBas
     [Theory]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.SadPath)]
-    // mutant: GpuBigUIntArrayView.cs:96 `||` -> `&&` (either), L98 `throw` removed
+    // mutant: GpuBigUIntArrayView.cs:Slice `|| elementCount` -> `&&` (either), :Slice `throw` removed
     [InlineData(-1, 1)]
     [InlineData(0, -1)]
-    // mutant: GpuBigUIntArrayView.cs:96 `Length - elementCount` -> `Length + elementCount`
+    // mutant: GpuBigUIntArrayView.cs:Slice `Length - elementCount` -> `Length + elementCount`
     [InlineData(1, 4)]
     public void GpuBigFloatArray_Slice_OutsideBounds_Throws(int offset, int count)
     {
@@ -65,7 +65,7 @@ public class GpuBigFloatArrayMutationAndSliceTests : GpuBigFloatWorkspaceTestBas
         using var exponents = new GpuBigUIntArray(Context, 2, 1);
         using var signs = new GpuBigUIntArray(Context, 3, 1);
 
-        // mutant: GpuBigFloatArray.cs:72 `||` -> `&&`, L74 `throw` removed
+        // mutant: GpuBigFloatArray.cs:GpuBigFloatArray `||` -> `&&`, :GpuBigFloatArray `throw new ArgumentException("Significands, Exponents, and Signs array lengths must match.")` removed
         Assert.Throws<ArgumentException>(() => new GpuBigFloatArray(significands, exponents, signs));
     }
 
@@ -133,8 +133,8 @@ public class GpuBigFloatArrayMutationAndSliceTests : GpuBigFloatWorkspaceTestBas
         using var array = new GpuBigFloatArray(Context, 2, 4);
 
         // 1. A 4-word all-ones value, then a 1-word 5: the element reads back as exactly 5.
-        // mutant: GpuBigFloatArray.cs:122 `valueWords < WordsPerElement` -> `>` / negated,
-        // L124 ClearMemoryAsync removed
+        // mutant: GpuBigFloatArray.cs:SetElement `valueWords < WordsPerElement` -> `>` / negated,
+        // :SetElement ClearMemoryAsync removed
         using var allOnes = new GpuBigFloat(
             new GpuBigUInt(Context, [0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu]), 0, false);
         using var five = new GpuBigFloat(new GpuBigUInt(Context, [5u]), 3, true);
@@ -149,7 +149,7 @@ public class GpuBigFloatArrayMutationAndSliceTests : GpuBigFloatWorkspaceTestBas
 
         // 2. A 6-word value into element 0 must not touch element 1 (what element 0 holds is checked by
         // GpuBigFloatArray_SetElement_RoundsWideValuesTowardZero).
-        // mutant: GpuBigFloatArray.cs:120 `valueWords <= WordsPerElement` ->
+        // mutant: GpuBigFloatArray.cs:SetElement `valueWords <= WordsPerElement` ->
         // `valueWords <= WordsPerElement + 2` (copies 6 words over element 1)
         using var seven = new GpuBigFloat(new GpuBigUInt(Context, [7u, 0u, 0u, 0u]), -2, false);
         array.SetElement(1, seven);
@@ -166,9 +166,9 @@ public class GpuBigFloatArrayMutationAndSliceTests : GpuBigFloatWorkspaceTestBas
 
     // The element holds RZ_128(v): v itself when its significand has at most 128 bits, otherwise v rounded toward zero
     // to 128 bits (#629). The neighbouring elements do not change.
-    // mutant: GpuBigFloatArray.cs:120 `valueWords <= WordsPerElement` -> `true` (SixWordsTopBitOnly,
+    // mutant: GpuBigFloatArray.cs:SetElement `valueWords <= WordsPerElement` -> `true` (SixWordsTopBitOnly,
     // SixWordsTruncated, SixWordsThatFit, SixWordsZero: the wide value is copied as it is, over its neighbour)
-    // mutant: GpuBigFloatArray.cs:138 `exponent = rounded.Exponent` -> `exponent = value.Exponent`
+    // mutant: GpuBigFloatArray.cs:SetElement `exponent = rounded.Exponent` -> `exponent = value.Exponent`
     // (SixWordsTopBitOnly, SixWordsTruncated)
     [Theory]
     [Category(TestCategory.Stdlib)]
@@ -201,7 +201,7 @@ public class GpuBigFloatArrayMutationAndSliceTests : GpuBigFloatWorkspaceTestBas
 
     // Rounding a wide value moves its top bit to the top of the element and raises the exponent by the same shift; an
     // exponent above int.MaxValue throws instead of wrapping around (#661 §4.10).
-    // mutant: GSharpKernelFloatProvider.cs:70 `checked((int)(exponent - shift))` -> `unchecked(...)`
+    // mutant: GSharpKernelFloatProvider.cs:NormalizeScaled `checked((int)(exponent - shift))` -> `unchecked(...)`
     [Fact]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.SadPath)]

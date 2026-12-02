@@ -11,7 +11,7 @@ internal sealed record Cycle(
     ImmutableHashSet<FlowNode> Members,
     ImmutableArray<GotoStatementSyntax> BackJumps,
     bool NeedsLatch,
-    ImmutableHashSet<StatementSyntax>? BranchGates = null);
+    ImmutableHashSet<StatementSyntax>? ExitGates = null);
 
 /// <summary>
 /// A structured loop (<c>for</c>, <c>while</c>, <c>do</c>, or <c>foreach</c>) that has at least one gate statement
@@ -78,7 +78,7 @@ internal sealed class CyclePlan
         _flow != null &&
         (IsSerialGate(cycle, _flow, statement) ||
          (!cycle.Members.Contains(StatementFlow.EntryOf(statement)) &&
-          (cycle.BranchGates?.Contains(statement) ?? false)));
+          (cycle.ExitGates?.Contains(statement) ?? false)));
 
     // The statement right after a member statement of the same list that falls out of the cycle
     private static bool IsSerialGate(Cycle cycle, StatementFlow flow, StatementSyntax statement) =>
@@ -161,7 +161,7 @@ internal sealed class CyclePlan
             }
         }
 
-        return cycle.BranchGates?
+        return cycle.ExitGates?
             .AsStackEnumerable()
             .Any(extent, static (gate, enclosing) => ReconvergenceSyntax.IsInside(gate, enclosing)) ?? false;
     }
@@ -214,7 +214,9 @@ internal static class CyclePlanner
         }
 
         var loopCycles = new Dictionary<StatementSyntax, LoopCycle>();
-        PlanLoopCycles(allLoops.ToImmutable(), flow, holdsSplitPoint, constantCondition, enterScopedStatements, loopCycles);
+        PlanLoopCycles(
+            allLoops.ToImmutable(), flow, holdsSplitPoint, constantCondition, enterScopedStatements, switchesWithJoins,
+            loopCycles);
 
         return new CyclePlan(flow, cycles, orderedCycles.ToImmutable(), loopCycles);
     }
@@ -582,9 +584,17 @@ internal static class CyclePlanner
 
             backJumps = liveBackJumps.ToImmutable();
 
-            var branchGates = FindBranchGates(members, backJumps, constantCondition, enterScopedStatements);
+            var exitGates = LoopExitGates.Find(
+                flow,
+                members,
+                headerNode,
+                headerNode,
+                new RangeCheck(statements, region.First, region.Last).Contains);
+            var backOnlyGates = FindBackOnlyBranchGates(members, backJumps, constantCondition, enterScopedStatements);
             if (!HasOnlyAllowedParents(backJumps, members, flow, owner, switchesWithJoins, enterScopedStatements) ||
-                !AreBranchGatesAllowed(branchGates, members, flow, owner, switchesWithJoins, enterScopedStatements))
+                !TryKeepAllowedExitGates(
+                    exitGates, backOnlyGates, members, flow, owner, switchesWithJoins, enterScopedStatements,
+                    out exitGates))
             {
                 continue;
             }
@@ -598,7 +608,7 @@ internal static class CyclePlanner
                 NeedsLatchForSingleBackJump(
                     backJumps[0], owner, statements, region, members, flow, semanticModel, allGotoLoops) ||
                 HasUngatedSplit(
-                    statements, region, flow, members, backJumps, branchGates, holdsSplitPoint, enterScopedStatements);
+                    statements, region, flow, members, backJumps, exitGates, holdsSplitPoint, enterScopedStatements);
             var cycle = new Cycle(
                 header,
                 statements,
@@ -606,30 +616,47 @@ internal static class CyclePlanner
                 members,
                 backJumps,
                 needsLatch,
-                branchGates);
+                exitGates);
             cycles[new CyclePlan.CycleKey(statements[region.First], region.Last)] = cycle;
             orderedCycles.Add(cycle);
         }
     }
 
-    private static bool AreBranchGatesAllowed(
-        ImmutableHashSet<StatementSyntax> branchGates,
+    // A gate of the kind the planner has always placed (the other branch of a latch if whose one branch only goes back)
+    // under a form it cannot rewrite drops the whole loop from the plan. Any other exit gate there is dropped alone: the
+    // loop keeps its other gates and lanes that leave through the dropped one stay split by pass.
+    private static bool TryKeepAllowedExitGates(
+        ImmutableHashSet<StatementSyntax> exitGates,
+        ImmutableHashSet<StatementSyntax> backOnlyGates,
         ImmutableHashSet<FlowNode> members,
         StatementFlow flow,
         SyntaxNode owner,
         HashSet<SwitchStatementSyntax> switchesWithJoins,
-        bool enterScopedStatements)
+        bool enterScopedStatements,
+        out ImmutableHashSet<StatementSyntax> kept)
     {
-        foreach (var gate in branchGates)
+        var keptBuilder = ImmutableHashSet.CreateBuilder<StatementSyntax>();
+        kept = exitGates;
+        foreach (var gate in exitGates)
         {
-            if (!HasAllowedAncestors(gate, owner, switchesWithJoins, enterScopedStatements) ||
-                IsInsideNonNaturalLoopWithJump(gate, owner, flow, members))
+            if (HasAllowedAncestors(gate, owner, switchesWithJoins, enterScopedStatements) &&
+                !IsInsideNonNaturalLoopWithJump(gate, owner, flow, members))
+            {
+                keptBuilder.Add(gate);
+            }
+            else if (backOnlyGates.Contains(gate))
             {
                 return false;
             }
         }
 
+        kept = keptBuilder.ToImmutable();
         return true;
+    }
+
+    private readonly record struct RangeCheck(SyntaxList<StatementSyntax> Statements, int First, int Last)
+    {
+        public bool Contains(StatementSyntax statement) => IsInLexicalRange(statement, Statements, First, Last);
     }
 
     // A statement of the loop's range that is outside the cycle, has not passed a gate and holds a split point:
@@ -640,11 +667,11 @@ internal static class CyclePlanner
         StatementFlow flow,
         ImmutableHashSet<FlowNode> members,
         ImmutableArray<GotoStatementSyntax> backJumps,
-        ImmutableHashSet<StatementSyntax> branchGates,
+        ImmutableHashSet<StatementSyntax> exitGates,
         Func<StatementSyntax, bool> holdsSplitPoint,
         bool enterScopedStatements)
     {
-        var scan = new UngatedScan(flow, members, backJumps, branchGates, holdsSplitPoint, enterScopedStatements);
+        var scan = new UngatedScan(flow, members, backJumps, exitGates, holdsSplitPoint, enterScopedStatements);
         return scan.InList(statements, region.First, region.Last);
     }
 
@@ -652,7 +679,7 @@ internal static class CyclePlanner
         StatementFlow Flow,
         ImmutableHashSet<FlowNode> Members,
         ImmutableArray<GotoStatementSyntax> BackJumps,
-        ImmutableHashSet<StatementSyntax> BranchGates,
+        ImmutableHashSet<StatementSyntax> ExitGates,
         Func<StatementSyntax, bool> HoldsSplitPoint,
         bool EnterScopedStatements)
     {
@@ -662,7 +689,7 @@ internal static class CyclePlanner
             for (var i = first; i <= last; i++)
             {
                 var statement = list[i];
-                if (BranchGates.Contains(statement))
+                if (ExitGates.Contains(statement))
                 {
                     return false;
                 }
@@ -685,7 +712,7 @@ internal static class CyclePlanner
         // the cycle is a member too
         private bool InStatement(StatementSyntax statement, bool asMember = false)
         {
-            if (BranchGates.Contains(statement))
+            if (ExitGates.Contains(statement))
             {
                 return false;
             }
@@ -740,8 +767,9 @@ internal static class CyclePlanner
         }
     }
 
-    // The first statement of one branch of a latch if whose other branch only goes back: lanes leave the loop there
-    private static ImmutableHashSet<StatementSyntax> FindBranchGates<TJump>(
+    // The first statement of one branch of a latch if whose other branch only goes back: lanes leave the loop there.
+    // Only the kind of a gate is read from this; the gates themselves come from LoopExitGates.
+    private static ImmutableHashSet<StatementSyntax> FindBackOnlyBranchGates<TJump>(
         ImmutableHashSet<FlowNode> members,
         ImmutableArray<TJump> backJumps,
         Func<ExpressionSyntax, bool?> constantCondition,
@@ -1040,7 +1068,7 @@ internal static class CyclePlanner
         return members.ToImmutable();
     }
 
-    private static ImmutableHashSet<FlowNode> RestrictToReachableFromHeader(
+    internal static ImmutableHashSet<FlowNode> RestrictToReachableFromHeader(
         StatementFlow flow,
         FlowNode headerNode,
         ImmutableHashSet<FlowNode> backwardMembers)
@@ -1330,6 +1358,7 @@ internal static class CyclePlanner
         Func<StatementSyntax, bool> holdsSplitPoint,
         Func<ExpressionSyntax, bool?> constantCondition,
         bool enterScopedStatements,
+        HashSet<SwitchStatementSyntax> switchesWithJoins,
         Dictionary<StatementSyntax, LoopCycle> loopCycles)
     {
         foreach (var loop in allLoops)
@@ -1426,20 +1455,19 @@ internal static class CyclePlanner
                 }
             }
 
-            // The first statement of the other branch of an if whose one branch only continues: lanes leave there
+            var backOnlyGates = FindBackOnlyBranchGates(members, backJumps, constantCondition, enterScopedStatements);
+            // Where a lane reaches a statement that cannot come back to the start of the loop it has left the loop.
+            // An exit gate under a form the planner cannot rewrite is skipped; the loop keeps its other gates
             if (!hasDisallowedGate)
             {
-                foreach (var branchGate in FindBranchGates(members, backJumps, constantCondition, enterScopedStatements))
+                foreach (var exitGate in LoopExitGates.Find(
+                             flow, members, headerNode, backTarget, statement => ReconvergenceSyntax.IsInside(statement, body)))
                 {
-                    if (members.Contains(StatementFlow.EntryOf(branchGate)))
+                    if (HasAllowedLoopGateAncestors(exitGate, loop, enterScopedStatements) ||
+                        (!backOnlyGates.Contains(exitGate) &&
+                         HasAllowedLoopGateAncestors(exitGate, loop, enterScopedStatements, switchesWithJoins)))
                     {
-                        continue;
-                    }
-
-                    // A branch gate under a form the planner cannot rewrite is skipped; the loop keeps its other gates
-                    if (HasAllowedLoopGateAncestors(branchGate, loop, enterScopedStatements))
-                    {
-                        gates.Add(branchGate);
+                        gates.Add(exitGate);
                     }
                 }
             }
@@ -1494,13 +1522,32 @@ internal static class CyclePlanner
         return members.ToImmutable();
     }
 
-    private static bool HasAllowedLoopGateAncestors(SyntaxNode node, StatementSyntax loop, bool enterScopedStatements)
+    private static bool HasAllowedLoopGateAncestors(
+        SyntaxNode node,
+        StatementSyntax loop,
+        bool enterScopedStatements,
+        HashSet<SwitchStatementSyntax>? switchesWithJoins = null)
     {
         for (var current = node.Parent; current != null; current = current.Parent)
         {
             if (current == loop)
             {
                 return true;
+            }
+
+            if (switchesWithJoins != null && current is SwitchSectionSyntax)
+            {
+                continue;
+            }
+
+            if (switchesWithJoins != null && current is SwitchStatementSyntax switchStatement)
+            {
+                if (switchesWithJoins.Contains(switchStatement))
+                {
+                    return false;
+                }
+
+                continue;
             }
 
             if (enterScopedStatements && current is UsingStatementSyntax or FixedStatementSyntax)

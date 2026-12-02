@@ -291,17 +291,17 @@ public class ReconvergenceInserterTests : StateMachineTestBase
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void Insert_GotoLoopWithLabeledBreakIntoLoopInNestedFor_EmitsNoGateInTheForLoops()
+    public void Insert_GotoLoopWithLabeledBreakIntoLoopInNestedFor_GatesTheStatementsThatLeaveTheForLoops()
     {
         var (lowered, stackLowered) = LowerFromTestCase("GotoLoopWithLabeledBreakIntoLoopInNestedForKernel", isDeviceFunction: false);
 
         Assert.NotEmpty(lowered.LoweredBody.DescendantNodes().OfType<InvocationExpressionSyntax>()
             .Where(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergeArrive)));
         var afterReconvergence = GetCallsAfterReconvergencePass(lowered);
-        Assert.DoesNotContain("Mark(45)", afterReconvergence);
+        Assert.Contains("Mark(45)", afterReconvergence);
         Assert.Contains("Mark(46)", afterReconvergence);
 
-        AssertHasNoGateStackReconvergeBefore(stackLowered.Body, "Mark(44)");
+        AssertHasGateStackReconvergeBefore(stackLowered.Body, "Mark(44)");
         AssertHasPrecedingStackReconverge(stackLowered.Body, "Mark(46)");
         Assert.DoesNotContain(
             stackLowered.Body.DescendantNodes().OfType<GotoStatementSyntax>(),
@@ -333,9 +333,9 @@ public class ReconvergenceInserterTests : StateMachineTestBase
             .TakeWhile(static s => s is ExpressionStatementSyntax { Expression: InvocationExpressionSyntax c } &&
                                    Calls(c, GSharpInternalNames.StackWarp.RegionLeave))
             .Count();
-        // Leaves the regions above the token of the inner L1, which closes at the gate: its backward goto is the
-        // statement before Mark(47); the loop regions are already closed by the loop's own gate.
-        Assert.Equal(2, mark47LeavesBeforeReconverge);
+        // Mark(47) cannot come back to the start of either goto loop, so it is the gate of both: the leaves above the
+        // token of the inner L1 (its backward goto is the statement before Mark(47)) and above the token of L0
+        Assert.Equal(4, mark47LeavesBeforeReconverge);
 
         var joinGoto = stackLowered.Body
             .DescendantNodes()
@@ -361,7 +361,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         Assert.NotEmpty(lowered.LoweredBody.DescendantNodes().OfType<InvocationExpressionSyntax>()
             .Where(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergeArrive)));
 
-        AssertHasNoGateStackReconvergeBefore(stackLowered.Body, "Mark(50)");
+        AssertHasGateStackReconvergeBefore(stackLowered.Body, "Mark(50)");
         AssertHasPrecedingStackReconverge(stackLowered.Body, "Mark(51)");
     }
 
@@ -404,7 +404,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
             .Where(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergeArrive)));
         Assert.Contains("Mark(55)", GetCallsAfterReconvergencePass(lowered));
 
-        AssertHasNoGateStackReconvergeBefore(stackLowered.Body, "Mark(54)");
+        AssertHasGateStackReconvergeBefore(stackLowered.Body, "Mark(54)");
         AssertHasGateStackReconvergeBefore(stackLowered.Body, "Mark(55)");
         AssertHasLatchBeforeAllBackGotos(stackLowered.Body, "L1", 2);
     }
@@ -421,7 +421,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
             .Where(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergeArrive)));
         Assert.Contains("Mark(58)", GetCallsAfterReconvergencePass(lowered));
 
-        AssertHasNoGateStackReconvergeBefore(stackLowered.Body, "Mark(56)");
+        AssertHasGateStackReconvergeBefore(stackLowered.Body, "Mark(56)");
         AssertHasGateStackReconvergeBefore(stackLowered.Body, "Mark(57)");
         AssertHasPrecedingStackReconverge(stackLowered.Body, "Mark(58)");
         AssertHasLatchBeforeAllBackGotos(stackLowered.Body, "L1", 2);
@@ -445,7 +445,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
             .Where(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergeArrive)));
         Assert.Contains("Mark(60)", GetCallsAfterReconvergencePass(lowered));
 
-        AssertHasNoGateStackReconvergeBefore(stackLowered.Body, "Mark(59)");
+        AssertHasGateStackReconvergeBefore(stackLowered.Body, "Mark(59)");
         AssertHasGateStackReconvergeBefore(stackLowered.Body, "Mark(60)");
         AssertHasLatchBeforeAllBackGotos(stackLowered.Body, "L1", 2);
     }
@@ -462,7 +462,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
             .Where(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergeArrive)));
         Assert.Contains("Mark(63)", GetCallsAfterReconvergencePass(lowered));
 
-        AssertHasNoGateStackReconvergeBefore(stackLowered.Body, "Mark(61)");
+        AssertHasGateStackReconvergeBefore(stackLowered.Body, "Mark(61)");
         AssertHasGateStackReconvergeBefore(stackLowered.Body, "Mark(62)");
         AssertHasPrecedingStackReconverge(stackLowered.Body, "Mark(63)");
         AssertHasLatchBeforeAllBackGotos(stackLowered.Body, "L1", 2);
@@ -479,7 +479,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
             stackLowered,
             lowered,
             finalMark: "Mark(65)",
-            ungatedMark: "Mark(64)");
+            exitGateMark: "Mark(64)");
     }
 
     [Fact]
@@ -863,16 +863,17 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         StackLoweredBody stackLowered,
         LoweredStateMachine lowered,
         string finalMark,
-        string? ungatedMark = null,
+        string? exitGateMark = null,
         string? afterLoopMark = null,
         bool expectLoopBodyContinueRegion = false)
     {
         AssertHasLatchBeforeAllBackGotos(stackLowered.Body, "L1", 2);
         AssertHasBalancedRegionSites(stackLowered, lowered);
 
-        if (ungatedMark != null)
+        if (exitGateMark != null)
         {
-            AssertHasNoGateStackReconvergeBefore(stackLowered.Body, ungatedMark);
+            // The lanes that reach this statement have left the loop: it is a gate
+            AssertHasGateStackReconvergeBefore(stackLowered.Body, exitGateMark);
         }
 
         if (afterLoopMark != null)
