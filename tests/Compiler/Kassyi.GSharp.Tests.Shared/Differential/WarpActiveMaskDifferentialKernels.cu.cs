@@ -3979,13 +3979,14 @@ public static partial class WarpActiveMaskDifferentialKernels
         }
     }
 
-    // Lanes 0 and 3 leave after two warp syncs of their own, without ever calling the ballot that lanes 1 and 2 name them
-    // in. Lanes 1 and 2 then read the lanes that stopped together
+    // Lanes a and d leave after two warp syncs of their own, without ever calling the ballot that lanes b and c name them
+    // in (lane b names a, lane c names d). Lanes b and c then read the lanes that stopped together. The lane numbers say
+    // which lane the scheduler of the CPU paths runs first
     [GpuKernel]
-    public static void ExitWithoutArrivingKernel(uint[] result)
+    public static void ExitWithoutArrivingKernel(uint[] result, int a, int b, int c, int d)
     {
         int t = ThreadIndex.X;
-        if (t == 0 || t == 3)
+        if (t == a || t == d)
         {
             Gpu.SyncWarp(1u << t);
             Gpu.SyncWarp(1u << t);
@@ -3993,7 +3994,53 @@ public static partial class WarpActiveMaskDifferentialKernels
         }
         else
         {
-            _ = Warp.BallotSync(t == 1 ? 0b0011u : 0b1100u, true);
+            _ = Warp.BallotSync(t == b ? (1u << a) | (1u << b) : (1u << c) | (1u << d), true);
+            result[t] = Warp.ActiveMask();
+        }
+    }
+
+    // Lane k leaves after a warp sync of its own while the lanes below it wait in a ballot that names it: each round
+    // releases one lane, and the only progress of a round is the exit. Slots 0..31: the ballots a lane passed; slots
+    // 32..63: the last ballot it saw
+    [GpuKernel]
+    public static void ExitChainKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        uint passed = 0u;
+        uint last = 0u;
+        for (int k = 31; k > 0; k--)
+        {
+            if (t == k)
+            {
+                Gpu.SyncWarp(1u << t);
+                break;
+            }
+
+            last = Warp.BallotSync((uint)((2UL << k) - 1UL), true);
+            passed++;
+        }
+
+        result[t] = passed;
+        result[32 + t] = last;
+    }
+
+    // Lane 3 takes part in a first ballot, then leaves after three warp syncs of its own: several rounds after its last
+    // collective with the others, which name it in a second ballot
+    [GpuKernel]
+    public static void ExitLongAfterCollectiveKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        _ = Warp.BallotSync(0xFu, true);
+        if (t == 3)
+        {
+            Gpu.SyncWarp(0x8u);
+            Gpu.SyncWarp(0x8u);
+            Gpu.SyncWarp(0x8u);
+            return;
+        }
+        else
+        {
+            _ = Warp.BallotSync(0xFu, true);
             result[t] = Warp.ActiveMask();
         }
     }

@@ -2584,24 +2584,57 @@ public class WarpActiveMaskDifferentialTests
             expected, expected, static i => i & 31);
     }
 
-    // Lane 1 waits for lane 0 and lane 2 for lane 3, which exit in the same round without calling the ballot. The exit is
+    // Lane b waits for lane a and lane c for lane d, which exit in the same round without calling the ballot. The exit is
     // visible from the next round, as any other arrival is, so both lanes go on together whichever of the exiting lanes
-    // the scheduler runs first. A scheduler that showed an exit in its own round gave lane 1 {1} and lane 2 {2} in the
-    // order 0, 1, 2, 3
+    // the scheduler runs first. A scheduler that showed an exit in its own round gave lane b {b} and lane c {c} when a
+    // runs before b and c before d. The managed stack model runs the threads in the order given (the others run lane 0
+    // first), so the roles are also given to other lane numbers: the rows (0, 2, 3, 1) put the exiting lane d before the
+    // waiting lanes on every path
     [SkippableTheory]
-    [InlineData(0, 1, 2, 3)]
-    [InlineData(0, 3, 1, 2)]
-    [InlineData(3, 2, 1, 0)]
+    [InlineData(0, 1, 2, 3, 0, 1, 2, 3)]
+    [InlineData(0, 1, 2, 3, 0, 3, 1, 2)]
+    [InlineData(0, 1, 2, 3, 3, 2, 1, 0)]
+    [InlineData(0, 2, 3, 1, 0, 1, 2, 3)]
+    [InlineData(1, 0, 3, 2, 0, 1, 2, 3)]
     [Scenario(TestScenario.Boundary)]
     public void ActiveMask_AfterCollectiveWhoseMaskedLaneExitsWithoutArriving_DoesNotDependOnTheThreadOrder(
-        int first, int second, int third, int fourth)
+        int a, int b, int c, int d, int first, int second, int third, int fourth)
     {
         int[] order = [first, second, third, fourth];
+        var classic = new uint[4];
+        classic[b] = classic[c] = (1u << b) | (1u << c);
         using (ManagedStackRunner.UseThreadOrder(_ => order))
         {
             RunWithinClassicBounds(4,
-                static output => WarpActiveMaskDifferentialKernels.LaunchExitWithoutArrivingKernel(output, blockDimX: 4),
-                [0u, 0x6u, 0x6u, 0u], static i => i);
+                output => WarpActiveMaskDifferentialKernels.LaunchExitWithoutArrivingKernel(
+                    output, a, b, c, d, blockDimX: 4),
+                classic, static i => i);
         }
     }
+
+    // 31 lanes wait for lane 31 to exit, then 30 for lane 30, and so on: the only progress of a round is an exit, which
+    // must run the next round and not report a stall
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Ballot_ChainOfLanesThatExitWhileOthersWait_NeverReportsAStall()
+    {
+        var expected = new uint[64];
+        for (int t = 0; t < 32; t++)
+        {
+            expected[t] = t == 31 ? 0u : (uint)(31 - t);
+            expected[32 + t] = t == 31 ? 0u : (uint)((1UL << (t + 1)) - 1UL);
+        }
+
+        RunOnEveryPath(64,
+            static output => WarpActiveMaskDifferentialKernels.LaunchExitChainKernel(output, blockDimX: 32),
+            expected);
+    }
+
+    // The exit comes several rounds after the lane's last collective with the lanes that wait for it
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_LaneExitsSeveralRoundsAfterItsLastCollective_LeavesItOut() =>
+        RunWithinClassicBounds(4,
+            static output => WarpActiveMaskDifferentialKernels.LaunchExitLongAfterCollectiveKernel(output, blockDimX: 4),
+            [0x7u, 0x7u, 0x7u, 0u], static i => i);
 }

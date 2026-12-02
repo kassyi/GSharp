@@ -25,6 +25,8 @@ native	GridSyncModeKernels.FastOnlyKernel	Cooperative	#2105
 native	GridSyncModeKernels.FastRoundsKernel	Cooperative	#2105
 native	GridSyncModeKernels.FastSyncAfterFailKernel	Cooperative	#2105
 native	GridSyncPhaseKernels.BlockFinishesBeforeGridSyncKernel	Cooperative	#2105
+native	GridSyncPhaseKernels.LaneExitsBeforeGridSyncActiveMaskOnlyKernel	Cooperative	#2105
+native	GridSyncPhaseKernels.LaneExitsBeforeGridSyncKernel	Cooperative	#2105
 native	GridSyncPhaseKernels.NotCooperativeKernel	GridSync	#2105
 native	GridSyncPhaseKernels.RepresentativeFinishesBeforeGridSyncKernel	Cooperative	#2105
 native	GridSyncPhaseKernels.SharedMemoryAcrossGridSyncKernel	Cooperative	#2105
