@@ -1,0 +1,365 @@
+using Microsoft.CodeAnalysis.Operations;
+
+namespace Kassyi.GSharp.Compiler.Semantics;
+
+/// <summary>
+/// Which expressions of a managed body access memory that other GPU threads can see, and how: the plan that decides what
+/// the managed path reports to the race entries before it makes the access (<c>ManagedGpuContext.__gsharp_race_read</c>,
+/// <c>__gsharp_race_write</c> and <c>__gsharp_race_atomic</c>), with no text written.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A <em>location</em> is an array element, a <c>Span&lt;T&gt;</c>, <c>ReadOnlySpan&lt;T&gt;</c> or
+/// <c>SharedMemory&lt;T&gt;</c> element (a ref-returning indexer), a pointer indirection (<c>*p</c>, <c>p[i]</c>,
+/// <c>p-&gt;f</c>), a <c>ref</c> local, a <c>ref</c>, <c>in</c> or <c>out</c> parameter, the result of a ref-returning
+/// call, <c>this</c> of a struct, or a field of one of these that is a value (<c>a[i].f.g</c>). What kind of location a
+/// node is comes from its operation; how the code uses it comes from the node it sits in
+/// (<see cref="GetUse"/>), so that a lowered tree, whose operations map back to the original, is judged by what it does
+/// and not by where the user wrote it. The local variables and by-value parameters of a thread are not locations: only
+/// that thread sees them.
+/// </para>
+/// <para>
+/// A use that makes no access of its own is not reported: a <c>ref</c>, <c>out</c> or <c>in</c> argument and a
+/// <c>ref</c> expression only name the location (the callee that uses it reports it), a receiver of a field or a method
+/// of a value type is part of the chain that the outermost field access reports, and <c>&amp;</c> takes an address.
+/// </para>
+/// <para>
+/// Not reported, and so not seen by the detector: a read of the elements of a <c>foreach</c>, the elements that a call
+/// outside the compilation reads or writes through a span, array or reference it receives (<c>Span.Fill</c>,
+/// <c>Array.Copy</c>), a null-conditional element access (<c>a?[i]</c>), an element of a pointer type and a location of
+/// a <c>ref struct</c> type (the header of a span, which holds no data that another thread reads).
+/// </para>
+/// </remarks>
+internal static class ManagedRaceAccess
+{
+    /// <summary>
+    /// The plan of the location <paramref name="node"/>; <see langword="null"/> when it is not a location, or its use
+    /// makes no access.
+    /// </summary>
+    public static RaceLocationPlan? PlanLocation(SyntaxNode node, SemanticModel model)
+    {
+        if (node is not ExpressionSyntax expression || !IsCandidate(expression) || IsUnevaluated(expression))
+        {
+            return null;
+        }
+
+        var use = GetUse(expression, model);
+        if (use == RaceUse.None ||
+            GetLocationType(expression, model) is not { } type ||
+            type is IPointerTypeSymbol or IFunctionPointerTypeSymbol or { IsRefLikeType: true })
+        {
+            return null;
+        }
+
+        var indexType = use == RaceUse.Write ? GetOrderedStoreIndexType(expression, model) : SpecialType.None;
+        return new RaceLocationPlan(use, type, indexType != SpecialType.None,
+            IsOutput: use == RaceUse.Write && expression is IdentifierNameSyntax name &&
+                      model.GetSymbol(name) is IParameterSymbol { RefKind: RefKind.Out },
+            IndexType: indexType);
+    }
+
+    /// <summary>
+    /// Whether the managed path writes <paramref name="node"/> differently from the user's C#: it reports an access
+    /// there (<see cref="PlanLocation"/>, <see cref="ManagedRaceAtomics.Plan(InvocationExpressionSyntax, SemanticModel)"/>).
+    /// </summary>
+    public static bool IsReported(SyntaxNode node, SemanticModel model) => node switch
+    {
+        InvocationExpressionSyntax invocation when ManagedRaceAtomics.Plan(invocation, model) is not null => true,
+        _ => PlanLocation(node, model) is not null
+    };
+
+    // The shapes a location is written in: an element, a field, a dereference, a name, a call
+    private static bool IsCandidate(ExpressionSyntax expression) => expression switch
+    {
+        ElementAccessExpressionSyntax or IdentifierNameSyntax or InvocationExpressionSyntax => true,
+        MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression }
+            or MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.PointerMemberAccessExpression } => true,
+        PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PointerIndirectionExpression } => true,
+        _ => false
+    };
+
+    // The operand of nameof, typeof and sizeof is not evaluated
+    private static bool IsUnevaluated(ExpressionSyntax expression)
+    {
+        for (var node = expression.Parent; node is not null and not StatementSyntax; node = node.Parent)
+        {
+            if (node is TypeOfExpressionSyntax or SizeOfExpressionSyntax or DefaultExpressionSyntax ||
+                node is InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "nameof" } })
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// How the code uses the location <paramref name="expression"/>, from the node it sits in: the target of an
+    /// assignment, of a compound assignment, of <c>++</c> or <c>--</c>, or an element of a deconstruction; a name of a
+    /// location (a <c>ref</c>, <c>out</c> or <c>in</c> argument, a <c>ref</c> expression, <c>&amp;</c>, a receiver of a
+    /// value type); a read in any other place.
+    /// </summary>
+    public static RaceUse GetUse(ExpressionSyntax expression, SemanticModel model)
+    {
+        SyntaxNode current = expression;
+        while (current.Parent is ParenthesizedExpressionSyntax parenthesized)
+        {
+            current = parenthesized;
+        }
+
+        switch (current.Parent)
+        {
+            // r = ref a[i] points the reference somewhere else; it writes nothing
+            case AssignmentExpressionSyntax { Right: RefExpressionSyntax } assignment when assignment.Left == current:
+                return RaceUse.None;
+            case AssignmentExpressionSyntax assignment when assignment.Left == current:
+                return assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) ? RaceUse.Write : RaceUse.Update;
+            case PrefixUnaryExpressionSyntax
+            {
+                RawKind: (int)SyntaxKind.PreIncrementExpression or (int)SyntaxKind.PreDecrementExpression
+            }:
+            case PostfixUnaryExpressionSyntax
+            {
+                RawKind: (int)SyntaxKind.PostIncrementExpression or (int)SyntaxKind.PostDecrementExpression
+            }:
+                return RaceUse.Update;
+            case PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.AddressOfExpression }:
+            case RefExpressionSyntax:
+                return RaceUse.None;
+            case ArgumentSyntax argument:
+                return GetArgumentUse(argument, model);
+            case MemberAccessExpressionSyntax member when member.Expression == current:
+                return GetReceiverUse(member, expression, model);
+            case ElementAccessExpressionSyntax element when element.Expression == current:
+                return model.GetTypeSymbol(expression) is { IsValueType: true } ? RaceUse.None : RaceUse.Read;
+            default:
+                return RaceUse.Read;
+        }
+    }
+
+    // The location is the receiver of a member. A value type that holds a field is part of the chain that the field
+    // access reports; one that a method of the user's code takes by reference (an instance method, an extension with a
+    // ref or in receiver) is reported in that method, which reads and writes its own this. Where the receiver is read
+    // by the call itself, it is read here: the value passed to an extension with a receiver by value, and the value of
+    // a method or property of code outside the compilation (x.ToString())
+    private static RaceUse GetReceiverUse(MemberAccessExpressionSyntax access, ExpressionSyntax receiver,
+        SemanticModel model)
+    {
+        if (access.IsKind(SyntaxKind.PointerMemberAccessExpression) ||
+            model.GetTypeSymbol(receiver) is not { IsValueType: true })
+        {
+            return RaceUse.Read;
+        }
+
+        return model.GetSymbol(access) switch
+        {
+            IFieldSymbol => RaceUse.None,
+            IMethodSymbol { ReducedFrom: { } extension } => extension.Parameters[0].RefKind == RefKind.None
+                ? RaceUse.Read
+                : RaceUse.None,
+            IMethodSymbol { DeclaringSyntaxReferences.IsEmpty: false } or
+                IPropertySymbol { DeclaringSyntaxReferences.IsEmpty: false } => RaceUse.None,
+            _ => RaceUse.Read
+        };
+    }
+
+    private static RaceUse GetArgumentUse(ArgumentSyntax argument, SemanticModel model)
+    {
+        if (!argument.RefKindKeyword.IsKind(SyntaxKind.None))
+        {
+            return RaceUse.None;
+        }
+
+        // An element of a deconstruction target: (a[i], a[j]) = ...
+        if (argument.Parent is TupleExpressionSyntax tuple)
+        {
+            return IsDeconstructionTarget(tuple) ? RaceUse.Write : RaceUse.Read;
+        }
+
+        // A variable passed to an in or ref readonly parameter without a keyword is passed by reference
+        return model.GetSafeOperation(argument.Expression)?.Parent is IArgumentOperation
+        {
+            Parameter.RefKind: RefKind.In or RefKind.RefReadOnlyParameter
+        }
+            ? RaceUse.None
+            : RaceUse.Read;
+    }
+
+    private static bool IsDeconstructionTarget(TupleExpressionSyntax tuple)
+    {
+        SyntaxNode current = tuple;
+        while (current.Parent is ParenthesizedExpressionSyntax or ArgumentSyntax or TupleExpressionSyntax)
+        {
+            current = current.Parent;
+        }
+
+        return current.Parent is AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression } assignment &&
+               assignment.Left == current;
+    }
+
+    // The type of the location that the node names; null when the node is not one
+    private static ITypeSymbol? GetLocationType(ExpressionSyntax expression, SemanticModel model)
+    {
+        switch (expression)
+        {
+            case PrefixUnaryExpressionSyntax:
+                return model.GetTypeSymbol(expression);
+            case ElementAccessExpressionSyntax element:
+                return model.GetTypeSymbol(element.Expression) is IPointerTypeSymbol
+                    ? model.GetTypeSymbol(expression)
+                    : GetElementType(model.GetSafeOperation(expression));
+            case IdentifierNameSyntax name:
+                return GetNameLocationType(name, model);
+            case InvocationExpressionSyntax invocation:
+                return model.GetSymbol(invocation) is IMethodSymbol { RefKind: not RefKind.None } method
+                    ? method.ReturnType
+                    : null;
+            case MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.PointerMemberAccessExpression }:
+                return model.GetSafeOperation(expression) is IFieldReferenceOperation { Field.IsStatic: false } pointerField
+                    ? pointerField.Type
+                    : null;
+            case MemberAccessExpressionSyntax:
+                return GetMemberLocationType(model.GetSafeOperation(expression));
+            default:
+                return null;
+        }
+    }
+
+    private static ITypeSymbol? GetElementType(IOperation? operation) => operation switch
+    {
+        IArrayElementReferenceOperation element => element.Type,
+        IPropertyReferenceOperation { Property: { IsIndexer: true, RefKind: not RefKind.None } property } =>
+            property.Type,
+        IInlineArrayAccessOperation inline when IsMemoryLocation(inline.Instance) => inline.Type,
+        // a[^1] of an array or a span: an element, where a range makes a slice
+        IImplicitIndexerReferenceOperation
+        {
+            Argument.Type.Name: "Index",
+            Instance.Type: IArrayTypeSymbol or { Name: "Span" or "ReadOnlySpan" }
+        } indexer => indexer.Type,
+        _ => null
+    };
+
+    private static ITypeSymbol? GetMemberLocationType(IOperation? operation) => operation switch
+    {
+        IFieldReferenceOperation { Field: { IsStatic: false, IsConst: false } } field
+            when IsFieldOfMemory(field) => field.Type,
+        IPropertyReferenceOperation { Property: { IsIndexer: false, RefKind: not RefKind.None } property } =>
+            property.Type,
+        _ => null
+    };
+
+    // A name that is a location: a ref local, a ref, in or out parameter, or a field of this of a struct
+    private static ITypeSymbol? GetNameLocationType(IdentifierNameSyntax name, SemanticModel model)
+    {
+        if (name.Parent is NameColonSyntax or NameEqualsSyntax or MemberBindingExpressionSyntax or QualifiedNameSyntax ||
+            name.Parent is MemberAccessExpressionSyntax member && member.Name == name ||
+            name.Parent is AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax } initializer &&
+            initializer.Left == name)
+        {
+            return null;
+        }
+
+        return model.GetSymbol(name) switch
+        {
+            ILocalSymbol { RefKind: not RefKind.None, IsConst: false } local => local.Type,
+            IParameterSymbol { RefKind: not RefKind.None } parameter => parameter.Type,
+            IFieldSymbol { IsStatic: false, IsConst: false, ContainingType.IsValueType: true } field
+                when model.GetSafeOperation(name) is IFieldReferenceOperation
+                {
+                    Instance: IInstanceReferenceOperation
+                    {
+                        IsImplicit: true,
+                        ReferenceKind: InstanceReferenceKind.ContainingTypeInstance
+                    }
+                } => field.Type,
+            _ => null
+        };
+    }
+
+    // A field of a value that lives in memory: of a pointer, or of a variable that is one (a[i].f, r.f, this.f)
+    private static bool IsFieldOfMemory(IFieldReferenceOperation field)
+    {
+        if (field.Syntax is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.PointerMemberAccessExpression })
+        {
+            return true;
+        }
+
+        return field.Instance is { Type.IsValueType: true } instance && IsMemoryLocation(instance);
+    }
+
+    /// <summary>
+    /// Whether <paramref name="operation"/> is a variable that other threads can see, or part of one: not a local or a
+    /// by-value parameter, which only the running thread sees.
+    /// </summary>
+    public static bool IsMemoryLocation(IOperation? operation) => operation switch
+    {
+        IArrayElementReferenceOperation => true,
+        IPropertyReferenceOperation { Property.RefKind: not RefKind.None } => true,
+        IInvocationOperation { TargetMethod.RefKind: not RefKind.None } => true,
+        IConditionalOperation { IsRef: true } => true,
+        ILocalReferenceOperation { Local: { RefKind: not RefKind.None, IsConst: false } } => true,
+        IParameterReferenceOperation { Parameter.RefKind: not RefKind.None } => true,
+        IInstanceReferenceOperation
+        {
+            ReferenceKind: InstanceReferenceKind.ContainingTypeInstance,
+            Type.IsValueType: true
+        } => true,
+        IParenthesizedOperation parenthesized => IsMemoryLocation(parenthesized.Operand),
+        IFieldReferenceOperation { Field: { IsStatic: false, IsConst: false } } field => IsFieldOfMemory(field),
+        IInlineArrayAccessOperation inline => IsMemoryLocation(inline.Instance),
+        IImplicitIndexerReferenceOperation { Instance.Type: IArrayTypeSymbol } => true,
+        _ => IsPointerDereference(operation)
+    };
+
+    // *p and p[i]: Roslyn gives them no operation of their own in the versions that run the generator
+    private static bool IsPointerDereference(IOperation? operation) => operation?.Syntax switch
+    {
+        PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PointerIndirectionExpression } => true,
+        ElementAccessExpressionSyntax access =>
+            operation.SemanticModel?.GetTypeInfo(access.Expression).Type is IPointerTypeSymbol,
+        _ => false
+    };
+
+    // [WHY] C# checks the element of a simple assignment after the right side (C# spec 12.21.2); taking the reference
+    // first checks it before. The two differ only when the right side writes memory (ExpressionEffects.ThrowInterferesWith),
+    // so only then does the write take its element and its value together and report after both
+    private static SpecialType GetOrderedStoreIndexType(ExpressionSyntax target, SemanticModel model)
+    {
+        SyntaxNode current = target;
+        while (current.Parent is ParenthesizedExpressionSyntax)
+        {
+            current = current.Parent;
+        }
+
+        if (target is not ElementAccessExpressionSyntax element ||
+            current.Parent is not AssignmentExpressionSyntax
+            {
+                RawKind: (int)SyntaxKind.SimpleAssignmentExpression
+            } assignment ||
+            assignment.Left != current ||
+            model.GetSafeOperation(element) is not IArrayElementReferenceOperation
+            {
+                Indices: [{ Type.SpecialType: var indexType }]
+            } ||
+            indexType is not (SpecialType.System_Int32 or SpecialType.System_UInt32 or SpecialType.System_Int64
+                or SpecialType.System_UInt64 or SpecialType.System_UIntPtr))
+        {
+            return SpecialType.None;
+        }
+
+        // The value is judged in the tree of the user's source, where its effects are known. One that cannot be mapped
+        // back is a temporary of the lowering (a name) or is taken to interfere
+        if (!model.TryGetOriginalNode(assignment.Right, out var value, out var valueModel))
+        {
+            return assignment.Right.UnwrapParentheses() is IdentifierNameSyntax or LiteralExpressionSyntax
+                ? SpecialType.None
+                : indexType;
+        }
+
+        return value is not ExpressionSyntax valueExpression ||
+               ExpressionEffects.Of(valueExpression, valueModel).Writes.Memory
+            ? indexType
+            : SpecialType.None;
+    }
+}

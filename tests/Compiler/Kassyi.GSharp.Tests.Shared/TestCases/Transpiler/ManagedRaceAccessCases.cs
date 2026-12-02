@@ -1,0 +1,244 @@
+// The body of each method of Accesses (and of the structs) is the access whose plan ManagedRaceAccessPlanTests checks:
+// which expressions the managed path reports to the race entries, in source order, and how
+using System;
+using System.Threading;
+using Kassyi.GSharp.Core;
+
+namespace ManagedRaceAccessCases;
+
+public struct Inner
+{
+    public int Z;
+}
+
+public struct Pair
+{
+    public int X;
+    public Inner Y;
+    public int[] Data;
+
+    public int ReadField() => X;
+
+    public void WriteField(int v) => X = v;
+
+    public int ReadThisField() => this.X;
+
+    public static Pair Make(int x) => new() { X = x };
+}
+
+public static unsafe class Accesses
+{
+    // --- Reads ---
+
+    public static int ArrayRead(int[] a, int i) => a[i];
+
+    public static int SpanRead(Span<int> s, int i) => s[i];
+
+    public static int ReadOnlySpanRead(ReadOnlySpan<int> s, int i) => s[i];
+
+    public static int SharedMemoryRead(int i)
+    {
+        var shared = new SharedMemory<int>(8);
+        return shared[i];
+    }
+
+    public static int PointerRead(int* p) => *p;
+
+    public static int PointerElementRead(int* p, int i) => p[i];
+
+    public static int PointerFieldRead(Pair* p) => p->X;
+
+    public static int RefLocalRead(int[] a)
+    {
+        ref int r = ref a[0];
+        return r;
+    }
+
+    public static int RefParameterRead(ref int r) => r;
+
+    public static int InParameterRead(in int r) => r;
+
+    public static int FieldOfElementRead(Pair[] a, int i) => a[i].X;
+
+    public static int NestedFieldRead(Pair[] a, int i) => a[i].Y.Z;
+
+    public static int NestedIndexRead(int[] a, int[] b, int i) => a[b[i]];
+
+    public static int ArrayFieldElementRead(Pair[] a, int i, int j) => a[i].Data[j];
+
+    public static int IndexFromEndRead(int[] a) => a[^1];
+
+    public static int ByValueArgumentRead(int[] a, int i) => Consume(a[i]);
+
+    public static int RefReturnRead(int[] a, int i) => RefAt(a, i);
+
+    // The receiver of an extension with a receiver by value, and of a method outside the compilation, is read by the call
+    public static int ExtensionReceiverRead(int[] a, int i) => a[i].Twice();
+
+    public static string LibraryMethodReceiverRead(int[] a, int i) => a[i].ToString();
+
+    // The receiver of a method of the user's code, or of an extension with a ref receiver, is passed by reference: the
+    // callee reports
+    public static int InstanceMethodReceiver(Pair[] a, int i) => a[i].ReadField();
+
+    public static void RefExtensionReceiver(int[] a, int i) => a[i].Bump();
+
+    // --- Writes ---
+
+    public static void ArrayWrite(int[] a, int i, int v) => a[i] = v;
+
+    public static void ArrayWriteFromElement(int[] a, int[] b, int i) => a[i] = b[i];
+
+    public static void CompoundWrite(int[] a, int i, int v) => a[i] += v;
+
+    public static void CompoundWriteFromElement(int[] a, int[] b, int i) => a[i] += b[i];
+
+    public static void PostIncrement(int[] a, int i) => a[i]++;
+
+    public static void PreDecrement(int[] a, int i) => --a[i];
+
+    public static void FieldOfElementWrite(Pair[] a, int i, int v) => a[i].X = v;
+
+    public static void NestedFieldCompound(Pair[] a, int i, int v) => a[i].Y.Z += v;
+
+    public static void RefParameterWrite(ref int r, int v) => r = v;
+
+    public static void OutParameterWrite(out int r, int v) => r = v;
+
+    public static void PointerWrite(int* p, int v) => *p = v;
+
+    public static void PointerElementWrite(int* p, int i, int v) => p[i] = v;
+
+    public static void PointerFieldWrite(Pair* p, int v) => p->X = v;
+
+    public static void RefLocalWrite(int[] a, int v)
+    {
+        ref int r = ref a[0];
+        r = v;
+    }
+
+    public static void SpanWrite(Span<int> s, int i, int v) => s[i] = v;
+
+    public static void ElementWithWritingValue(int[] a, int i) => a[i] = Bump(a);
+
+    public static void SwapElements(int[] a, int i, int j) => (a[i], a[j]) = (a[j], a[i]);
+
+    // --- Named, not accessed ---
+
+    public static void RefReassign(int[] a)
+    {
+        ref int r = ref a[0];
+        r = ref a[1];
+    }
+
+    public static void RefArgument(int[] a, int i) => TakeRef(ref a[i]);
+
+    public static void InArgumentWithoutKeyword(int[] a, int i) => TakeIn(a[i]);
+
+    public static void AddressOf(int[] a, int i)
+    {
+        fixed (int* p = &a[i])
+        {
+        }
+    }
+
+    public static ref int RefReturn(int[] a, int i) => ref a[i];
+
+    public static int LocalStructField()
+    {
+        Pair p = default;
+        p.X = 1;
+        return p.X;
+    }
+
+    public static Pair ObjectInitializer(int x) => new Pair { X = x };
+
+    public static int LocalsOnly(int x, int y)
+    {
+        var z = x + y;
+        z += 1;
+        return z;
+    }
+
+    // --- Atomic operations ---
+
+    public static void AddUnused(int[] a, int i) => Gpu.AtomicAdd(ref a[i], 1);
+
+    public static int AddUsed(int[] a, int i) => Gpu.AtomicAdd(ref a[i], 1);
+
+    public static void FloatAdd(float[] a, int i) => Gpu.AtomicAdd(ref a[i], 1f);
+
+    public static void Subtract(int[] a, int i) => Gpu.AtomicSub(ref a[i], 1);
+
+    public static void Reduce(int[] a, int i) => Gpu.ReductionAdd(ref a[i], 1);
+
+    public static void Exchange(uint[] a, int i) => Gpu.AtomicExch(ref a[i], 7u);
+
+    public static void Minimum(int[] a, int i) => Gpu.AtomicMin(ref a[i], 1);
+
+    public static void Maximum(uint[] a, int i) => Gpu.AtomicMax(ref a[i], 1u);
+
+    public static void Increment(uint[] a, int i) => Gpu.AtomicInc(ref a[i], 9u);
+
+    public static void Decrement(uint[] a, int i) => Gpu.AtomicDec(ref a[i], 9u);
+
+    public static void And(int[] a, int i) => Gpu.AtomicAnd(ref a[i], 3);
+
+    public static void Or(uint[] a, int i) => Gpu.AtomicOr(ref a[i], 3u);
+
+    public static void Xor(ulong[] a, int i) => Gpu.AtomicXor(ref a[i], 3ul);
+
+    public static int CompareSwap(int[] a, int i) => Gpu.AtomicCAS(ref a[i], 0, 1);
+
+    public static void InterlockedAddUnused(long[] a, int i) => Interlocked.Add(ref a[i], 2L);
+
+    public static int InterlockedIncrementUsed(int[] a, int i) => Interlocked.Increment(ref a[i]);
+
+    public static void InterlockedDecrementUnused(int[] a, int i) => Interlocked.Decrement(ref a[i]);
+
+    public static int InterlockedExchangeUsed(int[] a, int i) => Interlocked.Exchange(ref a[i], 5);
+
+    public static int InterlockedCompareExchangeUsed(int[] a, int i) => Interlocked.CompareExchange(ref a[i], 1, 0);
+
+    public static void InterlockedCompareExchangeUnused(int[] a, int i) => Interlocked.CompareExchange(ref a[i], 1, 0);
+
+    public static void InterlockedCompareExchangeDiscarded(int[] a, int i) => _ = Interlocked.CompareExchange(ref a[i], 1, 0);
+
+    public static void InterlockedOr(int[] a, int i) => Interlocked.Or(ref a[i], 4);
+
+    public static long InterlockedRead(long[] a, int i) => Interlocked.Read(ref a[i]);
+
+    // Not the atomic of Kassyi.GSharp.Core or System.Threading
+    public static void OtherAtomic(int[] a, int i) => Elsewhere.Interlocked.Add(ref a[i], 1);
+
+    public static int Consume(int x) => x;
+
+    public static int Twice(this int x) => x * 2;
+
+    public static void Bump(this ref int x) => x++;
+
+    public static void TakeRef(ref int x)
+    {
+    }
+
+    public static void TakeIn(in int x)
+    {
+    }
+
+    public static ref int RefAt(int[] a, int i) => ref a[i];
+
+    // Writes memory and returns 1
+    public static int Bump(int[] o)
+    {
+        o[1] = 5;
+        return 1;
+    }
+}
+
+namespace Elsewhere
+{
+    public static class Interlocked
+    {
+        public static int Add(ref int location, int value) => location += value;
+    }
+}
