@@ -7,7 +7,7 @@ namespace Kassyi.GSharp.Tests.Cpu.Generator;
 /// <summary>
 /// The kind of build (release or checked) is not in the text of a body: it is the one line that the CUDA module
 /// starts with, <c>#define GSHARP_CHECKED 1</c>, which the prelude reads to keep or drop the range and index checks.
-/// The IR route spells a body once for both kinds of build only because of this.
+/// This is the premise that lets a route spell a body once for both kinds of build; the test runs the syntax route.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class CheckedBuildModuleTests

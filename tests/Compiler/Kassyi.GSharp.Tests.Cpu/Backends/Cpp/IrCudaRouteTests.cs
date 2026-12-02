@@ -412,10 +412,10 @@ public class IrCudaRouteTests(ITestOutputHelper output)
         var methods = new ConcurrentBag<ScanResult>();
         var kernels = new ConcurrentBag<ScanResult>();
         var suspending = new ConcurrentBag<ScanResult>();
-        var suspendingTaken = 0;
         IrCoverageInputs.ForEach((compilation, trees) =>
         {
             var sharedKernels = 0;
+            var sharedSuspending = 0;
             foreach (var tree in trees)
             {
                 var model = compilation.GetSemanticModel(tree);
@@ -445,7 +445,9 @@ public class IrCudaRouteTests(ITestOutputHelper output)
                     var scanned = ScanDeviceFunction(compilation, symbol, declaration, model, where);
                     if (scanned.Kind == MethodEmissionKind.SuspendingDeviceFunction)
                     {
-                        if (Interlocked.Increment(ref suspendingTaken) <= SampleSize)
+                        // The first ones of the shared compilation, in the order of its trees, so a failure repeats
+                        if (ReferenceEquals(compilation, RoslynTestUtility.SharedCompilation) &&
+                            sharedSuspending++ < SampleSize)
                         {
                             suspending.Add(scanned.Result with
                             {

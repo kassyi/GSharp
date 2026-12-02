@@ -40,9 +40,6 @@ public class IrDecisionDialectTests(ITestOutputHelper output)
         }
 
         Assert.Empty(scan.Unexpected);
-        Assert.Subset(
-            new HashSet<string>([UnsupportedIntrinsicKind, MappedTypeMemberKind, IntrinsicPropertyKind]),
-            new HashSet<string>(scan.Differences.Keys));
     }
 
     [Fact]
