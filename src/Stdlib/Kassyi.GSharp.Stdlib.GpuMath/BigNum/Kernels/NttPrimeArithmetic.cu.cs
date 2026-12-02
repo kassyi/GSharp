@@ -35,6 +35,33 @@ public static partial class NttPrimeArithmetic
         public ulong Pm;
     }
 
+    /// <summary>
+    /// The modulus and Barrett constant of the <paramref name="residue"/>-th NTT prime: 0 is <see cref="Prime1"/>, 1
+    /// is <see cref="Prime2"/>, and any other value is <see cref="Prime3"/>.
+    /// </summary>
+    /// <remarks>
+    /// The residue columns of a mega-kernel transform are one per prime in this order. The mega-kernels pass the same
+    /// residue to every thread of a block, so the three-way choice does not diverge within a warp.
+    /// </remarks>
+    [GpuDeviceFunction]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static NttPrimeModulus PrimeModulusAt(int residue)
+    {
+        var modulus = new NttPrimeModulus { P = Prime1, Pm = BarrettMagic1 };
+        if (residue == 1)
+        {
+            modulus.P = Prime2;
+            modulus.Pm = BarrettMagic2;
+        }
+        else if (residue != 0)
+        {
+            modulus.P = Prime3;
+            modulus.Pm = BarrettMagic3;
+        }
+
+        return modulus;
+    }
+
     [GpuDeviceFunction]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static uint ModAdd(uint operandA, uint operandB, uint primeModulus)

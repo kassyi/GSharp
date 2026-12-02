@@ -97,12 +97,13 @@ Encapsulates precomputed forward and inverse NTT twiddle factors for multi-prime
 ```csharp
 public struct TwiddleFactorContext
 {
-    [GpuReadOnly] public uint[] Forward1;
-    [GpuReadOnly] public uint[] Forward2;
-    [GpuReadOnly] public uint[] Inverse1;
-    [GpuReadOnly] public uint[] Inverse2;
+    [GpuReadOnly] public uint[] Forward;
+    [GpuReadOnly] public uint[] Inverse;
 }
 ```
+
+`Forward` and `Inverse` hold one table of `M` words per prime back to back: the table of prime `k + 1` is the range
+`[k * M, (k + 1) * M)`.
 
 ## DimensionContext Struct
 
