@@ -13,7 +13,7 @@ import type { RunHost } from "./client-run-host.ts";
 import type { RunOptions } from "./client.ts";
 import type { ShellResult } from "./shell.ts";
 import { JobServer } from "./server.ts";
-import { connectRaw, registration, removeDirectory, type RawClient } from "./self-test-support.ts";
+import { connectRaw, getSelfTestWaitMs, registration, removeDirectory, type RawClient } from "./self-test-support.ts";
 
 type AssertModule = typeof Assert;
 
@@ -361,7 +361,8 @@ export async function checkVersionSkewAndServeConfig(assert: AssertModule): Prom
           await Promise.race([
             exited,
             new Promise<void>((_resolve, reject) => {
-              timeoutId = setTimeout(() => reject(new Error("timed out waiting for FakeHost.exit")), 5000);
+              const limit = getSelfTestWaitMs();
+              timeoutId = setTimeout(() => reject(new Error(`within ${limit} ms: FakeHost.exit is called`)), limit);
             }),
           ]);
         } finally {

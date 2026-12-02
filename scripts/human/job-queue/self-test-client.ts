@@ -3,16 +3,20 @@
 
 import type * as Assert from "node:assert";
 import { EventEmitter } from "node:events";
+import * as fs from "node:fs";
 import * as net from "node:net";
-import type { ChildProcess } from "node:child_process";
+import * as os from "node:os";
+import * as path from "node:path";
+import type { ChildProcess, spawn } from "node:child_process";
 import type { RunOptions } from "./client.ts";
 import { runBuildStep } from "./client-build-step.ts";
-import { isSelfConnection } from "./client-connect.ts";
+import { isSelfConnection, SchedulerLauncher } from "./client-connect.ts";
 import { QueuedRun } from "./client-queued-run.ts";
 import { commandEnd, type RunHost } from "./client-run-host.ts";
-import { CancelledExitCode, JobVariable, ProtocolVersion } from "./constants.ts";
+import { CancelledExitCode, JobVariable, ProtocolVersion, StateDirectoryVariable } from "./constants.ts";
 import { onMessages, type Incoming } from "./protocol.ts";
 import type { ShareMode } from "./resources.ts";
+import { getSelfTestWaitMs, withActiveWait } from "./self-test-support.ts";
 import type { ShellResult } from "./shell.ts";
 
 type AssertModule = typeof Assert;
@@ -24,14 +28,25 @@ function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void } {
   return { promise, resolve };
 }
 
-/** Polls until `ready` holds (an event of the client or the fake scheduler has arrived). */
-export async function until(what: string, ready: () => boolean): Promise<void> {
-  for (let i = 0; i < 400 && !ready(); i++) {
-    await new Promise((resolve) => setTimeout(resolve, 25));
-  }
-  if (!ready()) {
-    throw new Error(`within 10 s: ${what}`);
-  }
+/**
+ * Polls until `ready` holds (an event of the client or the fake scheduler has arrived), at most `ms`; past it, fails
+ * with what it waited for and the last state `lastState` describes.
+ */
+export async function until(
+  what: string,
+  ready: () => boolean,
+  lastState?: () => string,
+  ms = getSelfTestWaitMs(),
+): Promise<void> {
+  await withActiveWait(what, async () => {
+    const deadline = Date.now() + ms;
+    while (!ready()) {
+      if (Date.now() > deadline) {
+        throw new Error(`within ${ms} ms: ${what} (last state: ${lastState?.() ?? "not ready"})`);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+  });
 }
 
 /** One connection the fake scheduler accepted: what it received, and whether it has closed. */
@@ -355,10 +370,109 @@ function checkSelfConnection(assert: AssertModule): void {
   assert.strictEqual(isSelfConnection({}), false, "a socket that never connected");
 }
 
+/**
+ * When another starting scheduler already holds server.log (EBUSY / EPERM / EACCES), SchedulerLauncher.start returns
+ * after a notice without spawning a child; other open errors still throw, and a free log spawns and closes its fd.
+ */
+function checkLauncherBusyLog(assert: AssertModule): void {
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-launcher-"));
+  const prevStateDir = process.env[StateDirectoryVariable];
+  process.env[StateDirectoryVariable] = stateDir;
+  const endpoint = { port: 47117, slots: 2, memoryMb: 1024, policy: "hrrn" as const };
+  try {
+    for (const code of ["EBUSY", "EPERM"] as const) {
+      let spawned = 0;
+      const said: string[] = [];
+      const write = process.stderr.write;
+      process.stderr.write = ((text: string | Uint8Array) =>
+        said.push(String(text)) > 0) as typeof process.stderr.write;
+      try {
+        const launcher = new SchedulerLauncher(endpoint, {
+          platform: "win32",
+          startThroughWmi: () => false,
+          openLog: () => {
+            throw Object.assign(new Error(`locked (${code})`), { code });
+          },
+          spawnChild: (() => {
+            spawned++;
+            throw new Error("must not spawn when server.log is locked");
+          }) as unknown as typeof spawn,
+        });
+        launcher.start();
+      } finally {
+        process.stderr.write = write;
+      }
+      assert.strictEqual(spawned, 0, `${code}: child must not spawn when log is locked`);
+      const notice = said.join("");
+      assert.ok(notice.includes(code), `${code}: notice mentions ${code}`);
+      assert.ok(notice.includes("another starting scheduler holds the log"), `${code}: notice explains why`);
+    }
+
+    // Not a sharing violation: EACCES anywhere, EBUSY and EPERM off Windows (a real permission problem)
+    for (const [code, platform] of [
+      ["EIO", "win32"],
+      ["ENOENT", "win32"],
+      ["EACCES", "win32"],
+      ["EBUSY", "linux"],
+      ["EPERM", "darwin"],
+    ] as const) {
+      let spawned = 0;
+      const launcher = new SchedulerLauncher(endpoint, {
+        platform,
+        startThroughWmi: () => false,
+        openLog: () => {
+          throw Object.assign(new Error(`open failed (${code})`), { code });
+        },
+        spawnChild: (() => {
+          spawned++;
+          throw new Error("must not spawn when log open throws");
+        }) as unknown as typeof spawn,
+      });
+      assert.throws(
+        () => launcher.start(),
+        (error: unknown) => error instanceof Error && (error as NodeJS.ErrnoException).code === code,
+        `${code} on ${platform}: the log error still throws`,
+      );
+      assert.strictEqual(spawned, 0, `${code} on ${platform}: child did not spawn`);
+    }
+
+    let spawned = 0;
+    let unreffed = false;
+    let closedFd = -1;
+    const launcher = new SchedulerLauncher(endpoint, {
+      startThroughWmi: () => false,
+      openLog: () => 42,
+      closeLog: (fd) => {
+        closedFd = fd;
+      },
+      spawnChild: (() => {
+        spawned++;
+        return {
+          unref: () => {
+            unreffed = true;
+          },
+        };
+      }) as unknown as typeof spawn,
+    });
+    launcher.start();
+    assert.strictEqual(spawned, 1, "happy path spawns child once");
+    assert.strictEqual(unreffed, true, "happy path unrefs child");
+    assert.strictEqual(closedFd, 42, "happy path closes opened log fd");
+  } finally {
+    if (prevStateDir === undefined) {
+      delete process.env[StateDirectoryVariable];
+    } else {
+      process.env[StateDirectoryVariable] = prevStateDir;
+    }
+    fs.rmSync(stateDir, { recursive: true, force: true });
+  }
+}
+
 export const ClientChecks: Record<string, (assert: AssertModule) => Promise<void>> = {
   checkClientReconnect: (assert) => quietly(() => checkClientReconnect(assert)),
   checkCancelCrossesEnd: (assert) => quietly(() => checkCancelCrossesEnd(assert)),
   checkCommandEnd: async (assert) => checkCommandEnd(assert),
   checkSelfConnection: async (assert) => checkSelfConnection(assert),
+  checkLauncherBusyLog: async (assert) => checkLauncherBusyLog(assert),
   checkBuildStep: (assert) => quietly(() => checkBuildStep(assert)),
 };
