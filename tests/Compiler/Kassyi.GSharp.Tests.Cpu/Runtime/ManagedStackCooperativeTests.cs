@@ -169,4 +169,75 @@ public class ManagedStackCooperativeTests
         Assert.False(bodyRan);
         Assert.Equal(createdBefore, ManagedStackRunner.CreatedThreadCount);
     }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void CooperativeLaunch_RepeatedUnderMemoryLimit_ReusesIdleWorkersWithoutRefusal()
+    {
+        const uint blocks = 2;
+        const uint threadsPerBlock = 16; // 32 threads * 64 KiB = 2 MiB; limit 1 MiB -> half is 512 KiB
+        var reached = new int[blocks * threadsPerBlock];
+
+        // The first launch leaves at least 32 idle workers in the pool
+        ManagedStackRunner.Run(blocks, 1, 1, threadsPerBlock, 1, 1, 0, "Test.ReuseWarmup",
+            reachesWarpCollective: false, cooperative: true, _ => ManagedGpuContext.__gsharp_stack_grid_barrier());
+        Assert.True(ManagedStackRunner.IdleThreadCount >= (int)(blocks * threadsPerBlock));
+        int createdBefore = ManagedStackRunner.CreatedThreadCount;
+        string? previous = Environment.GetEnvironmentVariable(MemoryLimitEnvVar);
+
+        Environment.SetEnvironmentVariable(MemoryLimitEnvVar, (1024 * 1024).ToString(CultureInfo.InvariantCulture));
+        try
+        {
+            ManagedStackRunner.Run(blocks, 1, 1, threadsPerBlock, 1, 1, 0, "Test.ReuseUnderMemoryLimit",
+                reachesWarpCollective: false, cooperative: true, tid =>
+                {
+                    ManagedGpuContext.__gsharp_stack_grid_barrier();
+                    reached[tid] = 1;
+                });
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(MemoryLimitEnvVar, previous);
+        }
+
+        Assert.All(reached, static value => Assert.Equal(1, value));
+        Assert.Equal(createdBefore, ManagedStackRunner.CreatedThreadCount);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void CooperativeLaunch_RepeatedUnderThreadLimit_ReusesIdleWorkersWithoutRefusal()
+    {
+        Skip.IfNot(OperatingSystem.IsLinux(), "OS thread limit pre-check applies only on Linux.");
+
+        const uint blocks = 4;
+        const uint threadsPerBlock = 250; // 1000 threads; override limit 1500 -> 80% is 1200
+        var reached = new int[blocks * threadsPerBlock];
+
+        // Without the limit, so that the first launch fits whatever the pool holds; it leaves 1000 idle workers, which
+        // the process counts among its threads
+        ManagedStackRunner.Run(blocks, 1, 1, threadsPerBlock, 1, 1, 0, "Test.ReuseThreadWarmup",
+            reachesWarpCollective: false, cooperative: true, _ => ManagedGpuContext.__gsharp_stack_grid_barrier());
+        Assert.True(ManagedStackRunner.IdleThreadCount >= (int)(blocks * threadsPerBlock));
+        int createdBefore = ManagedStackRunner.CreatedThreadCount;
+        string? previous = Environment.GetEnvironmentVariable(ThreadLimitEnvVar);
+
+        Environment.SetEnvironmentVariable(ThreadLimitEnvVar, "1500");
+        try
+        {
+            ManagedStackRunner.Run(blocks, 1, 1, threadsPerBlock, 1, 1, 0, "Test.ReuseUnderThreadLimit",
+                reachesWarpCollective: false, cooperative: true, tid =>
+                {
+                    ManagedGpuContext.__gsharp_stack_grid_barrier();
+                    reached[tid] = 1;
+                });
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(ThreadLimitEnvVar, previous);
+        }
+
+        Assert.All(reached, static value => Assert.Equal(1, value));
+        Assert.Equal(createdBefore, ManagedStackRunner.CreatedThreadCount);
+    }
 }

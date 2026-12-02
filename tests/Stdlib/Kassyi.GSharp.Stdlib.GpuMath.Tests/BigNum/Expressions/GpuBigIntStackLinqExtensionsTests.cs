@@ -471,19 +471,19 @@ public class GpuBigIntStackLinqExtensionsTests : IDisposable
         var uints = CreateUIntArray(3, 9);
         var ints = CreateArray(3, 9);
 
-        // mutant: GpuBigNumberStackLinqExtensions.cs:134 ThrowIfNull removed
+        // mutant: GpuBigNumberStackLinqExtensions.cs:Aggregate ThrowIfNull removed
         Assert.Throws<ArgumentNullException>(() =>
             uints.AsStackEnumerable().AsParallel().Aggregate((Func<GpuBigUInt, GpuBigUInt, GpuBigUInt>)null));
 
-        // mutant: GpuBigIntStackLinqExtensions.cs:170 ThrowIfNull removed
+        // mutant: GpuBigIntStackLinqExtensions.cs:Aggregate ThrowIfNull removed
         Assert.Throws<ArgumentNullException>(() =>
             ints.AsStackEnumerable().AsParallel().Aggregate((Func<GpuBigIntExpr, GpuBigIntExpr, GpuBigIntExpr>)null));
 
-        // mutant: GpuBigIntStackLinqExtensions.cs:187 ThrowIfNull removed
+        // mutant: GpuBigIntStackLinqExtensions.cs:Aggregate ThrowIfNull removed
         Assert.Throws<ArgumentNullException>(() =>
             ints.AsStackEnumerable().AsParallel().Select(ToExpr).Aggregate(null));
 
-        // mutant: GpuBigIntStackLinqExtensions.cs:630 ThrowIfNull removed
+        // mutant: ZipStackEnumerator.cs:ZipStackEnumerator ThrowIfNull removed
         Assert.Throws<ArgumentNullException>(() =>
             ConstructZipWithoutSelector(ints.AsStackEnumerable(), ints.AsStackEnumerable()));
 
@@ -502,18 +502,18 @@ public class GpuBigIntStackLinqExtensionsTests : IDisposable
     {
         var array = CreateArray(3, -7, 5, 10);
 
-        // mutant: GpuBigIntStackLinqExtensions.cs:131 / 156 (parallel GpuBigIntExpr Max / Min)
+        // mutant: GpuBigIntStackLinqExtensions.cs:Max / :Min (parallel GpuBigIntExpr Max / Min)
         Assert.Equal(new BigInteger(10), ToBigInt(array.AsStackEnumerable().AsParallel().Select(ToExpr).Max().Evaluate(Context)));
         Assert.Equal(new BigInteger(-7), ToBigInt(array.AsStackEnumerable().AsParallel().Select(ToExpr).Min().Evaluate(Context)));
 
-        // mutant: GpuBigIntStackLinqExtensions.cs:496 / 518 / 540 / 602 (sequential GpuBigInt
+        // mutant: GpuBigIntStackLinqExtensions.cs:Sum / :Max / :Min / :Average (sequential GpuBigInt
         //         Sum / Max / Min / Average)
         Assert.Equal(new BigInteger(11), ToBigInt(array.AsStackEnumerable().Sum().Evaluate(Context)));
         Assert.Equal(new BigInteger(10), ToBigInt(array.AsStackEnumerable().Max().Evaluate(Context)));
         Assert.Equal(new BigInteger(-7), ToBigInt(array.AsStackEnumerable().Min().Evaluate(Context)));
         Assert.Equal(new BigInteger(2), ToBigInt(array.AsStackEnumerable().Average().Evaluate(Context)));
 
-        // mutant: GpuBigIntStackLinqExtensions.cs:507 / 529 / 551 (sequential GpuBigIntExpr Sum / Max / Min)
+        // mutant: GpuBigIntStackLinqExtensions.cs:Sum / :Max / :Min (sequential GpuBigIntExpr Sum / Max / Min)
         Assert.Equal(new BigInteger(11), ToBigInt(array.AsStackEnumerable().Select(ToExpr).Sum().Evaluate(Context)));
         Assert.Equal(new BigInteger(10), ToBigInt(array.AsStackEnumerable().Select(ToExpr).Max().Evaluate(Context)));
         Assert.Equal(new BigInteger(-7), ToBigInt(array.AsStackEnumerable().Select(ToExpr).Min().Evaluate(Context)));
@@ -526,11 +526,11 @@ public class GpuBigIntStackLinqExtensionsTests : IDisposable
     [Scenario(TestScenario.Boundary)]
     public void Reductions_SequenceSizeBoundaries()
     {
-        // mutant: StackLinqReductionCore.cs:72 `throw` removed (Max of an empty sequence throws, as in System.Linq)
+        // mutant: StackLinqReductionCore.cs:ReduceBalancedTree `throw` removed (Max of an empty sequence throws, as in System.Linq)
         var emptyUInts = Array.Empty<GpuBigUInt>();
         Assert.Throws<InvalidOperationException>(() => emptyUInts.AsStackEnumerable().Max());
 
-        // mutant: StackLinqReductionCore.cs:76 one-element block removed
+        // mutant: StackLinqReductionCore.cs:ReduceBalancedTree one-element block removed
         var single = CreateUIntArray(7);
         using (var sum = single.AsStackEnumerable().Sum())
         {
@@ -538,21 +538,21 @@ public class GpuBigIntStackLinqExtensionsTests : IDisposable
         }
 
         // 1 + 2 + ... + 40 = 820.
-        // mutant: StackLinqReductionCore.cs:93 `count == capacity` -> `!=`, L95 `capacity * 2` -> `capacity / 2`,
-        // L97 Array.Copy removed
+        // mutant: StackLinqReductionCore.cs:ReduceBalancedTree `count == capacity` -> `!=`, :ReduceBalancedTree `capacity * 2` -> `capacity / 2`,
+        // :ReduceBalancedTree Array.Copy removed
         var forty = CreateUIntArray(Enumerable.Range(1, 40).Select(static i => (uint)i).ToArray());
         using (var sum = forty.AsStackEnumerable().Sum())
         {
             Assert.Equal(new BigInteger(820), sum.ToBigInteger());
         }
 
-        // mutant: StackLinqReductionCore.cs:72 `throw` removed
+        // mutant: StackLinqReductionCore.cs:ReduceBalancedTree `throw` removed
         var emptyInts = Array.Empty<GpuBigInt>();
         Assert.Throws<InvalidOperationException>(() => emptyInts.AsStackEnumerable().AsParallel().Average());
 
         // 820 / 40 = 20.5, truncated to 20.
-        // mutant: StackLinqReductionCore.cs:93 `count == capacity` -> `!=`, L95 `capacity * 2` -> `/ 2`,
-        // L97 Array.Copy removed
+        // mutant: StackLinqReductionCore.cs:ReduceBalancedTree `count == capacity` -> `!=`, :ReduceBalancedTree `capacity * 2` -> `/ 2`,
+        // :ReduceBalancedTree Array.Copy removed
         var fortyInts = CreateArray(Enumerable.Range(1, 40).Select(static i => (long)i).ToArray());
         Assert.Equal(new BigInteger(20), ToBigInt(fortyInts.AsStackEnumerable().AsParallel().Average().Evaluate(Context)));
 
@@ -573,13 +573,13 @@ public class GpuBigIntStackLinqExtensionsTests : IDisposable
         var b = CreateArray(5, 4);
         var scalar = Create(5);
 
-        // mutant: GpuBigIntStackLinqExtensions.cs:247 / 275 (parallel GpuBigInt), 261 / 289 (parallel GpuBigIntExpr)
+        // mutant: GpuBigIntStackLinqExtensions.cs:SelectDivide / :SelectModulo (parallel GpuBigInt), :SelectDivide / :SelectModulo (parallel GpuBigIntExpr)
         Assert.Equal(new BigInteger(7), ToBigInt(a.AsStackEnumerable().AsParallel().SelectDivide(scalar).Sum().Evaluate(Context)));
         Assert.Equal(new BigInteger(5), ToBigInt(a.AsStackEnumerable().AsParallel().SelectModulo(scalar).Sum().Evaluate(Context)));
         Assert.Equal(new BigInteger(7), ToBigInt(a.AsStackEnumerable().AsParallel().Select(ToExpr).SelectDivide(scalar).Sum().Evaluate(Context)));
         Assert.Equal(new BigInteger(5), ToBigInt(a.AsStackEnumerable().AsParallel().Select(ToExpr).SelectModulo(scalar).Sum().Evaluate(Context)));
 
-        // mutant: GpuBigIntStackLinqExtensions.cs:306 / 340 (parallel GpuBigInt), 323 / 357 (parallel GpuBigIntExpr)
+        // mutant: GpuBigIntStackLinqExtensions.cs:ZipDivide / :ZipModulo (parallel GpuBigInt), :ZipDivide / :ZipModulo (parallel GpuBigIntExpr)
         Assert.Equal(new BigInteger(8), ToBigInt(a.AsStackEnumerable().AsParallel().ZipDivide(b.AsStackEnumerable().AsParallel()).Sum().Evaluate(Context)));
         Assert.Equal(new BigInteger(5), ToBigInt(a.AsStackEnumerable().AsParallel().ZipModulo(b.AsStackEnumerable().AsParallel()).Sum().Evaluate(Context)));
         Assert.Equal(
@@ -589,14 +589,14 @@ public class GpuBigIntStackLinqExtensionsTests : IDisposable
             new BigInteger(5),
             ToBigInt(a.AsStackEnumerable().AsParallel().Select(ToExpr).ZipModulo(b.AsStackEnumerable().AsParallel().Select(ToExpr)).Sum().Evaluate(Context)));
 
-        // mutant: GpuBigIntStackLinqExtensions.cs:371 / 399 (sequential GpuBigInt), 385 / 413 (sequential
+        // mutant: GpuBigIntStackLinqExtensions.cs:SelectDivide / :SelectModulo (sequential GpuBigInt), :SelectDivide / :SelectModulo (sequential
         //         GpuBigIntExpr)
         Assert.Equal(new BigInteger(7), ToBigInt(a.AsStackEnumerable().SelectDivide(scalar).Sum().Evaluate(Context)));
         Assert.Equal(new BigInteger(5), ToBigInt(a.AsStackEnumerable().SelectModulo(scalar).Sum().Evaluate(Context)));
         Assert.Equal(new BigInteger(7), ToBigInt(a.AsStackEnumerable().Select(ToExpr).SelectDivide(scalar).Sum().Evaluate(Context)));
         Assert.Equal(new BigInteger(5), ToBigInt(a.AsStackEnumerable().Select(ToExpr).SelectModulo(scalar).Sum().Evaluate(Context)));
 
-        // mutant: GpuBigIntStackLinqExtensions.cs:430 / 464 (sequential GpuBigInt), 447 / 481 (sequential
+        // mutant: GpuBigIntStackLinqExtensions.cs:ZipDivide / :ZipModulo (sequential GpuBigInt), :ZipDivide / :ZipModulo (sequential
         //         GpuBigIntExpr)
         Assert.Equal(new BigInteger(8), ToBigInt(a.AsStackEnumerable().ZipDivide(b.AsStackEnumerable()).Sum().Evaluate(Context)));
         Assert.Equal(new BigInteger(5), ToBigInt(a.AsStackEnumerable().ZipModulo(b.AsStackEnumerable()).Sum().Evaluate(Context)));
@@ -617,7 +617,7 @@ public class GpuBigIntStackLinqExtensionsTests : IDisposable
     {
         var values = CreateUIntArray(3, 9, 5);
 
-        // mutant: GpuBigNumberStackLinqExtensions.cs:558 / 563 `!=` -> `==` (the result buffer is freed and cleared)
+        // mutant: GpuBigNumberStackLinqExtensions.cs:ApplyOwned / :ApplyOwned `a.Magnitude.DevicePointer != res` -> `==` (the result buffer is freed and cleared)
         using var max = values.AsStackEnumerable()
             .AsParallel()
             .Aggregate(static (x, y) => x.CompareTo(y) >= 0 ? x : y);

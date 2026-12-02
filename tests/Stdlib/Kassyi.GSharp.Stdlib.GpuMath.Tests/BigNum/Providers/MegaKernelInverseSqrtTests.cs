@@ -19,31 +19,31 @@ public class MegaKernelInverseSqrtTests
     // - (16, 4, 0): M = 256 (2^8, single-row), inequality and override checks in the helper body below.
     // - (1024, 16, 0), (1025, 16, 0): M = 16384 (2^14 = 128 x 128, column-read), carry-chunk boundary checks below.
     // - (50, 8, 0): M = 512, one row; B = 256 gives G = 2 (block 1 has no row).
-    //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:33 `rowsOfBlock`
+    //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRow `int rowsOfBlock`
     //           without `+ GridDimension.X - 1` or `- BlockIndex.X`
     // - (60, 6, 0): M = 1024, one row; B = 256 has L / 2 = 512 > B; B = 768 leaves 256 threads idle.
-    //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:60 `id & (halfLength - 1)` -> `id`;
-    //           :58 `int slot = id >> (maxLog2Length - 1);` -> `id >> maxLog2Length`
+    //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRowBatch `id & (halfLength - 1), maxLog2Length` -> `id`;
+    //           :ExecuteNttSharedRowBatch `int slot = id >> (maxLog2Length - 1); ExecuteNttLoadAndTwiddleBefore` -> `id >> maxLog2Length`
     // - (250, 8, 1): M = 2048 = 32 x 64 (N1 != N2), G = 1; B = 768 has short last batch [48, 16] / [24, 8].
-    //   mutant: GpuBigIntNttKernels.cu.cs:377 `args.ColumnStride = args.Grid.N2;` -> `args.Grid.N1`;
-    //           GpuBigIntNttKernels.SharedRow.cu.cs:36
+    //   mutant: GpuBigIntNttKernels.cu.cs:ConfigureColumnPassArgs `args.ColumnStride = args.Grid.N2;` -> `args.Grid.N1`;
+    //           GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRow
     //           `rowsOfBlock - firstSlot < rowsPerBatch ? ... : rowsPerBatch;` -> `rowsPerBatch`
     // - (250, 8, 3): M = 2048 = 32 x 64, B = 256, G = 3 (short last batch differs per block); B = 1024 gives G = 2.
-    //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:37
+    //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRow
     //           `int firstRow = BlockIndex.X + firstSlot * GridDimension.X;` -> `+ firstSlot`;
-    //           :80 `firstRow + slot * GridDimension.X` -> `firstRow + slot`
+    //           :ExecuteNttSharedRowBatch `firstRow + slot * GridDimension.X, id & (halfLength - 1), modulus` -> `firstRow + slot`
     // - (600, 10, 3): M = 8192 = 64 x 128, B = 1024, G = 3 (several batches at the largest block).
-    //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:34 `firstSlot += rowsPerBatch` -> `+= 1`;
-    //           :70 `slot * paddedLength` -> `slot * args.CurrentL`
+    //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRow `firstSlot += rowsPerBatch` -> `+= 1`;
+    //           :ExecuteNttSharedRowBatch `slot * paddedLength, args, step` -> `slot * args.CurrentL`
     // - (5000, 2000, 3): M = 65536 = 256 x 256, exact StridedColumnMaxTransformLength boundary (column read), G = 3.
-    //   mutant: GpuBigIntNttKernels.cu.cs:376 `args.TemporaryBuffer = args.Buffer;` -> `args.TemporaryBuffer`;
-    //           GpuBigIntNttKernels.SharedRow.cu.cs:91
+    //   mutant: GpuBigIntNttKernels.cu.cs:ConfigureColumnPassArgs `args.TemporaryBuffer = args.Buffer;` -> `args.TemporaryBuffer`;
+    //           GpuBigIntNttKernels.SharedRow.cu.cs:ElementIndex
     //           `rowIndex + element * args.ColumnStride;` -> `rowIndex * args.CurrentL + element`
     // - (8000, 4000, 3): M = 131072 = 256 x 512, above StridedColumnMaxTransformLength (transposes, N1 != N2), G = 3.
-    //   mutant: GpuBigIntNttKernels.cu.cs:425 / :469
+    //   mutant: GpuBigIntNttKernels.cu.cs:ExecuteForwardNtt / :ExecuteInverseNtt
     //           `TransposeTiles(buffer, temporaryBuffer, length2, length1);` -> `(..., length1, length2)`;
-    //           :372 `args.Buffer = args.TemporaryBuffer;` -> `args.Buffer`;
-    //           GpuBigIntFermatKernels.cu.cs:264
+    //           :ConfigureColumnPassArgs `args.Buffer = args.TemporaryBuffer;` -> `args.Buffer`;
+    //           GpuBigIntFermatKernels.cu.cs:TransposeTileBatches
     //           `int tile = BlockIndex.X + (firstSlot + slot) * GridDimension.X;` -> `+ firstSlot + slot`
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
@@ -94,7 +94,7 @@ public class MegaKernelInverseSqrtTests
     // Kept1 (from the start of the iteration) is stale when the final floor correction runs; refreshing
     // Kept1 = T(ResultBuffer) is required before computing a * x^2 and a * x, otherwise CorrectInverseSqrtSlack sees
     // the stale slack and fails to converge.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:97
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtFinal
     //   `GpuBigIntDivRemKernels.ExecuteNttTransformOperand(core, ops.ResultBuffer, xWords, nttScratch.Kept1);`
     //   -> removed
     // input: numWords = 4, marginWords = 4, iterations = 1, bottom 3 words of exact floor cleared
@@ -137,7 +137,7 @@ public class MegaKernelInverseSqrtTests
     // count is 6 iterations. For a = 0xB0000001, iteration 5 leaves floor(x*) - x5 = 10 and iteration 6 moves x to
     // floor(x*), so Kept1 = T(x5) is stale when CorrectInverseSqrtFinal runs. Without the final Kept1 refresh, the
     // correction computes delta = +10 from the stale slack and returns floor(x*) + 10.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:97
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtFinal
     //   `GpuBigIntDivRemKernels.ExecuteNttTransformOperand(core, ops.ResultBuffer, xWords, nttScratch.Kept1);`
     //   -> removed
     // input: numWords = 1, marginWords = 30, a = 0xB0000001 (default 6 iterations)
@@ -203,7 +203,7 @@ public class MegaKernelInverseSqrtTests
         var cpuWords = ComputeInverseSqrtCpuOracle(operandWords, marginWords, resultWords * 8);
 
         // Algebraic defining inequality: floor(2^B / sqrt(a)) satisfies a * x^2 <= 2^(2B) < a * (x + 1)^2.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.Sqrt.cs:86
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.Sqrt.cs:PrepareInverseSqrt
         //         `ComputeInitialGuess(targetOperand, resultBuffer, targetBits, isSquareRoot: true);` -> removed
         // input: (16, 4)
         var cpuValue = MegaKernelBlockSizeInvarianceTests.FromWords(cpuWords);

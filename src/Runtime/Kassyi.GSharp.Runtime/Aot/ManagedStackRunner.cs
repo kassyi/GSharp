@@ -126,7 +126,9 @@ public static class ManagedStackRunner
             geometry.TotalBlocks, blockDimX, blockDimY, blockDimZ, kernelName);
         if (cooperative)
         {
-            CooperativeStackBudget.Check(geometry.TotalBlocks, geometry.ThreadsPerBlock, kernelName);
+            CooperativeStackBudget.Check(
+                geometry.TotalBlocks, geometry.ThreadsPerBlock, ManagedStackThreadPool.Instance.IdleThreadCount,
+                kernelName);
         }
 
         // [WHY] A wait of the scheduler can run another launch on the same thread (a SynchronizationContext that asks
