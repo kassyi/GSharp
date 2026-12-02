@@ -8,4 +8,8 @@ public static class LibActiveMask
     /// <summary>The lanes that call it together.</summary>
     [GpuDeviceFunction]
     public static uint MaskOfCaller() => Warp.ActiveMask();
+
+    /// <summary>The lanes that call it together, read in another function of the library.</summary>
+    [GpuDeviceFunction]
+    public static uint MaskThroughLibrary() => MaskOfCaller();
 }

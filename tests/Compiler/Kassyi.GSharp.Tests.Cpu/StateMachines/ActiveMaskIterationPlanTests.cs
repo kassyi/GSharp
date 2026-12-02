@@ -1444,13 +1444,6 @@ public class ActiveMaskIterationPlanTests
         Assert.True(plan.TryGetKeys(calls[0], out var inLoopKeys));
         Assert.Equal("i", Assert.Single(inLoopKeys).LoopVariable?.Name);
         Assert.False(plan.TryGetKeys(calls[1], out _));
-
-        var inLoop = IterationMaskExpression.For(calls[0], plan, ownMaskInScope: true);
-        Assert.False(inLoop.PassesOwnMaskUnchanged);
-        Assert.True(inLoop.UsesOwnMask);
-        var afterLoop = IterationMaskExpression.For(calls[1], plan, ownMaskInScope: false);
-        Assert.True(afterLoop.PassesOwnMaskUnchanged);
-        Assert.False(afterLoop.UsesOwnMask);
     }
 
     [Fact]

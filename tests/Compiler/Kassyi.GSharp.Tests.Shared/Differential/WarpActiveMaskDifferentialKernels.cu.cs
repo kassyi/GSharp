@@ -4182,6 +4182,60 @@ public static partial class WarpActiveMaskDifferentialKernels
             result[t + 96] = BallotOfActiveMask();
         }
     }
+
+    // A device function that reads the mask through a lambda of its own body
+    [GpuDeviceFunction]
+    public static uint MaskThroughLambda()
+    {
+        System.Func<uint> read = () => Warp.ActiveMask();
+        return read();
+    }
+
+    // The same, through a device function that reads the mask in a lambda
+    [GpuKernel]
+    public static void GotoLoopThroughConstantForLoopDifferentIterationsThroughLambdaKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        int p = -1;
+    L1:
+        p++;
+        result[t + 32 * p] = MaskThroughLambda();
+        for (int i = 0; i < 2; i++)
+        {
+            if (p < 1 && (t & 3) == i + 1)
+            {
+                goto L1;
+            }
+
+            result[t + 32 * (2 + 2 * p + i)] = MaskThroughLambda();
+        }
+
+        result[t + 192] = MaskThroughLambda();
+        result[t + 224] = (uint)p;
+    }
+
+    // The same, through a library function that reaches the mask only through another library function
+    [GpuKernel]
+    public static void GotoLoopThroughConstantForLoopDifferentIterationsThroughLibraryChainKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        int p = -1;
+    L1:
+        p++;
+        result[t + 32 * p] = Kassyi.GSharp.Tests.DeviceLibrary.LibActiveMask.MaskThroughLibrary();
+        for (int i = 0; i < 2; i++)
+        {
+            if (p < 1 && (t & 3) == i + 1)
+            {
+                goto L1;
+            }
+
+            result[t + 32 * (2 + 2 * p + i)] = Kassyi.GSharp.Tests.DeviceLibrary.LibActiveMask.MaskThroughLibrary();
+        }
+
+        result[t + 192] = Kassyi.GSharp.Tests.DeviceLibrary.LibActiveMask.MaskThroughLibrary();
+        result[t + 224] = (uint)p;
+    }
 }
 
 /// <summary>A struct whose static device function reads <see cref="Warp.ActiveMask"/>.</summary>

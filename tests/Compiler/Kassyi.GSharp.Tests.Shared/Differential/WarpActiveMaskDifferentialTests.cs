@@ -2716,4 +2716,28 @@ public class WarpActiveMaskDifferentialTests
                 .Concat(PerLane(32, static t => (t & 3) == 1, 0x22222222u))
                 .ToArray(),
             static i => i & 31);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_GotoLoopThroughConstantForLoopThroughLambdaInCallee_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(256,
+            static output => WarpActiveMaskDifferentialKernels.LaunchGotoLoopThroughConstantForLoopDifferentIterationsThroughLambdaKernel(
+                output, blockDimX: 32),
+            GotoLoopThroughConstantForLoopMasks(),
+            static i => i & 31,
+            classicBoundsFrom: 96,
+            classicBoundsTo: 192,
+            paths: CudaPathOnly());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_GotoLoopThroughConstantForLoopThroughLibraryChain_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(256,
+            static output => WarpActiveMaskDifferentialKernels.LaunchGotoLoopThroughConstantForLoopDifferentIterationsThroughLibraryChainKernel(
+                output, blockDimX: 32),
+            GotoLoopThroughConstantForLoopMasks(),
+            static i => i & 31,
+            classicBoundsFrom: 96,
+            classicBoundsTo: 192,
+            paths: PathsWithoutManaged());
 }
