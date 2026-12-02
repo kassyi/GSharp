@@ -10,6 +10,11 @@ namespace Kassyi.GSharp.Compiler.Generators;
 /// </summary>
 internal sealed class GitRevisionReader : IDisposable
 {
+    private static readonly string[] s_repositoryLocationVariables =
+    [
+        "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_COMMON_DIR",
+    ];
+
     private readonly string? _repository;
     private readonly Process _batch;
     private readonly Stream _batchOutput;
@@ -134,6 +139,13 @@ internal sealed class GitRevisionReader : IDisposable
         if (_repository is not null)
         {
             info.WorkingDirectory = _repository;
+
+            // The repository is the folder asked for: variables inherited from a hook or an outer git command would send
+            // git to another repository
+            foreach (var variable in s_repositoryLocationVariables)
+            {
+                info.Environment.Remove(variable);
+            }
         }
 
         foreach (var argument in arguments)

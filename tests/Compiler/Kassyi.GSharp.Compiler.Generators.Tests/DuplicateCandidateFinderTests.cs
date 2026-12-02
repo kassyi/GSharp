@@ -15,7 +15,7 @@ public class DuplicateCandidateFinderTests
 {
     private sealed record Outcome(int AddedCount, ImmutableArray<DuplicateCandidate> Candidates);
 
-    private static Outcome Run(string caseName)
+    private static Outcome Run(string caseName, bool reverseFiles = false)
     {
         var folder = RepositoryPaths.Combine(
             "tests", "Compiler", "Kassyi.GSharp.Compiler.Generators.Tests", "TestCases", "Duplicates", caseName);
@@ -25,6 +25,12 @@ public class DuplicateCandidateFinderTests
             .Select(pair => new ChangedSource(pair.Key, pair.Value, AddedLines(baseFiles.GetValueOrDefault(pair.Key), pair.Value)))
             .Where(file => !file.AddedLines.IsEmpty)
             .ToArray();
+        if (reverseFiles)
+        {
+            // The files of a folder come in the order of the system: the result must not depend on it
+            Array.Reverse(changed);
+        }
+
         var finder = new DuplicateCandidateFinder(
             baseFiles.Select(pair => new CloneSource(pair.Key, pair.Value)),
             path => headFiles.GetValueOrDefault(path));
@@ -219,6 +225,57 @@ public class DuplicateCandidateFinderTests
         var candidate = Assert.Single(Run("ForwardersToOneCallee").Candidates);
 
         Assert.Equal("B.cs:RegisterUsedType <- A.cs:RegisterUsedStruct | ", Describe(candidate));
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Find_FilesInEitherOrder_GiveTheCandidatesInPathOrder(bool reverseFiles)
+    {
+        var candidates = Run("SameChange", reverseFiles).Candidates.Select(Describe).ToArray();
+
+        Assert.Equal(["A.cs:HasMarker <-  | B.cs:ContainsMarker", "B.cs:ContainsMarker <-  | A.cs:HasMarker"], candidates);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Find_TwoOverloadsWithOneBodyAddedToOneFile_AreNotCandidatesOfEachOther()
+    {
+        var outcome = Run("SameBodyOverloadsInOneFile");
+
+        Assert.Equal(2, outcome.AddedCount);
+        Assert.Empty(outcome.Candidates);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Find_OneBodyUnderTwoNamesInOneFile_ArePairedWithEachOther()
+    {
+        var candidates = Run("SameBodyDifferentNamesInOneFile").Candidates.Select(Describe).ToArray();
+
+        Assert.Equal(["A.cs:ContainsMarker <-  | A.cs:HasMarker", "A.cs:HasMarker <-  | A.cs:ContainsMarker"], candidates);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Find_OneBodyUnderOneNameInTwoFiles_ArePairedWithEachOther()
+    {
+        var candidates = Run("SameBodySameNameInTwoFiles").Candidates.Select(Describe).ToArray();
+
+        Assert.Equal(["A.cs:Check <-  | B.cs:Check", "B.cs:Check <-  | A.cs:Check"], candidates);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Find_ExistingMethodWithSignatureAndBodyEditedBesideANewOverload_CountsOnlyTheOverload()
+    {
+        var outcome = Run("RenamedExistingBesideNewOverload");
+
+        Assert.Equal(1, outcome.AddedCount);
+        var candidate = Assert.Single(outcome.Candidates);
+        Assert.Contains("Check(int[] items)", candidate.Added.Text, StringComparison.Ordinal);
+        Assert.Equal("D.cs", Assert.Single(candidate.Existing).Path);
     }
 
     [Fact]

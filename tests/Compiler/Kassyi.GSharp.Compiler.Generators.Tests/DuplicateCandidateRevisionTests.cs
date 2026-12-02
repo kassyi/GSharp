@@ -19,9 +19,14 @@ public class DuplicateCandidateRevisionTests
 {
     private const string CompilerFolder = "src/Compiler/Kassyi.GSharp.Compiler/";
 
+    private static readonly string[] s_repositoryLocationVariables =
+    [
+        "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_COMMON_DIR",
+    ];
+
     private sealed record Outcome(int Added, int Candidates, string Context);
 
-    private static Outcome Run(string scenario)
+    private static Outcome Run(string scenario, bool inheritedGitDir = false)
     {
         var scenarioFolder = RepositoryPaths.Combine(
             "tests", "Compiler", "Kassyi.GSharp.Compiler.Generators.Tests", "TestCases", "DuplicateRevisions", scenario);
@@ -40,7 +45,14 @@ public class DuplicateCandidateRevisionTests
             var output = Path.Combine(repository, "out");
             var standardOutput = new StringWriter();
             var previous = Console.Out;
+            var inherited = Environment.GetEnvironmentVariable("GIT_DIR");
             Console.SetOut(standardOutput);
+            if (inheritedGitDir)
+            {
+                // What a git hook or an outer git command leaves in the environment: another repository, which does not exist here
+                Environment.SetEnvironmentVariable("GIT_DIR", Path.Combine(repository, "not-the-repository"));
+            }
+
             int exitCode;
             try
             {
@@ -50,6 +62,7 @@ public class DuplicateCandidateRevisionTests
             finally
             {
                 Console.SetOut(previous);
+                Environment.SetEnvironmentVariable("GIT_DIR", inherited);
             }
 
             Assert.Equal(0, exitCode);
@@ -92,7 +105,7 @@ public class DuplicateCandidateRevisionTests
         }
 
         Git(repository, "add", "-A");
-        Git(repository, "-c", "user.name=tester", "-c", "user.email=tester@example.com", "-c", "commit.gpgsign=false", "commit", "-q", "--allow-empty", "-m", message);
+        Git(repository, "commit", "-q", "--allow-empty", "-m", message);
     }
 
     private static void Git(string repository, params string[] arguments)
@@ -104,7 +117,24 @@ public class DuplicateCandidateRevisionTests
             RedirectStandardError = true,
             UseShellExecute = false,
         };
-        foreach (var argument in new[] { "-c", "core.autocrlf=false", "-c", "merge.ff=false" }.Concat(arguments))
+
+        // A runner has no identity, and a test run started from a git hook or another git command inherits the
+        // variables that point git at that repository
+        foreach (var variable in s_repositoryLocationVariables)
+        {
+            info.Environment.Remove(variable);
+        }
+
+        // Only the settings below name the committer, whatever the machine has configured
+        info.Environment["GIT_CONFIG_NOSYSTEM"] = "1";
+        info.Environment["GIT_CONFIG_GLOBAL"] = Path.Combine(repository, "no-global-git-config");
+
+        string[] settings =
+        [
+            "-c", "user.name=tester", "-c", "user.email=tester@example.com", "-c", "commit.gpgsign=false",
+            "-c", "core.autocrlf=false", "-c", "merge.ff=false", "-c", "user.useConfigOnly=true",
+        ];
+        foreach (var argument in settings.Concat(arguments))
         {
             info.ArgumentList.Add(argument);
         }
@@ -137,6 +167,16 @@ public class DuplicateCandidateRevisionTests
         Assert.Contains("`Tally`", outcome.Context, StringComparison.Ordinal);
         Assert.Contains("A.cs:", outcome.Context, StringComparison.Ordinal);
         Assert.DoesNotContain("`Unrelated`", outcome.Context, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Run_RepositoryVariablesOfTheEnvironment_AreNotFollowed()
+    {
+        var outcome = Run("MainChangedAnotherFile", inheritedGitDir: true);
+
+        Assert.Equal(1, outcome.Added);
+        Assert.Equal(1, outcome.Candidates);
     }
 
     [Fact]

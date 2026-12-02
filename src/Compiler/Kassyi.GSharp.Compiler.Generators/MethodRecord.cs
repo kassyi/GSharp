@@ -10,10 +10,14 @@ namespace Kassyi.GSharp.Compiler.Generators;
 /// <param name="Body">The normalized body (see <see cref="BodyNormalizer"/>): equal shapes mean the same code up to the names of parameters and locals.</param>
 /// <param name="CalledNames">The simple names of the methods the body calls, so that a forwarder or a use is told from a copy.</param>
 /// <param name="Text">The source of the method from the start of its signature line to the end of its body.</param>
+/// <param name="Signature">The return type, the name, the type parameters and the parameters as tokens, so that an edit of a parameter name shows.</param>
+/// <param name="ParameterTypes">The parameters with their modifiers and types but without their names, comma separated.</param>
 internal sealed record MethodRecord(
     string Path,
     string Name,
     int Line,
     NormalizedBody Body,
     ImmutableHashSet<string> CalledNames,
-    string Text);
+    string Text,
+    string Signature = "",
+    string ParameterTypes = "");

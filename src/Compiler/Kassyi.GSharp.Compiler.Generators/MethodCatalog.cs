@@ -39,10 +39,66 @@ internal static class MethodCatalog
                 line.LineNumber + 1,
                 BodyNormalizer.Normalize(method, body),
                 CalledNamesOf(body),
-                text.AsSpan(line.Start, method.Span.End - line.Start).ToString()));
+                text.AsSpan(line.Start, method.Span.End - line.Start).ToString(),
+                SignatureOf(method),
+                ParameterTypesOf(method)));
         }
 
         return methods.ToImmutable();
+    }
+
+    private static string SignatureOf(MethodDeclarationSyntax method)
+    {
+        var tokens = new List<string>();
+        foreach (var token in method.ReturnType.DescendantTokens())
+        {
+            tokens.Add(token.Text);
+        }
+
+        tokens.Add(method.Identifier.Text);
+        if (method.TypeParameterList is { } typeParameters)
+        {
+            foreach (var token in typeParameters.DescendantTokens())
+            {
+                tokens.Add(token.Text);
+            }
+        }
+
+        foreach (var token in method.ParameterList.DescendantTokens())
+        {
+            tokens.Add(token.Text);
+        }
+
+        return string.Join(' ', tokens);
+    }
+
+    private static string ParameterTypesOf(MethodDeclarationSyntax method)
+    {
+        var types = new List<string>();
+        foreach (var parameter in method.ParameterList.Parameters)
+        {
+            var parts = new List<string>();
+            foreach (var modifier in parameter.Modifiers)
+            {
+                parts.Add(modifier.Text);
+            }
+
+            parts.Add(parameter.Type is { } type ? string.Join(' ', TokenTexts(type)) : "");
+            types.Add(string.Join(' ', parts));
+        }
+
+        return string.Join(',', types);
+    }
+
+    private static List<string> TokenTexts(SyntaxNode node)
+    {
+        var texts = new List<string>();
+        foreach (var token in node.DescendantTokens())
+        {
+            texts.Add(token.Text);
+        }
+
+        return texts;
     }
 
     private static ImmutableHashSet<string> CalledNamesOf(SyntaxNode body)

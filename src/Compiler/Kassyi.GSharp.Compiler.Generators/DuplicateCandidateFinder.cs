@@ -91,6 +91,8 @@ internal sealed class DuplicateCandidateFinder
             }
         }
 
+        // The order of the files is the order the caller listed them, which differs between systems: sort, so that the output is the same everywhere
+        candidates.Sort(CompareCandidates);
         return candidates.ToImmutable();
     }
 
@@ -149,25 +151,69 @@ internal sealed class DuplicateCandidateFinder
             return false;
         }
 
-        var atBase = 0;
+        var free = new List<MethodRecord>();
         foreach (var old in sameName)
         {
             if (old.Path == method.Path)
             {
-                atBase++;
+                free.Add(old);
             }
         }
 
-        var atHead = 0;
-        foreach (var current in inFile)
+        if (free.Count == 0)
         {
-            if (current.Name == method.Name)
+            return false;
+        }
+
+        var current = new List<MethodRecord>();
+        foreach (var candidate in inFile)
+        {
+            if (candidate.Name == method.Name)
             {
-                atHead++;
+                current.Add(candidate);
             }
         }
 
-        return atBase > 0 && atHead <= atBase;
+        // One to one: the methods of the name at the head take their partner at the base by the same signature first,
+        // then by the same parameter types, then in source order. A method left without a partner is an added one.
+        var matched = new bool[current.Count];
+        for (var pass = 0; pass < 3; pass++)
+        {
+            for (var i = 0; i < current.Count; i++)
+            {
+                if (matched[i])
+                {
+                    continue;
+                }
+
+                var partner = free.FindIndex(old => pass switch
+                {
+                    0 => old.Signature == current[i].Signature,
+                    1 => old.ParameterTypes == current[i].ParameterTypes,
+                    _ => true,
+                });
+                if (partner >= 0)
+                {
+                    matched[i] = true;
+                    free.RemoveAt(partner);
+                }
+            }
+        }
+
+        var self = current.FindIndex(candidate => candidate.Line == method.Line);
+        return self >= 0 && matched[self];
+    }
+
+    private static int CompareCandidates(DuplicateCandidate left, DuplicateCandidate right)
+    {
+        var byPath = string.CompareOrdinal(left.Added.Path, right.Added.Path);
+        if (byPath != 0)
+        {
+            return byPath;
+        }
+
+        var byName = string.CompareOrdinal(left.Added.Name, right.Added.Name);
+        return byName != 0 ? byName : left.Added.Line.CompareTo(right.Added.Line);
     }
 
     // The other methods of the same change with the same body: a helper written twice in one pull request
@@ -181,8 +227,9 @@ internal sealed class DuplicateCandidateFinder
 
         foreach (var other in added)
         {
+            // Two overloads of one name in one file are not copies of each other (the same rule as for an existing method)
             if (other.Body.Shape == method.Body.Shape && (other.Path != method.Path || other.Line != method.Line)
-                && !CallsEachOther(method, other))
+                && !(other.Path == method.Path && other.Name == method.Name) && !CallsEachOther(method, other))
             {
                 same.Add(other);
             }
