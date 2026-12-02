@@ -25,7 +25,7 @@ internal readonly struct TranspileTypeServices(
 
     /// <inheritdoc />
     public void RegisterUsedStruct(ITypeSymbol typeSymbol) =>
-        StructOrdering.RegisterUsedStructIfApplicable(typeSymbol, currentStructType, compilation, usedStructs);
+        StructOrdering.RegisterUsedStructIfApplicable(typeSymbol, currentStructType, compilation, usedStructs, reporter);
 
     /// <inheritdoc />
     public string? TryGetUserTypeName(INamedTypeSymbol type) => ResolveUserTypeName(type);

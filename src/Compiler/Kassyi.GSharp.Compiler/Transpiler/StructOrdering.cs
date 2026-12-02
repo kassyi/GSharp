@@ -15,17 +15,33 @@ internal static class StructOrdering
             typeSymbol,
             context.Emitter.CurrentStructType,
             context.Query.SemanticModel.Compilation,
-            context.Query.UsedStructs);
+            context.Query.UsedStructs,
+            context.Reporter);
 
     /// <inheritdoc cref="RegisterUsedStructIfApplicable(ITypeSymbol?, ref TranspileContext)"/>
+    /// <param name="typeSymbol">The type to register.</param>
+    /// <param name="currentStructType">The struct whose type parameters the type may name.</param>
+    /// <param name="compilation">The compilation.</param>
+    /// <param name="usedStructs">The structs registered so far.</param>
+    /// <param name="reporter">Receives the failure of a body that makes a larger construction of a struct each time it runs.</param>
     public static void RegisterUsedStructIfApplicable(
         ITypeSymbol? typeSymbol,
         INamedTypeSymbol? currentStructType,
         Compilation compilation,
-        HashSet<INamedTypeSymbol> usedStructs)
+        HashSet<INamedTypeSymbol> usedStructs,
+        Reporter reporter)
     {
         typeSymbol = StructTypeSubstitution.SubstituteTypeParameters(typeSymbol, currentStructType, compilation);
         if (!TryGetUserStruct(typeSymbol, out var namedStruct))
+        {
+            return;
+        }
+
+        // [WHY] A struct written for the definition of a generic struct that creates a larger construction of a struct
+        // in use (the `new Deep<Wrap<T>>` of the constructor of Deep<T>) is not registered either: the walk of the
+        // bodies has reported it, and each definition would name one more
+        if (currentStructType is { IsGenericType: true } writing &&
+            IsUnboundedExpansion(writing, namedStruct, compilation, usedStructs))
         {
             return;
         }
@@ -38,21 +54,63 @@ internal static class StructOrdering
 
         foreach (var typeArgument in namedStruct.TypeArguments)
         {
-            RegisterUsedStructIfApplicable(typeArgument, currentStructType, compilation, usedStructs);
+            RegisterUsedStructIfApplicable(typeArgument, currentStructType, compilation, usedStructs, reporter);
         }
 
         foreach (var member in StructAbiMembers.Get(namedStruct))
         {
-            RegisterUsedStructIfApplicable(member.Type, currentStructType, compilation, usedStructs);
+            RegisterUsedStructIfApplicable(member.Type, currentStructType, compilation, usedStructs, reporter);
         }
 
-        RegisterConversionTypes(namedStruct, currentStructType, compilation, usedStructs);
+        RegisterConversionTypes(namedStruct, currentStructType, compilation, usedStructs, reporter);
 
         // A struct that only a constructor or accessor body of this struct names (#1158)
-        foreach (var bodyType in StructBodyDependencies.Get(namedStruct, compilation))
+        foreach (var (bodyType, origin) in StructBodyDependencies.Get(namedStruct, compilation))
         {
-            RegisterUsedStructIfApplicable(bodyType, currentStructType, compilation, usedStructs);
+            if (!ReportsUnboundedExpansion(namedStruct, bodyType, origin, currentStructType, compilation, usedStructs,
+                    reporter))
+            {
+                RegisterUsedStructIfApplicable(bodyType, currentStructType, compilation, usedStructs, reporter);
+            }
         }
+    }
+
+    // Whether created is a larger construction of a struct in use (a construction that grows out of it) that a body of
+    // owner makes at every turn of a cycle of type parameters
+    private static bool IsUnboundedExpansion(INamedTypeSymbol owner, INamedTypeSymbol created, Compilation compilation,
+        HashSet<INamedTypeSymbol> usedStructs) =>
+        created.IsGenericType &&
+        usedStructs
+            .AsStackEnumerable()
+            .Any(created, static (used, later) => GrowingGenericStructs.GrowsOutOf(later, used)) &&
+        GenericExpansion.IsExpandingCreation(owner, created, compilation);
+
+    // [WHY] A body that creates a larger construction of a definition in use, at every turn of a cycle of its type
+    // parameters (Deep<T> creating Deep<Wrap<T>>), would register one more construction for ever, and G# emits each
+    // construction as a C++ type of its own. The creation is reported and not followed (ECMA-335 II.9.2 calls such a
+    // set of instantiations infinite)
+    private static bool ReportsUnboundedExpansion(
+        INamedTypeSymbol owner,
+        ITypeSymbol bodyType,
+        Location origin,
+        INamedTypeSymbol? currentStructType,
+        Compilation compilation,
+        HashSet<INamedTypeSymbol> usedStructs,
+        Reporter reporter)
+    {
+        var substituted = StructTypeSubstitution.SubstituteTypeParameters(bodyType, currentStructType, compilation);
+        if (!TryGetUserStruct(substituted, out var created) ||
+            !IsUnboundedExpansion(owner, created, compilation, usedStructs))
+        {
+            return false;
+        }
+
+        reporter.Fail(
+            GSharpDiagnostics.GenericInstantiationDoesNotTerminate,
+            origin,
+            owner.OriginalDefinition,
+            created.OriginalDefinition);
+        return true;
     }
 
     // The other type of a conversion that is emitted from its body (a ref struct's included) is named there
@@ -60,7 +118,8 @@ internal static class StructOrdering
         INamedTypeSymbol namedStruct,
         INamedTypeSymbol? currentStructType,
         Compilation compilation,
-        HashSet<INamedTypeSymbol> usedStructs)
+        HashSet<INamedTypeSymbol> usedStructs,
+        Reporter reporter)
     {
         foreach (var member in namedStruct.GetMembers())
         {
@@ -71,10 +130,10 @@ internal static class StructOrdering
                 continue;
             }
 
-            RegisterUsedStructIfApplicable(conversion.ReturnType, currentStructType, compilation, usedStructs);
+            RegisterUsedStructIfApplicable(conversion.ReturnType, currentStructType, compilation, usedStructs, reporter);
             foreach (var parameter in conversion.Parameters)
             {
-                RegisterUsedStructIfApplicable(parameter.Type, currentStructType, compilation, usedStructs);
+                RegisterUsedStructIfApplicable(parameter.Type, currentStructType, compilation, usedStructs, reporter);
             }
         }
     }
@@ -146,7 +205,7 @@ internal static class StructOrdering
         // [WHY] A body that creates another struct calls its constructor function, which C++ needs declared first. A
         // cycle of bodies (each constructor creating the other struct) is cut where it closes; the function written
         // first then calls one that is not declared yet
-        foreach (var bodyType in StructBodyDependencies.Get(s, state.Compilation))
+        foreach (var (bodyType, _) in StructBodyDependencies.Get(s, state.Compilation))
         {
             VisitDependency(bodyType, s, state);
         }

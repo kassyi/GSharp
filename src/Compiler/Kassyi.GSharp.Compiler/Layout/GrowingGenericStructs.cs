@@ -43,8 +43,11 @@ internal static class GrowingGenericStructs
                 SymbolEqualityComparer.Default.Equals(other.OriginalDefinition, entered.OriginalDefinition)) &&
         HoldsItselfByValue(structType.OriginalDefinition);
 
-    // A construction of the same definition whose every type argument holds the earlier one's
-    private static bool GrowsOutOf(INamedTypeSymbol later, INamedTypeSymbol earlier)
+    /// <summary>
+    /// Whether <paramref name="later"/> is another construction of the definition of <paramref name="earlier"/> whose
+    /// every type argument holds the earlier one's (<c>G&lt;int[,]&gt;</c> holds <c>int</c>).
+    /// </summary>
+    internal static bool GrowsOutOf(INamedTypeSymbol later, INamedTypeSymbol earlier)
     {
         if (SymbolEqualityComparer.Default.Equals(later, earlier) ||
             !SymbolEqualityComparer.Default.Equals(later.OriginalDefinition, earlier.OriginalDefinition))

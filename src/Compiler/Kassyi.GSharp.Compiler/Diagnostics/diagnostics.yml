@@ -889,6 +889,14 @@
   defaultSeverity: Error
   isEnabledByDefault: true
 
+- name: GenericInstantiationDoesNotTerminate
+  id: GSH0126
+  title: "A generic struct creates a larger construction of itself without end"
+  messageFormat: "'{0}' creates a larger construction of '{1}' each time it runs; G# emits each construction of a generic type as a C++ type of its own and cannot emit an unbounded set of them"
+  category: GSharpTranspiler
+  defaultSeverity: Error
+  isEnabledByDefault: true
+
 - name: StackLinqChainTooDeep
   id: SLQ0001
   title: "StackLinq method chain is too deep"
