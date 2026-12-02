@@ -1,4 +1,6 @@
+#nullable enable
 using System.Security.Cryptography;
+using System.Text;
 
 namespace Kassyi.GSharp.Compiler.Generators;
 

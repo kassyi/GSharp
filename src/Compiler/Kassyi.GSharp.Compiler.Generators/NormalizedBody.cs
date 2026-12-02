@@ -1,3 +1,5 @@
+#nullable enable
+
 namespace Kassyi.GSharp.Compiler.Generators;
 
 /// <summary>The token sequence of a body after <see cref="BodyNormalizer"/>, and how many tokens it has.</summary>

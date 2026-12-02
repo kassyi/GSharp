@@ -39,7 +39,7 @@ public static class CloneReport
             return Program.InputErrorExitCode;
         }
 
-        var yaml = CloneGroupFinder.Format(CloneGroupFinder.Scan(root));
+        var yaml = CloneGroupIndex.Format(CloneGroupFinder.Scan(root));
         if (output is null)
         {
             Console.Out.Write(yaml);

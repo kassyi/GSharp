@@ -1,14 +1,18 @@
 #nullable enable
+using System.Collections.Immutable;
 using System.Linq;
 using System.Text;
+using Kassyi.GSharp.Compiler.Generators;
+using Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
 using Xunit.Abstractions;
 
-namespace Kassyi.GSharp.Compiler.Generators.Tests;
+namespace Kassyi.GSharp.Tests.Cpu.Transpiler;
 
 /// <summary>
 /// The gate against copied helpers: the groups of methods of the compiler whose bodies are the same up to the names of
 /// their parameters and locals must be the groups of <c>CompilerClones.expected.yml</c>, no more and no fewer.
 /// </summary>
+[Collection(TestCollections.CorpusScan)]
 [TestTarget(ExecutionTarget.CpuExecution)]
 [Category(TestCategory.Compiler)]
 public class CompilerClonesTests(ITestOutputHelper output)
@@ -19,10 +23,9 @@ public class CompilerClonesTests(ITestOutputHelper output)
     [Scenario(TestScenario.HappyPath)]
     public void CompilerSources_RepeatedBodies_MatchTheExpectedFile()
     {
-        var yaml = CloneGroupFinder.Format(CloneGroupFinder.Scan(RepositoryPaths.CompilerProject));
+        var yaml = CloneGroupIndex.Format(CollectGroups());
         var actual = GroupLines(ReadLines(new StringReader(yaml)));
-        var expectedPath = RepositoryPaths.Combine(
-            "tests", "Compiler", "Kassyi.GSharp.Compiler.Generators.Tests", ExpectedFile);
+        var expectedPath = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Cpu", "Transpiler", ExpectedFile);
         var expectedExists = File.Exists(expectedPath);
         var expected = expectedExists ? GroupLines(File.ReadLines(expectedPath)) : [];
 
@@ -33,8 +36,7 @@ public class CompilerClonesTests(ITestOutputHelper output)
             return;
         }
 
-        var receivedPath = RepositoryPaths.Combine("tmp", "CompilerClones.received.yml");
-        Directory.CreateDirectory(Path.GetDirectoryName(receivedPath) ?? ".");
+        var receivedPath = IrExpectedFiles.ReceivedPath("CompilerClones", ".yml");
         File.WriteAllText(receivedPath, yaml, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
         output.WriteLine("Received: " + receivedPath);
 
@@ -54,6 +56,23 @@ public class CompilerClonesTests(ITestOutputHelper output)
         message.Append("A group that is gone means a copy was merged: remove its line from ").Append(ExpectedFile).Append(". ");
         message.Append("Received: ").Append(receivedPath);
         Assert.Fail(message.ToString());
+    }
+
+    // The trees of the full-source compilation the layer gate reads: nothing is parsed here
+    private static ImmutableArray<ImmutableArray<string>> CollectGroups()
+    {
+        var compilerRoot = Path.GetFullPath(RepositoryPaths.CompilerProject);
+        var index = new CloneGroupIndex();
+        foreach (var tree in SharedCompilerFullSource.Get().SyntaxTrees)
+        {
+            if (!string.IsNullOrEmpty(tree.FilePath)
+                && CloneGroupIndex.TryGetLabelPath(compilerRoot, Path.GetFullPath(tree.FilePath), out var label))
+            {
+                index.Add(label, tree.GetRoot());
+            }
+        }
+
+        return index.ToGroups();
     }
 
     private static IEnumerable<string> ReadLines(TextReader reader)

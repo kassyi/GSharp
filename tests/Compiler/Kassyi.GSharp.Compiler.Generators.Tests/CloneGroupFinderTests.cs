@@ -159,6 +159,28 @@ public class CloneGroupFinderTests
         Assert.Equal(["Kept/A.cs:First.Sum", "Kept/A.cs:Second.Total"], Assert.Single(groups).ToArray());
     }
 
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Analysis/A.cs", true)]
+    [InlineData("A.cs", true)]
+    [InlineData("StackLinqEmbedded/A.cs", false)]
+    [InlineData("Analysis/obj/win/A.cs", false)]
+    [InlineData("bin/A.cs", false)]
+    [InlineData("Analysis/Objects/A.cs", true)]
+    [InlineData("Analysis/A.g.cs", false)]
+    [InlineData("../../Shared/Naming/A.cs", false)]
+    public void TryGetLabelPath_SkippedAndOutsideFiles_AreRefused(string relative, bool kept)
+    {
+        var root = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "clone-root"));
+        var full = Path.GetFullPath(Path.Combine(root, relative));
+
+        Assert.Equal(kept, CloneGroupIndex.TryGetLabelPath(root, full, out var label));
+        if (kept)
+        {
+            Assert.Equal(relative, label);
+        }
+    }
+
     private sealed class SequenceComparer : IEqualityComparer<string[]>
     {
         public bool Equals(string[]? x, string[]? y) => x is not null && y is not null && x.SequenceEqual(y);
