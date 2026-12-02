@@ -3,8 +3,8 @@ name: Script types
 # Type-checks the TypeScript scripts (scripts/**/*.ts) with tsc, checks the frontmatter of the agent rule files, and
 # runs the self-tests of the job queue and the GPU lock on Ubuntu and Windows. Node runs the scripts as they are by
 # stripping the types, so a type error would otherwise only show when the code runs. It needs no .NET build, only Node.
-# The self-tests also read the justfile, job-queue.config.json, the test projects (their GSharpTargetDialect) and the
-# memory budgets, so a change to one of those runs them too.
+# The self-tests also read the justfile, job-queue.config.json, and the test projects (their GSharpTargetDialect),
+# so a change to one of those runs them too.
 on:
   push:
     branches: ["main"]
@@ -17,7 +17,6 @@ on:
       - "justfile"
       - "job-queue.config.json"
       - "tests/**/*.csproj"
-      - "tests/memory-budgets.yml"
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
@@ -29,7 +28,6 @@ on:
       - "justfile"
       - "job-queue.config.json"
       - "tests/**/*.csproj"
-      - "tests/memory-budgets.yml"
 
 permissions:
   contents: read
