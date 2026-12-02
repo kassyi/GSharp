@@ -58,6 +58,50 @@ public class StructLayoutCacheTests
         Assert.Equal(4 * 201, layout.Host.Size);
     }
 
+    // U_n holds two U_(n-1)? at offset 0 of an explicit layout: each arm asks the transfer plan of the nullable, which
+    // asks the plan of the struct inside, which asks it again for its own two arms
+    [Fact(Timeout = 30_000)]
+    [Scenario(TestScenario.Boundary)]
+    public async Task GetStructLayout_NullableUnionChainDepth24_Completes()
+    {
+        var source = new StringBuilder();
+        source.AppendLine("using System.Runtime.InteropServices;");
+        source.AppendLine("public struct U0 { public int X; }");
+        for (var level = 1; level <= 24; level++)
+        {
+            source.AppendLine("[StructLayout(LayoutKind.Explicit)]");
+            source.AppendLine(
+                $"public struct U{level} {{ [FieldOffset(0)] public U{level - 1}? A; [FieldOffset(0)] public U{level - 1}? B; }}");
+        }
+
+        var compilation = RoslynTestUtility.CreateCompilation(source.ToString());
+        var head = GetType(compilation, "U24");
+
+        var layout = await Task.Run(() => TypeLayoutCalculator.GetStructLayout(head, s_cudaDialect));
+
+        Assert.True(layout.Device.Size > 0);
+    }
+
+    // The same shape without an explicit layout: two nullable fields in sequence
+    [Fact(Timeout = 30_000)]
+    [Scenario(TestScenario.Boundary)]
+    public async Task GetStructLayout_NullableSequentialChainDepth24_Completes()
+    {
+        var source = new StringBuilder();
+        source.AppendLine("public struct Q0 { public int X; }");
+        for (var level = 1; level <= 24; level++)
+        {
+            source.AppendLine($"public struct Q{level} {{ public Q{level - 1}? A; public Q{level - 1}? B; }}");
+        }
+
+        var compilation = RoslynTestUtility.CreateCompilation(source.ToString());
+        var head = GetType(compilation, "Q24");
+
+        var layout = await Task.Run(() => TypeLayoutCalculator.GetStructLayout(head, s_cudaDialect));
+
+        Assert.True(layout.Device.Size > 0);
+    }
+
     // The issue's shape: a generic struct nested 70 levels deep as a kernel parameter
     [Fact(Timeout = 60_000)]
     [Scenario(TestScenario.Boundary)]

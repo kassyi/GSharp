@@ -209,6 +209,36 @@ public static class TransferClassifier
     }
 
 
+    // [WHY] The transfer plan of a Nullable is a tree that holds a copy of the plan of the struct inside for every
+    // nullable field of it, so asking for it from every level of a chain of structs is exponential in the depth. The
+    // plan of a nullable is identical when the plan of the value is one block, and a struct is one block exactly when
+    // its layout (computed once, in the table) is: the answer comes from that layout, which the walk has at hand
+    private static bool IsNullableTransferIdentical(INamedTypeSymbol nullableType, ITranspilerDialect dialect,
+        StructPath path)
+    {
+        if (nullableType.TypeArguments[0] is not INamedTypeSymbol { TypeKind: TypeKind.Struct } valueType ||
+            valueType.IsArrayLikeType() ||
+            valueType.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T ||
+            dialect.TryGetTypeLayout(valueType, out _))
+        {
+            return TransferPlanner.Plan(nullableType, dialect) is TransferPlan.Nullable { IsIdentical: true };
+        }
+
+        var value = TypeLayoutCalculator.GetStructLayout(valueType, dialect, path);
+        if (value.Unsupported.HasValue || value.Transfer != TransferClass.Identical ||
+            (!TypeLayoutCalculator.IsUserStruct(valueType) &&
+             !StructLayoutValidator.HasDeviceRepresentation(valueType, dialect)))
+        {
+            return false;
+        }
+
+        return value.Host.IsKnown &&
+               HostLayoutCalculator.TryGetHostLayout(nullableType, out var host) &&
+               host.Size == TypeLayoutCalculator.GetDeviceLayout(nullableType, dialect).Size &&
+               TypeLayoutCalculator.AlignUp(1, value.Host.Alignment) ==
+               TypeLayoutCalculator.AlignUp(1, value.Device.Alignment);
+    }
+
     internal static bool IsMemberTransferIdentical(ITypeSymbol memberType, ITranspilerDialect dialect, StructPath path)
     {
         // [WHY] A Nullable is identical only when its value is and sits at the same offset: Vector2? has an 8-byte
@@ -218,7 +248,7 @@ public static class TransferClassifier
                 OriginalDefinition.SpecialType: SpecialType.System_Nullable_T, TypeArguments.Length: 1
             })
         {
-            return TransferPlanner.Plan(memberType, dialect) is TransferPlan.Nullable { IsIdentical: true };
+            return IsNullableTransferIdentical((INamedTypeSymbol)memberType, dialect, path);
         }
 
         if (dialect.TryGetTypeLayout(memberType, out var mappedD))
