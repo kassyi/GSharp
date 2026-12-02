@@ -49,14 +49,14 @@ internal static class BodyNormalizer
         }
 
         var numbers = new Dictionary<string, int>(StringComparer.Ordinal);
-        var tokens = new List<string>();
+        using var shape = new ShapeHasher();
         if (unit is ConstructorDeclarationSyntax { Initializer: { } initializer })
         {
-            AppendTokens(initializer, declared, numbers, tokens);
+            AppendTokens(initializer, declared, numbers, shape);
         }
 
-        AppendTokens(body, declared, numbers, tokens);
-        return new NormalizedBody(string.Join(' ', tokens), tokens.Count, IsForwarder(body));
+        AppendTokens(body, declared, numbers, shape);
+        return new NormalizedBody(shape.GetKey(), shape.TokenCount, IsForwarder(body));
     }
 
     private static void AddName(HashSet<string> declared, SyntaxToken identifier)
@@ -71,7 +71,7 @@ internal static class BodyNormalizer
         SyntaxNode node,
         HashSet<string> declared,
         Dictionary<string, int> numbers,
-        List<string> tokens)
+        ShapeHasher shape)
     {
         foreach (var token in node.DescendantTokens())
         {
@@ -83,11 +83,11 @@ internal static class BodyNormalizer
                     numbers.Add(token.Text, number);
                 }
 
-                tokens.Add("$" + number);
+                shape.Add("$" + number);
             }
             else
             {
-                tokens.Add(token.Text);
+                shape.Add(token.Text);
             }
         }
     }

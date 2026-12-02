@@ -13,7 +13,9 @@ public static class CloneGroupFinder
     /// </summary>
     public const int MinimumTokens = 25;
 
-    private static readonly CSharpParseOptions s_parseOptions = new(LanguageVersion.Preview);
+    private const int CollectEveryFiles = 10;
+
+    private static readonly CSharpParseOptions s_parseOptions = new(LanguageVersion.Preview, DocumentationMode.None);
 
     private static readonly string[] s_skippedFolders = ["obj", "bin", "StackLinqEmbedded"];
 
@@ -25,8 +27,16 @@ public static class CloneGroupFinder
     public static ImmutableArray<ImmutableArray<string>> Find(IEnumerable<CloneSource> sources)
     {
         var byShape = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        var processed = 0;
         foreach (var source in sources)
         {
+            // The trees of the files already read are garbage, but the large ones sit in the large object heap, which only a
+            // full collection frees: without this the scan of the compiler holds tens of megabytes of dead trees at its peak
+            if (++processed % CollectEveryFiles == 0)
+            {
+                GC.Collect();
+            }
+
             var root = CSharpSyntaxTree.ParseText(source.Text, s_parseOptions).GetRoot();
             foreach (var node in root.DescendantNodes())
             {
