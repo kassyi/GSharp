@@ -33,6 +33,8 @@ This skill is the **procedure**. The binding **rules** live in `.agents/rules/`;
      your intent (one table row is one line, so a hit is the whole row), or read the index
      [references/helpers.md](references/helpers.md) and then only the section file it points to. Use the helper
      the row lists instead of writing the logic again.
+   - A body that is the same as another one up to the names of its parameters and locals is a copy: the CI check
+     (`CompilerClones.expected.yml`) fails on it. Call the existing method.
    - When you add, rename, or move a helper, update its row in the section file under `references/helpers/` (where it
      goes: section 7 of `helpers.md`) in the same change and run
      `node .agents/skills/gsharp-transpiler-guidelines/scripts/check-helpers.js`.

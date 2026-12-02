@@ -36,6 +36,71 @@ public static partial class NttPrimeArithmetic
     }
 
     /// <summary>
+    /// Rebuilds the 96-bit value <c>x = v1 + P1 * k12 + P1 * P2 * k3</c> of a three-prime Garner reconstruction from
+    /// the residues of one convolution coefficient.
+    /// </summary>
+    /// <remarks>
+    /// The residues are those of the coefficient itself: a caller that holds inverse-transform output multiplies each
+    /// by the inverse of the transform length modulo its own prime first.
+    /// </remarks>
+    /// <param name="residue1">The coefficient modulo <see cref="Prime1"/>, below <see cref="Prime1"/>.</param>
+    /// <param name="residue2">The coefficient modulo <see cref="Prime2"/>, below <see cref="Prime2"/>.</param>
+    /// <param name="residue3">The coefficient modulo <see cref="Prime3"/>, below <see cref="Prime3"/>.</param>
+    /// <param name="low">Bits 0 to 31 of the value.</param>
+    /// <param name="middle">Bits 32 to 63 of the value.</param>
+    /// <param name="high">Bits 64 to 95 of the value; below 2^31 because the value is below <c>P1 * P2 * P3</c>.</param>
+    [GpuDeviceFunction]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void ReconstructCrt3(
+        uint residue1, uint residue2, uint residue3,
+        out uint low, out uint middle, out uint high)
+    {
+        uint v1 = residue1;
+        uint v2 = residue2;
+        uint v3 = residue3;
+
+        uint v1Mod2 = v1 >= Prime2 ? v1 - Prime2 : v1;
+        uint diff12 = ModSub(v2, v1Mod2, Prime2);
+        uint k12 = ModMulBarrett(diff12, Prime1InvModPrime2, Prime2, BarrettMagic2);
+        ulong x12 = (ulong)v1 + (ulong)Prime1 * (ulong)k12;
+
+        uint v1Mod3 = v1 >= Prime3 ? v1 - Prime3 : v1;
+        uint k12Mod3 = k12 >= Prime3 ? k12 - Prime3 : k12;
+        uint term3 = ModMulBarrett(Prime1ModPrime3, k12Mod3, Prime3, BarrettMagic3);
+        uint x12Mod3 = ModAdd(v1Mod3, term3, Prime3);
+        uint diff3 = ModSub(v3, x12Mod3, Prime3);
+        uint k3 = ModMulBarrett(diff3, Prime1Prime2InvModPrime3, Prime3, BarrettMagic3);
+
+        ulong p1p2Const = Prime1TimesPrime2;
+        ulong k3Wide = (ulong)k3;
+        ulong prodLo = p1p2Const * k3Wide;
+        ulong prodHi = 0UL;
+        Gpu.InlinePtx(
+            $"asm volatile(\"mul.hi.u64 %0, %1, %2;\" : \"=l\"({prodHi}) : \"l\"({p1p2Const}), \"l\"({k3Wide}));");
+
+        ulong cLo = x12 + prodLo;
+        high = (uint)prodHi + (cLo < x12 ? 1u : 0u);
+        low = (uint)(cLo & 0xFFFFFFFFUL);
+        middle = (uint)(cLo >> 32);
+    }
+
+    /// <summary>Reduces a 32-bit word modulo one of the three NTT primes.</summary>
+    /// <remarks>
+    /// Two conditional subtractions suffice for <see cref="Prime1"/>, <see cref="Prime2"/> and <see cref="Prime3"/>:
+    /// each is above 2^32 / 3, so <c>3 * P &gt; 2^32 &gt; word</c> and the word is below <c>3 * P</c>; two subtractions
+    /// of <c>P</c> bring it below <c>P</c>. <see cref="Prime1"/> and <see cref="Prime2"/> need only one because every
+    /// word is below <c>2 * P</c>, but <see cref="Prime3"/> needs both: <c>2 * P3 = 0xFC000002</c> is below some words.
+    /// The compare of the second subtraction compares the value left by the first, never the original word.
+    /// </remarks>
+    [GpuDeviceFunction]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static uint ReduceWord(uint word, uint primeModulus)
+    {
+        uint reduced = word >= primeModulus ? word - primeModulus : word;
+        return reduced >= primeModulus ? reduced - primeModulus : reduced;
+    }
+
+    /// <summary>
     /// The modulus and Barrett constant of the <paramref name="residue"/>-th NTT prime: 0 is <see cref="Prime1"/>, 1
     /// is <see cref="Prime2"/>, and any other value is <see cref="Prime3"/>.
     /// </summary>

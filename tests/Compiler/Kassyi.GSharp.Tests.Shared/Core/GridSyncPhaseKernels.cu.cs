@@ -90,4 +90,37 @@ public static partial class GridSyncPhaseKernels
 
     [GpuDeviceFunction]
     public static void WaitForGrid() => Gpu.SyncGrid();
+
+    // Lane 3 of each block leaves in the first phase after three warp syncs of its own; the other lanes pass the grid
+    // sync and then call a ballot that names it, and Warp.ActiveMask()
+    [GpuKernel(Cooperative = true)]
+    public static void LaneExitsBeforeGridSyncKernel(uint[] result)
+    {
+        int tid = ThreadIndex.X;
+        if (tid == 3)
+        {
+            Gpu.SyncWarp(0x8u);
+            Gpu.SyncWarp(0x8u);
+            Gpu.SyncWarp(0x8u);
+            return;
+        }
+
+        Gpu.SyncGrid();
+        _ = Warp.BallotSync(0xFu, true);
+        result[BlockIndex.X * BlockDimension.X + tid] = Warp.ActiveMask();
+    }
+
+    // The same with no warp collective but Warp.ActiveMask()
+    [GpuKernel(Cooperative = true)]
+    public static void LaneExitsBeforeGridSyncActiveMaskOnlyKernel(uint[] result)
+    {
+        int tid = ThreadIndex.X;
+        if (tid == 3)
+        {
+            return;
+        }
+
+        Gpu.SyncGrid();
+        result[BlockIndex.X * BlockDimension.X + tid] = Warp.ActiveMask();
+    }
 }
