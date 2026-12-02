@@ -26,9 +26,11 @@ internal static class AotModuleWriter
         var isCuda = config.IsCuda;
         var distinctDeviceMethods = NativeModuleAssembler.GetDistinctDeviceMethods(deviceMethods);
         var commonDeviceSource = imports.Source + NativeModuleAssembler.AssembleDeviceSource(distinctDeviceMethods, isCuda);
-        var preludeSource = BuildPreludeSource(config, commonDeviceSource);
         var symbolSites = CollectSymbolSites(context, kernelMethods);
         var kernelSources = CollectKernelSources(kernelMethods, isCuda, out var kernelItems);
+        // The headers a module needs are chosen from its device code and its kernels
+        var preludeSource = BuildPreludeSource(config,
+            commonDeviceSource + " " + NativeModuleAssembler.FindOnDemandMarks(kernelMethods, isCuda));
 
         var dialectName = isCuda ? "Cuda" : "Cpu";
         var partitionPlan = NativeModulePartitioner.Plan(kernelItems.AsSpan());

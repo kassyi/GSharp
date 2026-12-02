@@ -46,6 +46,16 @@ public sealed class StackLinqParameterDifferentialTests
         outputName: "o",
         seeds: [0, 1]);
 
+    internal static readonly DifferentialCase s_localFunction = DiffCases.Create(
+        StackLinqParameterDifferentialKernels.LaunchLocalFunctionKernel,
+        inputs: static (rng, _) => new DiffBuffers()
+            .In("data", rng.Seed == 0 ? [3, -1, 4, -5] : Array.Empty<int>(), readOnly: true)
+            .Out<int>("o", StackLinqParameterDifferentialKernels.Columns, OutputPolicy.Exact),
+        shape: LaunchShapes.SingleThread(),
+        inputName: "data",
+        outputName: "o",
+        seeds: [0, 1]);
+
     internal static readonly DifferentialCase s_count = DiffCases.Create(
         StackLinqParameterDifferentialKernels.LaunchCountKernel,
         inputs: static (rng, _) => new DiffBuffers()
@@ -66,6 +76,9 @@ public sealed class StackLinqParameterDifferentialTests
     public void Query_OverSpanAndArray_MatchesTheOracleOnEveryPath() => DifferentialRunner.Run(s_span);
 
     [SkippableFact]
+    public void Query_ParameterOfALocalFunction_MatchesTheOracleOnEveryPath() => DifferentialRunner.Run(s_localFunction);
+
+    [SkippableFact]
     public void Query_TwoQueriesOfDifferentTypes_MatchesTheOracleOnEveryPath() => DifferentialRunner.Run(s_count);
 
     // The values themselves, so a path that agrees with a wrong oracle cannot pass
@@ -80,6 +93,7 @@ public sealed class StackLinqParameterDifferentialTests
         Assert.Equal([1, 7], Run((d, o) => StackLinqParameterDifferentialKernels.LaunchSpanKernel(d, o), data));
         Assert.Equal([44, 0], Run((d, o) => StackLinqParameterDifferentialKernels.LaunchCountKernel(d, o), data));
         Assert.Equal([1, 0], Run((d, o) => StackLinqParameterDifferentialKernels.LaunchSharedKernel(d, o, sharedMemBytes: 16), data));
+        Assert.Equal([101, 0], Run((d, o) => StackLinqParameterDifferentialKernels.LaunchLocalFunctionKernel(d, o), data));
         Assert.Equal([7, 0], Run((d, o) => StackLinqParameterDifferentialKernels.LaunchPositiveKernel(d, o), []));
         Assert.Equal([0, 0], Run((d, o) => StackLinqParameterDifferentialKernels.LaunchCountKernel(d, o), []));
     }

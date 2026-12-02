@@ -21,12 +21,22 @@ internal static class NativeModuleAssembler
     }
 
     /// <summary>
-    /// The headers that a module gets only when its device code names a type they define, as the name that marks the
-    /// need and the header text. A new header (a type of the base class library that the device needs) is one more row.
+    /// The headers that a module gets only when its device code names a type they define or a function of it, as the
+    /// names that mark the need (the first is the type) and the header text. A new header (a type of the base class library that the device needs) is one more row.
     /// </summary>
-    public static readonly ImmutableArray<(string Mark, string Source)> OnDemandHeaders =
+    public static readonly ImmutableArray<(ImmutableArray<string> Marks, string Source)> OnDemandHeaders =
     [
-        (GSharpInternalNames.Prelude.StringView, GSharpPreludeResources.StringView),
+        (
+            [
+                GSharpInternalNames.Prelude.StringView,
+                GSharpInternalNames.Prelude.StringOf,
+                GSharpInternalNames.Prelude.StringLength,
+                GSharpInternalNames.Prelude.StringAt,
+                GSharpInternalNames.Prelude.StringEquals,
+                GSharpInternalNames.Prelude.StringIsNullOrEmpty
+            ],
+            GSharpPreludeResources.StringView
+        ),
     ];
 
     /// <summary>The prelude that precedes the device code in the dialect's native module.</summary>
@@ -39,6 +49,29 @@ internal static class NativeModuleAssembler
     /// </summary>
     public static string GetPreludeSource(ITranspilerDialect dialect, string deviceSource) =>
         AppendOnDemandHeaders(GetPreludeSource(dialect), deviceSource);
+
+    /// <summary>
+    /// The <see cref="OnDemandHeaders"/> marks that the sources of <paramref name="kernels"/> (the kernels of a module) spell,
+    /// separated by spaces: the device code that the prelude is chosen from has them in the same form, so a kernel that
+    /// names a type without a device function doing so still gets its header.
+    /// </summary>
+    public static string FindOnDemandMarks(ImmutableArray<TranspiledKernelResult> kernels, bool isCuda)
+    {
+        var marks = "";
+        foreach (var (rowMarks, _) in OnDemandHeaders)
+        {
+            foreach (var kernel in kernels)
+            {
+                if (SpellsAny(kernel.GetSource(isCuda), rowMarks))
+                {
+                    marks += rowMarks[0] + " ";
+                    break;
+                }
+            }
+        }
+
+        return marks;
+    }
 
     /// <summary>
     /// <see cref="GetPreludeSource(in GeneratorConfig)"/> followed by the <see cref="OnDemandHeaders"/> that
@@ -54,15 +87,28 @@ internal static class NativeModuleAssembler
     /// </summary>
     public static string AppendOnDemandHeaders(string preludeSource, string deviceSource)
     {
-        foreach (var (mark, source) in OnDemandHeaders)
+        foreach (var (marks, source) in OnDemandHeaders)
         {
-            if (ContainsIdentifier(deviceSource, mark))
+            if (SpellsAny(deviceSource, marks))
             {
                 preludeSource += "\n" + source;
             }
         }
 
         return preludeSource;
+    }
+
+    private static bool SpellsAny(string text, ImmutableArray<string> identifiers)
+    {
+        foreach (var identifier in identifiers)
+        {
+            if (ContainsIdentifier(text, identifier))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool ContainsIdentifier(string text, string identifier)

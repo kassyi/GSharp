@@ -24,14 +24,15 @@ __forceinline__ __device__ int __gsharp_string_length(__gsharp_string s, S site)
     return s.length;
 }
 
-// s[index]: a null string is NullReferenceException, an index outside the string IndexOutOfRangeException
-template <typename S>
-__forceinline__ __device__ char16_t __gsharp_string_at(__gsharp_string s, int index, S site) {
+// s[index]: a null string is NullReferenceException (reported at nullSite), an index outside the string
+// IndexOutOfRangeException (reported at indexSite)
+template <typename S, typename T>
+__forceinline__ __device__ char16_t __gsharp_string_at(__gsharp_string s, int index, S nullSite, T indexSite) {
     if (s.data == nullptr) {
-        __gsharp_trap_abort(GSharpErrorCode::NullReference, site);
+        __gsharp_trap_abort(GSharpErrorCode::NullReference, nullSite);
     }
     if (static_cast<unsigned int>(index) >= static_cast<unsigned int>(s.length)) {
-        __gsharp_trap_abort(GSharpErrorCode::IndexOutOfRange, site);
+        __gsharp_trap_abort(GSharpErrorCode::IndexOutOfRange, indexSite);
     }
     return s.data[index];
 }

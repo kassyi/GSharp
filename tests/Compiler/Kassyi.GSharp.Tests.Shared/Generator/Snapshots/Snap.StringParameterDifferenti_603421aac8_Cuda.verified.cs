@@ -61,6 +61,8 @@ inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__S
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__First(__gsharp_string __gsharp_id_0_text, int __gsharp_id_1_index);
 
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__FirstOfMaybeNull(__gsharp_string __gsharp_id_0_text, int __gsharp_id_1_index);
+
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Where(__gsharp_string __gsharp_id_0_member);
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__FileNameLength(__gsharp_string __gsharp_id_0_file);
@@ -96,23 +98,27 @@ return 1;
 }
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__First(__gsharp_string __gsharp_id_0_text, int __gsharp_id_1_index){
-return __gsharp_string_at(__gsharp_id_0_text, __gsharp_id_1_index, ""G#: a string index is outside the string at StringParameterDifferentialKernels.cs(25,56)"");
+return __gsharp_string_at(__gsharp_id_0_text, __gsharp_id_1_index, ""G#: a null string is read at StringParameterDifferentialKernels.cs(25,56)"", ""G#: a string index is outside the string at StringParameterDifferentialKernels.cs(25,56)"");
+}
+
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__FirstOfMaybeNull(__gsharp_string __gsharp_id_0_text, int __gsharp_id_1_index){
+return __gsharp_string_at(__gsharp_id_0_text, __gsharp_id_1_index, ""G#: a null string is read at StringParameterDifferentialKernels.cs(29,68)"", ""G#: a string index is outside the string at StringParameterDifferentialKernels.cs(29,68)"");
 }
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Where(__gsharp_string __gsharp_id_0_member){
-return __gsharp_string_length(__gsharp_id_0_member, ""G#: a null string is read at StringParameterDifferentialKernels.cs(28,71)"");
+return __gsharp_string_length(__gsharp_id_0_member, ""G#: a null string is read at StringParameterDifferentialKernels.cs(37,71)"");
 }
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__FileNameLength(__gsharp_string __gsharp_id_0_file){
-return __gsharp_string_length(__gsharp_id_0_file, ""G#: a null string is read at StringParameterDifferentialKernels.cs(31,76)"");
+return __gsharp_string_length(__gsharp_id_0_file, ""G#: a null string is read at StringParameterDifferentialKernels.cs(40,76)"");
 }
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__ExpressionLength(int __gsharp_id_0_x, __gsharp_string __gsharp_id_1_expression){
-return __gsharp_add_i32(__gsharp_string_length(__gsharp_id_1_expression, ""G#: a null string is read at StringParameterDifferentialKernels.cs(35,9)""),__gsharp_id_0_x);
+return __gsharp_add_i32(__gsharp_string_length(__gsharp_id_1_expression, ""G#: a null string is read at StringParameterDifferentialKernels.cs(44,9)""),__gsharp_id_0_x);
 }
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Inner(__gsharp_string __gsharp_id_0_text){
-return __gsharp_string_length(__gsharp_id_0_text, ""G#: a null string is read at StringParameterDifferentialKernels.cs(38,46)"");
+return __gsharp_string_length(__gsharp_id_0_text, ""G#: a null string is read at StringParameterDifferentialKernels.cs(47,46)"");
 }
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Pass(__gsharp_string __gsharp_id_0_text){
@@ -141,9 +147,9 @@ return (__gsharp_string_is_null_or_empty(__gsharp_id_0_text)?1:0);
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Sum(__gsharp_string __gsharp_id_0_text){
 auto __gsharp_id_1_sum = 0;
-for(int __gsharp_foreach_s_0 = 0; __gsharp_foreach_s_0 < __gsharp_string_length(__gsharp_id_0_text, ""G#: a null string is read at StringParameterDifferentialKernels.cs(62,27)""); __gsharp_foreach_s_0++)
+for(int __gsharp_foreach_s_0 = 0; __gsharp_foreach_s_0 < __gsharp_string_length(__gsharp_id_0_text, ""G#: a null string is read at StringParameterDifferentialKernels.cs(71,27)""); __gsharp_foreach_s_0++)
 {
-auto __gsharp_id_2_c = __gsharp_string_at(__gsharp_id_0_text, __gsharp_foreach_s_0, ""G#: a null string is read at StringParameterDifferentialKernels.cs(62,27)"");
+auto __gsharp_id_2_c = __gsharp_string_at(__gsharp_id_0_text, __gsharp_foreach_s_0, ""G#: a null string is read at StringParameterDifferentialKernels.cs(71,27)"", ""G#: a null string is read at StringParameterDifferentialKernels.cs(71,27)"");
 {
 __gsharp_id_1_sum=__gsharp_add_i32(__gsharp_id_1_sum,__gsharp_id_2_c);
 }
@@ -152,11 +158,11 @@ return __gsharp_id_1_sum;
 }
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Coalesced(__gsharp_string __gsharp_id_0_text){
-return __gsharp_string_length((__gsharp_id_0_text.data!=nullptr?__gsharp_id_0_text:__gsharp_string_of(u""xy"")), ""G#: a null string is read at StringParameterDifferentialKernels.cs(71,50)"");
+return __gsharp_string_length((__gsharp_id_0_text.data!=nullptr?__gsharp_id_0_text:__gsharp_string_of(u""xy"")), ""G#: a null string is read at StringParameterDifferentialKernels.cs(80,50)"");
 }
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Defaulted(__gsharp_string __gsharp_id_0_text){
-return __gsharp_string_length(__gsharp_id_0_text, ""G#: a null string is read at StringParameterDifferentialKernels.cs(74,58)"");
+return __gsharp_string_length(__gsharp_id_0_text, ""G#: a null string is read at StringParameterDifferentialKernels.cs(83,58)"");
 }
 
 ";
@@ -184,34 +190,42 @@ public partial class StringParameterDifferentialKernels
 {
 private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1916673586u, "StringParameterDifferentialKernels.cs", 79, 17, "StringKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(840870402u, "StringParameterDifferentialKernels.cs", 82, 17, "StringKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1717811486u, "StringParameterDifferentialKernels.cs", 83, 17, "StringKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(667201150u, "StringParameterDifferentialKernels.cs", 87, 17, "StringKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(979698906u, "StringParameterDifferentialKernels.cs", 90, 17, "StringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1559796378u, "StringParameterDifferentialKernels.cs", 88, 17, "StringKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(69751586u, "StringParameterDifferentialKernels.cs", 91, 17, "StringKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1757542554u, "StringParameterDifferentialKernels.cs", 92, 17, "StringKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1537317090u, "StringParameterDifferentialKernels.cs", 96, 17, "StringKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(260665624u, "StringParameterDifferentialKernels.cs", 96, 29, "StringKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(862588498u, "StringParameterDifferentialKernels.cs", 99, 17, "StringKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1631362650u, "StringParameterDifferentialKernels.cs", 102, 17, "StringKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1547539500u, "StringParameterDifferentialKernels.cs", 103, 17, "StringKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1490928518u, "StringParameterDifferentialKernels.cs", 104, 17, "StringKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1206969980u, "StringParameterDifferentialKernels.cs", 107, 17, "StringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(640652846u, "StringParameterDifferentialKernels.cs", 100, 17, "StringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2097077500u, "StringParameterDifferentialKernels.cs", 101, 17, "StringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1636721948u, "StringParameterDifferentialKernels.cs", 105, 17, "StringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2105321464u, "StringParameterDifferentialKernels.cs", 105, 29, "StringKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1944045566u, "StringParameterDifferentialKernels.cs", 108, 17, "StringKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1254526524u, "StringParameterDifferentialKernels.cs", 109, 17, "StringKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(729618508u, "StringParameterDifferentialKernels.cs", 110, 17, "StringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1197365594u, "StringParameterDifferentialKernels.cs", 111, 17, "StringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(426013288u, "StringParameterDifferentialKernels.cs", 112, 17, "StringKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(626184914u, "StringParameterDifferentialKernels.cs", 113, 17, "StringKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(694896160u, "StringParameterDifferentialKernels.cs", 116, 17, "StringKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(487598578u, "StringParameterDifferentialKernels.cs", 117, 17, "StringKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2075178636u, "StringParameterDifferentialKernels.cs", 118, 17, "StringKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1301133082u, "StringParameterDifferentialKernels.cs", 119, 17, "StringKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(18317102u, "StringParameterDifferentialKernels.cs", 122, 17, "StringKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(777365000u, "StringParameterDifferentialKernels.cs", 123, 17, "StringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(565705480u, "StringParameterDifferentialKernels.cs", 125, 17, "StringKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1440984558u, "StringParameterDifferentialKernels.cs", 126, 17, "StringKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1267929800u, "StringParameterDifferentialKernels.cs", 127, 17, "StringKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1333092882u, "StringParameterDifferentialKernels.cs", 128, 17, "StringKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(671236680u, "StringParameterDifferentialKernels.cs", 129, 17, "StringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1228305170u, "StringParameterDifferentialKernels.cs", 131, 17, "StringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1527220136u, "StringParameterDifferentialKernels.cs", 132, 17, "StringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(916008848u, "StringParameterDifferentialKernels.cs", 136, 17, "StringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(911112997u, "StringParameterDifferentialKernels.cs", 136, 24, "StringKernel", "G#: a null string is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(331410115u, "StringParameterDifferentialKernels.cs", 136, 25, "StringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(899044424u, "StringParameterDifferentialKernels.cs", 138, 35, "StringKernel", "G#: a null string is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1618099589u, "StringParameterDifferentialKernels.cs", 138, 35, "StringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1529059804u, "StringParameterDifferentialKernels.cs", 143, 17, "StringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(624131446u, "StringParameterDifferentialKernels.cs", 144, 17, "StringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1559784124u, "StringParameterDifferentialKernels.cs", 147, 17, "StringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(987498172u, "StringParameterDifferentialKernels.cs", 150, 17, "StringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1062256842u, "StringParameterDifferentialKernels.cs", 151, 17, "StringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1108701448u, "StringParameterDifferentialKernels.cs", 152, 17, "StringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1616162738u, "StringParameterDifferentialKernels.cs", 153, 17, "StringKernel", "G#: a null array is read"),
 };
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -220,27 +234,27 @@ public static partial class AotContexts
 }
 public const string StringKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel(GSharpArray<int> __gsharp_id_0_mode, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-switch(__gsharp_array_at(__gsharp_id_0_mode, 0, 1916673586u))
+switch(__gsharp_array_at(__gsharp_id_0_mode, 0, 1559796378u))
 {
 case 0:
 __gsharp_switch_1_state_0:
 {
-__gsharp_array_at(__gsharp_id_1_o, 0, 840870402u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Length(__gsharp_string_of(u""abc""));
-__gsharp_array_at(__gsharp_id_1_o, 1, 1717811486u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Ignore(__gsharp_string_of(u""x""));
+__gsharp_array_at(__gsharp_id_1_o, 0, 69751586u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Length(__gsharp_string_of(u""abc""));
+__gsharp_array_at(__gsharp_id_1_o, 1, 1757542554u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Ignore(__gsharp_string_of(u""x""));
 break;
 }
 case 1:
 __gsharp_switch_1_state_1:
 {
-__gsharp_array_at(__gsharp_id_1_o, 0, 667201150u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__First(__gsharp_string_of(u""h\x00e9""),1);
+__gsharp_array_at(__gsharp_id_1_o, 0, 1537317090u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__First(__gsharp_string_of(u""h\x00e9""),1);
 break;
 }
 case 2:
 __gsharp_switch_1_state_2:
 {
-__gsharp_array_at(__gsharp_id_1_o, 0, 979698906u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Where(__gsharp_string_of(u""StringKernel""));
-__gsharp_array_at(__gsharp_id_1_o, 1, 69751586u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__FileNameLength(__gsharp_string_of(u""StringParameterDifferentialKernels.cs""));
-__gsharp_array_at(__gsharp_id_1_o, 2, 1757542554u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__ExpressionLength(3,__gsharp_string_of(u""1 + 2""));
+__gsharp_array_at(__gsharp_id_1_o, 0, 862588498u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Where(__gsharp_string_of(u""StringKernel""));
+__gsharp_array_at(__gsharp_id_1_o, 1, 640652846u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__FileNameLength(__gsharp_string_of(u""StringParameterDifferentialKernels.cs""));
+__gsharp_array_at(__gsharp_id_1_o, 2, 2097077500u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__ExpressionLength(3,__gsharp_string_of(u""1 + 2""));
 break;
 }
 case 3:
@@ -248,61 +262,83 @@ __gsharp_switch_1_state_3:
 case 4:
 __gsharp_switch_1_state_4:
 {
-__gsharp_array_at(__gsharp_id_1_o, 0, 1537317090u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Pass((__gsharp_array_at(__gsharp_id_0_mode, 0, 260665624u)==3?__gsharp_string_of(u""ab""):__gsharp_string_of(u""c"")));
+__gsharp_array_at(__gsharp_id_1_o, 0, 1636721948u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Pass((__gsharp_array_at(__gsharp_id_0_mode, 0, 2105321464u)==3?__gsharp_string_of(u""ab""):__gsharp_string_of(u""c"")));
 break;
 }
 case 5:
 __gsharp_switch_1_state_5:
 {
-__gsharp_array_at(__gsharp_id_1_o, 0, 862588498u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Pass(__gsharp_string{});
+__gsharp_array_at(__gsharp_id_1_o, 0, 1944045566u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Pass(__gsharp_string{});
 break;
 }
 case 6:
 __gsharp_switch_1_state_6:
 {
-__gsharp_array_at(__gsharp_id_1_o, 0, 1631362650u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Length(__gsharp_string_of(u""a\x0000"" u""b""));
-__gsharp_array_at(__gsharp_id_1_o, 1, 1547539500u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__First(__gsharp_string_of(u""\xd800""),0);
-__gsharp_array_at(__gsharp_id_1_o, 2, 1490928518u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Length(__gsharp_string_of(u""""));
+__gsharp_array_at(__gsharp_id_1_o, 0, 1197365594u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Length(__gsharp_string_of(u""a\x0000"" u""b""));
+__gsharp_array_at(__gsharp_id_1_o, 1, 426013288u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__First(__gsharp_string_of(u""\xd800""),0);
+__gsharp_array_at(__gsharp_id_1_o, 2, 626184914u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Length(__gsharp_string_of(u""""));
 break;
 }
 case 7:
 __gsharp_switch_1_state_7:
 {
-__gsharp_array_at(__gsharp_id_1_o, 0, 1206969980u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Same(__gsharp_string_of(u""abc""),__gsharp_string_of(u""abc""));
-__gsharp_array_at(__gsharp_id_1_o, 1, 1944045566u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Same(__gsharp_string{},__gsharp_string{});
-__gsharp_array_at(__gsharp_id_1_o, 2, 1254526524u)=__gsharp_add_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Same(__gsharp_string{},__gsharp_string_of(u""a"")),__gsharp_mul_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Same(__gsharp_string_of(u""ab""),__gsharp_string_of(u""abc"")),2));
-__gsharp_array_at(__gsharp_id_1_o, 3, 729618508u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Differ(__gsharp_string_of(u""a""),__gsharp_string_of(u""b""));
+__gsharp_array_at(__gsharp_id_1_o, 0, 694896160u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Same(__gsharp_string_of(u""abc""),__gsharp_string_of(u""abc""));
+__gsharp_array_at(__gsharp_id_1_o, 1, 487598578u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Same(__gsharp_string{},__gsharp_string{});
+__gsharp_array_at(__gsharp_id_1_o, 2, 2075178636u)=__gsharp_add_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Same(__gsharp_string{},__gsharp_string_of(u""a"")),__gsharp_mul_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Same(__gsharp_string_of(u""ab""),__gsharp_string_of(u""abc"")),2));
+__gsharp_array_at(__gsharp_id_1_o, 3, 1301133082u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Differ(__gsharp_string_of(u""a""),__gsharp_string_of(u""b""));
 break;
 }
 case 8:
 __gsharp_switch_1_state_8:
 {
-__gsharp_array_at(__gsharp_id_1_o, 0, 626184914u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__First(__gsharp_string_of(u""ab""),2);
+__gsharp_array_at(__gsharp_id_1_o, 0, 18317102u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__First(__gsharp_string_of(u""ab""),2);
 break;
 }
 case 9:
 __gsharp_switch_1_state_9:
 {
-__gsharp_array_at(__gsharp_id_1_o, 0, 694896160u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__IsNull(__gsharp_string{});
-__gsharp_array_at(__gsharp_id_1_o, 1, 487598578u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__IsNull(__gsharp_string_of(u""""));
-__gsharp_array_at(__gsharp_id_1_o, 2, 2075178636u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__IsNotNull(__gsharp_string_of(u""a""));
-__gsharp_array_at(__gsharp_id_1_o, 3, 1301133082u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Empty(__gsharp_string_of(u"""")),__gsharp_mul_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Empty(__gsharp_string{}),2)),__gsharp_mul_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Empty(__gsharp_string_of(u""a"")),4));
+__gsharp_array_at(__gsharp_id_1_o, 0, 565705480u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__IsNull(__gsharp_string{});
+__gsharp_array_at(__gsharp_id_1_o, 1, 1440984558u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__IsNull(__gsharp_string_of(u""""));
+__gsharp_array_at(__gsharp_id_1_o, 2, 1267929800u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__IsNotNull(__gsharp_string_of(u""a""));
+__gsharp_array_at(__gsharp_id_1_o, 3, 1333092882u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Empty(__gsharp_string_of(u"""")),__gsharp_mul_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Empty(__gsharp_string{}),2)),__gsharp_mul_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Empty(__gsharp_string_of(u""a"")),4));
 break;
 }
 case 10:
 __gsharp_switch_1_state_10:
 {
-__gsharp_array_at(__gsharp_id_1_o, 0, 18317102u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Sum(__gsharp_string_of(u""ab""));
-__gsharp_array_at(__gsharp_id_1_o, 1, 777365000u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Sum(__gsharp_string_of(u""""));
+__gsharp_array_at(__gsharp_id_1_o, 0, 1228305170u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Sum(__gsharp_string_of(u""ab""));
+__gsharp_array_at(__gsharp_id_1_o, 1, 1527220136u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Sum(__gsharp_string_of(u""""));
+break;
+}
+case 12:
+__gsharp_switch_1_state_12:
+{
+__gsharp_array_at(__gsharp_id_1_o, 0, 916008848u)=__gsharp_string_length((__gsharp_array_at(__gsharp_id_0_mode, 0, 331410115u)>0?__gsharp_string_of(u""a""):__gsharp_string_of(u""bc"")), 911112997u);
+auto __gsharp_id_2_sum = 0;
+for(int __gsharp_foreach_s_0 = 0; __gsharp_foreach_s_0 < __gsharp_string_length((__gsharp_array_at(__gsharp_id_0_mode, 0, 1618099589u)>0?__gsharp_string_of(u""a""):__gsharp_string_of(u""b"")), 899044424u); __gsharp_foreach_s_0++)
+{
+auto __gsharp_id_3_c = __gsharp_string_at((__gsharp_array_at(__gsharp_id_0_mode, 0, 1618099589u)>0?__gsharp_string_of(u""a""):__gsharp_string_of(u""b"")), __gsharp_foreach_s_0, 899044424u, 899044424u);
+{
+__gsharp_id_2_sum=__gsharp_add_i32(__gsharp_id_2_sum,__gsharp_id_3_c);
+}
+}
+__gsharp_array_at(__gsharp_id_1_o, 1, 1529059804u)=__gsharp_id_2_sum;
+__gsharp_array_at(__gsharp_id_1_o, 2, 624131446u)=(__gsharp_string_is_null_or_empty(__gsharp_string_of(u""abc""))?1:0);
+break;
+}
+case 13:
+__gsharp_switch_1_state_13:
+{
+__gsharp_array_at(__gsharp_id_1_o, 0, 1559784124u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__FirstOfMaybeNull(__gsharp_string{},0);
 break;
 }
 case 11:
 __gsharp_switch_1_state_11:
 {
-__gsharp_array_at(__gsharp_id_1_o, 0, 1440984558u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Coalesced(__gsharp_string{});
-__gsharp_array_at(__gsharp_id_1_o, 1, 1267929800u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Coalesced(__gsharp_string_of(u""abc""));
-__gsharp_array_at(__gsharp_id_1_o, 2, 1333092882u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Defaulted(__gsharp_string_of(u""dflt""));
-__gsharp_array_at(__gsharp_id_1_o, 3, 671236680u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Defaulted(__gsharp_string_of(u""q""));
+__gsharp_array_at(__gsharp_id_1_o, 0, 987498172u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Coalesced(__gsharp_string{});
+__gsharp_array_at(__gsharp_id_1_o, 1, 1062256842u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Coalesced(__gsharp_string_of(u""abc""));
+__gsharp_array_at(__gsharp_id_1_o, 2, 1108701448u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Defaulted(__gsharp_string_of(u""dflt""));
+__gsharp_array_at(__gsharp_id_1_o, 3, 1616162738u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__Defaulted(__gsharp_string_of(u""q""));
 break;
 }
 }

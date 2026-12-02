@@ -13,8 +13,16 @@ internal static class StackLinqParameterTypes
     /// query.
     /// </summary>
     public static bool IsTemplated(IParameterSymbol parameter) =>
-        parameter.ContainingSymbol is IMethodSymbol method &&
+        parameter.ContainingSymbol is IMethodSymbol { MethodKind: MethodKind.Ordinary } method &&
         !method.HasAttribute(KnownAttributes.GpuKernel) &&
+        StackLinqSymbols.IsStackLinqType(parameter.Type);
+
+    /// <summary>
+    /// Whether <paramref name="parameter"/> is a StackLinq query parameter of a local function, which is a C++ lambda:
+    /// it takes the query as <c>auto</c>, as the lambda of a StackLinq stage does.
+    /// </summary>
+    public static bool IsLocalFunctionParameter(IParameterSymbol parameter) =>
+        parameter.ContainingSymbol is IMethodSymbol { MethodKind: MethodKind.LocalFunction } &&
         StackLinqSymbols.IsStackLinqType(parameter.Type);
 
     /// <summary>

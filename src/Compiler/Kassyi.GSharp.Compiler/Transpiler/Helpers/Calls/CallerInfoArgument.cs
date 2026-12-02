@@ -59,11 +59,20 @@ internal static class CallerInfoArgument
     }
 
     /// <summary>
-    /// The value <see cref="GetValue"/> gives when device code can hold it: a number or a string (a view of its UTF-16
-    /// code units); <see langword="null"/> when the parameter takes its default value.
+    /// The value <see cref="GetValue"/> gives when device code can hold it: a number, or a string (a view of its UTF-16
+    /// code units) for a parameter of a device function; <see langword="null"/> when the parameter takes its default
+    /// value.
     /// </summary>
     public static object? GetDeviceValue(IParameterSymbol parameter, SyntaxNode call, SemanticModel semanticModel) =>
-        GetValue(parameter, call, semanticModel);
+        GetValue(parameter, call, semanticModel) is { } value &&
+        (value is not string || IsDeviceFunctionParameter(parameter))
+            ? value
+            : null;
+
+    // Only a device function of the user takes a string (a view of constant code units); a mapped call of the base class
+    // library or a G# type takes the default of its parameter, as it did before strings had a device form
+    private static bool IsDeviceFunctionParameter(IParameterSymbol parameter) =>
+        parameter.ContainingSymbol is IMethodSymbol method && method.HasAttribute(KnownAttributes.GpuDeviceFunction);
 
     /// <summary>
     /// The literal of the value <see cref="GetValue"/> gives, as an expression that device code can hold;

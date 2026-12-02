@@ -16,6 +16,15 @@ internal static class DeviceStringEmitter
     /// </summary>
     public const string UnsupportedValueArgument = "device string value";
 
+    /// <summary>The GSH0003 text for an assignment to a string parameter, which is a read-only view.</summary>
+    public const string AssignmentToParameter = "assignment to a string parameter";
+
+    /// <summary>The GSH0003 text for a <c>ref</c>, <c>out</c> or <c>in</c> string parameter.</summary>
+    public const string ReferenceParameter = "string parameter passed by reference (ref, out or in)";
+
+    /// <summary>The GSH0003 text for a switch expression over a string.</summary>
+    public const string SwitchOnString = "switch expression on a string";
+
     // The messages of the sites of a null string and of an index outside a string, and their trap kinds
     private const string NullMessage = "G#: a null string is read";
     private const string NullTrapKind = "StringNull";
@@ -185,7 +194,8 @@ internal static class DeviceStringEmitter
             return false;
         }
 
-        var site = ArrayNullCheckEmitter.PlanSite(node, null, IndexMessage, IndexTrapKind, ref context);
+        var nullSite = ArrayNullCheckEmitter.PlanSite(node, null, NullMessage, NullTrapKind, ref context);
+        var indexSite = ArrayNullCheckEmitter.PlanSite(node, null, IndexMessage, IndexTrapKind, ref context);
         var writer = context.Emitter.Writer;
         writer.Append(GSharpInternalNames.Prelude.StringAt);
         using (writer.Parentheses())
@@ -194,7 +204,9 @@ internal static class DeviceStringEmitter
             writer.Append(", ");
             context.Visitor.Visit(argument.Expression);
             writer.Append(", ");
-            NullCheckSiteWriter.AppendSite(writer, site);
+            NullCheckSiteWriter.AppendSite(writer, nullSite);
+            writer.Append(", ");
+            NullCheckSiteWriter.AppendSite(writer, indexSite);
         }
 
         return true;
@@ -240,12 +252,8 @@ internal static class DeviceStringEmitter
     public static bool TryAppendNullTest(IsPatternExpressionSyntax node, ref TranspileContext context)
     {
         var model = context.Query.SemanticModel;
-        var isNull = node.Pattern is ConstantPatternSyntax { Expression: LiteralExpressionSyntax nullLiteral } &&
-                     nullLiteral.IsKind(SyntaxKind.NullLiteralExpression);
-        var isNotNull = node.Pattern is UnaryPatternSyntax
-        {
-            Pattern: ConstantPatternSyntax { Expression: LiteralExpressionSyntax notNullLiteral }
-        } negation && negation.IsKind(SyntaxKind.NotPattern) && notNullLiteral.IsKind(SyntaxKind.NullLiteralExpression);
+        var isNull = IsNullTest(node, negated: false);
+        var isNotNull = IsNullTest(node, negated: true);
         if (!(isNull || isNotNull) || !GpuCodeConstraints.IsString(model.GetTypeSymbol(node.Expression)))
         {
             return false;
@@ -260,6 +268,17 @@ internal static class DeviceStringEmitter
 
         return true;
     }
+
+    /// <summary>Whether <paramref name="node"/> is <c>x is null</c> or <c>x is not null</c>.</summary>
+    public static bool IsNullPattern(IsPatternExpressionSyntax node) => IsNullTest(node, negated: false) || IsNullTest(node, negated: true);
+
+    private static bool IsNullTest(IsPatternExpressionSyntax node, bool negated) => negated
+        ? node.Pattern is UnaryPatternSyntax
+        {
+            Pattern: ConstantPatternSyntax { Expression: LiteralExpressionSyntax notNullLiteral }
+        } negation && negation.IsKind(SyntaxKind.NotPattern) && notNullLiteral.IsKind(SyntaxKind.NullLiteralExpression)
+        : node.Pattern is ConstantPatternSyntax { Expression: LiteralExpressionSyntax nullLiteral } &&
+          nullLiteral.IsKind(SyntaxKind.NullLiteralExpression);
 
     /// <summary>
     /// Writes <c>string.IsNullOrEmpty(s)</c> of a device string as <c>__gsharp_string_is_null_or_empty(&lt;value&gt;)</c>.
@@ -319,6 +338,8 @@ internal static class DeviceStringEmitter
             {
                 AppendValue(node.Expression, ref context);
                 writer.Append($", {index}, ");
+                NullCheckSiteWriter.AppendSite(writer, nullSite);
+                writer.Append(", ");
                 NullCheckSiteWriter.AppendSite(writer, nullSite);
             }
 

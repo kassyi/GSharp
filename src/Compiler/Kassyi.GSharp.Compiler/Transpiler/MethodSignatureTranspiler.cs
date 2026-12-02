@@ -213,6 +213,15 @@ internal static class MethodSignatureTranspiler
         var isKernel = methodSymbol.HasAttribute(KnownAttributes.GpuKernel);
         foreach (var parameter in methodSymbol.Parameters)
         {
+            // A string parameter is passed as a view by value; ref, out and in have no device form
+            if (!isKernel && parameter.RefKind != RefKind.None && GpuCodeConstraints.IsString(parameter.Type) &&
+                parameter.TryGetDeclaringSyntax<ParameterSyntax>(out var stringRefSyntax))
+            {
+                context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, stringRefSyntax,
+                    DeviceStringEmitter.ReferenceParameter);
+                continue;
+            }
+
             // A device function parameter that holds a reference to a managed object has no C++ type (GSH0112, which the
             // analyzer reports as well; object, Delegate and dynamic are GSH0003)
             if (!isKernel &&

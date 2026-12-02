@@ -24,6 +24,15 @@ public static partial class StringParameterDifferentialKernels
     [GpuDeviceFunction]
     public static int First(string text, int index) => text[index];
 
+    // A null string read by index fails as a null string, not as an index outside the string
+    [GpuDeviceFunction]
+    public static int FirstOfMaybeNull(string? text, int index) => text[index];
+
+    // The length of the path of this file, as C# passes it for [CallerFilePath] at the call of PathOfThisFile
+    public static int KernelFilePathLength => PathOfThisFile();
+
+    private static int PathOfThisFile([CallerFilePath] string path = "") => path.Length;
+
     [GpuDeviceFunction]
     public static int Where([CallerMemberName] string member = "") => member.Length;
 
@@ -121,6 +130,21 @@ public static partial class StringParameterDifferentialKernels
             case 10:
                 o[0] = Sum("ab");
                 o[1] = Sum("");
+                break;
+            case 12:
+                // Strings used by the kernel itself, with no device function that takes one
+                o[0] = (mode[0] > 0 ? "a" : "bc").Length;
+                var sum = 0;
+                foreach (var c in mode[0] > 0 ? "a" : "b")
+                {
+                    sum += c;
+                }
+
+                o[1] = sum;
+                o[2] = string.IsNullOrEmpty("abc") ? 1 : 0;
+                break;
+            case 13:
+                o[0] = FirstOfMaybeNull(null, 0);
                 break;
             case 11:
                 o[0] = Coalesced(null);

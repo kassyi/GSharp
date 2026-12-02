@@ -13,7 +13,9 @@ internal sealed class DeviceStringRule :
     ISyntaxValidationRule<BinaryExpressionSyntax>,
     ISyntaxValidationRule<MemberAccessExpressionSyntax>,
     ISyntaxValidationRule<ElementAccessExpressionSyntax>,
-    ISyntaxValidationRule<ForEachStatementSyntax>
+    ISyntaxValidationRule<ForEachStatementSyntax>,
+    ISyntaxValidationRule<InvocationExpressionSyntax>,
+    ISyntaxValidationRule<IsPatternExpressionSyntax>
 {
     public static readonly DeviceStringRule Instance = new();
 
@@ -60,6 +62,27 @@ internal sealed class DeviceStringRule :
     public void Analyze(ElementAccessExpressionSyntax node, ref ValidationContext context)
     {
         if (node.ArgumentList.Arguments.Count == 1 &&
+            GpuCodeConstraints.IsString(context.SemanticModel.GetTypeSymbol(node.Expression)))
+        {
+            ReportUnsupported(node.Expression, ref context);
+        }
+    }
+
+    // string.IsNullOrEmpty(<value>)
+    public void Analyze(InvocationExpressionSyntax node, ref ValidationContext context)
+    {
+        if (node.ArgumentList.Arguments is [var argument] &&
+            context.SemanticModel.GetSymbol(node) is IMethodSymbol method &&
+            InvocationRuleClaims.ClaimsStringIsNullOrEmpty(method))
+        {
+            ReportUnsupported(argument.Expression, ref context);
+        }
+    }
+
+    // <value> is null, <value> is not null
+    public void Analyze(IsPatternExpressionSyntax node, ref ValidationContext context)
+    {
+        if (DeviceStringEmitter.IsNullPattern(node) &&
             GpuCodeConstraints.IsString(context.SemanticModel.GetTypeSymbol(node.Expression)))
         {
             ReportUnsupported(node.Expression, ref context);

@@ -79,6 +79,18 @@ public static partial class StackLinqParameterDifferentialKernels
     }
 
     [GpuKernel]
+    public static void LocalFunctionKernel(int[] data, int[] o)
+    {
+        // A local function takes a query as a parameter too
+        int Total(StackEnumerable<ArrayEnumerator<int>, int> query, int offset) => query.Sum() + offset;
+
+        if (ThreadIndex.X == 0)
+        {
+            o[0] = Total(data.AsStackEnumerable(), 100);
+        }
+    }
+
+    [GpuKernel]
     public static void SharedKernel(int[] data, int[] o)
     {
         if (ThreadIndex.X == 0)
