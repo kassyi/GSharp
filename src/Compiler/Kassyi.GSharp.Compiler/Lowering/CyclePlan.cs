@@ -214,7 +214,9 @@ internal static class CyclePlanner
         }
 
         var loopCycles = new Dictionary<StatementSyntax, LoopCycle>();
-        PlanLoopCycles(allLoops.ToImmutable(), flow, holdsSplitPoint, constantCondition, enterScopedStatements, loopCycles);
+        PlanLoopCycles(
+            allLoops.ToImmutable(), flow, holdsSplitPoint, constantCondition, enterScopedStatements, switchesWithJoins,
+            loopCycles);
 
         return new CyclePlan(flow, cycles, orderedCycles.ToImmutable(), loopCycles);
     }
@@ -584,6 +586,7 @@ internal static class CyclePlanner
 
             var exitGates = LoopExitGates.Find(
                 flow,
+                members,
                 headerNode,
                 headerNode,
                 new RangeCheck(statements, region.First, region.Last).Contains);
@@ -1355,6 +1358,7 @@ internal static class CyclePlanner
         Func<StatementSyntax, bool> holdsSplitPoint,
         Func<ExpressionSyntax, bool?> constantCondition,
         bool enterScopedStatements,
+        HashSet<SwitchStatementSyntax> switchesWithJoins,
         Dictionary<StatementSyntax, LoopCycle> loopCycles)
     {
         foreach (var loop in allLoops)
@@ -1451,14 +1455,17 @@ internal static class CyclePlanner
                 }
             }
 
+            var backOnlyGates = FindBackOnlyBranchGates(members, backJumps, constantCondition, enterScopedStatements);
             // Where a lane reaches a statement that cannot come back to the start of the loop it has left the loop.
             // An exit gate under a form the planner cannot rewrite is skipped; the loop keeps its other gates
             if (!hasDisallowedGate)
             {
                 foreach (var exitGate in LoopExitGates.Find(
-                             flow, headerNode, backTarget, statement => ReconvergenceSyntax.IsInside(statement, body)))
+                             flow, members, headerNode, backTarget, statement => ReconvergenceSyntax.IsInside(statement, body)))
                 {
-                    if (HasAllowedLoopGateAncestors(exitGate, loop, enterScopedStatements))
+                    if (HasAllowedLoopGateAncestors(exitGate, loop, enterScopedStatements) ||
+                        (!backOnlyGates.Contains(exitGate) &&
+                         HasAllowedLoopGateAncestors(exitGate, loop, enterScopedStatements, switchesWithJoins)))
                     {
                         gates.Add(exitGate);
                     }
@@ -1515,13 +1522,32 @@ internal static class CyclePlanner
         return members.ToImmutable();
     }
 
-    private static bool HasAllowedLoopGateAncestors(SyntaxNode node, StatementSyntax loop, bool enterScopedStatements)
+    private static bool HasAllowedLoopGateAncestors(
+        SyntaxNode node,
+        StatementSyntax loop,
+        bool enterScopedStatements,
+        HashSet<SwitchStatementSyntax>? switchesWithJoins = null)
     {
         for (var current = node.Parent; current != null; current = current.Parent)
         {
             if (current == loop)
             {
                 return true;
+            }
+
+            if (switchesWithJoins != null && current is SwitchSectionSyntax)
+            {
+                continue;
+            }
+
+            if (switchesWithJoins != null && current is SwitchStatementSyntax switchStatement)
+            {
+                if (switchesWithJoins.Contains(switchStatement))
+                {
+                    return false;
+                }
+
+                continue;
             }
 
             if (enterScopedStatements && current is UsingStatementSyntax or FixedStatementSyntax)

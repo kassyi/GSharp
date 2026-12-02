@@ -12,6 +12,7 @@ internal static class LoopExitGates
     /// that cannot, inside the loop's range.
     /// </summary>
     /// <param name="flow">The flow graph of the method body.</param>
+    /// <param name="members">The members of the cycle: the nodes from which a jump back is reached.</param>
     /// <param name="headerNode">The start of the loop.</param>
     /// <param name="backTarget">
     /// The node the jumps back lead to: the start of the loop, or the test of a <c>do</c> loop.
@@ -23,11 +24,12 @@ internal static class LoopExitGates
     /// </returns>
     public static ImmutableHashSet<StatementSyntax> Find(
         StatementFlow flow,
+        ImmutableHashSet<FlowNode> members,
         FlowNode headerNode,
         FlowNode backTarget,
         Func<StatementSyntax, bool> isInRange)
     {
-        var canReturn = CanReturnToStart(flow, headerNode, backTarget, isInRange);
+        var canReturn = CanReturnToStart(flow, members, headerNode, backTarget, isInRange);
         var gates = ImmutableHashSet.CreateBuilder<StatementSyntax>();
         foreach (var member in canReturn)
         {
@@ -51,25 +53,23 @@ internal static class LoopExitGates
         return gates.ToImmutable();
     }
 
-    // The nodes of the range that are reached from the start of the loop and reach the node the jumps back lead to. This
-    // includes the body of an inner loop that shares the start node (a labeled while loop), which a walk back from the
-    // jumps alone does not reach.
+    // The members, and the nodes of the range that reach the start of the loop through its start node. The members come
+    // from a walk back from the jumps, which stops at the start node: when that node is an inner loop (a labeled while or
+    // for loop), the body of the inner loop comes back to it too, and it is not a place where lanes leave.
     private static ImmutableHashSet<FlowNode> CanReturnToStart(
         StatementFlow flow,
+        ImmutableHashSet<FlowNode> members,
         FlowNode headerNode,
         FlowNode backTarget,
         Func<StatementSyntax, bool> isInRange)
     {
-        var reaching = ImmutableHashSet.CreateBuilder<FlowNode>();
+        var reaching = members.ToBuilder();
         var queue = new Queue<FlowNode>();
         reaching.Add(headerNode);
+        queue.Enqueue(headerNode);
         if (reaching.Add(backTarget))
         {
             queue.Enqueue(backTarget);
-        }
-        else
-        {
-            queue.Enqueue(headerNode);
         }
 
         while (queue.Count > 0)
