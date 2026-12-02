@@ -21,29 +21,35 @@ The IR makes those decisions once, on a tree built from Roslyn's `IOperation`, a
 Two things that the IR is not:
 
 - It is a tree, not a list of instructions like IL. Loops and `if` keep their structure; there are no basic blocks and no jumps.
-- It is not cached or shared. Nodes hold symbols and syntax, so the tree lives inside one generator transform or analyzer callback and is never part of an incremental pipeline model.
+- It lives inside one transform. Nodes hold symbols and syntax, so the tree is never part of an incremental pipeline model, never kept in a static field, and never outlives the generator or analyzer callback that built it. Within one transform it is shared: the method's emission plan holds an `IrBodyCache` (6.3), so the front stages run once per method, whichever routes ask for the body.
 
 ## 6.2 The pipeline
 
 ```mermaid
 flowchart TD
-    A["IOperation of a method body"] --> B["Build: IrBuilder"]
-    B --> C["Classify: IrClassifier"]
-    C --> D["Scan: IrBodyScan"]
-    D --> E{"Eligible for the route?"}
-    E -- "no: IrBodyIneligibility" --> S["Syntax transpiler writes the method"]
-    E -- yes --> F["Decide: IrDecisions"]
-    F --> G["Sequence: IrSequencer"]
-    G --> H["Support check: IrCppSupport"]
+    A["IOperation of a method body"]
+    subgraph FRONT["Shared by every route: IrBodyFronts.Create, once per method"]
+        B["Build: IrBuilder"] --> C["Classify: IrClassifier"] --> D["Scan: IrBodyScan"]
+    end
+    subgraph ROUTE["Once per route: IrBodyLowering.TryLower"]
+        E{"Split policy of the route and eligibility: IrBodyScanResult.Reason"}
+        F["Decide: IrDecisions, then IrDecisionInvariants"]
+        G["Sequence: IrSequencer, then IrSequenceInvariants"]
+        H{"Support check: IrCppSupport"}
+        E -- eligible --> F --> G --> H
+    end
+    A --> B
+    D --> E
+    E -- "ineligible: IrBodyIneligibility" --> S["Syntax transpiler writes the method"]
     H -- "a node is not spelled" --> S
     H -- "all spelled" --> W["Write: IrCppBodyWriter"]
-    C -.-> P["Split planning: IrSpillPlanner"]
-    P -.-> Q["IrBridge: the CPU syntax lowering uses the plans"]
+    C -.-> P["Split planning: IrSpillPlanner, through IrBridge"]
 ```
 
-The first three stages are the same for every dialect: `IrBodyFronts.Create` runs them once per method and the result is shared. Decide, sequence, support check and write run once per route, because a route (CUDA, native with one stack per thread, native written as declared) has its own profile.
 
-Today the writer is opt-in. Setting the MSBuild property `GSharpIrCpp=true` routes the eligible device functions of the native C++ path (those written as declared, without a state machine) to the IR writer. Every other method, and every method that is not eligible, stays on the syntax transpiler, which is still the default. The plan for the other routes, and for making the writers the default, is the table in issue 1561. The state machine of the CPU paths is not a target: the CPU paths move to one stack per GPU thread (issue 2105), no IR writer is written for the state machine, and the syntax transpiler is deleted once the writers are the default.
+Only the first three stages, build, classify and scan, are the same for every dialect: `IrBodyFronts.Create` runs them once per method and the result is shared. Everything after the scan runs once per route, because a route (CUDA, native with one stack per thread, native written as declared) has its own profile: the split policy that turns the scan into eligibility, the decisions (which read the route's dialect), the sequence pass, the support check and the writer. The dotted line is a separate use of the first two stages by the CPU syntax lowering (6.3, Split planning), not a stage of a writer.
+
+Today the writer is opt-in. Setting the MSBuild property `GSharpIrCpp=true` routes the eligible device functions of the native C++ path (those written as declared, without a state machine) to the IR writer. Every other method, and every method that is not eligible, stays on the syntax transpiler, which is still the default. The plan for the other routes, and for making the writers the default, is the table in issue 1561. The state machine of the CPU paths is not a target: the CPU paths move to one stack per GPU thread (issue 2105), no IR writer is written for the state machine, and the syntax transpiler is deleted once the writers are the default (issue 2315, which also deletes the state machine).
 
 ## 6.3 The stages
 
@@ -88,7 +94,7 @@ Each stage lists the folder, the type to open first, what goes in and out, and t
 ### Lower for a route, and the support check
 
 - Folder: `Backends/Cpp/`. Open `IrBodyLowering.TryLower`.
-- It runs the stages above for one route: apply the split policy to the scan, decide, verify, sequence, verify, then `IrCppSupport.Check`. The result is an `IrBodyResult`: either an `IrBody` (front result, profile, decided tree, sequenced tree, decision context) or the reason it is ineligible. `IrBodyCache` keeps the shared front and one result per route.
+- It runs the stages above for one route: apply the split policy to the scan, decide, verify, sequence, verify, then `IrCppSupport.Check`. The result is an `IrBodyResult`: either an `IrBody` (front result, profile, decided tree, sequenced tree, decision context) or the reason it is ineligible. `IrBodyCache` keeps the shared front and one result per route. It is created inside `MethodEmissionPlan.Create`, only when an IR route was asked for, and is held by that plan value: the generator makes one plan per method and uses it for all the outputs of that method, so the cache lives for one transform of one method and is dropped with the plan.
 - The support check is the table of node shapes the writer can spell (`Backends/Cpp/Support/`). A node it does not answer for makes the method ineligible with the shape of the first such node, so a method never reaches the writer with a form the writer cannot spell. This table is what grows when a writer learns a form.
 - `CppBodyProfile.For` is the one place that looks at the dialect's capability flags and picks a route and a split policy. The writer reads the profile and never asks which dialect it is on.
 
@@ -102,12 +108,13 @@ Each stage lists the folder, the type to open first, what goes in and out, and t
 
 - `IrRouteSwitch.RequestedRoutes` reads the request: a test asks in its own flow of execution (`IrRouteSwitch.Request`), a project asks through parse-option features that `GSharpIrCpp=true` sets in `build/Kassyi.GSharp.Compiler.targets`. The plan is made once and keeps its routes.
 
-### Split planning (CPU paths only)
+### Split planning (CPU syntax lowering only; transitional)
 
 - Folder: `Ir/Splitting/`. Open `IrSpillPlanner`. The bridge to the syntax lowering is `IrSplitLoweringPass` in `Lowering/IrBridge/`.
 - For each statement that holds a split point, the planner decides which operands C# evaluates before the split and so must be evaluated into temporaries first. The rule is that of Roslyn's `SpillSequenceSpiller`: everything evaluated before the last split in an operand list is spilled, in C# order. `IrSpillRewriter` applies a plan and `IrLoweredInvariants` checks the result.
-- This is the one part of the IR that the product runs by default: the syntax lowering of the CPU paths calls it as one of its passes and prints the lowered statements back to syntax. Statements it cannot plan stay with the older syntax passes.
-- `Ir/Reconverging/` (reconvergence regions around divergent branches, loops and suspending calls) is checked by tests only: no writer reads it yet.
+- It is the one use of the IR that runs in the default build, and it does not go through the writers. `AstLoweringPipeline` adds `IrSplitLoweringPass` to the structured passes of both CPU lowerings (the state machine and the stack body). For a method that has a barrier call reachable through blocks and `if` statements, the pass builds the IR (`IrBuilder.TryBuild`), classifies it (`IrClassifier.Classify`, which includes the split classification and `DeviceFunctionEffects`), plans every statement that holds a split (`IrStayInPlace` reads `IrEffects` to decide which operands may stay in place), applies the plans, and prints the lowered statements back to syntax (`IrLoweredSyntaxPrinter`). A method without such a barrier does not build an IR here. Decide and sequence do not run in this path. Statements it cannot plan stay with the older syntax passes.
+- This use is transitional. The planner exists for the CPU paths that must resume after a split (a call that splits runs again on every resume), and the plan of issue 1561 writes no IR writer for the state machine, which stays on the syntax path until issue 2105 removes it. `Lowering/` is the legacy side: issue 2315 keeps its structured passes, the bridge's caller included, until the IR writers handle warp sites and reconvergence, and then deletes them. So treat the planner and `Lowering/IrBridge/` as a part that is used only while the CPU syntax lowering remains. Whether the planner itself stays in `Ir/Splitting/` afterwards is not settled in those issues; nothing outside the bridge reads it.
+- `Ir/Reconverging/` (reconvergence regions around divergent branches, loops and suspending calls) is checked by tests only: no writer or lowering reads it yet. Issue 1561 lists warp sites and reconvergence points in the CPU writers as a later row, which is where it would be used.
 
 ## 6.4 The node model
 
@@ -139,7 +146,7 @@ A folder may reference the rows below it, not the rows above it. The target mode
 
 ## 6.6 Naming
 
-Every top-level type under `Ir/` starts with `Ir`, and so do the types under `Backends/` that read the IR. The reason is in [gsharp-naming-conventions.md](../../../../.agents/rules/gsharp-naming-conventions.md).
+Every top-level type under `Ir/` starts with `Ir`, and so do the types under `Backends/` that read the IR. The prefix keeps the IR types apart from the Roslyn types of the same name that sit beside them in the same files (`IrConversion` and Roslyn's `Conversion`). The rule is in the repository file .agents/rules/gsharp-naming-conventions.md.
 
 ## 6.7 How it is tested
 
@@ -153,9 +160,9 @@ Tests of the IR are mostly agreements with the syntax route, which is the oracle
 | Opaque coverage | `IrCoverageTests`, `IrOpaqueCoverage.expected.yml` | The nodes the builder keeps opaque, per method; also builds every method and runs `IrInvariants` |
 | Agreement of decisions | `IrNullAgreementComparer`, `IrSequenceAgreementTests`, `IrSpillEquivalence` | Decisions, sequences and split plans against the syntax passes they replace |
 
-An expected file is rebuilt by the test on every run, and any difference fails it. A pull request that teaches a writer a form therefore changes the expected files, and the diff of those files is the review of what became supported. The files count the whole corpus, so a pull request that only adds test cases also moves their totals; regenerate them from the test and check that only the counts the new cases explain have changed.
+Each test builds the table again from the current corpus and compares it with the expected file; any difference fails it. The test never edits the expected file. On a difference it writes what it built to a received file in the scratch folder of the checkout, named after the expected file and the test assembly (`IrExpectedFiles.ReceivedPath`), and prints the path. Compare the received file with the expected one, and only if every change is intended, copy it over the expected file. A pull request that teaches a writer a form therefore changes the expected files, and the diff of those files is the review of what became supported. The files count the whole corpus, so a pull request that only adds test cases also moves their totals; check that only the counts the new cases explain have changed.
 
-The layer gate is `CompilerLayerArchitectureTests`. `Ir/`, `Semantics/`, `Dialects/` and `Backends/` must hold no direct reference to a type or extension method declared in `Transpiler/` or `Lowering/`. References that reach them through other folders, such as `Analysis/`, are listed in `CompilerLayerIndirect.expected.yml` and may only shrink.
+The layer gate is `CompilerLayerArchitectureTests`. `Ir/`, `Semantics/`, `Dialects/` and `Backends/` must hold no direct reference to a type or extension method declared in `Transpiler/` or `Lowering/`. References that reach them through other folders, such as `Analysis/`, are listed in `CompilerLayerIndirect.expected.yml`. The test compares that list for equality: an added reference and a removed one both fail it until the file is updated the same way as above, so a new indirect reference cannot pass unseen, and a reference that disappears must be taken out of the file.
 
 ## See also
 
