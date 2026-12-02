@@ -8,18 +8,18 @@ namespace Henicos.Benchmarks.Tests;
 public class GpuBigIntSqrtPathBenchmarkTests
 {
     private const int ExpectedPairCount = 10;
-    private const int InitialDoublingTransformLength = 512;
+    private const int InitialDoublingTransformLength = 256;
 
     // Closed-form NTT transform length for a 2r-word operand with its top bit set:
     // GpuBigIntDivRem.SqrtThroughSqrtFloor passes an (r + 1)-word top slice and marginWords = (r + 1) / 2
     // into CooperativeMegaKernelLauncher.InverseSqrtMega, which computes
-    // maxOutWords = 4 * (r + 1) + 3 * ((r + 1) / 2) and calls TransformLengthFor(maxOutWords).
+    // maxOutWords = 4 * (r + 1) + 3 * ((r + 1) / 2) and calls TransformLengthFor32(maxOutWords).
     // This closed form is written out on purpose; the benchmark's MegaKernelTransformLength calls the launcher's own
     // InverseSqrtMegaProductWords, so a change of the width formula in InverseSqrtMega makes the two disagree here.
     private static int ClosedFormTransformLength(int rootWords)
     {
         var maxOutWords = 4 * (rootWords + 1) + 3 * ((rootWords + 1) / 2);
-        return checked((int)BitOperations.RoundUpToPowerOf2((uint)(2 * maxOutWords)));
+        return checked((int)BitOperations.RoundUpToPowerOf2((uint)maxOutWords));
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public class GpuBigIntSqrtPathBenchmarkTests
             Assert.Equal(closedLow, liveLow);
             Assert.Equal(closedAfter, liveAfter);
 
-            // rLow - 1 and rLow stay at M = 512 * 2^pairIndex; stepping to rLow + 1 (== rHigh) doubles M.
+            // rLow - 1 and rLow stay at M = 256 * 2^pairIndex; stepping to rLow + 1 (== rHigh) doubles M.
             Assert.Equal(expectedLowTransformLength, liveBefore);
             Assert.Equal(expectedLowTransformLength, liveLow);
             Assert.Equal(expectedHighTransformLength, liveAfter);

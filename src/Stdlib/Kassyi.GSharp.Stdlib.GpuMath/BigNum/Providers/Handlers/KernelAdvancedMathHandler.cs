@@ -271,14 +271,15 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
 
         var outWords = CooperativeMegaKernelLauncher.ModPowMegaProductWords(n, targetBits);
         var requiredLen = outWords;
-        var transformLength = CooperativeMegaKernelLauncher.TransformLengthFor(requiredLen);
+        var transformLength = CooperativeMegaKernelLauncher.TransformLengthFor16(requiredLen);
         ThrowIfStridedColumnBlockDimTooSmall(blockDim, transformLength);
         ThrowIfModPowBlockDimDoesNotFit(
             workspace, blockDim, CooperativeMegaKernelLauncher.ComputeMegaKernelSharedMemoryBytes(transformLength));
 
         // The kernel resolves carries in chunks of one launch block (blockDim threads), not of a fixed size.
         using var buffers = new NttWorkspaceBuffers(
-            workspace, requiredLen, outWords, (int)blockDim, this, rentsModulusSlot: true);
+            workspace, NttWorkspaceBuffers.MegaKernelResidueCount16, requiredLen, outWords, (int)blockDim, this,
+            rentsModulusSlot: true);
         using var iteration = ModPowIterationBuffers.Rent(workspace, outWords, n);
 
         // The kernel resolves the carries of its products (at most outWords words) in chunks of one launch block.
@@ -315,7 +316,7 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
             Ntt = new GpuBigIntDivRemKernels.AotContexts.Ntt
             {
                 TransformLength = buffers.TransformLength,
-                ResidueCount = NttWorkspaceBuffers.ResidueCount,
+                ResidueCount = buffers.ResidueCount,
                 InverseLength1 = buffers.InverseLength1,
                 InverseLength2 = buffers.InverseLength2,
                 TwiddleFactors = new GpuBigIntDivRemKernels.AotContexts.TwiddleFactor
@@ -346,7 +347,8 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         ref GpuBigIntDivRemKernels.AotContexts.ModPowNtt ctx,
         int totalWords, uint gridDim, uint blockDim, uint sharedMemBytes)
     {
-        NttWorkspaceBuffers.ThrowIfUnsupportedResidueCount(ctx.Core.Ntt.ResidueCount);
+        NttWorkspaceBuffers.ThrowIfUnsupportedResidueCount(
+            ctx.Core.Ntt.ResidueCount, NttWorkspaceBuffers.MegaKernelResidueCount16);
         const int ChunkWords = 8;
         for (int start = 0; start < totalWords; start += ChunkWords)
         {
@@ -375,10 +377,11 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         }
     }
 
-    // --- 2-prime cooperative MegaKernel support ---
+    // --- cooperative MegaKernel support ---
 
-    // The twiddle tables of one transform length: the table of each prime (as many words as the length), back to
-    // back in prime order, forward and inverse
+    // The twiddle tables of one transform length: the table of each of the three NTT primes (as many words as the
+    // length), back to back in prime order, forward and inverse. A kernel of two residue columns reads the first two
+    // tables, and a kernel of three reads all of them.
     internal sealed class TwiddleCache
     {
         public GSharpArrayProxy Forward { get; init; }
@@ -394,10 +397,10 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         var key = (CudaModuleCache.CurrentContextId, m);
         var lazy = _twiddleCache.GetOrAdd(key, k => new Lazy<TwiddleCache>(() =>
         {
-            var (dForward, dInverse) = UploadTwiddles(workspace, k.Length, NttWorkspaceBuffers.ResidueCount);
+            var (dForward, dInverse) = UploadTwiddles(workspace, k.Length, NttWorkspaceBuffers.TwiddlePrimeCount);
             workspace.Provider.SynchronizeStream(workspace.Stream);
 
-            var words = NttWorkspaceBuffers.ResidueCount * k.Length;
+            var words = NttWorkspaceBuffers.TwiddlePrimeCount * k.Length;
             return new TwiddleCache
             {
                 Forward = new GSharpArrayProxy(dForward, words),

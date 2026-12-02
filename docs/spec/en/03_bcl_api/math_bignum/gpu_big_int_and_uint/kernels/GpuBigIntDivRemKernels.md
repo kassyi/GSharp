@@ -92,7 +92,7 @@ The context struct containing NTT buffers, precomputed modulus reciprocal, expon
 
 ## ReciprocalNewtonRaphsonMegaKernel(NewtonRaphsonContext)
 
-A cooperative GPU mega-kernel (`[GpuKernel(Cooperative = true)]`) that executes iterative Newton-Raphson reciprocal refinement ($X_{k+1} = X_k (2 - D \cdot X_k)$) using grid-wide synchronization and dual-prime NTT multiplication.
+A cooperative GPU mega-kernel (`[GpuKernel(Cooperative = true)]`) that executes iterative Newton-Raphson reciprocal refinement ($X_{k+1} = X_k (2 - D \cdot X_k)$) using grid-wide synchronization and three-prime NTT multiplication of 32-bit digits.
 
 ```csharp
 [GpuKernel(Cooperative = true)]

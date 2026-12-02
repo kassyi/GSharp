@@ -1,0 +1,145 @@
+namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+
+using static NttPrimeArithmetic;
+
+// The three-prime products of 32-bit digits of the inverse square root and reciprocal mega-kernels. The products of
+// 16-bit digits over two primes (modular exponentiation) are in GpuBigIntDivRemKernels.NttProduct.cu.cs; the
+// pointwise product and the shift are shared, and read the number of residue columns from the context.
+public static partial class GpuBigIntDivRemKernels
+{
+    /// <summary>
+    /// Writes the 32-bit words of <paramref name="source"/> (<paramref name="numWords"/> words, zero beyond) into the
+    /// three residue columns of <paramref name="residues"/>, <paramref name="m"/> words per column, each reduced
+    /// modulo the prime of its column.
+    /// </summary>
+    /// <remarks>
+    /// A 32-bit word can be at or above a prime (all three are below 2^32), so every column reduces it with
+    /// <see cref="NttPrimeArithmetic.ReduceWord"/>.
+    /// </remarks>
+    [GpuDeviceFunction]
+    internal static void ExecuteNttUnpack32Residues(
+        [GpuReadOnly] uint[] source,
+        int numWords,
+        uint[] residues,
+        int m)
+    {
+        Gpu.GridStrideLoop(m, i =>
+        {
+            uint word = i < numWords ? source[i] : 0u;
+            residues[i] = ReduceWord(word, Prime1);
+            residues[m + i] = ReduceWord(word, Prime2);
+            residues[2 * m + i] = ReduceWord(word, Prime3);
+        });
+    }
+
+    /// <summary>
+    /// Unpacks <paramref name="operand"/> into 32-bit digits and runs the forward NTT of the three residue columns in
+    /// one pass into <paramref name="destination"/>. Ends with a grid synchronization.
+    /// </summary>
+    [GpuDeviceFunction]
+    internal static void ExecuteNttTransformOperand32(
+        NewtonRaphsonContext core,
+        uint[] operand,
+        int numWords,
+        NttResidues destination)
+    {
+        var m = core.Ntt.TransformLength;
+        var nttScratch = core.Workspace.NttScratch;
+        var words = Gpu.NotNull(destination.Words);
+
+        ExecuteNttUnpack32Residues(operand, numWords, words, m);
+        Gpu.SyncGrid();
+
+        var forward = new NumberTheoreticTransform
+        {
+            Buffer = words,
+            TemporaryBuffer = nttScratch.TmpBuf,
+            Twiddle = core.Ntt.TwiddleFactors.Forward,
+            Grid = GpuBigIntNttKernels.CreateNttGridContext(m),
+            ResidueCount = core.Ntt.ResidueCount
+        };
+        GpuBigIntNttKernels.ExecuteForwardNtt(forward);
+    }
+
+    /// <summary>
+    /// Runs the inverse NTT of the three residue columns of <paramref name="residues"/> in one pass, recombines the
+    /// columns via three-prime CRT, and resolves carries into <paramref name="resultDest"/>. Ends with a grid
+    /// synchronization.
+    /// </summary>
+    [GpuDeviceFunction]
+    internal static void ExecuteNttResiduesToWords32(
+        NewtonRaphsonContext core,
+        NttResidues residues,
+        uint[] resultDest,
+        int numWordsResult,
+        int chunkSize)
+    {
+        var m = core.Ntt.TransformLength;
+        var nttScratch = core.Workspace.NttScratch;
+        var words = Gpu.NotNull(residues.Words);
+        var uncarriedMid = Gpu.NotNull(nttScratch.UncarriedMid);
+
+        var inverse = new NumberTheoreticTransform
+        {
+            Buffer = words,
+            TemporaryBuffer = nttScratch.TmpBuf,
+            Twiddle = core.Ntt.TwiddleFactors.Inverse,
+            Grid = GpuBigIntNttKernels.CreateNttGridContext(m),
+            IsInverse = true,
+            ResidueCount = core.Ntt.ResidueCount
+        };
+        GpuBigIntNttKernels.ExecuteInverseNtt(inverse);
+
+        GpuBigIntNttKernels.ExecuteNttCrt3Residues(words, m, core.Ntt.InverseLength1, core.Ntt.InverseLength2,
+            core.Ntt.InverseLength3, nttScratch.UncarriedLow, uncarriedMid, nttScratch.UncarriedHigh);
+        Gpu.SyncGrid();
+
+        int numBlocks = (numWordsResult + chunkSize - 1) / chunkSize;
+        GpuBigIntNttKernels.ExecuteResolveNttCarries3Word(nttScratch.UncarriedLow, uncarriedMid,
+            nttScratch.UncarriedHigh, resultDest, nttScratch.BlockCarries, m, numWordsResult, chunkSize);
+        Gpu.SyncGrid();
+        GpuBigIntNttKernels.ExecuteResolveNttCarriesApply(resultDest, nttScratch.BlockCarries, numWordsResult,
+            chunkSize, numBlocks);
+        Gpu.SyncGrid();
+    }
+
+    /// <summary>
+    /// Multiplies <paramref name="operand"/> by a pre-transformed residue slot <paramref name="kept"/> using
+    /// <c>NttScratch.Product</c> as temporary storage and writes <paramref name="numWordsResult"/> words to
+    /// <paramref name="resultDest"/>, over three primes of 32-bit digits. Ends with a grid synchronization.
+    /// </summary>
+    [GpuDeviceFunction]
+    internal static void ExecuteNttMultiplyByKept32(
+        NewtonRaphsonContext core,
+        uint[] operand,
+        int numWords,
+        NttResidues kept,
+        uint[] resultDest,
+        int numWordsResult,
+        int chunkSize)
+    {
+        var product = core.Workspace.NttScratch.Product;
+        ExecuteNttTransformOperand32(core, operand, numWords, product);
+        ExecuteNttPointwiseResidues(core, product, kept, product);
+        ExecuteNttResiduesToWords32(core, product, resultDest, numWordsResult, chunkSize);
+    }
+
+    /// <summary>
+    /// Multiplies two pre-transformed residue slots <paramref name="left"/> and <paramref name="right"/> through
+    /// <c>NttScratch.Product</c> and writes <paramref name="numWordsResult"/> words to
+    /// <paramref name="resultDest"/>, over three primes of 32-bit digits. Ends with a grid synchronization.
+    /// </summary>
+    [GpuDeviceFunction]
+    internal static void ExecuteNttMultiplyKept32(
+        NewtonRaphsonContext core,
+        NttResidues left,
+        NttResidues right,
+        uint[] resultDest,
+        int numWordsResult,
+        int chunkSize)
+    {
+        var product = core.Workspace.NttScratch.Product;
+        ExecuteNttPointwiseResidues(core, left, right, product);
+        ExecuteNttResiduesToWords32(core, product, resultDest, numWordsResult, chunkSize);
+    }
+}

@@ -241,12 +241,32 @@ Above `GpuWorkspace.SqrtPrecisionDoublingThresholdWords`, `SqrtFloor` (`GpuBigIn
 
 ### Cooperative Mega-Kernel NTT
 
-The Newton mega-kernels (`InverseSqrtNewtonRaphsonMegaKernel`, `ReciprocalNewtonRaphsonMegaKernel`,
-`ModPowNttMegaKernel`) multiply with a 2-prime NTT of `M` points, the power of two that holds twice the words of the
-product, inside one cooperative launch of `G` blocks of `B` threads (`G <= ` SM count). The two primes are two residue
-columns of `M` words each that lie back to back in one buffer (`NttResidues.Words`, `2M` words; the twiddle tables
-likewise), and every pass of a transform runs both columns before the next grid sync. `GpuBigIntNttKernels` runs it in
-one of three shapes (the syncs below are per transform, both columns together):
+The Newton mega-kernels multiply inside one cooperative launch of `G` blocks of `B` threads (`G <= ` SM count), in
+one of two digit widths:
+
+| Kernel | Digits | Primes | Transform length `M` |
+| :- | :- | -: | :- |
+| `InverseSqrtNewtonRaphsonMegaKernel`, `ReciprocalNewtonRaphsonMegaKernel` | 32-bit (the words of the operands, reduced modulo each prime) | 3 | the smallest power of two that holds the words of the product, at least 2 (`TransformLengthFor32`) |
+| `ModPowNttMegaKernel` | 16-bit (two digits per word) | 2 | the power of two that holds twice the words of the product (`TransformLengthFor16`) |
+
+The primes are residue columns of `M` words each that lie back to back in one buffer (`NttResidues.Words`, `3M` or `2M`
+words; the twiddle tables likewise, always the tables of all three primes: a kernel of two columns reads the first two),
+and every pass of a transform runs all the columns before the next grid sync. A product of at most
+`CooperativeMegaKernelLauncher.MaxProductWords` (`2^24`) words is exact: its coefficients are sums of at most that many
+terms below `(2^32 - 1)^2`, and `2^24 * (2^32 - 1)^2 < P1 * P2 * P3`, so the three primes recover every coefficient
+(`NttPrimeArithmetic.ReconstructCrt3`, Garner's algorithm: each coefficient is a 96-bit value in three words); the two
+primes of 16-bit digits recover coefficients below `2^57`. The 32-bit digits halve `M` for the same product (the 16-bit
+digits need two coefficients per word) for 1.5 times as many columns, and the transform of `M / 2` points is less than
+half the work of `M` once `M` is large (above `2^16` points the transposes and two of the four grid syncs go too).
+Modular exponentiation keeps two columns of 16-bit digits: it runs in one block, which cannot spread a third column
+over blocks, and a transform of one row takes more butterfly stages with three columns than with two. The same
+inputs give the same results in every digit width: the product is an exact integer in all of them.
+
+The three-prime carry resolution (`ExecuteResolveNttCarries3Word`) adds, to output word `i`, the low word of coefficient
+`i`, the middle word of coefficient `i - 1` and the high word of coefficient `i - 2` (below `2^34` in all), and then runs
+the same block-wise scan as the two-prime one (`ResolveChunkCarries`, one static shared-memory allocation for both).
+`GpuBigIntNttKernels` runs a transform in one of three shapes (the syncs below are per transform, all columns
+together):
 
 | `M` | Shape | Grid syncs per transform |
 | :- | :- | -: |
@@ -272,10 +292,10 @@ one of three shapes (the syncs below are per transform, both columns together):
   `PrimeModulusAt(k)`, and its element and twiddle indices start at `k * M`. Every thread of a block takes the same
   column. Row 0 of column `k` goes to block `(k * rows) mod G`, so when a pass has fewer rows than the grid has blocks
   (a single row up to 1024 points, or few rows of a small transform) the columns use different blocks instead of
-  queuing behind block 0. The transposes move the `2` matrices in one pass (`TransposeTileBatches`'s `matrixCount`),
-  and `TemporaryBuffer` holds `2M` words. The inverse transform's scale `1 / M` modulo each prime is passed in
-  (`Ntt.InverseLength1`, `Ntt.InverseLength2`), computed once on the host, so the CRT step raises nothing to a power
-  per thread. The public `NumberTheoreticTransform` kernels keep their single column when `ResidueCount` is 0 or 1.
+  queuing behind block 0. The transposes move all the matrices in one pass (`TransposeTileBatches`'s `matrixCount`),
+  and `TemporaryBuffer` holds one slot of the columns (`3M` or `2M` words). The inverse transform's scale `1 / M` modulo
+  each prime is passed in (`Ntt.InverseLength1`, `Ntt.InverseLength2`, `Ntt.InverseLength3`), computed once on the host,
+  so the CRT step raises nothing to a power per thread. The public `NumberTheoreticTransform` kernels keep their single column when `ResidueCount` is 0 or 1.
 - **Rows in batches**: `ExecuteNttSharedRow` gives each butterfly one thread, so a block holds
   `rowsPerBatch = max(1, floor(B / (L / 2)))` rows of `L` points at once and synchronizes once per batch instead of once
   per row. Block `b` takes rows `b + kG` (counted from the first block of its column), `k = 0 .. ceil((rows - b) / G) - 1`;
