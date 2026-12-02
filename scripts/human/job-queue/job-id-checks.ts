@@ -75,7 +75,8 @@ async function checkResolveMessage(assert: AssertModule): Promise<void> {
     const ask = async (digits: unknown) => {
       const client = await connectRaw(port);
       client.send({ type: "resolve", digits });
-      const reply = (await client.until("resolved", 3000)) ?? (await client.until("error", 3000));
+      // Either answer, whichever comes: waiting for one first would wait out its whole limit on the other path
+      const reply = await client.untilAny(["resolved", "error"]);
       client.close();
       return reply;
     };

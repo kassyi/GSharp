@@ -6,9 +6,8 @@ import * as assert from "node:assert";
 import * as path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { EntryScript, StartupGraceMs } from "./constants.ts";
-import { request } from "./client-connect.ts";
 import type { StatusReply } from "./protocol.ts";
-import { delay, type QueueFixture } from "./self-test-support.ts";
+import { delay, stopAndWait, type QueueFixture } from "./self-test-support.ts";
 
 export async function checkPause(fixture: QueueFixture, port: number): Promise<void> {
   const { env, client, gated, open, dir, ports, startScheduler, jobWith, runningWith, statusOf, waitFor } = fixture;
@@ -94,8 +93,7 @@ export async function checkPause(fixture: QueueFixture, port: number): Promise<v
   await stopScheduler(port);
 }
 
-/** Stops the scheduler on `port`; the state file is then the last one it wrote. */
+/** Stops the scheduler on `port` and waits until it has exited; the state file is then the last one it wrote. */
 async function stopScheduler(port: number): Promise<void> {
-  await request(port, { type: "stop" });
-  await delay(300);
+  await stopAndWait(port);
 }
