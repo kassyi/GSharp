@@ -198,6 +198,12 @@ internal static class HostShadowStructs
             return;
         }
 
+        // (int A, int B) and (int, int) are one ValueTuple with one shadow (AotHostNames keys it by its element types)
+        if (type is INamedTypeSymbol { IsTupleType: true, TupleUnderlyingType: { } underlying })
+        {
+            type = underlying;
+        }
+
         if (!TypeLayoutCalculator.IsUserStruct(type) ||
             GrowingGenericStructs.IsLargerConstruction(type, types) ||
             !types.Add((INamedTypeSymbol)type))

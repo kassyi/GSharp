@@ -27,8 +27,13 @@ internal static class StructAbiMembers
     /// <summary>The members of <paramref name="structType"/> in declaration order.</summary>
     /// <param name="structType">The struct.</param>
     /// <param name="includeComputedProperties">Also list the properties that have no backing field (the device emits them as getters).</param>
+    /// <remarks>
+    /// A tuple with element names lists each element twice (<c>A</c> and <c>Item1</c>), so its members are those of its
+    /// underlying <c>ValueTuple</c>: <c>Item1</c> to <c>Item7</c> and <c>Rest</c>.
+    /// </remarks>
     public static MemberSet Get(INamedTypeSymbol structType, bool includeComputedProperties = false) =>
-        new(structType, includeComputedProperties);
+        new(structType is { IsTupleType: true, TupleUnderlyingType: { } underlying } ? underlying : structType,
+            includeComputedProperties);
 
     /// <summary>
     /// Whether the <c>get</c> and <c>set</c> / <c>init</c> accessors of <paramref name="property"/> are emitted as
@@ -239,6 +244,11 @@ internal static class StructAbiMembers
                 var member = _members[_index];
                 if (member is IFieldSymbol { IsStatic: false } field)
                 {
+                    if (!IsStoredTupleField(field))
+                    {
+                        continue;
+                    }
+
                     if (TryCreate(field, out var created))
                     {
                         Current = created;
@@ -262,6 +272,13 @@ internal static class StructAbiMembers
 
             return false;
         }
+
+        // A ValueTuple stores Item1 to Item7 and Rest; the names the user gave the elements (A for Item1) and the elements
+        // past the seventh (Item8 is Rest.Item1) are views of those fields, which a tuple type lists as members too
+        private static bool IsStoredTupleField(IFieldSymbol field) =>
+            field.ContainingType is not { IsTupleType: true } ||
+            (field.Name is "Item1" or "Item2" or "Item3" or "Item4" or "Item5" or "Item6" or "Item7" or "Rest" &&
+             (field.CorrespondingTupleField is null || field.CorrespondingTupleField.Name == field.Name));
 
         // The backing field of a property, listed as the property: an auto-property, or one that uses the field keyword
         private static bool TryCreatePropertyMember(IFieldSymbol field, out StructAbiMember member)
@@ -293,7 +310,8 @@ internal static class StructAbiMembers
                 return true;
             }
 
-            if (field.IsImplicitlyDeclared)
+            // [WHY] A tuple type declares its element fields implicitly (Item1 of (int, int)); they are its public fields
+            if (field.IsImplicitlyDeclared && field.ContainingType is not { IsTupleType: true })
             {
                 member = new StructAbiMember(field, field.Name, field.Type, 1, StructAbiMemberKind.UnknownHiddenField,
                     field);

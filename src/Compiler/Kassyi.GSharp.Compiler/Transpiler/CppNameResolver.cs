@@ -1,3 +1,4 @@
+using Kassyi.GSharp.Compiler.Transpiler.Helpers;
 using Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
 
 namespace Kassyi.GSharp.Compiler.Transpiler;
@@ -36,6 +37,9 @@ internal static class CppNameResolver
             => CppName.BackingField(property.Name),
         IFieldSymbol { IsStatic: false } or IPropertySymbol { IsStatic: false } when IsEmittedStructMember(symbol, dialect)
             => CppName.Member(symbol.Name),
+        // An element of a tuple is a field of System_ValueTuple, whatever name the user gave it (TupleElementNames)
+        IFieldSymbol { ContainingType.IsTupleType: true } tupleField when TupleElementNames.TrySpell(tupleField) is { } path
+            => CppName.Verbatim(path),
         ITypeParameterSymbol parameter => CppName.Global(GlobalCppNames.GetTypeParameterName(parameter)),
         IMethodSymbol method when IsEmittedDeviceFunction(method, dialect) =>
             CppName.Global(GlobalCppNames.GetFunctionName(method)),

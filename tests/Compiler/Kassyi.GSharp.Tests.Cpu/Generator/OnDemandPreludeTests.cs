@@ -23,6 +23,20 @@ public class OnDemandPreludeTests
         Assert.Contains("struct " + Mark + " {", prelude, StringComparison.Ordinal);
     }
 
+    // A tuple is spelled from its type (System_ValueTuple<int, long long>), so the type name is the mark of its header
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AppendOnDemandHeaders_DeviceCodeNamesValueTuple_AddsOnlyItsHeader()
+    {
+        var prelude = NativeModuleAssembler.AppendOnDemandHeaders("PRELUDE",
+            "int f(System_ValueTuple<int, long long> t) { return t.Item1; }");
+
+        Assert.Equal("PRELUDE\n" + GSharpPreludeResources.ValueTuple, prelude);
+        Assert.Contains("struct System_ValueTuple<T1, T2> {", prelude, StringComparison.Ordinal);
+        Assert.Equal("PRELUDE",
+            NativeModuleAssembler.AppendOnDemandHeaders("PRELUDE", "int f(System_ValueTupleLike t) { return 0; }"));
+    }
+
     [Theory]
     [InlineData("int f(int x) { return x; }")]
     [InlineData("char16_t c = __gsharp_string_char(u\"ab\", 1);")]
