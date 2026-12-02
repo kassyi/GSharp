@@ -59,8 +59,9 @@ system.
   with `[Category(TestCategory.LargeMemory)]` starts: a test whose peak is set by the size it tests, not by leaks (the
   2 GiB buffer round trips of `GpuBufferTests`, which also carry `Stress`). The profile only widens within a process
   (default, stress, large); an assembly without a `large` value keeps its stress value for such a test. CI runs
-  `Category=LargeMemory` in a test host of its own after the main step, which filters it out with
-  `Category!=LargeMemory`, so the large budget does not hide a leak of the other tests. The build configuration does not change the peaks measurably, so it does not
+  `Category=LargeMemory|FullyQualifiedName~MemoryBudgetFinalCheck` (the final check is selected too, so that this host
+  is checked as a whole and writes its report line) in a test host of its own after the main step, which filters it out
+  with `Category!=LargeMemory`, so the large budget does not hide a leak of the other tests. The build configuration does not change the peaks measurably, so it does not
   select a budget.
 - **Breach**: every test that was running when the peak passed the budget fails with `MemoryBudgetExceededException`.
   The message gives the peak, the budget and its profile, the running tests (one of them caused the growth), the five
@@ -95,7 +96,7 @@ To measure and update the budgets: set `GSHARP_TEST_MEMORY_REPORT=<dir>` (under 
 `<peak MB>\t<GC heap peak MB>\t<budget MB>\t<tests run>\t<profile>\t<metric>` to `<dir>/<assembly>.tsv`, and its top
 growth to `<assembly>.top.tsv`, when its final check runs. Run the suite three times each on Windows as `just test` and
 as CI runs it (`-c Release --filter "Category!=GpuExecution"` with `GSHARP_TEST_NO_CUDA=1`), and on Linux (WSL) as CI
-runs it, with `--filter "Category=LargeMemory"` as a run of its own for the `large` value. Per assembly, the first
+runs it, with `--filter "Category=LargeMemory|FullyQualifiedName~MemoryBudgetFinalCheck"` as a run of its own for the `large` value. Per assembly, the first
 budget is 1.2 times the largest peak of the `default` profile lines, the `stress` budget 1.2 times the largest peak of
 the `stress` lines and the `large` budget 1.2 times the largest peak of the `large` lines, each rounded up to a multiple
 of 64 MB.

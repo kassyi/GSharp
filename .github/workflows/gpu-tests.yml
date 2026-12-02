@@ -146,14 +146,15 @@ jobs:
           --blame-crash --blame-crash-dump-type mini
 
       # The 2 GiB buffer tests need about 4 GB by design; in a test host of their own they get their own budget
-      # (the large value of tests/memory-budgets.yml) and no longer hide a leak of the other tests
+      # (the large value of tests/memory-budgets.yml) and no longer hide a leak of the other tests. The final
+      # memory check of the assembly is selected too, so that this test host is checked as a whole
       - name: Run Large Memory Tests
         if: matrix.suite != 'rest'
         env:
           GSHARP_TEST_NO_CUDA: "1"
         run: >-
           dotnet test ${{ matrix.target }}
-          --filter "Category=LargeMemory"
+          --filter "Category=LargeMemory|FullyQualifiedName~MemoryBudgetFinalCheck"
           --no-build -c Release --logger trx --results-directory "${{ env.TEST_RESULTS_DIR }}"
           --blame-crash --blame-crash-dump-type mini
 
@@ -347,13 +348,14 @@ jobs:
           --blame-crash --blame-crash-dump-type mini
 
       # The 2 GiB buffer tests need about 4 GB by design; in a test host of their own they get their own budget
-      # (the large value of tests/memory-budgets.yml) and no longer hide a leak of the other tests
+      # (the large value of tests/memory-budgets.yml) and no longer hide a leak of the other tests. The final
+      # memory check of the assembly is selected too, so that this test host is checked as a whole
       - name: Run Large Memory Tests
         env:
           GSHARP_TEST_NO_CUDA: "1"
         run: >-
           dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu/Kassyi.GSharp.Tests.Cpu.csproj
-          --filter "Category=LargeMemory"
+          --filter "Category=LargeMemory|FullyQualifiedName~MemoryBudgetFinalCheck"
           --no-build -c Release --logger trx --results-directory "${{ env.TEST_RESULTS_DIR }}"
           --blame-crash --blame-crash-dump-type mini
 
