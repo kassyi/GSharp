@@ -19,7 +19,6 @@ import {
   TurnVariable,
   UsageExitCode,
 } from "./constants.ts";
-import { connect, request } from "./client-connect.ts";
 import { loadConfig } from "./config.ts";
 import type { ConfigFileModule } from "./lib/types.ts";
 import { PluginApiVersion, type QueuePlugin } from "./plugin-api.ts";
@@ -32,8 +31,7 @@ import {
   checkHostSequential,
   checkHostValidation,
 } from "./plugin-host-checks.ts";
-import { ProcessTable } from "./system.ts";
-import { delay, firstTestPort, removeDirectory } from "./self-test-support.ts";
+import { firstTestPort, getSelfTestWaitMs, removeDirectory, stopAndWait } from "./self-test-support.ts";
 import {
   checkHistoryKeys,
   checkLegacyClientsMemoryMb,
@@ -514,7 +512,7 @@ async function checkHardeningAndConfigForwarding(assert: AssertModule): Promise<
       }),
     );
 
-    const runCli = (
+    const runOnce = (
       args: string[],
       cwd: string,
       env: NodeJS.ProcessEnv,
@@ -528,10 +526,11 @@ async function checkHardeningAndConfigForwarding(assert: AssertModule): Promise<
         });
         let stderr = "";
         child.stderr.on("data", (d: Buffer) => (stderr += d.toString("utf8")));
+        const limit = getSelfTestWaitMs();
         const timer = setTimeout(() => {
           child.kill("SIGKILL");
-          reject(new Error(`timed out running job-queue ${args.join(" ")}`));
-        }, 25000);
+          reject(new Error(`within ${limit} ms: job-queue ${args.join(" ")} exits (last state: ${stderr})`));
+        }, limit);
         child.on("error", (err) => {
           clearTimeout(timer);
           reject(err);
@@ -541,6 +540,32 @@ async function checkHardeningAndConfigForwarding(assert: AssertModule): Promise<
           resolve({ status, stderr });
         });
       });
+    // The client gives up starting a scheduler after its own limit (about 15 s, a product limit); on a busy machine
+    // the scheduler it started can take longer to listen. Run it again then, as a person would, within the limit of a
+    // positive wait: the scheduler the first run started (with the same configuration) is the one it finds.
+    const runCli = async (
+      args: string[],
+      cwd: string,
+      env: NodeJS.ProcessEnv,
+    ): Promise<{ status: number | null; stderr: string }> => {
+      const deadline = Date.now() + getSelfTestWaitMs();
+      let said = "";
+      let retries = 0;
+      for (;;) {
+        const result = await runOnce(args, cwd, env);
+        said += result.stderr;
+        const gaveUp = result.status !== 0 && result.stderr.includes("could not reach or start the scheduler");
+        if (!gaveUp || Date.now() > deadline) {
+          if (retries > 0) {
+            process.stderr.write(
+              `[job-queue] job-queue ${args.join(" ")} was run again ${retries} time(s): the first start gave up\n`,
+            );
+          }
+          return { status: result.status, stderr: said };
+        }
+        retries++;
+      }
+    };
 
     const basePort = firstTestPort();
     const cleanBaseEnv = (stateDir: string, extraConfigEnv?: string): NodeJS.ProcessEnv => {
@@ -557,22 +582,6 @@ async function checkHardeningAndConfigForwarding(assert: AssertModule): Promise<
         env.JOB_QUEUE_CONFIG = extraConfigEnv;
       }
       return env;
-    };
-
-    const stopAndAwaitExit = async (port: number): Promise<void> => {
-      const status = await request(port, { type: "status" }).catch(() => null);
-      const pid = typeof status?.pid === "number" ? status.pid : 0;
-      await request(port, { type: "stop" }).catch(() => null);
-      for (let i = 0; i < 50; i++) {
-        const probe = await connect(port).catch(() => null);
-        if (probe !== null) {
-          probe.destroy();
-        } else if (pid <= 0 || !ProcessTable.isAlive(pid)) {
-          await delay(100);
-          return;
-        }
-        await delay(100);
-      }
     };
 
     // Case A: relative --config pointing to existing file in callerDir while stateDir holds an invalid trap
@@ -594,7 +603,7 @@ async function checkHardeningAndConfigForwarding(assert: AssertModule): Promise<
       assert.ok(!logA.includes("invalid config"), `serve must not read stateDir trap: ${logA}`);
       assert.ok(logA.includes("callerConfigWitness"), `serve must read callerDir rel.config.json: ${logA}`);
     } finally {
-      await stopAndAwaitExit(portA);
+      await stopAndWait(portA);
     }
 
     // Case B: relative --config pointing to missing file in callerDir while stateDir holds an invalid trap
@@ -615,7 +624,7 @@ async function checkHardeningAndConfigForwarding(assert: AssertModule): Promise<
       const logB = fs.readFileSync(path.join(stateB, "server.log"), "utf8");
       assert.ok(!logB.includes("invalid config"), `serve must not resolve missing --config in stateDir: ${logB}`);
     } finally {
-      await stopAndAwaitExit(portB);
+      await stopAndWait(portB);
     }
 
     // Case C: relative JOB_QUEUE_CONFIG pointing to missing file in callerDir while stateDir holds an invalid trap
@@ -636,7 +645,7 @@ async function checkHardeningAndConfigForwarding(assert: AssertModule): Promise<
       const logC = fs.readFileSync(path.join(stateC, "server.log"), "utf8");
       assert.ok(!logC.includes("invalid config"), `serve must not resolve JOB_QUEUE_CONFIG in stateDir: ${logC}`);
     } finally {
-      await stopAndAwaitExit(portC);
+      await stopAndWait(portC);
     }
   } finally {
     removeDirectory(tempDir);

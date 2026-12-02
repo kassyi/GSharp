@@ -443,9 +443,13 @@ their old meaning.
    to cap generated command-language property cases per shell while always keeping the 4,000-char boundary case(s), with
    a 60 s per-case process-tree timeout in `command-language-checks.ts`; and `node scripts/human/gpu-lock.js --self-test`
    and `node scripts/human/gpu-fault-watch.js --self-test` when the lock or the NVIDIA watch modules change). `selfTest`
-   strips `GSHARP_JOB_QUEUE_*` (except `GSHARP_JOB_QUEUE_LANGUAGE_FUZZ`), `GSHARP_GPU_LOCK_HELD`, `MSBUILDCORELIMIT`,
+   strips `GSHARP_JOB_QUEUE_*` (except `GSHARP_JOB_QUEUE_LANGUAGE_FUZZ` and `GSHARP_JOB_QUEUE_SELFTEST_WAIT_MS`), `GSHARP_GPU_LOCK_HELD`, `MSBUILDCORELIMIT`,
    and `MSBUILDNODECOREALLOCATIONWEIGHT` from `process.env` and restores them in `finally`, so it passes when run inside
-   a queued job. The unit
+   a queued job. Every wait for a state that must come (a positive wait: `waitFor`, `until`, `usedWithin`,
+   `whenExists`, `exitsOf`, `startScheduler`, a raw client's `until`) has one limit, 60 s, which
+   `GSHARP_JOB_QUEUE_SELFTEST_WAIT_MS` (a positive integer of at most 2147483647 milliseconds, checked before any check runs) changes; it
+   returns as soon as its state holds and, past the limit, fails with what it waited for and the last state it saw.
+   The whole self-test fails after 45 minutes and the process exits, naming the check or part and the wait in progress. The unit
    checks print `job-queue self-test: <n> assertions in the unit checks` before the end-to-end `QueueFixture` parts, and
    dynamically run every bundled `plugins/*/checks.ts` and every `config.plugins[]` entry's `checks.ts` (even when
    `JOB_QUEUE_PLUGINS=0` is set; an enabled plugin lacking `checks.ts` fails the self-test). It starts schedulers on
@@ -455,8 +459,9 @@ their old meaning.
    to outgoing connections, and a scheduler cannot listen on a port one of them uses.
 3. For a change to a scheduling decision, add a case to `scheduler-checks.ts` and show that a one-line mutant of the
    changed condition fails it.
-4. Wait on state, not on time, in the self-test (`waitFor`, `runningWith`, `jobsWith`): fixed delays failed on busy
-   CI runners.
+4. Wait on state, not on time, in the self-test (`waitFor`, `runningWith`, `jobsWith`, `until`, `stopAndWait` after a
+   stop): fixed delays failed on busy CI runners. A check that something does not happen keeps a short window of its
+   own, after a positive wait for the state it reads.
 5. After the merge, the running scheduler keeps the old code until it exits (30 idle minutes) or is stopped:
    `node scripts/human/job-queue.js stop` from an updated checkout, then any `run` from that checkout starts the new
    one. Running jobs keep running and re-register.

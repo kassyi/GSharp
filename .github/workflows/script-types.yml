@@ -53,6 +53,7 @@ jobs:
       - name: Install just
         shell: bash
         env:
+          GH_TOKEN: ${{ github.token }}
           JUST_VERSION: "1.49.0"
           JUST_SHA256_LINUX: 05eb2f068b641b06e5b318796c2e27d4dcca608e65b34329a08c1b9f582611bd
           JUST_SHA256_WINDOWS: 657338772efd17a31d67285bb5ed691da87741e44311c0366273c6cb7d913b15
@@ -65,7 +66,12 @@ jobs:
           fi
           dir="$RUNNER_TEMP/just"
           mkdir -p "$dir"
-          curl -fsSL -o "$dir/$asset" "https://github.com/casey/just/releases/download/$JUST_VERSION/$asset"
+          # Through gh with the job token: anonymous downloads from the ubuntu runners were refused (HTTP 618)
+          for attempt in 1 2 3; do
+            gh release download "$JUST_VERSION" --repo casey/just --pattern "$asset" --dir "$dir" --clobber && break
+            [ "$attempt" = 3 ] && exit 1
+            sleep $((attempt * 10))
+          done
           echo "$sum  $dir/$asset" | sha256sum -c -
           if [ "$RUNNER_OS" = "Windows" ]; then unzip -q "$dir/$asset" just.exe -d "$dir"; else tar -xzf "$dir/$asset" -C "$dir" just; fi
           echo "$dir" >> "$GITHUB_PATH"

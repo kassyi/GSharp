@@ -21,6 +21,7 @@ import {
 import { JobServer } from "./server.ts";
 import { checkRecords, describeJob } from "./server-job.ts";
 import { connectRaw, deadPid, registration, removeDirectory } from "./self-test-support.ts";
+import { until } from "./self-test-client.ts";
 
 type AssertModule = typeof Assert;
 
@@ -285,16 +286,6 @@ export async function checkRecordsFollowTheJobs(assert: AssertModule): Promise<v
     a.close();
     b.close();
   });
-}
-
-/** Resolves once `ready` holds, polling the in-process scheduler (a close reaches it a moment after the client's). */
-async function until(what: string, ready: () => boolean): Promise<void> {
-  for (let i = 0; i < 200 && !ready(); i++) {
-    await new Promise((resolve) => setTimeout(resolve, 25));
-  }
-  if (!ready()) {
-    throw new Error(`within 5 s: ${what}`);
-  }
 }
 
 /** An observation read before the record was re-bound is not applied: the record stays bound and running. */
