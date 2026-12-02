@@ -149,6 +149,7 @@ public class Ntt35FusedConvolutionPropertyTests
             var expectedSquare = xVal * xVal;
 
             // P-fused-square-exact: fused middle-pass Square agrees with unfused Multiply(x, x) and BigInteger x^2.
+            // mutant: NttPrimeArithmetic.cu.cs:ReconstructCrt3 `uint v1Mod3 = v1 >= Prime3 ? v1 - Prime3 : v1;` -> `uint v1Mod3 = v1;`
             // mutant: Ntt35TablelessKernels.cu.cs ExecuteNttFusedMiddleSquareRow in-shared bit-reversal or ApplyTwiddleAfter skipped
             // mutant: Ntt35CarryKernels.cu.cs SumCoefficientSlices `| ((ulong)cHi << (64 - rightShift))` removed
             Assert.True(expectedSquare == actualSquare, $"Square mismatch: words={words} case={idx}");
@@ -160,6 +161,7 @@ public class Ntt35FusedConvolutionPropertyTests
         handler.Multiply(workspace, left, right, multiplyResult, scratch);
 
         var expectedProduct = FromWords(randomA) * FromWords(randomB);
+        // mutant: NttPrimeArithmetic.cu.cs:ReconstructCrt3 `uint v1Mod3 = v1 >= Prime3 ? v1 - Prime3 : v1;` -> `uint v1Mod3 = v1;`
         Assert.True(expectedProduct == FromWords(multiplyResult.ToHostWords(workspace)),
             $"Multiply(A,B) mismatch: words={words}");
     }
