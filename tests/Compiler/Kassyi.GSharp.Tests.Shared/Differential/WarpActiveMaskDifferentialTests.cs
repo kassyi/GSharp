@@ -33,9 +33,10 @@ public class WarpActiveMaskDifferentialTests
     // calling lane (CUDA leaves the rest to the scheduler), lane giving the lane of each entry of the output. Entries
     // outside [classicBoundsFrom, classicBoundsTo) must match classic exactly on CUDA too (e.g., scalar slots).
     private static void RunWithinClassicBounds(int outputLength, Action<uint[]> launch, uint[] classic,
-        Func<int, int> lane, int classicBoundsFrom = 0, int classicBoundsTo = int.MaxValue)
+        Func<int, int> lane, int classicBoundsFrom = 0, int classicBoundsTo = int.MaxValue,
+        IReadOnlyList<DiffPathRunner>? paths = null)
     {
-        foreach (var path in DiffPaths.Available)
+        foreach (var path in paths ?? DiffPaths.Available)
         {
             path.Preflight?.Invoke();
             var output = new uint[outputLength];
@@ -160,6 +161,24 @@ public class WarpActiveMaskDifferentialTests
     // The value on the lanes whose bit is set in the mask and zero on the other lanes
     private static uint[] OnLanes(uint lanes, uint value) =>
         PerLane(32, t => ((lanes >> t) & 1u) != 0u, value);
+
+    // The paths without the managed one, which has no state machine for a struct member or a function of another assembly
+    // that reaches Warp.ActiveMask(); skips the test when this build has no other
+    private static IReadOnlyList<DiffPathRunner> PathsWithoutManaged()
+    {
+        var paths = DiffPaths.Available.Where(static path => path.Path != DiffPath.Managed).ToArray();
+        Skip.If(paths.Length == 0, "No path of this build runs a struct member or a library function that reads the mask.");
+        return paths;
+    }
+
+    // The CUDA path alone: the CPU paths make the lanes of a collective wait for each other by visit, and the lanes of
+    // a goto loop that come from different iterations of an inner loop have visited the call a different number of times
+    private static IReadOnlyList<DiffPathRunner> CudaPathOnly()
+    {
+        var paths = DiffPaths.Available.Where(static path => path.Path == DiffPath.Cuda).ToArray();
+        Skip.If(paths.Length == 0, "Only the CUDA path runs a collective over the lanes of one iteration of such a loop.");
+        return paths;
+    }
 
     private static uint[] PerLane(int lanes, Func<int, bool> select, uint value) =>
         Enumerable.Range(0, lanes).Select(t => select(t) ? value : 0u).ToArray();
@@ -2582,4 +2601,119 @@ public class WarpActiveMaskDifferentialTests
                 output, 100, blockDimX: 32),
             expected, expected, static i => i & 31);
     }
+
+    // The classic masks of GotoLoopThroughConstantForLoopDifferentIterationsKernel, which every kernel of its shape that
+    // reads the mask in a device function must stay within on CUDA (slots 3 to 5 hold lanes of other iterations)
+    private static uint[] GotoLoopThroughConstantForLoopMasks() =>
+        PerLane(32, static _ => true, 0xFFFFFFFFu)
+            .Concat(PerLane(32, static t => (t & 3) is 1 or 2, 0x66666666u))
+            .Concat(PerLane(32, static t => (t & 3) != 1, 0xDDDDDDDDu))
+            .Concat(PerLane(32, static t => (t & 3) is 0 or 3, 0x99999999u))
+            .Concat(PerLane(32, static t => (t & 3) is 1 or 2, 0x66666666u))
+            .Concat(PerLane(32, static t => (t & 3) is 1 or 2, 0x66666666u))
+            .Concat(PerLane(32, static _ => true, 0xFFFFFFFFu))
+            .Concat(PerLane(32, static t => (t & 3) is 1 or 2, 1u))
+            .ToArray();
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_GotoLoopThroughConstantForLoopThroughCall_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(256,
+            static output => WarpActiveMaskDifferentialKernels.LaunchGotoLoopThroughConstantForLoopDifferentIterationsThroughCallKernel(
+                output, blockDimX: 32),
+            GotoLoopThroughConstantForLoopMasks(),
+            static i => i & 31,
+            classicBoundsFrom: 96,
+            classicBoundsTo: 192);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_GotoLoopThroughConstantForLoopThroughTwoCalls_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(256,
+            static output => WarpActiveMaskDifferentialKernels.LaunchGotoLoopThroughConstantForLoopDifferentIterationsThroughTwoCallsKernel(
+                output, blockDimX: 32),
+            GotoLoopThroughConstantForLoopMasks(),
+            static i => i & 31,
+            classicBoundsFrom: 96,
+            classicBoundsTo: 192);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_GotoLoopThroughConstantForLoopThroughBallot_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(256,
+            static output => WarpActiveMaskDifferentialKernels.LaunchGotoLoopThroughConstantForLoopDifferentIterationsThroughBallotKernel(
+                output, blockDimX: 32),
+            GotoLoopThroughConstantForLoopMasks(),
+            static i => i & 31,
+            classicBoundsFrom: 0,
+            classicBoundsTo: 224,
+            paths: CudaPathOnly());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_GotoLoopThroughConstantForLoopThroughStructMember_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(256,
+            static output => WarpActiveMaskDifferentialKernels.LaunchGotoLoopThroughConstantForLoopDifferentIterationsThroughStructMemberKernel(
+                output, blockDimX: 32),
+            GotoLoopThroughConstantForLoopMasks(),
+            static i => i & 31,
+            classicBoundsFrom: 96,
+            classicBoundsTo: 192,
+            paths: PathsWithoutManaged());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_GotoLoopThroughConstantForLoopThroughLocalFunction_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(256,
+            static output => WarpActiveMaskDifferentialKernels.LaunchGotoLoopThroughConstantForLoopDifferentIterationsThroughLocalFunctionKernel(
+                output, blockDimX: 32),
+            GotoLoopThroughConstantForLoopMasks(),
+            static i => i & 31,
+            classicBoundsFrom: 96,
+            classicBoundsTo: 192,
+            paths: CudaPathOnly());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_GotoLoopThroughConstantForLoopThroughExportedFunction_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(256,
+            static output => WarpActiveMaskDifferentialKernels.LaunchGotoLoopThroughConstantForLoopDifferentIterationsThroughLibraryKernel(
+                output, blockDimX: 32),
+            GotoLoopThroughConstantForLoopMasks(),
+            static i => i & 31,
+            classicBoundsFrom: 96,
+            classicBoundsTo: 192,
+            paths: PathsWithoutManaged());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_GotoLoopThroughBranchingLoopInCallee_RunsWithinClassicBounds()
+    {
+        // The callee returns the mask of the last iteration of its own loop: an even lane runs one iteration with the
+        // lanes of its call, an odd lane runs a second one with the odd lanes of its call
+        var classic = GotoLoopThroughConstantForLoopMasks()
+            .Select(static (mask, i) => i >= 224 || (i & 1) == 0 ? mask : mask & 0xAAAAAAAAu)
+            .ToArray();
+        RunWithinClassicBounds(256,
+            static output => WarpActiveMaskDifferentialKernels
+                .LaunchGotoLoopThroughConstantForLoopDifferentIterationsThroughBranchingLoopKernel(
+                    output, blockDimX: 32),
+            classic,
+            static i => i & 31,
+            classicBoundsFrom: 0,
+            classicBoundsTo: 224);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ActiveMask_ThroughCallsOutsideLoops_ReturnsTheLanesOfTheCall() =>
+        RunWithinClassicBounds(128,
+            static output => WarpActiveMaskDifferentialKernels.LaunchMaskThroughCallOutsideLoopKernel(
+                output, blockDimX: 32),
+            PerLane(32, static t => (t & 3) == 1, 0x22222222u)
+                .Concat(PerLane(32, static _ => true, 0xFFFFFFFFu))
+                .Concat(PerLane(32, static _ => true, 0xFFFFFFFFu))
+                .Concat(PerLane(32, static t => (t & 3) == 1, 0x22222222u))
+                .ToArray(),
+            static i => i & 31);
 }

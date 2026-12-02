@@ -2,6 +2,7 @@
 using System.Collections.Immutable;
 using System.Linq;
 using Kassyi.GSharp.Compiler.Analysis;
+using Kassyi.GSharp.Compiler.Dialects;
 using Kassyi.GSharp.Compiler.Transpiler.Helpers.NullChecks;
 using Kassyi.GSharp.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
@@ -40,7 +41,7 @@ public class ActiveMaskIterationPlanTests
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
         var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction);
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction, new GSharpCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
@@ -383,7 +384,7 @@ public class ActiveMaskIterationPlanTests
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
         var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false);
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
 
         Assert.Empty(plan.KeyedLoops);
         Assert.Equal(0, plan.CounterCount);
@@ -509,7 +510,7 @@ public class ActiveMaskIterationPlanTests
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
         var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false);
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
@@ -595,7 +596,7 @@ public class ActiveMaskIterationPlanTests
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
         var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false);
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
@@ -794,7 +795,7 @@ public class ActiveMaskIterationPlanTests
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
         var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false);
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
@@ -956,7 +957,7 @@ public class ActiveMaskIterationPlanTests
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
         var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false);
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
@@ -1033,7 +1034,7 @@ public class ActiveMaskIterationPlanTests
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
         var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false);
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
@@ -1242,7 +1243,7 @@ public class ActiveMaskIterationPlanTests
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
         var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false);
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
 
         var accesses = methodDecl.DescendantNodes()
             .OfType<ConditionalAccessExpressionSyntax>()
@@ -1355,7 +1356,7 @@ public class ActiveMaskIterationPlanTests
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
         var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false);
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
@@ -1373,5 +1374,167 @@ public class ActiveMaskIterationPlanTests
         Assert.True(plan.TryGetKeys(calls[2], out var fixedStructKeys));
         Assert.Equal("k", Assert.Single(fixedStructKeys).LoopVariable?.Name);
         Assert.False(plan.TryGetKeys(calls[3], out _));
+    }
+
+    private static (ActiveMaskIterationPlan Plan, ImmutableArray<InvocationExpressionSyntax> Calls, IMethodSymbol Callee,
+        Compilation Compilation)
+        PlanKernelCalling(string calleeBody, string kernelBody)
+    {
+        var source = $$"""
+            using Kassyi.GSharp.Core;
+
+            namespace TestNs;
+
+            public static class TestKernels
+            {
+                [GpuDeviceFunction]
+                public static uint Callee()
+                {
+                    {{calleeBody}}
+                }
+
+                [GpuKernel]
+                public static void TestKernel(uint[] result, int n)
+                {
+                    {{kernelBody}}
+                }
+            }
+            """;
+
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        var tree = compilation.SyntaxTrees.Last();
+        var model = compilation.GetSemanticModel(tree);
+        var methodDecl = tree.GetRoot().DescendantNodes()
+            .OfType<MethodDeclarationSyntax>()
+            .Single(static m => m.Identifier.Text == "TestKernel");
+        var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
+        var calls = methodDecl.DescendantNodes()
+            .OfType<InvocationExpressionSyntax>()
+            .Where(static inv => inv.Expression is IdentifierNameSyntax { Identifier.ValueText: "Callee" })
+            .ToImmutableArray();
+        var calleeDecl = tree.GetRoot().DescendantNodes()
+            .OfType<MethodDeclarationSyntax>()
+            .Single(static m => m.Identifier.Text == "Callee");
+        var callee = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(calleeDecl));
+        return (plan, calls, callee, compilation);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Plan_CallOfDeviceFunctionThatReadsTheMask_KeysTheCallLikeTheMaskItself()
+    {
+        var (plan, calls, callee, compilation) = PlanKernelCalling(
+            "return Warp.ActiveMask();",
+            """
+            int t = ThreadIndex.X;
+            for (int i = 0; i < 4; i++)
+            {
+                if ((t & 1) == 0)
+                {
+                    result[t + 32 * i] = Callee();
+                }
+            }
+
+            result[t + 128] = Callee();
+            """);
+
+        Assert.True(IterationMaskParameters.Takes(callee, new GSharpCudaDialect(), compilation));
+        Assert.Equal(2, calls.Length);
+        Assert.True(plan.TryGetKeys(calls[0], out var inLoopKeys));
+        Assert.Equal("i", Assert.Single(inLoopKeys).LoopVariable?.Name);
+        Assert.False(plan.TryGetKeys(calls[1], out _));
+
+        var inLoop = IterationMaskExpression.For(calls[0], plan, ownMaskInScope: true);
+        Assert.False(inLoop.PassesOwnMaskUnchanged);
+        Assert.True(inLoop.UsesOwnMask);
+        var afterLoop = IterationMaskExpression.For(calls[1], plan, ownMaskInScope: false);
+        Assert.True(afterLoop.PassesOwnMaskUnchanged);
+        Assert.False(afterLoop.UsesOwnMask);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_CallOfDeviceFunctionThroughAnotherOne_KeysTheCall()
+    {
+        var source = $$"""
+            using Kassyi.GSharp.Core;
+
+            namespace TestNs;
+
+            public static class TestKernels
+            {
+                [GpuDeviceFunction]
+                public static uint Inner() => Warp.ActiveMask();
+
+                [GpuDeviceFunction]
+                public static uint Callee() => Inner();
+
+                [GpuKernel]
+                public static void TestKernel(uint[] result, int n)
+                {
+                    int t = ThreadIndex.X;
+                    for (int i = 0; i < 4; i++)
+                    {
+                        if ((t & 1) == 0)
+                        {
+                            result[t + 32 * i] = Callee();
+                        }
+                    }
+                }
+            }
+            """;
+
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        var tree = compilation.SyntaxTrees.Last();
+        var model = compilation.GetSemanticModel(tree);
+        var kernel = tree.GetRoot().DescendantNodes()
+            .OfType<MethodDeclarationSyntax>()
+            .Single(static m => m.Identifier.Text == "TestKernel");
+        var plan = ActiveMaskIterationPlanner.Plan(
+            kernel,
+            model,
+            Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(kernel)),
+            isDeviceFunction: false,
+            new GSharpCudaDialect());
+        var call = kernel.DescendantNodes()
+            .OfType<InvocationExpressionSyntax>()
+            .Single(static inv => inv.Expression is IdentifierNameSyntax { Identifier.ValueText: "Callee" });
+
+        Assert.True(plan.TryGetKeys(call, out var keys));
+        Assert.Equal("i", Assert.Single(keys).LoopVariable?.Name);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Plan_CallOfDeviceFunctionThatDoesNotReadTheMask_KeepsNoKey()
+    {
+        var (plan, calls, callee, compilation) = PlanKernelCalling(
+            "return 7u;",
+            """
+            int t = ThreadIndex.X;
+            for (int i = 0; i < 4; i++)
+            {
+                if ((t & 1) == 0)
+                {
+                    result[t + 32 * i] = Callee();
+                }
+            }
+            """);
+
+        Assert.False(IterationMaskParameters.Takes(callee, new GSharpCudaDialect(), compilation));
+        Assert.Empty(plan.KeyedLoops);
+        Assert.False(plan.TryGetKeys(Assert.Single(calls), out _));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Takes_DeviceFunctionThatReadsTheMaskOnTheCppDialect_IsFalse()
+    {
+        var (_, _, callee, compilation) = PlanKernelCalling(
+            "return Warp.ActiveMask();",
+            "int t = ThreadIndex.X; result[t] = Callee();");
+
+        Assert.False(IterationMaskParameters.Takes(callee, new StandardCppDialect(), compilation));
     }
 }
