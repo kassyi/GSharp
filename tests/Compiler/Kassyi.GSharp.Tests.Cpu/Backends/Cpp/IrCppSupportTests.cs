@@ -193,6 +193,24 @@ public class IrCppSupportTests
         Assert.Equal("Cuda:IrAssignment/-", cudaKeys[0].ToString());
     }
 
+    // CUDA writes a delegate type as auto, which names no type to declare or to make a null value of; the native
+    // routes write the type of the delegate
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Check_DelegateTypes_AreUnspelledOnCudaOnly()
+    {
+        var method = Decided(DeviceFunctionCases, DeviceFunctionType, "NullForms");
+
+        var plainKeys = IrCppSupport.Check(method, s_plain).Select(static key => key.ToString()).ToArray();
+        var cudaKeys = IrCppSupport.Check(method, CppBodyProfile.For(new GSharpCudaDialect()))
+            .Select(static key => key.ToString())
+            .ToArray();
+
+        Assert.DoesNotContain(plainKeys, static key => key.EndsWith("/Type:Delegate", StringComparison.Ordinal));
+        Assert.Equal(2, cudaKeys.Count(static key => key == "Cuda:IrLocalDeclaration/Type:Delegate"));
+        Assert.Equal(2, cudaKeys.Count(static key => key == "Cuda:IrConstant/Type:Delegate"));
+    }
+
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void Check_PassesTheParentToTheGroups()

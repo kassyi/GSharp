@@ -19,7 +19,7 @@ internal static class IrCppSupportStatements
             IrWhile => IrSupport.Spelled("While"),
             IrExpressionStatement => IrSupport.Spelled("ExpressionStatement"),
             IrReturn => IrSupport.Spelled("Return"),
-            IrLocalDeclaration declaration => OfDeclaration(declaration),
+            IrLocalDeclaration declaration => OfDeclaration(declaration, profile),
             // The scan stops a body with an opaque node before the check
             IrOpaqueStatement => IrSupport.Unspelled("Opaque"),
             _ => null
@@ -28,7 +28,7 @@ internal static class IrCppSupportStatements
         return row.HasValue;
     }
 
-    private static IrSupport OfDeclaration(IrLocalDeclaration declaration)
+    private static IrSupport OfDeclaration(IrLocalDeclaration declaration, CppBodyProfile profile)
     {
         var variable = declaration.Variable;
         if (variable.RefKind != RefKind.None)
@@ -41,7 +41,7 @@ internal static class IrCppSupportStatements
             return IrSupport.Unspelled("Const");
         }
 
-        if (IrCppSupportTypes.UnspellableShape(variable.Type) is { } shape)
+        if (IrCppSupportTypes.UnspellableShape(variable.Type, profile) is { } shape)
         {
             return IrCppSupportTypes.Unspelled(shape);
         }
