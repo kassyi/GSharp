@@ -7,7 +7,7 @@
     <GSharpAllowsSystemLinq>true</GSharpAllowsSystemLinq>
   </PropertyGroup>
 
-  <!-- Memory budget of the test host (tests/memory-budgets.yml, one '<project name>: <MB>[, stress <MB>]' line per
+  <!-- Memory budget of the test host (tests/memory-budgets.yml, one '<project name>: <MB>[, stress <MB>[, large <MB>]]' line per
        test assembly; see .agents/rules/test-execution.md). The watchdog of Kassyi.GSharp.Tests.Infrastructure
        (MemoryBudget) reads the same file at run time. As a backstop against growth faster than its sampling, the
        managed heap is capped at twice the larger budget (System.GC.HeapHardLimit, bytes). GSharpTestHeapHardLimit set
@@ -21,8 +21,13 @@
     <_GSharpStressMegabytes>$([System.Text.RegularExpressions.Regex]::Match(
       $([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)memory-budgets.yml')),
       $(_GSharpStressLine)).Groups[1].Value)</_GSharpStressMegabytes>
+    <_GSharpLargeLine>(?m)^$(MSBuildProjectName):[^\r\n#]*,[ \t]*large[ \t]+(\d+)</_GSharpLargeLine>
+    <_GSharpLargeMegabytes>$([System.Text.RegularExpressions.Regex]::Match(
+      $([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)memory-budgets.yml')),
+      $(_GSharpLargeLine)).Groups[1].Value)</_GSharpLargeMegabytes>
     <_GSharpLargerBudget>$(_GSharpBudgetMegabytes)</_GSharpLargerBudget>
-    <_GSharpLargerBudget Condition="'$(_GSharpStressMegabytes)' != ''">$(_GSharpStressMegabytes)</_GSharpLargerBudget>
+    <_GSharpLargerBudget Condition="'$(_GSharpStressMegabytes)' != '' and $([MSBuild]::Add($(_GSharpStressMegabytes), 0)) &gt; $([MSBuild]::Add($(_GSharpLargerBudget), 0))">$(_GSharpStressMegabytes)</_GSharpLargerBudget>
+    <_GSharpLargerBudget Condition="'$(_GSharpLargeMegabytes)' != '' and $([MSBuild]::Add($(_GSharpLargeMegabytes), 0)) &gt; $([MSBuild]::Add($(_GSharpLargerBudget), 0))">$(_GSharpLargeMegabytes)</_GSharpLargerBudget>
   </PropertyGroup>
   <PropertyGroup Condition="'$(GSharpTestHeapHardLimit)' == '' and '$(_GSharpLargerBudget)' != ''">
     <GSharpTestHeapHardLimit>$([MSBuild]::Multiply($(_GSharpLargerBudget), 2097152))</GSharpTestHeapHardLimit>
