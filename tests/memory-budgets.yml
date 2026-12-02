@@ -18,7 +18,7 @@
 # the Windows peak alone gives 6592 MB). Measure them again before lowering them.
 
 Henicos.Benchmarks.Tests: 576
-Kassyi.GSharp.Compiler.Generators.Tests: 128
+Kassyi.GSharp.Compiler.Generators.Tests: 64
 Kassyi.GSharp.Stdlib.GpuMath.Tests: 1536
 Kassyi.GSharp.Tests.Cpu: 2880, stress 6720
 Kassyi.GSharp.Tests.Cuda: 2496, stress 6784
