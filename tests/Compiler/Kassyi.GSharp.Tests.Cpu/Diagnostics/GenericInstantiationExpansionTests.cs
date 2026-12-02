@@ -66,6 +66,21 @@ public class GenericInstantiationExpansionTests
         Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.GenericInstantiationDoesNotTerminate.Id));
     }
 
+    // A method that only host code runs closes a cycle of type parameters through the finite constructors that the device
+    // definitions emit: no emitted body expands without end
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.Boundary)]
+    public async Task Analyze_HostOnlyMethodClosesTheCycle_ReportsNothing(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(
+            "Diagnostics/GenericInstantiationHostClosedCycle.cu.cs",
+            dialect);
+
+        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.GenericInstantiationDoesNotTerminate.Id));
+    }
+
     // The generator alone, without the analyzers, also returns
     [Fact]
     [Scenario(TestScenario.SadPath)]
@@ -73,8 +88,14 @@ public class GenericInstantiationExpansionTests
     {
         var source = RoslynTestUtility.ReadTestCase(Direct);
 
-        var (_, output, _) = GeneratorTestRunner.RunGenerator(source);
+        var (driver, output, _) = GeneratorTestRunner.RunGenerator(source);
 
-        Assert.NotEmpty(output.SyntaxTrees);
+        // The run does not throw, and the generator still writes the kernel (the failure is in its text)
+        var run = driver.GetRunResult();
+        Assert.All(run.Results, static result => Assert.Null(result.Exception));
+        Assert.NotEmpty(run.GeneratedTrees);
+        Assert.Contains(
+            output.SyntaxTrees,
+            static tree => tree.ToString().Contains("PolyKernel", System.StringComparison.Ordinal));
     }
 }

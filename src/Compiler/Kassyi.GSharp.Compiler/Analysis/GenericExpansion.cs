@@ -333,6 +333,14 @@ internal static class GenericExpansion
         {
             switch (member)
             {
+                // [WHY] An ordinary method of a struct that no device attribute marks is host code: the device never
+                // runs it, so the creations in it add no edge to the graph (the constructors, accessors, conversions and
+                // operators are the bodies that the struct definition emits)
+                case IMethodSymbol { MethodKind: MethodKind.Ordinary } hostMethod
+                    when type.TypeKind == TypeKind.Struct &&
+                         !hostMethod.HasAttribute(KnownAttributes.GpuDeviceFunction) &&
+                         !hostMethod.HasAttribute(KnownAttributes.GpuKernel):
+                    break;
                 case IMethodSymbol method:
                     methods.Add(GetCanonicalDefinition(method));
                     break;

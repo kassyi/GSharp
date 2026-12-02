@@ -76,9 +76,15 @@ public class StructLayoutCacheTests
             }
             """;
 
-        var (_, output, _) = await Task.Run(() => GeneratorTestRunner.RunGenerator(source));
+        var (driver, output, diagnostics) = await Task.Run(() => GeneratorTestRunner.RunGenerator(source));
 
-        Assert.NotEmpty(output.SyntaxTrees);
+        var run = driver.GetRunResult();
+        Assert.All(run.Results, static result => Assert.Null(result.Exception));
+        Assert.DoesNotContain(diagnostics, static d => d.Severity == DiagnosticSeverity.Error);
+        Assert.Contains(
+            output.SyntaxTrees,
+            static tree => tree.ToString().Contains("DeepGenericKernel", System.StringComparison.Ordinal) &&
+                           tree.FilePath != string.Empty);
     }
 
     // A<B<A<...>>> holds itself through B (CS0523): A is laid out one way on its own (16, B being cut at the second A)
