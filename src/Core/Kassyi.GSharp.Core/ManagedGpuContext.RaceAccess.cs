@@ -1,0 +1,368 @@
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+
+namespace Kassyi.GSharp.Core;
+
+public static partial class ManagedGpuContext
+{
+    // The managed generated code reports every access to memory that other GPU threads can see to one of three entries,
+    // before the access: a read, a write or an atomic operation. The entries do nothing yet; the race detector fills
+    // them. The generated code calls the generic functions below, which take the location by reference (so that the
+    // location is evaluated once, in the C# order), report it and hand it back; they exist because the generated code
+    // reports inside an expression, where it cannot declare a variable to hold the reference.
+
+    private static readonly object s_raceSiteLock = new();
+    private static readonly List<(int First, ManagedRaceSite[] Sites)> s_raceSiteTables = [];
+    private static int s_raceSiteNext;
+
+    /// <summary>
+    /// Reports a read of <paramref name="size"/> bytes at <paramref name="address"/>. For generated code only.
+    /// </summary>
+    /// <param name="address">The address of the element or field read.</param>
+    /// <param name="size">The size in bytes of what is read.</param>
+    /// <param name="site">The site number of the access (<see cref="__gsharp_race_register_sites"/>).</param>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static unsafe void __gsharp_race_read(void* address, int size, int site)
+    {
+    }
+
+    /// <summary>
+    /// Reports a write of <paramref name="size"/> bytes at <paramref name="address"/>. For generated code only.
+    /// </summary>
+    /// <param name="address">The address of the element or field written.</param>
+    /// <param name="size">The size in bytes of what is written.</param>
+    /// <param name="site">The site number of the access (<see cref="__gsharp_race_register_sites"/>).</param>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static unsafe void __gsharp_race_write(void* address, int size, int site)
+    {
+    }
+
+    /// <summary>
+    /// Reports an atomic operation on <paramref name="size"/> bytes at <paramref name="address"/>. For generated code
+    /// only.
+    /// </summary>
+    /// <param name="address">The address of the element or field the operation updates.</param>
+    /// <param name="size">The size in bytes of the operand.</param>
+    /// <param name="family">The <see cref="ManagedRaceAtomicFamily"/> of the operation, as an integer.</param>
+    /// <param name="operand">
+    /// The operand as a bit pattern, zero-extended; for a compare-and-swap the packed pair
+    /// (<see cref="ManagedRaceAtomicFamily.CompareExchange"/>); 1 for an increment or a decrement; 0 for an atomic read.
+    /// </param>
+    /// <param name="usesResult">Whether the code uses the value that the operation returns.</param>
+    /// <param name="site">The site number of the access (<see cref="__gsharp_race_register_sites"/>).</param>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static unsafe void __gsharp_race_atomic(void* address, int size, int family, ulong operand,
+        bool usesResult, int site)
+    {
+    }
+
+    /// <summary>
+    /// Registers the table of the access sites of one generated method and returns the number of its first site: the
+    /// site number of the access <c>k</c> of the table is the result plus <c>k</c>, and no two registered sites share a
+    /// number. For generated code only.
+    /// </summary>
+    /// <param name="sites">The sites of the method, in source order.</param>
+    /// <returns>The site number of the first entry of <paramref name="sites"/>.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static int __gsharp_race_register_sites(ManagedRaceSite[] sites)
+    {
+        lock (s_raceSiteLock)
+        {
+            var first = s_raceSiteNext;
+            s_raceSiteNext = checked(first + sites.Length);
+            s_raceSiteTables.Add((first, sites));
+            return first;
+        }
+    }
+
+    /// <summary>The place of the access with the site number <paramref name="site"/>, when it is registered.</summary>
+    internal static bool TryGetRaceSite(int site, out ManagedRaceSite place)
+    {
+        lock (s_raceSiteLock)
+        {
+            foreach (var (first, sites) in s_raceSiteTables)
+            {
+                if (site >= first && site - first < sites.Length)
+                {
+                    place = sites[site - first];
+                    return true;
+                }
+            }
+        }
+
+        place = default;
+        return false;
+    }
+
+    /// <summary>
+    /// Reports a read of <paramref name="location"/> and returns its value: the form of a read of an element, a field
+    /// or a reference. For generated code only.
+    /// </summary>
+    /// <typeparam name="T">The type of the location.</typeparam>
+    /// <param name="location">The location, which the caller evaluated once.</param>
+    /// <param name="site">The site number of the read.</param>
+    /// <returns>The value of the location.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T __gsharp_race_load<T>(scoped in T location, int site)
+        where T : allows ref struct
+    {
+        ReportRead(in location, site);
+        return location;
+    }
+
+    /// <summary>
+    /// Reports a write to <paramref name="location"/> and returns the location, which the caller assigns to. For
+    /// generated code only.
+    /// </summary>
+    /// <typeparam name="T">The type of the location.</typeparam>
+    /// <param name="location">The location, which the caller evaluated once.</param>
+    /// <param name="site">The site number of the write.</param>
+    /// <returns>The same location.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static ref T __gsharp_race_write_ref<T>(ref T location, int site)
+        where T : allows ref struct
+    {
+        ReportWrite(ref location, site);
+        return ref location;
+    }
+
+    /// <summary>
+    /// Reports a write to the <c>out</c> parameter <paramref name="location"/>, which may not be assigned yet, and
+    /// returns the location, which the caller assigns to. The parameter keeps the value it has. For generated code
+    /// only.
+    /// </summary>
+    /// <typeparam name="T">The type of the location.</typeparam>
+    /// <param name="location">The <c>out</c> parameter of the method that writes it.</param>
+    /// <param name="site">The site number of the write.</param>
+    /// <returns>The same location.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static ref T __gsharp_race_write_out<T>([UnscopedRef] out T location, int site)
+        where T : allows ref struct
+    {
+        Unsafe.SkipInit(out location);
+        ReportWrite(ref location, site);
+        return ref location;
+    }
+
+    /// <summary>
+    /// Reports a read and a write of <paramref name="location"/> and returns the location: the form of a compound
+    /// assignment, <c>++</c> and <c>--</c>. For generated code only.
+    /// </summary>
+    /// <typeparam name="T">The type of the location.</typeparam>
+    /// <param name="location">The location, which the caller evaluated once.</param>
+    /// <param name="site">The site number of the access.</param>
+    /// <returns>The same location.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static ref T __gsharp_race_update_ref<T>(ref T location, int site)
+        where T : allows ref struct
+    {
+        ReportRead(in location, site);
+        ReportWrite(ref location, site);
+        return ref location;
+    }
+
+    /// <summary>
+    /// <c>array[index] = value</c> that reports the write after the value is evaluated, as C# checks the element: the
+    /// array and the index first, then the value, then the null and bounds check. For generated code only.
+    /// </summary>
+    /// <typeparam name="T">The element type.</typeparam>
+    /// <param name="array">The array.</param>
+    /// <param name="index">The index.</param>
+    /// <param name="value">The value to store.</param>
+    /// <param name="site">The site number of the write.</param>
+    /// <returns>The value stored.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T __gsharp_race_store<T>(T[] array, int index, T value, int site)
+    {
+        ref var element = ref array[index];
+        ReportWrite(ref element, site);
+        element = value;
+        return value;
+    }
+
+    /// <summary>
+    /// <see cref="__gsharp_race_store{T}(T[], int, T, int)"/> for an index of a wider type (<see cref="uint"/> or
+    /// <see cref="long"/>). For generated code only.
+    /// </summary>
+    /// <typeparam name="T">The element type.</typeparam>
+    /// <param name="array">The array.</param>
+    /// <param name="index">The index.</param>
+    /// <param name="value">The value to store.</param>
+    /// <param name="site">The site number of the write.</param>
+    /// <returns>The value stored.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T __gsharp_race_store<T>(T[] array, long index, T value, int site)
+    {
+        ref var element = ref array[index];
+        ReportWrite(ref element, site);
+        element = value;
+        return value;
+    }
+
+    /// <summary>
+    /// Reports an atomic operation that has no operand (an increment, a decrement, an atomic read) on
+    /// <paramref name="location"/> and returns the location. For generated code only.
+    /// </summary>
+    /// <typeparam name="T">The type of the location.</typeparam>
+    /// <param name="location">The location, which the caller evaluated once.</param>
+    /// <param name="family">The <see cref="ManagedRaceAtomicFamily"/> of the operation, as an integer.</param>
+    /// <param name="operand">The operand: 1 for an increment or a decrement, 0 for an atomic read.</param>
+    /// <param name="usesResult">Whether the code uses the value the operation returns.</param>
+    /// <param name="site">The site number of the access.</param>
+    /// <returns>The same location.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static unsafe ref T __gsharp_race_atomic_ref<T>(ref T location, int family, ulong operand, bool usesResult,
+        int site)
+        where T : unmanaged
+    {
+        ReportAtomic(Unsafe.AsPointer(ref location), sizeof(T), family, operand, usesResult, site);
+        return ref location;
+    }
+
+    /// <summary>
+    /// Keeps the address of the location of an atomic operation that has operands, which the call reports once its
+    /// operands are evaluated (<see cref="__gsharp_race_atomic_value"/>,
+    /// <see cref="__gsharp_race_atomic_compare"/>), and returns the location. For generated code only.
+    /// </summary>
+    /// <typeparam name="T">The type of the location.</typeparam>
+    /// <param name="location">The location, which the caller evaluated once.</param>
+    /// <param name="stage">The address of the location.</param>
+    /// <returns>The same location.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static unsafe ref T __gsharp_race_atomic_stage<T>(ref T location, out nint stage)
+        where T : unmanaged
+    {
+        stage = (nint)Unsafe.AsPointer(ref location);
+        return ref location;
+    }
+
+    /// <summary>
+    /// Reports an atomic operation with one operand on the location that <paramref name="stage"/> holds, and returns
+    /// the operand. For generated code only.
+    /// </summary>
+    /// <typeparam name="T">The type of the operand.</typeparam>
+    /// <param name="stage">The address kept by <see cref="__gsharp_race_atomic_stage"/>.</param>
+    /// <param name="operand">The operand, which the caller evaluated once.</param>
+    /// <param name="family">The <see cref="ManagedRaceAtomicFamily"/> of the operation, as an integer.</param>
+    /// <param name="usesResult">Whether the code uses the value the operation returns.</param>
+    /// <param name="site">The site number of the access.</param>
+    /// <returns>The operand.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static unsafe T __gsharp_race_atomic_value<T>(nint stage, T operand, int family, bool usesResult, int site)
+        where T : unmanaged
+    {
+        ReportAtomic((void*)stage, sizeof(T), family, OperandBits(operand), usesResult, site);
+        return operand;
+    }
+
+    /// <summary>
+    /// Keeps the first operand of a compare-and-swap, so that the call reports once it has evaluated the second one
+    /// (<see cref="__gsharp_race_atomic_compare"/>), and returns it. For generated code only.
+    /// </summary>
+    /// <typeparam name="T">The type of the operand.</typeparam>
+    /// <param name="value">The operand, which the caller evaluated once.</param>
+    /// <param name="first">The operand, for the second one's report.</param>
+    /// <returns>The operand.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T __gsharp_race_atomic_first<T>(T value, out T first)
+        where T : unmanaged
+    {
+        first = value;
+        return value;
+    }
+
+    /// <summary>
+    /// Reports a compare-and-swap on the location that <paramref name="stage"/> holds once both operands are
+    /// evaluated, and returns the second one. For generated code only.
+    /// </summary>
+    /// <typeparam name="T">The type of the operands.</typeparam>
+    /// <param name="stage">The address kept by <see cref="__gsharp_race_atomic_stage"/>.</param>
+    /// <param name="first">The first operand of the call, kept by <see cref="__gsharp_race_atomic_first"/>.</param>
+    /// <param name="second">The second operand of the call, which the caller evaluated once.</param>
+    /// <param name="firstIsExpected">
+    /// Whether the first operand is the one compared against the location (<c>Gpu.AtomicCAS</c>), not the one stored
+    /// (<c>Interlocked.CompareExchange</c>).
+    /// </param>
+    /// <param name="usesResult">Whether the code uses the value the operation returns.</param>
+    /// <param name="site">The site number of the access.</param>
+    /// <returns>The second operand.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static unsafe T __gsharp_race_atomic_compare<T>(nint stage, T first, T second, bool firstIsExpected,
+        bool usesResult, int site)
+        where T : unmanaged
+    {
+        var expected = OperandBits(firstIsExpected ? first : second);
+        var stored = OperandBits(firstIsExpected ? second : first);
+
+        // Up to 32 bits the pair is exact; a 64-bit pair is mixed into the one operand the entry has
+        var packed = sizeof(T) <= sizeof(uint)
+            ? (expected << 32) | stored
+            : unchecked((stored * 0x9E3779B97F4A7C15UL) ^ ulong.RotateLeft(expected, 32));
+        ReportAtomic((void*)stage, sizeof(T), (int)ManagedRaceAtomicFamily.CompareExchange, packed, usesResult, site);
+        return second;
+    }
+
+    // The bit pattern of a value of at most 8 bytes, zero-extended (the managed path runs on little-endian hosts)
+    private static ulong OperandBits<T>(T value)
+        where T : unmanaged
+    {
+        ulong bits = 0;
+        Unsafe.As<ulong, T>(ref bits) = value;
+        return bits;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static unsafe void ReportRead<T>(scoped in T location, int site)
+        where T : allows ref struct
+    {
+        var address = Unsafe.AsPointer(ref Unsafe.AsRef(in location));
+        var size = Unsafe.SizeOf<T>();
+        if (ManagedRaceTally.Current is { } tally)
+        {
+            tally.Record(new ManagedRaceReport(ManagedRaceAccessKind.Read, (nint)address, size, default, 0, false, site));
+        }
+
+        __gsharp_race_read(address, size, site);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static unsafe void ReportWrite<T>(ref T location, int site)
+        where T : allows ref struct
+    {
+        var address = Unsafe.AsPointer(ref location);
+        var size = Unsafe.SizeOf<T>();
+        if (ManagedRaceTally.Current is { } tally)
+        {
+            tally.Record(new ManagedRaceReport(ManagedRaceAccessKind.Write, (nint)address, size, default, 0, false, site));
+        }
+
+        __gsharp_race_write(address, size, site);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static unsafe void ReportAtomic(void* address, int size, int family, ulong operand, bool usesResult,
+        int site)
+    {
+        if (ManagedRaceTally.Current is { } tally)
+        {
+            tally.Record(new ManagedRaceReport(ManagedRaceAccessKind.Atomic, (nint)address, size,
+                (ManagedRaceAtomicFamily)family, operand, usesResult, site));
+        }
+
+        __gsharp_race_atomic(address, size, family, operand, usesResult, site);
+    }
+}
