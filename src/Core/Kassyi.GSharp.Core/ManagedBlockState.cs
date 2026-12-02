@@ -38,6 +38,9 @@ internal sealed class ManagedBlockState
 
     internal bool[]? WarpExited;
 
+    // The launcher's round in which each exited thread exited: the others see the exit from the next round
+    internal int[]? WarpExitRound;
+
     // The launcher's round of the block
     internal int WarpRound;
 

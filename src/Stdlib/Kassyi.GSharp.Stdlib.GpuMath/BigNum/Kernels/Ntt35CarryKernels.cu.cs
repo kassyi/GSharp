@@ -212,29 +212,7 @@ public static partial class Ntt35CarryKernels
         uint v2 = ModMulBarrett(ctx.Result2[srcIdx], ctx.InvM2, Prime2, BarrettMagic2);
         uint v3 = ModMulBarrett(ctx.Result3[srcIdx], ctx.InvM3, Prime3, BarrettMagic3);
 
-        uint v1Mod2 = v1 >= Prime2 ? v1 - Prime2 : v1;
-        uint diff12 = ModSub(v2, v1Mod2, Prime2);
-        uint k12 = ModMulBarrett(diff12, Prime1InvModPrime2, Prime2, BarrettMagic2);
-        ulong x12 = (ulong)v1 + (ulong)Prime1 * (ulong)k12;
-
-        uint v1Mod3 = v1 >= Prime3 ? v1 - Prime3 : v1;
-        uint k12Mod3 = k12 >= Prime3 ? k12 - Prime3 : k12;
-        uint term3 = ModMulBarrett(Prime1ModPrime3, k12Mod3, Prime3, BarrettMagic3);
-        uint x12Mod3 = ModAdd(v1Mod3, term3, Prime3);
-        uint diff3 = ModSub(v3, x12Mod3, Prime3);
-        uint k3 = ModMulBarrett(diff3, Prime1Prime2InvModPrime3, Prime3, BarrettMagic3);
-
-        ulong p1p2Const = Prime1TimesPrime2;
-        ulong k3Wide = (ulong)k3;
-        ulong prodLo = p1p2Const * k3Wide;
-        ulong prodHi = 0UL;
-        Gpu.InlinePtx(
-            $"asm volatile(\"mul.hi.u64 %0, %1, %2;\" : \"=l\"({prodHi}) : \"l\"({p1p2Const}), \"l\"({k3Wide}));");
-
-        ulong cLo = x12 + prodLo;
-        outHi = (uint)prodHi + (cLo < x12 ? 1u : 0u);
-        outLo = (uint)(cLo & 0xFFFFFFFFUL);
-        outMid = (uint)(cLo >> 32);
+        ReconstructCrt3(v1, v2, v3, out outLo, out outMid, out outHi);
     }
 
     [GpuDeviceFunction]

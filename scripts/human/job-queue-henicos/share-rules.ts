@@ -5,7 +5,14 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { type ClientContext, type ShareMode } from "../job-queue/plugin-api.ts";
-import { isValidFilter, parseSharedCommand, type MutatePhase, type SharedCommand } from "./command-language.ts";
+import {
+  filterTopLevel,
+  isValidFilter,
+  NameFilterKeys,
+  parseSharedCommand,
+  type MutatePhase,
+  type SharedCommand,
+} from "./command-language.ts";
 
 /** Relative directory of each mutation testing phase's `stryker-config.json`. */
 const MutatePhaseDirs: Readonly<Record<MutatePhase, string>> = {
@@ -55,7 +62,7 @@ export function shareOptions(options: Readonly<Record<string, unknown>>): ShareO
 /** Parses `FILTER` (already validated by `isValidFilter`) into `{ key, op, word }` terms. */
 function filterTerms(filter: string): { key: string; op: string; word: string }[] {
   const result: { key: string; op: string; word: string }[] = [];
-  for (const raw of filter.split(/[&|]/)) {
+  for (const raw of filter.replace(/[()]/g, "").split(/[&|]/)) {
     const m = /^([A-Za-z]+)(!=|!~|=|~)([A-Za-z0-9_.]+)$/.exec(raw);
     if (m !== null) {
       result.push({ key: m[1] as string, op: m[2] as string, word: m[3] as string });
@@ -83,15 +90,17 @@ export function selectsExclusiveCategory(filter: string, categories: readonly st
 }
 
 /**
- * A filter that keeps every exclusive category out: no `|` (an OR term could bring a category back) and, among its `&`
- * terms, `Category!=<name>` for each exclusive category (case-insensitive).
+ * A filter that keeps every exclusive category out: no top-level `|` (an OR term could bring a category back; the `|`
+ * inside a leading name group cannot, since every `&` term applies to it) and, among its top-level `&` terms,
+ * `Category!=<name>` for each exclusive category (case-insensitive).
  */
 export function excludesCategories(filter: string, categories: readonly string[]): boolean {
-  if (filter.includes("|")) {
+  const top = filterTopLevel(filter);
+  if (top.hasOr) {
     return false;
   }
   const negated = new Set<string>();
-  for (const term of filterTerms(filter)) {
+  for (const term of filterTerms(top.terms.join("&"))) {
     if (term.key.toLowerCase() === "category" && term.op === "!=") {
       negated.add(term.word.toLowerCase());
     }
@@ -152,7 +161,7 @@ function isOneProject(project: string, cwd: string, entries: DirectoryEntries): 
   );
 }
 
-const PositiveNameKeys = new Set(["fullyqualifiedname", "name", "classname"]);
+const PositiveNameKeys = NameFilterKeys;
 
 function nameFilterFromParsed(
   parsed: SharedCommand,

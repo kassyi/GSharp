@@ -258,6 +258,19 @@ function checkRealConfigIntegration(assert, createEngine) {
     ['Bash', 'just test-memory Kassyi.GSharp.Tests.Cpu', false, []],
     ['Bash', 'dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter FullyQualifiedName~Foo', false, ['--gpu-exclusive']],
     ['Bash', 'dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --no-build --filter "FullyQualifiedName~Foo"', true, []],
+    // A name group with the three category negations shares the GPU: --gpu, not --gpu-exclusive
+    [
+      'Bash',
+      'dotnet test tests/Stdlib/Kassyi.GSharp.Stdlib.GpuMath.Tests --no-build --filter "(FullyQualifiedName~MegaKernel|FullyQualifiedName~ModPow)&Category!=Stress&Category!=Benchmark&Category!=GpuTrap"',
+      true,
+      [],
+    ],
+    [
+      'Bash',
+      'dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --no-build --filter "(Name~A|Name~B)&Category!=Stress&Category!=Benchmark&Category!=GpuTrap"',
+      true,
+      [],
+    ],
   ];
   for (const [tool, command, gpu, options] of rewritten) {
     const kind = tool === 'PowerShell' ? 'pwsh' : 'bash';
