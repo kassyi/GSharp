@@ -3978,4 +3978,23 @@ public static partial class WarpActiveMaskDifferentialKernels
             }
         }
     }
+
+    // Lanes 0 and 3 leave after two warp syncs of their own, without ever calling the ballot that lanes 1 and 2 name them
+    // in. Lanes 1 and 2 then read the lanes that stopped together
+    [GpuKernel]
+    public static void ExitWithoutArrivingKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        if (t == 0 || t == 3)
+        {
+            Gpu.SyncWarp(1u << t);
+            Gpu.SyncWarp(1u << t);
+            return;
+        }
+        else
+        {
+            _ = Warp.BallotSync(t == 1 ? 0b0011u : 0b1100u, true);
+            result[t] = Warp.ActiveMask();
+        }
+    }
 }

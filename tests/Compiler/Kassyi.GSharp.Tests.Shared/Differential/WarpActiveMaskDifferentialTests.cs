@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Kassyi.GSharp.Runtime.Aot;
 using Xunit;
 
 namespace Kassyi.GSharp.Tests.Shared.Differential;
@@ -2581,5 +2582,26 @@ public class WarpActiveMaskDifferentialTests
             static output => WarpActiveMaskDifferentialKernels.LaunchCallBeforeTheExitBranchKernel(
                 output, 100, blockDimX: 32),
             expected, expected, static i => i & 31);
+    }
+
+    // Lane 1 waits for lane 0 and lane 2 for lane 3, which exit in the same round without calling the ballot. The exit is
+    // visible from the next round, as any other arrival is, so both lanes go on together whichever of the exiting lanes
+    // the scheduler runs first. A scheduler that showed an exit in its own round gave lane 1 {1} and lane 2 {2} in the
+    // order 0, 1, 2, 3
+    [SkippableTheory]
+    [InlineData(0, 1, 2, 3)]
+    [InlineData(0, 3, 1, 2)]
+    [InlineData(3, 2, 1, 0)]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_AfterCollectiveWhoseMaskedLaneExitsWithoutArriving_DoesNotDependOnTheThreadOrder(
+        int first, int second, int third, int fourth)
+    {
+        int[] order = [first, second, third, fourth];
+        using (ManagedStackRunner.UseThreadOrder(_ => order))
+        {
+            RunWithinClassicBounds(4,
+                static output => WarpActiveMaskDifferentialKernels.LaunchExitWithoutArrivingKernel(output, blockDimX: 4),
+                [0u, 0x6u, 0x6u, 0u], static i => i);
+        }
     }
 }
