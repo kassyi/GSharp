@@ -30,6 +30,13 @@ The only C# members that may contain underscores:
 Benchmark methods are not an exception: name them in PascalCase and give BenchmarkDotNet a display name with
 `[Benchmark(Description = "...")]` when the report needs one.
 
+A layer word that starts every type of a compiler layer is part of the PascalCase name, not a forbidden prefix:
+the types of the intermediate representation are `Ir*` (`IrBinary`, `IrConversion`, `IIrCppEnvironment`), as Roslyn
+names its bound tree `Bound*`. It keeps them apart from the Roslyn types they sit beside in the same files
+(`IrConversion` and `Microsoft.CodeAnalysis.CSharp.Conversion`). It is written `Ir`, not `IR`: the Design Guidelines
+capitalize both letters of a two-letter acronym, but `IRNode` reads as an interface named `RNode`, and an interface
+would become `IIRCppEnvironment`. New layers follow the same form; do not add such a word to a single type.
+
 ## 2. Naming Conventions by Category
 
 ### 1. GPU Kernels (`[GpuKernel]`)
