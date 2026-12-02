@@ -35,7 +35,7 @@ import {
   checkQueuedRunMemoryMb,
   checkRepoBaselineConfig,
 } from "./offload-checks.ts";
-import henicosPlugin, { isHenicosTest } from "./plugin.ts";
+import henicosPlugin, { isHenicosTest, selectsLargeMemory } from "./plugin.ts";
 import { shareDecision } from "./share-rules.ts";
 
 const require = createRequire(import.meta.url);
@@ -190,7 +190,7 @@ function checkMovedBudgetBasics(assert: AssertModule): void {
   assert.deepStrictEqual(withLarge.get("Kassyi.GSharp.Tests.Cuda"), { normal: 2496, stress: 2496, large: 5000 });
   assert.deepStrictEqual(withLarge.get("Kassyi.GSharp.Tests.Full"), { normal: 100, stress: 200, large: 300 });
   const stress = (cmd: string): boolean => selectsCategory(cmd, ["Stress", "Benchmark"]);
-  const large = (cmd: string): boolean => selectsCategory(cmd, ["LargeMemory"]);
+  const large = selectsLargeMemory;
   const memory = (command: string): number => testMemoryMb(command, isHenicosTest(command), budgets, stress, large);
   const memoryLarge = (command: string): number =>
     testMemoryMb(command, isHenicosTest(command), withLarge, stress, large);
@@ -203,6 +203,16 @@ function checkMovedBudgetBasics(assert: AssertModule): void {
     memoryLarge('dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter "Category!=LargeMemory"'),
     2496,
     "a filter that leaves the LargeMemory tests out counts the normal budget",
+  );
+  assert.strictEqual(
+    memoryLarge('just test-category Stress "--project" kassyi.gsharp.tests.cuda'),
+    5000,
+    "a Stress run counts the large budget: the LargeMemory tests carry Stress too",
+  );
+  assert.strictEqual(
+    memoryLarge('dotnet test tests/Compiler/Kassyi.GSharp.Tests.Full --filter "Category=Stress&Category!=LargeMemory"'),
+    200,
+    "a Stress run that leaves the LargeMemory tests out counts the stress budget",
   );
   assert.strictEqual(memory("dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu"), 2880);
   assert.strictEqual(memory('just test-category Stress "--project" kassyi.gsharp.tests.cpu'), 6720);
