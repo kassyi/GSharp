@@ -1526,14 +1526,19 @@ public class CyclePlannerTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void Plan_SwitchSectionExitInStructuredLoop_IsDroppedAndTheLoopIsNotPlanned()
+    public void Plan_SwitchSectionExitInStructuredLoop_IsGate()
     {
-        // The planner cannot rewrite a gate under a switch of a structured loop: the gate is skipped, and without other
-        // gates the loop is not planned
         var body = ParseBlock("while (true) { switch (k) { case 0: Split(); return; default: continue; } } Split();");
         var plan = CyclePlanner.Plan(body, HoldsSplit, ConstantLiteralCondition);
+        var whileStatement = Assert.IsType<WhileStatementSyntax>(body.Statements[0]);
+        var cycle = plan.FindLoop(whileStatement);
 
-        Assert.Null(plan.FindLoop(Assert.IsType<WhileStatementSyntax>(body.Statements[0])));
+        Assert.NotNull(cycle);
+        var switchStatement = Assert.IsType<SwitchStatementSyntax>(
+            Assert.IsType<BlockSyntax>(whileStatement.Statement).Statements[0]);
+
+        Assert.True(plan.IsGateStatement(cycle, switchStatement.Sections[0].Statements[0]));
+        Assert.False(plan.IsGateStatement(cycle, switchStatement.Sections[1].Statements[0]));
     }
 
     [Fact]

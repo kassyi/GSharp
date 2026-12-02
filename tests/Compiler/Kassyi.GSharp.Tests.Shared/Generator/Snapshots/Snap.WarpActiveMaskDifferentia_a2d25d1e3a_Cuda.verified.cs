@@ -23813,20 +23813,17 @@ finally
 #pragma warning restore CS8500
 public const string SwitchSectionExitWhileKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__SwitchSectionExitWhileKernel(GSharpArray<unsigned int> __gsharp_id_0_result, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-unsigned long long __gsharp_iteration_0 = 0ull;
 int __gsharp_id_1_t = (int)threadIdx.x;
 int __gsharp_id_2_pass = 0;
-__gsharp_iteration_0=0ull;
 while(true)
 {
-++__gsharp_iteration_0;
 __gsharp_id_2_pass=__gsharp_add_i32(__gsharp_id_2_pass,1);
 switch((__gsharp_add_i32(__gsharp_id_1_t,__gsharp_id_2_pass))%3)
 {
 case 0:
 __gsharp_switch_1_state_0:
 {
-__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 757513659u)=__match_any_sync(__activemask(),__gsharp_iteration_0);
+__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 757513659u)=__activemask();
 goto __gsharp_id_3_done;
 }
 default:

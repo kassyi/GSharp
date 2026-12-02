@@ -2544,15 +2544,12 @@ public class WarpActiveMaskDifferentialTests
             expected, expected, static i => i & 31);
     }
 
-    // A gate under the switch of a structured loop cannot be rewritten, so the planner skips it and the lanes that leave in
-    // different passes stay apart (a known limitation); the goto form below joins them. Lane t leaves in pass p with
-    // (t + p) % 3 == 0
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
-    public void ActiveMask_SwitchSectionExitInWhile_KeepsTheLanesOfEachPassApart()
+    public void ActiveMask_SwitchSectionExitInWhile_ReadsTheLanesOfEveryPass()
     {
-        uint[] masks = [0x49249249u, 0x92492492u, 0x24924924u];
-        var expected = Enumerable.Range(0, 64).Select(i => i < 32 ? masks[i % 3] : 0xFFFFFFFFu).ToArray();
+        var expected = new uint[64];
+        Array.Fill(expected, 0xFFFFFFFFu);
         RunWithinLoopBounds(64,
             static output => WarpActiveMaskDifferentialKernels.LaunchSwitchSectionExitWhileKernel(output, blockDimX: 32),
             expected, expected, static i => i & 31);

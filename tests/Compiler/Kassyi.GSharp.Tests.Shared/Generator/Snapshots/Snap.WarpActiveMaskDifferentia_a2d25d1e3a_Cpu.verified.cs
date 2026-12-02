@@ -84390,7 +84390,7 @@ uint32_t __gsharp_warp_decided_round = 0;
 bool __gsharp_warp_may_pass = false;
 bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
-uint32_t __gsharp_warp_visits[6] = {};
+uint32_t __gsharp_warp_visits[7] = {};
 GSharpArray<unsigned int> __gsharp_id_0_result;
 int __gsharp_id_1_t;
 int __gsharp_id_2_pass;
@@ -84413,6 +84413,7 @@ __gsharp_ctx->__gsharp_id_1_t=(int)threadIdx.x;
 __gsharp_ctx->__gsharp_id_2_pass=0;
 __gsharp_warp_region_enter(__gsharp_root,__gsharp_ctx,0);
 __gsharp_warp_region_enter(__gsharp_root,__gsharp_ctx,1);
+__gsharp_warp_region_enter(__gsharp_root,__gsharp_ctx,2);
 goto __gsharp_switch_1_state_1;
 }
 case 1:
@@ -84420,109 +84421,124 @@ __gsharp_switch_1_state_1:
 {
 if(!(true))
 {
-goto __gsharp_switch_1_state_10;
+goto __gsharp_switch_1_state_11;
 }
-__gsharp_warp_region_enter(__gsharp_root,__gsharp_ctx,2);
-__gsharp_ctx->__gsharp_id_2_pass=__gsharp_add_i32(__gsharp_ctx->__gsharp_id_2_pass,1);
 __gsharp_warp_region_enter(__gsharp_root,__gsharp_ctx,3);
+__gsharp_ctx->__gsharp_id_2_pass=__gsharp_add_i32(__gsharp_ctx->__gsharp_id_2_pass,1);
+__gsharp_warp_region_enter(__gsharp_root,__gsharp_ctx,4);
 auto __gsharp_switch_temp_0 = (__gsharp_add_i32(__gsharp_ctx->__gsharp_id_1_t,__gsharp_ctx->__gsharp_id_2_pass))%3;
 if(__gsharp_switch_temp_0==0)
 {
 goto __gsharp_switch_1_state_2;
 }
-goto __gsharp_switch_1_state_4;
+goto __gsharp_switch_1_state_5;
 goto __gsharp_switch_1_state_2;
 }
 case 2:
 __gsharp_switch_1_state_2:
 {
-__gsharp_warp_publish(__gsharp_root,__gsharp_ctx,4,0,0,""Warp.ActiveMask"",""WarpActiveMaskDifferentialKernels.cs(3923,33)"");
+__gsharp_warp_region_leave(__gsharp_root,__gsharp_ctx,4);
+__gsharp_warp_region_leave(__gsharp_root,__gsharp_ctx,3);
+__gsharp_warp_reconverge_arrive(__gsharp_root,__gsharp_ctx,2,""WarpActiveMaskDifferentialKernels.cs(3917,9)"");
 __gsharp_state=3;
 return;
 }
 case 3:
 __gsharp_switch_1_state_3:
 {
-__gsharp_ctx->__gsharp_warp_temp_0=__gsharp_warp_active_mask_read(__gsharp_root,__gsharp_ctx,4,""WarpActiveMaskDifferentialKernels.cs(3923,33)"");
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_result, __gsharp_ctx->__gsharp_id_1_t, 757513659u)=__gsharp_ctx->__gsharp_warp_temp_0;
-__gsharp_warp_region_leave(__gsharp_root,__gsharp_ctx,3);
-__gsharp_warp_region_leave(__gsharp_root,__gsharp_ctx,2);
-__gsharp_warp_region_leave(__gsharp_root,__gsharp_ctx,1);
-goto __gsharp_switch_1_state_12;
-goto __gsharp_switch_1_state_4;
+__gsharp_warp_reconverge_pass(__gsharp_root,__gsharp_ctx,2);
+__gsharp_warp_region_enter(__gsharp_root,__gsharp_ctx,4);
+__gsharp_warp_publish(__gsharp_root,__gsharp_ctx,5,0,0,""Warp.ActiveMask"",""WarpActiveMaskDifferentialKernels.cs(3923,33)"");
+__gsharp_state=4;
+return;
 }
 case 4:
 __gsharp_switch_1_state_4:
 {
-__gsharp_warp_region_leave(__gsharp_root,__gsharp_ctx,3);
-goto __gsharp_switch_1_state_7;
+__gsharp_ctx->__gsharp_warp_temp_0=__gsharp_warp_active_mask_read(__gsharp_root,__gsharp_ctx,5,""WarpActiveMaskDifferentialKernels.cs(3923,33)"");
+__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_result, __gsharp_ctx->__gsharp_id_1_t, 757513659u)=__gsharp_ctx->__gsharp_warp_temp_0;
+__gsharp_warp_region_leave(__gsharp_root,__gsharp_ctx,4);
+__gsharp_warp_region_leave(__gsharp_root,__gsharp_ctx,1);
+goto __gsharp_switch_1_state_14;
 goto __gsharp_switch_1_state_5;
 }
 case 5:
 __gsharp_switch_1_state_5:
 {
-__gsharp_warp_reconverge_arrive(__gsharp_root,__gsharp_ctx,3,""WarpActiveMaskDifferentialKernels.cs(3920,13)"");
-__gsharp_state=6;
-return;
+__gsharp_warp_region_leave(__gsharp_root,__gsharp_ctx,4);
+goto __gsharp_switch_1_state_8;
+goto __gsharp_switch_1_state_6;
 }
 case 6:
 __gsharp_switch_1_state_6:
 {
-__gsharp_warp_reconverge_pass(__gsharp_root,__gsharp_ctx,3);
-goto __gsharp_switch_1_state_7;
+__gsharp_warp_reconverge_arrive(__gsharp_root,__gsharp_ctx,4,""WarpActiveMaskDifferentialKernels.cs(3920,13)"");
+__gsharp_state=7;
+return;
 }
 case 7:
 __gsharp_switch_1_state_7:
 {
-__gsharp_warp_reconverge_arrive(__gsharp_root,__gsharp_ctx,2,""WarpActiveMaskDifferentialKernels.cs(3917,9)"");
-__gsharp_state=8;
-return;
+__gsharp_warp_reconverge_pass(__gsharp_root,__gsharp_ctx,4);
+goto __gsharp_switch_1_state_8;
 }
 case 8:
 __gsharp_switch_1_state_8:
 {
-__gsharp_warp_reconverge_pass(__gsharp_root,__gsharp_ctx,2);
-goto __gsharp_switch_1_state_9;
+__gsharp_warp_reconverge_arrive(__gsharp_root,__gsharp_ctx,3,""WarpActiveMaskDifferentialKernels.cs(3917,9)"");
+__gsharp_state=9;
+return;
 }
 case 9:
 __gsharp_switch_1_state_9:
 {
-goto __gsharp_switch_1_state_1;
+__gsharp_warp_reconverge_pass(__gsharp_root,__gsharp_ctx,3);
 goto __gsharp_switch_1_state_10;
 }
 case 10:
 __gsharp_switch_1_state_10:
 {
-__gsharp_warp_reconverge_arrive(__gsharp_root,__gsharp_ctx,1,""WarpActiveMaskDifferentialKernels.cs(3917,9)"");
-__gsharp_state=11;
-return;
+goto __gsharp_switch_1_state_1;
+goto __gsharp_switch_1_state_11;
 }
 case 11:
 __gsharp_switch_1_state_11:
 {
-__gsharp_warp_reconverge_pass(__gsharp_root,__gsharp_ctx,1);
 goto __gsharp_switch_1_state_12;
 }
 case 12:
 __gsharp_switch_1_state_12:
 {
-__gsharp_warp_reconverge_arrive(__gsharp_root,__gsharp_ctx,0,""WarpActiveMaskDifferentialKernels.cs(3930,5)"");
+__gsharp_warp_reconverge_arrive(__gsharp_root,__gsharp_ctx,1,""WarpActiveMaskDifferentialKernels.cs(3917,9)"");
 __gsharp_state=13;
 return;
 }
 case 13:
 __gsharp_switch_1_state_13:
 {
-__gsharp_warp_reconverge_pass(__gsharp_root,__gsharp_ctx,0);
-__gsharp_id_3_done:;
-__gsharp_warp_publish(__gsharp_root,__gsharp_ctx,5,0,0,""Warp.ActiveMask"",""WarpActiveMaskDifferentialKernels.cs(3931,26)"");
-__gsharp_state=14;
-return;
+__gsharp_warp_reconverge_pass(__gsharp_root,__gsharp_ctx,1);
+goto __gsharp_switch_1_state_14;
 }
 case 14:
 __gsharp_switch_1_state_14:
 {
-auto __gsharp_warp_temp_1 = __gsharp_warp_active_mask_read(__gsharp_root,__gsharp_ctx,5,""WarpActiveMaskDifferentialKernels.cs(3931,26)"");
+__gsharp_warp_reconverge_arrive(__gsharp_root,__gsharp_ctx,0,""WarpActiveMaskDifferentialKernels.cs(3930,5)"");
+__gsharp_state=15;
+return;
+}
+case 15:
+__gsharp_switch_1_state_15:
+{
+__gsharp_warp_reconverge_pass(__gsharp_root,__gsharp_ctx,0);
+__gsharp_id_3_done:;
+__gsharp_warp_publish(__gsharp_root,__gsharp_ctx,6,0,0,""Warp.ActiveMask"",""WarpActiveMaskDifferentialKernels.cs(3931,26)"");
+__gsharp_state=16;
+return;
+}
+case 16:
+__gsharp_switch_1_state_16:
+{
+auto __gsharp_warp_temp_1 = __gsharp_warp_active_mask_read(__gsharp_root,__gsharp_ctx,6,""WarpActiveMaskDifferentialKernels.cs(3931,26)"");
 __gsharp_array_at(__gsharp_ctx->__gsharp_id_0_result, __gsharp_add_i32(32,__gsharp_ctx->__gsharp_id_1_t), 860307858u)=__gsharp_warp_temp_1;
 __gsharp_state=-1;
 return;
@@ -84628,7 +84644,7 @@ public uint[] result;
 public int t;
 public int pass;
 public uint __gsharp_warp_temp_0;
-public uint[] __gsharp_warp_visits = new uint[6];
+public uint[] __gsharp_warp_visits = new uint[7];
 uint global::Kassyi.GSharp.Core.IManagedWarpFrame.WarpPath => __gsharp_warp_path;
 uint global::Kassyi.GSharp.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__gsharp_warp_visits[site];
 uint global::Kassyi.GSharp.Core.IManagedWarpFrame.GetWarpVisit(int site) => __gsharp_warp_visits[site];
@@ -84651,21 +84667,22 @@ __gsharp_ctx.t = global::Kassyi.GSharp.Core.ThreadIndex.X;
 __gsharp_ctx.pass = 0;
 __gsharp_warp_region_enter(0, ref __gsharp_ctx, 0);
 __gsharp_warp_region_enter(0, ref __gsharp_ctx, 1);
+__gsharp_warp_region_enter(0, ref __gsharp_ctx, 2);
 goto case 1;
 }
 
 case 1:
 {
 if (!(true))
-goto case 10;
-__gsharp_warp_region_enter(0, ref __gsharp_ctx, 2);
-__gsharp_ctx.pass++;
+goto case 11;
 __gsharp_warp_region_enter(0, ref __gsharp_ctx, 3);
+__gsharp_ctx.pass++;
+__gsharp_warp_region_enter(0, ref __gsharp_ctx, 4);
 {
 int __gsharp_switch_temp_0 = (__gsharp_ctx.t + __gsharp_ctx.pass) % 3;
 if (__gsharp_switch_temp_0 == 0)
 goto case 2;
-goto case 4;
+goto case 5;
 }
 
 goto case 2;
@@ -84673,94 +84690,109 @@ goto case 2;
 
 case 2:
 {
-__gsharp_warp_publish(0, ref __gsharp_ctx, 4, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(3923,33)");
+__gsharp_warp_region_leave(0, ref __gsharp_ctx, 4);
+__gsharp_warp_region_leave(0, ref __gsharp_ctx, 3);
+__gsharp_warp_reconverge_arrive(0, ref __gsharp_ctx, 2, "WarpActiveMaskDifferentialKernels.cs(3917,9)");
 __gsharp_ctx.__gsharp_state = 3;
 return;
 }
 
 case 3:
 {
-__gsharp_ctx.__gsharp_warp_temp_0 = __gsharp_warp_active_mask_read(0, ref __gsharp_ctx, 4, "WarpActiveMaskDifferentialKernels.cs(3923,33)");
-__gsharp_ctx.result[__gsharp_ctx.t] = __gsharp_ctx.__gsharp_warp_temp_0;
-__gsharp_warp_region_leave(0, ref __gsharp_ctx, 3);
-__gsharp_warp_region_leave(0, ref __gsharp_ctx, 2);
-__gsharp_warp_region_leave(0, ref __gsharp_ctx, 1);
-goto case 12;
-goto case 4;
+__gsharp_warp_reconverge_pass(0, ref __gsharp_ctx, 2);
+__gsharp_warp_region_enter(0, ref __gsharp_ctx, 4);
+__gsharp_warp_publish(0, ref __gsharp_ctx, 5, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(3923,33)");
+__gsharp_ctx.__gsharp_state = 4;
+return;
 }
 
 case 4:
 {
-__gsharp_warp_region_leave(0, ref __gsharp_ctx, 3);
-goto case 7;
+__gsharp_ctx.__gsharp_warp_temp_0 = __gsharp_warp_active_mask_read(0, ref __gsharp_ctx, 5, "WarpActiveMaskDifferentialKernels.cs(3923,33)");
+__gsharp_ctx.result[__gsharp_ctx.t] = __gsharp_ctx.__gsharp_warp_temp_0;
+__gsharp_warp_region_leave(0, ref __gsharp_ctx, 4);
+__gsharp_warp_region_leave(0, ref __gsharp_ctx, 1);
+goto case 14;
 goto case 5;
 }
 
 case 5:
 {
-__gsharp_warp_reconverge_arrive(0, ref __gsharp_ctx, 3, "WarpActiveMaskDifferentialKernels.cs(3920,13)");
-__gsharp_ctx.__gsharp_state = 6;
-return;
+__gsharp_warp_region_leave(0, ref __gsharp_ctx, 4);
+goto case 8;
+goto case 6;
 }
 
 case 6:
 {
-__gsharp_warp_reconverge_pass(0, ref __gsharp_ctx, 3);
-goto case 7;
+__gsharp_warp_reconverge_arrive(0, ref __gsharp_ctx, 4, "WarpActiveMaskDifferentialKernels.cs(3920,13)");
+__gsharp_ctx.__gsharp_state = 7;
+return;
 }
 
 case 7:
 {
-__gsharp_warp_reconverge_arrive(0, ref __gsharp_ctx, 2, "WarpActiveMaskDifferentialKernels.cs(3917,9)");
-__gsharp_ctx.__gsharp_state = 8;
-return;
+__gsharp_warp_reconverge_pass(0, ref __gsharp_ctx, 4);
+goto case 8;
 }
 
 case 8:
 {
-__gsharp_warp_reconverge_pass(0, ref __gsharp_ctx, 2);
-goto case 9;
+__gsharp_warp_reconverge_arrive(0, ref __gsharp_ctx, 3, "WarpActiveMaskDifferentialKernels.cs(3917,9)");
+__gsharp_ctx.__gsharp_state = 9;
+return;
 }
 
 case 9:
 {
-goto case 1;
+__gsharp_warp_reconverge_pass(0, ref __gsharp_ctx, 3);
 goto case 10;
 }
 
 case 10:
 {
-__gsharp_warp_reconverge_arrive(0, ref __gsharp_ctx, 1, "WarpActiveMaskDifferentialKernels.cs(3917,9)");
-__gsharp_ctx.__gsharp_state = 11;
-return;
+goto case 1;
+goto case 11;
 }
 
 case 11:
 {
-__gsharp_warp_reconverge_pass(0, ref __gsharp_ctx, 1);
 goto case 12;
 }
 
 case 12:
 {
-__gsharp_warp_reconverge_arrive(0, ref __gsharp_ctx, 0, "WarpActiveMaskDifferentialKernels.cs(3930,5)");
+__gsharp_warp_reconverge_arrive(0, ref __gsharp_ctx, 1, "WarpActiveMaskDifferentialKernels.cs(3917,9)");
 __gsharp_ctx.__gsharp_state = 13;
 return;
 }
 
 case 13:
 {
-__gsharp_warp_reconverge_pass(0, ref __gsharp_ctx, 0);
-done:
-;
-__gsharp_warp_publish(0, ref __gsharp_ctx, 5, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(3931,26)");
-__gsharp_ctx.__gsharp_state = 14;
-return;
+__gsharp_warp_reconverge_pass(0, ref __gsharp_ctx, 1);
+goto case 14;
 }
 
 case 14:
 {
-uint __gsharp_warp_temp_1 = __gsharp_warp_active_mask_read(0, ref __gsharp_ctx, 5, "WarpActiveMaskDifferentialKernels.cs(3931,26)");
+__gsharp_warp_reconverge_arrive(0, ref __gsharp_ctx, 0, "WarpActiveMaskDifferentialKernels.cs(3930,5)");
+__gsharp_ctx.__gsharp_state = 15;
+return;
+}
+
+case 15:
+{
+__gsharp_warp_reconverge_pass(0, ref __gsharp_ctx, 0);
+done:
+;
+__gsharp_warp_publish(0, ref __gsharp_ctx, 6, 0, 0, "Warp.ActiveMask", "WarpActiveMaskDifferentialKernels.cs(3931,26)");
+__gsharp_ctx.__gsharp_state = 16;
+return;
+}
+
+case 16:
+{
+uint __gsharp_warp_temp_1 = __gsharp_warp_active_mask_read(0, ref __gsharp_ctx, 6, "WarpActiveMaskDifferentialKernels.cs(3931,26)");
 __gsharp_ctx.result[32 + __gsharp_ctx.t] = __gsharp_warp_temp_1;
 __gsharp_ctx.__gsharp_state = -1;
 return;
