@@ -160,6 +160,7 @@ public class Ntt35FusedConvolutionPropertyTests
         handler.Multiply(workspace, left, right, multiplyResult, scratch);
 
         var expectedProduct = FromWords(randomA) * FromWords(randomB);
+        // mutant: NttPrimeArithmetic.cu.cs:ReconstructCrt3 `uint v1Mod3 = v1 >= Prime3 ? v1 - Prime3 : v1;` -> `uint v1Mod3 = v1;`
         Assert.True(expectedProduct == FromWords(multiplyResult.ToHostWords(workspace)),
             $"Multiply(A,B) mismatch: words={words}");
     }
