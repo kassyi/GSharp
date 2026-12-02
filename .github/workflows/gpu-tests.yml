@@ -52,6 +52,9 @@ jobs:
     env:
       GSHARP_TEST_NO_CUDA: "1"
       DiffEngine_Disabled: "true"
+      # Every test host appends its memory peaks here when its final check runs; printed below, to read the peaks that
+      # the budgets of tests/memory-budgets.yml are measured against
+      GSHARP_TEST_MEMORY_REPORT: ${{ github.workspace }}/tmp/test-memory-report
       # Seconds the vstest console waits for a test host to connect (default 90); the Windows runner is sometimes too slow when assemblies start in parallel
       VSTEST_CONNECTION_TIMEOUT: "300"
       # Every dotnet test writes a .trx here; uploaded below for `node scripts/human/ci-test-durations.js`
@@ -149,12 +152,13 @@ jobs:
       # (the large value of tests/memory-budgets.yml) and no longer hide a leak of the other tests. The final
       # memory check of the assembly is selected too, so that this test host is checked as a whole
       - name: Run Large Memory Tests
-        if: matrix.suite != 'rest'
+        if: ${{ (success() || failure()) && matrix.suite != 'rest' }}
         env:
           GSHARP_TEST_NO_CUDA: "1"
+          GH_TOKEN: ${{ github.token }}
         run: >-
           dotnet test ${{ matrix.target }}
-          --filter "Category=LargeMemory|FullyQualifiedName~MemoryBudgetFinalCheck"
+          --filter "(Category=LargeMemory&Category!=GpuExecution)|FullyQualifiedName=Kassyi.GSharp.Tests.Infrastructure.MemoryBudgetHooks.MemoryBudgetFinalCheck.WholeRunPeak_StaysWithinBudget"
           --no-build -c Release --logger trx --results-directory "${{ env.TEST_RESULTS_DIR }}"
           --blame-crash --blame-crash-dump-type mini
 
@@ -245,6 +249,21 @@ jobs:
           path: ${{ runner.temp }}/integration-build-logs/
           if-no-files-found: ignore
           retention-days: 14
+
+      - name: Print the memory peaks
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          {
+            echo "### Memory peaks (${{ matrix.title }}, ${{ matrix.os }})"
+            echo '```'
+            echo "peak MB, GC heap MB, budget MB, tests, profile, metric (tab separated)"
+            for f in tmp/test-memory-report/*.tsv; do
+              case "$f" in *.top.tsv) continue ;; esac
+              [ -f "$f" ] && cat "$f"
+            done
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       # On every run, passed or failed: the per-test durations for `node scripts/human/ci-test-durations.js <dir>`
       # (crash dumps go to the memory diagnostics below)
@@ -351,11 +370,13 @@ jobs:
       # (the large value of tests/memory-budgets.yml) and no longer hide a leak of the other tests. The final
       # memory check of the assembly is selected too, so that this test host is checked as a whole
       - name: Run Large Memory Tests
+        if: ${{ success() || failure() }}
         env:
           GSHARP_TEST_NO_CUDA: "1"
+          GH_TOKEN: ${{ github.token }}
         run: >-
           dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu/Kassyi.GSharp.Tests.Cpu.csproj
-          --filter "Category=LargeMemory|FullyQualifiedName~MemoryBudgetFinalCheck"
+          --filter "(Category=LargeMemory&Category!=GpuExecution)|FullyQualifiedName=Kassyi.GSharp.Tests.Infrastructure.MemoryBudgetHooks.MemoryBudgetFinalCheck.WholeRunPeak_StaysWithinBudget"
           --no-build -c Release --logger trx --results-directory "${{ env.TEST_RESULTS_DIR }}"
           --blame-crash --blame-crash-dump-type mini
 
