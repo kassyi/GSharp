@@ -195,7 +195,7 @@ public class GpuUIntBigIntegerCoreTests : IDisposable
         var rentError = Assert.Throws<ObjectDisposedException>(() => workspace.RentTemp(4));
         Assert.Equal(typeof(GpuWorkspace).FullName, rentError.ObjectName);
 
-        // mutant: DefaultGpuMemoryManager.cs:118 `ObjectDisposedException.ThrowIf(...)` removed
+        // mutant: DefaultGpuMemoryManager.cs:122 `ObjectDisposedException.ThrowIf(...)` removed
         Assert.Throws<ObjectDisposedException>(() => workspace.MemoryManager.AllocateTemp(4));
     }
 
@@ -228,7 +228,7 @@ public class GpuUIntBigIntegerCoreTests : IDisposable
         var element = array.GetElement(1);
 
         // Clear(offset, count) zeroes exactly words offset..offset+count-1 of the element.
-        // mutant: GpuBigUInt.cs:253 `offsetWords * 4` -> `offsetWords / 4`
+        // mutant: GpuBigUInt.cs:250 `offsetWords * 4` -> `offsetWords / 4`
         element.Clear(1, 2);
         Assert.Equal(new uint[] { 1u, 2u, 3u, 4u, 5u, 0u, 0u, 8u, 9u, 10u, 11u, 12u }, ReadArray(array));
 
@@ -250,7 +250,7 @@ public class GpuUIntBigIntegerCoreTests : IDisposable
         using var source = new GpuBigUInt(Context, [101u, 102u, 103u, 104u]);
 
         // A destination offset copies only the words that fit (2), and the next element is untouched.
-        // mutant: GpuBigUInt.cs:278 `NumWords - destOffsetWords` -> `NumWords + destOffsetWords`
+        // mutant: GpuBigUInt.cs:269 `NumWords - destOffsetWords` -> `NumWords + destOffsetWords`
         using (var array = CreateFilledArray())
         {
             array.GetElement(0).CopyFrom(source, destOffsetWords: 2);
@@ -258,7 +258,7 @@ public class GpuUIntBigIntegerCoreTests : IDisposable
         }
 
         // A source offset copies only the source words that remain (2).
-        // mutant: GpuBigUInt.cs:278 `source.NumWords - srcOffsetWords` -> `source.NumWords + srcOffsetWords`
+        // mutant: GpuBigUInt.cs:269 `source.NumWords - srcOffsetWords` -> `source.NumWords + srcOffsetWords`
         using (var array = CreateFilledArray())
         {
             array.GetElement(0).CopyFrom(source, srcOffsetWords: 2);
@@ -266,7 +266,7 @@ public class GpuUIntBigIntegerCoreTests : IDisposable
         }
 
         // An explicit count writes exactly that many words at the destination offset.
-        // mutant: GpuBigUInt.cs:286 `destOffsetWords * 4` -> `destOffsetWords / 4`
+        // mutant: GpuBigUInt.cs:277 `destOffsetWords * 4` -> `destOffsetWords / 4`
         using (var array = CreateFilledArray())
         {
             array.GetElement(0).CopyFrom(source, destOffsetWords: 1, numWords: 1);

@@ -47,7 +47,7 @@ public sealed class GpuBigUIntArrayTests : IDisposable
     public void GetElement_OutOfRange_Throws(int index)
     {
         // Only 0 <= index < Length names an element.
-        // mutant: GpuBigUIntArrayView.cs:79 `index < 0` -> `index <= 0` / `index >= Length` -> `index > Length` / `||`
+        // mutant: GpuBigUIntArrayView.cs:80 `index < 0` -> `index <= 0` / `index >= Length` -> `index > Length` / `||`
         //         -> `&&`
         using var array = new GpuBigUIntArray(Workspace, Length, WordsPerElement);
         var error = Assert.Throws<ArgumentOutOfRangeException>(() => array.GetElement(index));
@@ -61,7 +61,7 @@ public sealed class GpuBigUIntArrayTests : IDisposable
     public void GetElement_InRange_ViewsTheElementWords(int index)
     {
         // Element i is the WordsPerElement words starting at word i * WordsPerElement of the array.
-        // mutant: GpuBigUIntArrayView.cs:79 `index < 0` -> `index <= 0` (index 0)
+        // mutant: GpuBigUIntArrayView.cs:80 `index < 0` -> `index <= 0` (index 0)
         using var array = new GpuBigUIntArray(Workspace, Length, WordsPerElement);
         var element = array.GetElement(index);
         Assert.Equal(
@@ -79,7 +79,7 @@ public sealed class GpuBigUIntArrayTests : IDisposable
     public void Slice_OutOfRange_Throws(int offset, int count)
     {
         // A slice must lie inside 0..Length.
-        // mutant: GpuBigUIntArrayView.cs:96 each comparison and `||` (one row per condition)
+        // mutant: GpuBigUIntArrayView.cs:97 each comparison and `||` (one row per condition)
         using var array = new GpuBigUIntArray(Workspace, Length, WordsPerElement);
         Assert.Throws<ArgumentOutOfRangeException>(() => array.Slice(offset, count));
     }
@@ -93,8 +93,8 @@ public sealed class GpuBigUIntArrayTests : IDisposable
     public void Slice_InRange_ViewsTheElements(int offset, int count)
     {
         // A slice of `count` elements at `offset` starts offset * WordsPerElement words in and spans count elements.
-        // mutant: GpuBigUIntArrayView.cs:96 `>` -> `>=` (rows that end at Length)
-        // mutant: GpuBigUIntArrayView.cs:102 `elementCount * WordsPerElement` -> `elementCount / WordsPerElement`
+        // mutant: GpuBigUIntArrayView.cs:97 `>` -> `>=` (rows that end at Length)
+        // mutant: GpuBigUIntArrayView.cs:103 `elementCount * WordsPerElement` -> `elementCount / WordsPerElement`
         using var array = new GpuBigUIntArray(Workspace, Length, WordsPerElement);
         var slice = array.Slice(offset, count);
         Assert.Equal(

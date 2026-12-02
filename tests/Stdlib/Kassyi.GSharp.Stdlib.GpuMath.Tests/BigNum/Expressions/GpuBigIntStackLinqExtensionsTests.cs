@@ -483,7 +483,7 @@ public class GpuBigIntStackLinqExtensionsTests : IDisposable
         Assert.Throws<ArgumentNullException>(() =>
             ints.AsStackEnumerable().AsParallel().Select(ToExpr).Aggregate(null));
 
-        // mutant: GpuBigIntStackLinqExtensions.cs:630 ThrowIfNull removed
+        // mutant: ZipStackEnumerator.cs:28 ThrowIfNull removed
         Assert.Throws<ArgumentNullException>(() =>
             ConstructZipWithoutSelector(ints.AsStackEnumerable(), ints.AsStackEnumerable()));
 
