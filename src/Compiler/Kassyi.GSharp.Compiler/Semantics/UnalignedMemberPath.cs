@@ -9,9 +9,12 @@ namespace Kassyi.GSharp.Compiler.Semantics;
 /// which is CUDA error 716 (misaligned address); a reference to the aligned struct around it is safe, and the field is
 /// then selected from it (<c>seq.I</c>), which the compiler reads and writes with the alignment of the packed struct.
 /// </summary>
-/// <param name="Base">The expression outside the outermost such field: the aligned struct that holds it.</param>
+/// <param name="Base">
+/// The expression outside the outermost such field: the aligned struct that holds it; <see langword="null"/> when that
+/// struct is <c>this</c>, written as <c>this.I</c> or as the bare name <c>I</c> in a struct constructor or instance member.
+/// </param>
 /// <param name="Members">The fields from <paramref name="Base"/> to the end of the location, outermost first.</param>
-internal readonly record struct UnalignedMemberPath(ExpressionSyntax Base, ImmutableArray<IFieldSymbol> Members)
+internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, ImmutableArray<IFieldSymbol> Members)
 {
     /// <summary>
     /// Whether <paramref name="location"/> names a field whose effective alignment in its struct is lower than the
@@ -24,19 +27,47 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax Base, Immut
         out UnalignedMemberPath path)
     {
         path = default;
-        var chain = new List<(MemberAccessExpressionSyntax Access, IFieldSymbol Field, bool IsUnaligned)>();
+        // Each link: the expression that holds the field (null for the bare name of a field of this), the field, whether
+        // its offset is unaligned for its type
+        var chain = new List<(ExpressionSyntax? Holder, IFieldSymbol Field, bool IsUnaligned)>();
         var current = location.UnwrapParentheses();
-        while (current is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } access &&
-               model.GetSymbol(access) is IFieldSymbol { IsStatic: false } field &&
-               model.GetTypeSymbol(access.Expression) is INamedTypeSymbol { TypeKind: TypeKind.Struct } owner)
+        while (true)
         {
-            chain.Add((access, field, IsUnaligned(owner, field, dialect)));
-            current = access.Expression.UnwrapParentheses();
+            if (current is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } access &&
+                model.GetSymbol(access) is IFieldSymbol { IsStatic: false } field &&
+                model.GetTypeSymbol(access.Expression) is INamedTypeSymbol { TypeKind: TypeKind.Struct } owner)
+            {
+                chain.Add((access.Expression, field, IsUnaligned(owner, field, dialect)));
+                current = access.Expression.UnwrapParentheses();
+            }
+            else if (current is IdentifierNameSyntax &&
+                     model.GetSymbol(current) is IFieldSymbol { IsStatic: false, IsConst: false } selfField &&
+                     selfField.ContainingType is { TypeKind: TypeKind.Struct } selfOwner)
+            {
+                // A field of this, named without this
+                chain.Add((null, selfField, IsUnaligned(selfOwner, selfField, dialect)));
+                break;
+            }
+            else
+            {
+                break;
+            }
         }
 
         // The outermost unaligned field is the last one found; everything outside it is aligned
         var outermost = chain.FindLastIndex(static link => link.IsUnaligned);
-        if (outermost < 0 || StartsAtReference(chain[outermost].Access.Expression, model))
+        if (outermost < 0)
+        {
+            return false;
+        }
+
+        var holder = chain[outermost].Holder?.UnwrapParentheses();
+        if (holder is ThisExpressionSyntax)
+        {
+            holder = null;
+        }
+
+        if (holder is not null && StartsAtReference(holder, model))
         {
             return false;
         }
@@ -47,7 +78,7 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax Base, Immut
             members.Add(chain[i].Field);
         }
 
-        path = new UnalignedMemberPath(chain[outermost].Access.Expression, members.ToImmutable());
+        path = new UnalignedMemberPath(holder, members.ToImmutable());
         return true;
     }
 
@@ -81,7 +112,8 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax Base, Immut
             };
         }
 
-        return model.GetSymbol(root) switch
+        // this is the struct itself: the caller binds the struct value, not a pointer to a member
+        return root is not ThisExpressionSyntax && model.GetSymbol(root) switch
         {
             IParameterSymbol parameter => parameter.RefKind != RefKind.None,
             ILocalSymbol local => local.RefKind != RefKind.None,

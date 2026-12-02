@@ -99,14 +99,24 @@ internal static class EvaluationOrder
     /// </summary>
     public static LocationTemp DeclareLocation(ref TranspileContext context, ExpressionSyntax target)
     {
-        if (!UnalignedMemberPath.TryFind(target, context.Query.SemanticModel, context.Emitter.Dialect, out var path))
+        if (!UnalignedMemberPath.TryFind(target, context.Query.SemanticModel, context.Emitter.Dialect, out var path) ||
+            (path.Base is null && context.Emitter.StructSelf.Type is null))
         {
             return new LocationTemp(DeclareTemp(ref context, target, reference: true), null);
         }
 
         context.Emitter.Writer.Append("auto&&");
         var temp = AppendDeclaredName(ref context);
-        context.Visitor.Visit(path.Base);
+        if (path.Base is { } holder)
+        {
+            context.Visitor.Visit(holder);
+        }
+        else
+        {
+            // The struct that the body belongs to: __gsharp_self, (*__gsharp_this) or (*this)
+            Rules.ExpressionRules.ThisExpressionTranspilerRule.AppendSelf(ref context);
+        }
+
         context.Emitter.Writer.AppendLine(";");
         return new LocationTemp(temp, path);
     }

@@ -54,6 +54,22 @@ public class PackedAssignmentTests
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.HappyPath)]
+    public void PackedConstructorKernel_AssignsToItsOwnMemberByNameAndThroughThis_MatchesCSharp()
+    {
+        int[] input = [0, 1, 2, 3];
+        var expected = input.Select(static n => new PackedSelfWriter(n).I).ToArray();
+        var actual = (int[])input.Clone();
+
+        PackedAssignmentKernels.LaunchPackedConstructorKernel(actual, blockDimX: 4);
+
+        Assert.Equal(expected, actual);
+        Assert.Equal([12, 13, 14, 15], actual);
+    }
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Compiler)]
+    [Scenario(TestScenario.HappyPath)]
     public void PackedDeconstructionKernel_RightSideWritesTheElement_StoresBothTargets()
     {
         var expected = NewItems();
