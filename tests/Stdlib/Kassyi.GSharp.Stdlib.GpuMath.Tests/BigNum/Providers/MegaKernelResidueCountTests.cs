@@ -50,8 +50,7 @@ public class MegaKernelResidueCountTests
     }
 
     // The two counts are the number of primes of the products of 16-bit and of 32-bit digits.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/NttWorkspaceBuffers.cs:MegaKernelResidueCount32
-    //         `public const int MegaKernelResidueCount32 = 3;` -> `2`
+    // (Setting MegaKernelResidueCount32 to 2 does not compile: the two counts are the labels of one switch.)
     [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Scenario(TestScenario.HappyPath)]

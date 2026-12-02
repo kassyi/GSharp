@@ -63,8 +63,9 @@ public class NttPrimeArithmeticGpuTests
     //         (2^64 - 1 and 2^64: the carry of cLo is lost)
     // mutant: NttPrimeArithmetic.cu.cs:ReconstructCrt3 `uint v1Mod2 = v1 >= Prime2 ? v1 - Prime2 : v1;` -> `uint v1Mod2 = v1;`
     //         (the random values: v1 is above Prime2 for about a third of them)
-    // mutant: NttPrimeArithmetic.cu.cs:ReconstructCrt3 `uint k12Mod3 = k12 >= Prime3 ? k12 - Prime3 : k12;` -> `uint k12Mod3 = k12;`
-    //         (P1 * (P2 - 1): k12 is above Prime3)
+    // `uint k12Mod3 = k12 >= Prime3 ? k12 - Prime3 : k12;` cannot be tested: ModMulBarrett takes an operand below 2^32
+    // (the product stays below 2^32 * Prime3 and one conditional subtraction reduces it), so `uint k12Mod3 = k12;` gives
+    // the same words for P1 * (P2 - 1), where k12 is above Prime3, and for every other value.
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void ReconstructCrt3Kernel_EdgeAndRandomValues_MatchesBigIntegerCrt()
