@@ -208,6 +208,57 @@ public class MemoryWatchdogTests
     [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void LargeProfile_RaisesTheBudgetOverTheStressBudget()
+    {
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 100);
+        watchdog.EnterStressProfile(300 * Megabyte);
+        watchdog.EnterLargeProfile(900 * Megabyte);
+        watchdog.TestStarting("A.Large");
+        _peak = 800 * Megabyte;
+        string? within = watchdog.TestFinished("A.Large");
+        watchdog.TestStarting("A.LargeAgain");
+        _peak = 901 * Megabyte;
+        string? over = watchdog.TestFinished("A.LargeAgain");
+
+        Assert.Null(within);
+        Assert.NotNull(over);
+        Assert.Contains("budget 900 MB (large profile)", over, StringComparison.Ordinal);
+        Assert.Equal("large", watchdog.Profile);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void LargeProfile_IsNotNarrowedBackByALaterStressTest()
+    {
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 100);
+        watchdog.EnterLargeProfile(900 * Megabyte);
+
+        watchdog.EnterStressProfile(300 * Megabyte);
+
+        Assert.Equal("large", watchdog.Profile);
+        Assert.Equal(900 * Megabyte, watchdog.BudgetBytes);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void LargeProfile_WithoutALargeBudget_KeepsTheBudget()
+    {
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 100);
+
+        watchdog.EnterLargeProfile(0);
+
+        Assert.Equal(100 * Megabyte, watchdog.BudgetBytes);
+        Assert.Equal("large", watchdog.Profile);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
     [Scenario(TestScenario.HappyPath)]
     public void PeakGrowth_IsRecordedPerTest_LargestFirst_AndNamedInTheBreachMessage()
     {

@@ -47,6 +47,7 @@ public static class MemoryBudget
     private static MemoryWatchdog? s_current;
     private static string s_assemblyName = string.Empty;
     private static long s_stressBudgetBytes;
+    private static long s_largeBudgetBytes;
 
     /// <summary>
     /// Gets the watchdog of this process, or <see langword="null"/> before <see cref="Start"/>.
@@ -93,6 +94,7 @@ public static class MemoryBudget
 
             s_assemblyName = assemblyName;
             s_stressBudgetBytes = budget.StressMegabytes * BytesPerMegabyte;
+            s_largeBudgetBytes = budget.LargeMegabytes * BytesPerMegabyte;
             Volatile.Write(ref s_current, watchdog);
             var thread = new Thread(() => SampleLoop(watchdog))
             {
@@ -160,6 +162,13 @@ public static class MemoryBudget
     /// before the first Stress or Benchmark test starts.
     /// </summary>
     public static void EnterStressProfile() => Current?.EnterStressProfile(s_stressBudgetBytes);
+
+    /// <summary>
+    /// Switches the watchdog to the large budget of the assembly; <see cref="MemoryBudgetTrackingAttribute"/> calls it
+    /// before a LargeMemory test starts. An assembly without a <c>large</c> value keeps the stress budget for it.
+    /// </summary>
+    public static void EnterLargeProfile() =>
+        Current?.EnterLargeProfile(s_largeBudgetBytes > 0 ? s_largeBudgetBytes : s_stressBudgetBytes);
 
     // GSHARP_TEST_MEMORY_BUDGET_MB replaces both budgets; an assembly missing from the file gets none (Megabytes 0)
     private static MemoryBudgetEntry ReadBudget(string assemblyName)

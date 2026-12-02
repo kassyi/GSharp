@@ -15,11 +15,20 @@ public class MemoryBudgetFileTests
     public void Parse_ReadsEntriesCommentsAndBlankLines()
     {
         const string Text =
-            "# comment\r\n\r\nA.Tests: 1200 # measured\nB.Tests:300, stress 900\nC.Tests: 64 ,stress\t128\n";
+            "# comment\r\n\r\nA.Tests: 1200 # measured\nB.Tests:300, stress 900\nC.Tests: 64 ,stress\t128\n"
+            + "D.Tests: 64, stress 128, large\t512 # 2 GiB test\nE.Tests: 64 , stress 128 ,large 256\n";
 
         IReadOnlyList<MemoryBudgetEntry> entries = MemoryBudgetFile.Parse(Text);
 
-        Assert.Equal([new("A.Tests", 1200, 0), new("B.Tests", 300, 900), new("C.Tests", 64, 128)], entries);
+        Assert.Equal(
+            [
+                new("A.Tests", 1200, 0),
+                new("B.Tests", 300, 900),
+                new("C.Tests", 64, 128),
+                new("D.Tests", 64, 128, 512),
+                new("E.Tests", 64, 128, 256),
+            ],
+            entries);
     }
 
     [Theory]
@@ -37,6 +46,16 @@ public class MemoryBudgetFileTests
     [InlineData("A.Tests: 100, stress 0", "line 1")]
     [InlineData("A.Tests: 100, stresses 200", "line 1")]
     [InlineData("A.Tests: 100, stress 200, stress 300", "line 1")]
+    [InlineData("A.Tests: 100, large 300", "line 1")]
+    [InlineData("A.Tests: 100, large 300, stress 200", "line 1")]
+    [InlineData("A.Tests: 100, stress 200, large", "line 1")]
+    [InlineData("A.Tests: 100, stress 200, large 0", "line 1")]
+    [InlineData("A.Tests: 100, stress 200, large -1", "line 1")]
+    [InlineData("A.Tests: 100, stress 200, large 3.5", "line 1")]
+    [InlineData("A.Tests: 100, stress 200, large 300, large 400", "line 1")]
+    [InlineData("A.Tests: 100, stress 200, larger 300", "line 1")]
+    [InlineData("A.Tests: 100, stress 200, huge 300", "line 1")]
+    [InlineData("A.Tests: 1\nB.Tests: 100, stress 200, large 300, extra 4", "line 2")]
     public void Parse_RejectsMalformedLines(string text, string expected)
     {
         var ex = Assert.Throws<FormatException>(() => MemoryBudgetFile.Parse(text));

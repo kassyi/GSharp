@@ -36,5 +36,12 @@ public enum TestCategory
     /// Raises a real GPU fault (a CUDA trap of a cooperative launch or an mbarrier wait, in a child process); left out of the default runs and run by
     /// <c>just test-gpu-trap</c>.
     /// </summary>
-    GpuTrap
+    GpuTrap,
+
+    /// <summary>
+    /// A test whose memory peak is set by the size it tests (a 2 GiB buffer), not by leaks. It also carries
+    /// <see cref="Stress"/>, so the default runs skip it; CI runs it in a test host of its own, under the
+    /// <c>large</c> value of <c>tests/memory-budgets.yml</c>.
+    /// </summary>
+    LargeMemory
 }

@@ -5,13 +5,15 @@ namespace Kassyi.GSharp.Tests.Infrastructure;
 
 /// <summary>
 /// Reads <c>tests/memory-budgets.yml</c>: one line
-/// <c>&lt;test assembly name&gt;: &lt;MB&gt;[, stress &lt;MB&gt;]</c> per test assembly, with <c>#</c> comments and
+/// <c>&lt;test assembly name&gt;: &lt;MB&gt;[, stress &lt;MB&gt;[, large &lt;MB&gt;]]</c> per test assembly, with <c>#</c> comments and
 /// blank lines.
 /// </summary>
 /// <remarks>
 /// The first value is the budget of a run without Stress and Benchmark tests (<c>just test</c>); the optional
 /// <c>stress</c> value applies from the moment a Stress or Benchmark test starts (the CI filter
-/// <c>Category!=GpuExecution</c> runs them). Only this flat subset of YAML is accepted:
+/// <c>Category!=GpuExecution</c> runs them); the optional <c>large</c> value, which needs a <c>stress</c> value before
+/// it, applies from the moment a <c>LargeMemory</c> test starts (a test whose peak is set by the size it tests, run in a
+/// test host of its own by CI). Only this flat subset of YAML is accepted:
 /// <c>tests/Directory.Build.props</c> reads the same lines with regular expressions to set
 /// <c>System.GC.HeapHardLimit</c>, so the format must stay one entry per line at column 0.
 /// </remarks>
@@ -23,6 +25,7 @@ public static class MemoryBudgetFile
     public const string RelativePath = "tests/memory-budgets.yml";
 
     private const string StressKeyword = "stress";
+    private const string LargeKeyword = "large";
 
     /// <summary>
     /// Gets the absolute path of the budget file of this checkout.
@@ -34,7 +37,7 @@ public static class MemoryBudgetFile
     /// </summary>
     /// <param name="text">The file content.</param>
     /// <returns>The budgets per test assembly, in file order.</returns>
-    /// <exception cref="FormatException">A line is not a comment, blank, or <c>name: MB[, stress MB]</c> with positive
+    /// <exception cref="FormatException">A line is not a comment, blank, or <c>name: MB[, stress MB[, large MB]]</c> with positive
     /// numbers, or a name repeats.</exception>
     public static IReadOnlyList<MemoryBudgetEntry> Parse(string text)
     {
@@ -51,10 +54,10 @@ public static class MemoryBudgetFile
                 continue;
             }
 
-            if (!TryParseLine(line, out ReadOnlySpan<char> name, out long megabytes, out long stressMegabytes))
+            if (!TryParseLine(line, out ReadOnlySpan<char> name, out long megabytes, out long stressMegabytes, out long largeMegabytes))
             {
                 throw new FormatException(
-                    $"{RelativePath} line {lineNumber}: expected '<test assembly name>: <MB>[, stress <MB>]' "
+                    $"{RelativePath} line {lineNumber}: expected '<test assembly name>: <MB>[, stress <MB>[, large <MB>]]' "
                     + $"at column 0, got '{rawLine.TrimEnd()}'."
                 );
             }
@@ -65,20 +68,22 @@ public static class MemoryBudgetFile
                 throw new FormatException($"{RelativePath} line {lineNumber}: '{nameText}' is listed twice.");
             }
 
-            entries.Add(new MemoryBudgetEntry(nameText, megabytes, stressMegabytes));
+            entries.Add(new MemoryBudgetEntry(nameText, megabytes, stressMegabytes, largeMegabytes));
         }
 
         return entries;
     }
 
-    // <name>: <MB>[, stress <MB>]
+    // <name>: <MB>[, stress <MB>[, large <MB>]]
     private static bool TryParseLine(
         ReadOnlySpan<char> line,
         out ReadOnlySpan<char> name,
         out long megabytes,
-        out long stressMegabytes)
+        out long stressMegabytes,
+        out long largeMegabytes)
     {
         stressMegabytes = 0;
+        largeMegabytes = 0;
         megabytes = 0;
         int colon = line.IndexOf(':');
         name = colon < 0 ? [] : line[..colon];
@@ -89,8 +94,7 @@ public static class MemoryBudgetFile
 
         ReadOnlySpan<char> values = line[(colon + 1)..];
         int comma = values.IndexOf(',');
-        ReadOnlySpan<char> first = (comma < 0 ? values : values[..comma]).Trim();
-        if (!TryParseMegabytes(first, out megabytes))
+        if (!TryParseMegabytes((comma < 0 ? values : values[..comma]).Trim(), out megabytes))
         {
             return false;
         }
@@ -100,11 +104,25 @@ public static class MemoryBudgetFile
             return true;
         }
 
-        ReadOnlySpan<char> stress = values[(comma + 1)..].Trim();
-        return stress.StartsWith(StressKeyword, StringComparison.Ordinal)
-            && stress.Length > StressKeyword.Length
-            && char.IsWhiteSpace(stress[StressKeyword.Length])
-            && TryParseMegabytes(stress[StressKeyword.Length..].Trim(), out stressMegabytes);
+        values = values[(comma + 1)..];
+        comma = values.IndexOf(',');
+        if (!TryParseKeyword(comma < 0 ? values : values[..comma], StressKeyword, out stressMegabytes))
+        {
+            return false;
+        }
+
+        return comma < 0 || TryParseKeyword(values[(comma + 1)..], LargeKeyword, out largeMegabytes);
+    }
+
+    // "<keyword> <MB>"
+    private static bool TryParseKeyword(ReadOnlySpan<char> part, string keyword, out long megabytes)
+    {
+        part = part.Trim();
+        megabytes = 0;
+        return part.StartsWith(keyword, StringComparison.Ordinal)
+            && part.Length > keyword.Length
+            && char.IsWhiteSpace(part[keyword.Length])
+            && TryParseMegabytes(part[keyword.Length..].Trim(), out megabytes);
     }
 
     private static bool TryParseMegabytes(ReadOnlySpan<char> text, out long megabytes) =>
@@ -118,4 +136,10 @@ public static class MemoryBudgetFile
 /// <param name="Megabytes">The budget of a run without Stress and Benchmark tests, in MB.</param>
 /// <param name="StressMegabytes">The budget once a Stress or Benchmark test has started, in MB; <c>0</c> when the
 /// assembly has none (the first budget then applies throughout).</param>
-public readonly record struct MemoryBudgetEntry(string Name, long Megabytes, long StressMegabytes);
+/// <param name="LargeMegabytes">The budget once a <c>LargeMemory</c> test has started, in MB; <c>0</c> when the
+/// assembly has none (the stress budget then applies to it).</param>
+public readonly record struct MemoryBudgetEntry(
+    string Name,
+    long Megabytes,
+    long StressMegabytes,
+    long LargeMegabytes = 0);
