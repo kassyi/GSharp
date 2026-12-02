@@ -346,6 +346,14 @@ Launcher:
     # The AotContexts shadow struct of a Nullable<T>, and the key of its Marshal_ / Unmarshal_ methods; the rest of the
     # name is the marshal key of T
     NullableShadowPrefix: __gsharp_nullable_of_
+    # The AotContexts shadow struct of a ValueTuple, and the key of its Marshal_ / Unmarshal_ methods; the rest of the
+    # name is the element count and the marshal keys of its element types, joined by _
+    TupleShadowPrefix: __gsharp_tuple_of_
+    # The C++ alias of a System_ValueTuple whose layout a kernel entry point asserts (TupleLayoutAssertEmitter), followed
+    # by the tuple's marshal key: offsetof cannot take a template argument list with a comma
+    TupleLayoutPrefix: __gsharp_tuple_layout_
+    # The same alias of a System_Nullable whose value is spelled with a comma (NullableLayoutAssertEmitter)
+    NullableLayoutPrefix: __gsharp_nullable_layout_
     NativePrefix: __gsharp_native_
     PinnedPrefix: __gsharp_p_
     PinnedTempPrefix: __gsharp_p_temp_
