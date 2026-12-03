@@ -28,7 +28,49 @@ internal static class ManagedRaceAtomics
     /// <see langword="null"/> for any other call.
     /// </summary>
     public static RaceVolatilePlan? PlanVolatile(InvocationExpressionSyntax node, SemanticModel model) =>
-        model.GetSymbol(node) is IMethodSymbol method ? PlanVolatile(method) : null;
+        model.GetSymbol(node) is IMethodSymbol method && GetLocationArgument(node, method) is not null
+            ? PlanVolatile(method)
+            : null;
+
+    /// <summary>
+    /// The position, among the arguments as they are written, of the argument that binds to the first parameter of
+    /// <paramref name="method"/> (the location), found by the name of a named argument and by position otherwise;
+    /// <see langword="null"/> when none does or it is not passed with <c>ref</c> or <c>in</c>.
+    /// </summary>
+    /// <param name="node">The call.</param>
+    /// <param name="method">The method it calls.</param>
+    /// <returns>The position, or null.</returns>
+    public static int? GetLocationArgument(InvocationExpressionSyntax node, IMethodSymbol method)
+    {
+        var arguments = node.ArgumentList.Arguments;
+        for (var i = 0; i < arguments.Count; i++)
+        {
+            var index = arguments[i].NameColon is { } name ? IndexOfParameter(method, name.Name.Identifier.ValueText) : i;
+            if (index == 0)
+            {
+                return arguments[i].RefKindKeyword.Kind() is SyntaxKind.RefKeyword or SyntaxKind.InKeyword ? i : null;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The position of the parameter called <paramref name="name"/> of <paramref name="method"/>, or -1.</summary>
+    /// <param name="method">The method.</param>
+    /// <param name="name">The name of the parameter.</param>
+    /// <returns>The position, or -1.</returns>
+    public static int IndexOfParameter(IMethodSymbol method, string name)
+    {
+        for (var i = 0; i < method.Parameters.Length; i++)
+        {
+            if (method.Parameters[i].Name == name)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
 
     /// <summary>
     /// The plan of a call of <paramref name="method"/> when it is <c>Volatile.Read</c> or <c>Volatile.Write</c> of a

@@ -17,7 +17,9 @@ internal sealed partial class ManagedExecutionRewriter
         RaceLocationPlan? Location,
         RaceAtomicPlan? Atomic,
         int Site,
-        RaceVolatilePlan? Volatile = null);
+        RaceVolatilePlan? Volatile = null,
+        AtomicRole[]? Roles = null,
+        int Argument = 0);
 
     private readonly List<RaceSiteEntry> _raceSites = [];
 
@@ -78,18 +80,20 @@ internal sealed partial class ManagedExecutionRewriter
 
         if (expression is InvocationExpressionSyntax invocation &&
             ManagedRaceAtomics.Plan(invocation, semanticModel) is { } atomic &&
-            GetAtomicRoles(invocation, atomic) is not null)
+            GetAtomicRoles(invocation, atomic) is { } roles)
         {
-            return new RaceReport(null, atomic, AddRaceSite(node, RaceSiteKind.Atomic));
+            return new RaceReport(null, atomic, AddRaceSite(node, RaceSiteKind.Atomic), Roles: roles);
         }
 
+        // The location is the argument that binds to the first parameter, whichever way it is written
         if (expression is InvocationExpressionSyntax volatileCall &&
             ManagedRaceAtomics.PlanVolatile(volatileCall, semanticModel) is { } volatilePlan &&
-            volatileCall.ArgumentList.Arguments is [{ NameColon: null } first, ..] &&
-            !first.RefKindKeyword.IsKind(SyntaxKind.None))
+            semanticModel.GetSymbol(volatileCall) is IMethodSymbol volatileMethod &&
+            ManagedRaceAtomics.GetLocationArgument(volatileCall, volatileMethod) is { } locationArgument)
         {
             return new RaceReport(null, null,
-                AddRaceSite(node, volatilePlan.IsWrite ? RaceSiteKind.Write : RaceSiteKind.Read), volatilePlan);
+                AddRaceSite(node, volatilePlan.IsWrite ? RaceSiteKind.Write : RaceSiteKind.Read), volatilePlan,
+                Argument: locationArgument);
         }
 
         return ManagedRaceAccess.PlanLocation(node, semanticModel) is { } location
@@ -105,19 +109,6 @@ internal sealed partial class ManagedExecutionRewriter
         Location,
         FirstParameter,
         SecondParameter
-    }
-
-    private static int IndexOfParameter(IMethodSymbol method, string name)
-    {
-        for (var i = 0; i < method.Parameters.Length; i++)
-        {
-            if (method.Parameters[i].Name == name)
-            {
-                return i;
-            }
-        }
-
-        return -1;
     }
 
     private AtomicRole[]? GetAtomicRoles(InvocationExpressionSyntax invocation, RaceAtomicPlan plan)
@@ -138,7 +129,7 @@ internal sealed partial class ManagedExecutionRewriter
         var seen = new bool[count];
         for (var i = 0; i < count; i++)
         {
-            var index = arguments[i].NameColon is { } name ? IndexOfParameter(method, name.Name.Identifier.ValueText) : i;
+            var index = arguments[i].NameColon is { } name ? ManagedRaceAtomics.IndexOfParameter(method, name.Name.Identifier.ValueText) : i;
             if (index < 0 || index >= count || seen[index])
             {
                 return null;
@@ -178,13 +169,12 @@ internal sealed partial class ManagedExecutionRewriter
 
         if (report.Atomic is { } atomic && expression is InvocationExpressionSyntax call)
         {
-            return WithOriginalTrivia(
-                WrapAtomic(call, atomic, report.Site, GetAtomicRoles((InvocationExpressionSyntax)node, atomic) ?? []), node);
+            return WithOriginalTrivia(WrapAtomic(call, atomic, report.Site, report.Roles ?? []), node);
         }
 
         if (report.Volatile is { } volatilePlan && expression is InvocationExpressionSyntax volatileCall)
         {
-            return WithOriginalTrivia(WrapVolatile(volatileCall, volatilePlan, report.Site), node);
+            return WithOriginalTrivia(WrapVolatile(volatileCall, volatilePlan, report.Site, report.Argument), node);
         }
 
         if (report.Location is not { } location)
@@ -271,10 +261,11 @@ internal sealed partial class ManagedExecutionRewriter
 
         _coalesceAssignments.Remove(original);
 
-        // The value keeps the type of the right side, which gives ??= its result type (int for a ??= 7 on an int? element);
-        // the location gives the size of the write
-        var valueType = semanticModel.GetTypeSymbol(original.Right) ??
-                        semanticModel.GetSafeOperation(original)?.Type ?? staged.Type;
+        // The value has the type of the ??= expression, which is the type that the right side converts to (byte for a ??= 7 on a
+        // byte? element, where the constant converts; object for an anonymous type that cannot be named); the location gives
+        // the size of the write
+        var valueType = semanticModel.GetSafeOperation(original)?.Type ?? semanticModel.GetTypeSymbol(original.Right) ??
+                        staged.Type;
         var value = CallRace(
             SyntaxFactory.GenericName(
                 SyntaxFactory.Identifier(GSharpInternalNames.RaceAccess.CoalesceValue),
@@ -369,23 +360,25 @@ internal sealed partial class ManagedExecutionRewriter
     // Volatile.Read(ref <location>) and Volatile.Write(ref <location>, <value>) report the location as a read and a
     // write: the first argument is the reference that the report hands back
     //   Volatile.Read(in <read>(in <location>, <site>))   Volatile.Write(ref <write>(ref <location>, <site>), <value>)
-    private InvocationExpressionSyntax WrapVolatile(InvocationExpressionSyntax call, RaceVolatilePlan plan, int site)
+    private InvocationExpressionSyntax WrapVolatile(InvocationExpressionSyntax call, RaceVolatilePlan plan, int site,
+        int argument)
     {
         var arguments = call.ArgumentList.Arguments;
-        var location = arguments[0].Expression.WithoutTrivia();
+        var location = arguments[argument].Expression.WithoutTrivia();
         var reported = plan.IsWrite
             ? CallRace(GSharpInternalNames.RaceAccess.WriteReference, ByReference(location),
                 SyntaxFactory.Argument(CreateSite(site)))
             : CallRace(GSharpInternalNames.RaceAccess.ReadReference,
                 SyntaxFactory.Argument(location).WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.InKeyword)),
                 SyntaxFactory.Argument(CreateSite(site)));
-        var wrapped = arguments[0].WithExpression(reported);
+        var wrapped = arguments[argument].WithExpression(reported);
         if (!plan.IsWrite)
         {
             wrapped = wrapped.WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.InKeyword));
         }
 
-        return call.WithArgumentList(call.ArgumentList.WithArguments(arguments.Replace(arguments[0], wrapped)));
+        return call.WithArgumentList(call.ArgumentList.WithArguments(
+            arguments.Replace(arguments[argument], wrapped)));
     }
 
     // The atomic call with its arguments wrapped so that the report is made once all of them are evaluated, in the order they

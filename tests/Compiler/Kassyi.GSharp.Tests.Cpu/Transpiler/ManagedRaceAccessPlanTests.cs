@@ -90,6 +90,31 @@ public class ManagedRaceAccessPlanTests
     public void Plan_ReceiverThatTheCallReadsOrWritesItself_IsReportedAsAWhole(string name, string expected) =>
         Assert.Equal(expected, Describe(name));
 
+    // The body of a getter decides: one that changes the struct (through a field, a field of a field, a setter, this, a ref, a
+    // method that is not readonly, or another getter that does) is a read and a write of the receiver, in a generic struct
+    // too; one that reads a reference field, a ! or an in argument is a read
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("GenericGetter", "Update")]
+    [InlineData("AutoSetterGetter", "Update")]
+    [InlineData("ThisAssignGetter", "Update")]
+    [InlineData("RefThisGetter", "Update")]
+    [InlineData("ExtensionOnThisGetter", "Update")]
+    [InlineData("FieldMethodGetter", "Update")]
+    [InlineData("TransitiveGetter", "Update")]
+    [InlineData("RefLocalGetter", "Update")]
+    [InlineData("NullForgivingGetter", "Read")]
+    [InlineData("ClassFieldGetter", "Read")]
+    [InlineData("InArgumentGetter", "Read")]
+    public void Plan_GetterBody_DecidesWhetherTheReceiverIsWritten(string name, string expected) =>
+        Assert.Equal(expected, Describe(name));
+
+    // A readonly member cannot pass this by ref: the getter that changes it works on a copy
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_ChangingGetterOnThisOfAReadonlyMember_IsARead() =>
+        Assert.Equal("Read", DescribeMember("ManagedRaceAccessCases.Pair", "TwiceMethod"));
+
     // A get accessor that may change its receiver gets the variable; the copy of a readonly one is a read of its value
     [Theory]
     [Scenario(TestScenario.Boundary)]
@@ -237,6 +262,8 @@ public class ManagedRaceAccessPlanTests
     [Theory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData("VolatileRead", "Volatile:Read")]
+    [InlineData("VolatileReadNamed", "Volatile:Read")]
+    [InlineData("VolatileWriteNamed", "Volatile:Write")]
     [InlineData("VolatileWrite", "Volatile:Write")]
     public void Plan_VolatileAccess_IsAReadOrAWrite(string name, string expected) =>
         Assert.Equal(expected, Describe(name));

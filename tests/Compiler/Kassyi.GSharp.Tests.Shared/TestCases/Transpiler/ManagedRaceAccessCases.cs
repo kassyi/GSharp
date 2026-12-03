@@ -1,5 +1,6 @@
 // The body of each method of Accesses (and of the structs) is the access whose plan ManagedRaceAccessPlanTests checks:
 // which expressions the managed path reports to the race entries, in source order, and how
+#nullable enable
 using System;
 using System.Threading;
 using Kassyi.GSharp.Core;
@@ -35,6 +36,9 @@ public struct Pair
 
     public int Calls;
 
+    // A readonly member that calls a getter which changes the instance: C# works on a copy (CS8656), this cannot be a ref
+    public readonly int TwiceMethod() => this.Next * 2;
+
     // Not readonly: it works on the variable it is called on
     public int Next
     {
@@ -52,8 +56,176 @@ public struct Pair
     public static Pair Make(int x) => new() { X = x };
 }
 
+// Getters whose bodies change (or do not change) the instance they run on: the planner reads the receiver of a property
+// as a read and a write only for the first kind
+public struct GenericBox<T>
+{
+    public int Hits;
+
+    public int Next
+    {
+        get
+        {
+            Hits++;
+            return Hits;
+        }
+    }
+}
+
+public struct AutoSetter
+{
+    public int Count { get; set; }
+
+    public int Bump
+    {
+        get
+        {
+            Count = 5;
+            return 1;
+        }
+    }
+}
+
+public struct ThisWriter
+{
+    public int X;
+
+    public int Reset
+    {
+        get
+        {
+            this = default;
+            return 1;
+        }
+    }
+
+    public int ByRef
+    {
+        get
+        {
+            Helper(ref this);
+            return 1;
+        }
+    }
+
+    public int ByExtension
+    {
+        get
+        {
+            this.IncExt();
+            return 1;
+        }
+    }
+
+    private static void Helper(ref ThisWriter t) => t.X++;
+}
+
+public static class ThisWriterExtensions
+{
+    public static void IncExt(this ref ThisWriter s) => s.X++;
+}
+
+public struct InnerHolder
+{
+    public Pair Inner;
+
+    public int Bumped
+    {
+        get
+        {
+            Inner.Mutate();
+            return 1;
+        }
+    }
+}
+
+public struct Transitive
+{
+    public int Hits;
+
+    public int NextHit
+    {
+        get
+        {
+            Hits++;
+            return Hits;
+        }
+    }
+
+    public int Plus => NextHit + 1;
+}
+
+public struct ViaRefLocal
+{
+    public int Hits;
+
+    public int Via
+    {
+        get
+        {
+            ref int r = ref Hits;
+            r++;
+            return r;
+        }
+    }
+}
+
+public class CacheHolder
+{
+    public int Count;
+}
+
+// Getters that change nothing in the struct: a reference field is another object, ! and in change nothing
+public struct ReadOnlyGetters
+{
+    public string? Name;
+    public CacheHolder Cache;
+    public int Hits;
+
+    public int Length => Name!.Length;
+
+    public int Counted
+    {
+        get
+        {
+            Cache.Count++;
+            return 1;
+        }
+    }
+
+    public int Summed => Add(in Hits);
+
+    private static int Add(in int x) => x;
+}
+
 public static unsafe class Accesses
 {
+    public static int GenericGetter(GenericBox<int>[] a, int i) => a[i].Next;
+
+    public static int AutoSetterGetter(AutoSetter[] a, int i) => a[i].Bump;
+
+    public static int ThisAssignGetter(ThisWriter[] a, int i) => a[i].Reset;
+
+    public static int RefThisGetter(ThisWriter[] a, int i) => a[i].ByRef;
+
+    public static int ExtensionOnThisGetter(ThisWriter[] a, int i) => a[i].ByExtension;
+
+    public static int FieldMethodGetter(InnerHolder[] a, int i) => a[i].Bumped;
+
+    public static int TransitiveGetter(Transitive[] a, int i) => a[i].Plus;
+
+    public static int RefLocalGetter(ViaRefLocal[] a, int i) => a[i].Via;
+
+    public static int NullForgivingGetter(ReadOnlyGetters[] a, int i) => a[i].Length;
+
+    public static int ClassFieldGetter(ReadOnlyGetters[] a, int i) => a[i].Counted;
+
+    public static int InArgumentGetter(ReadOnlyGetters[] a, int i) => a[i].Summed;
+
+    public static int VolatileReadNamed(int[] a) => Volatile.Read(location: ref a[0]);
+
+    public static void VolatileWriteNamed(int[] a, int v) => Volatile.Write(value: v, location: ref a[0]);
+
     // --- Reads ---
 
     public static int ArrayRead(int[] a, int i) => a[i];

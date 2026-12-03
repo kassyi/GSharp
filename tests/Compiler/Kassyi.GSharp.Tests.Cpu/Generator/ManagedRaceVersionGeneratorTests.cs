@@ -39,6 +39,12 @@ public class ManagedRaceVersionGeneratorTests
         return sources[0].SourceText.ToString();
     }
 
+    // The generated file of a struct that holds a device function
+    private static string GetSourceOf(GeneratorRunResult result, string typeName) =>
+        string.Concat(result.GeneratedSources
+            .Where(s => s.HintName.Contains(typeName, StringComparison.Ordinal))
+            .Select(static s => s.SourceText.ToString()));
+
     private static void AssertCompiles(GeneratorRunResult result, Compilation output)
     {
         Assert.Null(result.Exception);
@@ -79,6 +85,7 @@ public class ManagedRaceVersionGeneratorTests
         var versions = GetVersions(result);
         Assert.Contains(ManagedName("Fill"), versions, StringComparison.Ordinal);
         Assert.Contains(ManagedName("Pick"), versions, StringComparison.Ordinal);
+        Assert.Contains("TwiceHit", GetSourceOf(result, "HitCounter"), StringComparison.Ordinal);
     }
 
     // Two overloads that both get a copy: the copies are overloads of one name, and their site tables are named apart

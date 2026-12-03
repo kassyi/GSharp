@@ -245,17 +245,51 @@ internal static class ManagedRaceAccess
         };
     }
 
-    // Whether the get accessor changes the instance it runs on: it assigns, steps or passes by reference a field of its type
-    // (a parameter of a primary constructor is one), or calls a method of its type that is not readonly. The accessor of
-    // another assembly, and an auto-implemented one, change nothing
-    private static bool MayChangeReceiver(IMethodSymbol? getter, Compilation compilation)
+    private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_changesReceiver = new();
+
+    // Whether the get accessor changes the instance it runs on. An accessor is not a device function and has no managed
+    // version that reports its own accesses, so the call that reads the property reports the receiver for what the body does
+    // to it. The body is scanned for what it may do: assign, step or pass by ref or out a field of its struct (a captured
+    // parameter of a primary constructor is one, and so is this), a field of a field that is a value, a property of its
+    // struct whose setter is not readonly, a ref to one of these, a call of a method that is not readonly on one of these
+    // (or an extension with a ref receiver), and a read of a getter that does the same. What it cannot see is not reported
+    // (the getter of another assembly or compilation, a call through a delegate); see the not-reported list of the pull request
+    private static bool MayChangeReceiver(IMethodSymbol? getter, Compilation compilation) =>
+        getter is { IsReadOnly: false, IsStatic: false, ContainingType.IsValueType: true } &&
+        MayChangeReceiver(getter.OriginalDefinition, compilation, new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default));
+
+    private static bool MayChangeReceiver(IMethodSymbol getter, Compilation compilation, HashSet<IMethodSymbol> visiting)
     {
-        if (getter is not { IsReadOnly: false, IsStatic: false, ContainingType: { IsValueType: true } type } ||
-            getter.DeclaringSyntaxReferences.IsEmpty)
+        if (getter.DeclaringSyntaxReferences.IsEmpty)
         {
             return false;
         }
 
+        var cache = s_changesReceiver.For(compilation);
+        if (cache.TryGetValue(getter, out var known))
+        {
+            return known;
+        }
+
+        // A getter that reads itself again (through another getter) is decided by the rest of its body
+        if (!visiting.Add(getter))
+        {
+            return false;
+        }
+
+        var changes = ScanForChangesToThis(getter, compilation, visiting);
+        visiting.Remove(getter);
+        if (visiting.Count == 0)
+        {
+            cache[getter] = changes;
+        }
+
+        return changes;
+    }
+
+    private static bool ScanForChangesToThis(IMethodSymbol getter, Compilation compilation, HashSet<IMethodSymbol> visiting)
+    {
+        var type = getter.ContainingType.OriginalDefinition;
         foreach (var reference in getter.DeclaringSyntaxReferences)
         {
             var syntax = reference.GetSyntax();
@@ -270,24 +304,22 @@ internal static class ManagedRaceAccess
             {
                 var changed = node switch
                 {
-                    AssignmentExpressionSyntax assignment => IsFieldOf(assignment.Left, type, model),
+                    AssignmentExpressionSyntax assignment => IsPartOfThis(assignment.Left, type, model),
                     PrefixUnaryExpressionSyntax
                     {
                         RawKind: (int)SyntaxKind.PreIncrementExpression or (int)SyntaxKind.PreDecrementExpression
-                    } prefix => IsFieldOf(prefix.Operand, type, model),
-                    PostfixUnaryExpressionSyntax postfix => IsFieldOf(postfix.Operand, type, model),
-                    ArgumentSyntax { RefKindKeyword.RawKind: not (int)SyntaxKind.None } argument =>
-                        IsFieldOf(argument.Expression, type, model),
-                    InvocationExpressionSyntax invocation => model.GetSymbol(invocation) is IMethodSymbol
+                    } prefix => IsPartOfThis(prefix.Operand, type, model),
+                    PostfixUnaryExpressionSyntax
                     {
-                        IsStatic: false,
-                        IsReadOnly: false,
-                        MethodKind: MethodKind.Ordinary
-                    } callee && SymbolEqualityComparer.Default.Equals(callee.ContainingType, type) &&
-                    invocation.Expression is IdentifierNameSyntax or MemberAccessExpressionSyntax
-                    {
-                        Expression: ThisExpressionSyntax
-                    },
+                        RawKind: (int)SyntaxKind.PostIncrementExpression or (int)SyntaxKind.PostDecrementExpression
+                    } postfix => IsPartOfThis(postfix.Operand, type, model),
+                    // ref and out, not in: an in argument is read
+                    ArgumentSyntax { RefKindKeyword.RawKind: (int)SyntaxKind.RefKeyword or (int)SyntaxKind.OutKeyword } argument =>
+                        IsPartOfThis(argument.Expression, type, model),
+                    RefExpressionSyntax reference2 => IsPartOfThis(reference2.Expression, type, model),
+                    InvocationExpressionSyntax invocation => CallChangesThis(invocation, type, model),
+                    IdentifierNameSyntax or MemberAccessExpressionSyntax =>
+                        ReadsChangingGetterOfThis(node, type, model, compilation, visiting),
                     _ => false
                 };
                 if (changed)
@@ -300,24 +332,108 @@ internal static class ManagedRaceAccess
         return false;
     }
 
-    // A field of the struct (written by its name or through this, in a chain of fields), or a parameter of its primary
-    // constructor that the struct captures
-    private static bool IsFieldOf(ExpressionSyntax expression, INamedTypeSymbol type, SemanticModel model)
+    // this, a field of the struct, a property of it with a setter that is not readonly, or a parameter of its primary
+    // constructor, possibly through fields that are values (a class that a field refers to is another object)
+    private static bool IsPartOfThis(ExpressionSyntax expression, INamedTypeSymbol type, SemanticModel model)
     {
-        while (expression is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } member &&
-               member.Expression is not ThisExpressionSyntax)
+        while (true)
         {
-            expression = member.Expression;
+            switch (expression)
+            {
+                case ParenthesizedExpressionSyntax parenthesized:
+                    expression = parenthesized.Expression;
+                    continue;
+                case PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } forgiving:
+                    expression = forgiving.Operand;
+                    continue;
+                case ThisExpressionSyntax:
+                    return true;
+                case MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } member
+                    when model.GetTypeSymbol(member.Expression) is { IsValueType: true } &&
+                         model.GetSymbol(member) is IFieldSymbol { IsStatic: false }:
+                    if (member.Expression is ThisExpressionSyntax)
+                    {
+                        return true;
+                    }
+
+                    expression = member.Expression;
+                    continue;
+                // A property of a field that is a value (Inner.P), or of this (this.P): its setter may change what holds it
+                case MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } property
+                    when model.GetSymbol(property) is IPropertySymbol { IsStatic: false, SetMethod.IsReadOnly: false }:
+                    if (property.Expression is ThisExpressionSyntax)
+                    {
+                        return true;
+                    }
+
+                    if (model.GetTypeSymbol(property.Expression) is not { IsValueType: true })
+                    {
+                        return false;
+                    }
+
+                    expression = property.Expression;
+                    continue;
+            }
+
+            return model.GetSymbol(expression) switch
+            {
+                IFieldSymbol { IsStatic: false } field => SameType(field.ContainingType, type),
+                IPropertySymbol { IsStatic: false, SetMethod.IsReadOnly: false } property =>
+                    SameType(property.ContainingType, type),
+                IParameterSymbol { ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.Constructor } ctor } =>
+                    SameType(ctor.ContainingType, type),
+                _ => false
+            };
+        }
+    }
+
+    // A call of a method that is not readonly on this (by its name or through this), on a field of it that is a value, or an
+    // extension whose receiver is a ref
+    private static bool CallChangesThis(InvocationExpressionSyntax invocation, INamedTypeSymbol type, SemanticModel model)
+    {
+        if (model.GetSymbol(invocation) is not IMethodSymbol method)
+        {
+            return false;
         }
 
-        return model.GetSymbol(expression) switch
+        if (method.ReducedFrom is { } extension)
         {
-            IFieldSymbol { IsStatic: false } field => SymbolEqualityComparer.Default.Equals(field.ContainingType, type),
-            IParameterSymbol { ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.Constructor } ctor } =>
-                SymbolEqualityComparer.Default.Equals(ctor.ContainingType, type),
-            _ => false
-        };
+            return extension.Parameters[0].RefKind == RefKind.Ref &&
+                   invocation.Expression is MemberAccessExpressionSyntax reducedAccess &&
+                   IsPartOfThis(reducedAccess.Expression, type, model);
+        }
+
+        if (method is not { IsStatic: false, IsReadOnly: false } callee)
+        {
+            return false;
+        }
+
+        return callee.MethodKind == MethodKind.Ordinary && callee.ContainingType.IsValueType &&
+               invocation.Expression switch
+               {
+                   IdentifierNameSyntax => SameType(callee.ContainingType, type),
+                   MemberAccessExpressionSyntax access => IsPartOfThis(access.Expression, type, model),
+                   _ => false
+               };
     }
+
+    // The name of a property of the struct whose getter changes it (this.Next, Next) where it is read
+    private static bool ReadsChangingGetterOfThis(SyntaxNode node, INamedTypeSymbol type, SemanticModel model,
+        Compilation compilation, HashSet<IMethodSymbol> visiting)
+    {
+        if (node is MemberAccessExpressionSyntax { Expression: not ThisExpressionSyntax } ||
+            node.Parent is MemberAccessExpressionSyntax parent && parent.Name == node)
+        {
+            return false;
+        }
+
+        return model.GetSymbol(node) is IPropertySymbol { IsStatic: false, GetMethod: { } other } property &&
+               SameType(property.ContainingType, type) && !other.IsReadOnly &&
+               MayChangeReceiver(other.OriginalDefinition, compilation, visiting);
+    }
+
+    private static bool SameType(INamedTypeSymbol? left, INamedTypeSymbol right) =>
+        left is not null && SymbolEqualityComparer.Default.Equals(left.OriginalDefinition, right.OriginalDefinition);
 
     // A location that C# does not let a method change, so that a call of a method that is not readonly works on a copy
     // of it: an in or ref readonly reference, a ref readonly local or return, an element of a ReadOnlySpan, a readonly
@@ -341,6 +457,9 @@ internal static class ManagedRaceAccess
                                                              conditional.WhenFalse is { } whenFalse &&
                                                              IsReadOnlyLocation(whenFalse),
         IImplicitIndexerReferenceOperation { Instance.Type.Name: "ReadOnlySpan" } => true,
+        // this in a readonly member (or a readonly struct) cannot be passed by ref: a call that changes it works on a copy
+        IInstanceReferenceOperation { ReferenceKind: InstanceReferenceKind.ContainingTypeInstance } instance =>
+            instance.SemanticModel?.GetEnclosingSymbol(instance.Syntax.SpanStart) is IMethodSymbol { IsReadOnly: true },
         _ => false
     };
 

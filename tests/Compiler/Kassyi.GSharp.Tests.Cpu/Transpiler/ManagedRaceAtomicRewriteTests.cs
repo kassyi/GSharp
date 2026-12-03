@@ -52,6 +52,29 @@ public class ManagedRaceAtomicRewriteTests
         Assert.Contains(", true, false,", compare);
     }
 
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ManagedVersion_VolatileWithTheLocationNamed_ReportsTheLocation()
+    {
+        var read = Normalize(Generate("VolatileReadNamed"));
+        var write = Normalize(Generate("VolatileWriteNamed"));
+
+        Assert.Contains("location: in global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_read_ref(in a[0],", read);
+        Assert.Contains("location: ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref a[0],", write);
+    }
+
+    // The value of ??= has the type that the right side converts to: byte for a constant, object for the anonymous type
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ManagedVersion_CoalesceValue_HasTheConvertedTypeOfTheAssignment()
+    {
+        var constant = Normalize(Generate("CoalesceConstant"));
+        var anonymous = Normalize(Generate("CoalesceAnonymous"));
+
+        Assert.Contains(", byte>(", constant);
+        Assert.Contains(", object>(", anonymous);
+    }
+
     private static string Generate(string name)
     {
         var type = s_compilation.GetTypeByMetadataName("ManagedRaceAtomicRewriteCases.Functions") ??
@@ -65,6 +88,25 @@ public class ManagedRaceAtomicRewriteTests
     }
 
     // One line, one space between tokens
-    private static string Normalize(string source) =>
-        string.Join(' ', source.Split([' ', '\r', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries));
+    private static string Normalize(string source)
+    {
+        var builder = new System.Text.StringBuilder();
+        foreach (var range in source.AsSpan().SplitAny(" \r\n\t"))
+        {
+            var token = source.AsSpan(range);
+            if (token.IsEmpty)
+            {
+                continue;
+            }
+
+            if (builder.Length > 0)
+            {
+                builder.Append(' ');
+            }
+
+            builder.Append(token);
+        }
+
+        return builder.ToString();
+    }
 }

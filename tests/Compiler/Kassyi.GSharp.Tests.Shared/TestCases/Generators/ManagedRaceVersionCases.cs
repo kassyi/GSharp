@@ -10,6 +10,24 @@ public struct OutPair
     public int Y;
 }
 
+// A readonly member that calls a getter which changes the struct: C# works on a copy, so this cannot be passed by ref
+public partial struct HitCounter
+{
+    public int Hits;
+
+    public int NextHit
+    {
+        get
+        {
+            Hits++;
+            return Hits;
+        }
+    }
+
+    [GpuDeviceFunction]
+    public readonly int TwiceHit() => this.NextHit * 2;
+}
+
 public static unsafe partial class Functions
 {
     // The fields of an out struct are assigned one by one: the copy must not pass them by ref before that
@@ -28,7 +46,8 @@ public static unsafe partial class Functions
     public static void OutKernel(int[] output, int?[] values)
     {
         Fill(out OutPair p);
-        output[ThreadIndex.X] = p.X + p.Y + Pick(values);
+        HitCounter counter = default;
+        output[ThreadIndex.X] = p.X + p.Y + Pick(values) + counter.TwiceHit();
     }
 
     [GpuDeviceFunction]

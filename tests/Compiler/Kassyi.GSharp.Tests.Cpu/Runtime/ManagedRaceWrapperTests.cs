@@ -293,10 +293,30 @@ public class ManagedRaceWrapperTests
 
         first.Dispose();
         int[] array = [1];
-        _ = ManagedGpuContext.__gsharp_race_load(in array[0], 0);
+        var handle = GCHandle.Alloc(array, GCHandleType.Pinned);
+        try
+        {
+            _ = ManagedGpuContext.__gsharp_race_load(in array[0], 0);
 
-        Assert.Single(second.Reports);
-        Assert.Throws<InvalidOperationException>(ManagedRaceCapture.Begin);
+            // The report of this array, whichever other report the process makes
+            Assert.Single(second.Reports, report => report.Address == handle.AddrOfPinnedObject());
+        }
+        finally
+        {
+            handle.Free();
+        }
+
+        // A third capture is refused while the second is set; one that is returned all the same is disposed, so that it
+        // cannot stay set for the tests that follow
+        ManagedRaceCapture? stray = null;
+        try
+        {
+            Assert.Throws<InvalidOperationException>(() => stray = ManagedRaceCapture.Begin());
+        }
+        finally
+        {
+            stray?.Dispose();
+        }
     }
 
     // Without a capture the entries only run: nothing is collected and nothing fails
