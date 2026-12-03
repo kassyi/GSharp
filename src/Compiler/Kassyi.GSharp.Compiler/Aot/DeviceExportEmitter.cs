@@ -168,6 +168,10 @@ internal static class DeviceExportEmitter
         }
     }
 
+    /// <summary>The reason that the record of a struct in a cycle of bodies is failed.</summary>
+    public const string CycleOfBodiesMessage =
+        "the struct is in a cycle of structs whose getters, constructors or conversions create each other; a device code export cannot record the bodies of such a cycle yet";
+
     // The text of one struct for one dialect: the definitions of the unrecorded structs that its definition or its
     // Dispose names (directly or through them), then its own definition; its Dispose; the includes of all of them
     private static StructDialectText ComposeStructText(INamedTypeSymbol type, StructSourceCollector collector,
@@ -207,6 +211,15 @@ internal static class DeviceExportEmitter
         own.Includes
             .AsStackEnumerable()
             .AddTo(includes);
+
+        // [WHY] The record has no place for the bodies of a struct of a cycle of bodies (getters, constructors or
+        // conversions that create each other): its text only declares them, so it is failed, and the consumer states
+        // why where it uses the struct (GSH0089) instead of failing in the C++ build
+        if (own.DeferredText.Length > 0)
+        {
+            failed = true;
+            internalError = internalError.Length > 0 ? internalError : CycleOfBodiesMessage;
+        }
 
         return new StructDialectText(definition.ToString(), dispose, failed, StructTranspiler.ToIncludes(includes),
             kept.ToImmutable().AsEquatableArray(), internalError);

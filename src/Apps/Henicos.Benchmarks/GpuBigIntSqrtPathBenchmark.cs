@@ -17,7 +17,7 @@ namespace Henicos.Benchmarks;
 /// For a <c>2r</c>-word radicand with MSB set, <c>GpuBigIntDivRem.Sqrt</c> runs <c>SqrtFloor</c> with
 /// <c>n = r + 1</c> top words and <c>m = ceil(r / 2)</c> margin words (<c>GpuBigIntDivRem.SqrtFloorMarginWords(r)</c>).
 /// In the mega-kernel path, the Newton product width is <c>maxOutWords = 4(r + 1) + 3 * ceil(r / 2)</c> words, and
-/// the 2-prime NTT transform length is <c>M = 2^ceil(log2(2 * maxOutWords))</c>.
+/// the 3-prime NTT transform length of 32-bit digits is <c>M = 2^ceil(log2(maxOutWords))</c>.
 /// </para>
 /// <para>
 /// Each case times the whole <c>Sqrt</c> call, end to end: the products, the correction and the shifts around the
@@ -25,7 +25,7 @@ namespace Henicos.Benchmarks;
 /// </para>
 /// <para>
 /// The 20 measured <see cref="RootWords"/> values are the pairs <c>(r, r + 1)</c> bracketing the 10 doubling
-/// boundaries from <c>M = 512</c> (<c>r = 45</c>) to <c>M = 524288</c> (<c>r = 23831</c>):
+/// boundaries from <c>M = 256</c> (<c>r = 45</c>) to <c>M = 262144</c> (<c>r = 23831</c>):
 /// <c>(45, 46)</c>, <c>(92, 93)</c>, <c>(185, 186)</c>, <c>(371, 372)</c>, <c>(744, 745)</c>,
 /// <c>(1488, 1489)</c>, <c>(2978, 2979)</c>, <c>(5956, 5957)</c>, <c>(11914, 11915)</c>, <c>(23830, 23831)</c>.
 /// </para>
@@ -86,16 +86,16 @@ public class GpuBigIntSqrtPathBenchmark : IDisposable
     internal static int ThresholdWordsFor(bool megaKernel) => megaKernel ? int.MaxValue : 0;
 
     /// <summary>
-    /// Computes the mega-kernel 2-prime NTT transform length <c>M</c> for a root of <paramref name="rootWords"/>
-    /// words with the helpers <c>GpuMath</c> itself uses: <c>SqrtFloor</c> passes the top <c>r + 1</c> words and
-    /// <c>SqrtFloorMarginWords(r)</c> margin words to <c>InverseSqrtMega</c>.
+    /// Computes the mega-kernel 3-prime NTT transform length <c>M</c> (32-bit digits) for a root of
+    /// <paramref name="rootWords"/> words with the helpers <c>GpuMath</c> itself uses: <c>SqrtFloor</c> passes the top
+    /// <c>r + 1</c> words and <c>SqrtFloorMarginWords(r)</c> margin words to <c>InverseSqrtMega</c>.
     /// </summary>
     internal static int MegaKernelTransformLength(int rootWords)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(rootWords, 1);
         var marginWords = GpuBigIntDivRem.SqrtFloorMarginWords(rootWords);
         var maxOutWords = CooperativeMegaKernelLauncher.InverseSqrtMegaProductWords(rootWords + 1, marginWords);
-        return CooperativeMegaKernelLauncher.TransformLengthFor(maxOutWords);
+        return CooperativeMegaKernelLauncher.TransformLengthFor32(maxOutWords);
     }
 
     [GlobalSetup]

@@ -6,7 +6,8 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 /// <summary>
 /// Resolves cooperative launch block sizes via <see cref="CooperativeLaunchOccupancy"/> and orchestrates the
-/// 2-prime NTT cooperative mega-kernel launches for <see cref="KernelAdvancedMathHandler"/>.
+/// NTT cooperative mega-kernel launches for <see cref="KernelAdvancedMathHandler"/>: three primes of 32-bit digits for
+/// the inverse square root and the reciprocal, two primes of 16-bit digits for the modular exponentiation.
 /// </summary>
 internal static class CooperativeMegaKernelLauncher
 {
@@ -42,6 +43,7 @@ internal static class CooperativeMegaKernelLauncher
 
         var shape = PrepareLaunchShape(
             workspace,
+            NttWorkspaceBuffers.MegaKernelResidueCount32,
             maxOutWords,
             static () => GpuBigIntSqrtKernels.ResolveInverseSqrtNewtonRaphsonMegaKernel(),
             InverseSqrtKernelName);
@@ -58,7 +60,8 @@ internal static class CooperativeMegaKernelLauncher
 
         // The kernel resolves carries in chunks of one launch block, so the block size also sizes the block carries.
         using var buffers = new NttWorkspaceBuffers(
-            workspace, maxOutWords, maxOutWords, (int)shape.BlockDim, handler);
+            workspace, NttWorkspaceBuffers.MegaKernelResidueCount32, maxOutWords, maxOutWords, (int)shape.BlockDim,
+            handler);
         using var carryBuffer = workspace.RentTemp(2); // long array for carry
 
         KernelAdvancedMathHandler.ThrowIfBlockCarriesTooSmall(buffers.BlockCarries.NumWords, maxOutWords,
@@ -90,6 +93,7 @@ internal static class CooperativeMegaKernelLauncher
 
         var shape = PrepareLaunchShape(
             workspace,
+            NttWorkspaceBuffers.MegaKernelResidueCount32,
             maxOutWords,
             static () => GpuBigIntDivRemKernels.ResolveReciprocalNewtonRaphsonMegaKernel(),
             ReciprocalKernelName);
@@ -104,7 +108,8 @@ internal static class CooperativeMegaKernelLauncher
 
         // The kernel resolves carries in chunks of one launch block, so the block size also sizes the block carries.
         using var buffers = new NttWorkspaceBuffers(
-            workspace, maxOutWords, maxOutWords, (int)shape.BlockDim, handler);
+            workspace, NttWorkspaceBuffers.MegaKernelResidueCount32, maxOutWords, maxOutWords, (int)shape.BlockDim,
+            handler);
         using var carryBuffer = workspace.RentTemp(2);
 
         KernelAdvancedMathHandler.ThrowIfBlockCarriesTooSmall(buffers.BlockCarries.NumWords, maxOutWords,
@@ -197,13 +202,15 @@ internal static class CooperativeMegaKernelLauncher
 
     /// <summary>
     /// Looks up the largest fitting block size that <see cref="ResolveCooperativeBlockDim"/> chose for the mega-kernel
-    /// of a product of <paramref name="requiredLen"/> words under the current
+    /// of <paramref name="residueCount"/> residue columns for a product of <paramref name="requiredLen"/> words under
+    /// the current
     /// <see cref="CandidateBlockSizesOverride"/>. When the override lists several candidates,
     /// <see cref="ChooseBlockDim"/> may still launch a smaller one.
     /// </summary>
     internal static bool TryGetCachedOverrideBlockSize(
         GpuWorkspace workspace,
         Func<IntPtr> resolveFunction,
+        int residueCount,
         int requiredLen,
         out int blockSize)
     {
@@ -215,7 +222,7 @@ internal static class CooperativeMegaKernelLauncher
         }
 
         using var scope = new GpuKernelLoader.CudaContextScope(workspace.IsolatedContext.Handle);
-        var sharedMemBytes = ComputeMegaKernelSharedMemoryBytes(TransformLengthFor(requiredLen));
+        var sharedMemBytes = ComputeMegaKernelSharedMemoryBytes(TransformLengthFor(residueCount, requiredLen));
         return state.BlockSizes.TryGetValue(OverrideKey(workspace, resolveFunction(), sharedMemBytes), out blockSize);
     }
 
@@ -295,17 +302,43 @@ internal static class CooperativeMegaKernelLauncher
         ModPowMegaProductWords(numberOfWords, ModPowMegaTargetBits(numberOfWords));
 
     /// <summary>
-    /// The transform length for a product of <paramref name="requiredLen"/> words: the power of two that holds its
-    /// <c>2 * requiredLen</c> 16-bit coefficients (used by cooperative 2-prime MegaKernels).
+    /// The most words a product of a mega-kernel can have. Both transform lengths stop at this size, which is also
+    /// what the exactness of the 32-bit digits needs: <c>MaxProductWords * (2^32 - 1)^2</c> is below the product of
+    /// the three NTT primes, so every coefficient of a product of at most this many words is recovered exactly.
     /// </summary>
-    /// <exception cref="ArgumentException">The product needs more than <c>2^25</c> coefficients.</exception>
-    internal static int TransformLengthFor(int requiredLen)
+    internal const int MaxProductWords = 1 << 24;
+
+    /// <summary>
+    /// The transform length of a mega-kernel that transforms <paramref name="residueCount"/> residue columns, for a
+    /// product of <paramref name="requiredLen"/> words: <see cref="TransformLengthFor16"/> for
+    /// <see cref="NttWorkspaceBuffers.MegaKernelResidueCount16"/> (modular exponentiation) and
+    /// <see cref="TransformLengthFor32"/> for <see cref="NttWorkspaceBuffers.MegaKernelResidueCount32"/> (inverse
+    /// square root and reciprocal).
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="residueCount"/> is neither of the two.</exception>
+    /// <exception cref="ArgumentException">The product has more than <see cref="MaxProductWords"/> words.</exception>
+    internal static int TransformLengthFor(int residueCount, int requiredLen) => residueCount switch
     {
-        const int MaxNttTransformLength = 1 << 25;
-        if (requiredLen > (MaxNttTransformLength >> 1))
+        NttWorkspaceBuffers.MegaKernelResidueCount16 => TransformLengthFor16(requiredLen),
+        NttWorkspaceBuffers.MegaKernelResidueCount32 => TransformLengthFor32(requiredLen),
+        _ => throw new ArgumentOutOfRangeException(
+            nameof(residueCount),
+            residueCount,
+            $"A mega-kernel transforms {NttWorkspaceBuffers.MegaKernelResidueCount16} or " +
+            $"{NttWorkspaceBuffers.MegaKernelResidueCount32} residue columns.")
+    };
+
+    /// <summary>
+    /// The transform length for a product of <paramref name="requiredLen"/> words of 16-bit digits over two primes
+    /// (the modular exponentiation mega-kernel): the power of two that holds its <c>2 * requiredLen</c> coefficients.
+    /// </summary>
+    /// <exception cref="ArgumentException">The product has more than <see cref="MaxProductWords"/> words.</exception>
+    internal static int TransformLengthFor16(int requiredLen)
+    {
+        if (requiredLen > MaxProductWords)
         {
             throw new ArgumentException(
-                $"NTT transform length exceeds the maximum supported limit of 2^25 ({MaxNttTransformLength} " +
+                $"NTT transform length exceeds the maximum supported limit of 2^25 ({MaxProductWords * 2} " +
                 "elements, up to 2^23 words per operand) due to the 2-adicity limit (25) of the NTT primes. " +
                 $"Required convolution words: {requiredLen}.",
                 nameof(requiredLen));
@@ -313,6 +346,33 @@ internal static class CooperativeMegaKernelLauncher
 
         var m = 1;
         while (m < requiredLen * 2)
+        {
+            m *= 2;
+        }
+
+        return m;
+    }
+
+    /// <summary>
+    /// The transform length for a product of <paramref name="requiredLen"/> words of 32-bit digits over three primes
+    /// (the inverse square root and reciprocal mega-kernels): the smallest power of two that holds its
+    /// <paramref name="requiredLen"/> coefficients, and at least 2 (a transform of one point has no stage, and the row
+    /// function shifts by one less than the base-2 logarithm of the row length).
+    /// </summary>
+    /// <exception cref="ArgumentException">The product has more than <see cref="MaxProductWords"/> words.</exception>
+    internal static int TransformLengthFor32(int requiredLen)
+    {
+        if (requiredLen > MaxProductWords)
+        {
+            throw new ArgumentException(
+                $"NTT transform length exceeds the maximum supported limit of 2^24 ({MaxProductWords} elements, " +
+                "32-bit digits over three primes) of the mega-kernel products. " +
+                $"Required convolution words: {requiredLen}.",
+                nameof(requiredLen));
+        }
+
+        var m = 2;
+        while (m < requiredLen)
         {
             m *= 2;
         }
@@ -348,17 +408,19 @@ internal static class CooperativeMegaKernelLauncher
 
     /// <summary>
     /// Computes the dynamic shared memory size, block size (via <see cref="ChooseBlockDim"/>), and clamped grid size
-    /// for launching a mega-kernel on a product of <paramref name="requiredLen"/> words.
+    /// for launching a mega-kernel of <paramref name="residueCount"/> residue columns on a product of
+    /// <paramref name="requiredLen"/> words.
     /// </summary>
     internal static LaunchShape PrepareLaunchShape(
         GpuWorkspace workspace,
+        int residueCount,
         int requiredLen,
         Func<IntPtr> resolveFunction,
         string kernelName,
         int? smCount = null)
     {
         var effectiveSmCount = smCount ?? workspace.DeviceSmCount;
-        var transformLength = TransformLengthFor(requiredLen);
+        var transformLength = TransformLengthFor(residueCount, requiredLen);
         var sharedMemBytes = ComputeMegaKernelSharedMemoryBytes(transformLength);
         var largestFitting = ResolveCooperativeBlockDim(workspace, resolveFunction, kernelName, sharedMemBytes);
         var overrideCandidates = CandidateBlockSizesOverride;
@@ -370,8 +432,7 @@ internal static class CooperativeMegaKernelLauncher
         // block size rule sees the points of one column (measured: the rule on the points of both columns is no
         // faster), and only the grid counts the columns, with at least one block for each.
         var blockDim = ChooseBlockDim(transformLength, effectiveSmCount, largestFitting, candidates);
-        var gridDim = ComputeClampedGridDim(
-            NttWorkspaceBuffers.ResidueCount, transformLength, blockDim, effectiveSmCount);
+        var gridDim = ComputeClampedGridDim(residueCount, transformLength, blockDim, effectiveSmCount);
         return new LaunchShape(blockDim, gridDim, sharedMemBytes);
     }
 
@@ -400,9 +461,10 @@ internal static class CooperativeMegaKernelLauncher
             Ntt = new GpuBigIntSqrtKernels.AotContexts.Ntt
             {
                 TransformLength = buffers.TransformLength,
-                ResidueCount = NttWorkspaceBuffers.ResidueCount,
+                ResidueCount = buffers.ResidueCount,
                 InverseLength1 = buffers.InverseLength1,
                 InverseLength2 = buffers.InverseLength2,
+                InverseLength3 = buffers.InverseLength3,
                 TwiddleFactors = new GpuBigIntSqrtKernels.AotContexts.TwiddleFactor
                 {
                     Forward = buffers.Twiddle.Forward,
@@ -448,9 +510,10 @@ internal static class CooperativeMegaKernelLauncher
             Ntt = new GpuBigIntDivRemKernels.AotContexts.Ntt
             {
                 TransformLength = buffers.TransformLength,
-                ResidueCount = NttWorkspaceBuffers.ResidueCount,
+                ResidueCount = buffers.ResidueCount,
                 InverseLength1 = buffers.InverseLength1,
                 InverseLength2 = buffers.InverseLength2,
+                InverseLength3 = buffers.InverseLength3,
                 TwiddleFactors = new GpuBigIntDivRemKernels.AotContexts.TwiddleFactor
                 {
                     Forward = buffers.Twiddle.Forward,
@@ -481,7 +544,8 @@ internal static class CooperativeMegaKernelLauncher
         uint blockDimX,
         uint sharedMemBytes)
     {
-        NttWorkspaceBuffers.ThrowIfUnsupportedResidueCount(ctx.Ntt.ResidueCount);
+        NttWorkspaceBuffers.ThrowIfUnsupportedResidueCount(
+            ctx.Ntt.ResidueCount, NttWorkspaceBuffers.MegaKernelResidueCount32);
         workspace.RecordInverseSqrtMegaLaunchShape(blockDimX, gridDimX, sharedMemBytes);
         GpuBigIntSqrtKernels.LaunchInverseSqrtNewtonRaphsonMegaKernelPtr(
             ctx,
@@ -496,7 +560,8 @@ internal static class CooperativeMegaKernelLauncher
         uint blockDimX,
         uint sharedMemBytes)
     {
-        NttWorkspaceBuffers.ThrowIfUnsupportedResidueCount(ctx.Ntt.ResidueCount);
+        NttWorkspaceBuffers.ThrowIfUnsupportedResidueCount(
+            ctx.Ntt.ResidueCount, NttWorkspaceBuffers.MegaKernelResidueCount32);
         workspace.RecordReciprocalMegaLaunchShape(blockDimX, gridDimX, sharedMemBytes);
         GpuBigIntDivRemKernels.LaunchReciprocalNewtonRaphsonMegaKernelPtr(
             ctx,

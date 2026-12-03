@@ -1,5 +1,3 @@
-using System.Collections.Concurrent;
-
 namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 /// <summary>
@@ -20,11 +18,8 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
     // failure.
     private const int SqrtCorrectionMaxSteps = 4;
 
-    // The twiddle factors of the 2-prime NTT per CUDA context and transform length. Device memory belongs to the
-    // context it was allocated in, and this handler serves every workspace, isolated contexts included, so the key
-    // holds the number of the context the upload allocates in (0 in CPU fallback mode, where the pointers are host
-    // addresses).
-    private readonly ConcurrentDictionary<(long ContextId, int Length), Lazy<TwiddleCache>> _twiddleCache = new();
+    // The twiddle factors of the cooperative NTT, kept per CUDA context, transform length and residue count.
+    internal NttTwiddleCache Twiddles { get; } = new();
 
     /// <inheritdoc />
     public void Mul(GpuWorkspace workspace, GpuBigUInt leftOperand, uint rightOperand,
@@ -271,14 +266,15 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
 
         var outWords = CooperativeMegaKernelLauncher.ModPowMegaProductWords(n, targetBits);
         var requiredLen = outWords;
-        var transformLength = CooperativeMegaKernelLauncher.TransformLengthFor(requiredLen);
+        var transformLength = CooperativeMegaKernelLauncher.TransformLengthFor16(requiredLen);
         ThrowIfStridedColumnBlockDimTooSmall(blockDim, transformLength);
         ThrowIfModPowBlockDimDoesNotFit(
             workspace, blockDim, CooperativeMegaKernelLauncher.ComputeMegaKernelSharedMemoryBytes(transformLength));
 
         // The kernel resolves carries in chunks of one launch block (blockDim threads), not of a fixed size.
         using var buffers = new NttWorkspaceBuffers(
-            workspace, requiredLen, outWords, (int)blockDim, this, rentsModulusSlot: true);
+            workspace, NttWorkspaceBuffers.MegaKernelResidueCount16, requiredLen, outWords, (int)blockDim, this,
+            rentsModulusSlot: true);
         using var iteration = ModPowIterationBuffers.Rent(workspace, outWords, n);
 
         // The kernel resolves the carries of its products (at most outWords words) in chunks of one launch block.
@@ -315,7 +311,7 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
             Ntt = new GpuBigIntDivRemKernels.AotContexts.Ntt
             {
                 TransformLength = buffers.TransformLength,
-                ResidueCount = NttWorkspaceBuffers.ResidueCount,
+                ResidueCount = buffers.ResidueCount,
                 InverseLength1 = buffers.InverseLength1,
                 InverseLength2 = buffers.InverseLength2,
                 TwiddleFactors = new GpuBigIntDivRemKernels.AotContexts.TwiddleFactor
@@ -346,7 +342,8 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         ref GpuBigIntDivRemKernels.AotContexts.ModPowNtt ctx,
         int totalWords, uint gridDim, uint blockDim, uint sharedMemBytes)
     {
-        NttWorkspaceBuffers.ThrowIfUnsupportedResidueCount(ctx.Core.Ntt.ResidueCount);
+        NttWorkspaceBuffers.ThrowIfUnsupportedResidueCount(
+            ctx.Core.Ntt.ResidueCount, NttWorkspaceBuffers.MegaKernelResidueCount16);
         const int ChunkWords = 8;
         for (int start = 0; start < totalWords; start += ChunkWords)
         {
@@ -373,114 +370,6 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
             status?.EndRead();
             GpuKernelLoader.ThrowIfDeviceError();
         }
-    }
-
-    // --- 2-prime cooperative MegaKernel support ---
-
-    // The twiddle tables of one transform length: the table of each prime (as many words as the length), back to
-    // back in prime order, forward and inverse
-    internal sealed class TwiddleCache
-    {
-        public GSharpArrayProxy Forward { get; init; }
-        public GSharpArrayProxy Inverse { get; init; }
-    }
-
-    /// <summary>
-    /// Returns the twiddle factors of transform length <paramref name="m"/> in the context current for this thread,
-    /// uploading them through <paramref name="workspace"/> the first time; a failed upload is not kept.
-    /// </summary>
-    internal TwiddleCache GetOrCreateTwiddleFactors(GpuWorkspace workspace, int m)
-    {
-        var key = (CudaModuleCache.CurrentContextId, m);
-        var lazy = _twiddleCache.GetOrAdd(key, k => new Lazy<TwiddleCache>(() =>
-        {
-            var (dForward, dInverse) = UploadTwiddles(workspace, k.Length, NttWorkspaceBuffers.ResidueCount);
-            workspace.Provider.SynchronizeStream(workspace.Stream);
-
-            var words = NttWorkspaceBuffers.ResidueCount * k.Length;
-            return new TwiddleCache
-            {
-                Forward = new GSharpArrayProxy(dForward, words),
-                Inverse = new GSharpArrayProxy(dInverse, words)
-            };
-        }));
-
-        try
-        {
-            return lazy.Value;
-        }
-        catch
-        {
-            // Lazy keeps the exception; drop it so that the next call uploads again
-            _twiddleCache.TryRemove(new KeyValuePair<(long, int), Lazy<TwiddleCache>>(key, lazy));
-            throw;
-        }
-    }
-
-    /// <summary>
-    /// Forgets the twiddle factors of the context numbered <paramref name="contextId"/>, which is being destroyed; its
-    /// device memory goes with the context.
-    /// </summary>
-    internal void ForgetContext(long contextId)
-    {
-        foreach (var key in _twiddleCache.Keys)
-        {
-            if (key.ContextId == contextId)
-            {
-                _twiddleCache.TryRemove(key, out _);
-            }
-        }
-    }
-
-    /// <summary>
-    /// The number of transform lengths with twiddle factors kept for the context numbered
-    /// <paramref name="contextId"/>.
-    /// </summary>
-    internal int CountTwiddleFactors(long contextId)
-    {
-        var count = 0;
-        foreach (var key in _twiddleCache.Keys)
-        {
-            if (key.ContextId == contextId)
-            {
-                count++;
-            }
-        }
-
-        return count;
-    }
-
-    private static (IntPtr Forward, IntPtr Inverse) UploadTwiddles(GpuWorkspace workspace, int m, int residueCount)
-    {
-        var words = residueCount * m;
-        var forward = new uint[words];
-        var inverse = new uint[words];
-
-        for (var residue = 0; residue < residueCount; residue++)
-        {
-            var spec = Ntt35ConvolutionLauncher.PrimeModulusSpec.All[residue];
-            var prime = spec.Prime;
-            var w = Ntt35ConvolutionLauncher.PrimeModulusSpec.ModPowScalar(
-                spec.PrimitiveRoot, (prime - 1u) / (uint)m, prime);
-            var iw = Ntt35ConvolutionLauncher.PrimeModulusSpec.ModPowScalar(w, prime - 2u, prime);
-
-            ulong currentWeight = 1;
-            ulong currentInverseWeight = 1;
-            var tableStart = residue * m;
-            for (var i = 0; i < m; i++)
-            {
-                forward[tableStart + i] = (uint)currentWeight;
-                inverse[tableStart + i] = (uint)currentInverseWeight;
-                currentWeight = (currentWeight * w) % prime;
-                currentInverseWeight = (currentInverseWeight * iw) % prime;
-            }
-        }
-
-        var dForward = workspace.Provider.AllocateMemory(words);
-        var dInverse = workspace.Provider.AllocateMemory(words);
-        workspace.Provider.CopyHostToDevice(dForward, forward, words, workspace.Stream);
-        workspace.Provider.CopyHostToDevice(dInverse, inverse, words, workspace.Stream);
-        return (dForward, dInverse);
     }
 
     // --- Shared helpers ---

@@ -63,7 +63,8 @@ internal static class DeviceFunctionRecords
         var prefix = 0;
         foreach (var part in structs.Definitions)
         {
-            prefix += part.Text.Length;
+            // The bodies of a struct of a cycle (DeferredText) are written in front of the method as well
+            prefix += part.Text.Length + part.DeferredText.Length;
         }
 
         foreach (var part in structs.Disposes)

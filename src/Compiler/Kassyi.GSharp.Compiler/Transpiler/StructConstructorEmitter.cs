@@ -53,7 +53,8 @@ internal static class StructConstructorEmitter
     /// Writes the factory function of each emitted constructor of <paramref name="structSym"/> declared in this
     /// compilation, a constructor chained to by <c>: this(...)</c> before the constructor that chains to it.
     /// </summary>
-    public static void WriteStructConstructors(INamedTypeSymbol structSym, ref TranspileContext context)
+    public static void WriteStructConstructors(INamedTypeSymbol structSym, ref TranspileContext context,
+        StructBodyPlacement placement = StructBodyPlacement.Inline)
     {
         var compilation = context.Query.SemanticModel.Compilation;
         var ordered = ImmutableArray.CreateBuilder<(IMethodSymbol Constructor, SyntaxNode Declaration)>();
@@ -66,7 +67,7 @@ internal static class StructConstructorEmitter
 
         foreach (var (constructor, declaration) in ordered)
         {
-            WriteStructConstructor(structSym, constructor, declaration, ref context);
+            WriteStructConstructor(structSym, constructor, declaration, placement, ref context);
         }
 
         void VisitConstructor(IMethodSymbol constructor)
@@ -142,20 +143,22 @@ internal static class StructConstructorEmitter
     // A primary constructor (declared by the type declaration) has no body and no initializer; its member
     // initializers also store the captured parameters and, in a record struct, the positional properties.
     private static void WriteStructConstructor(INamedTypeSymbol structSym, IMethodSymbol constructor,
-        SyntaxNode constructorDeclaration, ref TranspileContext context)
+        SyntaxNode constructorDeclaration, StructBodyPlacement placement, ref TranspileContext context)
     {
         if (constructorDeclaration is TypeDeclarationSyntax { ParameterList: { } primaryParameters })
         {
-            WriteStructConstructorCore(structSym, constructor, primaryParameters, null, ref context);
+            WriteStructConstructorCore(structSym, constructor, primaryParameters, null, placement, ref context);
         }
         else if (constructorDeclaration is ConstructorDeclarationSyntax declaration)
         {
-            WriteStructConstructorCore(structSym, constructor, declaration.ParameterList, declaration, ref context);
+            WriteStructConstructorCore(structSym, constructor, declaration.ParameterList, declaration, placement,
+                ref context);
         }
     }
 
     private static void WriteStructConstructorCore(INamedTypeSymbol structSym, IMethodSymbol constructor,
-        ParameterListSyntax parameterList, ConstructorDeclarationSyntax? declaration, ref TranspileContext context)
+        ParameterListSyntax parameterList, ConstructorDeclarationSyntax? declaration, StructBodyPlacement placement,
+        ref TranspileContext context)
     {
         var saved = SemanticModelSwitch.Enter(ref context, parameterList.SyntaxTree);
         var previousSelf = context.Emitter.StructSelf;
@@ -169,6 +172,13 @@ internal static class StructConstructorEmitter
             context.Emitter.Dialect.AppendType(ref context, structSym);
             context.Emitter.Writer.Append(' ').Append(GlobalCppNames.GetConstructorName(constructor));
             context.Visitor.Visit(parameterList);
+            if (placement == StructBodyPlacement.Declaration)
+            {
+                // The prototype of a constructor function of a struct of a cycle; the body follows the definitions
+                context.Emitter.Writer.AppendLine(";");
+                return;
+            }
+
             context.Emitter.Writer.Append(' ');
 
             using (context.Emitter.Writer.Scope())

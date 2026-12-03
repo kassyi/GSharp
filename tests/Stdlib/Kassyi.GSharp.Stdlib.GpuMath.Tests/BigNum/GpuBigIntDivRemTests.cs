@@ -894,7 +894,7 @@ public class GpuBigIntDivRemTests : IDisposable
 
         // The final correction must refresh Kept1 = T(ResultBuffer) before computing b * x.
         // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:ReciprocalNewtonRaphsonMegaKernel
-        //   `ExecuteNttTransformOperand(core, ops.ResultBuffer, resultWords, nttScratch.Kept1); ExecuteNttMultiplyKept(core, nttScratch.Kept1, nttScratch.Kept2, currentProduct, n + resultWords, chunkSize); int remainderWords` -> removed
+        //   `ExecuteNttTransformOperand32(core, ops.ResultBuffer, resultWords, nttScratch.Kept1); ExecuteNttMultiplyKept32(core, nttScratch.Kept1, nttScratch.Kept2, currentProduct, n + resultWords, chunkSize); int remainderWords` -> removed
         // input: ReciprocalMega_HandBuiltGuessWithoutIterations_IsCorrectedToExactFloor
         AssertExactReciprocal(b, TargetBits, gpuX.ToBigInteger());
     }
@@ -922,7 +922,7 @@ public class GpuBigIntDivRemTests : IDisposable
 
         // The final correction must refresh Kept1 = T(ResultBuffer) on the default-iteration path too.
         // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:ReciprocalNewtonRaphsonMegaKernel
-        //   `ExecuteNttTransformOperand(core, ops.ResultBuffer, resultWords, nttScratch.Kept1); ExecuteNttMultiplyKept(core, nttScratch.Kept1, nttScratch.Kept2, currentProduct, n + resultWords, chunkSize); int remainderWords` -> removed
+        //   `ExecuteNttTransformOperand32(core, ops.ResultBuffer, resultWords, nttScratch.Kept1); ExecuteNttMultiplyKept32(core, nttScratch.Kept1, nttScratch.Kept2, currentProduct, n + resultWords, chunkSize); int remainderWords` -> removed
         // input: b = 13, targetBits = 1008 (default 5 iterations)
         AssertExactReciprocal(b, TargetBits, gpuX.ToBigInteger());
         // The witness needs the default count of 5: with 6 the last refresh is no longer stale when it matters.

@@ -22,6 +22,7 @@ public struct Ntt
     public int ResidueCount;
     public uint InverseLength1;
     public uint InverseLength2;
+    public uint InverseLength3;
     public BufferContext Buffers;
     public TwiddleFactorContext TwiddleFactors;
 }
@@ -61,12 +62,13 @@ public struct Ntt
     public int ResidueCount;
     public uint InverseLength1;
     public uint InverseLength2;
+    public uint InverseLength3;
     public BufferContext Buffers;
     public TwiddleFactorContext TwiddleFactors;
 }
 ```
 
-`ResidueCount` is the number of residue columns (primes) that each transform of a Newton-Raphson mega-kernel runs in one pass (2 for the dual-prime products). `InverseLength1` and `InverseLength2` are `1 / TransformLength` modulo the first and second NTT prime, the scale of the inverse transform.
+`ResidueCount` is the number of residue columns (primes) that each transform of a Newton-Raphson mega-kernel runs in one pass: 3 for the three-prime products of 32-bit digits (inverse square root and reciprocal), 2 for the dual-prime products of 16-bit digits (modular exponentiation). `InverseLength1`, `InverseLength2` and `InverseLength3` are `1 / TransformLength` modulo the first, second and third NTT prime, the scale of the inverse transform (`InverseLength3` is read by the three-prime products only).
 
 ## DualNtt Struct
 

@@ -65,12 +65,32 @@ internal static class StructConversionEmitter
         TryGetConversionDeclaration(conversion, out var declaration) &&
         compilation.ContainsSyntaxTree(declaration.SyntaxTree);
 
-    public static void WriteStructConversionOperators(INamedTypeSymbol structSym, ref TranspileContext context)
+    public static void WriteStructConversionOperators(INamedTypeSymbol structSym, ref TranspileContext context,
+        StructBodyPlacement placement = StructBodyPlacement.Inline)
     {
         var compilation = context.Query.SemanticModel.Compilation;
         if (structSym.IsRefLikeType)
         {
-            WriteRefStructConversions(structSym, ref context);
+            // The members of a ref struct are declared in the definition whichever the placement; the functions and the
+            // member definitions come with the bodies, and a function is declared before them, for a body of another
+            // struct of the cycle that calls it
+            if (placement == StructBodyPlacement.Declaration)
+            {
+                foreach (var member in structSym.GetMembers())
+                {
+                    if (member is IMethodSymbol conversion &&
+                        HasRefStructConversionBody(conversion, compilation) &&
+                        TryGetConversionDeclaration(conversion, out var declaration))
+                    {
+                        WriteOperatorFunction(conversion, declaration, ref context, placement);
+                    }
+                }
+            }
+            else
+            {
+                WriteRefStructConversions(structSym, ref context);
+            }
+
             return;
         }
 
@@ -81,7 +101,7 @@ internal static class StructConversionEmitter
                 TryGetConversionDeclaration(conversion, out var declaration) &&
                 compilation.ContainsSyntaxTree(declaration.SyntaxTree))
             {
-                WriteOperatorFunction(conversion, declaration, ref context);
+                WriteOperatorFunction(conversion, declaration, ref context, placement);
             }
         }
     }
@@ -241,7 +261,7 @@ internal static class StructConversionEmitter
     /// <paramref name="declaration"/>.
     /// </summary>
     public static void WriteOperatorFunction(IMethodSymbol method, BaseMethodDeclarationSyntax declaration,
-        ref TranspileContext context)
+        ref TranspileContext context, StructBodyPlacement placement = StructBodyPlacement.Inline)
     {
         var saved = SemanticModelSwitch.Enter(ref context, declaration.SyntaxTree);
         var previousSelf = context.Emitter.StructSelf;
@@ -255,6 +275,13 @@ internal static class StructConversionEmitter
             context.Emitter.Dialect.AppendType(ref context, method.ReturnType);
             context.Emitter.Writer.Append(' ').Append(GlobalCppNames.GetFunctionName(method));
             context.Visitor.Visit(declaration.ParameterList);
+            if (placement == StructBodyPlacement.Declaration)
+            {
+                // The prototype of an operator function of a struct of a cycle; the body follows the definitions
+                context.Emitter.Writer.AppendLine(";");
+                return;
+            }
+
             context.Emitter.Writer.Append(' ');
 
             LambdaTranspilerHelper.TranspileLambdaBody(

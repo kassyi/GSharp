@@ -33,19 +33,19 @@ public static partial class GpuBigIntSqrtKernels
 
         // Kept2 holds â = T(targetOperand), invariant across all iterations and the final correction.
         // Kept1 holds x̂ = T(resultBuffer), updated once per iteration and reused for x*x and x*diff (and a*x).
-        GpuBigIntDivRemKernels.ExecuteNttTransformOperand(core, ops.TargetOperand, n, nttScratch.Kept2);
+        GpuBigIntDivRemKernels.ExecuteNttTransformOperand32(core, ops.TargetOperand, n, nttScratch.Kept2);
 
         // main loop
         for (int i = 0; i < dims.Iterations; i++)
         {
             // 1. x̂ = T(resultBuffer), xSquared = x * x
-            GpuBigIntDivRemKernels.ExecuteNttTransformOperand(
+            GpuBigIntDivRemKernels.ExecuteNttTransformOperand32(
                 core, ops.ResultBuffer, n + dims.MarginWords, nttScratch.Kept1);
-            GpuBigIntDivRemKernels.ExecuteNttMultiplyKept(
+            GpuBigIntDivRemKernels.ExecuteNttMultiplyKept32(
                 core, nttScratch.Kept1, nttScratch.Kept1, xSquared, 2 * n + 2 * dims.MarginWords, chunkSize);
 
             // 2. axSquared = a * xSquared
-            GpuBigIntDivRemKernels.ExecuteNttMultiplyByKept(
+            GpuBigIntDivRemKernels.ExecuteNttMultiplyByKept32(
                 core, xSquared, 2 * n + 2 * dims.MarginWords, nttScratch.Kept2, axSquared,
                 3 * n + 2 * dims.MarginWords, chunkSize);
 
@@ -56,7 +56,7 @@ public static partial class GpuBigIntSqrtKernels
             Gpu.SyncGrid();
 
             // 4. nextXUnshifted = x * diff
-            GpuBigIntDivRemKernels.ExecuteNttMultiplyByKept(
+            GpuBigIntDivRemKernels.ExecuteNttMultiplyByKept32(
                 core, iterScratch.Diff, 3 * n + 2 * dims.MarginWords, nttScratch.Kept1, nextXUnshifted,
                 4 * n + 3 * dims.MarginWords, chunkSize);
 
@@ -94,12 +94,12 @@ public static partial class GpuBigIntSqrtKernels
         var slackWords = 3 * n + 2 * dims.MarginWords;
         var axWords = 2 * n + dims.MarginWords;
 
-        GpuBigIntDivRemKernels.ExecuteNttTransformOperand(core, ops.ResultBuffer, xWords, nttScratch.Kept1);
-        GpuBigIntDivRemKernels.ExecuteNttMultiplyKept(
+        GpuBigIntDivRemKernels.ExecuteNttTransformOperand32(core, ops.ResultBuffer, xWords, nttScratch.Kept1);
+        GpuBigIntDivRemKernels.ExecuteNttMultiplyKept32(
             core, nttScratch.Kept1, nttScratch.Kept1, xSquared, squareWords, chunkSize);
-        GpuBigIntDivRemKernels.ExecuteNttMultiplyByKept(
+        GpuBigIntDivRemKernels.ExecuteNttMultiplyByKept32(
             core, xSquared, squareWords, nttScratch.Kept2, axSquared, slackWords, chunkSize);
-        GpuBigIntDivRemKernels.ExecuteNttMultiplyKept(
+        GpuBigIntDivRemKernels.ExecuteNttMultiplyKept32(
             core, nttScratch.Kept1, nttScratch.Kept2, nextXUnshifted, axWords, chunkSize);
 
         // s = 2^(2B) - a * x^2, with 2^(2B) (bit 0 of word 2 * xWords) written into Diff first.
