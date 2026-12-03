@@ -30,11 +30,22 @@ internal static class CudaHostLaunchEmitter
         WrapperEmitter.WriteLaunchMethodSignature(writer, kernel, isDevicePtr, accessibility);
         using (writer.Scope())
         {
+            // [WHY] A launcher with a slot may reject the launch (WriteCudaCaptureCheck), so it clears its out
+            // parameters only once that check has passed
+            var hasSlots = ArrayReferenceWriteBack.HasSlots(kernel.Host);
+            LaunchAliasPlan aliases = default;
             if (!isDevicePtr)
             {
                 WrapperEmitter.WriteLayoutGuards(writer, kernel.Host.CudaLayoutGuards, kernel.MemberKey);
-                var aliases = ArraySharingPlan.ForCuda(kernel.Host, isDevicePtr: false).Aliases;
-                WrapperEmitter.WriteOutParametersAssigned(writer, kernel.Host, aliases);
+                aliases = ArraySharingPlan.ForCuda(kernel.Host, isDevicePtr: false).Aliases;
+                if (hasSlots)
+                {
+                    WrapperEmitter.WriteOutParametersSkipped(writer, kernel.Host, aliases);
+                }
+                else
+                {
+                    WrapperEmitter.WriteOutParametersAssigned(writer, kernel.Host, aliases);
+                }
             }
             else
             {
@@ -50,6 +61,15 @@ internal static class CudaHostLaunchEmitter
                 $"using ({HostTypeNames.CudaContextScope} {GSharpInternalNames.Launcher.CudaContextScope} = new())");
             using (writer.Scope())
             {
+                // [WHY] First in the context: a rejected launch leaves the capture and the caller's variables as they
+                // were, so the check comes before the epoch (whose abort word a kernel node of the capture would clear),
+                // before any allocation or copy, and before the out parameters are cleared
+                ArrayReferenceWriteBack.WriteCudaCaptureCheck(writer, kernel.Host);
+                if (!isDevicePtr && hasSlots)
+                {
+                    WrapperEmitter.WriteOutParametersCleared(writer, kernel.Host, aliases);
+                }
+
                 WriteCudaKernelCompilationCall(writer, kernel);
                 var sharing = ArraySharingPlan.ForCuda(kernel.Host, isDevicePtr);
                 var readsOwnRecord = KernelLaunchEmitter.ReadsOwnRecord(isDevicePtr, isCheckedBuild, kernel.Host);

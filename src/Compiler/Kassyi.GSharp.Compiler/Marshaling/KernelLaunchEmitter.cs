@@ -87,12 +87,14 @@ internal static class KernelLaunchEmitter
         // [WHY] Taken before anything is allocated: it throws the unconsumed error of an earlier launch whose record
         // this launch reuses. A kernel that waits at a barrier counting a fixed number of arrivals passes its function,
         // so that a launch captured into a CUDA graph gets an abort word that a node of the graph clears before every
-        // replay
+        // replay. A kernel with a ref / out array slot passes it as well: a launch that finds no free record gets a
+        // cleared abort word, which tells its launcher that it failed when another synchronization took its record
+        // (UsesAbortWord)
         writer.Append($"uint {LaunchEpoch} = {LaunchErrorRecordsType}.NextLaunchEpoch");
         using (writer.Parentheses())
         {
             writer.Append($"hStream, {(readsOwnRecord ? "true" : "false")}");
-            writer.AppendIf(kernel.WaitsForArrivals, $", {FunctionHandle}");
+            writer.AppendIf(kernel.WaitsForArrivals || UsesAbortWord(kernel), $", {FunctionHandle}");
         }
 
         writer.AppendLine(";");
@@ -103,8 +105,6 @@ internal static class KernelLaunchEmitter
         in ArraySharingPlan plan, bool isDevicePtr, bool isCheckedBuild = false)
     {
         var kernelParamCount = WriteKernelParamsDeclaration(writer, kernel.Host);
-        // [WHY] Before the groups of overlapping arguments, which allocate and copy on the stream
-        ArrayReferenceWriteBack.WriteCudaCaptureCheck(writer, kernel.Host);
         AliasGroupEmitter.WriteCudaGroups(writer, plan);
         if (!isDevicePtr && CudaTwoFormsLaunchEmitter.HasTwoForms(kernel.Host))
         {
@@ -131,7 +131,8 @@ internal static class KernelLaunchEmitter
         // [WHY] The slots are read after the elements went back, and resolved after the launch's error is thrown: a
         // kernel that failed reports its own error, not an array it did not finish assigning
         ArrayReferenceWriteBack.WriteCudaReadBack(writer, kernel.Host);
-        WritePostLaunchRead(writer, DecidePostLaunchRead(isDevicePtr, isCheckedBuild, kernel.Host));
+        WritePostLaunchRead(writer, DecidePostLaunchRead(isDevicePtr, isCheckedBuild, kernel.Host),
+            UsesAbortWord(kernel.Host));
         ArrayReferenceWriteBack.WriteCudaAssignments(writer, kernel.Host, isDevicePtr);
     }
 
@@ -164,26 +165,37 @@ internal static class KernelLaunchEmitter
         : CopyBackAlwaysSynchronizes(kernel) ? PostLaunchRead.ReadRecord
         : PostLaunchRead.SynchronizeAndReadRecord;
 
-    private static void WritePostLaunchRead(SourceWriter writer, PostLaunchRead read)
+    // Whether the launcher also reads the abort word of a launch that recorded into the shared record
+    // (LaunchErrorRecords.ThrowIfLaunchError with the function): a launcher that hands back the array a kernel assigned
+    // must not hand back the assignment of a failed launch whose record another synchronization took
+    private static bool UsesAbortWord(in KernelHostModel kernel) => ArrayReferenceWriteBack.HasSlots(kernel);
+
+    private static void WritePostLaunchRead(SourceWriter writer, PostLaunchRead read, bool usesAbortWord)
     {
         const string SynchronizeLine =
             $"{CudaExceptionType}.ThrowIfError({CudaDriverApiType}.cuStreamSynchronize(hStream));";
         const string ReadRecordLine = $"{LaunchErrorRecordsType}.ThrowIfLaunchError({LaunchEpoch});";
+        const string ReadRecordAndWordLine =
+            $"{LaunchErrorRecordsType}.ThrowIfLaunchError({LaunchEpoch}, hStream, {FunctionHandle});";
         const string CheckedLine =
             $"{LaunchErrorRecordsType}.SynchronizeAndThrowIfLaunchError(hStream, {LaunchEpoch});";
+        const string CheckedAndWordLine =
+            $"{LaunchErrorRecordsType}.SynchronizeAndThrowIfLaunchError(hStream, {LaunchEpoch}, {FunctionHandle});";
+        var readRecordLine = usesAbortWord ? ReadRecordAndWordLine : ReadRecordLine;
+        var checkedLine = usesAbortWord ? CheckedAndWordLine : CheckedLine;
         switch (read)
         {
             case PostLaunchRead.None:
                 break;
             case PostLaunchRead.ReadRecord:
-                writer.AppendLine(ReadRecordLine);
+                writer.AppendLine(readRecordLine);
                 break;
             case PostLaunchRead.SynchronizeAndReadRecord:
                 writer.AppendLine(SynchronizeLine);
-                writer.AppendLine(ReadRecordLine);
+                writer.AppendLine(readRecordLine);
                 break;
             case PostLaunchRead.CheckedSynchronizeAndRead:
-                writer.AppendLine(CheckedLine);
+                writer.AppendLine(checkedLine);
                 break;
             default:
                 throw new InvalidOperationException("The post-launch read has no emission.");
