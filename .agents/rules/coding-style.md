@@ -12,7 +12,7 @@ These rules are absolute. Any violation will directly induce runtime failures, G
 
 ### 1.1. Who Commits and Pushes
 
-- **Claude Code commits its own work.** Once a change is finished and verified (built and tested through the job queue), Claude Code commits it with the `/commit.en` skill and pushes the branch for its pull request, as `AGENTS.md` says.
+- **Claude Code commits its own work.** Once a change is finished and verified (built and tested through the job queue), Claude Code commits it with the `/commit.en` skill and pushes the branch for its pull request, as `AGENTS.md` says. It stages its files by name (never `git add -A` or `git add .`), pushes only branches it created, and never force-pushes.
 - **Every other agent never commits or pushes.** It suggests the modifications, stages them (`git add`) if asked, prepares the commit message, and waits for the user to run `/commit.ja.prompt` or `/commit.en.prompt`.
 - **Nobody commits on `main` or `master`.**
 
