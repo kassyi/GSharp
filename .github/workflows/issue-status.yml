@@ -12,7 +12,8 @@ name: Issue status
 # A pull request names an issue of this repository by a closing keyword (GitHub's closingIssuesReferences, which only
 # a pull request into the default branch has) or by its branch name, <type>/issue-<n>-<slug>. Closing an issue sets
 # Done by itself, so an issue a merged pull request closes is left alone. Setting In progress when work starts, and
-# Backlog when it stops, stays with the person or agent doing the work.
+# Backlog when it stops, stays with the person or agent doing the work. Issues with the tracking label are left alone:
+# their stages come as separate pull requests, and the parent stays In progress until it closes.
 #
 # pull_request_target runs the workflow of the default branch and checks nothing out, so a pull request cannot change
 # what this workflow does with its token. Pull requests from forks are skipped, so an outside branch name cannot move
@@ -64,13 +65,14 @@ jobs:
             awk -F '\t' -v n="$1" '$2 == n { print $1 }' <<<"$statuses"
           }
 
-          # Prints "<node id> <state> <status name>" of an issue; nothing for a pull request or a missing number.
+          # Prints "<node id> <state> <tracking> <status name>" of an issue, <tracking> being yes when it carries the
+          # tracking label; nothing for a pull request or a missing number.
           # Any other error fails the run.
           issue_info() {
             local out
             if ! out=$(gql -F n="$1" -f query='query($owner: String!, $name: String!, $n: Int!) {
                 repository(owner: $owner, name: $name) { issueOrPullRequest(number: $n) {
-                  ... on Issue { id state status { name } } } } }' 2>&1); then
+                  ... on Issue { id state status { name } labels(first: 50) { nodes { name } } } } } }' 2>&1); then
               if grep -q 'Could not resolve to an issue or pull request' <<<"$out"; then
                 return 0
               fi
@@ -78,7 +80,7 @@ jobs:
               return 1
             fi
             jq -r '.data.repository.issueOrPullRequest | select(.id != null)
-              | "\(.id) \(.state) \(.status.name // "none")"' <<<"$out"
+              | "\(.id) \(.state) \(if any(.labels.nodes[]; .name == "tracking") then "yes" else "no" end) \(.status.name // "none")"' <<<"$out"
           }
 
           set_status() {
@@ -90,7 +92,7 @@ jobs:
 
           if [ "$EVENT" = issues ]; then
             info=$(issue_info "$ISSUE")
-            read -r id state current <<<"$info"
+            read -r id state tracking current <<<"$info"
             if [ -n "$id" ] && [ "$current" = none ]; then
               set_status "$id" "$(status_id Backlog)"
             fi
@@ -110,8 +112,8 @@ jobs:
           if [ "$pr_state" = OPEN ] && [ "$pr_draft" = false ]; then
             for n in $named; do
               info=$(issue_info "$n")
-              read -r id state current <<<"$info"
-              [ -n "$id" ] && [ "$state" = OPEN ] || continue
+              read -r id state tracking current <<<"$info"
+              [ -n "$id" ] && [ "$state" = OPEN ] && [ "$tracking" = no ] || continue
               case "$current" in
                 none|Backlog|Todo|"In progress") set_status "$id" "$review" ;;
               esac
@@ -136,8 +138,8 @@ jobs:
               continue
             fi
             info=$(issue_info "$n")
-            read -r id state current <<<"$info"
-            if [ -n "$id" ] && [ "$state" = OPEN ] && [ "$current" = "In review" ]; then
+            read -r id state tracking current <<<"$info"
+            if [ -n "$id" ] && [ "$state" = OPEN ] && [ "$tracking" = no ] && [ "$current" = "In review" ]; then
               set_status "$id" "$progress"
             fi
           done
