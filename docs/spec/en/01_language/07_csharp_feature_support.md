@@ -98,7 +98,7 @@ The compiler builds against Roslyn 5.9 and parses the syntax of C# 13 to 15. Fea
 | `closed` class declared and not used by the kernel | 15 | Supported |
 | Labeled `break` / `continue` | 15 | Supported (also when the named loop or switch contains a barrier, warp collective or suspending call) |
 | Types named with the contextual keywords `@union` / `@closed` | 15 | Supported |
-| `ExtendedLayout` attribute on a struct | 15 | Not probed: the attribute is new in .NET 11 and the compiler ignores it; the test projects build for .NET 10 |
+| Extended layout attribute of .NET 11 on a struct | 15 | Not probed: the attribute is new in .NET 11 and the compiler ignores it; the test projects build for .NET 10 |
 | Ignored directives (`#:`), UTF-8 literals in the data section, runtime async | 14, 15 | Not applicable: no meaning inside a device body |
 
 ## See also
