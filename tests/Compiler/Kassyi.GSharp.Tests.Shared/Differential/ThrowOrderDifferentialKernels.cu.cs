@@ -93,6 +93,34 @@ public static partial class ThrowOrderDifferentialKernels
     public static void StructReadIndexElementThenAssignedCallKernel(int[] o, ThrowOrderPair[]? s, int k) =>
         s[Pick(o, k)] = Make(o);
 
+    // --- An index out of range: a simple assignment evaluates its value first, so a value that throws comes before the
+    // check of the element and a value that writes is kept; a compound assignment and a deconstruction check it first ---
+
+    [GpuKernel]
+    public static void OutOfRangeElementThenDivisionKernel(int[] o, int k) => o[k + 2] = 5 / k;
+
+    [GpuKernel]
+    public static void OutOfRangeElementThenAssignedCallKernel(int[] o, int k) => o[k + 2] = Bump(o);
+
+    [GpuKernel]
+    public static void OutOfRangeElementThenCompoundCallKernel(int[] o, int k) => o[k + 2] += Bump(o);
+
+    [GpuKernel]
+    public static void OutOfRangeDeconstructionThenCallKernel(int[] o, int k)
+    {
+        int x;
+        (o[k + 2], x) = (Bump(o), 1);
+        o[0] = x;
+    }
+
+    [GpuKernel]
+    public static void OutOfRangeDeconstructionThenDivisionKernel(int[] o, int k)
+    {
+        int x;
+        (o[k + 2], x) = (5 / k, 1);
+        o[0] = x;
+    }
+
     // --- A deconstruction names every target location, its element check included, before the values ---
 
     [GpuKernel]

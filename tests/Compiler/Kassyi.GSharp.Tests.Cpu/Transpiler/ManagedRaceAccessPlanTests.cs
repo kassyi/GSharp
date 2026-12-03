@@ -53,7 +53,8 @@ public class ManagedRaceAccessPlanTests
     [Theory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData("ArrayWrite", "Write")]
-    [InlineData("ArrayWriteFromElement", "Write Read")]
+    // The value reads an element, which may throw: the element is stored with its value
+    [InlineData("ArrayWriteFromElement", "Write! Read")]
     [InlineData("FieldOfElementWrite", "Write")]
     [InlineData("RefParameterWrite", "Write")]
     [InlineData("PointerWrite", "Write")]
@@ -115,6 +116,12 @@ public class ManagedRaceAccessPlanTests
     [Scenario(TestScenario.Boundary)]
     public void Plan_ElementAssignedAValueThatWritesMemory_IsStoredWithTheValue() =>
         Assert.Equal("Write!", Describe("ElementWithWritingValue"));
+
+    // A value that may throw (a division by zero comes before an index out of range) is stored with its element too
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_ElementAssignedAValueThatMayThrow_IsStoredWithTheValue() =>
+        Assert.Equal("Write!", Describe("ElementWithThrowingValue"));
 
     // A deconstruction names every target before the values: no ordered store
     [Fact]

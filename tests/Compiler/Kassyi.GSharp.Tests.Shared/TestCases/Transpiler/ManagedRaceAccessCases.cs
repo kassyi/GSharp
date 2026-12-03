@@ -164,6 +164,8 @@ public static unsafe class Accesses
 
     public static void RefConditionalUpdate(int[] a, int[] b, bool c, int i) => (c ? ref a[i] : ref b[i]) += 2;
 
+    public static void ElementWithThrowingValue(int[] a, int i, int z) => a[i] = 5 / z;
+
     public static void ElementWithWritingValue(int[] a, int i) => a[i] = Bump(a);
 
     public static void SwapElements(int[] a, int i, int j) => (a[i], a[j]) = (a[j], a[i]);

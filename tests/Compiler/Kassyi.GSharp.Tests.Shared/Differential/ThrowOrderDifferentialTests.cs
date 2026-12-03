@@ -14,10 +14,11 @@ namespace Kassyi.GSharp.Tests.Shared.Differential;
 /// seed 1 a populated one.
 /// </summary>
 /// <remarks>
-/// Only the null check is exercised. An index out of range orders the same way in C# (a simple assignment checks the
-/// bounds of its element when it stores, a compound assignment and a deconstruction before the right side), but the
-/// native path does not check bounds yet, nor division by zero or <c>Nullable&lt;T&gt;.Value</c> (#718 (array and span
-/// bounds and similar are not checked as in C#)): the out-of-range cases belong here once #718 is fixed.
+/// The null check is exercised on every path. An index out of range orders the same way in C# (a simple assignment
+/// checks the bounds of its element when it stores, after a right side that throws or writes; a compound assignment and
+/// a deconstruction before the right side): the cases of an index out of range are checked on the managed path, and the
+/// native path does not check bounds yet (#718 (array and span bounds and similar are not checked as in C#)), so
+/// they are listed there as known divergences.
 /// </remarks>
 [Category(TestCategory.Differential)]
 [TestTarget(ExecutionTarget.GpuExecution)]
@@ -52,6 +53,11 @@ public sealed class ThrowOrderDifferentialTests
         WithoutNull(ThrowOrderDifferentialKernels.LaunchElementThenAssignedCallKernel),
         WithoutNull(ThrowOrderDifferentialKernels.LaunchReadIndexElementThenAssignedCallKernel),
         WithoutNull(ThrowOrderDifferentialKernels.LaunchElementThenCompoundCallKernel),
+        WithoutNull(ThrowOrderDifferentialKernels.LaunchOutOfRangeElementThenDivisionKernel),
+        WithoutNull(ThrowOrderDifferentialKernels.LaunchOutOfRangeElementThenAssignedCallKernel),
+        WithoutNull(ThrowOrderDifferentialKernels.LaunchOutOfRangeElementThenCompoundCallKernel),
+        WithoutNull(ThrowOrderDifferentialKernels.LaunchOutOfRangeDeconstructionThenCallKernel),
+        WithoutNull(ThrowOrderDifferentialKernels.LaunchOutOfRangeDeconstructionThenDivisionKernel),
     ];
 
     public static TheoryData<string> CaseNames => [.. s_cases.Select(static c => ShortName(c.Name))];

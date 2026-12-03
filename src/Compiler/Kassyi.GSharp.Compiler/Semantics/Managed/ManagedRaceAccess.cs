@@ -384,8 +384,9 @@ internal static class ManagedRaceAccess
     };
 
     // [WHY] C# checks the element of a simple assignment after the right side (C# spec 12.21.2); taking the reference
-    // first checks it before. The two differ only when the right side writes memory (ExpressionEffects.ThrowInterferesWith),
-    // so only then does the write take its element and its value together and report after both
+    // first checks it before. The two differ when the right side writes memory (the write is kept before the
+    // exception) or may throw (a division by zero comes before an index out of range, a null array after it), so then
+    // the write takes its element and its value together and reports after both
     private static SpecialType GetOrderedStoreIndexType(ExpressionSyntax target, SemanticModel model)
     {
         SyntaxNode current = target;
@@ -420,7 +421,7 @@ internal static class ManagedRaceAccess
         }
 
         return value is not ExpressionSyntax valueExpression ||
-               ExpressionEffects.Of(valueExpression, valueModel).Writes.Memory
+               ExpressionEffects.Of(valueExpression, valueModel) is { MayThrow: true } or { Writes.Memory: true }
             ? indexType
             : SpecialType.None;
     }
