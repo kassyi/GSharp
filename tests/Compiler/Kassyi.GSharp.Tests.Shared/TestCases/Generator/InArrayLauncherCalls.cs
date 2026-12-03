@@ -1,5 +1,6 @@
 #nullable enable
 using Kassyi.GSharp.Core;
+using Kassyi.GSharp.Runtime.Interop;
 
 namespace InArrayLaunchers;
 
@@ -18,14 +19,27 @@ public static partial class Kernels
         a = source;
         o[0] = k[0];
     }
+
+    [GpuKernel]
+    public static void ReadOnlyRefKernel(ref int[] a, int[] o)
+    {
+        o[0] = a[0];
+    }
 }
 
 public static class Callers
 {
-    // The launchers take k by value: passing the variable of a by reference is CS1615 on lines 28 and 29
-    public static void Call(int[] x, int[] source, int[] o)
+    // Each call below is one error: the line numbers are those InArrayLauncherTests expects
+    public static void Call(int[] x, int[] source, int[] o, GSharpArrayProxy p, GSharpArrayProxy q)
     {
+        // CS1615: the launchers take an in / ref readonly array by value
         Kernels.LaunchInKernel(ref x, in x, source, o);
         Kernels.LaunchRefReadOnlyKernel(ref x, in x, source, o);
+        Kernels.LaunchInKernelPtr(ref p, in p, q, q);
+        Kernels.LaunchRefReadOnlyKernelPtr(ref p, in p, q, q);
+        // CS1615: the pointer launcher takes a ref array that the kernel never assigns by value
+        Kernels.LaunchReadOnlyRefKernelPtr(ref p, q);
+        // CS1620: the pointer launcher takes a ref array that the kernel assigns by reference
+        Kernels.LaunchInKernelPtr(p, q, q, q);
     }
 }

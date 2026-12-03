@@ -532,7 +532,7 @@ public sealed class RefArrayArgumentDifferentialTests
     }
 
     // One proxy variable for two ref parameters of different types has no C# meaning: the pointer launcher rejects it
-    // before it pins, allocates or launches anything, so the array the launch would write keeps its elements
+    // before it launches, so the array the launch would write keeps its elements
     [SkippableTheory]
     [Scenario(TestScenario.SadPath)]
     [InlineData(1, "a", "b")]
@@ -613,6 +613,10 @@ public sealed class RefArrayArgumentDifferentialTests
             var floats = arrays.Of([0.5f, 1f]);
             GSharpArrayProxy? nullable = proxy;
             GSharpArrayProxy? otherNullable = other;
+            var proxyBefore = proxy;
+            var otherBefore = other;
+            var nullableBefore = nullable;
+            var otherNullableBefore = otherNullable;
             var thrown = nullablePair
                 ? Record.Exception(() => RefArrayArgumentDifferentialKernels.LaunchAssignMixedKindsKernelPtr(ref proxy,
                     ref other, ref nullable, ref nullable, proxy, proxy, floats, blockDimX: 1))
@@ -625,6 +629,64 @@ public sealed class RefArrayArgumentDifferentialTests
                 $"for both. Pass a separate proxy for each. (Parameter '{second}')",
                 error.Message);
             Assert.True(readProxy() is [1, 2], $"{path.Name}: the launch wrote [{string.Join(", ", readProxy())}]");
+            Assert.True(SameProxy(proxy, proxyBefore) && SameProxy(other, otherBefore) &&
+                SameProxy(nullable, nullableBefore) && SameProxy(otherNullable, otherNullableBefore),
+                $"{path.Name}: a proxy changed");
+        }
+    }
+
+    // Four separate proxies launch, and each of the out array, the ReadOnlySpan and the two Nullable memories gets the
+    // array the kernel assigned
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignMixedKindsPtr_SeparateProxies_LaunchesAndAssigns()
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            using var arrays = new PathArrays(path);
+            var a = arrays.Of([1], out _);
+            var b = arrays.Of([2], out _);
+            GSharpArrayProxy? c = arrays.Of([3], out _);
+            GSharpArrayProxy? d = arrays.Of([0.5f]);
+            var firstArray = arrays.Of([5], out _);
+            var secondArray = arrays.Of([6], out _);
+            var third = arrays.Of([2.5f]);
+            var thrown = Record.Exception(() => RefArrayArgumentDifferentialKernels.LaunchAssignMixedKindsKernelPtr(
+                ref a, ref b, ref c, ref d, firstArray, secondArray, third, blockDimX: 1));
+            Assert.True(thrown is null, $"{path.Name}: the launch threw {thrown}");
+            Assert.Equal(firstArray.Data, a.Data);
+            Assert.Equal(secondArray.Data, b.Data);
+            Assert.True(c is { } cValue && cValue.Data == firstArray.Data && cValue.Length == firstArray.Length,
+                $"{path.Name}: c is not the first array");
+            Assert.True(d is { } dValue && dValue.Data == third.Data && dValue.Length == third.Length,
+                $"{path.Name}: d is not the third array");
+        }
+    }
+
+    // Two variables that hold equal proxies are two variables: the pointer launcher launches, as C# would for two
+    // variables that hold one array
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignThreeTypesPtr_TwoVariablesOfEqualProxies_Launches()
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            using var arrays = new PathArrays(path);
+            var a = arrays.Of([1], out _);
+            var b = a;
+            var c = arrays.Of([0.5f]);
+            var firstArray = arrays.Of([5], out _);
+            var secondArray = arrays.Of([6], out _);
+            var third = arrays.Of([2.5f]);
+            var observed = arrays.Of([0], out var readObserved);
+            var thrown = Record.Exception(() => RefArrayArgumentDifferentialKernels.LaunchAssignThreeTypesKernelPtr(
+                ref a, ref b, ref c, firstArray, secondArray, third, observed, blockDimX: 1));
+            Assert.True(thrown is null, $"{path.Name}: the launch threw {thrown}");
+            Assert.True(readObserved() is [5], $"{path.Name}: observed is [{string.Join(", ", readObserved())}]");
+            Assert.Equal(firstArray.Data, a.Data);
+            Assert.Equal(secondArray.Data, b.Data);
         }
     }
 
@@ -663,6 +725,11 @@ public sealed class RefArrayArgumentDifferentialTests
             Assert.True(ReferenceEquals(second, b), $"{path.Name}: b is not the second array");
         }
     }
+
+    private static bool SameProxy(GSharpArrayProxy x, GSharpArrayProxy y) => x.Data == y.Data && x.Length == y.Length;
+
+    private static bool SameProxy(GSharpArrayProxy? x, GSharpArrayProxy? y) =>
+        x is { } xValue ? y is { } yValue && SameProxy(xValue, yValue) : y is null;
 
     // The arrays of a pointer launch on one path: pinned host arrays on the native path, device buffers on CUDA
     private sealed class PathArrays(DiffPathRunner path) : IDisposable

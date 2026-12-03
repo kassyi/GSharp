@@ -15,7 +15,7 @@ namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
 internal static class IrEffectDifferences
 {
     internal const string Less = "IR finds less";
-    private const string More = "IR finds more";
+    internal const string More = "IR finds more";
 
     /// <summary>The reason of a difference at <paramref name="node"/>, or <see langword="null"/>.</summary>
     public static string? Reason(IrExpression node, string kind, ExpressionEffects old, ExpressionEffects ir,
@@ -45,15 +45,24 @@ internal static class IrEffectDifferences
         };
     }
 
-    // An implicit user-defined conversion, alone or under an implicit conversion into a Nullable
-    private static bool IsImplicitUserDefined(IrExpression node) => node is
-        IrConversion { IsImplicit: true, Conversion.Method: not null } or
+    // An implicit user-defined conversion, alone or under an implicit wrap into a Nullable of exactly its type
+    // (IsImplicit is IOperation.IsImplicit: the compiler inserted the node)
+    private static bool IsImplicitUserDefined(IrExpression node) => node switch
+    {
+        IrConversion { IsImplicit: true, Conversion.Method: not null } => true,
         IrConversion
         {
             IsImplicit: true,
             Conversion: { Method: null, Kind: IrConversionKind.Nullable },
-            Operand: IrConversion { IsImplicit: true, Conversion.Method: not null }
-        };
+            Type: INamedTypeSymbol
+            {
+                OriginalDefinition.SpecialType: SpecialType.System_Nullable_T,
+                TypeArguments: [var underlying]
+            },
+            Operand: IrConversion { IsImplicit: true, Conversion.Method: not null } inner
+        } => SymbolEqualityComparer.Default.Equals(inner.Type, underlying),
+        _ => false
+    };
 
     // The syntax walk counts more than the IR
     private static string? LessReason(IrExpression node, ExpressionEffects old, ExpressionEffects ir,
