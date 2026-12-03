@@ -50,7 +50,7 @@ public struct NumberTheoreticTransform
 | `MaxBlocks` | The maximum number of GPU blocks to dispatch. |
 | `CurrentL` | The current transform stage length $L$. |
 | `ColumnStride` | 0 when the rows are contiguous: element $e$ of row $r$ is at $r \cdot L + e$. Otherwise the rows are the columns of a row-major matrix with this many columns: element $e$ of row $r$ is at $r + e \cdot$ `ColumnStride`. |
-| `ResidueCount` | The number of residue columns one pass transforms. 0 and 1 transform the single column of `Buffer` modulo `P`, as before. 2 or more transform that many columns of `Grid.M` words back to back in `Buffer`, `TemporaryBuffer` and `Twiddle`, column $k$ modulo the $(k + 1)$-th NTT prime (`P` and `Pm` are not read). `ExecuteNttSharedRow` runs the columns one after the other inside the pass, with no grid synchronization between them, and gives row 0 of column $k$ to block $(k \cdot$ `MaxBlocks`$) \bmod G$. |
+| `ResidueCount` | The number of residue columns one pass transforms. 0 and 1 transform the single column of `Buffer` modulo `P`, as before. 2 or more transform that many columns of `Grid.M` words back to back in `Buffer`, `TemporaryBuffer` and `Twiddle`, column $k$ modulo the $(k + 1)$-th NTT prime (`P` and `Pm` are not read). `ExecuteNttSharedRow` transforms the columns inside one pass, with no grid synchronization between them, either one after the other or, when the rows of a column do not fill a batch, as one row space of `ResidueCount * MaxBlocks` rows that share the batches (`MaxBlocks` must then be a power of two). |
 
 ## NttGridContext Struct
 

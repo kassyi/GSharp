@@ -287,18 +287,23 @@ together):
   | `ReciprocalNewtonRaphsonMegaKernel` | 6 (4 forward + 2 inverse) | 4 (2 forward + 2 inverse; final correction 3 → 2) |
   | `ModPowNttMegaKernel` (bit 1 / bit 0) | 18 / 9 | 12 / 6 |
 
-- **Residue columns in one pass**: `ExecuteNttSharedRow` loops over the columns (`NumberTheoreticTransform.ResidueCount`)
-  inside one pass, with no grid sync between them: column `k` lives in its own range of the buffers, its modulus is
-  `PrimeModulusAt(k)`, and its element and twiddle indices start at `k * M`. Every thread of a block takes the same
-  column. Row 0 of column `k` goes to block `(k * rows) mod G`, so when a pass has fewer rows than the grid has blocks
-  (a single row up to 1024 points, or few rows of a small transform) the columns use different blocks instead of
-  queuing behind block 0. The transposes move all the matrices in one pass (`TransposeTileBatches`'s `matrixCount`),
+- **Residue columns in one pass**: `ExecuteNttSharedRow` transforms all the columns
+  (`NumberTheoreticTransform.ResidueCount`) in one pass, with no grid sync between them: column `k` lives in its own
+  range of the buffers, its modulus is `PrimeModulusAt(k)`, and its element and twiddle indices start at `k * M`. It
+  chooses between two layouts of the rows once per launch, from values every thread shares: when the rows of one
+  column that a block takes (`ceil(rows / G)`) are fewer than the rows of a batch (and there are several columns), the
+  rows of all the columns are one row space of `ResidueCount * rows` rows (the columns back to back, `rows` a power of
+  two: the `N1` or `N2` of the split, or 1) and block `b` takes the global rows `b + kG`, so a batch holds rows of
+  different columns and the time of the pass no longer grows with the number of columns; the column of a row is
+  `g >> log2(rows)`, resolved once per batch (with rows of fewer than 64 points the threads of a warp may belong to
+  different columns). Otherwise each column fills its batches by itself and the columns go one after the other, with
+  the modulus the same for the whole block and row 0 of column `k` on block `(k * rows) mod G`. The transposes move all the matrices in one pass (`TransposeTileBatches`'s `matrixCount`),
   and `TemporaryBuffer` holds one slot of the columns (`3M` or `2M` words). The inverse transform's scale `1 / M` modulo
   each prime is passed in (`Ntt.InverseLength1`, `Ntt.InverseLength2`, `Ntt.InverseLength3`), computed once on the host,
   so the CRT step raises nothing to a power per thread. The public `NumberTheoreticTransform` kernels keep their single column when `ResidueCount` is 0 or 1.
 - **Rows in batches**: `ExecuteNttSharedRow` gives each butterfly one thread, so a block holds
   `rowsPerBatch = max(1, floor(B / (L / 2)))` rows of `L` points at once and synchronizes once per batch instead of once
-  per row. Block `b` takes rows `b + kG` (counted from the first block of its column), `k = 0 .. ceil((rows - b) / G) - 1`;
+  per row. Block `b` takes rows `b + kG` (counted from the first block of its column, or in the row space of all the columns), `k = 0 .. ceil((rows - b) / G) - 1`;
   the last batch of a block may be short.
   Each row is computed exactly as alone, so the result does not depend on `B` or `G`.
 - **Columns in place**: row `x` of the first forward pass (the last inverse pass) is column `x` of the buffer, element
