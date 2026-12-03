@@ -808,6 +808,24 @@ function harmlessOption(token: string): { arity: 0 | 1; attached: boolean } | nu
   return null;
 }
 
+/**
+ * Whether every argument of a shared `just` recipe may be dropped: the recipes forward them to `dotnet test`, so each
+ * must be a harmless option (with its value), and anything else (a test name, `--filter`, `--dry-run`, an unknown
+ * option) fails closed.
+ */
+function recipeArgumentsAreHarmless(args: readonly string[]): boolean {
+  for (let i = 0; i < args.length; i++) {
+    const option = harmlessOption(args[i] as string);
+    if (option === null) {
+      return false;
+    }
+    if (option.arity === 1 && !option.attached) {
+      i++;
+    }
+  }
+  return true;
+}
+
 /** Why the form cannot drop `token`, which is not on the harmless list. */
 function dropReason(token: string): string {
   if (SelectionOption.test(token)) {
@@ -1406,7 +1424,7 @@ function buildAcceptedExampleCore(command: string, shell: ShellName, options?: R
       const tailTokens = tokenizeForExample(rest.slice(justRecipeHead[0].length)).filter((t) => t !== "\n");
       const dropped = [...allPrefixesDropped, ...tailTokens];
       const recipeArgs = headArguments(tailTokens);
-      if (recipeArgs.some((arg) => SelectionOption.test(arg) || !arg.startsWith("-"))) {
+      if (!recipeArgumentsAreHarmless(recipeArgs)) {
         // A filter, a test name or another selecting argument of the recipe would be dropped, which widens the run.
         return noForm(
           `dropping the arguments of just ${recipeName} (${shortToken(recipeArgs.join(" "))}) would change which tests run`,
@@ -1423,9 +1441,12 @@ function buildAcceptedExampleCore(command: string, shell: ShellName, options?: R
   return DefaultForm;
 }
 
-/** A command that runs tests in some form: dotnet test / vstest / run / exec / msbuild, a just recipe, a test executable. */
+/**
+ * A command that may run tests in some form, failing closed: any dotnet command but `dotnet build`, `dotnet-stryker`, any
+ * just recipe, any node script (test-memory.js, mutate.js, ...), any executable.
+ */
 const RunsTests =
-  /(?:^|[\s;&|])(?:dotnet(?:\.exe)?[ \t]+(?:test|vstest|run|exec|msbuild)|just[ \t]+\S+|node[ \t]+\S*mutate\.js|\S+\.exe)(?=$|[ \t\r\n;|&])/i;
+  /(?:^|[\s;&|])(?:dotnet(?:\.exe)?[ \t]+(?!build(?=$|[ \t\r\n;|&]))\S+|dotnet-stryker|just[ \t]+\S+|node[ \t]+\S+|\S+\.exe)(?=$|[ \t\r\n;|&])/i;
 
 /**
  * The accepted form of a refused command, or a form with no example and its reason. The form never selects a test the

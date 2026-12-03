@@ -1194,6 +1194,22 @@ function checkOutsideLanguageRefusal(assert: AssertModule): void {
     ),
     "a --phase after -- goes to Stryker and does not change the phase of the form",
   );
+  assert.ok(
+    noFormOf("just test --dry-run")?.includes("dropping the arguments of just test (--dry-run)"),
+    "a recipe argument that is not a harmless option is not dropped",
+  );
+  assert.strictEqual(
+    extractExample(formatOutsideLanguageRefusal("just test --results-directory tmp/r", "bash")),
+    "just test",
+    "a harmless recipe option is dropped with its value",
+  );
+  for (const runner of [
+    "node scripts/human/test-memory.js Kassyi.GSharp.Tests.Cpu",
+    "dotnet-stryker --project Kassyi.GSharp.Tests.Cpu",
+    "dotnet stryker",
+  ]) {
+    assert.ok(noFormOf(runner)?.includes("the generic example would run other tests"), `no generic example: ${runner}`);
+  }
   const lineBreakRefusal = formatOutsideLanguageRefusal('dotnet test tests/X --filter "Name~A\nName~B"', "bash");
   assert.strictEqual(
     lineBreakRefusal.split("\n").length,
