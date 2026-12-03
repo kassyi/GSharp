@@ -27,7 +27,9 @@ internal readonly struct NttWorkspaceBuffers : IDisposable
     /// </summary>
     public const int MegaKernelResidueCount32 = 3;
 
-    /// <summary>The number of NTT primes whose twiddle tables a transform length keeps (see <see cref="Twiddle"/>).</summary>
+    /// <summary>
+    /// The number of NTT primes whose twiddle tables a transform length keeps (see <see cref="Twiddle"/>).
+    /// </summary>
     public const int TwiddlePrimeCount = 3;
 
     public readonly int ResidueCount;

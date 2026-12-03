@@ -57,7 +57,8 @@ public static partial class GpuBigIntDivRemKernels
         uint[] nextIter = Gpu.NotNull(iterScratch.NextIter);
 
         // Kept2 holds R̂ = T(ReciprocalMod); Kept3 holds Q̂ = T(modulus).
-        ExecuteNttMultiplyByKept16(core, leftOperand, nA, nttScratch.Kept2, currentProduct, nA + targetWords, chunkSize);
+        ExecuteNttMultiplyByKept16(
+            core, leftOperand, nA, nttScratch.Kept2, currentProduct, nA + targetWords, chunkSize);
         ShiftRightIntoResult(currentProduct, nA + targetWords, quotientBuffer, nA, targetBits);
         ExecuteNttMultiplyByKept16(core, quotientBuffer, nA, nttScratch.Kept3, nextIter, nA + n, chunkSize);
 

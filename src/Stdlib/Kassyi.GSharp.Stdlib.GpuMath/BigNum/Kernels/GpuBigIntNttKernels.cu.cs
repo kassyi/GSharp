@@ -314,8 +314,9 @@ public static partial class GpuBigIntNttKernels
     /// <summary>
     /// The sum of the coefficient parts that land in output word <paramref name="i"/> of a three-prime product of
     /// 32-bit digits: the low word of coefficient <c>i</c>, the middle word of coefficient <c>i - 1</c> and the high
-    /// word of coefficient <c>i - 2</c>. Below <c>2^34</c>, since the low and middle words are below <c>2^32</c> and the
-    /// high word is below <c>2^31</c>.
+    /// word of coefficient <c>i - 2</c>. Below <c>2^34</c>, since the low and middle words are below <c>2^32</c> and
+    /// the high word is below <c>2^24</c> (a coefficient of a product of at most <c>2^24</c> words is below
+    /// <c>2^88</c>; below <c>2^31</c> for any value the three primes can hold).
     /// </summary>
     [GpuDeviceFunction]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

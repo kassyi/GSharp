@@ -263,7 +263,7 @@ over blocks, and a transform of one row takes more butterfly stages with three c
 inputs give the same results in every digit width: the product is an exact integer in all of them.
 
 The three-prime carry resolution (`ExecuteResolveNttCarries3Word`) adds, to output word `i`, the low word of coefficient
-`i`, the middle word of coefficient `i - 1` and the high word of coefficient `i - 2` (below `2^34` in all), and then runs
+`i`, the middle word of coefficient `i - 1` and the high word of coefficient `i - 2` (below `2^34` in all: the high word of a coefficient is below `2^24`), and then runs
 the same block-wise scan as the two-prime one (`ResolveChunkCarries`, one static shared-memory allocation for both).
 `GpuBigIntNttKernels` runs a transform in one of three shapes (the syncs below are per transform, all columns
 together):
