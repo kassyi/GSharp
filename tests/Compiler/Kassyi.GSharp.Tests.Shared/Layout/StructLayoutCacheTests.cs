@@ -79,7 +79,7 @@ public class StructLayoutCacheTests
 
         var layout = await Task.Run(() => TypeLayoutCalculator.GetStructLayout(head, s_cudaDialect));
 
-        Assert.True(layout.Device.Size > 0);
+        Assert.Equal(TransferClass.Identical, layout.Transfer);
     }
 
     // The same shape without an explicit layout: two nullable fields in sequence
@@ -99,7 +99,26 @@ public class StructLayoutCacheTests
 
         var layout = await Task.Run(() => TypeLayoutCalculator.GetStructLayout(head, s_cudaDialect));
 
-        Assert.True(layout.Device.Size > 0);
+        Assert.Equal(TransferClass.Identical, layout.Transfer);
+    }
+
+    // A nullable of a struct that holds a CUDA float2: the value is 8-aligned on the device and 4-aligned on the host, so
+    // it sits at another offset on each side and the struct converts
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void GetStructLayout_NullableOfAStructHoldingFloat2_Converts()
+    {
+        const string Source = """
+            using Kassyi.GSharp.Core;
+            public struct HoldsFloat2 { public Float2 V; }
+            public struct HoldsNullable { public HoldsFloat2? N; }
+            """;
+        var compilation = RoslynTestUtility.CreateCompilation(Source);
+        var head = GetType(compilation, "HoldsNullable");
+
+        var layout = TypeLayoutCalculator.GetStructLayout(head, s_cudaDialect);
+
+        Assert.Equal(TransferClass.Convert, layout.Transfer);
     }
 
     // The issue's shape: a generic struct nested 70 levels deep as a kernel parameter
