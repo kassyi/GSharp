@@ -1016,8 +1016,8 @@ case 0:
 {
 __gsharp_ctx.tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_out(out s, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ByRefKernelParameterKernels__OutStructBarrierKernel) = default;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s.A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ByRefKernelParameterKernels__OutStructBarrierKernel + 1) = 7;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s.B, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ByRefKernelParameterKernels__OutStructBarrierKernel + 2) = 1.5f;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_out(out s.A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ByRefKernelParameterKernels__OutStructBarrierKernel + 1) = 7;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_out(out s.B, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ByRefKernelParameterKernels__OutStructBarrierKernel + 2) = 1.5f;
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __gsharp_ctx.__gsharp_state = 1;
 return;
@@ -1027,7 +1027,7 @@ case 1:
 {
 if (__gsharp_ctx.tid == 0)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s.A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ByRefKernelParameterKernels__OutStructBarrierKernel + 3) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s.A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ByRefKernelParameterKernels__OutStructBarrierKernel + 4) + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_out(out s.A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ByRefKernelParameterKernels__OutStructBarrierKernel + 3) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s.A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ByRefKernelParameterKernels__OutStructBarrierKernel + 4) + 1;
 }
 
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;

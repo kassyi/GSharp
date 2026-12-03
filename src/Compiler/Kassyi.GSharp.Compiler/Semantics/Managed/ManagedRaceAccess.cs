@@ -243,6 +243,12 @@ internal static class ManagedRaceAccess
         foreach (var reference in getter.DeclaringSyntaxReferences)
         {
             var syntax = reference.GetSyntax();
+            // The accessor of a struct of another compilation (a compilation reference) has a body that this one cannot bind
+            if (!compilation.ContainsSyntaxTree(syntax.SyntaxTree))
+            {
+                return false;
+            }
+
             var model = compilation.GetSemanticModel(syntax.SyntaxTree);
             foreach (var node in syntax.DescendantNodesAndSelf())
             {
@@ -311,7 +317,10 @@ internal static class ManagedRaceAccess
                                           field.Instance is { Type.IsValueType: true } instance &&
                                           IsReadOnlyLocation(instance),
         IInlineArrayAccessOperation inline => IsReadOnlyLocation(inline.Instance),
-        // c ? ref in1 : ref in2 is a readonly reference when a branch is one
+        // c ? ref in1 : ref in2 is a readonly reference when a branch is one; with a constant condition only the branch
+        // that is selected counts, as in Roslyn
+        IConditionalOperation { IsRef: true, Condition.ConstantValue: { HasValue: true, Value: bool selected } } constant =>
+            IsReadOnlyLocation(selected ? constant.WhenTrue : constant.WhenFalse),
         IConditionalOperation { IsRef: true } conditional => IsReadOnlyLocation(conditional.WhenTrue) ||
                                                              conditional.WhenFalse is { } whenFalse &&
                                                              IsReadOnlyLocation(whenFalse),
