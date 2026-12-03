@@ -11,8 +11,22 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { CancelledExitCode, EntryScript, KillGraceMs, MarkVariable, StartupGraceMs } from "./constants.ts";
-import { findMarkedProcesses, isMarker, markEnvironment, markerEntry, newMarker } from "./command-marker.ts";
+import {
+  CancelledExitCode,
+  EntryScript,
+  KillGraceMs,
+  MarkVariable,
+  StartupGraceMs,
+  TurnMarkVariable,
+} from "./constants.ts";
+import {
+  findMarkedProcesses,
+  isMarker,
+  markEnvironment,
+  markerEntry,
+  newMarker,
+  unmarkedEnvironment,
+} from "./command-marker.ts";
 import { ProcessRunHost } from "./client-run-host.ts";
 import type { RunOptions } from "./client.ts";
 import { gitBashPath } from "./git-bash.ts";
@@ -225,6 +239,11 @@ function checkMarkerEnvironment(): void {
   } else {
     assert.strictEqual(marked.WSLENV, "X/p:Y", "WSLENV is a Windows variable: untouched elsewhere");
   }
+  // A scheduler started from inside a job gets this environment: neither marker of the job may reach it
+  const unmarked = unmarkedEnvironment({ ...marked, [TurnMarkVariable]: marker });
+  assert.strictEqual(unmarked[MarkVariable], undefined, "the command marker is removed");
+  assert.strictEqual(unmarked[TurnMarkVariable], undefined, "the turn marker is removed");
+  assert.strictEqual(unmarked.A, "1", "other variables stay");
 }
 
 /** Work that a stop leaves pending (a marker search on Windows, the SIGKILL that waits for its grace elsewhere). */

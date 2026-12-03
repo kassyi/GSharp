@@ -14,7 +14,7 @@
 import * as fs from "node:fs";
 import { randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
-import { MarkVariable, SweepTimeoutMs } from "./constants.ts";
+import { MarkVariable, SweepTimeoutMs, TurnMarkVariable } from "./constants.ts";
 import { gitBashPath } from "./git-bash.ts";
 
 /** A marker is `<port>:<job id>:<12 hex digits>`; anything else never reaches a shell. */
@@ -68,11 +68,19 @@ export function markEnvironment(env: NodeJS.ProcessEnv, marker: string): NodeJS.
   return marked;
 }
 
-/** The environment for the programs that look for marked processes: without the marker, so they never match. */
+/**
+ * An environment without the markers of a job: for the programs that look for marked processes (so they never match),
+ * and for a scheduler started from inside a job (so a cancel of that job never stops the scheduler every client uses).
+ */
+export function unmarkedEnvironment(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const unmarked = { ...env };
+  delete unmarked[MarkVariable];
+  delete unmarked[TurnMarkVariable];
+  return unmarked;
+}
+
 function searcherEnvironment(): NodeJS.ProcessEnv {
-  const env = { ...process.env };
-  delete env[MarkVariable];
-  return env;
+  return unmarkedEnvironment();
 }
 
 /**
