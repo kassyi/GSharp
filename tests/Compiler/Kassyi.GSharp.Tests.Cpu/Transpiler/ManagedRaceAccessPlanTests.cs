@@ -77,6 +77,28 @@ public class ManagedRaceAccessPlanTests
     public void Plan_CompoundAssignmentAndStep_IsOneUpdate(string name, string expected) =>
         Assert.Equal(expected, Describe(name));
 
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("ReadOnlySpanMutate", "Read")]
+    [InlineData("InParameterMutate", "Read")]
+    [InlineData("PropertyRead", "Read")]
+    [InlineData("RefLocalPropertyRead", "Read")]
+    [InlineData("PropertyWrite", "Write")]
+    [InlineData("PropertyCompound", "Update")]
+    [InlineData("PropertyIncrement", "Update")]
+    public void Plan_ReceiverThatTheCallReadsOrWritesItself_IsReportedAsAWhole(string name, string expected) =>
+        Assert.Equal(expected, Describe(name));
+
+    // A method that takes the receiver by reference reports itself: a readonly method of a readonly location, any
+    // method of a writable one
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("ReadOnlySpanReadOnlyMethod")]
+    [InlineData("InParameterReadOnlyMethod")]
+    [InlineData("WritableMutate")]
+    public void Plan_ReceiverThatTheCalleeReports_ReportsNothingAtTheCall(string name) =>
+        Assert.Equal("", Describe(name));
+
     // ??= always reads its target and writes it only when it assigns
     [Fact]
     [Scenario(TestScenario.Boundary)]

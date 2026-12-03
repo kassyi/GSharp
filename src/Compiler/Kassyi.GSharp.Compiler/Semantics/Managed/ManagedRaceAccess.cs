@@ -148,8 +148,10 @@ internal static class ManagedRaceAccess
     // The location is the receiver of a member. A value type that holds a field is part of the chain that the field
     // access reports; one that a method of the user's code takes by reference (an instance method, an extension with a
     // ref or in receiver) is reported in that method, which reads and writes its own this. Where the receiver is read
-    // by the call itself, it is read here: the value passed to an extension with a receiver by value, and the value of
-    // a method or property of code outside the compilation (x.ToString())
+    // by the call itself, it is read here: the value passed to an extension with a receiver by value, the value of a
+    // method or property of code outside the compilation (x.ToString()), and the copy that C# makes of a receiver that
+    // cannot be changed (a readonly location) when the method is not readonly. An accessor is not a device function
+    // and reports nothing of its own, so the property use reads or writes the receiver as a whole
     private static RaceUse GetReceiverUse(MemberAccessExpressionSyntax access, ExpressionSyntax receiver,
         SemanticModel model)
     {
@@ -165,11 +167,59 @@ internal static class ManagedRaceAccess
             IMethodSymbol { ReducedFrom: { } extension } => extension.Parameters[0].RefKind == RefKind.None
                 ? RaceUse.Read
                 : RaceUse.None,
-            IMethodSymbol { DeclaringSyntaxReferences.IsEmpty: false } or
-                IPropertySymbol { DeclaringSyntaxReferences.IsEmpty: false } => RaceUse.None,
+            IMethodSymbol { DeclaringSyntaxReferences.IsEmpty: false } method =>
+                !method.IsReadOnly && IsReadOnlyLocation(model.GetSafeOperation(receiver)) ? RaceUse.Read : RaceUse.None,
+            // A property that returns a reference only takes the address of its field
+            IPropertySymbol { RefKind: not RefKind.None } => RaceUse.None,
+            IPropertySymbol => GetPropertyUse(access),
             _ => RaceUse.Read
         };
     }
+
+    // How the code uses the property that access names: the receiver is written by a set accessor, read and written by
+    // a compound assignment, ++ or --, and read by a get accessor
+    private static RaceUse GetPropertyUse(MemberAccessExpressionSyntax access)
+    {
+        SyntaxNode current = access;
+        while (current.Parent is ParenthesizedExpressionSyntax parenthesized)
+        {
+            current = parenthesized;
+        }
+
+        return current.Parent switch
+        {
+            AssignmentExpressionSyntax assignment when assignment.Left == current =>
+                assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) ? RaceUse.Write : RaceUse.Update,
+            PrefixUnaryExpressionSyntax
+            {
+                RawKind: (int)SyntaxKind.PreIncrementExpression or (int)SyntaxKind.PreDecrementExpression
+            } => RaceUse.Update,
+            PostfixUnaryExpressionSyntax
+            {
+                RawKind: (int)SyntaxKind.PostIncrementExpression or (int)SyntaxKind.PostDecrementExpression
+            } => RaceUse.Update,
+            ArgumentSyntax { Parent: TupleExpressionSyntax tuple } when IsDeconstructionTarget(tuple) => RaceUse.Write,
+            _ => RaceUse.Read
+        };
+    }
+
+    // A location that C# does not let a method change, so that a call of a method that is not readonly works on a copy
+    // of it: an in or ref readonly reference, a ref readonly local or return, an element of a ReadOnlySpan, a readonly
+    // field, and a field of any of these
+    private static bool IsReadOnlyLocation(IOperation? operation) => operation switch
+    {
+        IParenthesizedOperation parenthesized => IsReadOnlyLocation(parenthesized.Operand),
+        IParameterReferenceOperation { Parameter.RefKind: RefKind.In or RefKind.RefReadOnlyParameter } => true,
+        ILocalReferenceOperation { Local.RefKind: RefKind.RefReadOnly } => true,
+        IPropertyReferenceOperation { Property.RefKind: RefKind.RefReadOnly } => true,
+        IInvocationOperation { TargetMethod.RefKind: RefKind.RefReadOnly } => true,
+        IFieldReferenceOperation field => field.Field.IsReadOnly ||
+                                          field.Instance is { Type.IsValueType: true } instance &&
+                                          IsReadOnlyLocation(instance),
+        IInlineArrayAccessOperation inline => IsReadOnlyLocation(inline.Instance),
+        IImplicitIndexerReferenceOperation { Instance.Type.Name: "ReadOnlySpan" } => true,
+        _ => false
+    };
 
     private static RaceUse GetArgumentUse(ArgumentSyntax argument, SemanticModel model)
     {

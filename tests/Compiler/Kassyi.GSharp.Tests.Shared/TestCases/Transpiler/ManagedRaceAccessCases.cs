@@ -23,6 +23,12 @@ public struct Pair
 
     public int ReadThisField() => this.X;
 
+    public int Prop { get; set; }
+
+    public void Mutate() => X = 1;
+
+    public readonly int ReadOnlyMethod() => X;
+
     public static Pair Make(int x) => new() { X = x };
 }
 
@@ -82,6 +88,33 @@ public static unsafe class Accesses
     public static int InstanceMethodReceiver(Pair[] a, int i) => a[i].ReadField();
 
     public static void RefExtensionReceiver(int[] a, int i) => a[i].Bump();
+
+    // C# copies a readonly location to call a method that is not readonly on it: the copy reads the element. A readonly
+    // method takes the element by reference and reports itself
+    public static void ReadOnlySpanMutate(ReadOnlySpan<Pair> s, int i) => s[i].Mutate();
+
+    public static int ReadOnlySpanReadOnlyMethod(ReadOnlySpan<Pair> s, int i) => s[i].ReadOnlyMethod();
+
+    public static void InParameterMutate(in Pair p) => p.Mutate();
+
+    public static int InParameterReadOnlyMethod(in Pair p) => p.ReadOnlyMethod();
+
+    public static void WritableMutate(Pair[] a, int i) => a[i].Mutate();
+
+    // An accessor reports nothing of its own: the property use reads or writes the receiver as a whole
+    public static int PropertyRead(Pair[] a, int i) => a[i].Prop;
+
+    public static void PropertyWrite(Pair[] a, int i, int v) => a[i].Prop = v;
+
+    public static void PropertyCompound(Pair[] a, int i, int v) => a[i].Prop += v;
+
+    public static void PropertyIncrement(Pair[] a, int i) => a[i].Prop++;
+
+    public static int RefLocalPropertyRead(Pair[] a)
+    {
+        ref Pair r = ref a[0];
+        return r.Prop;
+    }
 
     // --- Writes ---
 

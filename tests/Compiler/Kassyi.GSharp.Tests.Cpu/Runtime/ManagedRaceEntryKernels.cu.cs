@@ -18,6 +18,18 @@ public struct RaceEntryInner
     public int Z;
 }
 
+/// <summary>An element of the arrays of the accessor kernels of <see cref="ManagedRaceEntryKernels"/>.</summary>
+public struct RaceEntryBox
+{
+    public int Value;
+
+    public int Count { get; set; }
+
+    // Not readonly: a call on a readonly location works on a copy of it
+    [GpuDeviceFunction]
+    public int Touch() => Value;
+}
+
 /// <summary>
 /// Kernels of one block of 32 threads whose accesses the managed path reports to the race entries
 /// (<see cref="ManagedRaceEntryTests"/>): each thread makes a number of accesses that the test computes by hand.
@@ -89,6 +101,25 @@ public static partial class ManagedRaceEntryKernels
     {
         int i = ThreadIndex.X;
         a[i] ??= 7;
+    }
+
+    // An accessor reports nothing itself: b[i].Count = i writes the element as a whole, b[i].Count += 1 reads and writes it
+    [GpuKernel]
+    public static void PropertyKernel(RaceEntryBox[] b)
+    {
+        int i = ThreadIndex.X;
+        b[i].Count = i;
+        b[i].Count += 1;
+    }
+
+    // Touch is not readonly, so C# copies s[i] to call it: the copy reads the element, and Touch reads its field of the
+    // copy
+    [GpuKernel]
+    public static void ReadOnlyCopyKernel(RaceEntryBox[] b, int[] o)
+    {
+        int i = ThreadIndex.X;
+        ReadOnlySpan<RaceEntryBox> s = b;
+        o[i] = s[i].Touch();
     }
 
     // The callee reports the read and the write of its ref parameter; the call reports nothing

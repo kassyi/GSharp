@@ -156,6 +156,55 @@ public class ManagedRaceEntryTests
     }
 
     [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void PropertyKernel_AccessorsOfAnElement_ReportTheElementAsAWhole()
+    {
+        var b = new RaceEntryBox[Threads];
+        var handle = GCHandle.Alloc(b, GCHandleType.Pinned);
+        try
+        {
+            var capture = Run(() => ManagedRaceEntryKernels.LaunchPropertyKernel(b, blockDimX: Threads));
+
+            var start = handle.AddrOfPinnedObject();
+            var element = Unsafe.SizeOf<RaceEntryBox>();
+            var elements = Enumerable.Range(0, Threads).Select(i => start + (i * element)).ToArray();
+            Assert.Equal(elements, Addresses(capture, ManagedRaceAccessKind.Read));
+            Assert.Equal(elements.Concat(elements).Order().ToArray(), Addresses(capture, ManagedRaceAccessKind.Write));
+            Assert.All(capture.Reports, report => Assert.Equal(element, report.Size));
+        }
+        finally
+        {
+            handle.Free();
+        }
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReadOnlyCopyKernel_NonReadonlyMethodOnAReadOnlySpanElement_ReportsTheCopyOfTheElement()
+    {
+        var b = new RaceEntryBox[Threads];
+        var o = new int[Threads];
+        var handle = GCHandle.Alloc(b, GCHandleType.Pinned);
+        try
+        {
+            var capture = Run(() => ManagedRaceEntryKernels.LaunchReadOnlyCopyKernel(b, o, blockDimX: Threads));
+
+            var start = handle.AddrOfPinnedObject();
+            var element = Unsafe.SizeOf<RaceEntryBox>();
+            var elements = Enumerable.Range(0, Threads).Select(i => start + (i * element)).ToHashSet();
+            // The whole element is read once per thread, where the copy is made; the callee's read of its field is of
+            // the copy, at another address
+            var copies = capture.Reports.Where(report => report.Kind == ManagedRaceAccessKind.Read && elements.Contains(report.Address)).ToArray();
+            Assert.Equal(Threads, copies.Length);
+            Assert.All(copies, report => Assert.Equal(element, report.Size));
+        }
+        finally
+        {
+            handle.Free();
+        }
+    }
+
+    [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void RefParameterKernel_CalleeUsesTheParameter_ReportsInTheCallee()
     {
