@@ -72,11 +72,13 @@ public static partial class ManagedGpuContext
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static int __gsharp_race_register_sites(ManagedRaceSite[] sites)
     {
+        // A copy: the caller may change its array afterwards, and the table does not change with it
+        var table = (ManagedRaceSite[])sites.Clone();
         lock (s_raceSiteLock)
         {
             var first = s_raceSiteNext;
-            s_raceSiteNext = checked(first + sites.Length);
-            s_raceSiteTables.Add((first, sites));
+            s_raceSiteNext = checked(first + table.Length);
+            s_raceSiteTables.Add((first, table));
             return first;
         }
     }
@@ -472,6 +474,14 @@ public static partial class ManagedGpuContext
     private static ulong OperandBits<T>(T value)
         where T : unmanaged
     {
+        // The bits are kept in eight bytes: a wider operand (a direct caller's struct) would write past them
+        if (Unsafe.SizeOf<T>() > sizeof(ulong))
+        {
+            throw new ArgumentException(
+                $"An atomic operand of {typeof(T)} has {Unsafe.SizeOf<T>()} bytes; the race entries take at most 8.",
+                nameof(value));
+        }
+
         ulong bits = 0;
         Unsafe.As<ulong, T>(ref bits) = value;
         return bits;

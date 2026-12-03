@@ -44,7 +44,8 @@ internal static class ManagedRaceAccess
         }
 
         var use = GetUse(expression, model);
-        if (use == RaceUse.None ||
+        // a! as the target of an assignment is the location; a! that is read leaves the read to what it suppresses
+        if (use == RaceUse.None || use == RaceUse.Read && IsNullForgiving(expression) ||
             GetLocationType(expression, model) is not { } type ||
             type is IPointerTypeSymbol or IFunctionPointerTypeSymbol or { IsRefLikeType: true })
         {
@@ -72,6 +73,8 @@ internal static class ManagedRaceAccess
     private static bool IsCandidate(ExpressionSyntax expression) => expression switch
     {
         ElementAccessExpressionSyntax or IdentifierNameSyntax or InvocationExpressionSyntax => true,
+        // a! where it is assigned: (a!, b) = ...
+        PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } => true,
         // this of a struct: the value of the whole instance (S Snapshot() => this)
         ThisExpressionSyntax => true,
         // c ? ref a[i] : ref b[i]: the location of the branch that is taken
@@ -81,6 +84,9 @@ internal static class ManagedRaceAccess
         PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PointerIndirectionExpression } => true,
         _ => false
     };
+
+    private static bool IsNullForgiving(ExpressionSyntax expression) =>
+        expression is PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression };
 
     // An out parameter, or a field of one that is a value (p.X, p.Inner.Z): it may not be assigned yet, so it is not passed
     // by ref
@@ -124,6 +130,16 @@ internal static class ManagedRaceAccess
         while (current.Parent is ParenthesizedExpressionSyntax parenthesized)
         {
             current = parenthesized;
+        }
+
+        // The operand of a!: the suppression is the location where it is assigned
+        if (current.Parent is PostfixUnaryExpressionSyntax
+            {
+                RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
+            } forgiving &&
+            current == forgiving.Operand)
+        {
+            return GetUse(forgiving, model) == RaceUse.Read ? RaceUse.Read : RaceUse.None;
         }
 
         switch (current.Parent)
@@ -379,6 +395,8 @@ internal static class ManagedRaceAccess
                 return model.GetSymbol(invocation) is IMethodSymbol { RefKind: not RefKind.None } method
                     ? method.ReturnType
                     : null;
+            case PostfixUnaryExpressionSyntax forgiving:
+                return GetLocationType(forgiving.Operand, model);
             case ThisExpressionSyntax:
                 // In a constructor this may not be assigned yet
                 return model.GetSafeOperation(expression) is IInstanceReferenceOperation

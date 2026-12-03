@@ -211,6 +211,11 @@ public static unsafe class Accesses
 
     public static void ElementWithWritingValue(int[] a, int i) => a[i] = Bump(a);
 
+    // a! is the target of the deconstruction: the suppression is the location, and a read of a! stays a read of a
+    public static void ForgivingTarget(ref int[]? a, int[] other, int[] o) => (a!, o[0]) = (other, 1);
+
+    public static int[] ForgivingRead(ref int[]? a) => a!;
+
     public static void SwapElements(int[] a, int i, int j) => (a[i], a[j]) = (a[j], a[i]);
 
     // --- Named, not accessed ---

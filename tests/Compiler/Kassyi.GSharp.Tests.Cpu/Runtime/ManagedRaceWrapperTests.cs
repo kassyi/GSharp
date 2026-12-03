@@ -253,6 +253,52 @@ public class ManagedRaceWrapperTests
         Assert.False(ManagedRaceCapture.TryGetSite(-1, out _));
     }
 
+    // The table is a copy: changing the array after the registration does not change the registered site
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void RegisterSites_ArrayChangedAfterwards_KeepsTheRegisteredSite()
+    {
+        ManagedRaceSite[] sites = [new("C.cs", 1, 1, "Copied", ManagedRaceAccessKind.Read)];
+
+        var number = ManagedGpuContext.__gsharp_race_register_sites(sites);
+        sites[0] = new("D.cs", 9, 9, "Changed", ManagedRaceAccessKind.Write);
+
+        Assert.True(ManagedRaceCapture.TryGetSite(number, out var site));
+        Assert.Equal("C.cs", site.File);
+    }
+
+    // An operand of more than 8 bytes cannot be kept in the bits of the report: it is refused, not written past them
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void AtomicValue_OperandOfMoreThanEightBytes_IsRefused()
+    {
+        var wide = Guid.NewGuid();
+
+        Assert.Throws<ArgumentException>(() => ManagedGpuContext.__gsharp_race_atomic_value(0, wide, 0, false, 0));
+        Assert.Throws<ArgumentException>(
+            () => ManagedGpuContext.__gsharp_race_atomic_compare(0, wide, wide, false, false, 0));
+        Guid[] location = [wide];
+        Assert.Throws<ArgumentException>(() =>
+            ManagedGpuContext.__gsharp_race_atomic_at_compare(ref location[0], wide, wide, false, false, 0));
+    }
+
+    // Disposing a capture again after the next one has begun does not silence the next one
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_AgainAfterTheNextCaptureBegan_KeepsTheNextCaptureCollecting()
+    {
+        var first = ManagedRaceCapture.Begin();
+        first.Dispose();
+        using var second = ManagedRaceCapture.Begin();
+
+        first.Dispose();
+        int[] array = [1];
+        _ = ManagedGpuContext.__gsharp_race_load(in array[0], 0);
+
+        Assert.Single(second.Reports);
+        Assert.Throws<InvalidOperationException>(ManagedRaceCapture.Begin);
+    }
+
     // Without a capture the entries only run: nothing is collected and nothing fails
     [Fact]
     [Scenario(TestScenario.Boundary)]

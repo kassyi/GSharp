@@ -149,6 +149,14 @@ public class ManagedRaceAccessPlanTests
     public void Plan_ElementAssignedAValueThatMayThrow_IsStoredWithTheValue() =>
         Assert.Equal("Write!", Describe("ElementWithThrowingValue"));
 
+    // The null-forgiving operator on a target is the location; on a read it leaves the read to its operand
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("ForgivingTarget", "Write Write")]
+    [InlineData("ForgivingRead", "Read")]
+    public void Plan_NullForgivingOperator_IsTheLocationWhereItIsAssigned(string name, string expected) =>
+        Assert.Equal(expected, Describe(name));
+
     // A deconstruction names every target before the values: no ordered store
     [Fact]
     [Scenario(TestScenario.Boundary)]

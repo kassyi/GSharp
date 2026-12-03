@@ -41,12 +41,17 @@ internal sealed class ManagedRaceCapture : IDisposable
     public static ManagedRaceCapture Begin()
     {
         var capture = new ManagedRaceCapture();
-        if (Interlocked.CompareExchange(ref s_current, capture, null) is not null)
+        lock (s_gate)
         {
-            throw new InvalidOperationException("Another race capture is set.");
+            if (s_current is not null)
+            {
+                throw new InvalidOperationException("Another race capture is set.");
+            }
+
+            s_current = capture;
+            ManagedRaceTally.Current = capture._tally;
         }
 
-        ManagedRaceTally.Current = capture._tally;
         return capture;
     }
 
@@ -60,9 +65,19 @@ internal sealed class ManagedRaceCapture : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
-        ManagedRaceTally.Current = null;
-        Interlocked.CompareExchange(ref s_current, null, this);
+        // Only the capture that is set clears the tally: a second disposal of a released capture must not silence the one
+        // that followed it
+        lock (s_gate)
+        {
+            if (s_current == this)
+            {
+                ManagedRaceTally.Current = null;
+                s_current = null;
+            }
+        }
     }
+
+    private static readonly object s_gate = new();
 
     private static ManagedRaceCapture? s_current;
 }
