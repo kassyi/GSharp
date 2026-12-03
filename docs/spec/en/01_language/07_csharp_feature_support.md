@@ -54,14 +54,15 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Deconstruction assignment to existing locals, array elements, fields and a computed property | 7.0 | Supported |
 | Deconstruction of a value that is not a tuple literal (`Deconstruct` method, tuple variable, device function result), `foreach (var (a, b) in tuples)`, a deconstruction assignment whose value is used | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298) |
 | Discards: `_ = expr`, `out _`, `(_, x) = ...` | 7.0 | Supported |
-| `is` with a declaration pattern (`v is int i`, `n is int v` on a `Nullable`, `n is null`, a struct type), negated, in `while`, `&&`, `\|\|` and `?:` | 7.0 | Supported (not when the pattern variable is used after a barrier: see the row below) |
+| `is` with a declaration pattern (`v is int i`, `n is int v` on a `Nullable`, a struct type), negated, in `while`, `&&`, `\|\|` and `?:` | 7.0 | Supported (not when the pattern variable is used after a barrier: see the row below) |
+| `is null` on a `Nullable<T>` | 7.0 | Supported |
 | `is` with a constant written as a literal (`v is 0`, `v is -16`) | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
 | `is` with a constant written as a name (`v is K`, `c is Color.Blue`) | 7.0 | Broken: always true on the native and CUDA paths, no diagnostic (#2227) |
 | `var` pattern (`v is var w`) | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
 | Type pattern on an `object` (`o is int i`) | 7.0 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - a boxed value is a heap object with a run-time type |
 | Pattern variable of an `is` expression used after a barrier | 7.0 | Broken: managed build fails, no diagnostic (#967) |
 | `switch` statement with constant cases and `default` | 7.0 | Supported |
-| `switch` statement with pattern labels (`case int i when ...`, `case 1 when ...`, `case int:`, `goto case`) | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
+| `switch` statement with pattern labels that have a `when` clause (`case int i when ...`, `case 1 when ...`) | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
 | `switch` statement on a `Nullable<int>` with `case null` | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
 | Pattern matching on a generic type parameter (`T v; v is int i`) | 7.1 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) |
 | Local function: capturing, recursive, mutually recursive, declared after use, in a loop, with optional, `ref` and `out` parameters, converted to a delegate | 7.0 | Supported |
@@ -86,10 +87,10 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Binary literals and digit separators | 7.0 | Supported |
 | Leading digit separator (`0b_1010`, `0x_FF`) | 7.2 | Supported |
 | Expression-bodied constructor, accessors and method of a struct | 7.0 | Supported |
-| Expression-bodied (or block-bodied) indexer of a struct | 7.0 | Broken: native build fails, no diagnostic (#1033) |
+| Struct indexer whose accessors are expression-bodied (`get => ...`, `set => ...`) | 7.0 | Broken: native build fails, no diagnostic (#1033) |
 | Expression-bodied finalizer | 7.0 | Not applicable: a class cannot be created in device code |
-| Generalized async return type (`async ValueTask<int>`) | 7.0 | Not supported: [GSH0004](../03_bcl_api/diagnostics/GSH0004.md) - a kernel is not a resumable host task |
-| `async Main` | 7.1 | Not applicable: a host entry point, not device code |
+| Generalized async return type (`async ValueTask<int>`) | 7.0 | Not supported: [GSH0004](../03_bcl_api/diagnostics/GSH0004.md) - a device function returns a value, not a resumable host task |
+| `async Main | 7.1 | Not applicable: a host entry point, not device code |
 | `default` literal | 7.1 | Supported |
 | Non-trailing named arguments (`Mix(a: t, 2, c: 3)`) | 7.2 | Supported |
 | `private protected` member of a kernel class | 7.2 | Supported |
@@ -99,7 +100,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | `ref struct` held across a barrier | 7.2 | Not supported yet: [GSH0039](../03_bcl_api/diagnostics/GSH0039.md) (#921) |
 | `stackalloc` with an initializer (`Span<int>`, `int*`, a sized array, as an argument) | 7.3 | Supported |
 | `stackalloc` span held across a barrier | 7.3 | Not supported yet: [GSH0039](../03_bcl_api/diagnostics/GSH0039.md) (#921) |
-| `fixed` on a `Span<int>` and on an array | 7.3 | Supported |
+| `fixed` on a `Span<int>` (through `GetPinnableReference`) | 7.3 | Supported |
 | `fixed` on a struct with an instance `GetPinnableReference` | 7.3 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2530) |
 | Indexing a fixed-size buffer without a `fixed` statement | 7.3 | Supported |
 | Generic struct with `where T : unmanaged`, `struct, Enum` or `Delegate` | 7.3 | Supported |

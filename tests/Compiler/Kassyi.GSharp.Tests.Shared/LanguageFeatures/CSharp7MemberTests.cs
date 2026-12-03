@@ -174,8 +174,8 @@ public class CSharp7MemberTests : SpanKernelPathTestBase
     [Scenario(TestScenario.HappyPath)]
     public void OverloadResolution_ArgumentTypesAndMethodGroup_PicksTheCSharpOverload(bool managed)
     {
-        var output = new int[ThreadCount * 2];
-        var expected = new int[ThreadCount * 2];
+        var output = new int[ThreadCount * 3];
+        var expected = new int[ThreadCount * 3];
         for (int t = 0; t < ThreadCount; t++)
         {
             byte b = (byte)t;
@@ -185,10 +185,15 @@ public class CSharp7MemberTests : SpanKernelPathTestBase
                 + CSharp7MemberKernels.Pick(sh) * 100 + CSharp7MemberKernels.Pick(1L) * 1000
                 + CSharp7MemberKernels.Pick(new OverloadPoint()) * 10000 + CSharp7MemberKernels.Pick(1.5f) * 100000;
             expected[t + 32] = f(t);
+            expected[t + 64] = OverloadChooser.Pick(t);
         }
 
         // int, byte and short take the int overload; long, the struct and float each take their own
         Assert.Equal(432111, expected[0]);
+
+        // The static method of the pair is chosen, with a value that differs per thread
+        Assert.Equal(2000, expected[64]);
+        Assert.Equal(2031, expected[95]);
 
         Run(managed, () => CSharp7MemberKernels.LaunchOverloadCandidatesKernel(output, blockDimX: ThreadCount));
 

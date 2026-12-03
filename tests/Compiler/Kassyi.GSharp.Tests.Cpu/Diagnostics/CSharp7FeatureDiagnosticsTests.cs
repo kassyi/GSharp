@@ -100,7 +100,7 @@ public class CSharp7FeatureDiagnosticsTests
             diagnostics.Ranges(GSharpDiagnostics.ParamsModifierNotSupported.Id, "'values'"));
     }
 
-    // async ValueTask<int>, C# 7.0: the return type is GSH0004 and Task.Yield() has no implementation (GSH0109)
+    // async ValueTask<int>, C# 7.0: GSH0004 at the method name (the result type is not void or blittable) and Task.Yield() has no implementation (GSH0109)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]

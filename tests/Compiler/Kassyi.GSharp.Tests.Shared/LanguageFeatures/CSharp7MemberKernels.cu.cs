@@ -92,6 +92,18 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
         public int X;
     }
 
+    // A static and an instance method of one name: a call through the type name discards the instance method (C# 7.3)
+    public struct OverloadChooser
+    {
+        public int Offset;
+
+        [GpuDeviceFunction]
+        public int Pick(int x) => x + Offset;
+
+        [GpuDeviceFunction]
+        public static int Pick(long x) => 2000 + (int)x;
+    }
+
     public static partial class CSharp7MemberKernels
     {
         private const int BinaryMask = 0b_1111_0000;
@@ -218,7 +230,8 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
         [GpuDeviceFunction]
         public static int Twice(int x) => x * 2;
 
-        // The best overload by the argument type, and a method group converted to a delegate
+        // The best overload by the argument type, a method group converted to a delegate, and a call through the type
+        // name that C# 7.3 resolves to the static method of a static and instance pair
         [GpuKernel]
         public static void OverloadCandidatesKernel(int[] o)
         {
@@ -230,14 +243,19 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
             o[t] = Pick(t) + Pick(b) * 10 + Pick(sh) * 100 + Pick(1L) * 1000 + Pick(new OverloadPoint()) * 10000
                 + Pick(1.5f) * 100000;
             o[t + 32] = f(t);
+            o[t + 64] = OverloadChooser.Pick(t);
         }
     }
 
-    public sealed partial class CSharp7PrivateProtectedKernels
+    // The member is reached from a derived class of the same assembly, which private would refuse
+    public class PrivateProtectedBase
     {
         [GpuDeviceFunction]
         private protected static int Triple(int v) => v * 3;
+    }
 
+    public partial class CSharp7PrivateProtectedKernels : PrivateProtectedBase
+    {
         [GpuKernel]
         public static void PrivateProtectedKernel(int[] o)
         {
