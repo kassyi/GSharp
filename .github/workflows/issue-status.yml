@@ -127,9 +127,11 @@ jobs:
             skip=$(jq -r --arg repo "$REPO" '.closingIssuesReferences.nodes[]
               | select(.repository.nameWithOwner == $repo) | .number' <<<"$pr")
           fi
-          others=$(gql -f query="query(\$owner: String!, \$name: String!) {
-              repository(owner: \$owner, name: \$name) { pullRequests(states: OPEN, first: 100) { nodes { $PR_FIELDS } } } }" \
-            --jq '.data.repository.pullRequests.nodes')
+          # Every page, so an issue named by the 101st open pull request is not taken for unnamed.
+          others=$(gql --paginate -f query="query(\$owner: String!, \$name: String!, \$endCursor: String) {
+              repository(owner: \$owner, name: \$name) { pullRequests(states: OPEN, first: 100, after: \$endCursor) {
+                nodes { $PR_FIELDS } pageInfo { hasNextPage endCursor } } } }" \
+            --jq '.data.repository.pullRequests.nodes[]' | jq -s .)
           still_named=$(jq -r --arg repo "$REPO" --argjson pr "$PR" "$NAMED"'
             [.[] | select((.isDraft | not) and .number != $pr) | named[]] | unique[]' <<<"$others")
 
