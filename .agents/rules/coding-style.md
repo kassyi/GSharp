@@ -10,11 +10,11 @@ paths: "**/*.cs"
 
 These rules are absolute. Any violation will directly induce runtime failures, Git history pollution, or development workflow disruption.
 
-### 1.1. Absolute Ban on Unauthorized Git Commits / Pushes
+### 1.1. Who Commits and Pushes
 
-- **DO NOT execute `git commit` or `git push` automatically.** It is strictly forbidden to commit or push code modifications on your own, even if you are certain the task is completed.
-- **You do not have the final state authority.** A single code modification rarely resolves bugs completely without human incremental testing.
-- **The user controls the workflow.** Your role is strictly to suggest modifications, stage them (`git add`) if requested, and prepare the commit message. You must always wait for the explicit `/commit` command or approval from the user before finalizing a state.
+- **Claude Code commits its own work.** Once a change is finished and verified (built and tested through the job queue), Claude Code commits it with the `/commit.en` skill and pushes the branch for its pull request, as `AGENTS.md` says.
+- **Every other agent never commits or pushes.** It suggests the modifications, stages them (`git add`) if asked, prepares the commit message, and waits for the user to run `/commit.ja.prompt` or `/commit.en.prompt`.
+- **Nobody commits on `main` or `master`.**
 
 ### 1.2. No Empty Catch Blocks (Exception Swallowing)
 
