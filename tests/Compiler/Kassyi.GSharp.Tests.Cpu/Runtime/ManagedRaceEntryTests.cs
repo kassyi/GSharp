@@ -6,7 +6,9 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Kassyi.GSharp.Core;
 using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.GSharp.Tests.DeviceLibrary;
 using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.GSharp.Tests.Shared.Syntax;
 
 namespace Kassyi.GSharp.Tests.Cpu.Runtime;
 
@@ -202,6 +204,24 @@ public class ManagedRaceEntryTests
         {
             handle.Free();
         }
+    }
+
+    // AddPair of the library assembly expands an operator macro whose target AddValues writes through its ref
+    // parameters: the library's copies of both report, and the consumer's managed body calls them
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void AddPairKernel_LibraryFunctionThatOnlyAccessesMemory_ReportsFromTheLibraryCopy()
+    {
+        Pair[] pairs = [new() { A = 1, B = 2 }, new() { A = 10, B = 20 }, new() { A = -5, B = 5 }, new() { A = 7, B = 0 }];
+        var result = new int[4];
+        var calls = new int[4];
+
+        var capture = Run(() => CrossAssemblyKernels.LaunchAddPairKernel(pairs, result, calls, blockDimX: 4));
+
+        // Per thread, the consumer reads pairs[tid] and writes result[tid] and calls[tid]; AddValues of the library writes
+        // result.V and counter.Calls and reads counter.Calls: 2 reads and 4 writes
+        Assert.Equal((2 * 4, 4 * 4), (capture.Count(ManagedRaceAccessKind.Read), capture.Count(ManagedRaceAccessKind.Write)));
+        Assert.Equal([1, 1, 1, 1], calls);
     }
 
     [Fact]
