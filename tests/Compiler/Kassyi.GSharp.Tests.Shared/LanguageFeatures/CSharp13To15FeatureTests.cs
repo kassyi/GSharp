@@ -258,6 +258,26 @@ public class CSharp13To15FeatureTests : SpanKernelPathTestBase
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Syntax)]
     [Scenario(TestScenario.HappyPath)]
+    public void PartialEvent_AccessorsWithoutADelegateField_StructAcrossBarrierMatchesHostResult(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = new int[ThreadCount];
+        for (int t = 0; t < ThreadCount; t++)
+        {
+            var source = new EventSource { V = t };
+            expected[t] = source.V * 2 + 1;
+        }
+
+        Run(managed, () => CSharp13To15FeatureKernels.LaunchPartialEventKernel(output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
     public void UnionAndClosedDeclarations_KernelThatDoesNotUseThem_Runs(bool managed)
     {
         var output = new int[ThreadCount];

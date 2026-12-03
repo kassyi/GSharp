@@ -59,6 +59,23 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
         }
     }
 
+    // A partial event whose accessors keep no delegate field (C# 14)
+    public partial struct EventSource
+    {
+        public int V;
+
+        public partial event Action Changed;
+    }
+
+    public partial struct EventSource
+    {
+        public partial event Action Changed
+        {
+            add { }
+            remove { }
+        }
+    }
+
     public struct NameofBox<T>
     {
         public T Value;
@@ -226,6 +243,15 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
             var p = new PartialPoint(t, -t);
             Gpu.SyncThreads();
             o[t] = p.X * 100 + p.Y;
+        }
+
+        [GpuKernel]
+        public static void PartialEventKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            var source = new EventSource { V = t };
+            Gpu.SyncThreads();
+            o[t] = source.V * 2 + 1;
         }
 
         [GpuKernel]

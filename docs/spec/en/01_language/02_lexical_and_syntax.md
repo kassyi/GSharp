@@ -69,7 +69,7 @@ Standard C# operators map directly to their CUDA C++ counterparts with identical
   side, then the setter, and the value is the one C# defines; with a user-defined or lifted operator, or with `??=`, it
   is [GSH0003](../03_bcl_api/diagnostics/GSH0003.md).
 * **Ternary Conditional & Null-Coalescing:** `? :`, `??`, `??=`. Null-coalescing operators are fully supported with zero-allocation branching.
-* **Null-Conditional Access:** `a?.b` and `a?[i]` on an array and on a `Nullable<T>` of a struct, and the
+* **Null-Conditional Access:** `a?.b` on an array (`a?.Length`) and on a `Nullable<T>` of a struct, `a?[i]` on an array, and the
   null-conditional assignment (`a?[i] = v`, `a?[i] += v`, C# 14) on an array. C# itself rejects the assignment to a
   field through a nullable struct (`s?.X = v`, CS0131). The receiver is evaluated once; the access, its index and
   arguments and the right side of an assignment are evaluated only when it is not null. `?[]` on a `Nullable<T>` and `?.` on a

@@ -104,7 +104,7 @@ Point p = new Point(0, 0); // record struct / Primary Constructor
 
 For every user-defined `struct`, G# computes both the CLR host layout and the target dialect's C++ device layout from
 one ordered member list: instance fields, auto-property backing fields, `fixed` buffers, `[InlineArray(N)]` elements,
-hidden fields of captured primary-constructor parameters, and backing fields of field-like events (`event Action E;`). The backing field of an event is a delegate, a reference type with no device layout, so a struct with an event (a partial event included) that a kernel uses is reported as [GSH0078](../03_bcl_api/diagnostics/GSH0078.md).
+hidden fields of captured primary-constructor parameters, and backing fields of field-like events (`event Action E;`). The backing field of an event is a delegate, a reference type with no device layout, so a struct with a field-like event that a kernel uses is reported as [GSH0078](../03_bcl_api/diagnostics/GSH0078.md). A partial event whose accessors keep no delegate field has no backing field and is accepted.
 
 * **`[StructLayout]` (`Sequential`, `Explicit`, `Auto`, `Pack`, `Size`)**: G# supports `LayoutKind.Sequential` (the C#
   default for structs), `LayoutKind.Explicit` with `[FieldOffset]`, and `LayoutKind.Auto`, along with `Pack` and `Size`:

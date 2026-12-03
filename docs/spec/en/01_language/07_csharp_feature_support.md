@@ -21,6 +21,7 @@ The sections follow the versions of C#. A section says "Not listed yet" until it
 | `Not supported: GSHnnnn - reason` | The form stays rejected: it needs something device code does not have, such as a heap object or an exception. The compiler reports the diagnostic. |
 | `Broken: symptom (#n)` | The compiler accepts the form, or reports it only in part, and the result is wrong or the build fails. The issue tracks the fix. |
 | `Not applicable: reason` | The form has no meaning in device code, or C# itself rejects it. |
+| `Not probed: reason` | The form could not be tried with the tools of this repository; the reason says what is missing. |
 
 A **Broken** row is a defect, not a limit of the design. Where a form is rejected with a diagnostic, the page for that diagnostic explains the rule; see [5. Limitations and Diagnostics](05_limitations.md) for the list.
 
@@ -77,7 +78,8 @@ The compiler builds against Roslyn 5.9 and parses the syntax of C# 13 to 15. Fea
 | Lambda parameter modifiers without a type: `(ref x)`, `(in x)`, `(x, out r)`, `(ref readonly x)` | 14 | Supported |
 | Lambda `(scoped s) => ...` (or `s => ...`) whose parameter is a `Span<T>` | 14 | Broken: CUDA build fails, no diagnostic (#2505) |
 | Partial constructor in a struct | 14 | Supported |
-| Partial event in a struct | 14 | Not supported: [GSH0078](../03_bcl_api/diagnostics/GSH0078.md) - the backing field is a delegate, a reference type with no device layout |
+| Partial event in a struct, accessors without a delegate field | 14 | Supported |
+| Partial event in a struct whose implementing part keeps a delegate field | 14 | Not supported: [GSH0078](../03_bcl_api/diagnostics/GSH0078.md) - the field is a delegate, a reference type with no device layout |
 | Extension block: instance and static methods | 14 | Broken: the generator throws and no launcher is made (#885) |
 | Extension block: operator | 14 | Broken: internal compiler error (#885) |
 | Extension block: static property | 14 | Broken: wrong diagnostic with an empty name (#885) |
@@ -94,10 +96,10 @@ The compiler builds against Roslyn 5.9 and parses the syntax of C# 13 to 15. Fea
 | `union` declared and not used by the kernel | 15 | Supported |
 | `closed` class hierarchy used in a kernel | 15 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - the cases are classes |
 | `closed` class declared and not used by the kernel | 15 | Supported |
-| Non-virtual static interface members called through the interface name | 15 | Not supported yet: [GSH0107](../03_bcl_api/diagnostics/GSH0107.md) (#2528) |
 | Labeled `break` / `continue` | 15 | Supported (also when the named loop or switch contains a barrier, warp collective or suspending call) |
 | Types named with the contextual keywords `@union` / `@closed` | 15 | Supported |
-| `ExtendedLayout`, ignored directives (`#:`), UTF-8 literals in the data section, runtime async | 14, 15 | Not applicable: no meaning inside a device body |
+| `ExtendedLayout` attribute on a struct | 15 | Not probed: the attribute is new in .NET 11 and the compiler ignores it; the test projects build for .NET 10 |
+| Ignored directives (`#:`), UTF-8 literals in the data section, runtime async | 14, 15 | Not applicable: no meaning inside a device body |
 
 ## See also
 

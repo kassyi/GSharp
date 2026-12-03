@@ -46,9 +46,7 @@ namespace Kassyi.GSharp.Tests.TestCases
 
     public partial struct Source
     {
-        private Action _handler;
-
-        public partial event Action Changed { add { _handler += value; } remove { _handler -= value; } }
+        public partial event Action Changed { add { } remove { } }
     }
 
     public static partial class CSharp13To15Forms
@@ -72,6 +70,15 @@ namespace Kassyi.GSharp.Tests.TestCases
         [GpuDeviceFunction]
         public static int Measure<T>(T x) where T : ILen, allows ref struct => x.Len();
 
+        [GpuDeviceFunction]
+        public static int CountFirst<T>(params ReadOnlySpan<T> values) where T : unmanaged => values.Length;
+
+        [GpuDeviceFunction]
+        public static int SumAll<T>(this ReadOnlySpan<T> values) where T : unmanaged => values.Length;
+
+        [GpuDeviceFunction]
+        public static int CountSequence(params IEnumerable<int> values) => 0;
+
         public static int AddOptional(int a, int b = 3) => a + b;
 
         [GpuKernel]
@@ -87,6 +94,29 @@ namespace Kassyi.GSharp.Tests.TestCases
         {
             int t = ThreadIndex.X;
             using (s_lock.EnterScope()) { o[t] = t + 1; }
+        }
+
+        [GpuKernel]
+        public static void LockStatementKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            lock (s_lock) { o[t] = t + 1; }
+        }
+
+        [GpuKernel]
+        public static void EscapeInStringKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            string text = "\e";
+            o[t] = text.Length;
+        }
+
+        [GpuKernel]
+        public static void GenericSpanFormsKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            int[] arr = [t, 1];
+            o[t] = CountFirst(arr) + arr.SumAll() + CountSequence(t, 1);
         }
 
         [GpuKernel]
@@ -134,5 +164,27 @@ namespace Kassyi.GSharp.Tests.TestCases
             int t = ThreadIndex.X;
             o[t] = IStaticMembers.Twice(t) + IStaticMembers.Bias;
         }
+
+        [GpuKernel]
+        public static void PartialEventWithFieldKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            var s = new SourceWithField { V = t };
+            o[t] = s.V;
+        }
+    }
+
+    public partial struct SourceWithField
+    {
+        public int V;
+
+        public partial event Action Changed;
+    }
+
+    public partial struct SourceWithField
+    {
+        private Action _handler;
+
+        public partial event Action Changed { add { _handler += value; } remove { _handler -= value; } }
     }
 }
