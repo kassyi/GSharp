@@ -14,7 +14,14 @@ public static partial class GpuBigIntDivRemKernels
     /// </summary>
     /// <remarks>
     /// A 32-bit word can be at or above a prime (all three are below 2^32), so every column reduces it with
-    /// <see cref="NttPrimeArithmetic.ReduceWord"/>.
+    /// <see cref="NttPrimeArithmetic.ReduceWord"/>. The consumers of these words are the butterflies of the forward
+    /// transform: the right operand goes through <c>ModMul</c> (correct for any product below 2^64, so for a word
+    /// below 2^32), but the left operand of <c>ModAdd</c> and <c>ModSub</c> is the word itself, and those two are
+    /// specified for operands below the prime. Both would still give a value congruent to the right one and below
+    /// 2^32 for an unreduced left operand (the result of <c>ModAdd</c> is <c>a + b - p</c> when <c>a &gt;= p - b</c>,
+    /// of <c>ModSub</c> is <c>a - b</c> when <c>a &gt;= b</c>), and the pointwise <c>ModMul</c> brings every value
+    /// below the prime again, so no test can tell the reduction from its absence; it is kept so that the operands of
+    /// <c>ModAdd</c> and <c>ModSub</c> stay inside their specification.
     /// </remarks>
     [GpuDeviceFunction]
     internal static void ExecuteNttUnpack32Residues(
