@@ -213,7 +213,8 @@ internal static class HostLauncherTranspiler
             // A Nullable<array-like> (Memory<T>?) is a generic struct, which the runtime marshaller cannot pass by
             // value
             var shape = KernelParameterShape.Classify(parameter);
-            if (shape.IsCpuValueStruct || shape is { IsArray: true, IsNullableValue: true })
+            // ... except a ref / out one that the kernel may assign, which the kernel takes by its address
+            if (shape.IsCpuValueStruct || shape is { IsArray: true, IsNullableValue: true, IsArrayReference: false })
             {
                 structArguments[i] = shape.IsCpuValueStruct
                     ? parameter.Type.UnwrapNullableArrayLike() ?? parameter.Type

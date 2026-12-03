@@ -116,14 +116,18 @@ internal static class CpuPointerLaunchEmitter
         if (!AutoResultEmitter.TryWriteCpuFixed(writer, kernel))
         {
             CpuNativeCallEmitter.WriteNullableProxies(writer, kernel, arguments, copyCallerProxy: true);
+            ArrayReferenceWriteBack.WriteCpuSlots(writer, kernel, arguments, copyCallerProxy: true);
             CpuNativeCallEmitter.WriteCall(writer, kernel, arguments);
+            ArrayReferenceWriteBack.WriteCpuAssignments(writer, kernel, arguments, isPointerLauncher: true);
             return;
         }
 
         using (writer.Scope())
         {
             CpuNativeCallEmitter.WriteNullableProxies(writer, kernel, arguments, copyCallerProxy: true);
+            ArrayReferenceWriteBack.WriteCpuSlots(writer, kernel, arguments, copyCallerProxy: true);
             CpuNativeCallEmitter.WriteCall(writer, kernel, arguments);
+            ArrayReferenceWriteBack.WriteCpuAssignments(writer, kernel, arguments, isPointerLauncher: true);
         }
     }
 }

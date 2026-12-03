@@ -27,16 +27,24 @@ internal readonly record struct KernelTwoFormsPlan
     /// <summary>Whether each parameter at its ordinal index is passed by address in the by-address form.</summary>
     public EquatableArray<bool> ParameterPassedByAddress { get; }
 
+    /// <summary>
+    /// Whether each parameter at its ordinal index is an array-like <c>ref</c> parameter that the kernel never assigns,
+    /// which every form takes as a value (<see cref="KernelParameterShape.IsArrayPassedByValue"/>).
+    /// </summary>
+    public EquatableArray<bool> ArrayPassedByValue { get; }
+
     public KernelTwoFormsPlan(
         bool hasTwoForms,
         string byValueKernelName,
         string byAddressKernelName,
-        EquatableArray<bool> parameterPassedByAddress)
+        EquatableArray<bool> parameterPassedByAddress,
+        EquatableArray<bool> arrayPassedByValue = default)
     {
         HasTwoForms = hasTwoForms;
         ByValueKernelName = byValueKernelName;
         ByAddressKernelName = byAddressKernelName;
         ParameterPassedByAddress = parameterPassedByAddress;
+        ArrayPassedByValue = arrayPassedByValue;
     }
 
     /// <summary>An empty plan representing a non-kernel or single-form kernel.</summary>
@@ -51,6 +59,13 @@ internal readonly record struct KernelTwoFormsPlan
     public bool IsPassedByAddress(int ordinal) =>
         ordinal >= 0 && ordinal < ParameterPassedByAddress.Length && ParameterPassedByAddress[ordinal];
 
+    /// <summary>
+    /// Returns whether the parameter at <paramref name="ordinal"/> is an array-like <c>ref</c> parameter that the device
+    /// takes as a value.
+    /// </summary>
+    public bool IsArrayPassedByValue(int ordinal) =>
+        ordinal >= 0 && ordinal < ArrayPassedByValue.Length && ArrayPassedByValue[ordinal];
+
     /// <summary>Returns whether <paramref name="parameter"/> is passed by address.</summary>
     public bool IsPassedByAddress(IParameterSymbol? parameter) =>
         parameter != null && IsPassedByAddress(parameter.Ordinal);
@@ -61,10 +76,12 @@ internal readonly record struct KernelTwoFormsPlan
     public static KernelTwoFormsPlan Create(string kernelName, EquatableArray<KernelParameterShape> parameters)
     {
         var passedByAddress = new bool[parameters.Length];
+        var arrayPassedByValue = new bool[parameters.Length];
         var hasTwoForms = false;
 
         for (var i = 0; i < parameters.Length; i++)
         {
+            arrayPassedByValue[i] = parameters[i].IsArrayPassedByValue;
             var isByAddress = parameters[i].IsInReference;
             passedByAddress[i] = isByAddress;
             if (isByAddress)
@@ -81,6 +98,7 @@ internal readonly record struct KernelTwoFormsPlan
             hasTwoForms,
             kernelName,
             byAddressName,
-            passedByAddress.ToImmutableArray().AsEquatableArray());
+            passedByAddress.ToImmutableArray().AsEquatableArray(),
+            arrayPassedByValue.ToImmutableArray().AsEquatableArray());
     }
 }
