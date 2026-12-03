@@ -111,6 +111,15 @@ internal static class ManagedNameQualifier
         }
 
         var visited = visitor.Visit(node.ArgumentList) as ArgumentListSyntax ?? node.ArgumentList;
+
+        // A member that the rewriter routes to a generated form (the stack form of a function that reaches a warp
+        // collective) is visited as that form's name, whose parameters are the member's own
+        if (visitor.Visit(node.Expression) is MemberAccessExpressionSyntax routed &&
+            routed.Name.Identifier.ValueText != access.Name.Identifier.ValueText)
+        {
+            return SyntaxFactory.InvocationExpression(routed, visited).WithTriviaFrom(node);
+        }
+
         var originalArguments = node.ArgumentList.Arguments;
         var arguments = visited.Arguments;
         if (arguments.Count == originalArguments.Count)
