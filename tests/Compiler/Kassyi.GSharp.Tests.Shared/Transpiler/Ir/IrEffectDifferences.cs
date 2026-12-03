@@ -23,9 +23,9 @@ internal static class IrEffectDifferences
     {
         // An implicit user-defined conversion runs its operator where the operand is evaluated: the IR counts it on
         // the conversion, which has the span of the operand; the syntax walk counts it on the operation that holds
-        // the operand, which the IR counts as well
-        if (kind == More && node is IrConversion { IsImplicit: true, Conversion.Method: not null } &&
-            Differs(old, ir, throws: true))
+        // the operand, which the IR counts as well. An implicit wrap into a Nullable (an array to Memory<T>?) holds the
+        // user-defined conversion as its operand, with the same span
+        if (kind == More && IsImplicitUserDefined(node) && Differs(old, ir, throws: true))
         {
             return IrClassificationEquivalence.KnownPrefix +
                    "an implicit user-defined conversion throws at its operand";
@@ -44,6 +44,16 @@ internal static class IrEffectDifferences
             _ => null
         };
     }
+
+    // An implicit user-defined conversion, alone or under an implicit conversion into a Nullable
+    private static bool IsImplicitUserDefined(IrExpression node) => node is
+        IrConversion { IsImplicit: true, Conversion.Method: not null } or
+        IrConversion
+        {
+            IsImplicit: true,
+            Conversion: { Method: null, Kind: IrConversionKind.Nullable },
+            Operand: IrConversion { IsImplicit: true, Conversion.Method: not null }
+        };
 
     // The syntax walk counts more than the IR
     private static string? LessReason(IrExpression node, ExpressionEffects old, ExpressionEffects ir,
