@@ -55,7 +55,7 @@ public class GpuBigIntContextTests
         var advancedMath = GSharpKernelProvider.Instance.KernelAdvancedMath;
 
         // Populate the shared twiddle cache through the first workspace
-        var cached = advancedMath.GetOrCreateTwiddleFactors(
+        var cached = advancedMath.Twiddles.GetOrCreate(
             context, TransformLength, NttWorkspaceBuffers.MegaKernelResidueCount32);
 
         // Act
@@ -65,7 +65,7 @@ public class GpuBigIntContextTests
         using var next = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
         Assert.Same(
             cached,
-            advancedMath.GetOrCreateTwiddleFactors(
+            advancedMath.Twiddles.GetOrCreate(
                 next, TransformLength, NttWorkspaceBuffers.MegaKernelResidueCount32));
     }
 

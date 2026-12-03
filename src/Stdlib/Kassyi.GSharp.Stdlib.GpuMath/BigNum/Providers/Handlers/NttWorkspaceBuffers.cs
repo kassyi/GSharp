@@ -32,7 +32,7 @@ internal readonly struct NttWorkspaceBuffers : IDisposable
     public readonly uint InverseLength1;
     public readonly uint InverseLength2;
     public readonly uint InverseLength3;
-    public readonly KernelAdvancedMathHandler.TwiddleCache Twiddle;
+    public readonly NttTwiddleCache.Entry Twiddle;
     public readonly GpuBigUInt ProductBuf;
     public readonly GpuBigUInt Kept1Buf;
     public readonly GpuBigUInt Kept2Buf;
@@ -57,7 +57,7 @@ internal readonly struct NttWorkspaceBuffers : IDisposable
         InverseLength1 = primes[0].InverseOfLength(m);
         InverseLength2 = primes[1].InverseOfLength(m);
         InverseLength3 = residueCount == MegaKernelResidueCount32 ? primes[2].InverseOfLength(m) : 0u;
-        Twiddle = handler.GetOrCreateTwiddleFactors(workspace, m, residueCount);
+        Twiddle = handler.Twiddles.GetOrCreate(workspace, m, residueCount);
 
         ProductBuf = workspace.RentTemp(slotWords);
         Kept1Buf = workspace.RentTemp(slotWords);

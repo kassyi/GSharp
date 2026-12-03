@@ -477,7 +477,7 @@ public class GpuWorkspace : IGpuResourceScope
 
             if (IsolatedContext.Handle != IntPtr.Zero)
             {
-                GSharpKernelProvider.Instance.KernelAdvancedMath.ForgetContext(IsolatedContext.Id);
+                GSharpKernelProvider.Instance.KernelAdvancedMath.Twiddles.Forget(IsolatedContext.Id);
                 GpuKernelLoader.DestroyContext(IsolatedContext.Handle);
             }
         }
