@@ -128,14 +128,20 @@ export class ProcessTable {
     return !isGone(target);
   }
 
-  /** Escalations to SIGKILL that killTree scheduled and that have not run yet (Unix). */
-  private static readonly escalations = new Set<Promise<void>>();
+  /** SIGKILL escalations and marker searches that a stop started and that have not finished (see `settled`). */
+  private static readonly pending = new Set<Promise<void>>();
+
+  private static track(work: Promise<void>): Promise<void> {
+    ProcessTable.pending.add(work);
+    void work.then(() => ProcessTable.pending.delete(work));
+    return work;
+  }
 
   /**
    * Stops a process and everything it started (Unix: its process group, which the command leads). With the `marker` of
    * its job (command-marker.ts) it also stops the processes that left the tree: on Windows the msys and WSL processes
-   * that taskkill /T does not reach, on Linux the ones that called setsid. Unix: SIGTERM first, SIGKILL for what is
-   * left after KillGraceMs (see `settled`).
+   * that taskkill /T does not reach (a search that runs on, see `settled`), on Linux the ones that called setsid.
+   * Unix: SIGTERM first, SIGKILL for what is left after KillGraceMs.
    */
   static killTree(pid: number | undefined, marker?: string): void {
     if (pid === undefined || !Number.isInteger(pid) || pid <= 0) {
@@ -144,7 +150,7 @@ export class ProcessTable {
     if (process.platform === "win32") {
       spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { stdio: "ignore", windowsHide: true });
       if (marker !== undefined) {
-        ProcessTable.killMarked(marker);
+        void ProcessTable.killMarked([marker]);
       }
       return;
     }
@@ -157,33 +163,46 @@ export class ProcessTable {
     }
     if (marker !== undefined) {
       // Outside the group the SIGTERM did not reach them, and nothing waits for them: no grace
-      ProcessTable.killMarkedProcesses(findMarkedProcesses(marker).filter((found) => found.pgid !== pid));
+      ProcessTable.killMarkedProcesses(findMarkedProcesses([marker]).filter((found) => found.pgid !== pid));
     }
-    const escalation = new Promise<void>((resolve) => {
-      setTimeout(() => {
-        ProcessTable.escalate(pid, marker);
-        resolve();
-      }, KillGraceMs);
-    });
-    ProcessTable.escalations.add(escalation);
-    void escalation.then(() => ProcessTable.escalations.delete(escalation));
+    ProcessTable.track(
+      new Promise<void>((resolve) => {
+        setTimeout(() => {
+          ProcessTable.escalate(pid, marker);
+          resolve();
+        }, KillGraceMs);
+      }),
+    );
   }
 
-  /** Stops every process that carries the marker of a job, whether or not it is in the command's process tree. */
-  static killMarked(marker: string): void {
-    if (process.platform === "win32") {
-      const stopped = stopMarkedWindows(marker, prefix);
-      if (stopped > 0) {
-        prefix(`stopped ${stopped} process(es) of the command that its process tree did not lead to`);
-      }
-      return;
+  /**
+   * Stops every process that carries one of the markers, whether or not it is in the command's process tree (the shared
+   * build servers excepted). Never blocks the event loop; resolves once the search has finished.
+   */
+  static killMarked(markers: readonly string[]): Promise<void> {
+    if (process.platform !== "win32") {
+      ProcessTable.killMarkedProcesses(findMarkedProcesses(markers));
+      return Promise.resolve();
     }
-    ProcessTable.killMarkedProcesses(findMarkedProcesses(marker));
+    return ProcessTable.track(
+      stopMarkedWindows(markers, prefix).then((stopped) => {
+        if (stopped > 0) {
+          prefix(`stopped ${stopped} process(es) of the command that its process tree did not lead to`);
+        }
+      }),
+    );
   }
 
-  /** Resolves once every SIGKILL escalation that killTree scheduled has run; a process that ends meanwhile waits for it. */
-  static settled(): Promise<void> {
-    return Promise.all([...ProcessTable.escalations]).then(() => undefined);
+  /** True while a stop has work that is not done: a SIGKILL that waits for its grace, a search for marked processes. */
+  static hasPending(): boolean {
+    return ProcessTable.pending.size > 0;
+  }
+
+  /** Resolves once every SIGKILL escalation and marker search that a stop started is done; a process that ends waits for it. */
+  static async settled(): Promise<void> {
+    while (ProcessTable.pending.size > 0) {
+      await Promise.all([...ProcessTable.pending]);
+    }
   }
 
   /** Unix: after the grace, SIGKILL for the group that is still alive and for the marked processes left. */
@@ -193,7 +212,7 @@ export class ProcessTable {
       ProcessTable.signal(-pid, "SIGKILL");
     }
     if (marker !== undefined) {
-      ProcessTable.killMarkedProcesses(findMarkedProcesses(marker));
+      ProcessTable.killMarkedProcesses(findMarkedProcesses([marker]));
     }
   }
 

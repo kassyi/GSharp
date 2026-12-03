@@ -9,6 +9,7 @@ import {
   JobVariable,
   MarkVariable,
   MsbuildArgsVariable,
+  TurnMarkVariable,
   TurnVariable,
 } from "./constants.ts";
 
@@ -26,6 +27,7 @@ export const VolatileEnv: readonly string[] = [
   "_",
   JobVariable,
   MarkVariable,
+  TurnMarkVariable,
   CpusVariable,
   TurnVariable,
   CommandVariable,

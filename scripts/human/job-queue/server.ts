@@ -16,7 +16,6 @@ import {
   UnknownTypicalMs,
   type Policy,
 } from "./constants.ts";
-import { commandMarker } from "./command-marker.ts";
 import { loadConfig, type QueueConfig } from "./config.ts";
 import { differingNames } from "./environment-hash.ts";
 import type { EstimateLevel } from "./estimate-fallback.ts";
@@ -24,6 +23,7 @@ import { RunHistory } from "./history.ts";
 import {
   idField,
   keysField,
+  markField,
   memoryMbField,
   numberField,
   offloadField,
@@ -391,6 +391,7 @@ export class JobServer {
       pid: numberField(message, "pid"),
       commandPid: numberField(message, "commandPid"),
       spawnedAt: numberField(message, "spawnedAt"),
+      ...(markField(message) !== undefined ? { mark: markField(message) } : {}),
       cwd,
       // Resolved once by the client; an older client sends none, and its directory stands for its worktree
       worktree,
@@ -612,16 +613,20 @@ export class JobServer {
     requested = cancelTargets(requested, this.scheduler.running.concat(this.scheduler.waiting));
     const orphans = requested.filter((job) => job.connection === null && job.phase === "running");
     const live = await commandProcesses(orphans);
+    // The command's own processes, and the ones that left its tree, found by the marker its client reported (a string it
+    // recorded, never one it computes: a job that registered again under another id still carries the old one). Unix:
+    // the group gets its grace through killTree; Windows: one search for all the markers, which does not block the loop.
+    const sweep: string[] = [];
     orphans.forEach((job, index) => {
-      // The command's own processes, and the ones that left its tree, found by the marker its job gave it (a holder
-      // carries the marker of the --gpu turn it runs for). One search per job: a Windows search takes a second or so.
-      const marker = commandMarker(this.options.port, job.turn ?? job.id);
       const roots = live[index] ?? [];
-      if (roots.length === 0) {
-        ProcessTable.killMarked(marker);
+      roots.forEach((pid) => ProcessTable.killTree(pid, process.platform === "win32" ? undefined : job.mark));
+      if (job.mark !== undefined && (process.platform === "win32" || roots.length === 0)) {
+        sweep.push(job.mark);
       }
-      roots.forEach((pid, at) => ProcessTable.killTree(pid, at === 0 ? marker : undefined));
     });
+    if (sweep.length > 0) {
+      await ProcessTable.killMarked(sweep);
+    }
     // A job that ended meanwhile has no record; a provisional one has no command left to stop
     const jobs = requested.filter(
       (job) => this.records.get(job.id) === job && (job.phase === "running" || job.phase === "waiting"),

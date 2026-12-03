@@ -5,6 +5,7 @@ import { ProtocolVersion } from "./constants.ts";
 import {
   environmentField,
   idField,
+  markField,
   numberField,
   quarantineField,
   remoteField,
@@ -105,6 +106,7 @@ function rebind(
     job.commandPid = cmdPid;
     job.spawnedAt = numberField(message, "spawnedAt");
   }
+  job.mark ??= markField(message);
   if (plan.to === "running" && job.phase !== "running") {
     // Its command runs: the grant was not saved before a crash, or a provisional end is taken back
     scheduler.detach(job);
@@ -229,6 +231,7 @@ function started(connection: Connection, message: Incoming): void {
   if (job !== null) {
     job.commandPid = numberField(message, "commandPid");
     job.spawnedAt = numberField(message, "spawnedAt") || Date.now();
+    job.mark = markField(message); // exactly what the command carries; a stop never computes one
   }
 }
 

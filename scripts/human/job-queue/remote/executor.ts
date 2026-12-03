@@ -4,7 +4,7 @@
 import type { ChildProcess } from "node:child_process";
 import type { RunHost } from "../client-run-host.ts";
 import type { RunOptions } from "../client.ts";
-import { commandMarker, markEnvironment, markerJobId } from "../command-marker.ts";
+import { markEnvironment } from "../command-marker.ts";
 import {
   CancelledExitCode,
   CpusVariable,
@@ -37,6 +37,8 @@ export interface ExecutionRequest {
   readonly plugins?: PluginHost;
   readonly context?: BaseClientContext;
   readonly remoteName?: string;
+  /** The marker the local command carries in its environment (command-marker.ts); none: no marker. */
+  readonly marker?: string;
 }
 
 export interface ExecutionResult extends ShellResult {
@@ -195,15 +197,13 @@ export class LocalJobExecutor implements JobExecutor {
     const command = prepared?.command ?? options.command;
     const note = prepared?.note ?? `${cpus} cpus`;
     prefix(`granted ${formatJobId(jobId)} after ${waitedSec}s (weight ${weight}, ${note})`);
-    const env = markEnvironment(
-      {
-        ...process.env,
-        ...prepared?.env,
-        [JobVariable]: String(jobId),
-        [CpusVariable]: String(cpus),
-      },
-      commandMarker(options.port, markerJobId(jobId)),
-    );
+    const plain = {
+      ...process.env,
+      ...prepared?.env,
+      [JobVariable]: String(jobId),
+      [CpusVariable]: String(cpus),
+    };
+    const env = request.marker !== undefined ? markEnvironment(plain, request.marker) : plain;
     return this.host.runCommand(command, env, onChild);
   }
 }

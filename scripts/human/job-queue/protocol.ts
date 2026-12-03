@@ -1,6 +1,7 @@
 // The messages between the clients and the scheduler: one JSON object per line over a TCP connection to 127.0.0.1.
 
 import type { Socket } from "node:net";
+import { isMarker } from "./command-marker.ts";
 import { BaseProtocolVersion, ProtocolVersion, type RemoteMode } from "./constants.ts";
 import { MaxEnvKeys } from "./environment-hash.ts";
 import type { CommandKeys, PathPlace } from "./estimate-key.ts";
@@ -39,6 +40,11 @@ export interface JobRequest {
   pid: number;
   commandPid: number;
   spawnedAt: number;
+  /**
+   * The marker the running command carries in its environment (command-marker.ts), brought by an adopt so that a
+   * scheduler that lost the record can stop the command by it; absent from older clients and from jobs not yet running.
+   */
+  mark?: string;
   cwd: string;
   /** The root of the worktree of cwd (absent from older clients: the scheduler then takes cwd). */
   worktree?: string;
@@ -82,7 +88,7 @@ export interface JobRequest {
 
 export type ClientMessage =
   | ({ type: "request" | "adopt" } & JobRequest)
-  | { type: "started"; commandPid: number; spawnedAt: number }
+  | { type: "started"; commandPid: number; spawnedAt: number; mark?: string }
   /** completed: the command ran to its own end (not stopped by a signal or a cancel). */
   | { type: "done"; completed: boolean; exitCode: number; cancelled?: boolean; quarantine?: QuarantineSummary }
   | { type: "status"; id?: number }
@@ -351,6 +357,11 @@ export function send(socket: Socket | null, message: ServerMessage | (ClientMess
 }
 
 /** A number field of a received message, or the fallback when it is missing or not a finite number. */
+/** The marker a client reports for its command: a string newMarker could have made, else none (it reaches a shell). */
+export function markField(message: Incoming): string | undefined {
+  return isMarker(message.mark) ? message.mark : undefined;
+}
+
 export function numberField(message: Incoming, name: string, fallback = 0): number {
   const value = Number(message[name]);
   return Number.isFinite(value) ? value : fallback;

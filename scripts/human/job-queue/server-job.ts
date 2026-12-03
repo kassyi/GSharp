@@ -27,6 +27,8 @@ export interface ServerJob extends SchedulerJob, JobFacts {
   pid: number;
   commandPid: number;
   spawnedAt: number;
+  /** The marker the running command carries (command-marker.ts), as its client reported it; absent when none was. */
+  mark?: string;
   cwd: string;
   /** The round-robin key: the root of the job's worktree, resolved once by its client (or its cwd). */
   worktree: string;

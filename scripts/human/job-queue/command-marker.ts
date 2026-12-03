@@ -3,35 +3,52 @@
 // A process tree is walked through parent pids (Windows taskkill /T) or one process group (Unix), and both lose
 // processes: Git Bash (msys) forks leave no parent link that taskkill follows, a process under WSL ignores the SIGHUP
 // of the closing session, and a Unix child that calls setsid leaves the group. Every process inherits the environment
-// of its parent, so each command gets `GSHARP_JOB_QUEUE_MARK=<port>:<job id>`, and the stop looks for the exact entry.
+// of its parent, so each command gets `GSHARP_JOB_QUEUE_MARK=<port>:<job id>:<random>` (new for every run of a
+// command), and the stop looks for the exact entry. The scheduler keeps the string the client reports (never one it
+// computes again), so that a stop only ever names the command it was made for.
 // What it cannot see: a native Windows program started from msys (dotnet.exe) shows no environment to msys; taskkill /T
 // still covers it while its parent chain holds.
+// What it leaves alone on purpose: build servers that other jobs share (SharedServerPattern), which inherit the marker of
+// the job that happened to start them.
 
 import * as fs from "node:fs";
-import { spawnSync } from "node:child_process";
-import { InGpuLockVariable, MarkVariable, SweepTimeoutMs, TurnVariable } from "./constants.ts";
+import { randomBytes } from "node:crypto";
+import { spawn } from "node:child_process";
+import { MarkVariable, SweepTimeoutMs } from "./constants.ts";
 import { gitBashPath } from "./git-bash.ts";
 
-/** A marker is digits, a colon and digits; anything else never reaches a shell. */
-const MarkerPattern = /^\d+:\d+$/;
+/** A marker is `<port>:<job id>:<12 hex digits>`; anything else never reaches a shell. */
+const MarkerPattern = /^\d+:\d+:[0-9a-f]{12}$/;
 
-/** The marker value of a job: the scheduler's port tells two schedulers apart (the self-test's from the machine's). */
-export function commandMarker(port: number, jobId: number): string {
-  return `${port}:${jobId}`;
+/** A new marker for a run of a command of job `jobId` under the scheduler on `port`. */
+export function newMarker(port: number, jobId: number): string {
+  return `${port}:${jobId}:${randomBytes(6).toString("hex")}`;
 }
 
-/**
- * The job id whose marker a command carries: the --gpu turn's id inside its GPU lock (the turn and the holder that
- * runs its command are one run, so that a stop of either finds the command), else the job's own id.
- */
-export function markerJobId(jobId: number, env: NodeJS.ProcessEnv = process.env): number {
-  const turn = env[InGpuLockVariable] === "1" ? Number(env[TurnVariable]) : 0;
-  return Number.isInteger(turn) && turn > 0 ? turn : jobId;
+/** True for a string that newMarker could have made (it comes from a socket or a state file: check before use). */
+export function isMarker(text: unknown): text is string {
+  return typeof text === "string" && MarkerPattern.test(text);
 }
 
 /** The environment entry that a marked process holds, as /proc/<pid>/environ spells it. */
 export function markerEntry(marker: string): string {
   return `${MarkVariable}=${marker}`;
+}
+
+/**
+ * Build servers that jobs share: a compiler server or an MSBuild node kept for reuse outlives the job that started it
+ * and serves the next ones, so a cancel must not take it down with the marker it inherited. An extended regular
+ * expression over the command line (arguments joined by spaces), read the same way by the Node search and by the
+ * `grep -E` of the WSL search: VBCSCompiler (the Roslyn compiler server), rzc.dll (the Razor server) and the MSBuild
+ * nodes started with node reuse. An MSBuild node with `/nodeReuse:false` is the job's own and is stopped.
+ */
+export const SharedServerPattern = "VBCSCompiler|rzc\\.dll|MSBuild\\.dll.*[nN]ode[rR]euse:[tT]rue";
+
+const SharedServer = new RegExp(SharedServerPattern);
+
+/** True for the command line of a build server that jobs share. */
+export function isSharedBuildServer(commandLine: string): boolean {
+  return SharedServer.test(commandLine);
 }
 
 /**
@@ -59,30 +76,79 @@ function searcherEnvironment(): NodeJS.ProcessEnv {
 }
 
 /**
- * Git Bash: prints the Windows pid of every msys process whose environment holds the entry `$1`. `ps` lists only msys
- * processes; reading the environment of a native program that msys lists under a drive path (`/c/Program
- * Files/dotnet/dotnet`) can crash msys itself, so those are skipped. The loop forks nothing: `read -d ''` is a builtin.
+ * Git Bash: kills, as soon as it finds it, every msys process whose environment holds one of the entries `$@`, and
+ * prints its Windows pid. It reads /proc/<pid>/exename to skip the native programs msys lists under a drive path
+ * (`/c/Program Files/dotnet/dotnet`: reading their environment can crash msys itself) and /proc/<pid>/winpid for the
+ * pid taskkill needs, so no column of `ps` is parsed. The loop forks nothing but taskkill: `read -d ''` is a builtin.
  */
 const MsysScript = [
-  "mark=$1; table=$(ps)",
-  "while read -r pid _ _ winpid _ _ _ cmd; do",
-  "  case $pid in ''|*[!0-9]*) continue ;; esac",
-  "  case $cmd in /[a-zA-Z]/*) continue ;; esac",
+  "for dir in /proc/[0-9]*; do",
+  "  pid=${dir#/proc/}",
   '  [ "$pid" = "$$" ] && continue',
+  "  exe=",
+  '  read -r exe < "$dir/exename" 2>/dev/null',
+  "  case $exe in /[a-zA-Z]/*) continue ;; esac",
+  "  found=",
   "  while IFS= read -r -d '' entry; do",
-  '    if [ "$entry" = "$mark" ]; then echo "$winpid"; break; fi',
-  '  done < "/proc/$pid/environ" 2>/dev/null',
-  'done <<< "$table"',
-].join("\n");
-
-/** WSL: kills every Linux process whose environment holds the entry `$1` (whole entry, so another job's never) and prints its pid. */
-const LinuxScript = [
-  'for f in $(grep -l -a -x -z -F -e "$1" /proc/[0-9]*/environ 2>/dev/null); do',
-  "  p=${f#/proc/}; p=${p%/environ}",
-  '  [ "$p" = "$$" ] && continue',
-  '  kill -9 "$p" 2>/dev/null && echo "$p"',
+  '    for mark in "$@"; do',
+  '      if [ "$entry" = "$mark" ]; then found=1; break 2; fi',
+  "    done",
+  '  done < "$dir/environ" 2>/dev/null',
+  '  [ -n "$found" ] || continue',
+  "  winpid=",
+  '  read -r winpid < "$dir/winpid" 2>/dev/null',
+  "  case $winpid in ''|*[!0-9]*) continue ;; esac",
+  `  MSYS2_ARG_CONV_EXCL='*' taskkill.exe /PID "$winpid" /T /F > /dev/null 2>&1 && echo "$winpid"`,
   "done",
 ].join("\n");
+
+/**
+ * WSL: kills every Linux process whose environment holds one of the entries `$2...` (whole entry, so another job's
+ * never) except the shared build servers (the pattern `$1`), and prints its pid.
+ */
+const LinuxScript = [
+  "pattern=$1; shift",
+  'for mark in "$@"; do',
+  '  for f in $(grep -l -a -x -z -F -e "$mark" /proc/[0-9]*/environ 2>/dev/null); do',
+  "    p=${f#/proc/}; p=${p%/environ}",
+  '    [ "$p" = "$$" ] && continue',
+  '    if tr "\\0" " " < "/proc/$p/cmdline" 2>/dev/null | grep -Eq "$pattern"; then continue; fi',
+  '    kill -9 "$p" 2>/dev/null && echo "$p"',
+  "  done",
+  "done",
+].join("\n");
+
+interface Ran {
+  stdout: Buffer;
+  /** Set when the program did not start, or ran past the limit and was killed. */
+  failure?: string;
+  status: number | null;
+}
+
+/** Runs a program without blocking the event loop, with a time limit; never rejects. */
+function run(file: string, args: readonly string[]): Promise<Ran> {
+  return new Promise((resolve) => {
+    const out: Buffer[] = [];
+    let failure: string | undefined;
+    const child = spawn(file, args, {
+      windowsHide: true,
+      env: searcherEnvironment(),
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    const timer = setTimeout(() => {
+      failure = `no answer within ${SweepTimeoutMs} ms`;
+      child.kill();
+    }, SweepTimeoutMs);
+    child.stdout.on("data", (chunk: Buffer) => out.push(chunk));
+    child.on("error", (error) => {
+      failure = error.message;
+    });
+    child.on("close", (status) => {
+      clearTimeout(timer);
+      resolve({ stdout: Buffer.concat(out), status, ...(failure !== undefined ? { failure } : {}) });
+    });
+  });
+}
 
 function pidLines(text: string): number[] {
   return text
@@ -92,41 +158,30 @@ function pidLines(text: string): number[] {
     .map(Number);
 }
 
-/** Windows: ends the msys processes that carry the marker; returns how many it stopped. */
-function stopMarkedMsys(marker: string, log: (text: string) => void): number {
+/** Windows: ends the msys processes that carry one of the markers; returns how many it stopped. */
+async function stopMarkedMsys(markers: readonly string[], log: (text: string) => void): Promise<number> {
   const bash = gitBashPath();
   if (bash === "bash") {
     return 0; // no Git Bash: no msys processes either
   }
-  const found = spawnSync(bash, ["-c", MsysScript, "sweep", markerEntry(marker)], {
-    encoding: "utf8",
-    windowsHide: true,
-    timeout: SweepTimeoutMs,
-    env: searcherEnvironment(),
-  });
-  if (found.error !== undefined || found.status !== 0) {
+  const swept = await run(bash, ["-c", MsysScript, "sweep", ...markers.map(markerEntry)]);
+  if (swept.failure !== undefined || swept.status !== 0) {
     log(
-      `could not look for msys processes of the command: ${found.error?.message ?? `exit ${found.status}`}; ` +
+      `could not look for msys processes of the command: ${swept.failure ?? `exit ${swept.status}`}; ` +
         "a process Git Bash started may still run",
     );
   }
-  let stopped = 0;
-  for (const winPid of pidLines(found.stdout ?? "")) {
-    const killed = spawnSync("taskkill", ["/PID", String(winPid), "/T", "/F"], { stdio: "ignore", windowsHide: true });
-    stopped += killed.status === 0 ? 1 : 0;
-  }
-  return stopped;
+  return pidLines(swept.stdout.toString("utf8")).length;
 }
 
 /**
- * Windows: ends the Linux processes that carry the marker in each running WSL distribution; returns how many it
- * stopped. Distributions that are not running are not started (`wsl -l --running`), so a machine that never uses WSL
+ * Windows: ends the Linux processes that carry one of the markers in each running WSL distribution; returns how many
+ * it stopped. Distributions that are not running are not started (`wsl -l --running`), so a machine that never uses WSL
  * pays about 0.1 s and no virtual machine starts.
  */
-function stopMarkedWsl(marker: string, log: (text: string) => void): number {
-  const env = searcherEnvironment();
-  const running = spawnSync("wsl.exe", ["-l", "-q", "--running"], { windowsHide: true, timeout: SweepTimeoutMs, env });
-  if (running.error !== undefined || running.status !== 0) {
+async function stopMarkedWsl(markers: readonly string[], log: (text: string) => void): Promise<number> {
+  const running = await run("wsl.exe", ["-l", "-q", "--running"]);
+  if (running.failure !== undefined || running.status !== 0) {
     return 0; // no wsl.exe, or nothing to list
   }
   // wsl.exe writes UTF-16LE; names may carry a NUL or BOM remnant after decoding
@@ -137,17 +192,22 @@ function stopMarkedWsl(marker: string, log: (text: string) => void): number {
     .filter((name) => name !== "");
   let stopped = 0;
   for (const name of names) {
-    const swept = spawnSync("wsl.exe", ["-d", name, "-e", "sh", "-c", LinuxScript, "sweep", markerEntry(marker)], {
-      encoding: "utf8",
-      windowsHide: true,
-      timeout: SweepTimeoutMs,
-      env,
-    });
-    if (swept.error !== undefined) {
-      log(`could not look for Linux processes of the command in WSL ${name}: ${swept.error.message}`);
+    const swept = await run("wsl.exe", [
+      "-d",
+      name,
+      "-e",
+      "sh",
+      "-c",
+      LinuxScript,
+      "sweep",
+      SharedServerPattern,
+      ...markers.map(markerEntry),
+    ]);
+    if (swept.failure !== undefined) {
+      log(`could not look for Linux processes of the command in WSL ${name}: ${swept.failure}`);
       continue;
     }
-    stopped += pidLines(swept.stdout).length;
+    stopped += pidLines(swept.stdout.toString("utf8")).length;
   }
   return stopped;
 }
@@ -159,17 +219,18 @@ export interface MarkedProcess {
 }
 
 /**
- * Linux: the processes whose /proc/<pid>/environ holds the marker entry, this process left out. Where /proc does not
- * exist (macOS) or cannot be listed, none. A process that ends while it is read is skipped.
+ * Linux: the processes whose /proc/<pid>/environ holds one of the marker entries, this process and the shared build
+ * servers (SharedServerPattern) left out. Where /proc does not exist (macOS) or cannot be listed, none. A process that
+ * ends while it is read is skipped.
  */
-export function findMarkedProcesses(marker: string, procRoot = "/proc"): MarkedProcess[] {
+export function findMarkedProcesses(markers: readonly string[], procRoot = "/proc"): MarkedProcess[] {
   let names: string[];
   try {
     names = fs.readdirSync(procRoot);
   } catch {
     return []; // no /proc here: nothing to look at
   }
-  const wanted = markerEntry(marker);
+  const wanted = new Set(markers.map(markerEntry));
   const found: MarkedProcess[] = [];
   for (const name of names) {
     const pid = Number(name);
@@ -178,7 +239,10 @@ export function findMarkedProcesses(marker: string, procRoot = "/proc"): MarkedP
     }
     try {
       const environment = fs.readFileSync(`${procRoot}/${name}/environ`, "latin1");
-      if (!environment.split("\0").includes(wanted)) {
+      if (!environment.split("\0").some((entry) => wanted.has(entry))) {
+        continue;
+      }
+      if (isSharedBuildServer(fs.readFileSync(`${procRoot}/${name}/cmdline`, "latin1").replaceAll("\0", " "))) {
         continue;
       }
       // "pid (comm) S ppid pgrp ...": the name may hold spaces and parentheses, so count from the last ")"
@@ -192,10 +256,12 @@ export function findMarkedProcesses(marker: string, procRoot = "/proc"): MarkedP
   return found;
 }
 
-/** Ends every process that carries the marker (Windows: msys and WSL ones); returns how many it stopped. */
-export function stopMarkedWindows(marker: string, log: (text: string) => void): number {
-  if (process.platform !== "win32" || !MarkerPattern.test(marker)) {
+/** Windows: ends every process that carries one of the markers (msys and WSL ones); returns how many it stopped. */
+export async function stopMarkedWindows(markers: readonly string[], log: (text: string) => void): Promise<number> {
+  const valid = markers.filter(isMarker);
+  if (process.platform !== "win32" || valid.length === 0) {
     return 0;
   }
-  return stopMarkedMsys(marker, log) + stopMarkedWsl(marker, log);
+  const [msys, wsl] = await Promise.all([stopMarkedMsys(valid, log), stopMarkedWsl(valid, log)]);
+  return msys + wsl;
 }

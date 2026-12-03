@@ -67,6 +67,12 @@ export const JobVariable = "GSHARP_JOB_QUEUE_JOB";
  * that left the process tree (msys forks, WSL, setsid) by this exact entry (command-marker.ts).
  */
 export const MarkVariable = "GSHARP_JOB_QUEUE_MARK";
+/**
+ * Set by the client of a --gpu turn for gpu-lock.js: the marker of the turn, which the holder that runs the command
+ * inside the lock gives the command, so that a stop of the turn finds it. gpu-lock.js itself carries no MarkVariable and
+ * is never stopped by a search for it.
+ */
+export const TurnMarkVariable = "GSHARP_JOB_QUEUE_TURN_MARK";
 /** Unix: a command that ignores SIGTERM gets SIGKILL for its process group after this long. */
 export const KillGraceMs = 2000;
 /** The longest a search for marked processes may take in one step (Git Bash, one WSL distribution). */
