@@ -67,6 +67,48 @@ public static partial class GpuBigIntMulKernels
         GpuBigIntFermatKernels.DeviceTranspose32X32(input, output, width, height, true);
     }
 
+    /// <summary>
+    /// One matrix to transpose: <see cref="Input"/> of <c>Height</c> rows by <c>Width</c> columns into
+    /// <see cref="Output"/>.
+    /// </summary>
+    public struct NttTransposeContext
+    {
+        [GpuReadOnly]
+        public uint[] Input;
+
+        public uint[] Output;
+        public int Width;
+        public int Height;
+    }
+
+    /// <summary>The matrices of the three primes that <see cref="MultiplyNttTransposeResiduesKernel"/> transposes.</summary>
+    public struct NttTransposeResiduesContext
+    {
+        public NttTransposeContext Residue1;
+        public NttTransposeContext Residue2;
+        public NttTransposeContext Residue3;
+    }
+
+    /// <summary>
+    /// Transposes the matrix of prime <c>BlockIndex.Y + 1</c> like <see cref="MultiplyNttTransposeKernel"/>; launch
+    /// with a grid of 3 rows.
+    /// </summary>
+    [GpuKernel]
+    public static void MultiplyNttTransposeResiduesKernel(NttTransposeResiduesContext ctx)
+    {
+        NttTransposeContext args = ctx.Residue1;
+        if (BlockIndex.Y == 1)
+        {
+            args = ctx.Residue2;
+        }
+        else if (BlockIndex.Y == 2)
+        {
+            args = ctx.Residue3;
+        }
+
+        GpuBigIntFermatKernels.DeviceTranspose32X32(args.Input, args.Output, args.Width, args.Height, true);
+    }
+
     [GpuKernel]
     public static void MultiplyNttPointwiseMultiplyKernel(
         uint[] nttBuf1A, uint[] nttBuf2A, uint[] nttBuf1B, uint[] nttBuf2B, int transformLength)

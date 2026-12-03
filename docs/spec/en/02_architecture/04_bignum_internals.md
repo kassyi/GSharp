@@ -339,6 +339,24 @@ together):
   fits with 1024 threads (ModPow with 768) at the least and the most shared memory, since the launcher otherwise
   takes 768 threads without a word.
 
+### Standalone NTT Products (`Mul`)
+
+`GpuBigIntMath.Mul` (and the squares of the Fermat and Pietrzak paths) multiplies without a cooperative launch: the
+tableless 3-prime 35-bit NTT of `Ntt35ConvolutionLauncher`, one ordinary launch per pass. The three primes of an operand
+are separate buffers of `M` words, and a launch transforms them together: its grid has three rows, and the blocks of
+grid row `Y` work on prime `Y + 1` (`MultiplyNttTablelessSharedRowResiduesKernel`,
+`MultiplyNttFusedMiddleSquareRowResiduesKernel`, `MultiplyNttTransposeResiduesKernel`). The rows of a transform are
+independent, so a pass takes as many blocks as before on each prime, and the grid is three times as wide for the same
+launch. Each prime needs its own transpose target (`NttProductScratch.TmpBufs`, three buffers of `M` words).
+
+| Product | Transform of `M > 512` points | Launches before | Launches now |
+| :- | :- | -: | -: |
+| `Mul(a, b)` | unpack, forward `a` (row, transpose, row), forward `b` (3), pointwise product, inverse (3), CRT and carries (2) | 31 | 13 |
+| `Mul(a, a)` | unpack, forward row, transpose, fused middle pass, transpose, inverse row, CRT and carries (2) | 18 | 8 |
+
+A transform of up to 512 points is one row: one launch for all three primes, the launch of the fused square included.
+The result is the same bit for bit: a prime's blocks run the same code on the same data as before.
+
 ### Execution Strategy & Memory Management
 
 When `.Evaluate()` is called, the expression tree is executed using an optimized plan managed by `GpuWorkspace`.
