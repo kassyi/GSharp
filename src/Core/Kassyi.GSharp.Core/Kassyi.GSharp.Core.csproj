@@ -35,6 +35,7 @@
 
   <ItemGroup>
     <NativeApiYamlFiles Include="..\..\NativeApi\**\*.yml" />
+    <NativeApiYamlFiles Include="..\..\NativeApi\**\*.yaml" />
   </ItemGroup>
 
   <!-- The wildcard is expanded by the item above: a wildcard written in Inputs is passed on as a file name that does not
