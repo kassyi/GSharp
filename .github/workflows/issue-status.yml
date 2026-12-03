@@ -4,17 +4,19 @@ name: Issue status
 # worked on:
 #
 # - a new issue without a status gets Backlog;
-# - an open, non-draft pull request moves the issues it names to In review;
-# - a pull request turned back into a draft, or closed while an issue it named stays open, moves that issue back to
-#   In progress, unless another open, non-draft pull request still names it.
+# - an open, non-draft pull request moves the open issues it names from no status, Backlog, Todo or In progress to
+#   In review;
+# - a pull request turned back into a draft, or closed while an issue it named stays open, moves that issue from
+#   In review back to In progress, unless another open, non-draft pull request still names it.
 #
-# A pull request names an issue by a closing keyword (GitHub's closingIssuesReferences, which only a pull request into
-# the default branch has) or by its branch name, <type>/issue-<n>-<slug>. Closing an issue sets Done by itself, so an
-# issue a merged pull request closes is left alone. Setting In progress when work starts, and Backlog when it stops,
-# stays with the person or agent doing the work.
+# A pull request names an issue of this repository by a closing keyword (GitHub's closingIssuesReferences, which only
+# a pull request into the default branch has) or by its branch name, <type>/issue-<n>-<slug>. Closing an issue sets
+# Done by itself, so an issue a merged pull request closes is left alone. Setting In progress when work starts, and
+# Backlog when it stops, stays with the person or agent doing the work.
 #
 # pull_request_target runs the workflow of the default branch and checks nothing out, so a pull request cannot change
-# what this workflow does with its token.
+# what this workflow does with its token. Pull requests from forks are skipped, so an outside branch name cannot move
+# an issue. The state of the pull request is read again from the API, because a queued run may start after it changed.
 on:
   pull_request_target:
     types: [opened, reopened, ready_for_review, converted_to_draft, edited, closed]
@@ -32,6 +34,7 @@ concurrency:
 jobs:
   status:
     name: Issue status
+    if: github.event_name == 'issues' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Set the issue statuses
@@ -39,103 +42,102 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           OWNER: ${{ github.repository_owner }}
           NAME: ${{ github.event.repository.name }}
+          REPO: ${{ github.repository }}
           EVENT: ${{ github.event_name }}
           ACTION: ${{ github.event.action }}
           ISSUE: ${{ github.event.issue.number }}
           PR: ${{ github.event.pull_request.number }}
-          DRAFT: ${{ github.event.pull_request.draft }}
-          MERGED: ${{ github.event.pull_request.merged }}
         run: |
           set -euo pipefail
 
+          gql() { gh api graphql -f owner="$OWNER" -f name="$NAME" "$@"; }
+
+          # The fields that say which issues a pull request names, and a jq function that turns them into numbers.
+          PR_FIELDS='number state merged isDraft headRefName closingIssuesReferences(first: 50) { nodes { number repository { nameWithOwner } } }'
+          NAMED='def named: ([.closingIssuesReferences.nodes[] | select(.repository.nameWithOwner == $repo) | .number]
+            + [(.headRefName | capture("^[^/]+/issue-(?<n>[0-9]+)(-|$)") | .n | tonumber)?]) | unique;'
+
+          statuses=$(gql -f query='query($owner: String!, $name: String!) {
+              repository(owner: $owner, name: $name) { planningStatuses(first: 50) { nodes { id name } } } }' \
+            --jq '.data.repository.planningStatuses.nodes[] | "\(.id)\t\(.name)"')
           status_id() {
-            gh api graphql -f owner="$OWNER" -f name="$NAME" \
-              -f query='query($owner:String!,$name:String!){repository(owner:$owner,name:$name){planningStatuses(first:50){nodes{id name}}}}' \
-              --jq ".data.repository.planningStatuses.nodes[] | select(.name == \"$1\") | .id"
+            awk -F '\t' -v n="$1" '$2 == n { print $1 }' <<<"$statuses"
           }
 
-          # Prints "<node id> <state> <status name>" of an issue; nothing when the number is a pull request or missing.
+          # Prints "<node id> <state> <status name>" of an issue; nothing for a pull request or a missing number.
+          # Any other error fails the run.
           issue_info() {
-            gh api graphql -f owner="$OWNER" -f name="$NAME" -F n="$1" \
-              -f query='query($owner:String!,$name:String!,$n:Int!){repository(owner:$owner,name:$name){issueOrPullRequest(number:$n){... on Issue{id state status{name}}}}}' \
-              --jq '.data.repository.issueOrPullRequest | select(.id != null) | "\(.id) \(.state) \(.status.name // "none")"' \
-              2>/dev/null || true
+            local out
+            if ! out=$(gql -F n="$1" -f query='query($owner: String!, $name: String!, $n: Int!) {
+                repository(owner: $owner, name: $name) { issueOrPullRequest(number: $n) {
+                  ... on Issue { id state status { name } } } } }' 2>&1); then
+              if grep -q 'Could not resolve to an issue or pull request' <<<"$out"; then
+                return 0
+              fi
+              echo "$out" >&2
+              return 1
+            fi
+            jq -r '.data.repository.issueOrPullRequest | select(.id != null)
+              | "\(.id) \(.state) \(.status.name // "none")"' <<<"$out"
           }
 
           set_status() {
             gh api graphql -f issue="$1" -f status="$2" \
-              -f query='mutation($issue:ID!,$status:ID!){setIssueStatus(input:{issueId:$issue,statusId:$status}){issue{number status{name}}}}' \
+              -f query='mutation($issue: ID!, $status: ID!) {
+                setIssueStatus(input: { issueId: $issue, statusId: $status }) { issue { number status { name } } } }' \
               --jq '.data.setIssueStatus.issue | "#\(.number) -> \(.status.name)"'
           }
 
-          # The issue numbers a pull request names: closing keywords, then the number in the branch name.
-          named_issues() {
-            local data
-            data=$(gh api graphql -f owner="$OWNER" -f name="$NAME" -F n="$1" \
-              -f query='query($owner:String!,$name:String!,$n:Int!){repository(owner:$owner,name:$name){pullRequest(number:$n){headRefName closingIssuesReferences(first:50){nodes{number}}}}}')
-            {
-              jq -r '.data.repository.pullRequest.closingIssuesReferences.nodes[].number' <<<"$data"
-              jq -r '.data.repository.pullRequest.headRefName' <<<"$data" | sed -nE 's#^[^/]+/issue-([0-9]+)(-.*)?$#\1#p'
-            } | sort -un
-          }
-
-          # The issue numbers a merged pull request closes; GitHub sets Done on them.
-          closed_by_merge() {
-            gh api graphql -f owner="$OWNER" -f name="$NAME" -F n="$1" \
-              -f query='query($owner:String!,$name:String!,$n:Int!){repository(owner:$owner,name:$name){pullRequest(number:$n){closingIssuesReferences(first:50){nodes{number}}}}}' \
-              --jq '.data.repository.pullRequest.closingIssuesReferences.nodes[].number'
-          }
-
-          # True when an open, non-draft pull request other than $2 names issue $1.
-          other_review() {
-            local pr
-            for pr in $(gh pr list --repo "$OWNER/$NAME" --state open --limit 200 --json number,isDraft \
-                          --jq '.[] | select(.isDraft | not) | .number'); do
-              [ "$pr" = "$2" ] && continue
-              # Read the whole list first: grep -q leaving a pipe early would fail it under pipefail.
-              if grep -qx "$1" <<<"$(named_issues "$pr")"; then
-                return 0
-              fi
-            done
-            return 1
-          }
-
           if [ "$EVENT" = issues ]; then
-            read -r id state current <<<"$(issue_info "$ISSUE")" || exit 0
-            if [ "$current" = none ]; then
+            info=$(issue_info "$ISSUE")
+            read -r id state current <<<"$info"
+            if [ -n "$id" ] && [ "$current" = none ]; then
               set_status "$id" "$(status_id Backlog)"
             fi
             exit 0
           fi
 
+          pr=$(gql -F n="$PR" -f query="query(\$owner: String!, \$name: String!, \$n: Int!) {
+              repository(owner: \$owner, name: \$name) { pullRequest(number: \$n) { $PR_FIELDS } } }" \
+            --jq '.data.repository.pullRequest')
+          named=$(jq -r --arg repo "$REPO" "$NAMED"' named[]' <<<"$pr")
+          pr_state=$(jq -r .state <<<"$pr")
+          pr_draft=$(jq -r .isDraft <<<"$pr")
+
           review=$(status_id "In review")
           progress=$(status_id "In progress")
 
-          case "$ACTION" in
-            opened|reopened|ready_for_review|edited)
-              if [ "$DRAFT" = true ]; then
-                exit 0
-              fi
-              for n in $(named_issues "$PR"); do
-                read -r id state current <<<"$(issue_info "$n")" || continue
-                if [ "$state" = OPEN ] && [ "$current" != "In review" ]; then
-                  set_status "$id" "$review"
-                fi
-              done
-              ;;
-            converted_to_draft|closed)
-              skip=""
-              if [ "$MERGED" = true ]; then
-                skip=$(closed_by_merge "$PR")
-              fi
-              for n in $(named_issues "$PR"); do
-                if grep -qx "$n" <<<"$skip"; then
-                  continue
-                fi
-                read -r id state current <<<"$(issue_info "$n")" || continue
-                if [ "$state" = OPEN ] && [ "$current" = "In review" ] && ! other_review "$n" "$PR"; then
-                  set_status "$id" "$progress"
-                fi
-              done
-              ;;
-          esac
+          if [ "$pr_state" = OPEN ] && [ "$pr_draft" = false ]; then
+            for n in $named; do
+              info=$(issue_info "$n")
+              read -r id state current <<<"$info"
+              [ -n "$id" ] && [ "$state" = OPEN ] || continue
+              case "$current" in
+                none|Backlog|Todo|"In progress") set_status "$id" "$review" ;;
+              esac
+            done
+            exit 0
+          fi
+
+          # Turned into a draft, or closed. Issues a merge closes get Done from GitHub.
+          skip=""
+          if [ "$(jq -r .merged <<<"$pr")" = true ]; then
+            skip=$(jq -r --arg repo "$REPO" '.closingIssuesReferences.nodes[]
+              | select(.repository.nameWithOwner == $repo) | .number' <<<"$pr")
+          fi
+          others=$(gql -f query="query(\$owner: String!, \$name: String!) {
+              repository(owner: \$owner, name: \$name) { pullRequests(states: OPEN, first: 100) { nodes { $PR_FIELDS } } } }" \
+            --jq '.data.repository.pullRequests.nodes')
+          still_named=$(jq -r --arg repo "$REPO" --argjson pr "$PR" "$NAMED"'
+            [.[] | select((.isDraft | not) and .number != $pr) | named[]] | unique[]' <<<"$others")
+
+          for n in $named; do
+            if grep -qx "$n" <<<"$skip" || grep -qx "$n" <<<"$still_named"; then
+              continue
+            fi
+            info=$(issue_info "$n")
+            read -r id state current <<<"$info"
+            if [ -n "$id" ] && [ "$state" = OPEN ] && [ "$current" = "In review" ]; then
+              set_status "$id" "$progress"
+            fi
+          done
