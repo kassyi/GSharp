@@ -24,6 +24,26 @@ public static void VectorAdd([In] float[] a, [In] float[] b, [Out] float[] c, in
 - **`[In]` Attribute**: Indicates the array is read-only. The AOT transpiler will **skip copying the array back** to the host after execution, saving valuable PCIe bandwidth.
   A kernel write to an `[In]` array therefore never reaches the caller, and neither does a write to an array that its elements hold. The CPU paths (the native launcher and the managed fallback) give the kernel a copy of the array and of every array its elements hold, so that they produce the same result. A read-only container (`ReadOnlySpan<T>`, `ReadOnlyMemory<T>`, `ImmutableArray<T>`) is never copied back either, so the same holds for the arrays its elements hold.
 - **`[Out]` Attribute**: Indicates the array is write-only. The AOT transpiler will **skip copying the array to** the device before execution. It still allocates the required memory on the device (`cuMemAlloc`). The cells that the kernel does not write, for example because the thread that would write them failed and the launch threw, have no defined value after the launch: on CUDA they hold whatever the device memory held.
+- **`ref` and `out` array parameters**: A `ref` array-like parameter (`ref T[]`, `ref Span<T>`, ...) that the kernel
+  never assigns is passed the way an array parameter without `ref` is passed: its elements are copied as the `[In]` /
+  `[Out]` attributes above and the rule for one array passed to several parameters below say, so the kernel's element
+  writes reach the caller's array unless `[In]` (or a read-only container) keeps them on the device. When the kernel may
+  assign the parameter (an `out` parameter, or an assignment, a `ref` / `out` argument or a `ref` taken of it anywhere
+  in the kernel's body, a lambda or local function whose own parameter has the same name aside), or may see such an
+  assignment because the caller passes one variable for it and an assigned parameter of the same type, the launcher
+  passes it through a slot that it reads back after the launch; parameters that the caller passed one variable for
+  share one slot, so an assignment through one is what the other reads, as in C#. The slot is read back
+  after the elements went back to the host. The device cannot create an array, so what the kernel assigned is `null`,
+  the parameter's own value, or one of the launch's array-like arguments of the same element type or a slice of one;
+  the caller's variable gets that argument (sliced as C# slices it), as a C# call gives it. An array that is none of
+  them throws `InvalidOperationException` naming the kernel and the parameter (an array a struct argument holds is not
+  one of them yet). A launch on a CUDA stream that is being captured into a graph throws `InvalidOperationException`
+  before it starts, because the launcher synchronizes to read the slot back. A stack array assigned to such a parameter is
+  [GSH0091](../diagnostics/GSH0091.md).
+  `Launch{Kernel}Ptr` takes such a parameter as `ref GSharpArrayProxy` and gives back the proxy the kernel left. One proxy variable passed there for two such parameters whose types differ (`int[]` and `Span<int>`,
+  `int[]` and `float[]`), which C# cannot pass one variable for, throws `ArgumentException` before the launch.
+  An `in` or `ref readonly` array parameter is taken by value by the launchers, so it holds the array the caller's
+  variable held at the call.
 - **One array passed to several parameters**: In C# two parameters that receive the same array refer to one object, so
   a write through one of them is seen through the other. The launcher keeps this: every `T[]` argument, and every struct
   field or converted element, that holds the same array (compared by reference, whatever the element type: an `int[]`

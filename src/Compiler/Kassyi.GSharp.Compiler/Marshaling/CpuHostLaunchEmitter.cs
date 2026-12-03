@@ -453,7 +453,10 @@ internal static class CpuHostLaunchEmitter
             using (writer.Scope())
             {
                 CpuNativeCallEmitter.WriteNullableProxies(writer, kernel, arguments, copyCallerProxy: false);
+                ArrayReferenceWriteBack.WriteCpuSlots(writer, kernel, arguments, copyCallerProxy: false);
                 CpuNativeCallEmitter.WriteCall(writer, kernel, arguments);
+                // Inside the fixed statements: the write-back compares the pinned addresses the call passed
+                ArrayReferenceWriteBack.WriteCpuAssignments(writer, kernel, arguments, isPointerLauncher: false);
             }
         }
         else
