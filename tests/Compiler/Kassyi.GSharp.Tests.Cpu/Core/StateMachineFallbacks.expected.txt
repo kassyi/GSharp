@@ -1,7 +1,9 @@
 # Expected kernels and suspending device functions on the state machine under stack switches
 # Columns: <native|managed>	<Type.Method>	<reason>	#<issue>
 managed	CrossAssemblyStdlibKernels.WarpScanKernel	WarpLayout	#2105
+managed	RefArrayArgumentDifferentialKernels.AssignThreeTypesKernel	UnsupportedStackArgument	#2458
 managed	RefArrayArgumentDifferentialKernels.SliceKernel	UnsupportedStackArgument	#2458
+managed	RefArrayArgumentDifferentialKernels.TwoSpansKernel	UnsupportedStackArgument	#2458
 managed	WarpActiveMaskDifferentialKernels.GotoLoopThroughConstantForLoopDifferentIterationsThroughLibraryChainKernel	WarpLayout	#2105
 managed	WarpActiveMaskDifferentialKernels.GotoLoopThroughConstantForLoopDifferentIterationsThroughLibraryKernel	WarpLayout	#2105
 native	AtomicsDifferentialKernels.CooperativeCasLockFreeStackKernel	Cooperative	#2105
