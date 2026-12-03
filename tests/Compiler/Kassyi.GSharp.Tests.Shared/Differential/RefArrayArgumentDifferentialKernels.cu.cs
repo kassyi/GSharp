@@ -216,6 +216,29 @@ public static partial class RefArrayArgumentDifferentialKernels
         observed[0] = a[0];
     }
 
+    /// <summary>
+    /// Assigns an <c>out</c> array, a <c>ReadOnlySpan</c> and two <c>Nullable</c> memories; the pointer launcher takes
+    /// <c>GSharpArrayProxy</c> for the first two and <c>GSharpArrayProxy?</c> for the last two.
+    /// </summary>
+    [GpuKernel]
+    public static void AssignMixedKindsKernel(out int[] a, ref ReadOnlySpan<int> b, ref Memory<int>? c,
+        ref Memory<float>? d, int[] first, int[] second, float[] third)
+    {
+        a = first;
+        b = second;
+        c = first;
+        d = third;
+    }
+
+    /// <summary>Assigns two arrays whose element types share their short name.</summary>
+    [GpuKernel]
+    public static void AssignTwoItemsKernel(ref FirstScope.Item[] a, ref SecondScope.Item[] b, FirstScope.Item[] first,
+        SecondScope.Item[] second)
+    {
+        a = first;
+        b = second;
+    }
+
     /// <summary>The <c>out</c> parameter gets <paramref name="source"/>; its element 0 is then incremented.</summary>
     [GpuKernel]
     public static void OutFromRefIncrementKernel(out int[] destination, ref int[] source)
@@ -243,6 +266,26 @@ public static partial class RefArrayArgumentDifferentialKernels
     public static void SuppressedAssignKernel(ref int[]? a, int[] other, int[] o)
     {
         (a!, o[0]) = (other, 1);
+    }
+}
+
+/// <summary>Holds an <c>Item</c> whose short name <see cref="SecondScope"/> shares.</summary>
+public static class FirstScope
+{
+    /// <summary>An element type.</summary>
+    public struct Item
+    {
+        public int Value;
+    }
+}
+
+/// <summary>Holds an <c>Item</c> whose short name <see cref="FirstScope"/> shares.</summary>
+public static class SecondScope
+{
+    /// <summary>Another element type of the same short name.</summary>
+    public struct Item
+    {
+        public int Value;
     }
 }
 

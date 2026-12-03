@@ -532,38 +532,192 @@ public sealed class RefArrayArgumentDifferentialTests
     }
 
     // One proxy variable for two ref parameters of different types has no C# meaning: the pointer launcher rejects it
+    // before it pins, allocates or launches anything, so the array the launch would write keeps its elements
     [SkippableTheory]
     [Scenario(TestScenario.SadPath)]
     [InlineData(1, "a", "b")]
     [InlineData(2, "a", "c")]
     [InlineData(3, "b", "c")]
-    public unsafe void AssignThreeTypesPtr_OneProxyForTwoTypes_Throws(int pair, string first, string second)
+    public void AssignThreeTypesPtr_OneProxyForTwoTypes_Throws(int pair, string first, string second)
     {
         foreach (var path in NativePaths())
         {
             path.Preflight?.Invoke();
-            int[] host = [1, 2];
-            fixed (int* p = host)
+            using var arrays = new PathArrays(path);
+            var shared = arrays.Of([1, 2], out var readShared);
+            var other = arrays.Of([7, 8], out _);
+            var third = arrays.Of([0.5f, 1f]);
+            var firstArray = arrays.Of([5, 6], out _);
+            var sharedBefore = shared;
+            var thrown = pair switch
             {
-                var shared = new GSharpArrayProxy((IntPtr)p, host.Length);
-                var other = new GSharpArrayProxy((IntPtr)p, host.Length);
-                var third = new GSharpArrayProxy((IntPtr)p, host.Length);
-                var unused = new GSharpArrayProxy((IntPtr)p, host.Length);
-                var thrown = pair switch
+                1 => Record.Exception(() => RefArrayArgumentDifferentialKernels.LaunchAssignThreeTypesKernelPtr(
+                    ref shared, ref shared, ref third, firstArray, firstArray, third, shared, blockDimX: 1)),
+                2 => Record.Exception(() => RefArrayArgumentDifferentialKernels.LaunchAssignThreeTypesKernelPtr(
+                    ref shared, ref other, ref shared, firstArray, firstArray, third, shared, blockDimX: 1)),
+                _ => Record.Exception(() => RefArrayArgumentDifferentialKernels.LaunchAssignThreeTypesKernelPtr(
+                    ref other, ref shared, ref shared, firstArray, firstArray, third, shared, blockDimX: 1))
+            };
+            var error = Assert.IsType<ArgumentException>(thrown);
+            Assert.Equal(
+                $"G#: kernel 'RefArrayArgumentDifferentialKernels.AssignThreeTypesKernel' got one proxy variable for " +
+                $"its ref/out parameters '{first}' and '{second}', whose types differ; C# cannot pass one variable " +
+                $"for both. Pass a separate proxy for each. (Parameter '{second}')",
+                error.Message);
+            Assert.True(readShared() is [1, 2], $"{path.Name}: the launch wrote [{string.Join(", ", readShared())}]");
+            Assert.Equal(sharedBefore.Data, shared.Data);
+            Assert.Equal(sharedBefore.Length, shared.Length);
+        }
+    }
+
+    // Separate proxies for the three parameters launch, and each gets the array the kernel assigned
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignThreeTypesPtr_SeparateProxies_LaunchesAndAssigns()
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            using var arrays = new PathArrays(path);
+            var a = arrays.Of([1], out _);
+            var b = arrays.Of([2], out _);
+            var c = arrays.Of([0.5f]);
+            var firstArray = arrays.Of([5], out _);
+            var secondArray = arrays.Of([6], out _);
+            var third = arrays.Of([2.5f]);
+            var observed = arrays.Of([0], out var readObserved);
+            var thrown = Record.Exception(() => RefArrayArgumentDifferentialKernels.LaunchAssignThreeTypesKernelPtr(
+                ref a, ref b, ref c, firstArray, secondArray, third, observed, blockDimX: 1));
+            Assert.True(thrown is null, $"{path.Name}: the launch threw {thrown}");
+            Assert.True(readObserved() is [5], $"{path.Name}: observed is [{string.Join(", ", readObserved())}]");
+            Assert.Equal(firstArray.Data, a.Data);
+            Assert.Equal(secondArray.Data, b.Data);
+            Assert.Equal(third.Data, c.Data);
+        }
+    }
+
+    // An out array beside a ReadOnlySpan, and two Nullable memories of different element types: each pair of one proxy
+    // type is rejected when the caller passes one proxy variable for it
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(false, "a", "b")]
+    [InlineData(true, "c", "d")]
+    public void AssignMixedKindsPtr_OneProxyForTwoTypes_Throws(bool nullablePair, string first, string second)
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            using var arrays = new PathArrays(path);
+            var proxy = arrays.Of([1, 2], out var readProxy);
+            var other = arrays.Of([3, 4], out _);
+            var floats = arrays.Of([0.5f, 1f]);
+            GSharpArrayProxy? nullable = proxy;
+            GSharpArrayProxy? otherNullable = other;
+            var thrown = nullablePair
+                ? Record.Exception(() => RefArrayArgumentDifferentialKernels.LaunchAssignMixedKindsKernelPtr(ref proxy,
+                    ref other, ref nullable, ref nullable, proxy, proxy, floats, blockDimX: 1))
+                : Record.Exception(() => RefArrayArgumentDifferentialKernels.LaunchAssignMixedKindsKernelPtr(ref proxy,
+                    ref proxy, ref nullable, ref otherNullable, proxy, proxy, floats, blockDimX: 1));
+            var error = Assert.IsType<ArgumentException>(thrown);
+            Assert.Equal(
+                $"G#: kernel 'RefArrayArgumentDifferentialKernels.AssignMixedKindsKernel' got one proxy variable for " +
+                $"its ref/out parameters '{first}' and '{second}', whose types differ; C# cannot pass one variable " +
+                $"for both. Pass a separate proxy for each. (Parameter '{second}')",
+                error.Message);
+            Assert.True(readProxy() is [1, 2], $"{path.Name}: the launch wrote [{string.Join(", ", readProxy())}]");
+        }
+    }
+
+    // Element types that share their short name are two types: the pointer launcher rejects one proxy for both, and the
+    // launcher with arrays assigns each its own array
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignTwoItemsPtr_OneProxyForTwoElementTypesOfOneShortName_Throws()
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            using var arrays = new PathArrays(path);
+            var proxy = arrays.Of([1, 2], out _);
+            var thrown = Record.Exception(() => RefArrayArgumentDifferentialKernels.LaunchAssignTwoItemsKernelPtr(
+                ref proxy, ref proxy, proxy, proxy, blockDimX: 1));
+            var error = Assert.IsType<ArgumentException>(thrown);
+            Assert.Contains("'a' and 'b', whose types differ", error.Message, StringComparison.Ordinal);
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignTwoItems_ElementTypesOfOneShortName_EachGetsItsArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            FirstScope.Item[] a = [new() { Value = 1 }];
+            SecondScope.Item[] b = [new() { Value = 2 }];
+            FirstScope.Item[] first = [new() { Value = 3 }];
+            SecondScope.Item[] second = [new() { Value = 4 }];
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchAssignTwoItemsKernel(ref a, ref b, first, second,
+                blockDimX: 1));
+            Assert.True(ReferenceEquals(first, a), $"{path.Name}: a is not the first array");
+            Assert.True(ReferenceEquals(second, b), $"{path.Name}: b is not the second array");
+        }
+    }
+
+    // The arrays of a pointer launch on one path: pinned host arrays on the native path, device buffers on CUDA
+    private sealed class PathArrays(DiffPathRunner path) : IDisposable
+    {
+        private readonly bool _isCuda = path.Path == DiffPath.Cuda;
+        private readonly System.Collections.Generic.List<GCHandle> _handles = [];
+        private readonly System.Collections.Generic.List<IDisposable> _buffers = [];
+
+        public GSharpArrayProxy Of(int[] values, out Func<int[]> read)
+        {
+            if (_isCuda)
+            {
+                var buffer = new GpuBuffer<int>(values.Length);
+                _buffers.Add(buffer);
+                buffer.CopyToDevice(values);
+                read = () =>
                 {
-                    1 => Record.Exception(() => RefArrayArgumentDifferentialKernels.LaunchAssignThreeTypesKernelPtr(
-                        ref shared, ref shared, ref third, unused, unused, unused, unused, blockDimX: 1)),
-                    2 => Record.Exception(() => RefArrayArgumentDifferentialKernels.LaunchAssignThreeTypesKernelPtr(
-                        ref shared, ref other, ref shared, unused, unused, unused, unused, blockDimX: 1)),
-                    _ => Record.Exception(() => RefArrayArgumentDifferentialKernels.LaunchAssignThreeTypesKernelPtr(
-                        ref other, ref shared, ref shared, unused, unused, unused, unused, blockDimX: 1))
+                    var copy = new int[values.Length];
+                    buffer.CopyToHost(copy);
+                    return copy;
                 };
-                var error = Assert.IsType<ArgumentException>(thrown);
-                Assert.Equal(
-                    $"G#: kernel 'RefArrayArgumentDifferentialKernels.AssignThreeTypesKernel' got one proxy variable for " +
-                    $"its ref/out parameters '{first}' and '{second}', whose types differ; C# cannot pass one variable " +
-                    $"for both. Pass a separate proxy for each. (Parameter '{second}')",
-                    error.Message);
+                return buffer.ToProxy();
+            }
+
+            var handle = GCHandle.Alloc(values, GCHandleType.Pinned);
+            _handles.Add(handle);
+            read = () => values;
+            return new GSharpArrayProxy(handle.AddrOfPinnedObject(), values.Length);
+        }
+
+        public GSharpArrayProxy Of(float[] values)
+        {
+            if (_isCuda)
+            {
+                var buffer = new GpuBuffer<float>(values.Length);
+                _buffers.Add(buffer);
+                buffer.CopyToDevice(values);
+                return buffer.ToProxy();
+            }
+
+            var handle = GCHandle.Alloc(values, GCHandleType.Pinned);
+            _handles.Add(handle);
+            return new GSharpArrayProxy(handle.AddrOfPinnedObject(), values.Length);
+        }
+
+        public void Dispose()
+        {
+            foreach (var buffer in _buffers)
+            {
+                buffer.Dispose();
+            }
+
+            foreach (var handle in _handles)
+            {
+                handle.Free();
             }
         }
     }
