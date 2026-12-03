@@ -118,12 +118,30 @@ internal static class IrCppBinaryWriter
     private static bool ConvertsTo(IrExpression operand, ITypeSymbol type) =>
         ArithmeticConversions.IsConverted(IrNumericFacts.SourceType(operand), type);
 
+    /// <summary>
+    /// Whether the shift <paramref name="binary"/> can be written as the C++ operator <c>&lt;&lt;</c> or
+    /// <c>&gt;&gt;</c>:
+    /// not a <c>&gt;&gt;&gt;</c> of a signed type, which is a logical shift and not the arithmetic one.
+    /// </summary>
+    public static bool IsShiftOperator(IrBinary binary) =>
+        binary.Operator.Kind != BinaryOperatorKind.UnsignedRightShift ||
+        IrNumericFacts.SourceType(binary.Left)?.SpecialType is
+            SpecialType.System_Byte or SpecialType.System_UInt16 or SpecialType.System_UInt32 or
+            SpecialType.System_UInt64 or SpecialType.System_UIntPtr or SpecialType.System_Char;
+
     // <left><<|>><count>: a shift that stays a C++ operator uses the low bits of its count (C# spec section 12.11)
     private static void WriteShift(IrBinary binary, int mask, in IrCppContext context)
     {
         var writer = context.Environment.Writer;
         IrCppExpressionWriter.Write(binary.Left, in context);
-        writer.Append(binary.Operator.Kind == BinaryOperatorKind.LeftShift ? "<<" : ">>");
+        if (!IsShiftOperator(binary))
+        {
+            throw new InvalidOperationException("A signed >>> is a logical shift, which no C++ shift operator is.");
+        }
+
+        writer.Append(IrCppOperatorText.Of(binary.Operator.Kind == BinaryOperatorKind.LeftShift
+            ? BinaryOperatorKind.LeftShift
+            : BinaryOperatorKind.RightShift));
         if (binary.Right.ConstantValue is { HasValue: true, Value: int constant })
         {
             if ((constant & mask) == constant)

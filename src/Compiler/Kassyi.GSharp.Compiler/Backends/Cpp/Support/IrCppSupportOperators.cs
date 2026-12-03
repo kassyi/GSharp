@@ -118,7 +118,10 @@ internal static class IrCppSupportOperators
 
         if (decided.ShiftMask != 0)
         {
-            return IrSupport.Spelled("Shift");
+            // A >>> of a signed type is not the C++ operator >>, whatever the decision says about its count
+            return IrCppBinaryWriter.IsShiftOperator(binary)
+                ? IrSupport.Spelled("Shift")
+                : IrSupport.Unspelled("UnsignedShift");
         }
 
         if (binary.Operator.Kind == BinaryOperatorKind.UnsignedRightShift)
