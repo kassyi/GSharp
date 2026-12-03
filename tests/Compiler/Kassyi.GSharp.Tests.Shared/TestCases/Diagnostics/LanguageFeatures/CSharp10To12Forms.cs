@@ -278,7 +278,11 @@ namespace Kassyi.GSharp.Tests.TestCases
             int t = ThreadIndex.X;
             var a = new FeatureNumber { V = t - 16 };
             var n = new FeatureNumber { V = 2 };
-            o[t] = (a + n).V + (a >>> 3).V + (a << n).V + checked(a + n).V;
+            var sum = a + n;
+            var shifted = a >>> 3;
+            var left = a << n;
+            var total = checked(a + n);
+            o[t] = sum.V + shifted.V + left.V + total.V;
         }
 
         [GpuKernel]

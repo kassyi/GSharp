@@ -205,18 +205,18 @@ public class CSharp10To12FeatureDiagnosticsTests
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
-        Assert.Contains((Analyzer, 281, 23, 281, 24), diagnostics.Ranges(GSharpDiagnostics.UserDefinedOperatorNotSupported.Id, "op_Addition"));
+        Assert.Contains((Analyzer, 281, 25, 281, 26), diagnostics.Ranges(GSharpDiagnostics.UserDefinedOperatorNotSupported.Id, "op_Addition"));
         Assert.Equal(
-            [(Analyzer, 281, 35, 281, 38)],
+            [(Analyzer, 282, 29, 282, 32)],
             diagnostics.Ranges(GSharpDiagnostics.UserDefinedOperatorNotSupported.Id, "op_UnsignedRightShift"));
         Assert.Equal(
-            [(Analyzer, 281, 49, 281, 51)],
+            [(Analyzer, 283, 26, 283, 28)],
             diagnostics.Ranges(GSharpDiagnostics.UserDefinedOperatorNotSupported.Id, "op_LeftShift"));
         Assert.Equal(
-            [(Analyzer, 281, 69, 281, 70)],
+            [(Analyzer, 284, 35, 284, 36)],
             diagnostics.Ranges(GSharpDiagnostics.UserDefinedOperatorNotSupported.Id, "op_CheckedAddition"));
         Assert.Equal(
-            [(Analyzer, 281, 59, 281, 73)],
+            [(Analyzer, 284, 25, 284, 39)],
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "CheckedExpression"));
     }
 
@@ -230,7 +230,7 @@ public class CSharp10To12FeatureDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 289, 17, 289, 23)],
+            [(Analyzer, 293, 17, 293, 23)],
             diagnostics.Ranges(GSharpDiagnostics.CrossBarrierRefStructProhibited.Id, "holder"));
     }
 
@@ -244,10 +244,10 @@ public class CSharp10To12FeatureDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 300, 22, 300, 24)],
+            [(Analyzer, 304, 22, 304, 24)],
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "IndexExpression"));
         Assert.Equal(
-            [(Analyzer, 301, 31, 301, 32)],
+            [(Analyzer, 305, 31, 305, 32)],
             diagnostics.Ranges(GSharpDiagnostics.CrossBarrierRefStructProhibited.Id, "'r'"));
     }
 
@@ -261,7 +261,7 @@ public class CSharp10To12FeatureDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 310, 34, 310, 40)],
+            [(Analyzer, 314, 34, 314, 40)],
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "TupleExpression"));
     }
 
@@ -275,10 +275,10 @@ public class CSharp10To12FeatureDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 318, 21, 318, 46)],
+            [(Analyzer, 322, 21, 322, 46)],
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "AnonymousObjectCreationExpression"));
         Assert.Equal(
-            [(Analyzer, 319, 21, 319, 37)],
+            [(Analyzer, 323, 21, 323, 37)],
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "with expression on a reference type"));
     }
 
@@ -292,7 +292,7 @@ public class CSharp10To12FeatureDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 327, 21, 327, 46), (Analyzer, 328, 21, 328, 47)],
+            [(Analyzer, 331, 21, 331, 46), (Analyzer, 332, 21, 332, 47)],
             diagnostics.Ranges(GSharpDiagnostics.ObjectCreationNotSupported.Id));
     }
 
@@ -323,7 +323,7 @@ public class CSharp10To12FeatureDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 343, 23, 343, 25)],
+            [(Analyzer, 347, 23, 347, 25)],
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "zero-length array"));
     }
 
@@ -337,7 +337,7 @@ public class CSharp10To12FeatureDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 351, 30, 351, 40)],
+            [(Analyzer, 355, 30, 355, 40)],
             diagnostics.Ranges(GSharpDiagnostics.IteratorValueMustBeEnumeratedInPlace.Id, "'e'"));
     }
 
@@ -351,7 +351,7 @@ public class CSharp10To12FeatureDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 361, 22, 361, 37)],
+            [(Analyzer, 365, 22, 365, 37)],
             diagnostics.Ranges(GSharpDiagnostics.ParamsModifierNotSupported.Id));
     }
 }
