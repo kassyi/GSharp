@@ -1963,8 +1963,8 @@ __gsharp_switch_1_state_0:
 {
 if((int)threadIdx.x==0)
 {
-(*__gsharp_id_0_p).Item1=__gsharp_add_i32((*__gsharp_id_0_p).Item1,(*__gsharp_id_0_p).Item2);
-(*__gsharp_id_0_p).Item2=9;
+(*__gsharp_id_0_p).Item1=__gsharp_add_i32(__gsharp_mul_i32((*__gsharp_id_0_p).Item1,10),(*__gsharp_id_0_p).Item2);
+(*__gsharp_id_0_p).Item2=__gsharp_sub_i32((*__gsharp_id_0_p).Item2,(*__gsharp_id_0_p).Item1);
 }
 __gsharp_state=-1;
 return;
@@ -2069,8 +2069,8 @@ case 0:
 {
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
-p.X = p.X + p.Y;
-p.Y = 9;
+p.X = p.X * 10 + p.Y;
+p.Y = p.Y - p.X;
 }
 
 __gsharp_ctx.__gsharp_state = -1;
