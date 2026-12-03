@@ -175,10 +175,10 @@ if (row < n && col < n)
 float sum = 0;
 for (int k = 0; k < n; k++)
 {
-sum += a[row * n + k] * b[k * n + col];
+sum += global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[row * n + k], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Runtime__HeavyGpuStressKernels__MatrixMultiplyStressKernel) * global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[k * n + col], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Runtime__HeavyGpuStressKernels__MatrixMultiplyStressKernel + 1);
 }
 
-c[row * n + col] = sum;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref c[row * n + col], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Runtime__HeavyGpuStressKernels__MatrixMultiplyStressKernel + 2) = sum;
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -187,6 +187,13 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Runtime__HeavyGpuStressKernels__MatrixMultiplyStressKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("HeavyGpuStressKernels.cs", 19, 24, "MatrixMultiplyStressKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("HeavyGpuStressKernels.cs", 19, 41, "MatrixMultiplyStressKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("HeavyGpuStressKernels.cs", 21, 13, "MatrixMultiplyStressKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Runtime__HeavyGpuStressKernels__MatrixMultiplyStressKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Runtime__HeavyGpuStressKernels__MatrixMultiplyStressKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_MatrixMultiplyStressKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy a, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy b, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy c, global::System.Int32 n);

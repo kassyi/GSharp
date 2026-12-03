@@ -114,7 +114,7 @@ return false;
 
 case 1:
 {
-__gsharp_ctx.output[__gsharp_ctx.tid] = __gsharp_ctx.source[__gsharp_ctx.tid];
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.output, __gsharp_ctx.tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.source[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier + 1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier);
 {
 __gsharp_ctx.__gsharp_state = 0;
 return true;
@@ -124,14 +124,26 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ReadOnlyArraySuspensionKernels.cs", 24, 9, "CopyAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ReadOnlyArraySuspensionKernels.cs", 24, 23, "CopyAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier(int[] source, int[] output)
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
-output[tid] = source[tid];
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in source[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier + 1), __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier);
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ReadOnlyArraySuspensionKernels.cs", 24, 9, "CopyAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ReadOnlyArraySuspensionKernels.cs", 24, 23, "CopyAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier);
 
 }
 }

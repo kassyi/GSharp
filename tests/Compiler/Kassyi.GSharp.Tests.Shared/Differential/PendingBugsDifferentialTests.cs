@@ -175,16 +175,18 @@ public class PendingBugsDifferentialTests
         }
     }
 
-    // #904: Remove KnownDivergence entry once ManagedVersionAnalysis rewrites non-suspending helpers that allocate dynamic SharedMemory<T>(count).
+    // #904: the helper reads and writes shared memory, which the managed path reports to the race entries, so it runs as
+    // its managed version, which rewrites the dynamic declaration (a helper that declares one and never accesses it
+    // still runs as the user's method).
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
-    public void DynamicSharedMemory_NonSuspendingHelperZeroBytes_DivergesOnManaged() =>
+    public void DynamicSharedMemory_NonSuspendingHelperZeroBytes_MatchesOnEveryPath() =>
         DifferentialRunner.Run(s_zeroSharedMemBytes);
 
-    // #904: Remove KnownDivergence entry once ManagedVersionAnalysis rewrites non-suspending helpers that allocate dynamic SharedMemory<T>(count).
+    // #904: as above, for a region that grows after a later declaration.
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
-    public void DynamicSharedMemory_NonSuspendingHelperGrowthAfterLaterDecl_DivergesOnManaged() =>
+    public void DynamicSharedMemory_NonSuspendingHelperGrowthAfterLaterDecl_MatchesOnEveryPath() =>
         DifferentialRunner.Run(s_growthAfterLaterDecl);
 
     // The helper is not rewritten on the managed path (#904), so its declaration takes the static allocation there,

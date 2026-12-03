@@ -95,6 +95,14 @@ namespace Kassyi.GSharp.Tests.Shared.Differential
 public partial class GenericPhantomDifferentialKernels
 {
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__GenericPhantomDifferentialKernels__Phantom_a1<T0>(int a, int b, ref int s) => global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__GenericPhantomDifferentialKernels__Phantom_a1) = (a * 3) + b;
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__GenericPhantomDifferentialKernels__Phantom_a1 = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("GenericPhantomDifferentialKernels.cs", 16, 64, "Phantom", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__GenericPhantomDifferentialKernels__Phantom_a1 = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__GenericPhantomDifferentialKernels__Phantom_a1);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __gsharp_frame_Kassyi__GSharp__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomSync_a2 {
 internal int __gsharp_state;
 internal uint __gsharp_warp_path;
@@ -125,7 +133,7 @@ return false;
 
 case 1:
 {
-s = __gsharp_ctx.kept * 2;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_out(out s, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomSync_a2) = __gsharp_ctx.kept * 2;
 {
 __gsharp_ctx.__gsharp_state = 0;
 return true;
@@ -135,14 +143,32 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomSync_a2 = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("GenericPhantomDifferentialKernels.cs", 23, 9, "PhantomSync", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomSync_a2 = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomSync_a2);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomForward_a2<T0, T1>(int a, int b)
+{
+int kept = a;
+global::Kassyi.GSharp.Tests.Shared.Differential.GenericPhantomDifferentialKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__GenericPhantomDifferentialKernels__Phantom_a1<T0>(a, b, ref kept);
+return kept;
+}
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomSync_a2<T0, T1>(int a, int b, out int s)
 {
 int kept = a - b;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
-s = kept * 2;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_out(out s, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomSync_a2) = kept * 2;
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomSync_a2 = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("GenericPhantomDifferentialKernels.cs", 23, 9, "PhantomSync", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomSync_a2 = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomSync_a2);
 
 }
 }

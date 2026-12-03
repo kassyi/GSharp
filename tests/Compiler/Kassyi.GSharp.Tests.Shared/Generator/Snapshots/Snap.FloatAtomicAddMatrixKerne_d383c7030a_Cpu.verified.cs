@@ -211,36 +211,65 @@ return;
 }
 }
 
-float a = left[row];
-float b = right[row];
+float a = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in left[row], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel);
+float b = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in right[row], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 1);
 int o = row * 9;
 // Global memory: PTX atom.global.add.f32 / red.global.add.f32 flushes subnormal inputs and results to
 // sign-preserving zero, stores canonical NaN (0x7FFFFFFF) for NaN results, and returns the un-flushed old bits.
-results[o] = a;
-results[o + 1] = global::Kassyi.GSharp.Core.Gpu.AtomicAdd(ref results[o], b);
-results[o + 2] = a;
-global::Kassyi.GSharp.Core.Gpu.ReductionAdd(ref results[o + 2], b);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref results[o], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 2) = a;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(results, o + 1, global::Kassyi.GSharp.Core.Gpu.AtomicAdd(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref results[o], out var __gsharp_race_stage_4), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_value<float>(__gsharp_race_stage_4, b, 1, true, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 4)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref results[o + 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 5) = a;
+global::Kassyi.GSharp.Core.Gpu.ReductionAdd(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref results[o + 2], out var __gsharp_race_stage_6), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_value<float>(__gsharp_race_stage_6, b, 1, false, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 6));
 // Static shared memory: PTX atom.shared.add.f32 / red.shared.add.f32 preserves subnormal inputs and results,
 // stores canonical NaN (0x7FFFFFFF) for NaN results, and returns the un-flushed old bits.
-staticStored[tid] = a;
-results[o + 4] = global::Kassyi.GSharp.Core.Gpu.AtomicAdd(ref staticStored[tid], b);
-results[o + 3] = staticStored[tid];
-staticReduction[tid] = a;
-global::Kassyi.GSharp.Core.Gpu.ReductionAdd(ref staticReduction[tid], b);
-results[o + 5] = staticReduction[tid];
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref staticStored[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 7) = a;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(results, o + 4, global::Kassyi.GSharp.Core.Gpu.AtomicAdd(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref staticStored[tid], out var __gsharp_race_stage_9), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_value<float>(__gsharp_race_stage_9, b, 1, true, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 9)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 8);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(results, o + 3, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in staticStored[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 11), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 10);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref staticReduction[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 12) = a;
+global::Kassyi.GSharp.Core.Gpu.ReductionAdd(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref staticReduction[tid], out var __gsharp_race_stage_13), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_value<float>(__gsharp_race_stage_13, b, 1, false, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 13));
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(results, o + 5, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in staticReduction[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 15), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 14);
 // Dynamic shared memory: placed in the launch's sharedMemBytes, also in the shared state space.
-dynamicStored[tid] = a;
-results[o + 7] = global::Kassyi.GSharp.Core.Gpu.AtomicAdd(ref dynamicStored[tid], b);
-results[o + 6] = dynamicStored[tid];
-dynamicReduction[tid] = a;
-global::Kassyi.GSharp.Core.Gpu.ReductionAdd(ref dynamicReduction[tid], b);
-results[o + 8] = dynamicReduction[tid];
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dynamicStored[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 16) = a;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(results, o + 7, global::Kassyi.GSharp.Core.Gpu.AtomicAdd(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref dynamicStored[tid], out var __gsharp_race_stage_18), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_value<float>(__gsharp_race_stage_18, b, 1, true, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 18)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 17);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(results, o + 6, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in dynamicStored[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 20), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 19);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dynamicReduction[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 21) = a;
+global::Kassyi.GSharp.Core.Gpu.ReductionAdd(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref dynamicReduction[tid], out var __gsharp_race_stage_22), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_value<float>(__gsharp_race_stage_22, b, 1, false, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 22));
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(results, o + 8, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in dynamicReduction[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 24), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel + 23);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 42, 19, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 43, 19, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 48, 9, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 49, 9, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 49, 26, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 50, 9, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 51, 9, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 55, 9, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 56, 9, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 56, 26, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 57, 9, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 57, 26, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 59, 9, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 60, 9, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 61, 9, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 61, 26, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 64, 9, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 65, 9, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 65, 26, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 66, 9, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 66, 26, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 68, 9, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 69, 9, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 70, 9, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FloatAtomicAddMatrixKernels.cs", 70, 26, "FloatAtomicAddMatrixKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_FloatAtomicAddMatrixKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy left, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy right, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy results);

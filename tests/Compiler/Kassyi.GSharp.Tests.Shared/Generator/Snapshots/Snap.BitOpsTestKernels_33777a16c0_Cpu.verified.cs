@@ -182,26 +182,44 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-uint u32Val = u32Data[0];
-u32Data[1] = (uint)global::System.Numerics.BitOperations.LeadingZeroCount(u32Val);
-u32Data[2] = (uint)global::System.Numerics.BitOperations.PopCount(u32Val);
-u32Data[3] = (uint)global::System.Numerics.BitOperations.TrailingZeroCount(u32Val);
-u32Data[4] = (uint)global::System.Numerics.BitOperations.Log2(u32Val);
-u32Data[5] = global::System.Numerics.BitOperations.RotateLeft(u32Val, 5);
-u32Data[6] = global::System.Numerics.BitOperations.RotateRight(u32Val, 3);
-ulong u64Val = u64Data[0];
-u64Data[1] = (ulong)global::System.Numerics.BitOperations.LeadingZeroCount(u64Val);
-u64Data[2] = (ulong)global::System.Numerics.BitOperations.PopCount(u64Val);
-u64Data[3] = (ulong)global::System.Numerics.BitOperations.TrailingZeroCount(u64Val);
-u64Data[4] = (ulong)global::System.Numerics.BitOperations.Log2(u64Val);
-u64Data[5] = global::System.Numerics.BitOperations.RotateLeft(u64Val, 10);
-u64Data[6] = global::System.Numerics.BitOperations.RotateRight(u64Val, 7);
+uint u32Val = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in u32Data[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__BitOpsTestKernels__BitOpsKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(u32Data, 1, (uint)global::System.Numerics.BitOperations.LeadingZeroCount(u32Val), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__BitOpsTestKernels__BitOpsKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(u32Data, 2, (uint)global::System.Numerics.BitOperations.PopCount(u32Val), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__BitOpsTestKernels__BitOpsKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(u32Data, 3, (uint)global::System.Numerics.BitOperations.TrailingZeroCount(u32Val), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__BitOpsTestKernels__BitOpsKernel + 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(u32Data, 4, (uint)global::System.Numerics.BitOperations.Log2(u32Val), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__BitOpsTestKernels__BitOpsKernel + 4);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(u32Data, 5, global::System.Numerics.BitOperations.RotateLeft(u32Val, 5), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__BitOpsTestKernels__BitOpsKernel + 5);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(u32Data, 6, global::System.Numerics.BitOperations.RotateRight(u32Val, 3), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__BitOpsTestKernels__BitOpsKernel + 6);
+ulong u64Val = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in u64Data[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__BitOpsTestKernels__BitOpsKernel + 7);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<ulong>(u64Data, 1, (ulong)global::System.Numerics.BitOperations.LeadingZeroCount(u64Val), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__BitOpsTestKernels__BitOpsKernel + 8);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<ulong>(u64Data, 2, (ulong)global::System.Numerics.BitOperations.PopCount(u64Val), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__BitOpsTestKernels__BitOpsKernel + 9);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<ulong>(u64Data, 3, (ulong)global::System.Numerics.BitOperations.TrailingZeroCount(u64Val), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__BitOpsTestKernels__BitOpsKernel + 10);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<ulong>(u64Data, 4, (ulong)global::System.Numerics.BitOperations.Log2(u64Val), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__BitOpsTestKernels__BitOpsKernel + 11);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<ulong>(u64Data, 5, global::System.Numerics.BitOperations.RotateLeft(u64Val, 10), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__BitOpsTestKernels__BitOpsKernel + 12);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<ulong>(u64Data, 6, global::System.Numerics.BitOperations.RotateRight(u64Val, 7), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__BitOpsTestKernels__BitOpsKernel + 13);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__BitOpsTestKernels__BitOpsKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("BitOpsTestKernels.cs", 12, 27, "BitOpsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("BitOpsTestKernels.cs", 13, 13, "BitOpsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("BitOpsTestKernels.cs", 14, 13, "BitOpsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("BitOpsTestKernels.cs", 15, 13, "BitOpsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("BitOpsTestKernels.cs", 16, 13, "BitOpsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("BitOpsTestKernels.cs", 17, 13, "BitOpsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("BitOpsTestKernels.cs", 18, 13, "BitOpsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("BitOpsTestKernels.cs", 20, 28, "BitOpsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("BitOpsTestKernels.cs", 21, 13, "BitOpsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("BitOpsTestKernels.cs", 22, 13, "BitOpsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("BitOpsTestKernels.cs", 23, 13, "BitOpsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("BitOpsTestKernels.cs", 24, 13, "BitOpsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("BitOpsTestKernels.cs", 25, 13, "BitOpsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("BitOpsTestKernels.cs", 26, 13, "BitOpsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__BitOpsTestKernels__BitOpsKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__BitOpsTestKernels__BitOpsKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_BitOpsKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy u32Data, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy u64Data);

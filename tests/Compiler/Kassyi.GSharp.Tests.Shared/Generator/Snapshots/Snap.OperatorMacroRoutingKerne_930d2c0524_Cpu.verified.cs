@@ -321,7 +321,7 @@ public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__Operat
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue x = new global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue(a);
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue y = new global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue(b);
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue z = new global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue(0);
-global::Kassyi.GSharp.Tests.Shared.Syntax.RouteOps.Add(ref ctx, ref z, x, y);
+global::Kassyi.GSharp.Tests.Shared.Syntax.RouteOps.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteOps__Add(ref ctx, ref z, x, y);
 return z.Value;
 }
 
@@ -339,7 +339,7 @@ return 0;
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue x = new global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue(n);
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue y = new global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue(global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroRoutingKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__SumTo(ref ctx, n - 1));
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue z = new global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue(0);
-global::Kassyi.GSharp.Tests.Shared.Syntax.RouteOps.Add(ref ctx, ref z, x, y);
+global::Kassyi.GSharp.Tests.Shared.Syntax.RouteOps.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteOps__Add(ref ctx, ref z, x, y);
 return z.Value;
 }
 
@@ -353,7 +353,7 @@ global::Kassyi.GSharp.Tests.Shared.Syntax.RouteCtx ctx = default;
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue x = new global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue(value);
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue y = new global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue(1);
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue z = new global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue(0);
-global::Kassyi.GSharp.Tests.Shared.Syntax.RouteOps.Add(ref ctx, ref z, x, y);
+global::Kassyi.GSharp.Tests.Shared.Syntax.RouteOps.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteOps__Add(ref ctx, ref z, x, y);
 return z.Value;
 }
 #pragma warning restore CS0219
@@ -539,15 +539,25 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteCtx ctx = default;
-result[0] = global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroRoutingKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__AddThroughCall(ref ctx, values[0], values[1]);
-result[1] = global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroRoutingKernels.Twice(values[2]);
-result[2] = ctx.Calls;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 0, global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroRoutingKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__AddThroughCall(ref ctx, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in values[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__TransitiveKernel + 1), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in values[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__TransitiveKernel + 2)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__TransitiveKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 1, global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroRoutingKernels.Twice(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in values[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__TransitiveKernel + 4)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__TransitiveKernel + 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__TransitiveKernel + 5) = ctx.Calls;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__TransitiveKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 95, 9, "TransitiveKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 95, 45, "TransitiveKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 95, 56, "TransitiveKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 96, 9, "TransitiveKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 96, 27, "TransitiveKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 97, 9, "TransitiveKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__TransitiveKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__TransitiveKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_TransitiveKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy values, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy result);
@@ -860,14 +870,20 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteCtx ctx = default;
-result[0] = global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroRoutingKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__SumTo(ref ctx, 4);
-result[1] = ctx.Calls;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 0, global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroRoutingKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__SumTo(ref ctx, 4), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__RecursionKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__RecursionKernel + 1) = ctx.Calls;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__RecursionKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 122, 9, "RecursionKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 123, 9, "RecursionKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__RecursionKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__RecursionKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_RecursionKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy result);
@@ -1173,14 +1189,22 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteCtx ctx = default;
-result[0] = global::Kassyi.GSharp.Tests.Shared.Syntax.RouteExtensions.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteExtensions__AddInto(ref ctx, values[0], values[1]);
-result[1] = ctx.Calls;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 0, global::Kassyi.GSharp.Tests.Shared.Syntax.RouteExtensions.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteExtensions__AddInto(ref ctx, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in values[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__ExtensionKernel + 1), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in values[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__ExtensionKernel + 2)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__ExtensionKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__ExtensionKernel + 3) = ctx.Calls;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__ExtensionKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 131, 9, "ExtensionKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 131, 33, "ExtensionKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 131, 44, "ExtensionKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 132, 9, "ExtensionKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__ExtensionKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__ExtensionKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_ExtensionKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy values, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy result);
@@ -1494,13 +1518,18 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-result[0] = global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Sum(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Select(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(values), v => global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroRoutingKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__AddOne(v)));
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 0, global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Sum(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Select(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(values), v => global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroRoutingKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__AddOne(v))), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__LambdaKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__LambdaKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 153, 9, "LambdaKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__LambdaKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__LambdaKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_LambdaKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy values, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy result);
@@ -1828,16 +1857,22 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int[] x = ten;
-result[0] = global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Sum(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Select(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(values), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_bind<int[], int, int>(x, global::Kassyi.GSharp.Tests.Shared.Syntax.RouteGroupExtensions.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteGroupExtensions__AddElement)));
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 0, global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Sum(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Select(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(values), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_bind<int[], int, int>(x, global::Kassyi.GSharp.Tests.Shared.Syntax.RouteGroupExtensions.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteGroupExtensions__AddElement))), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__ExtensionMethodGroupKernel);
 global::System.Func<int, int> addTen = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_bind<int[], int, int>(x, global::Kassyi.GSharp.Tests.Shared.Syntax.RouteGroupExtensions.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteGroupExtensions__AddElement);
 x = ninetyNine;
-result[1] = global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Sum(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Select(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(values), addTen));
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 1, global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Sum(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Select(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(values), addTen)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__ExtensionMethodGroupKernel + 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__ExtensionMethodGroupKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 161, 9, "ExtensionMethodGroupKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 165, 9, "ExtensionMethodGroupKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__ExtensionMethodGroupKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroRoutingKernels__ExtensionMethodGroupKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_ExtensionMethodGroupKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy values, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy ten, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy ninetyNine, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy result);
@@ -2054,7 +2089,7 @@ public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteE
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue x = new global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue(a);
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue y = new global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue(b);
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue z = new global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue(0);
-global::Kassyi.GSharp.Tests.Shared.Syntax.RouteOps.Add(ref ctx, ref z, x, y);
+global::Kassyi.GSharp.Tests.Shared.Syntax.RouteOps.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteOps__Add(ref ctx, ref z, x, y);
 return z.Value;
 }
 
@@ -2078,13 +2113,48 @@ internal partial class RouteGroupExtensions
 public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteGroupExtensions__AddElement(int[] x, int a)
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteCtx ctx = default;
-global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue vx = new global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue(x[0]);
+global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue vx = new global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in x[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteGroupExtensions__AddElement));
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue vy = new global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue(a);
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue vz = new global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue(0);
-global::Kassyi.GSharp.Tests.Shared.Syntax.RouteOps.Add(ref ctx, ref vz, vx, vy);
+global::Kassyi.GSharp.Tests.Shared.Syntax.RouteOps.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteOps__Add(ref ctx, ref vz, vx, vy);
 // 1 when the operator macro passed this ctx to RouteOps.Add; 0 fails the test
 return vz.Value * ctx.Calls;
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteGroupExtensions__AddElement = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 56, 40, "AddElement", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteGroupExtensions__AddElement = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteGroupExtensions__AddElement);
+
+}
+}
+
+
+// File: Kassyi__GSharp__Tests__Shared__Syntax__RouteOps.DeviceStateMachines.g.cs
+// <auto-generated/>
+#nullable enable annotations
+using System;
+using global::Kassyi.GSharp.Core;
+using static global::Kassyi.GSharp.Core.ManagedGpuContext;
+using global::Kassyi.ZeroAlloc.Linq;
+#pragma warning disable CS0162, CS0164, CS0219, CS0649, CS1718
+namespace Kassyi.GSharp.Tests.Shared.Syntax
+{
+public partial class RouteOps
+{
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteOps__Add(ref global::Kassyi.GSharp.Tests.Shared.Syntax.RouteCtx ctx, ref global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue result, global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue left, global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue right)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result.Value, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteOps__Add) = left.Value + right.Value;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref ctx.Calls, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteOps__Add + 1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ctx.Calls, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteOps__Add + 2) + 1;
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteOps__Add = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 29, 9, "Add", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 30, 9, "Add", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 30, 21, "Add", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteOps__Add = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteOps__Add);
 
 }
 }
@@ -2110,7 +2180,7 @@ public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteO
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue x = new global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue(a);
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue y = new global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue(b);
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue z = new global::Kassyi.GSharp.Tests.Shared.Syntax.RouteValue(0);
-global::Kassyi.GSharp.Tests.Shared.Syntax.RouteOps.Add(ref ctx, ref z, x, y);
+global::Kassyi.GSharp.Tests.Shared.Syntax.RouteOps.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteOps__Add(ref ctx, ref z, x, y);
 return z.Value;
 }
 
@@ -2283,14 +2353,22 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.RouteCtx ctx = default;
-result[0] = global::Kassyi.GSharp.Tests.Shared.Syntax.RouteOuter.NestedRoutingKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteOuter__NestedRoutingKernels__AddNested(ref ctx, values[0], values[1]);
-result[1] = ctx.Calls;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 0, global::Kassyi.GSharp.Tests.Shared.Syntax.RouteOuter.NestedRoutingKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__RouteOuter__NestedRoutingKernels__AddNested(ref ctx, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in values[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__RouteOuter__NestedRoutingKernels__NestedKernel + 1), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in values[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__RouteOuter__NestedRoutingKernels__NestedKernel + 2)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__RouteOuter__NestedRoutingKernels__NestedKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__RouteOuter__NestedRoutingKernels__NestedKernel + 3) = ctx.Calls;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__RouteOuter__NestedRoutingKernels__NestedKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 188, 13, "NestedKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 188, 44, "NestedKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 188, 55, "NestedKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroRoutingKernels.cs", 189, 13, "NestedKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__RouteOuter__NestedRoutingKernels__NestedKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__RouteOuter__NestedRoutingKernels__NestedKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_NestedKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy values, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy result);

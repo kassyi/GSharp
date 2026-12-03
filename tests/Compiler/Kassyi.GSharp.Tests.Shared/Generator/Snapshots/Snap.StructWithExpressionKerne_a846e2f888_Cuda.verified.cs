@@ -177,6 +177,31 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax
 public partial class StructWithExpressionKernels
 {
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__StructWithExpressionKernels__Bump(int[] counter)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref counter[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__StructWithExpressionKernels__Bump) += 1;
+return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in counter[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__StructWithExpressionKernels__Bump + 1);
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__StructWithExpressionKernels__Bump = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructWithExpressionKernels.cs", 65, 9, "Bump", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructWithExpressionKernels.cs", 66, 16, "Bump", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__StructWithExpressionKernels__Bump = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__StructWithExpressionKernels__Bump);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static global::Kassyi.GSharp.Tests.Shared.Syntax.WithPlainStruct __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__StructWithExpressionKernels__MakePlain(global::Kassyi.GSharp.Tests.Shared.Syntax.WithPlainStruct seed, int[] counter)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref counter[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__StructWithExpressionKernels__MakePlain) += 1;
+return seed;
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__StructWithExpressionKernels__MakePlain = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructWithExpressionKernels.cs", 72, 9, "MakePlain", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__StructWithExpressionKernels__MakePlain = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__StructWithExpressionKernels__MakePlain);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __gsharp_frame_Kassyi__GSharp__Tests__Shared__Syntax__StructWithExpressionKernels__SuspendingWith {
 internal int __gsharp_state;
 internal uint __gsharp_warp_path;

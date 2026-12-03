@@ -136,7 +136,7 @@ case 1:
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.OutSpanParameterKernels.Fill(__gsharp_ctx.buffer, out s);
 {
-__gsharp_result = s[0];
+__gsharp_result = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterBarrier);
 __gsharp_ctx.__gsharp_state = 0;
 return true;
 }
@@ -145,6 +145,11 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OutSpanParameterKernels.cs", 36, 16, "ReassignedAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterBarrier = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterBarrier);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __gsharp_frame_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterShuffle : global::Kassyi.GSharp.Core.IManagedWarpFrame {
@@ -181,7 +186,7 @@ case 1:
 int __gsharp_warp_temp_0 = __gsharp_warp_shuffle_read_sync(0, ref __gsharp_ctx, 0, global::Kassyi.GSharp.Tests.Shared.Syntax.OutSpanParameterKernels.FullMask, 0, 0, 32, "OutSpanParameterKernels.cs(44,17)");
 int a = __gsharp_warp_temp_0 + global::Kassyi.GSharp.Tests.Shared.Syntax.OutSpanParameterKernels.FillAndReturn(__gsharp_ctx.buffer, out s);
 {
-__gsharp_result = a + s[0];
+__gsharp_result = a + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterShuffle);
 __gsharp_ctx.__gsharp_state = 0;
 return true;
 }
@@ -190,6 +195,11 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterShuffle = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OutSpanParameterKernels.cs", 45, 20, "ReassignedAfterShuffle", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterShuffle = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterShuffle);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterBarrier(int[] buffer, global::System.Span<int> s)
@@ -197,16 +207,26 @@ public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__Out
 s = s.Slice(1);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
 global::Kassyi.GSharp.Tests.Shared.Syntax.OutSpanParameterKernels.Fill(buffer, out s);
-return s[0];
+return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s[0], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterBarrier);
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OutSpanParameterKernels.cs", 36, 16, "ReassignedAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterBarrier = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterBarrier);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterShuffle(int __gsharp_warp_frame, int[] buffer, global::System.Span<int> s)
 {
 s = s.Slice(1);
 int a = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_shuffle_sync<int>(__gsharp_warp_frame, 0, "OutSpanParameterKernels.cs(44,17)", global::Kassyi.GSharp.Tests.Shared.Syntax.OutSpanParameterKernels.FullMask, 0, 0) + global::Kassyi.GSharp.Tests.Shared.Syntax.OutSpanParameterKernels.FillAndReturn(buffer, out s);
-return a + s[0];
+return a + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s[0], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterShuffle);
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterShuffle = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OutSpanParameterKernels.cs", 45, 20, "ReassignedAfterShuffle", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterShuffle = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterShuffle);
 
 }
 }
