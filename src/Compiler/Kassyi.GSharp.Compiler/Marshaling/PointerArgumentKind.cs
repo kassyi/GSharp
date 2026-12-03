@@ -22,6 +22,13 @@ internal enum PointerArgumentKind
     /// </summary>
     NullableArray,
 
+    /// <summary>
+    /// A <c>ref</c> / <c>out</c> array-like parameter that the kernel may assign, taken as a
+    /// <c>ref GSharpArrayProxy</c> (<c>ref GSharpArrayProxy?</c> for a <c>Nullable</c>) that gets the array the kernel
+    /// left in it.
+    /// </summary>
+    ArrayReference,
+
     /// <summary>A <c>ref</c> or <c>out</c> parameter, taken as the device address of the value.</summary>
     Reference
 }

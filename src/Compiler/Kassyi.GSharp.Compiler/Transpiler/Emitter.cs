@@ -75,6 +75,16 @@ public struct Emitter(
     }
 
     /// <summary>
+    /// Whether <paramref name="parameter"/> is an array-like <c>ref</c> parameter of the kernel entry point that the
+    /// kernel never assigns, which the device takes as a value rather than through a pointer
+    /// (<see cref="KernelTwoFormsPlan.ArrayPassedByValue"/>).
+    /// </summary>
+    internal bool IsArrayPassedByValue(IParameterSymbol? parameter) =>
+        parameter != null && IsGpuKernelEntry && MethodSymbol != null &&
+        SymbolEqualityComparer.Default.Equals(parameter.ContainingSymbol, MethodSymbol) &&
+        TwoFormsPlan.IsArrayPassedByValue(parameter.Ordinal);
+
+    /// <summary>
     /// The places of the warp collectives of the stack form being written in the visit counts of its kernel
     /// (<see cref="StackWarpEmitter"/>); <see langword="null"/> for any other code.
     /// </summary>
