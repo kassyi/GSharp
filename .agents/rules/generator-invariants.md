@@ -27,7 +27,7 @@ C++ definitions for C# `struct`s (e.g. `StructTranspiler`) must be wrapped in an
 pinned with `GCHandle` (`StructMarshalMethodEmitter`, `StructBlockCopyEmitter`), never `stackalloc`.
 
 ## 5. Semantic-Aware Pointer Cascading (`ref` / `out`)
-When transpiling variable references (esp. `ref`/`out` arguments), query the `SemanticModel` to determine whether the symbol is already a pointer/reference in CUDA. This prevents `&(&val)` and ensures member access `.` on `ref` structs becomes `->`. `RefSyntaxHelper` implements this for arguments ([helpers/transpiler-rules.md](../skills/gsharp-transpiler-guidelines/references/helpers/transpiler-rules.md)).
+When transpiling variable references (esp. `ref`/`out` arguments), query the `SemanticModel` to determine whether the symbol is already a pointer/reference in CUDA. This prevents `&(&val)` and ensures member access `.` on `ref` structs becomes `->`. `RefSyntaxHelper` implements this for arguments ([helpers/legacy-transpiler-rules.md](../skills/gsharp-transpiler-guidelines/references/helpers/legacy-transpiler-rules.md)).
 
 ## 6. Strict `var` Initialization (`ImplicitVarNeedsSuffixRule`)
 `var` maps to `auto`. Never allow `var` initialized from an untyped bare integer literal (`var x = 0;`); require explicit suffixes (`0u`, `1L`) to avoid NVCC/Roslyn signedness divergence. Literals with a decimal point or exponent are exempt.

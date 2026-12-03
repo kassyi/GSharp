@@ -15,7 +15,7 @@ All future development and code generation by AI agents must strictly adhere to 
 
 This rule covers the C# names that users write and the compiler generates for the host. The C++ names emitted into
 generated device code (renamed user identifiers via `CppNameResolver`, compiler-internal `__gsharp_*` names via
-`GSharpInternalNames`) are covered in [helpers/emitting.md](../skills/gsharp-transpiler-guidelines/references/helpers/emitting.md).
+`GSharpInternalNames`) are covered in [helpers/writing.md](../skills/gsharp-transpiler-guidelines/references/helpers/writing.md).
 
 The only C# members that may contain underscores:
 
