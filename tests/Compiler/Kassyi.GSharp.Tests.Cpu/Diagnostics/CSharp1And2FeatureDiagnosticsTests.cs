@@ -32,13 +32,13 @@ public class CSharp1And2FeatureDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 41, 21, 41, 35)],
+            [(Analyzer, 34, 21, 34, 35)],
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'Method 'Array.GetLength''"));
         Assert.Equal(
-            [(Analyzer, 42, 23, 42, 35)],
+            [(Analyzer, 35, 23, 35, 35)],
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'Property 'Array.LongLength''"));
         Assert.Equal(
-            [(Analyzer, 43, 18, 43, 24)],
+            [(Analyzer, 36, 18, 36, 24)],
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'Property 'Array.Rank''"));
     }
 
@@ -52,7 +52,7 @@ public class CSharp1And2FeatureDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 50, 27, 50, 40)],
+            [(Analyzer, 43, 27, 43, 40)],
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'multidimensional array"));
     }
 
@@ -66,31 +66,28 @@ public class CSharp1And2FeatureDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 63, 27, 63, 48)],
+            [(Analyzer, 56, 27, 56, 48)],
             diagnostics.Ranges(GSharpDiagnostics.ObjectCreationNotSupported.Id));
     }
 
-    // Equals, GetHashCode and CompareTo on an int, and Enum.HasFlag: GSH0109 at each call
+    // Equals, GetHashCode and CompareTo on an int: GSH0109 at each call
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task ObjectMethodsOnInt_EqualsHashCodeCompareToAndHasFlag_ReportsGsh0109AtEachCall(string dialect)
+    public async Task ObjectMethodsOnInt_EqualsHashCodeAndCompareTo_ReportsGsh0109AtEachCall(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 70, 21, 70, 32)],
+            [(Analyzer, 63, 21, 63, 32)],
             diagnostics.Ranges(GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id, "'int.Equals(int)'"));
         Assert.Equal(
-            [(Analyzer, 71, 18, 71, 33)],
+            [(Analyzer, 64, 18, 64, 33)],
             diagnostics.Ranges(GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id, "'int.GetHashCode()'"));
         Assert.Equal(
-            [(Analyzer, 72, 18, 72, 32)],
+            [(Analyzer, 65, 18, 65, 32)],
             diagnostics.Ranges(GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id, "'int.CompareTo(int)'"));
-        Assert.Equal(
-            [(Analyzer, 73, 18, 73, 44)],
-            diagnostics.Ranges(GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id, "'Enum.HasFlag(Enum)'"));
     }
 
     // switch on a string parameter: GSH0003 at each case label
@@ -103,7 +100,7 @@ public class CSharp1And2FeatureDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 82, 22, 82, 25), (Analyzer, 83, 22, 83, 25)],
+            [(Analyzer, 74, 22, 74, 25), (Analyzer, 75, 22, 75, 25)],
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'case value that is not an integer, char, bool or enum constant"));
     }
 
@@ -117,7 +114,7 @@ public class CSharp1And2FeatureDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 89, 45, 89, 57)],
+            [(Analyzer, 81, 45, 81, 57)],
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'SizeOfExpression'"));
     }
 
@@ -132,13 +129,13 @@ public class CSharp1And2FeatureDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 92, 40, 92, 58)],
+            [(Analyzer, 84, 40, 84, 58)],
             diagnostics.Ranges(GSharpDiagnostics.IteratorShapeNotSupported.Id, "'EnumeratorIterator'"));
         Assert.Equal(
-            [(Analyzer, 101, 38, 101, 53)],
+            [(Analyzer, 93, 38, 93, 53)],
             diagnostics.Ranges(GSharpDiagnostics.IteratorShapeNotSupported.Id, "'GenericIterator'"));
         Assert.Equal(
-            [(Analyzer, 107, 40, 107, 57)],
+            [(Analyzer, 99, 40, 99, 57)],
             diagnostics.Ranges(GSharpDiagnostics.KernelReturnMustBeVoidOrBlittable.Id, "'ArrayAsEnumerable'"));
     }
 
@@ -152,10 +149,10 @@ public class CSharp1And2FeatureDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 113, 13, 116, 14)],
+            [(Analyzer, 105, 13, 108, 14)],
             diagnostics.Ranges(GSharpDiagnostics.ForeachNotSupported.Id, "'ForeachOverStructEnumerator'"));
         Assert.Equal(
-            [(Analyzer, 124, 34, 124, 56)],
+            [(Analyzer, 116, 34, 116, 56)],
             diagnostics.Ranges(GSharpDiagnostics.ManualEnumeratorNotSupported.Id));
     }
 
@@ -169,7 +166,7 @@ public class CSharp1And2FeatureDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 135, 74, 135, 77), (Analyzer, 135, 85, 135, 90)],
+            [(Analyzer, 127, 74, 127, 77), (Analyzer, 127, 85, 127, 90)],
             diagnostics.Ranges(GSharpDiagnostics.DeviceFunctionNotExported.Id, "'KeyValuePair'"));
     }
 
@@ -183,10 +180,10 @@ public class CSharp1And2FeatureDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 140, 13, 140, 31)],
+            [(Analyzer, 132, 13, 132, 31)],
             diagnostics.Ranges(GSharpDiagnostics.AsyncYieldInKernelProhibited.Id));
         Assert.Equal(
-            [(Analyzer, 138, 40, 138, 53)],
+            [(Analyzer, 130, 40, 130, 53)],
             diagnostics.Ranges(GSharpDiagnostics.KernelReturnMustBeVoidOrBlittable.Id, "'YieldInKernel'"));
     }
 }

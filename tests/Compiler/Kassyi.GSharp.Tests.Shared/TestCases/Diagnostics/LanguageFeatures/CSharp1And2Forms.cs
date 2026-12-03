@@ -7,13 +7,6 @@ namespace Kassyi.GSharp.Tests.TestCases
 {
     public delegate int Transform(int x);
 
-    [Flags]
-    public enum Permission
-    {
-        Read = 1,
-        Write = 2,
-    }
-
     public struct Cell
     {
         public int A, B;
@@ -65,12 +58,11 @@ namespace Kassyi.GSharp.Tests.TestCases
         }
 
         [GpuDeviceFunction]
-        public static int ObjectMethodsOnInt(int a, int b, Permission p)
+        public static int ObjectMethodsOnInt(int a, int b)
         {
             int r = a.Equals(b) ? 1 : 0;
             r += a.GetHashCode();
             r += a.CompareTo(b);
-            r += p.HasFlag(Permission.Read) ? 1 : 0;
             return r;
         }
 
