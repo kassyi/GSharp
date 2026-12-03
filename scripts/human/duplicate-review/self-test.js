@@ -379,6 +379,23 @@ test('findings without an issue number stay in the summary', async () => {
   assert.ok(h.summary.join('\n').includes('#11 (feat: the eleventh)'));
 });
 
+test('a pair the model reports from both of its methods is posted once; a different pair stays', async () => {
+  const answer = [
+    'a/One.cs:5 Foo | duplicate | a/Two.cs:9 Foo | - | Same body.',
+    'a/Two.cs:9 Foo | duplicate | a/One.cs:5 Foo | - | Same body, seen from the other side.',
+    'a/Three.cs:7 Foo | duplicate | a/One.cs:5 Foo | - | A third copy.',
+  ].join('\n');
+  const api = fakeApi({ results: answersOf(answer) });
+  const h = harness({ env: { ANTHROPIC_API_KEYS: KeyOne, DUPLICATE_REVIEW_ISSUE: '77' }, api, merges: Merges });
+
+  assert.equal(await h.run(), 0);
+
+  const body = h.comments[0].body;
+  assert.ok(body.includes('Same body.'));
+  assert.ok(!body.includes('seen from the other side'), body);
+  assert.ok(body.includes('A third copy.'));
+  assert.ok(h.log.some((line) => line.includes('findings still in main: 2')), h.log.join('\n'));
+});
 
 // --- the intent of a diverging pair ---
 

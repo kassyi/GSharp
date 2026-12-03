@@ -82,7 +82,7 @@ public class StructOrderingTests : TranspilerTestBase
         var outer = GetLocalTypeSymbol("StructBodyEdge_Outer");
 
         var names = StructBodyDependencies.Get(outer, GetLocalCompilation())
-            .Select(static t => t.Name)
+            .Select(static t => t.Type.Name)
             .OrderBy(static n => n, StringComparer.Ordinal);
 
         Assert.Equal(["StructBodyEdge_Initialized", "StructBodyEdge_Inner", "StructBodyEdge_Read"], names);
@@ -97,7 +97,7 @@ public class StructOrderingTests : TranspilerTestBase
         var user = GetLocalTypeSymbol("StructBodyEdge_NamesOnly");
 
         var names = StructBodyDependencies.Get(user, GetLocalCompilation())
-            .Select(static t => t.Name);
+            .Select(static t => t.Type.Name);
 
         Assert.Equal(["StructBodyEdge_Inner"], names);
     }
@@ -112,7 +112,9 @@ public class StructOrderingTests : TranspilerTestBase
         var inner = GetLocalTypeSymbol("StructBodyEdge_Inner");
         var constructed = holder.Construct(inner);
 
-        var types = StructBodyDependencies.Get(constructed, GetLocalCompilation());
+        var types = StructBodyDependencies.Get(constructed, GetLocalCompilation())
+            .Select(static t => t.Type)
+            .ToArray();
 
         Assert.Contains(types, t => SymbolEqualityComparer.Default.Equals(t, inner));
         Assert.DoesNotContain(types, static t => t is ITypeParameterSymbol);

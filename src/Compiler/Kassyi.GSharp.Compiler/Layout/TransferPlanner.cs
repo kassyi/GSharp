@@ -19,9 +19,22 @@ internal static class TransferPlanner
     /// <see cref="StructLayoutValidator.HasDeviceRepresentation"/> accepts it as a struct member.
     /// </remarks>
     public static TransferPlan Plan(ITypeSymbol type, ITranspilerDialect dialect) =>
-        PlanType(type, dialect, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default));
+        PlanType(type, dialect, new PlanScope());
 
-    private static TransferPlan PlanType(ITypeSymbol type, ITranspilerDialect dialect, HashSet<ITypeSymbol> inProgress)
+    // The state of one Plan call: the structs being planned around the current one, and the finished plans of the
+    // structs below, which a struct held twice shares instead of planning again (the plan is an immutable tree)
+    private sealed class PlanScope
+    {
+        public HashSet<ITypeSymbol> InProgress { get; } = new(SymbolEqualityComparer.Default);
+
+        public Dictionary<ITypeSymbol, TransferPlan> Finished { get; } = new(SymbolEqualityComparer.Default);
+
+        // How many occurrences were cut to a reference to an enclosing plan: a plan that contains one depends on the
+        // structs around it and is not shared
+        public int Cuts { get; set; }
+    }
+
+    private static TransferPlan PlanType(ITypeSymbol type, ITranspilerDialect dialect, PlanScope scope)
     {
         type = type.UnwrapNullableArrayLike() ?? type;
 
@@ -29,7 +42,7 @@ internal static class TransferPlanner
         {
             // [WHY] Unsupported anywhere in the tree is the plan of the whole tree, so that a check of the outermost
             // plan finds it; an array of an unsupported element is that element's plan
-            var elementPlan = PlanType(element, dialect, inProgress);
+            var elementPlan = PlanType(element, dialect, scope);
             return elementPlan is TransferPlan.Unsupported
                 ? elementPlan
                 : new TransferPlan.ArrayView(elementPlan, dialect.ArrayViewLayout.Size);
@@ -48,15 +61,22 @@ internal static class TransferPlanner
                 OriginalDefinition.SpecialType: SpecialType.System_Nullable_T, TypeArguments.Length: 1
             } nullableType)
         {
-            return PlanNullable(nullableType, dialect, inProgress);
+            return PlanNullable(nullableType, dialect, scope);
         }
 
         if (type is INamedTypeSymbol { TypeKind: TypeKind.Struct } structType)
         {
             // [WHY] A struct cannot contain itself by value (CS0523), only through an array; the plan is a tree, so the
             // inner occurrence refers back to the enclosing plan by name
-            if (GrowingGenericStructs.IsLargerConstruction(structType, inProgress) || !inProgress.Add(structType))
+            if (scope.Finished.TryGetValue(structType, out var finished))
             {
+                return finished;
+            }
+
+            if (GrowingGenericStructs.IsLargerConstruction(structType, scope.InProgress) ||
+                !scope.InProgress.Add(structType))
+            {
+                scope.Cuts++;
                 return new TransferPlan.StructRef(
                     structType.GetFullyQualifiedCsharpName(),
                     AotHostNames.GetAotStructPath(structType),
@@ -65,8 +85,14 @@ internal static class TransferPlanner
                 );
             }
 
-            var plan = PlanStruct(structType, dialect, inProgress);
-            inProgress.Remove(structType);
+            var cutsBefore = scope.Cuts;
+            var plan = PlanStruct(structType, dialect, scope);
+            scope.InProgress.Remove(structType);
+            if (scope.Cuts == cutsBefore)
+            {
+                scope.Finished.Add(structType, plan);
+            }
+
             return plan;
         }
 
@@ -99,10 +125,10 @@ internal static class TransferPlanner
     }
 
     private static TransferPlan PlanNullable(INamedTypeSymbol nullableType, ITranspilerDialect dialect,
-        HashSet<ITypeSymbol> inProgress)
+        PlanScope scope)
     {
         var valueType = nullableType.TypeArguments[0];
-        var value = PlanType(valueType, dialect, inProgress);
+        var value = PlanType(valueType, dialect, scope);
         if (value is TransferPlan.Unsupported)
         {
             return value;
@@ -125,7 +151,7 @@ internal static class TransferPlanner
     }
 
     private static TransferPlan PlanStruct(INamedTypeSymbol structType, ITranspilerDialect dialect,
-        HashSet<ITypeSymbol> inProgress)
+        PlanScope scope)
     {
         var isUserStruct = TypeLayoutCalculator.IsUserStruct(structType);
         if (!isUserStruct && !StructLayoutValidator.HasDeviceRepresentation(structType, dialect))
@@ -152,7 +178,7 @@ internal static class TransferPlanner
                 : Unsupported(unsupported.Reason);
         }
 
-        var members = PlanMembers(layout, dialect, inProgress, out var unsupportedMember);
+        var members = PlanMembers(layout, dialect, scope, out var unsupportedMember);
         if (unsupportedMember is { } problem)
         {
             return problem;
@@ -185,7 +211,7 @@ internal static class TransferPlanner
     // not look into a Nullable or an array member, so the first member whose own plan is unsupported is passed up as
     // the struct's plan (unsupported)
     private static EquatableArray<MemberPlan> PlanMembers(StructLayoutInfo layout, ITranspilerDialect dialect,
-        HashSet<ITypeSymbol> inProgress, out TransferPlan.Unsupported? unsupported)
+        PlanScope scope, out TransferPlan.Unsupported? unsupported)
     {
         unsupported = null;
         var members = ImmutableArray.CreateBuilder<MemberPlan>(layout.DeviceFields.Length);
@@ -193,7 +219,7 @@ internal static class TransferPlanner
         {
             var field = layout.DeviceFields[i];
             var member = field.Member;
-            var plan = PlanType(member.Type, dialect, inProgress);
+            var plan = PlanType(member.Type, dialect, scope);
             if (plan is TransferPlan.Unsupported memberProblem)
             {
                 unsupported = FromMember(member, memberProblem);

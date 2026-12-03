@@ -57,9 +57,10 @@ public static partial class GpuBigIntDivRemKernels
         uint[] nextIter = Gpu.NotNull(iterScratch.NextIter);
 
         // Kept2 holds R̂ = T(ReciprocalMod); Kept3 holds Q̂ = T(modulus).
-        ExecuteNttMultiplyByKept(core, leftOperand, nA, nttScratch.Kept2, currentProduct, nA + targetWords, chunkSize);
+        ExecuteNttMultiplyByKept16(
+            core, leftOperand, nA, nttScratch.Kept2, currentProduct, nA + targetWords, chunkSize);
         ShiftRightIntoResult(currentProduct, nA + targetWords, quotientBuffer, nA, targetBits);
-        ExecuteNttMultiplyByKept(core, quotientBuffer, nA, nttScratch.Kept3, nextIter, nA + n, chunkSize);
+        ExecuteNttMultiplyByKept16(core, quotientBuffer, nA, nttScratch.Kept3, nextIter, nA + n, chunkSize);
 
         int evalWords = aActualWords + 1;
         Gpu.GridStrideLoop(evalWords, idx =>
@@ -138,8 +139,8 @@ public static partial class GpuBigIntDivRemKernels
         });
         Gpu.SyncGrid();
 
-        ExecuteNttTransformOperand(core, ctx.ReciprocalMod, targetWords, nttScratch.Kept2);
-        ExecuteNttTransformOperand(core, modulusExpanded, n, nttScratch.Kept3);
+        ExecuteNttTransformOperand16(core, ctx.ReciprocalMod, targetWords, nttScratch.Kept2);
+        ExecuteNttTransformOperand16(core, modulusExpanded, n, nttScratch.Kept3);
     }
 
     [GpuKernel(Cooperative = true)]
@@ -173,17 +174,17 @@ public static partial class GpuBigIntDivRemKernels
             for (int bit = 0; bit < 32; bit++)
             {
                 // Kept1 holds x̂Sq = T(xSquared), reused by both the conditional multiply and the squaring.
-                ExecuteNttTransformOperand(core, xSquared, 2 * n, nttScratch.Kept1);
+                ExecuteNttTransformOperand16(core, xSquared, 2 * n, nttScratch.Kept1);
 
                 if ((e & 1) == 1)
                 {
-                    ExecuteNttMultiplyByKept(core, axSquared, 2 * n, nttScratch.Kept1, nextXUnshifted, 4 * n,
+                    ExecuteNttMultiplyByKept16(core, axSquared, 2 * n, nttScratch.Kept1, nextXUnshifted, 4 * n,
                         chunkSize);
                     ExecuteBarrettReductionMacro(core, nextXUnshifted, modulusExpanded,
                         targetBits, aActualWords, nextXShifted, axSquared, chunkSize);
                 }
 
-                ExecuteNttMultiplyKept(core, nttScratch.Kept1, nttScratch.Kept1, nextXUnshifted, 4 * n, chunkSize);
+                ExecuteNttMultiplyKept16(core, nttScratch.Kept1, nttScratch.Kept1, nextXUnshifted, 4 * n, chunkSize);
                 ExecuteBarrettReductionMacro(core, nextXUnshifted, modulusExpanded,
                     targetBits, aActualWords, nextXShifted, xSquared, chunkSize);
 

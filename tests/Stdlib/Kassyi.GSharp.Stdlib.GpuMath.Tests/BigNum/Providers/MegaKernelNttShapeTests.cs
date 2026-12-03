@@ -6,6 +6,9 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Providers;
 // - The dynamic shared memory the launcher passes covers what ExecuteNttSharedRow asks for, at every block size the
 //   launcher can choose and every row length of every transform length.
 // - The two length limits of the transform stay at their measured values.
+// - The transform length of a product of 32-bit digits over three primes is the smallest power of two that holds the
+//   words of the product (at least 2), that of 16-bit digits over two primes holds twice as many, and neither accepts a
+//   product wider than the primes can recover exactly.
 // Every expected value is computed here from the formulas of the kernel, not read from the launcher.
 [TestTarget(ExecutionTarget.CpuExecution)]
 [Category(TestCategory.Stdlib)]
@@ -81,6 +84,105 @@ public class MegaKernelNttShapeTests
 
         var rowsPerBatch = Math.Max(1, blockSize >> (log2L - 1));
         return (long)rowsPerBatch * (rowLength + (rowLength >> 5)) * 4;
+    }
+
+    // A product of 32-bit digits is as many coefficients as it has words: the transform is the smallest power of two
+    // that holds them, and has two points at the least (a one-point transform has no butterfly stage and the row
+    // function shifts by log2(L) - 1).
+    // mutant: CooperativeMegaKernelLauncher.cs:TransformLengthFor32 `while (m < requiredLen)` -> `while (m < requiredLen - 1)`
+    //         (input 1025: 1024 instead of 2048)
+    // mutant: CooperativeMegaKernelLauncher.cs:TransformLengthFor32 `var m = 2;` -> `var m = 1;` (input 1: 1 instead of 2)
+    // mutant: CooperativeMegaKernelLauncher.cs:TransformLengthFor32 `m *= 2;` -> `m *= 4;` (input 3: 8 instead of 4)
+    // input: 1, 2, 3, 1024, 1025 and 2^24
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(1, 2)]
+    [InlineData(2, 2)]
+    [InlineData(3, 4)]
+    [InlineData(4, 4)]
+    [InlineData(5, 8)]
+    [InlineData(1024, 1024)]
+    [InlineData(1025, 2048)]
+    [InlineData(1 << 24, 1 << 24)]
+    public void TransformLengthFor32_RequiredWords_IsTheSmallestPowerOfTwoNotBelow(int requiredLen, int expected)
+    {
+        Assert.Equal(expected, CooperativeMegaKernelLauncher.TransformLengthFor32(requiredLen));
+    }
+
+    // The widest product the launcher accepts is 2^24 words; one word more is refused, as is a product too wide to
+    // count.
+    // mutant: CooperativeMegaKernelLauncher.cs:TransformLengthFor32 `requiredLen > MaxProductWords` -> `requiredLen > MaxProductWords + 1`
+    // input: 2^24 + 1 and int.MaxValue
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData((1 << 24) + 1)]
+    [InlineData(int.MaxValue)]
+    public void TransformLengthFor32_MoreThanMaxProductWords_Throws(int requiredLen)
+    {
+        Assert.Throws<ArgumentException>(() => CooperativeMegaKernelLauncher.TransformLengthFor32(requiredLen));
+    }
+
+    // Every coefficient of a product of at most MaxProductWords words of 32-bit digits is a sum of at most that many
+    // terms below (2^32 - 1)^2, and the three primes recover it only when it is below their product. The value of the
+    // limit is pinned too: raising it to 2^25 would keep the inequality true here, but would accept widths that no test
+    // has run.
+    // mutant: CooperativeMegaKernelLauncher.cs:MaxProductWords `1 << 24` -> `1 << 25`
+    // input: this test
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void MaxProductWords_Is2Pow24AndItsCoefficientsAreBelowTheProductOfTheThreePrimes()
+    {
+        Assert.Equal(1 << 24, CooperativeMegaKernelLauncher.MaxProductWords);
+
+        var digitMax = (BigInteger)uint.MaxValue;
+        var primeProduct = (BigInteger)NttPrimeArithmetic.Prime1 * NttPrimeArithmetic.Prime2 * NttPrimeArithmetic.Prime3;
+        Assert.True((BigInteger)CooperativeMegaKernelLauncher.MaxProductWords * digitMax * digitMax < primeProduct);
+    }
+
+    // A product of 16-bit digits has twice as many coefficients as it has words, each below (2^16 - 1)^2, and the two
+    // primes recover them below their product.
+    // mutant: CooperativeMegaKernelLauncher.cs:MaxProductWords `1 << 24` -> `int.MaxValue` (the inequality fails)
+    // input: this test
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void MaxProductWords_CoefficientsOf16BitDigitsAreBelowTheProductOfTheFirstTwoPrimes()
+    {
+        var digitMax = (BigInteger)ushort.MaxValue;
+        var primeProduct = (BigInteger)NttPrimeArithmetic.Prime1 * NttPrimeArithmetic.Prime2;
+        Assert.True(2 * (BigInteger)CooperativeMegaKernelLauncher.MaxProductWords * digitMax * digitMax < primeProduct);
+    }
+
+    // The transform of 16-bit digits over two primes holds twice as many points as the product has words (the
+    // modular exponentiation), up to 2^25 points for the widest product.
+    // mutant: CooperativeMegaKernelLauncher.cs:TransformLengthFor16 `while (m < requiredLen * 2)` -> `while (m < requiredLen)`
+    // input: 1, 3, 1024 and 2^24 words
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(1, 2)]
+    [InlineData(3, 8)]
+    [InlineData(1024, 2048)]
+    [InlineData(1 << 24, 1 << 25)]
+    public void TransformLengthFor16_RequiredWords_IsTheSmallestPowerOfTwoHoldingTwiceAsManyPoints(
+        int requiredLen, int expected)
+    {
+        Assert.Equal(expected, CooperativeMegaKernelLauncher.TransformLengthFor16(requiredLen));
+        Assert.Throws<ArgumentException>(() =>
+            CooperativeMegaKernelLauncher.TransformLengthFor16(CooperativeMegaKernelLauncher.MaxProductWords + 1));
+    }
+
+    // A mega-kernel gets the transform of its digits: three residue columns are 32-bit digits, two are 16-bit digits,
+    // and no other count has a transform.
+    // mutant: CooperativeMegaKernelLauncher.cs:TransformLengthFor `NttWorkspaceBuffers.MegaKernelResidueCount32 => TransformLengthFor32(requiredLen),`
+    //         -> `NttWorkspaceBuffers.MegaKernelResidueCount32 => TransformLengthFor16(requiredLen),` (3 columns: 256 instead of 128)
+    // input: 100 words with 2 and 3 columns, and 1, 4 columns
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void TransformLengthFor_ResidueCount_PicksTheTransformOfTheDigitWidth()
+    {
+        Assert.Equal(256, CooperativeMegaKernelLauncher.TransformLengthFor(2, 100));
+        Assert.Equal(128, CooperativeMegaKernelLauncher.TransformLengthFor(3, 100));
+        Assert.Throws<ArgumentOutOfRangeException>(() => CooperativeMegaKernelLauncher.TransformLengthFor(1, 100));
+        Assert.Throws<ArgumentOutOfRangeException>(() => CooperativeMegaKernelLauncher.TransformLengthFor(4, 100));
     }
 
     /// <summary>

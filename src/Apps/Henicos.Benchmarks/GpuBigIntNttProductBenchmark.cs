@@ -16,14 +16,17 @@ namespace Henicos.Benchmarks;
 /// <para>
 /// Each <c>(Kernel, Log2Points = k)</c> pair chooses the largest operand word count <c>n</c> whose baseline transform
 /// length is <c>2^k</c> (clamped at <c>2^23</c> words for standalone <c>Multiply</c> and <c>Square</c> at <c>k = 24</c>
-/// because <see cref="Ntt35ConvolutionLauncher.TransformLengthFor35"/> caps products at <c>2^24</c> words).
+/// because <see cref="Ntt35ConvolutionLauncher.TransformLengthFor35"/> caps products at <c>2^24</c> words). The
+/// baseline is the length of 16-bit digits over two primes, so the widths do not move when the inverse square root and
+/// the reciprocal run 32-bit digits over three primes, whose live transform is <c>2^(k - 1)</c> points.
 /// </para>
 /// <para>
 /// <see cref="NttProductKernel.ModPow"/> is measured for <c>k = 10..16</c> with a 2-word exponent and
 /// <see cref="GpuWorkspace.PolyAlgorithmThreshold"/> set to <c>32 * n</c> so every case takes the cooperative
 /// mega-kernel path. Each <c>ModPow</c> row also runs one Barrett reciprocal at <c>targetBits = 96 * n + 512</c>
-/// (product length <c>7 * n + 32</c>, transform length <c>2^(k + 1)</c> — e.g. 2048 points at <c>k = 10</c> and
-/// 131072 at <c>k = 16</c>) before the ladder.
+/// (product length <c>7 * n + 32</c>, transform length <c>2^k</c> of 32-bit digits over three primes — e.g. 1024
+/// points at <c>k = 10</c> and 65536 at <c>k = 16</c>; <c>2^(k + 1)</c> before the move to 32-bit digits) before the
+/// ladder.
 /// </para>
 /// </remarks>
 [Config(typeof(NttProductBenchmarkConfig))]

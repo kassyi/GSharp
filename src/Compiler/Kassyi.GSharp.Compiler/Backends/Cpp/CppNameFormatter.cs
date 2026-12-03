@@ -26,15 +26,18 @@ internal static class CppNameFormatter
 
     /// <summary>
     /// Returns the name used in the <c>#ifndef</c> guard of an emitted struct. The guard covers the definition, so the
-    /// template arguments are not part of it.
+    /// template arguments are not part of it. <paramref name="suffix"/> names another guard of the same struct
+    /// (<c>_BODIES</c>, the bodies of a struct of a cycle).
     /// </summary>
     public static string GetIncludeGuardName(
         INamedTypeSymbol structSymbol,
-        Func<INamedTypeSymbol, string?>? tryGetUserTypeName)
+        Func<INamedTypeSymbol, string?>? tryGetUserTypeName,
+        string suffix = "")
     {
         using var writer = new SourceWriter();
         writer.Append("__GSHARP_STRUCT_")
             .AppendFullyQualifiedCppName(structSymbol, tryGetUserTypeName)
+            .Append(suffix)
             .Append("__");
         return writer.ToString();
     }

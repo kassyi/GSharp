@@ -69,4 +69,29 @@ function keepFindings(entries) {
   return entries.filter((entry) => entry.verdict === 'duplicate' || (entry.verdict === 'diverging' && entry.intent === 'oversight'));
 }
 
-module.exports = { parseVerdictLines, keepFindings };
+/** `path:line name`, the same text for a method whichever side of a pair it stands on. */
+function locationKey(location) {
+  return `${location.path}:${location.line} ${location.name}`;
+}
+
+/**
+ * The findings without the second report of a pair: when a pull request adds both methods, the model answers once for
+ * each of them, and the pair comes back as A with B and as B with A. The first one is kept.
+ * @template {{entry: {added: object, existing: object | null}}} T
+ * @param {T[]} findings
+ * @returns {T[]}
+ */
+function dropMirroredPairs(findings) {
+  const seen = new Set();
+  return findings.filter(({ entry }) => {
+    const sides = [locationKey(entry.added), entry.existing ? locationKey(entry.existing) : '-'].sort();
+    const key = sides.join('\n');
+    if (seen.has(key)) {
+      return false;
+    }
+    seen.add(key);
+    return true;
+  });
+}
+
+module.exports = { parseVerdictLines, keepFindings, dropMirroredPairs };

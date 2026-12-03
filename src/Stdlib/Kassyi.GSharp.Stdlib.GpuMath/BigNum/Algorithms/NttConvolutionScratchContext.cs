@@ -1,7 +1,7 @@
 namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
-/// Encapsulates dual-prime NTT convolution and CRT carry-resolution scratch buffers.
+/// Encapsulates the NTT convolution (two or three primes) and CRT carry-resolution scratch buffers.
 /// </summary>
 public struct NttConvolutionScratchContext
 {
@@ -21,9 +21,20 @@ public struct NttConvolutionScratchContext
     public NttResidues Kept3;
     /// <summary>General temporary buffer.</summary>
     public uint[] TmpBuf;
-    /// <summary>Uncarried lower-half word accumulator.</summary>
+    /// <summary>
+    /// Uncarried lower word accumulator: bits 0 to 31 of a coefficient (bits 0 to 31 of the 64-bit value of a
+    /// two-prime product).
+    /// </summary>
     public uint[] UncarriedLow;
-    /// <summary>Uncarried upper-half word accumulator.</summary>
+    /// <summary>
+    /// Uncarried middle word accumulator: bits 32 to 63 of a coefficient; used only by the three-prime products of
+    /// 32-bit digits and empty for the two-prime products.
+    /// </summary>
+    public uint[]? UncarriedMid;
+    /// <summary>
+    /// Uncarried upper word accumulator: bits 32 to 63 of the 64-bit value of a two-prime product, bits 64 to 95 of a
+    /// coefficient of a three-prime product.
+    /// </summary>
     public uint[] UncarriedHigh;
     /// <summary>Block-level carry propagation array.</summary>
     public uint[] BlockCarries;
