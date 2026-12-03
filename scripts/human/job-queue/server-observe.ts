@@ -83,7 +83,7 @@ export class DetachedObserver {
     // lead to (msys forks) may run on. Their recorded markers are searched for once the steps are applied.
     const gone: string[] = [];
     for (const { job, epoch, seen } of observations) {
-      if (job.epoch !== epoch || server.records.get(job.id) !== job) {
+      if (job.epoch !== epoch || server.records.get(job.id) !== job || job.cancelling === true) {
         continue;
       }
       const step = planObservation(job, seen, now);

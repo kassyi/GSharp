@@ -222,7 +222,8 @@ export class ProcessRunHost implements RunHost {
     if (underGpuLock && process.platform === "win32" && child !== null) {
       // Stop what runs under gpu-lock.js, not gpu-lock.js itself (taskkill /F would leave its lock behind): it then
       // releases the lock and ends
-      void stopUnder(child, marker);
+      // Tracked as a whole: its first step reads the process table, which can take a while, and exit() waits for it
+      void ProcessTable.track(stopUnder(child, marker));
     } else {
       ProcessTable.killChild(child, marker);
     }

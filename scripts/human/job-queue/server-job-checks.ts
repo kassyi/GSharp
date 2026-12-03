@@ -6,6 +6,7 @@ import * as fs from "node:fs";
 import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
+import { newMarker } from "./command-marker.ts";
 import { CancelledExitCode, ClientGraceMs } from "./constants.ts";
 import {
   cancelTargets,
@@ -314,6 +315,37 @@ export async function checkObservationEpoch(assert: AssertModule): Promise<void>
 }
 
 /**
+ * A cancel that is still stopping an orphan's command (the marker search awaits) claims the job: an observation that
+ * sees the dead client and no process of the command in that time does not end it as lost, so the outcome is
+ * "cancelled" and the cancel reports the id. Forced: the observation is applied between the start of the cancel and
+ * its end.
+ */
+export async function checkObserverSparesCancelledOrphan(assert: AssertModule): Promise<void> {
+  await withServer(2, async (server, port) => {
+    const a = await connectRaw(port);
+    a.send(registration("A", 1, deadPid()));
+    const granted = await a.until("granted");
+    assert.ok(granted !== null);
+    const job = server.find(Number(granted.id));
+    assert.ok(job !== undefined);
+    a.send({ type: "started", commandPid: deadPid(), spawnedAt: Date.now(), mark: newMarker(port, job.id) });
+    a.close();
+    await until("A is detached", () => job.detached && job.mark !== undefined);
+    const cancelling = server.cancel([job]); // claims the job before its first wait
+    server.observer.apply([{ job, epoch: job.epoch, seen: { clientAlive: false, commandAlive: false } }], Date.now());
+    assert.deepStrictEqual(
+      [job.phase, server.outcomes.has(job.id)],
+      ["running", false],
+      "the observer leaves a job that a cancel is stopping",
+    );
+    assert.deepStrictEqual(await cancelling, [job.id], "the cancel reports the job");
+    assert.strictEqual(server.outcomes.get(job.id), "cancelled", "and its outcome is cancelled, not lost");
+    assert.strictEqual(job.cancelling, false, "the claim is released");
+    assert.strictEqual(checkRecords(server), null);
+  });
+}
+
+/**
  * A re-registration and the close of the old connection commute: whichever reaches the scheduler first, the record
  * ends up bound to the new connection, in the same place, with the same slots.
  */
@@ -510,6 +542,7 @@ export async function checkPauseAndRestore(assert: AssertModule): Promise<void> 
 export const JobServerChecks: Record<string, (assert: AssertModule) => Promise<void>> = {
   checkRecordsFollowTheJobs,
   checkObservationEpoch,
+  checkObserverSparesCancelledOrphan,
   checkCloseCommutes,
   checkFinalOutcomeStays,
   checkStartAndRestore,

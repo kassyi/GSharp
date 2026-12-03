@@ -203,6 +203,9 @@ async function stopMarkedWsl(markers: readonly string[], log: (text: string) => 
     const swept = await run("wsl.exe", [
       "-d",
       name,
+      // As root: the search must read and signal processes of every user of the distribution, not only the default one
+      "-u",
+      "root",
       "-e",
       "sh",
       "-c",

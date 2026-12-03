@@ -131,7 +131,8 @@ export class ProcessTable {
   /** SIGKILL escalations and marker searches that a stop started and that have not finished (see `settled`). */
   private static readonly pending = new Set<Promise<void>>();
 
-  private static track(work: Promise<void>): Promise<void> {
+  /** Registers work that a stop started, so that `settled` waits for it. */
+  static track(work: Promise<void>): Promise<void> {
     ProcessTable.pending.add(work);
     void work.then(() => ProcessTable.pending.delete(work));
     return work;

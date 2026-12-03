@@ -293,6 +293,21 @@ async function checkExitWaitsForStops(): Promise<void> {
     }
     await delay(0);
     assert.deepStrictEqual(codes, [7, 9], "exits once, with the first code, after the work");
+    if (process.platform === "win32") {
+      // The stop under gpu-lock.js first reads the process table, which can take long: that step is pending too, so that
+      // a client does not exit before the marker search has even started
+      const child = spawn(process.execPath, ["-e", "setTimeout(function(){},30000)"], {
+        stdio: "ignore",
+        windowsHide: true,
+      });
+      try {
+        new ProcessRunHost(options).stop(child, true, newMarker(1, 1));
+        assert.strictEqual(ProcessTable.hasPending(), true, "the stop under gpu-lock.js is pending as a whole");
+        await ProcessTable.settled();
+      } finally {
+        child.kill();
+      }
+    }
   } finally {
     process.exit = realExit;
   }
@@ -441,6 +456,11 @@ function windowsScenarios(): Scenario[] {
   }
   const wsl = spawnSync("wsl.exe", ["-e", "true"], { windowsHide: true, timeout: 120000 });
   if (wsl.error === undefined && wsl.status === 0) {
+    const killWsl = (pids: readonly number[]): void => {
+      if (pids.length > 0) {
+        spawnSync("wsl.exe", ["-u", "root", "-e", "kill", "-9", ...pids.map(String)], { windowsHide: true });
+      }
+    };
     const a = uniqueSleep();
     const b = a + 1;
     scenarios.push({
@@ -449,11 +469,19 @@ function windowsScenarios(): Scenario[] {
       shell: "bash",
       seconds: [a, b],
       find: wslProcesses,
-      kill: (pids) => {
-        if (pids.length > 0) {
-          spawnSync("wsl.exe", ["-e", "kill", "-9", ...pids.map(String)], { windowsHide: true });
-        }
-      },
+      kill: killWsl,
+    });
+    // The search runs as root: a process of another user of the distribution (here root, the default user is not) would
+    // otherwise be unreadable and unsignalable to it
+    const c = uniqueSleep() + 20;
+    const d = c + 1;
+    scenarios.push({
+      name: "WSL processes of another user",
+      command: `wsl -u root -e bash -lc 'nohup sleep ${c} >/dev/null 2>&1 & sleep ${d}'`,
+      shell: "bash",
+      seconds: [c, d],
+      find: wslProcesses,
+      kill: killWsl,
     });
   } else {
     process.stdout.write("self-test: no working WSL here, the WSL cancel check is skipped\n");
@@ -501,9 +529,10 @@ function linuxScenarios(): Scenario[] {
       kill: killLinux,
     },
     {
-      // A member of the group that handles SIGTERM is left to run its handler (no SIGKILL before the grace)
+      // A member of the group that handles SIGTERM is left to run its handler (no SIGKILL before the grace); it exits
+      // with 143, as a process that SIGTERM ended does, so that the command ends as stopped and not as a success
       name: "a group member that handles SIGTERM",
-      command: `trap 'echo graceful > ${graceful}; exit 0' TERM; sleep ${e} & wait`,
+      command: `trap 'echo graceful > ${graceful}; exit 143' TERM; sleep ${e} & wait`,
       shell: "sh",
       seconds: [e],
       find: linuxProcesses,

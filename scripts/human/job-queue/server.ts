@@ -612,6 +612,17 @@ export class JobServer {
     // A GPU holder and the --gpu run whose turn started it are cancelled together (cancelTargets)
     requested = cancelTargets(requested, this.scheduler.running.concat(this.scheduler.waiting));
     const orphans = requested.filter((job) => job.connection === null && job.phase === "running");
+    // Claimed before the first wait: the observer leaves a job that is being cancelled alone, so that it cannot end it
+    // as lost (the dead client, the roots just killed) while the stop is still searching, and the outcome is "cancelled"
+    orphans.forEach((job) => (job.cancelling = true));
+    try {
+      return await this.cancelClaimed(requested, orphans);
+    } finally {
+      orphans.forEach((job) => (job.cancelling = false));
+    }
+  }
+
+  private async cancelClaimed(requested: ServerJob[], orphans: ServerJob[]): Promise<number[]> {
     const live = await commandProcesses(orphans);
     // The command's own processes, and the ones that left its tree, found by the marker its client reported (a string it
     // recorded, never one it computes: a job that registered again under another id still carries the old one). Unix:
