@@ -121,7 +121,7 @@ public class ManagedRaceAccessPlanTests
     [InlineData("AddUnused", "Atomic:Add/Value/unused")]
     [InlineData("AddUsed", "Atomic:Add/Value/used")]
     [InlineData("FloatAdd", "Atomic:FloatAdd/Value/unused")]
-    [InlineData("Subtract", "Atomic:Add/Value/unused")]
+    [InlineData("Subtract", "Atomic:Add/Value/unused/negated")]
     [InlineData("Reduce", "Atomic:Add/Value/unused")]
     [InlineData("Exchange", "Atomic:Exchange/Value/unused")]
     [InlineData("Minimum", "Atomic:Min/Value/unused")]
@@ -134,12 +134,74 @@ public class ManagedRaceAccessPlanTests
     [InlineData("CompareSwap", "Atomic:CompareExchange/Compare/used")]
     [InlineData("InterlockedAddUnused", "Atomic:Add/Value/unused")]
     [InlineData("InterlockedIncrementUsed", "Atomic:Add/NoOperand/used")]
-    [InlineData("InterlockedDecrementUnused", "Atomic:Add/NoOperand/unused")]
+    [InlineData("InterlockedDecrementUnused", "Atomic:Add/NoOperand/unused/negated")]
     [InlineData("InterlockedExchangeUsed", "Atomic:Exchange/Value/used")]
     [InlineData("InterlockedOr", "Atomic:Or/Value/unused")]
     [InlineData("InterlockedRead", "Atomic:Load/NoOperand/used")]
+    [InlineData("ByteExchange", "Atomic:Exchange/Value/unused")]
+    [InlineData("ShortCompareExchange", "Atomic:CompareExchange/Compare/unused")]
+    [InlineData("NativeIntExchange", "Atomic:Exchange/Value/unused")]
     public void Plan_AtomicCall_HasItsFamilyShapeAndUseOfTheResult(string name, string expected) =>
         Assert.Equal(expected, Describe(name));
+
+    // Where nothing reads the result: the body of a void lambda or local function, a for incrementor, a parenthesized
+    // discard; and where something does: the body of a lambda that returns it
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("VoidLambda", "Atomic:Add/Value/unused")]
+    [InlineData("VoidLocalFunction", "Atomic:Add/Value/unused")]
+    [InlineData("ForIncrementor", "Atomic:Add/NoOperand/unused")]
+    [InlineData("ParenthesizedDiscard", "Atomic:Add/Value/unused")]
+    [InlineData("LambdaWithResult", "Atomic:Add/Value/used")]
+    public void Plan_AtomicWhereTheResultIsDropped_IsUnused(string name, string expected) =>
+        Assert.Equal(expected, Describe(name));
+
+    // Volatile.Read and Volatile.Write of a location are a plain read and a plain write of it
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("VolatileRead", "Volatile:Read")]
+    [InlineData("VolatileWrite", "Volatile:Write")]
+    public void Plan_VolatileAccess_IsAReadOrAWrite(string name, string expected) =>
+        Assert.Equal(expected, Describe(name));
+
+    // Every overload of Interlocked, Volatile and the atomics of Gpu is reported, but the ones for objects and type
+    // parameters (a kernel holds no object to exchange) and the barriers, which access no location
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_EveryAtomicOverload_IsPlannedExceptTheOnesWithoutALocation()
+    {
+        var unplanned = new List<string>();
+        foreach (var typeName in new[] { "System.Threading.Interlocked", "Kassyi.GSharp.Core.Gpu", "System.Threading.Volatile" })
+        {
+            var type = s_compilation.GetTypeByMetadataName(typeName) ??
+                       throw new InvalidOperationException($"Type '{typeName}' not found.");
+            foreach (var method in type.GetMembers().OfType<IMethodSymbol>())
+            {
+                var isAtomic = typeName != "Kassyi.GSharp.Core.Gpu" || method.Name.StartsWith("Atomic") ||
+                               method.Name == "ReductionAdd";
+                if (method is { IsStatic: true, DeclaredAccessibility: Accessibility.Public } && isAtomic &&
+                    ManagedRaceAtomics.Plan(method, usesResult: true) is null &&
+                    ManagedRaceAtomics.PlanVolatile(method) is null)
+                {
+                    unplanned.Add(method.ToDisplayString());
+                }
+            }
+        }
+
+        Assert.Equal(
+            new[]
+            {
+                "System.Threading.Interlocked.Exchange(ref object?, object?)",
+                "System.Threading.Interlocked.CompareExchange(ref object?, object?, object?)",
+                "System.Threading.Interlocked.MemoryBarrierProcessWide()",
+                "System.Threading.Interlocked.Exchange<T>(ref T, T)",
+                "System.Threading.Interlocked.CompareExchange<T>(ref T, T, T)",
+                "System.Threading.Interlocked.MemoryBarrier()",
+                "System.Threading.Volatile.ReadBarrier()",
+                "System.Threading.Volatile.WriteBarrier()"
+            }.Order(),
+            unplanned.Order());
+    }
 
     // The result of a compare-and-swap that is an expression statement, or assigned to a discard, is not used
     [Theory]
@@ -191,7 +253,13 @@ public class ManagedRaceAccessPlanTests
             if (node is InvocationExpressionSyntax invocation &&
                 ManagedRaceAtomics.Plan(invocation, model) is { } atomic)
             {
-                plans.Add($"Atomic:{atomic.Family}/{atomic.Shape}/{(atomic.UsesResult ? "used" : "unused")}");
+                plans.Add($"Atomic:{atomic.Family}/{atomic.Shape}/{(atomic.UsesResult ? "used" : "unused")}" +
+                          (atomic.NegateOperand ? "/negated" : ""));
+            }
+            else if (node is InvocationExpressionSyntax volatileCall &&
+                     ManagedRaceAtomics.PlanVolatile(volatileCall, model) is { } access)
+            {
+                plans.Add(access.IsWrite ? "Volatile:Write" : "Volatile:Read");
             }
             else if (ManagedRaceAccess.PlanLocation(node, model) is { } location)
             {

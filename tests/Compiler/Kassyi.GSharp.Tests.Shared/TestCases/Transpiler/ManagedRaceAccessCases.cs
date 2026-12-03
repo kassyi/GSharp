@@ -208,6 +208,46 @@ public static unsafe class Accesses
 
     public static long InterlockedRead(long[] a, int i) => Interlocked.Read(ref a[i]);
 
+    // Where the result is dropped without being an expression statement of a method
+    public static void VoidLambda(int[] a, int i)
+    {
+        Action f = () => Gpu.AtomicAdd(ref a[i], 1);
+        f();
+    }
+
+    public static int LambdaWithResult(int[] a, int i)
+    {
+        Func<int> f = () => Interlocked.Add(ref a[i], 1);
+        return f();
+    }
+
+    public static void VoidLocalFunction(int[] a, int i)
+    {
+        void Local() => Interlocked.Add(ref a[i], 1);
+        Local();
+    }
+
+    public static void ForIncrementor(int[] a, int i)
+    {
+        for (var k = 0; k < 2; Interlocked.Increment(ref a[i]))
+        {
+            k++;
+        }
+    }
+
+    public static void ParenthesizedDiscard(int[] a, int i) => _ = (Interlocked.Add(ref a[i], 1));
+
+    // The overloads for the narrow integers and the native ones
+    public static void ByteExchange(byte[] a, int i) => Interlocked.Exchange(ref a[i], (byte)3);
+
+    public static void ShortCompareExchange(short[] a, int i) => Interlocked.CompareExchange(ref a[i], (short)1, (short)0);
+
+    public static void NativeIntExchange(nint[] a, int i) => Interlocked.Exchange(ref a[i], 5);
+
+    public static int VolatileRead(int[] a, int i) => Volatile.Read(ref a[i]);
+
+    public static void VolatileWrite(int[] a, int i) => Volatile.Write(ref a[i], 3);
+
     // Not the atomic of Kassyi.GSharp.Core or System.Threading
     public static void OtherAtomic(int[] a, int i) => Elsewhere.Interlocked.Add(ref a[i], 1);
 

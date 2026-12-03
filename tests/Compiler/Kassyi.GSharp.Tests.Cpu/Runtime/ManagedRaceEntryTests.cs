@@ -158,6 +158,27 @@ public class ManagedRaceEntryTests
         Assert.Equal(1, addOperands.Count(static operand => operand == 0UL));
     }
 
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void NegatedAndWideAtomicsKernel_SubtractAddAndWideCompare_ReportTheirExactOperands()
+    {
+        var c = new int[2];
+        var w = new long[1];
+
+        var capture = Run(() => ManagedRaceEntryKernels.LaunchNegatedAndWideAtomicsKernel(c, w, blockDimX: Threads));
+
+        var atomics = capture.Reports;
+        Assert.Equal(3 * Threads, atomics.Length);
+        // AtomicSub(5) adds -5 and Interlocked.Add(-1) adds -1, as the bit pattern of the size of the location
+        Assert.Equal(Threads, atomics.Count(static r => r.Size == sizeof(int) && r.Operand == 0xFFFFFFFBUL));
+        Assert.Equal(Threads, atomics.Count(static r => r.Size == sizeof(int) && r.Operand == 0xFFFFFFFFUL));
+        // The 64-bit compare-and-swap reports the value it stores and the value it compares with, exactly
+        Assert.Equal(
+            Threads,
+            atomics.Count(static r => r is { Family: ManagedRaceAtomicFamily.CompareExchange, Size: sizeof(long) } &&
+                                      r.Operand == 0x1122334455667788UL && r.Operand2 == unchecked((ulong)long.MinValue + 3)));
+    }
+
     // The site of each report names the access in the source of the kernel
     [Fact]
     [Scenario(TestScenario.Boundary)]

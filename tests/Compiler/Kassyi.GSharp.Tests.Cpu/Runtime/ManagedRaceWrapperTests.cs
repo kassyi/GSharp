@@ -33,7 +33,7 @@ public class ManagedRaceWrapperTests
             var report = Assert.Single(capture.Reports);
             Assert.Equal(
                 new ManagedRaceReport(ManagedRaceAccessKind.Read, handle.AddrOfPinnedObject() + (2 * sizeof(int)),
-                    sizeof(int), default, 0, false, 5),
+                    sizeof(int), default, 0, 0, false, 5),
                 report);
         }
         finally
@@ -140,11 +140,11 @@ public class ManagedRaceWrapperTests
         Assert.Equal((ManagedRaceAccessKind.Write, 4), (report.Kind, report.Site));
     }
 
-    // The pair of a 32-bit compare-and-swap is packed exactly, in the order of the C# call: Gpu.AtomicCAS (compared,
-    // stored) and Interlocked.CompareExchange (stored, compared) give the same operand for the same pair
+    // The value stored is the operand and the value compared with the second one, whichever order the C# call has:
+    // Gpu.AtomicCAS (compared, stored) and Interlocked.CompareExchange (stored, compared) give the same report
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void AtomicCompare_32BitPair_PacksExpectedAndStoredWhicheverOrderTheCallHas()
+    public void AtomicCompare_32BitPair_ReportsStoredAndComparedWhicheverOrderTheCallHas()
     {
         int[] cell = [0];
         using var capture = ManagedRaceCapture.Begin();
@@ -154,33 +154,49 @@ public class ManagedRaceWrapperTests
         ManagedGpuContext.__gsharp_race_atomic_compare<int>(stage, 9, 5, false, false, 2);
 
         var (first, second) = (capture.Reports[0], capture.Reports[1]);
-        Assert.Equal((5UL << 32) | 9UL, first.Operand);
-        Assert.Equal(first.Operand, second.Operand);
+        Assert.Equal((9UL, 5UL), (first.Operand, first.Operand2));
+        Assert.Equal((first.Operand, first.Operand2), (second.Operand, second.Operand2));
         Assert.Equal(ManagedRaceAtomicFamily.CompareExchange, first.Family);
         Assert.Equal((true, false), (first.UsesResult, second.UsesResult));
         Assert.Equal(sizeof(int), first.Size);
     }
 
-    // The 64-bit pair does not fit the one operand of the entry: equal pairs give equal operands, and the usual
-    // different pairs differ, which a detector needs to treat different compare-and-swaps as different operations
+    // A 64-bit pair is reported exactly: both values travel in the entry, so no two different pairs look alike
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void AtomicCompare_64BitPair_GivesEqualOperandsForEqualPairsAndDifferentOnesForDifferentPairs()
+    public void AtomicCompare_64BitPair_ReportsBothValuesExactly()
     {
         long[] cell = [0];
         using var capture = ManagedRaceCapture.Begin();
 
         Stage(cell, out var stage);
-        ManagedGpuContext.__gsharp_race_atomic_compare<long>(stage, 1L, 2L, true, true, 1);
-        ManagedGpuContext.__gsharp_race_atomic_compare<long>(stage, 1L, 2L, true, true, 2);
-        ManagedGpuContext.__gsharp_race_atomic_compare<long>(stage, 2L, 1L, true, true, 3);
-        ManagedGpuContext.__gsharp_race_atomic_compare<long>(stage, 1L, 3L, true, true, 4);
+        ManagedGpuContext.__gsharp_race_atomic_compare<long>(stage, 0x1122334455667788L, long.MinValue + 3, true, true, 1);
+        ManagedGpuContext.__gsharp_race_atomic_compare<long>(stage, 2L, 1L, true, true, 2);
 
-        var operands = capture.Reports.Select(static r => r.Operand).ToArray();
-        Assert.Equal(operands[0], operands[1]);
-        Assert.NotEqual(operands[0], operands[2]);
-        Assert.NotEqual(operands[0], operands[3]);
-        Assert.All(capture.Reports, static r => Assert.Equal(sizeof(long), r.Size));
+        var reports = capture.Reports;
+        Assert.Equal((unchecked((ulong)long.MinValue + 3UL), 0x1122334455667788UL), (reports[0].Operand, reports[0].Operand2));
+        Assert.Equal((1UL, 2UL), (reports[1].Operand, reports[1].Operand2));
+        Assert.All(reports, static r => Assert.Equal(sizeof(long), r.Size));
+    }
+
+    // A subtraction or a decrement reports the value it adds: the negation, as a bit pattern of the size of the location
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void AtomicValue_NegatedOperand_ReportsTheTwosComplementOfTheLocationSize()
+    {
+        int[] cell = [0];
+        long[] wide = [0];
+        using var capture = ManagedRaceCapture.Begin();
+
+        Stage(cell, out var stage);
+        ManagedGpuContext.__gsharp_race_atomic_value<int>(stage, 5, (int)ManagedRaceAtomicFamily.Add, false, 1, negate: true);
+        ManagedGpuContext.__gsharp_race_atomic_ref(ref cell[0], (int)ManagedRaceAtomicFamily.Add, 1UL, false, 2, negate: true);
+        ManagedGpuContext.__gsharp_race_atomic_ref(ref wide[0], (int)ManagedRaceAtomicFamily.Add, 1UL, false, 3, negate: true);
+
+        var reports = capture.Reports;
+        Assert.Equal(0xFFFFFFFBUL, reports[0].Operand);
+        Assert.Equal(0xFFFFFFFFUL, reports[1].Operand);
+        Assert.Equal(ulong.MaxValue, reports[2].Operand);
     }
 
     // The operand is the bit pattern of the value in the size of its type, zero-extended

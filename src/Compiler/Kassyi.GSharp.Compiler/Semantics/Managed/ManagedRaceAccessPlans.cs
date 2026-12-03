@@ -136,6 +136,10 @@ internal readonly record struct RaceLocationPlan(
 /// <param name="FirstIsExpected">
 /// For a compare-and-swap, whether the first operand is the one compared (<c>Gpu.AtomicCAS</c>).
 /// </param>
+/// <param name="NegateOperand">
+/// Whether the value the call adds is the negation of its operand (a subtraction or a decrement), which the report
+/// gives as the bit pattern of the value added.
+/// </param>
 /// <param name="UsesResult">Whether the code uses the value the call returns.</param>
 internal readonly record struct RaceAtomicPlan(
     RaceAtomicFamily Family,
@@ -143,4 +147,13 @@ internal readonly record struct RaceAtomicPlan(
     ITypeSymbol OperandType,
     ulong FixedOperand,
     bool FirstIsExpected,
-    bool UsesResult);
+    bool UsesResult,
+    bool NegateOperand = false);
+
+/// <summary>
+/// A call of <c>Volatile.Read</c> or <c>Volatile.Write</c> on a location: the managed path reports it as a read or a
+/// write of that location.
+/// </summary>
+/// <param name="IsWrite">Whether the call writes the location.</param>
+/// <param name="Type">The type of the location.</param>
+internal readonly record struct RaceVolatilePlan(bool IsWrite, ITypeSymbol Type);

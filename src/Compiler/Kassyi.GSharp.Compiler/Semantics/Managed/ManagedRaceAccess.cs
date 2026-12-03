@@ -64,7 +64,8 @@ internal static class ManagedRaceAccess
     /// </summary>
     public static bool IsReported(SyntaxNode node, SemanticModel model) => node switch
     {
-        InvocationExpressionSyntax invocation when ManagedRaceAtomics.Plan(invocation, model) is not null => true,
+        InvocationExpressionSyntax invocation when ManagedRaceAtomics.Plan(invocation, model) is not null ||
+                                                   ManagedRaceAtomics.PlanVolatile(invocation, model) is not null => true,
         _ => PlanLocation(node, model) is not null
     };
 

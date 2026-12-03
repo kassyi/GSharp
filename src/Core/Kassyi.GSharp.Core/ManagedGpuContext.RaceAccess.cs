@@ -47,14 +47,17 @@ public static partial class ManagedGpuContext
     /// <param name="size">The size in bytes of the operand.</param>
     /// <param name="family">The <see cref="ManagedRaceAtomicFamily"/> of the operation, as an integer.</param>
     /// <param name="operand">
-    /// The operand as a bit pattern, zero-extended; for a compare-and-swap the packed pair
-    /// (<see cref="ManagedRaceAtomicFamily.CompareExchange"/>); 1 for an increment or a decrement; 0 for an atomic read.
+    /// The operand as a bit pattern of the size of the location, zero-extended: the value the operation adds (for a
+    /// subtraction or a decrement the negated value: <c>-v</c> truncated to the size, so <c>1</c> for an increment and
+    /// all ones for a decrement), the value it stores or combines, the limit of an increment or decrement with wrap; for
+    /// a compare-and-swap the value it stores; 0 for an atomic read.
     /// </param>
+    /// <param name="operand2">For a compare-and-swap the value it compares with, in the same form; 0 otherwise.</param>
     /// <param name="usesResult">Whether the code uses the value that the operation returns.</param>
     /// <param name="site">The site number of the access (<see cref="__gsharp_race_register_sites"/>).</param>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe void __gsharp_race_atomic(void* address, int size, int family, ulong operand,
+    public static unsafe void __gsharp_race_atomic(void* address, int size, int family, ulong operand, ulong operand2,
         bool usesResult, int site)
     {
     }
@@ -112,6 +115,23 @@ public static partial class ManagedGpuContext
     {
         ReportRead(in location, site);
         return location;
+    }
+
+    /// <summary>
+    /// Reports a read of <paramref name="location"/> and returns the location, which the caller reads through: the form
+    /// of the reference that <c>Volatile.Read</c> takes. For generated code only.
+    /// </summary>
+    /// <typeparam name="T">The type of the location.</typeparam>
+    /// <param name="location">The location, which the caller evaluated once.</param>
+    /// <param name="site">The site number of the read.</param>
+    /// <returns>The same location.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static ref readonly T __gsharp_race_read_ref<T>(in T location, int site)
+        where T : allows ref struct
+    {
+        ReportRead(in location, site);
+        return ref location;
     }
 
     /// <summary>
@@ -218,14 +238,16 @@ public static partial class ManagedGpuContext
     /// <param name="operand">The operand: 1 for an increment or a decrement, 0 for an atomic read.</param>
     /// <param name="usesResult">Whether the code uses the value the operation returns.</param>
     /// <param name="site">The site number of the access.</param>
+    /// <param name="negate">Whether the value added is the negation of <paramref name="operand"/> (a decrement).</param>
     /// <returns>The same location.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe ref T __gsharp_race_atomic_ref<T>(ref T location, int family, ulong operand, bool usesResult,
-        int site)
+        int site, bool negate = false)
         where T : unmanaged
     {
-        ReportAtomic(Unsafe.AsPointer(ref location), sizeof(T), family, operand, usesResult, site);
+        var bits = negate ? NegateBits(operand, sizeof(T)) : operand;
+        ReportAtomic(Unsafe.AsPointer(ref location), sizeof(T), family, bits, 0, usesResult, site);
         return ref location;
     }
 
@@ -257,13 +279,16 @@ public static partial class ManagedGpuContext
     /// <param name="family">The <see cref="ManagedRaceAtomicFamily"/> of the operation, as an integer.</param>
     /// <param name="usesResult">Whether the code uses the value the operation returns.</param>
     /// <param name="site">The site number of the access.</param>
+    /// <param name="negate">Whether the value added is the negation of <paramref name="operand"/> (a subtraction).</param>
     /// <returns>The operand.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe T __gsharp_race_atomic_value<T>(nint stage, T operand, int family, bool usesResult, int site)
+    public static unsafe T __gsharp_race_atomic_value<T>(nint stage, T operand, int family, bool usesResult, int site,
+        bool negate = false)
         where T : unmanaged
     {
-        ReportAtomic((void*)stage, sizeof(T), family, OperandBits(operand), usesResult, site);
+        var bits = OperandBits(operand);
+        ReportAtomic((void*)stage, sizeof(T), family, negate ? NegateBits(bits, sizeof(T)) : bits, 0, usesResult, site);
         return operand;
     }
 
@@ -307,14 +332,14 @@ public static partial class ManagedGpuContext
     {
         var expected = OperandBits(firstIsExpected ? first : second);
         var stored = OperandBits(firstIsExpected ? second : first);
-
-        // Up to 32 bits the pair is exact; a 64-bit pair is mixed into the one operand the entry has
-        var packed = sizeof(T) <= sizeof(uint)
-            ? (expected << 32) | stored
-            : unchecked((stored * 0x9E3779B97F4A7C15UL) ^ ulong.RotateLeft(expected, 32));
-        ReportAtomic((void*)stage, sizeof(T), (int)ManagedRaceAtomicFamily.CompareExchange, packed, usesResult, site);
+        ReportAtomic((void*)stage, sizeof(T), (int)ManagedRaceAtomicFamily.CompareExchange, stored, expected,
+            usesResult, site);
         return second;
     }
+
+    // The two's complement of a bit pattern of size bytes (the value that a subtraction adds), zero-extended
+    private static ulong NegateBits(ulong bits, int size) =>
+        unchecked(0UL - bits) & (size >= sizeof(ulong) ? ulong.MaxValue : (1UL << (size * 8)) - 1);
 
     // The bit pattern of a value of at most 8 bytes, zero-extended (the managed path runs on little-endian hosts)
     private static ulong OperandBits<T>(T value)
@@ -333,7 +358,7 @@ public static partial class ManagedGpuContext
         var size = Unsafe.SizeOf<T>();
         if (ManagedRaceTally.Current is { } tally)
         {
-            tally.Record(new ManagedRaceReport(ManagedRaceAccessKind.Read, (nint)address, size, default, 0, false, site));
+            tally.Record(new ManagedRaceReport(ManagedRaceAccessKind.Read, (nint)address, size, default, 0, 0, false, site));
         }
 
         __gsharp_race_read(address, size, site);
@@ -347,22 +372,22 @@ public static partial class ManagedGpuContext
         var size = Unsafe.SizeOf<T>();
         if (ManagedRaceTally.Current is { } tally)
         {
-            tally.Record(new ManagedRaceReport(ManagedRaceAccessKind.Write, (nint)address, size, default, 0, false, site));
+            tally.Record(new ManagedRaceReport(ManagedRaceAccessKind.Write, (nint)address, size, default, 0, 0, false, site));
         }
 
         __gsharp_race_write(address, size, site);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static unsafe void ReportAtomic(void* address, int size, int family, ulong operand, bool usesResult,
-        int site)
+    private static unsafe void ReportAtomic(void* address, int size, int family, ulong operand, ulong operand2,
+        bool usesResult, int site)
     {
         if (ManagedRaceTally.Current is { } tally)
         {
             tally.Record(new ManagedRaceReport(ManagedRaceAccessKind.Atomic, (nint)address, size,
-                (ManagedRaceAtomicFamily)family, operand, usesResult, site));
+                (ManagedRaceAtomicFamily)family, operand, operand2, usesResult, site));
         }
 
-        __gsharp_race_atomic(address, size, family, operand, usesResult, site);
+        __gsharp_race_atomic(address, size, family, operand, operand2, usesResult, site);
     }
 }

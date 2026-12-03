@@ -102,6 +102,16 @@ public static partial class ManagedRaceEntryKernels
         Interlocked.Add(ref c[2], old);
     }
 
+    // A subtraction reports the value it adds (the negation), an addition of -1 the value it was given, a 64-bit
+    // compare-and-swap both its values
+    [GpuKernel]
+    public static void NegatedAndWideAtomicsKernel(int[] c, long[] w)
+    {
+        Gpu.AtomicSub(ref c[0], 5);
+        Interlocked.Add(ref c[1], -1);
+        Interlocked.CompareExchange(ref w[0], 0x1122334455667788L, long.MinValue + 3);
+    }
+
     [GpuDeviceFunction]
     private static void AddOne(ref int x) => x += 1;
 

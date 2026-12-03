@@ -20,7 +20,8 @@ public enum ManagedRaceAtomicFamily
     /// An integer addition, subtraction, increment or decrement (<c>Gpu.AtomicAdd</c> of an integer,
     /// <c>Gpu.AtomicSub</c>, <c>Gpu.ReductionAdd</c> of an integer, <c>Interlocked.Add</c>,
     /// <c>Interlocked.Increment</c>, <c>Interlocked.Decrement</c>). They commute with each other: addition in
-    /// Z/2^n. The operand is the value added or subtracted; <c>1</c> for an increment or a decrement.
+    /// Z/2^n. The operand is the value added, as a bit pattern of the size of the location: the negated value for a
+    /// subtraction or a decrement (all ones for a decrement), <c>1</c> for an increment.
     /// </summary>
     Add,
 
@@ -73,9 +74,8 @@ public enum ManagedRaceAtomicFamily
 
     /// <summary>
     /// A compare-and-swap (<c>Gpu.AtomicCAS</c>, <c>Interlocked.CompareExchange</c>). It commutes only with a
-    /// compare-and-swap of the same pair. The operand packs the pair: for a 32-bit or narrower value the expected
-    /// value in the upper half and the new value in the lower half, exactly; for a 64-bit value a mix of the two, so that
-    /// two different pairs may rarely give the same operand (the entry has one 64-bit operand).
+    /// compare-and-swap of the same pair. The operand is the value stored and the second operand the value compared
+    /// with, each exactly.
     /// </summary>
     CompareExchange,
 

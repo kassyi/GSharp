@@ -115,6 +115,7 @@ RaceAccess:
     # What the generated code calls, in an expression: they take the location by reference (it is evaluated once, in the
     # C# order), report it to an entry and hand it back
     Load: { Value: __gsharp_race_load, Managed: ManagedGpuContext.RaceAccess.cs }
+    ReadReference: { Value: __gsharp_race_read_ref, Managed: ManagedGpuContext.RaceAccess.cs }
     WriteReference: { Value: __gsharp_race_write_ref, Managed: ManagedGpuContext.RaceAccess.cs }
     UpdateReference: { Value: __gsharp_race_update_ref, Managed: ManagedGpuContext.RaceAccess.cs }
     # The write to an out parameter, which may not be assigned yet and so cannot be passed by ref

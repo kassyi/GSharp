@@ -1,3 +1,5 @@
+using Microsoft.CodeAnalysis.Operations;
+
 namespace Kassyi.GSharp.Compiler.Semantics;
 
 /// <summary>
@@ -8,8 +10,9 @@ namespace Kassyi.GSharp.Compiler.Semantics;
 /// <remarks>
 /// [WHY] A call is recognized by its symbol, as in <see cref="SyncIntrinsicClassifier"/>: a user's own type named
 /// <c>Gpu</c> or <c>Interlocked</c> is not one, and any spelling of the call reaches the same method. A generic
-/// overload (<c>Interlocked.Exchange&lt;T&gt;</c> of a reference type) and a location that is not a 32-bit or 64-bit
-/// number are not reported: a kernel holds no object to exchange.
+/// overload (<c>Interlocked.Exchange&lt;T&gt;</c>, <c>CompareExchange&lt;T&gt;</c>) and the overloads for objects are not
+/// reported: a kernel holds no object to exchange. <c>Volatile.Read</c> and <c>Volatile.Write</c> are reported as a
+/// plain read and write of their location (<see cref="PlanVolatile(IMethodSymbol)"/>).
 /// </remarks>
 internal static class ManagedRaceAtomics
 {
@@ -18,7 +21,31 @@ internal static class ManagedRaceAtomics
     /// that the managed path reports.
     /// </summary>
     public static RaceAtomicPlan? Plan(InvocationExpressionSyntax node, SemanticModel model) =>
-        model.GetSymbol(node) is IMethodSymbol method ? Plan(method, IsResultUsed(node, method)) : null;
+        model.GetSymbol(node) is IMethodSymbol method ? Plan(method, IsResultUsed(node, method, model)) : null;
+
+    /// <summary>
+    /// The plan of the call <paramref name="node"/> of <c>Volatile.Read</c> or <c>Volatile.Write</c>;
+    /// <see langword="null"/> for any other call.
+    /// </summary>
+    public static RaceVolatilePlan? PlanVolatile(InvocationExpressionSyntax node, SemanticModel model) =>
+        model.GetSymbol(node) is IMethodSymbol method ? PlanVolatile(method) : null;
+
+    /// <summary>
+    /// The plan of a call of <paramref name="method"/> when it is <c>Volatile.Read</c> or <c>Volatile.Write</c> of a
+    /// location; <see langword="null"/> otherwise.
+    /// </summary>
+    public static RaceVolatilePlan? PlanVolatile(IMethodSymbol method) =>
+        method is
+        {
+            IsStatic: true,
+            Name: "Read" or "Write",
+            ContainingType: { Name: "Volatile", ContainingType: null } type,
+            Parameters: [{ RefKind: RefKind.Ref or RefKind.RefReadOnlyParameter, Type: { } location }, ..]
+        } &&
+        type.ContainingNamespace.IsSystemThreading() &&
+        location is not (IPointerTypeSymbol or { IsRefLikeType: true })
+            ? new RaceVolatilePlan(method.Name == "Write", location)
+            : null;
 
     /// <summary>
     /// The plan of a call of <paramref name="method"/> whose result is used when <paramref name="usesResult"/> is set;
@@ -70,29 +97,51 @@ internal static class ManagedRaceAtomics
             location,
             FixedOperand: found == RaceAtomicFamily.Load ? 0UL : 1UL,
             FirstIsExpected: type.Name == TypeConstants.GpuType,
-            UsesResult: usesResult && !method.ReturnsVoid);
+            UsesResult: usesResult && !method.ReturnsVoid,
+            NegateOperand: method.Name is "AtomicSub" or "Decrement");
     }
 
-    // Whether the call is an expression statement, or assigns to a discard: nothing reads what it returns
-    private static bool IsResultUsed(InvocationExpressionSyntax node, IMethodSymbol method)
+    // Whether anything reads what the call returns: no for an expression statement (also the body of a void lambda,
+    // local function or method, and the initializer or incrementor of a for), and for a discard, parenthesized or not.
+    // Read from the operation of the user's source, where the context is known; a node that does not map back is
+    // judged by its syntax
+    private static bool IsResultUsed(InvocationExpressionSyntax node, IMethodSymbol method, SemanticModel model)
     {
-        var parent = node.Parent;
-        return !method.ReturnsVoid &&
-               parent switch
-               {
-                   ExpressionStatementSyntax => false,
-                   // void M() => Interlocked.Add(...): the value is dropped, as for a statement
-                   ArrowExpressionClauseSyntax
-                   {
-                       Parent: MethodDeclarationSyntax { ReturnType: PredefinedTypeSyntax { Keyword.RawKind: (int)SyntaxKind.VoidKeyword } }
-                   } => false,
-                   AssignmentExpressionSyntax
-                   {
-                       Left: IdentifierNameSyntax { Identifier.ValueText: "_" }
-                   } assignment => assignment.Right != node,
-                   _ => true
-               };
+        if (method.ReturnsVoid)
+        {
+            return false;
+        }
+
+        if (model.GetSafeOperation(node) is { } operation)
+        {
+            var parent = operation.Parent;
+            while (parent is IParenthesizedOperation)
+            {
+                parent = parent.Parent;
+            }
+
+            return parent switch
+            {
+                IExpressionStatementOperation => false,
+                ISimpleAssignmentOperation { Target: IDiscardOperation } => false,
+                _ => true
+            };
+        }
+
+        return IsResultUsed(node);
     }
+
+    // The syntax of a node without an operation: a statement, or the value of an assignment to a discard
+    private static bool IsResultUsed(InvocationExpressionSyntax node) =>
+        node.Parent switch
+        {
+            ExpressionStatementSyntax => false,
+            AssignmentExpressionSyntax
+            {
+                Left: IdentifierNameSyntax { Identifier.ValueText: "_" }
+            } assignment => assignment.Right != node,
+            _ => true
+        };
 
     // The intrinsics take every operand in the type of the location, which is what the report writes the operand as
     private static bool HasSameTypes(ImmutableArray<IParameterSymbol> parameters, ITypeSymbol location)
@@ -111,7 +160,9 @@ internal static class ManagedRaceAtomics
 
     private static bool IsReportedNumber(ITypeSymbol type) =>
         type.SpecialType is SpecialType.System_Int32 or SpecialType.System_UInt32 or SpecialType.System_Int64
-            or SpecialType.System_UInt64 or SpecialType.System_Single or SpecialType.System_Double;
+            or SpecialType.System_UInt64 or SpecialType.System_Single or SpecialType.System_Double
+            or SpecialType.System_Byte or SpecialType.System_SByte or SpecialType.System_Int16
+            or SpecialType.System_UInt16 or SpecialType.System_IntPtr or SpecialType.System_UIntPtr;
 
     private static bool IsFloatingPoint(ITypeSymbol type) =>
         type.SpecialType is SpecialType.System_Single or SpecialType.System_Double;

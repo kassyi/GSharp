@@ -13,7 +13,11 @@ internal readonly record struct RaceSiteEntry(string File, int Line, int Column,
 internal sealed partial class ManagedExecutionRewriter
 {
     // What the report of one node is: its plan and its site number
-    private readonly record struct RaceReport(RaceLocationPlan? Location, RaceAtomicPlan? Atomic, int Site);
+    private readonly record struct RaceReport(
+        RaceLocationPlan? Location,
+        RaceAtomicPlan? Atomic,
+        int Site,
+        RaceVolatilePlan? Volatile = null);
 
     private readonly List<RaceSiteEntry> _raceSites = [];
 
@@ -75,6 +79,15 @@ internal sealed partial class ManagedExecutionRewriter
             return new RaceReport(null, atomic, AddRaceSite(node, RaceSiteKind.Atomic));
         }
 
+        if (expression is InvocationExpressionSyntax volatileCall &&
+            ManagedRaceAtomics.PlanVolatile(volatileCall, semanticModel) is { } volatilePlan &&
+            volatileCall.ArgumentList.Arguments is [{ NameColon: null } first, ..] &&
+            !first.RefKindKeyword.IsKind(SyntaxKind.None))
+        {
+            return new RaceReport(null, null,
+                AddRaceSite(node, volatilePlan.IsWrite ? RaceSiteKind.Write : RaceSiteKind.Read), volatilePlan);
+        }
+
         return ManagedRaceAccess.PlanLocation(node, semanticModel) is { } location
             ? new RaceReport(location, null, AddRaceSite(node, location.SiteKind))
             : null;
@@ -118,6 +131,11 @@ internal sealed partial class ManagedExecutionRewriter
         if (report.Atomic is { } atomic && expression is InvocationExpressionSyntax call)
         {
             return WithOriginalTrivia(WrapAtomic(call, atomic, report.Site), node);
+        }
+
+        if (report.Volatile is { } volatilePlan && expression is InvocationExpressionSyntax volatileCall)
+        {
+            return WithOriginalTrivia(WrapVolatile(volatileCall, volatilePlan, report.Site), node);
         }
 
         if (report.Location is not { } location)
@@ -243,6 +261,28 @@ internal sealed partial class ManagedExecutionRewriter
                 SyntaxFactory.CastExpression(target, SyntaxFactory.ParenthesizedExpression(index)));
     }
 
+    // Volatile.Read(ref <location>) and Volatile.Write(ref <location>, <value>) report the location as a read and a
+    // write: the first argument is the reference that the report hands back
+    //   Volatile.Read(in <read>(in <location>, <site>))   Volatile.Write(ref <write>(ref <location>, <site>), <value>)
+    private InvocationExpressionSyntax WrapVolatile(InvocationExpressionSyntax call, RaceVolatilePlan plan, int site)
+    {
+        var arguments = call.ArgumentList.Arguments;
+        var location = arguments[0].Expression.WithoutTrivia();
+        var reported = plan.IsWrite
+            ? CallRace(GSharpInternalNames.RaceAccess.WriteReference, ByReference(location),
+                SyntaxFactory.Argument(CreateSite(site)))
+            : CallRace(GSharpInternalNames.RaceAccess.ReadReference,
+                SyntaxFactory.Argument(location).WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.InKeyword)),
+                SyntaxFactory.Argument(CreateSite(site)));
+        var wrapped = arguments[0].WithExpression(reported);
+        if (!plan.IsWrite)
+        {
+            wrapped = wrapped.WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.InKeyword));
+        }
+
+        return call.WithArgumentList(call.ArgumentList.WithArguments(arguments.Replace(arguments[0], wrapped)));
+    }
+
     // The atomic call with its arguments wrapped so that the report is made after they are evaluated, in the order C#
     // evaluates them (the location first, then each operand): the location is staged in the first argument, the
     // operands are kept or reported in the next ones
@@ -264,12 +304,13 @@ internal sealed partial class ManagedExecutionRewriter
             // <call>(ref <atomic reference>(ref <location>, <family>, <operand>, <uses result>, <site>))
             var reported = CallRace(
                 GSharpInternalNames.RaceAccess.AtomicReference,
+                WithNegate(plan.NegateOperand,
                 ByReference(location),
                 SyntaxFactory.Argument(family),
                 SyntaxFactory.Argument(SyntaxFactory.LiteralExpression(
                     SyntaxKind.NumericLiteralExpression, SyntaxFactory.Literal(plan.FixedOperand))),
                 SyntaxFactory.Argument(usesResult),
-                SyntaxFactory.Argument(siteNumber));
+                SyntaxFactory.Argument(siteNumber)));
             return call.WithArgumentList(call.ArgumentList.WithArguments(
                 arguments.Replace(arguments[0], arguments[0].WithExpression(reported))));
         }
@@ -285,11 +326,12 @@ internal sealed partial class ManagedExecutionRewriter
             // <value><<type>>(<stage local>, <operand>, <family>, <uses result>, <site>)
             var operand = CallRace(
                 CreateGenericName(GSharpInternalNames.RaceAccess.AtomicValue, type),
+                WithNegate(plan.NegateOperand,
                 SyntaxFactory.Argument(SyntaxFactory.IdentifierName(stage)),
                 SyntaxFactory.Argument(arguments[1].Expression.WithoutTrivia()),
                 SyntaxFactory.Argument(family),
                 SyntaxFactory.Argument(usesResult),
-                SyntaxFactory.Argument(siteNumber));
+                SyntaxFactory.Argument(siteNumber)));
             return call.WithArgumentList(call.ArgumentList.WithArguments(SyntaxFactory.SeparatedList([
                 wrappedLocation,
                 arguments[1].WithExpression(operand)
@@ -318,6 +360,12 @@ internal sealed partial class ManagedExecutionRewriter
             arguments[2].WithExpression(compare)
         ])));
     }
+
+    // The arguments, and the negate flag of the report of a subtraction or a decrement after them
+    private static ArgumentSyntax[] WithNegate(bool negate, params ArgumentSyntax[] arguments) =>
+        negate
+            ? [.. arguments, SyntaxFactory.Argument(SyntaxFactory.LiteralExpression(SyntaxKind.TrueLiteralExpression))]
+            : arguments;
 
     // <first site> + <index>, or the first site for the first one
     private ExpressionSyntax CreateSite(int index) =>
