@@ -131,15 +131,21 @@ public unsafe class CSharp1And2KernelShapesTests : SpanKernelPathTestBase
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Syntax)]
     [Scenario(TestScenario.HappyPath)]
-    public void PartialKernelClass_HelpersInTwoFiles_MatchesHostResult(bool managed)
+    public void PartialKernelClass_KernelsInTwoFiles_MatchesHostResult(bool managed)
     {
-        var output = new int[ThreadCount];
+        var first = new int[ThreadCount];
+        var second = new int[ThreadCount];
 
-        Run(managed, () => PartialClassKernels.LaunchPartialClassKernel(output, blockDimX: ThreadCount));
+        Run(managed, () =>
+        {
+            PartialClassKernels.LaunchFirstPartKernel(first, blockDimX: ThreadCount);
+            PartialClassKernels.LaunchSecondPartKernel(second, blockDimX: ThreadCount);
+        });
 
         for (int t = 0; t < ThreadCount; t++)
         {
-            Assert.Equal(t * 3 + 5 + 1 + 5, output[t]);
+            Assert.Equal(t * 3 + 5 + 5, first[t]);
+            Assert.Equal(t * 2 + 7 + 7, second[t]);
         }
     }
 }

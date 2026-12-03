@@ -14,7 +14,7 @@
 #   nativeOnly:   the methods that take the IR route of NativePlain and not of Cuda, and why not (what Cuda
 #                 does with them): the reason, or NotInPopulation and the emission kind
 kinds:
-  Kernel: 4828
+  Kernel: 4829
   DeviceFunction: 1469
   SuspendingDeviceFunction: 563
   Iterator: 125
@@ -106,14 +106,14 @@ firstHit:
   - {key: "Cuda:IrLogical/-", count: 1}
   - {key: "Cuda:IrVariableReference/Type:Pointer", count: 1}
 occurrences:
-  - {key: "Cuda:IrBinary/-", count: 2311}
+  - {key: "Cuda:IrBinary/-", count: 2312}
   - {key: "Cuda:IrFieldReference/-", count: 901}
   - {key: "Cuda:IrAssignment/-", count: 804}
   - {key: "Cuda:IrConversion/Transparent", count: 604}
   - {key: "Cuda:IrVariableReference/Ref", count: 563}
   - {key: "Cuda:IrElementReference/NullChecked", count: 504}
   - {key: "Cuda:IrCall/DialectIntrinsic", count: 450}
-  - {key: "Cuda:IrCall/DeviceFunction", count: 394}
+  - {key: "Cuda:IrCall/DeviceFunction", count: 393}
   - {key: "Cuda:IrCompoundAssignment/-", count: 373}
   - {key: "Cuda:IrConditional/-", count: 258}
   - {key: "Cuda:IrStructCreation/-", count: 191}

@@ -83,12 +83,19 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         }
     }
 
-    // The kernel class is declared in two files: the helper and the constant are in the other part
+    // The kernel class is declared in two files; each part holds its own helper, constant and kernel
     public static partial class PartialClassKernels
     {
         [GpuDeviceFunction]
-        public static int HelperA(int t) => t * 3 + Offset;
+        public static int FirstPartHelper(int t) => t * 3 + FirstOffset;
 
-        private const int Offset = 5;
+        private const int FirstOffset = 5;
+
+        [GpuKernel]
+        public static void FirstPartKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = FirstPartHelper(t) + FirstOffset;
+        }
     }
 }

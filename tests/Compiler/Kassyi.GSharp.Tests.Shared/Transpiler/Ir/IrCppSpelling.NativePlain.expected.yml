@@ -16,6 +16,6 @@
 keys:
   - {key: "NativePlain:IrConstant/Literal", compared: 19214, matched: 19214, legacyFailed: 0, unobservable: 317}
   - {key: "NativePlain:IrConstant/Null", compared: 26, matched: 26, legacyFailed: 0, unobservable: 7}
-  - {key: "NativePlain:IrConstant/Value", compared: 800, matched: 800, legacyFailed: 0, unobservable: 122}
-  - {key: "NativePlain:IrVariableReference/Local", compared: 21375, matched: 21375, legacyFailed: 0, unobservable: 634}
-  - {key: "NativePlain:IrVariableReference/Parameter", compared: 16134, matched: 16134, legacyFailed: 0, unobservable: 499}
+  - {key: "NativePlain:IrConstant/Value", compared: 802, matched: 802, legacyFailed: 0, unobservable: 122}
+  - {key: "NativePlain:IrVariableReference/Local", compared: 21377, matched: 21377, legacyFailed: 0, unobservable: 634}
+  - {key: "NativePlain:IrVariableReference/Parameter", compared: 16135, matched: 16135, legacyFailed: 0, unobservable: 499}

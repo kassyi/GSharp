@@ -16,6 +16,6 @@
 keys:
   - {key: "Cuda:IrConstant/Literal", compared: 19214, matched: 19214, legacyFailed: 0, unobservable: 317}
   - {key: "Cuda:IrConstant/Null", compared: 22, matched: 22, legacyFailed: 0, unobservable: 7}
-  - {key: "Cuda:IrConstant/Value", compared: 800, matched: 800, legacyFailed: 0, unobservable: 122}
-  - {key: "Cuda:IrVariableReference/Local", compared: 21353, matched: 21353, legacyFailed: 0, unobservable: 633}
-  - {key: "Cuda:IrVariableReference/Parameter", compared: 16133, matched: 16133, legacyFailed: 0, unobservable: 499}
+  - {key: "Cuda:IrConstant/Value", compared: 802, matched: 802, legacyFailed: 0, unobservable: 122}
+  - {key: "Cuda:IrVariableReference/Local", compared: 21355, matched: 21355, legacyFailed: 0, unobservable: 633}
+  - {key: "Cuda:IrVariableReference/Parameter", compared: 16134, matched: 16134, legacyFailed: 0, unobservable: 499}

@@ -10,7 +10,7 @@
 #   occurrences:  every node the C++ writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 4828
+  Kernel: 4829
   DeviceFunction: 1469
   SuspendingDeviceFunction: 563
   Iterator: 125
@@ -102,14 +102,14 @@ firstHit:
   - {key: "NativePlain:IrLogical/-", count: 1}
   - {key: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
 occurrences:
-  - {key: "NativePlain:IrBinary/-", count: 1646}
+  - {key: "NativePlain:IrBinary/-", count: 1647}
   - {key: "NativePlain:IrFieldReference/-", count: 653}
   - {key: "NativePlain:IrAssignment/-", count: 582}
   - {key: "NativePlain:IrVariableReference/Ref", count: 475}
   - {key: "NativePlain:IrConversion/Transparent", count: 459}
   - {key: "NativePlain:IrElementReference/NullChecked", count: 369}
   - {key: "NativePlain:IrCompoundAssignment/-", count: 243}
-  - {key: "NativePlain:IrCall/DeviceFunction", count: 228}
+  - {key: "NativePlain:IrCall/DeviceFunction", count: 227}
   - {key: "NativePlain:IrConditional/-", count: 173}
   - {key: "NativePlain:IrStructCreation/-", count: 129}
   - {key: "NativePlain:IrConversion/Cast", count: 101}
