@@ -33,7 +33,14 @@
     <Compile Remove="**\GeneratedNativeApi\**\*.g.cs" />
   </ItemGroup>
 
-  <Target Name="GenerateNativeApi" BeforeTargets="CoreCompile" Inputs="$(MSBuildThisFileDirectory)..\..\NativeApi\**\*.yml" Outputs="$(IntermediateOutputPath)GeneratedNativeApi.stamp">
+  <ItemGroup>
+    <NativeApiYamlFiles Include="..\..\NativeApi\**\*.yml" />
+  </ItemGroup>
+
+  <!-- The wildcard is expanded by the item above: a wildcard written in Inputs is passed on as a file name that does not
+       exist, and the target then ran on every build and made Core compile again. The generator is an input too, so a
+       change of what it writes regenerates the sources (as in Kassyi.GSharp.Compiler). -->
+  <Target Name="GenerateNativeApi" BeforeTargets="CoreCompile" Inputs="@(NativeApiYamlFiles);$(MSBuildThisFileDirectory)..\..\Compiler\Kassyi.GSharp.Compiler.Generators\$(BaseOutputPath)$(Configuration)\net10.0\Kassyi.GSharp.Compiler.Generators.dll" Outputs="$(IntermediateOutputPath)GeneratedNativeApi.stamp">
     <MakeDir Directories="$(IntermediateOutputPath)GeneratedNativeApi" />
     <Exec Command="dotnet &quot;$(MSBuildThisFileDirectory)../../Compiler/Kassyi.GSharp.Compiler.Generators/$(BaseOutputPath)$(Configuration)/net10.0/Kassyi.GSharp.Compiler.Generators.dll&quot; native-api &quot;$(MSBuildThisFileDirectory)../../NativeApi&quot; &quot;$(IntermediateOutputPath)GeneratedNativeApi&quot;" />
     <Touch Files="$(IntermediateOutputPath)GeneratedNativeApi.stamp" AlwaysCreate="true" />
