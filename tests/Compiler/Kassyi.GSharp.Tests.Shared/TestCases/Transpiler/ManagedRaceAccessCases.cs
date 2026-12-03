@@ -25,6 +25,18 @@ public struct Pair
 
     public int Prop { get; set; }
 
+    public int Calls;
+
+    // Not readonly: it works on the variable it is called on
+    public int Next
+    {
+        get
+        {
+            Calls++;
+            return Calls;
+        }
+    }
+
     public void Mutate() => X = 1;
 
     public readonly int ReadOnlyMethod() => X;
@@ -109,6 +121,11 @@ public static unsafe class Accesses
     public static void PropertyCompound(Pair[] a, int i, int v) => a[i].Prop += v;
 
     public static void PropertyIncrement(Pair[] a, int i) => a[i].Prop++;
+
+    // A get accessor that may change its receiver works on the variable, or on a copy of a readonly one
+    public static int MutatingGetterRead(Pair[] a, int i) => a[i].Next;
+
+    public static int MutatingGetterOnReadOnly(in Pair p) => p.Next;
 
     public static int RefLocalPropertyRead(Pair[] a)
     {

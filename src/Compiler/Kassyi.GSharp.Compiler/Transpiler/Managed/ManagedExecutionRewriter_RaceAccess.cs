@@ -173,6 +173,7 @@ internal sealed partial class ManagedExecutionRewriter
         var (name, keyword) = location.Use switch
         {
             RaceUse.Read => (GSharpInternalNames.RaceAccess.Load, SyntaxKind.InKeyword),
+            RaceUse.ReadVariable => (GSharpInternalNames.RaceAccess.ReadVariable, SyntaxKind.RefKeyword),
             RaceUse.Write when location.IsOutput => (GSharpInternalNames.RaceAccess.WriteOutput, SyntaxKind.OutKeyword),
             RaceUse.Write => (GSharpInternalNames.RaceAccess.WriteReference, SyntaxKind.RefKeyword),
             _ => (GSharpInternalNames.RaceAccess.UpdateReference, SyntaxKind.RefKeyword)

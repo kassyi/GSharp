@@ -90,6 +90,14 @@ public class ManagedRaceAccessPlanTests
     public void Plan_ReceiverThatTheCallReadsOrWritesItself_IsReportedAsAWhole(string name, string expected) =>
         Assert.Equal(expected, Describe(name));
 
+    // A get accessor that may change its receiver gets the variable; the copy of a readonly one is a read of its value
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("MutatingGetterRead", "ReadVariable")]
+    [InlineData("MutatingGetterOnReadOnly", "Read")]
+    public void Plan_MutatingGetter_KeepsTheVariableUnlessItIsReadOnly(string name, string expected) =>
+        Assert.Equal(expected, Describe(name));
+
     // A method that takes the receiver by reference reports itself: a readonly method of a readonly location, any
     // method of a writable one
     [Theory]

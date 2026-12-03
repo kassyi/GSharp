@@ -171,14 +171,15 @@ internal static class ManagedRaceAccess
                 !method.IsReadOnly && IsReadOnlyLocation(model.GetSafeOperation(receiver)) ? RaceUse.Read : RaceUse.None,
             // A property that returns a reference only takes the address of its field
             IPropertySymbol { RefKind: not RefKind.None } => RaceUse.None,
-            IPropertySymbol => GetPropertyUse(access),
+            IPropertySymbol property => GetPropertyUse(access, property, model.GetSafeOperation(receiver)),
             _ => RaceUse.Read
         };
     }
 
     // How the code uses the property that access names: the receiver is written by a set accessor, read and written by
-    // a compound assignment, ++ or --, and read by a get accessor
-    private static RaceUse GetPropertyUse(MemberAccessExpressionSyntax access)
+    // a compound assignment, ++ or --, and read by a get accessor (the variable itself where the accessor may change it)
+    private static RaceUse GetPropertyUse(MemberAccessExpressionSyntax access, IPropertySymbol property,
+        IOperation? receiver)
     {
         SyntaxNode current = access;
         while (current.Parent is ParenthesizedExpressionSyntax parenthesized)
@@ -199,6 +200,9 @@ internal static class ManagedRaceAccess
                 RawKind: (int)SyntaxKind.PostIncrementExpression or (int)SyntaxKind.PostDecrementExpression
             } => RaceUse.Update,
             ArgumentSyntax { Parent: TupleExpressionSyntax tuple } when IsDeconstructionTarget(tuple) => RaceUse.Write,
+            // A get accessor that may change its receiver works on the variable, unless the variable is readonly, where
+            // C# works on a copy
+            _ when property.GetMethod is { IsReadOnly: false } && !IsReadOnlyLocation(receiver) => RaceUse.ReadVariable,
             _ => RaceUse.Read
         };
     }

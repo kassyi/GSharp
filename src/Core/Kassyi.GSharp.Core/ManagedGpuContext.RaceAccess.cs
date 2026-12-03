@@ -171,6 +171,23 @@ public static partial class ManagedGpuContext
     }
 
     /// <summary>
+    /// Reports a read of <paramref name="location"/> and returns the location itself, not its value: the form of the
+    /// receiver of a get accessor that may change it. For generated code only.
+    /// </summary>
+    /// <typeparam name="T">The type of the location.</typeparam>
+    /// <param name="location">The location, which the caller evaluated once.</param>
+    /// <param name="site">The site number of the read.</param>
+    /// <returns>The same location.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static ref T __gsharp_race_read_variable<T>(ref T location, int site)
+        where T : allows ref struct
+    {
+        ReportRead(in location, site);
+        return ref location;
+    }
+
+    /// <summary>
     /// Reports a read and a write of <paramref name="location"/> and returns the location: the form of a compound
     /// assignment, <c>++</c> and <c>--</c>. For generated code only.
     /// </summary>

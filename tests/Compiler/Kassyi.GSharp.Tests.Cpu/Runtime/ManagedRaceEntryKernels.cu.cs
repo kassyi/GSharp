@@ -19,7 +19,7 @@ public struct RaceEntryInner
 }
 
 /// <summary>An element of the arrays of the accessor kernels of <see cref="ManagedRaceEntryKernels"/>.</summary>
-public struct RaceEntryBox
+public partial struct RaceEntryBox
 {
     public int Value;
 
