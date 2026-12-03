@@ -116,7 +116,12 @@ internal static class ManagedRaceAccess
             case AssignmentExpressionSyntax { Right: RefExpressionSyntax } assignment when assignment.Left == current:
                 return RaceUse.None;
             case AssignmentExpressionSyntax assignment when assignment.Left == current:
-                return assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) ? RaceUse.Write : RaceUse.Update;
+                return assignment.Kind() switch
+                {
+                    SyntaxKind.SimpleAssignmentExpression => RaceUse.Write,
+                    SyntaxKind.CoalesceAssignmentExpression => RaceUse.Coalesce,
+                    _ => RaceUse.Update
+                };
             case PrefixUnaryExpressionSyntax
             {
                 RawKind: (int)SyntaxKind.PreIncrementExpression or (int)SyntaxKind.PreDecrementExpression

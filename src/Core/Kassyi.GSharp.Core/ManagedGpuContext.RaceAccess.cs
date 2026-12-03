@@ -189,6 +189,41 @@ public static partial class ManagedGpuContext
     }
 
     /// <summary>
+    /// Reports a read of the target of <c>??=</c>, keeps its address for the report of the write
+    /// (<see cref="__gsharp_race_coalesce_value"/>), and returns the location. For generated code only.
+    /// </summary>
+    /// <typeparam name="T">The type of the location.</typeparam>
+    /// <param name="location">The location, which the caller evaluated once.</param>
+    /// <param name="stage">The address of the location.</param>
+    /// <param name="site">The site number of the access.</param>
+    /// <returns>The same location.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static unsafe ref T __gsharp_race_coalesce_target<T>(ref T location, out nint stage, int site)
+    {
+        ReportRead(in location, site);
+        stage = (nint)Unsafe.AsPointer(ref location);
+        return ref location;
+    }
+
+    /// <summary>
+    /// Reports the write of <c>??=</c> to the location that <paramref name="stage"/> holds, and returns the value. It
+    /// runs only when the value is assigned, which is when the target holds null. For generated code only.
+    /// </summary>
+    /// <typeparam name="T">The type of the location.</typeparam>
+    /// <param name="stage">The address kept by <see cref="__gsharp_race_coalesce_target"/>.</param>
+    /// <param name="value">The value, which the caller evaluated once.</param>
+    /// <param name="site">The site number of the access.</param>
+    /// <returns>The value.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static unsafe T __gsharp_race_coalesce_value<T>(nint stage, T value, int site)
+    {
+        ReportWriteAt((void*)stage, Unsafe.SizeOf<T>(), site);
+        return value;
+    }
+
+    /// <summary>
     /// <c>array[index] = value</c> that reports the write after the value is evaluated, as C# checks the element: the
     /// array and the index first, then the value, then the null and bounds check. For generated code only.
     /// </summary>
@@ -366,10 +401,12 @@ public static partial class ManagedGpuContext
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static unsafe void ReportWrite<T>(ref T location, int site)
-        where T : allows ref struct
+        where T : allows ref struct =>
+        ReportWriteAt(Unsafe.AsPointer(ref location), Unsafe.SizeOf<T>(), site);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static unsafe void ReportWriteAt(void* address, int size, int site)
     {
-        var address = Unsafe.AsPointer(ref location);
-        var size = Unsafe.SizeOf<T>();
         if (ManagedRaceTally.Current is { } tally)
         {
             tally.Record(new ManagedRaceReport(ManagedRaceAccessKind.Write, (nint)address, size, default, 0, 0, false, site));

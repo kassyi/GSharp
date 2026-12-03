@@ -83,6 +83,14 @@ public static partial class ManagedRaceEntryKernels
         (even ? ref a[i] : ref b[i]) += 1;
     }
 
+    // a[i] ??= 7: the element is read by every thread and written only by the threads whose element is null
+    [GpuKernel]
+    public static void CoalesceKernel(int?[] a)
+    {
+        int i = ThreadIndex.X;
+        a[i] ??= 7;
+    }
+
     // The callee reports the read and the write of its ref parameter; the call reports nothing
     [GpuKernel]
     public static void RefParameterKernel(int[] a) => AddOne(ref a[ThreadIndex.X]);

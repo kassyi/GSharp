@@ -122,6 +122,10 @@ RaceAccess:
     WriteOutput: { Value: __gsharp_race_write_out, Managed: ManagedGpuContext.RaceAccess.cs }
     # array[index] = value whose value may throw or write memory: the element is checked after the value, as in C#
     Store: { Value: __gsharp_race_store, Managed: ManagedGpuContext.RaceAccess.cs }
+    # target ??= value: the target is staged and read (CoalesceTarget), the write is reported when the value is assigned
+    # (CoalesceValue, which runs only then); the address is kept in a local StagePrefix<n>
+    CoalesceTarget: { Value: __gsharp_race_coalesce_target, Managed: ManagedGpuContext.RaceAccess.cs }
+    CoalesceValue: { Value: __gsharp_race_coalesce_value, Managed: ManagedGpuContext.RaceAccess.cs }
     AtomicReference: { Value: __gsharp_race_atomic_ref, Managed: ManagedGpuContext.RaceAccess.cs }
     # An atomic operation with operands: the location is staged (out into a local StagePrefix<n>), each operand is
     # evaluated, the last one reports. A compare-and-swap keeps its first operand (out into FirstPrefix<n>).

@@ -122,6 +122,11 @@ internal sealed partial class ManagedExecutionRewriter(
     public override SyntaxNode? VisitAssignmentExpression(AssignmentExpressionSyntax node)
     {
         var visited = base.VisitAssignmentExpression(node);
+        if (_coalesceAssignments.Count > 0)
+        {
+            visited = WrapCoalesceValue(node, visited);
+        }
+
         if (_orderedStores.Count > 0 && WrapOrderedStore(node, visited) is { } stored && stored != visited)
         {
             return stored;

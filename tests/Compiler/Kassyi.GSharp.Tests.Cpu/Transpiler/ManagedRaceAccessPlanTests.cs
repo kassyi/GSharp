@@ -77,6 +77,12 @@ public class ManagedRaceAccessPlanTests
     public void Plan_CompoundAssignmentAndStep_IsOneUpdate(string name, string expected) =>
         Assert.Equal(expected, Describe(name));
 
+    // ??= always reads its target and writes it only when it assigns
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_CoalesceAssignmentOfAnElement_IsOneCoalesce() =>
+        Assert.Equal("Coalesce", Describe("CoalesceElement"));
+
     // An out parameter may not be assigned yet, so it is not passed by ref
     [Fact]
     [Scenario(TestScenario.Boundary)]

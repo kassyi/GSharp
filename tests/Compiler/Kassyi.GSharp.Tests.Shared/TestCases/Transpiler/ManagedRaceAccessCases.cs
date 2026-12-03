@@ -127,6 +127,8 @@ public static unsafe class Accesses
         return v;
     }
 
+    public static void CoalesceElement(int?[] a, int i, int v) => a[i] ??= v;
+
     public static void RefConditionalUpdate(int[] a, int[] b, bool c, int i) => (c ? ref a[i] : ref b[i]) += 2;
 
     public static void ElementWithWritingValue(int[] a, int i) => a[i] = Bump(a);

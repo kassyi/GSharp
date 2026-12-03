@@ -13,7 +13,12 @@ internal enum RaceUse
     Write,
 
     /// <summary>The location is read and written (a compound assignment, <c>++</c>, <c>--</c>).</summary>
-    Update
+    Update,
+
+    /// <summary>
+    /// The location is the target of <c>??=</c>: it is always read, and written only when the value is assigned.
+    /// </summary>
+    Coalesce
 }
 
 /// <summary>

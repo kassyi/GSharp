@@ -21,6 +21,10 @@ internal sealed partial class ManagedExecutionRewriter
 
     private readonly List<RaceSiteEntry> _raceSites = [];
 
+    // The ??= assignments whose target reports its read when it is evaluated and its write when the value is assigned:
+    // the site number, the type of the target and the local that holds the address, by assignment
+    private readonly Dictionary<SyntaxNode, (int Site, ITypeSymbol Type, string Stage)> _coalesceAssignments = [];
+
     // The simple assignments whose element is stored together with its value (RaceLocationPlan.OrderedStore): the site
     // number and the type of the element, by assignment
     private readonly Dictionary<SyntaxNode, (int Site, ITypeSymbol Type, SpecialType IndexType)> _orderedStores = [];
@@ -160,6 +164,11 @@ internal sealed partial class ManagedExecutionRewriter
             return visited;
         }
 
+        if (location.Use == RaceUse.Coalesce)
+        {
+            return WrapCoalesceTarget(node, expression, location, report.Site);
+        }
+
         // <function>([in|ref] <location>, <site>)
         var (name, keyword) = location.Use switch
         {
@@ -178,6 +187,50 @@ internal sealed partial class ManagedExecutionRewriter
                 ]))
             ),
             node);
+    }
+
+    // <target> ??= <value> reports the read when the target is evaluated and the write only when the value is assigned:
+    // <coalesce target>(ref <target>, out var <stage>, <site>) ??= <coalesce value><<type>>(<stage>, <value>, <site>)
+    private SyntaxNode WrapCoalesceTarget(SyntaxNode node, ExpressionSyntax target, RaceLocationPlan location, int site)
+    {
+        var assignment = node.Parent;
+        while (assignment is ParenthesizedExpressionSyntax)
+        {
+            assignment = assignment.Parent;
+        }
+
+        var stage = GSharpInternalNames.RaceAccess.StagePrefix + site.ToString(CultureInfo.InvariantCulture);
+        if (assignment is not null)
+        {
+            _coalesceAssignments[assignment] = (site, location.Type, stage);
+        }
+
+        return WithOriginalTrivia(
+            CallRace(
+                GSharpInternalNames.RaceAccess.CoalesceTarget,
+                ByReference(ParenthesizeConditional(target.WithoutTrivia())),
+                DeclareOut(stage),
+                SyntaxFactory.Argument(CreateSite(site))),
+            node);
+    }
+
+    // The value of a ??= whose target is staged (WrapCoalesceTarget), which reports the write when it is evaluated
+    private SyntaxNode? WrapCoalesceValue(AssignmentExpressionSyntax original, SyntaxNode? visited)
+    {
+        if (!_coalesceAssignments.TryGetValue(original, out var staged) ||
+            visited is not AssignmentExpressionSyntax rewritten)
+        {
+            return visited;
+        }
+
+        _coalesceAssignments.Remove(original);
+
+        var value = CallRace(
+            CreateGenericName(GSharpInternalNames.RaceAccess.CoalesceValue, staged.Type.ToCsharpTypeSyntax()),
+            SyntaxFactory.Argument(SyntaxFactory.IdentifierName(staged.Stage)),
+            SyntaxFactory.Argument(rewritten.Right.WithoutTrivia()),
+            SyntaxFactory.Argument(CreateSite(staged.Site)));
+        return rewritten.WithRight(value.WithTriviaFrom(rewritten.Right));
     }
 
     // A ref conditional is written in parentheses where it follows ref, in or out: ref (c ? ref a[i] : ref b[i])

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Kassyi.GSharp.Core;
 using Kassyi.GSharp.Runtime.Aot;
@@ -119,6 +120,38 @@ public class ManagedRaceEntryTests
         {
             handleA.Free();
             handleB.Free();
+        }
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void CoalesceKernel_AssignmentOfNullElementsOnly_WritesOnlyWhereItAssigns()
+    {
+        // The even elements are null: the kernel assigns them, and only they are written
+        var a = new int?[Threads];
+        for (var i = 1; i < Threads; i += 2)
+        {
+            a[i] = 1;
+        }
+
+        var handle = GCHandle.Alloc(a, GCHandleType.Pinned);
+        try
+        {
+            var capture = Run(() => ManagedRaceEntryKernels.LaunchCoalesceKernel(a, blockDimX: Threads));
+
+            var element = Unsafe.SizeOf<int?>();
+            var start = handle.AddrOfPinnedObject();
+            Assert.Equal(
+                Enumerable.Range(0, Threads).Select(i => start + (i * element)).ToArray(),
+                Addresses(capture, ManagedRaceAccessKind.Read));
+            Assert.Equal(
+                Enumerable.Range(0, Threads / 2).Select(i => start + (2 * i * element)).ToArray(),
+                Addresses(capture, ManagedRaceAccessKind.Write));
+            Assert.All(a, static value => Assert.True(value.HasValue));
+        }
+        finally
+        {
+            handle.Free();
         }
     }
 
