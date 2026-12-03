@@ -1,0 +1,175 @@
+#nullable enable
+using System;
+using Kassyi.GSharp.Core;
+
+namespace Kassyi.GSharp.Tests.Shared.Differential;
+
+/// <summary>
+/// Kernels that assign an array a struct argument holds: to a <c>ref</c> / <c>out</c> array parameter, or to an array
+/// field of a struct the caller sees afterwards (a <c>ref</c> struct, or an element of an array of structs). Every
+/// kernel runs on one thread.
+/// </summary>
+public static partial class StructHeldArrayDifferentialKernels
+{
+    /// <summary>Assigns an array that a struct inside a struct argument holds.</summary>
+    [GpuKernel]
+    public static void AssignNestedHeldKernel(ref int[] a, HeldArrayOuter outer)
+    {
+        a = outer.Inner.Items;
+    }
+
+    /// <summary>Assigns the array that element 1 of an array of structs holds.</summary>
+    [GpuKernel]
+    public static void AssignElementHeldKernel(ref int[] a, HeldArrayPair[] pairs)
+    {
+        a = pairs[1].Items;
+    }
+
+    /// <summary>Assigns elements 1 and 2 of an array that a struct argument holds, as a span.</summary>
+    [GpuKernel]
+    public static void AssignHeldSliceKernel(ref Span<int> a, HeldArrayPair pair)
+    {
+        a = pair.Items.AsSpan(1, 2);
+    }
+
+    /// <summary>Assigns elements 1 and 2 of an array that a struct argument holds, as a segment.</summary>
+    [GpuKernel]
+    public static void AssignHeldSegmentKernel(ref ArraySegment<int> a, HeldArrayPair pair)
+    {
+        ArraySegment<int> whole = pair.Items;
+        a = whole.Slice(1, 2);
+    }
+
+    /// <summary>The <c>out</c> parameter gets the second array the struct holds.</summary>
+    [GpuKernel]
+    public static void PickHeldKernel(HeldArrayPair pair, out int[] picked)
+    {
+        picked = pair.Other;
+    }
+
+    /// <summary>Assigns <paramref name="other"/> to the field.</summary>
+    [GpuKernel]
+    public static void AssignFieldKernel(ref HeldArrayPair pair, int[] other)
+    {
+        pair.Items = other;
+    }
+
+    /// <summary>Writes the field's array, assigns <paramref name="other"/> to the field, then writes it again.</summary>
+    [GpuKernel]
+    public static void WriteThenAssignFieldKernel(ref HeldArrayPair pair, int[] other)
+    {
+        pair.Items[0] = 7;
+        pair.Items = other;
+        pair.Items[0] = 8;
+    }
+
+    /// <summary>Swaps the two fields, then adds 10 to element 0 of the first and 20 to element 0 of the second.</summary>
+    [GpuKernel]
+    public static void SwapFieldsKernel(ref HeldArrayPair pair)
+    {
+        int[] items = pair.Items;
+        pair.Items = pair.Other;
+        pair.Other = items;
+        pair.Items[0] += 10;
+        pair.Other[0] += 20;
+    }
+
+    /// <summary>Assigns to the field an array that another struct argument holds.</summary>
+    [GpuKernel]
+    public static void AssignFieldFromStructKernel(ref HeldArrayPair pair, HeldArrayPair source)
+    {
+        pair.Items = source.Other;
+    }
+
+    /// <summary>Assigns <paramref name="other"/> to a field of a struct inside the struct.</summary>
+    [GpuKernel]
+    public static void AssignNestedFieldKernel(ref HeldArrayOuter outer, int[] other)
+    {
+        outer.Inner.Items = other;
+    }
+
+    /// <summary>Assigns <paramref name="other"/> to the field of element 0 of an array of structs.</summary>
+    [GpuKernel]
+    public static void AssignElementFieldKernel(HeldArrayPair[] pairs, int[] other)
+    {
+        pairs[0].Items = other;
+    }
+
+    /// <summary>Writes through the held array of structs, then assigns <paramref name="other"/> to the field.</summary>
+    [GpuKernel]
+    public static void AssignConvertedFieldKernel(ref HeldPairList list, HeldArrayPair[] other)
+    {
+        list.Pairs[0].Items[0] = 5;
+        list.Pairs = other;
+    }
+
+    /// <summary>Assigns <paramref name="other"/> to the field of a struct passed by value and reads it back.</summary>
+    [GpuKernel]
+    public static void AssignByValueFieldKernel(HeldArrayPair pair, int[] other, int[] o)
+    {
+        pair.Items = other;
+        o[0] = pair.Items[0];
+    }
+
+    /// <summary>
+    /// Assigns <paramref name="other"/> to the field, then reads <paramref name="items"/>, which is the field when the
+    /// caller passes <c>ref pair.Items</c>.
+    /// </summary>
+    [GpuKernel]
+    public static void AssignFieldReadItemsKernel(ref HeldArrayPair pair, ref int[] items, int[] other, int[] o)
+    {
+        pair.Items = other;
+        o[0] = items[0];
+    }
+
+    /// <summary>
+    /// Assigns <paramref name="other"/> to <paramref name="items"/>, then reads the field, which is
+    /// <paramref name="items"/> when the caller passes <c>ref pair.Items</c>.
+    /// </summary>
+    [GpuKernel]
+    public static void AssignItemsReadFieldKernel(ref HeldArrayPair pair, ref int[] items, int[] other, int[] o)
+    {
+        items = other;
+        o[0] = pair.Items[0];
+    }
+
+    /// <summary>Assigns <paramref name="other"/> to the field of a struct inside the struct, then reads <paramref name="items"/>.</summary>
+    [GpuKernel]
+    public static void AssignNestedFieldReadItemsKernel(ref HeldArrayOuter outer, ref int[] items, int[] other,
+        int[] o)
+    {
+        outer.Inner.Items = other;
+        o[0] = items[0];
+    }
+
+    /// <summary>Assigns <paramref name="other"/> to the field, then every thread stops when <paramref name="fail"/> is not 0.</summary>
+    [GpuKernel]
+    public static void AssignFieldThenStopKernel(ref HeldArrayPair pair, int[] other, int fail)
+    {
+        pair.Items = other;
+        if (fail != 0)
+        {
+            throw new InvalidOperationException("assigned, then stopped");
+        }
+    }
+}
+
+/// <summary>A struct argument that holds two arrays.</summary>
+public struct HeldArrayPair
+{
+    public int[] Items;
+    public int[] Other;
+}
+
+/// <summary>A struct that holds a <see cref="HeldArrayPair"/> and an array of another element type.</summary>
+public struct HeldArrayOuter
+{
+    public float[] Floats;
+    public HeldArrayPair Inner;
+}
+
+/// <summary>A struct that holds an array of structs that hold arrays (elements the launchers convert).</summary>
+public struct HeldPairList
+{
+    public HeldArrayPair[] Pairs;
+}
