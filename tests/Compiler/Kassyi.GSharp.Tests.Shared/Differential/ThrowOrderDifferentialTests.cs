@@ -17,8 +17,8 @@ namespace Kassyi.GSharp.Tests.Shared.Differential;
 /// The null check is exercised on every path. An index out of range orders the same way in C# (a simple assignment
 /// checks the bounds of its element when it stores, after a right side that throws or writes; a compound assignment and
 /// a deconstruction before the right side): the cases of an index out of range are checked on the managed path, and the
-/// native path does not check bounds yet (#718 (array and span bounds and similar are not checked as in C#)), so
-/// they are listed there as known divergences.
+/// native and CUDA release paths do not check bounds yet (#718 (array and span bounds and similar are not checked as
+/// in C#)), so they are listed there as known divergences.
 /// </remarks>
 [Category(TestCategory.Differential)]
 [TestTarget(ExecutionTarget.GpuExecution)]

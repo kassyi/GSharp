@@ -230,7 +230,7 @@ public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__UsingFai
 {
 if (initFail != 0)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref source[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Core__UsingFailureKernels__CheckedId) = global::System.MemoryExtensions.AsSpan(source, initFail).Length;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(source, 0, global::System.MemoryExtensions.AsSpan(source, initFail).Length, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Core__UsingFailureKernels__CheckedId);
 }
 
 return id;

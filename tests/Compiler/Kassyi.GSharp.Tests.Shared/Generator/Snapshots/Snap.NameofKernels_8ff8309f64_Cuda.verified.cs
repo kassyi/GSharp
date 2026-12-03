@@ -83,7 +83,7 @@ public partial class NameofKernels
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__AddNameLength(int t, int[] inputs, int[] r)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[t], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__AddNameLength) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inputs[t], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__AddNameLength + 1) + "NameofKernels".Length;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, t, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inputs[t], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__AddNameLength + 1) + "NameofKernels".Length, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__AddNameLength);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__AddNameLength = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {

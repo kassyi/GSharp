@@ -205,6 +205,18 @@ new global::Kassyi.GSharp.Core.ManagedRaceSite("AssignmentFormsDifferentialKerne
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__TryHalf = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__TryHalf);
 
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Bump(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffScaled s)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Bump).Value = 100;
+return 1;
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Bump = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AssignmentFormsDifferentialKernels.cs", 401, 9, "Bump", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Bump = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Bump);
+
 }
 }
 

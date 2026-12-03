@@ -129,7 +129,7 @@ public partial class UsingDisposalKernels
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__UsingDisposalKernels__Note(int[] log, int value)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref log[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__UsingDisposalKernels__Note) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in log[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__UsingDisposalKernels__Note + 1) + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(log, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in log[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__UsingDisposalKernels__Note + 1) + 1, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__UsingDisposalKernels__Note);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref log[global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in log[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__UsingDisposalKernels__Note + 3)], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__UsingDisposalKernels__Note + 2) = value;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__UsingDisposalKernels__Note = new global::Kassyi.GSharp.Core.ManagedRaceSite[]

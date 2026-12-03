@@ -20,19 +20,19 @@
 - issue: 718
   title: "[Bug]: Array and span bounds, integer division by zero, Nullable.Value, Math.Clamp and Math.Abs(MinValue) are not checked as in C#"
   entries:
-    # The native path does not check the bounds of an array element: it throws no exception, or the division by zero of
+    # The native and CUDA release paths do not check the bounds of an array element: they throw no exception, or the division by zero of
     # the value, where C# throws IndexOutOfRangeException (the managed path matches the oracle)
     - case: ThrowOrderDifferentialKernels.OutOfRangeElementThenAssignedCallKernel
-      paths: [Native]
+      paths: [Native, Cuda]
       columns: [$exception]
     - case: ThrowOrderDifferentialKernels.OutOfRangeElementThenCompoundCallKernel
-      paths: [Native]
+      paths: [Native, Cuda]
       columns: [$exception]
     - case: ThrowOrderDifferentialKernels.OutOfRangeDeconstructionThenCallKernel
-      paths: [Native]
+      paths: [Native, Cuda]
       columns: [$exception]
     - case: ThrowOrderDifferentialKernels.OutOfRangeDeconstructionThenDivisionKernel
-      paths: [Native]
+      paths: [Native, Cuda]
       columns: [$exception]
     # Span, Slice, ArraySegment, Memory and InlineArray bounds and the bounds-check elimination guards on native
     - case: BoundsAndMemoryDifferentialKernels.SpanCanaryIndexBoundsKernel

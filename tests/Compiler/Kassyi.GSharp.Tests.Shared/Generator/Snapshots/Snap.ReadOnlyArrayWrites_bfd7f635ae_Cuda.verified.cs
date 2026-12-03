@@ -107,7 +107,7 @@ public partial class ReadOnlyArrayWriteKernels
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static void __gsharp_managed_Kassyi__GSharp__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__WriteSecond(uint[] first, uint[] second)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref second[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__WriteSecond) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in first[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__WriteSecond + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(second, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in first[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__WriteSecond + 1), __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__WriteSecond);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__WriteSecond = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {

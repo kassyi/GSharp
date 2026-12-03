@@ -150,7 +150,7 @@ uint __gsharp_gsl_s_0 = global::Kassyi.GSharp.Core.ManagedGpuContext.GridStrideS
 for (uint __gsharp_gsl_0 = global::Kassyi.GSharp.Core.ManagedGpuContext.GridStrideStart(); __gsharp_gsl_0 < __gsharp_gsl_n_0; __gsharp_gsl_0 += __gsharp_gsl_s_0)
 {
 int __gsharp_unroll_0 = (int)__gsharp_gsl_0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[__gsharp_unroll_0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__DoubleStrided) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in input[__gsharp_unroll_0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__DoubleStrided + 1) * 2;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(dst, __gsharp_unroll_0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in input[__gsharp_unroll_0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__DoubleStrided + 1) * 2, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__DoubleStrided);
 }
 }
 #pragma warning restore CS8602
