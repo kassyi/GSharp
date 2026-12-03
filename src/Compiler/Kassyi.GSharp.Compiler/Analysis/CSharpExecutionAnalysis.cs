@@ -140,7 +140,7 @@ internal static class CSharpExecutionAnalysis
         {
             case InvocationExpressionSyntax invocation when model.GetSymbol(invocation) is IMethodSymbol callee:
                 return NeedsOtherThreads(SyncIntrinsicClassifier.Classify(callee))
-                    ? $"{callee.ContainingType.Name}.{callee.Name}(){OneThreadAtATime}"
+                    ? $"{ExtensionBlocks.GetHostTypeName(callee)}.{callee.Name}(){OneThreadAtATime}"
                     : FindGeneratedMeaning(node, model);
             case AssignmentExpressionSyntax:
                 return FindGeneratedMeaning(node, model);
@@ -187,7 +187,7 @@ internal static class CSharpExecutionAnalysis
         }
 
         var traits = imported.Record.Traits;
-        var name = $"{method.ContainingType.Name}.{method.Name}()";
+        var name = $"{ExtensionBlocks.GetHostTypeName(method)}.{method.Name}()";
         if (traits.Suspends || traits.ReachesBlockBarrier || traits.ReachesArrivalBarrier)
         {
             return $"{name} of another assembly, which reaches a barrier or a warp collective{OneThreadAtATime}";
