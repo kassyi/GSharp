@@ -17,6 +17,7 @@ import {
 } from "./constants.ts";
 import { describeOutlook, describeWaitFor } from "./client-commands.ts";
 import { OlderSchedulerHint, delay } from "./client-connect.ts";
+import { commandMarker, markerJobId } from "./command-marker.ts";
 import { commandEnd, type RunHost } from "./client-run-host.ts";
 import type { RunOptions } from "./client.ts";
 import { environmentHash, VolatileEnv, type EnvironmentHash } from "./environment-hash.ts";
@@ -95,6 +96,8 @@ export class QueuedRun {
   private state: "waiting" | "running" | "done" = "waiting";
   private child: ChildProcess | null = null;
   private jobId = 0;
+  /** The marker that the command carries in its environment (command-marker.ts), set when the job is granted. */
+  private mark: string | undefined;
   private spawnedAt = 0;
   private socket: net.Socket | null = null;
   /** The root of the worktree the job runs in, the scheduler's round-robin key; resolved at the first registration. */
@@ -284,7 +287,7 @@ export class QueuedRun {
         running.once("close", () => this.finish(code));
         return;
       }
-      this.host.stop(this.child, false);
+      this.host.stop(this.child, false, this.mark);
       this.finish(code);
     };
   }
@@ -385,6 +388,9 @@ export class QueuedRun {
     this.jobId = numberField(granted, "id", this.jobId);
     const jobId = this.jobId;
     const remoteName = remoteField(granted);
+    // Kept from the grant: a re-registration after a scheduler restart may give the job another id, and the command that
+    // runs carries the marker of the id it was granted with. A remote command runs on the worker: nothing to look for.
+    this.mark = remoteName === undefined ? commandMarker(options.port, markerJobId(jobId)) : undefined;
     if (options.remote === true && remoteName === undefined) {
       this.starting = false;
       prefix("--remote requested, but the scheduler granted a local slot without a remote worker; refusing");
@@ -649,7 +655,7 @@ export class QueuedRun {
     const running = this.child;
     if (running !== null && running.exitCode === null && running.signalCode === null) {
       setTimeout(() => this.finish(CancelledExitCode, false, true), 10000).unref(); // a command that does not stop
-      this.host.stop(running, this.gpuTurn);
+      this.host.stop(running, this.gpuTurn, this.mark);
     } else if (this.abortController !== null) {
       setTimeout(() => this.finish(CancelledExitCode, false, true), 10000).unref();
     }

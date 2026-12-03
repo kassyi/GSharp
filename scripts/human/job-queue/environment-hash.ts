@@ -3,7 +3,14 @@
 // their values (which never leave the client).
 
 import { createHash } from "node:crypto";
-import { CommandVariable, CpusVariable, JobVariable, MsbuildArgsVariable, TurnVariable } from "./constants.ts";
+import {
+  CommandVariable,
+  CpusVariable,
+  JobVariable,
+  MarkVariable,
+  MsbuildArgsVariable,
+  TurnVariable,
+} from "./constants.ts";
 
 /**
  * Variables whose values differ from run to run by nature, left out of the hash: the terminal's session and the
@@ -18,6 +25,7 @@ export const VolatileEnv: readonly string[] = [
   "SHLVL",
   "_",
   JobVariable,
+  MarkVariable,
   CpusVariable,
   TurnVariable,
   CommandVariable,

@@ -20,6 +20,7 @@ import { ResourceChecks } from "./resource-checks.ts";
 import { JobServerChecks, JobStateChecks } from "./server-job-checks.ts";
 import { ProbeChecks } from "./server-probe-checks.ts";
 import { SharedServerChecks } from "./server-shared-checks.ts";
+import { checkCancelLeavesNothing } from "./self-test-cancel.ts";
 import { ClientChecks } from "./self-test-client.ts";
 import { ShareClientChecks } from "./client-share-checks.ts";
 import { ProcessTable } from "./system.ts";
@@ -624,6 +625,11 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
       //     pause --until-idle waits for the running jobs, resume grants.
       fixture.part = "part 16 (checkPause)";
       await checkPause(fixture, port + 20);
+
+      // 17. A cancel leaves no process of the command: msys and WSL processes that taskkill /T loses, a Unix command
+      //     that ignores SIGTERM, a setsid grandchild; the marker of one job never reaches another.
+      fixture.part = "part 17 (checkCancelLeavesNothing)";
+      await checkCancelLeavesNothing(fixture, port + 22);
     } catch (error) {
       process.stderr.write(`${fixture.part} failed\n${fixture.schedulerLogTail()}`);
       throw error;

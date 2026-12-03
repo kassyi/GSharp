@@ -4,7 +4,8 @@
 import * as path from "node:path";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { createRequire } from "node:module";
-import { StateDirectoryVariable } from "./constants.ts";
+import { KillGraceMs, StateDirectoryVariable } from "./constants.ts";
+import { findMarkedProcesses, stopMarkedWindows } from "./command-marker.ts";
 import { errorCode, errorMessage } from "./history.ts";
 import type { MainCheckoutModule, ProcessEntry, ProcessLivenessModule } from "./lib/types.ts";
 
@@ -127,13 +128,24 @@ export class ProcessTable {
     return !isGone(target);
   }
 
-  /** Stops a process and everything it started (Unix: its process group, which the command leads). */
-  static killTree(pid: number | undefined): void {
+  /** Escalations to SIGKILL that killTree scheduled and that have not run yet (Unix). */
+  private static readonly escalations = new Set<Promise<void>>();
+
+  /**
+   * Stops a process and everything it started (Unix: its process group, which the command leads). With the `marker` of
+   * its job (command-marker.ts) it also stops the processes that left the tree: on Windows the msys and WSL processes
+   * that taskkill /T does not reach, on Linux the ones that called setsid. Unix: SIGTERM first, SIGKILL for what is
+   * left after KillGraceMs (see `settled`).
+   */
+  static killTree(pid: number | undefined, marker?: string): void {
     if (pid === undefined || !Number.isInteger(pid) || pid <= 0) {
       return;
     }
     if (process.platform === "win32") {
       spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { stdio: "ignore", windowsHide: true });
+      if (marker !== undefined) {
+        ProcessTable.killMarked(marker);
+      }
       return;
     }
     try {
@@ -143,11 +155,70 @@ export class ProcessTable {
         prefix(`could not stop the command's process group ${pid}: ${errorMessage(error)}`);
       }
     }
+    if (marker !== undefined) {
+      // Outside the group the SIGTERM did not reach them, and nothing waits for them: no grace
+      ProcessTable.killMarkedProcesses(findMarkedProcesses(marker).filter((found) => found.pgid !== pid));
+    }
+    const escalation = new Promise<void>((resolve) => {
+      setTimeout(() => {
+        ProcessTable.escalate(pid, marker);
+        resolve();
+      }, KillGraceMs);
+    });
+    ProcessTable.escalations.add(escalation);
+    void escalation.then(() => ProcessTable.escalations.delete(escalation));
   }
 
-  static killChild(child: ChildProcess | null): void {
+  /** Stops every process that carries the marker of a job, whether or not it is in the command's process tree. */
+  static killMarked(marker: string): void {
+    if (process.platform === "win32") {
+      const stopped = stopMarkedWindows(marker, prefix);
+      if (stopped > 0) {
+        prefix(`stopped ${stopped} process(es) of the command that its process tree did not lead to`);
+      }
+      return;
+    }
+    ProcessTable.killMarkedProcesses(findMarkedProcesses(marker));
+  }
+
+  /** Resolves once every SIGKILL escalation that killTree scheduled has run; a process that ends meanwhile waits for it. */
+  static settled(): Promise<void> {
+    return Promise.all([...ProcessTable.escalations]).then(() => undefined);
+  }
+
+  /** Unix: after the grace, SIGKILL for the group that is still alive and for the marked processes left. */
+  private static escalate(pid: number, marker: string | undefined): void {
+    if (ProcessTable.isGroupAlive(pid)) {
+      prefix(`the command's process group ${pid} ignored SIGTERM for ${KillGraceMs} ms; sending SIGKILL`);
+      ProcessTable.signal(-pid, "SIGKILL");
+    }
+    if (marker !== undefined) {
+      ProcessTable.killMarkedProcesses(findMarkedProcesses(marker));
+    }
+  }
+
+  private static killMarkedProcesses(found: readonly { pid: number }[]): void {
+    for (const { pid } of found) {
+      ProcessTable.signal(pid, "SIGKILL");
+    }
+    if (found.length > 0) {
+      prefix(`stopped ${found.length} process(es) of the command that its process group did not hold`);
+    }
+  }
+
+  private static signal(target: number, signal: NodeJS.Signals): void {
+    try {
+      process.kill(target, signal);
+    } catch (error) {
+      if (errorCode(error) !== "ESRCH") {
+        prefix(`could not send ${signal} to ${target}: ${errorMessage(error)}`);
+      }
+    }
+  }
+
+  static killChild(child: ChildProcess | null, marker?: string): void {
     if (child !== null && child.exitCode === null) {
-      ProcessTable.killTree(child.pid);
+      ProcessTable.killTree(child.pid, marker);
     }
   }
 }

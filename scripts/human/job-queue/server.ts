@@ -16,6 +16,7 @@ import {
   UnknownTypicalMs,
   type Policy,
 } from "./constants.ts";
+import { commandMarker } from "./command-marker.ts";
 import { loadConfig, type QueueConfig } from "./config.ts";
 import { differingNames } from "./environment-hash.ts";
 import type { EstimateLevel } from "./estimate-fallback.ts";
@@ -611,7 +612,16 @@ export class JobServer {
     requested = cancelTargets(requested, this.scheduler.running.concat(this.scheduler.waiting));
     const orphans = requested.filter((job) => job.connection === null && job.phase === "running");
     const live = await commandProcesses(orphans);
-    orphans.forEach((_, index) => (live[index] ?? []).forEach(ProcessTable.killTree));
+    orphans.forEach((job, index) => {
+      // The command's own processes, and the ones that left its tree, found by the marker its job gave it (a holder
+      // carries the marker of the --gpu turn it runs for). One search per job: a Windows search takes a second or so.
+      const marker = commandMarker(this.options.port, job.turn ?? job.id);
+      const roots = live[index] ?? [];
+      if (roots.length === 0) {
+        ProcessTable.killMarked(marker);
+      }
+      roots.forEach((pid, at) => ProcessTable.killTree(pid, at === 0 ? marker : undefined));
+    });
     // A job that ended meanwhile has no record; a provisional one has no command left to stop
     const jobs = requested.filter(
       (job) => this.records.get(job.id) === job && (job.phase === "running" || job.phase === "waiting"),

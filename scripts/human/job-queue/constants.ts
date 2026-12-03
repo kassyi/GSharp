@@ -62,6 +62,15 @@ export const KeptOutcomes = 500; // the outcomes of ended jobs kept for --after 
 export const ClientGraceMs = 60 * 1000;
 
 export const JobVariable = "GSHARP_JOB_QUEUE_JOB";
+/**
+ * In the environment of every process of a queued command: `<scheduler port>:<job id>`. A cancel finds the processes
+ * that left the process tree (msys forks, WSL, setsid) by this exact entry (command-marker.ts).
+ */
+export const MarkVariable = "GSHARP_JOB_QUEUE_MARK";
+/** Unix: a command that ignores SIGTERM gets SIGKILL for its process group after this long. */
+export const KillGraceMs = 2000;
+/** The longest a search for marked processes may take in one step (Git Bash, one WSL distribution). */
+export const SweepTimeoutMs = 15000;
 export const InGpuLockVariable = "GSHARP_JOB_QUEUE_IN_GPU_LOCK";
 /**
  * The id of the --gpu run whose turn started gpu-lock.js: the GPU holder that its command registers names it, so that a

@@ -26,16 +26,20 @@ import { ProcessTable, prefix } from "./system.ts";
 
 /**
  * Windows: stops the process trees that `parent` started, and not `parent` itself; falls back to the whole tree when
- * the processes cannot be read or `parent` started nothing yet.
+ * the processes cannot be read or `parent` started nothing yet. The processes that carry `marker` go too: gpu-lock.js
+ * does not carry it, so it still releases its lock and ends.
  */
-async function stopUnder(parent: ChildProcess): Promise<void> {
+async function stopUnder(parent: ChildProcess, marker: string | undefined): Promise<void> {
   const table = await ProcessTable.query();
   const children = table === null ? [] : table.childrenOf(parent.pid);
   if (children.length === 0) {
-    ProcessTable.killChild(parent);
+    ProcessTable.killChild(parent, marker);
     return;
   }
-  children.forEach(ProcessTable.killTree);
+  children.forEach((child) => ProcessTable.killTree(child));
+  if (marker !== undefined) {
+    ProcessTable.killMarked(marker);
+  }
 }
 
 /**
@@ -148,8 +152,11 @@ export interface RunHost {
     mode: ShareMode,
     onChild: (child: ChildProcess) => void,
   ): Promise<ShellResult>;
-  /** Stops the command: what runs under gpu-lock.js when `underGpuLock` (Windows), else the whole tree. */
-  stop(child: ChildProcess | null, underGpuLock: boolean): void;
+  /**
+   * Stops the command: what runs under gpu-lock.js when `underGpuLock` (Windows), else the whole tree; with the
+   * command's `marker` also the processes that left the tree.
+   */
+  stop(child: ChildProcess | null, underGpuLock: boolean, marker?: string): void;
   /** Ends the process (process.exit); a fake records the code and returns. */
   exit(code: number): void;
   onSignal(signal: NodeJS.Signals, handler: () => void): void;
@@ -204,18 +211,19 @@ export class ProcessRunHost implements RunHost {
     return runGpuLocked(this.options, weight, turn, mode, onChild);
   }
 
-  stop(child: ChildProcess | null, underGpuLock: boolean): void {
+  stop(child: ChildProcess | null, underGpuLock: boolean, marker?: string): void {
     if (underGpuLock && process.platform === "win32" && child !== null) {
       // Stop what runs under gpu-lock.js, not gpu-lock.js itself (taskkill /F would leave its lock behind): it then
       // releases the lock and ends
-      void stopUnder(child);
+      void stopUnder(child, marker);
     } else {
-      ProcessTable.killChild(child);
+      ProcessTable.killChild(child, marker);
     }
   }
 
   exit(code: number): void {
-    process.exit(code);
+    // A SIGKILL that a stop scheduled (Unix: the command ignored SIGTERM) is sent first
+    void ProcessTable.settled().then(() => process.exit(code));
   }
 
   onSignal(signal: NodeJS.Signals, handler: () => void): void {
