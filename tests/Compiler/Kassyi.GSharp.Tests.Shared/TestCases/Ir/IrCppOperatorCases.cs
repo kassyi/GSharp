@@ -11,6 +11,17 @@ public struct Money
     public static Money operator -(Money a) => a;
 }
 
+public struct Flag
+{
+    public bool On;
+
+    public static Flag operator &(Flag a, Flag b) => a;
+
+    public static bool operator true(Flag a) => a.On;
+
+    public static bool operator false(Flag a) => !a.On;
+}
+
 // Plain methods, each with the one expression a test of the C++ writer looks at
 public static class Operators
 {
@@ -18,6 +29,13 @@ public static class Operators
     public static ulong ShiftULong(ulong v, int y) { ulong s = v << y; return s; }
     public static uint ShiftOutOfRange(uint u) { uint s = u << 33; return s; }
     public static int ShiftInt(int x) { int s = x << 33; return s; }
+    public static int UnsignedShiftInt(int x, int y) { int s = x >>> y; return s; }
+    public static int UnsignedShiftIntConstant(int x) { int s = x >>> 3; return s; }
+    public static uint UnsignedShiftUInt(uint u, int y) { uint s = u >>> y; return s; }
+    public static uint UnsignedShiftUIntConstant(uint u) { uint s = u >>> 40; return s; }
+    public static uint ShiftLoose(uint u, int a, int b) { uint s = u << (a | b); return s; }
+    public static long NegatedLongBoundary() { long m = -2147483648L; return m; }
+    public static Flag UserDefinedLogical(Flag a, Flag b) { Flag s = a && b; return s; }
     public static int FoldedShift() { int s = 3 << 33; return s; }
     public static long MixedUnsigned(uint u, int i) { long s = u + i; return s; }
     public static float FloatRemainder(float f) { float s = f % 2.5f; return s; }

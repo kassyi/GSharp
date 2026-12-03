@@ -303,6 +303,87 @@ public class IrCppOperatorWriterTests
         Assert.Throws<InvalidOperationException>(() => scene.Spell(unsigned));
     }
 
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Write_UnsignedRightShift_IsAnOperatorOnlyForAnUnsignedType()
+    {
+        var signed = Scene("UnsignedShiftInt");
+        var signedConstant = Scene("UnsignedShiftIntConstant");
+        var unsigned = Scene("UnsignedShiftUInt");
+        var unsignedConstant = Scene("UnsignedShiftUIntConstant");
+
+        // A signed >>> is the call of the Prelude; an unsigned one is the plain shift, with the count masked
+        var helper = GSharpInternalNames.IntegerSemantics.UnsignedShiftRightInt32;
+        Assert.Equal($"{helper}({signed.Name("x")},{signed.Name("y")})", signed.Spell(signed.First<IrBinary>()));
+        Assert.Equal($"{helper}({signedConstant.Name("x")},3)", signedConstant.Spell(signedConstant.First<IrBinary>()));
+        Assert.Equal($"{unsigned.Name("u")}>>({unsigned.Name("y")}&31)", unsigned.Spell(unsigned.First<IrBinary>()));
+        // 40 & 31 is 8
+        Assert.Equal($"{unsignedConstant.Name("u")}>>8", unsignedConstant.Spell(unsignedConstant.First<IrBinary>()));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Write_SignedUnsignedRightShiftWithAMask_IsNotAnOperator()
+    {
+        var scene = Scene("UnsignedShiftInt");
+        var template = scene.First<IrBinary>();
+        // The decision does not hold a mask for a signed type; if one did, >> would be the arithmetic shift
+        var masked = template.WithDecision(new IrBinaryDecision(null, null, null, null, 31, null, null, false, false,
+            null));
+
+        var support = IrCppSupport.Of(masked, null, s_plain);
+
+        Assert.False(support.IsSupported);
+        Assert.Equal("UnsignedShift", support.Shape);
+        Assert.Throws<InvalidOperationException>(() => scene.Spell(masked));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Write_ShiftByALooseCount_ParenthesizesTheCountBeforeTheMask()
+    {
+        var scene = Scene("ShiftLoose");
+
+        // u << (a | b): the | binds more loosely than the & of the mask
+        var shift = scene.First<IrBinary>(static binary => binary.Operator.Kind == BinaryOperatorKind.LeftShift);
+        Assert.Equal($"{scene.Name("u")}<<(({scene.Name("a")}|{scene.Name("b")})&31)", scene.Spell(shift));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Write_NegatedLongBoundary_IsTheFoldedValueInParentheses()
+    {
+        var scene = Scene("NegatedLongBoundary");
+
+        var folded = scene.First<IrUnary>().Decided.Folded ?? throw new InvalidOperationException("Not folded.");
+        Assert.Equal(SpecialType.System_Int64, folded.Type.SpecialType);
+        Assert.Equal(-2147483648L, folded.Value);
+        var text = scene.Spell(scene.First<IrUnary>());
+        Assert.Equal(ConstexprLiteral.FormatCppConstant(folded.Type, folded.Value), text);
+        Assert.StartsWith("(", text, StringComparison.Ordinal);
+        Assert.Contains("2147483648", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Write_ConvertedTemporary_IsNeverUnderAConversion()
+    {
+        var scene = SequencedScene(IrSequenceTestCases.Forms, IrSequenceTestCases.FormsType, "RemainderWithFloat");
+
+        // The writer writes a temporary of a declared type bare because it holds its value converted already; that
+        // holds only while the sequence pass puts no conversion on a read of it, which its invariants check
+        var named = scene.Nodes.OfType<IrVariableReference>()
+            .Where(static read => read.Variable.DeclaredTypeForm == IrDeclaredTypeForm.Named &&
+                                  read.Variable.Kind == IrVariableKind.Temporary)
+            .ToArray();
+        Assert.NotEmpty(named);
+        Assert.DoesNotContain(scene.Nodes.OfType<IrConversion>(),
+            static conversion => IrCppOperand.Unconverted(conversion.Operand) is IrVariableReference
+            {
+                Variable: { Kind: IrVariableKind.Temporary, DeclaredTypeForm: IrDeclaredTypeForm.Named }
+            });
+    }
+
     private static bool IsFloatToInteger(IrConversion conversion) =>
         conversion.Decided.Form == IrConversionForm.FloatToInteger;
 

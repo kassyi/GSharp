@@ -97,8 +97,10 @@ internal static class IrCppSpellingComparer
         }
 
         // The syntax route spells an operand it has no row for as the whole text; the IR writer stops at it, so the
-        // text of the expression is not one that the IR writer can give until every operand below it has a row
-        if (HasUnspellableOperand(expression, spelling.Profile))
+        // text of the expression is not one that the IR writer can give until every operand below it has a row. A
+        // form written as its value does not write its operands (the comparison of two constant strings is the bool
+        // C# folds it to), so it is compared whatever its operands are
+        if (key.Shape is not ("Folded" or "FoldedBool") && HasUnspellableOperand(expression, spelling.Profile))
         {
             spelling.Report.AddUnobservable(key);
             return;

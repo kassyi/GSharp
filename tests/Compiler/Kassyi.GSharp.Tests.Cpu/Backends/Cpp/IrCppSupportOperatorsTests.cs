@@ -105,6 +105,22 @@ public class IrCppSupportOperatorsTests
         }
     }
 
+    // The builder keeps an && and || with a user-defined operator (operator &, operator true / false) as an opaque
+    // node, so no logical node carries a method and the row needs no guard for one
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Of_UserDefinedLogicalOperator_IsOpaqueAndNeverALogicalNode()
+    {
+        var method = IrCppSupportTests.Decided(IrCppOperatorWriterTests.CasesFile, IrCppOperatorWriterTests.CasesType,
+            "UserDefinedLogical");
+
+        var nodes = IrCppSupportTests.Nodes<IrNode>(method);
+
+        Assert.DoesNotContain(nodes, static node => node is IrLogical);
+        var opaque = Assert.Single(nodes.OfType<IrOpaqueExpression>());
+        AssertUnspelled(opaque, "Opaque");
+    }
+
     private static Func<IrConversion, bool> Form(IrConversionForm form) =>
         conversion => conversion.Decided.Form == form;
 

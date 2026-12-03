@@ -109,6 +109,12 @@ public class IrCppSpellingTests(ITestOutputHelper output)
     [InlineData("Cuda:IrConversion/FloatToInteger")]
     [InlineData("Cuda:IrConversion/Folded")]
     [InlineData("Cuda:IrVariableReference/RefParameter")]
+    [InlineData("Cuda:IrBinary/FoldedBool")]
+    [InlineData("Cuda:IrBinary/FloatingRemainder")]
+    [InlineData("Cuda:IrBinary/NarrowEnum")]
+    [InlineData("Cuda:IrUnary/NarrowEnum")]
+    [InlineData("Cuda:IrUnary/Promoted")]
+    [InlineData("Cuda:IrConditional/Promoted")]
     [Scenario(TestScenario.Boundary)]
     public void Spelling_CudaCorpus_ReachesTheKey(string key)
     {
@@ -158,6 +164,12 @@ public class IrCppSpellingTests(ITestOutputHelper output)
     [InlineData("NativePlain:IrConversion/FloatToInteger")]
     [InlineData("NativePlain:IrConversion/Folded")]
     [InlineData("NativePlain:IrVariableReference/RefParameter")]
+    [InlineData("NativePlain:IrBinary/FoldedBool")]
+    [InlineData("NativePlain:IrBinary/FloatingRemainder")]
+    [InlineData("NativePlain:IrBinary/NarrowEnum")]
+    [InlineData("NativePlain:IrUnary/NarrowEnum")]
+    [InlineData("NativePlain:IrUnary/Promoted")]
+    [InlineData("NativePlain:IrConditional/Promoted")]
     [Scenario(TestScenario.Boundary)]
     public void Spelling_Corpus_ReachesTheKey(string key)
     {

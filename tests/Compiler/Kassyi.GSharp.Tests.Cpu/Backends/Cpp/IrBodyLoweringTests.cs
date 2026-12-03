@@ -29,7 +29,8 @@ public class IrBodyLoweringTests
         "Empty", "Declarations", "ReturnsConstant", "ReturnsLocal", "ExpressionBody", "IfElse", "IfWithoutBraces",
         "EarlyReturn", "WhileFlag", "NestedBlock", "MultiDeclarator", "SiblingBlocks", "ConstantForms", "VarDeclaration",
         "NullArray",
-        "StructLocal", "Arithmetic", "Division", "Conversions", "RefParameterRead", "WhileCondition"
+        "StructLocal", "Arithmetic", "Division", "Conversions", "RefParameterRead", "WhileCondition",
+        "UnsignedShifts"
     ];
 
     // The reason and detail of each method of the reason cases, derived from the order of IrBodyIneligibility and the

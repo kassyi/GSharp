@@ -83,6 +83,13 @@ public static partial class IrCppDeviceFunctions
         int z = i + n; return z;
     }
 
+    [GpuDeviceFunction]
+    public static uint UnsignedShifts(int x, uint u, int y)
+    {
+        int a = x >>> y; int b = x >>> 3; uint c = u >>> y; uint d = u >>> 40; uint e = u << (x | y);
+        return c + d + e + (uint)(a + b);
+    }
+
     [GpuDeviceFunction] public static int RefParameterRead(ref int r, int x) { int t = r + x; int w = r; return t + w; }
     [GpuDeviceFunction] public static void WhileCondition(int n, bool flag) { while (n > 3 && flag) { } }
 

@@ -49,7 +49,8 @@ public class IrCppRouteTests(ITestOutputHelper output)
     }
 
     private static readonly string[] s_operatorFunctions =
-        ["Arithmetic", "Division", "Conversions", "RefParameterRead", "WhileCondition"];
+        ["Arithmetic", "Division", "Conversions", "RefParameterRead", "WhileCondition",
+         "UnsignedShifts"];
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
@@ -84,6 +85,7 @@ public class IrCppRouteTests(ITestOutputHelper output)
         var comparison = IrCppRouteComparer.Compare(compilation, method, dialect, withErrorSiteTable: false);
 
         Assert.True(comparison.Ir.UsedIr);
+        Assert.False(comparison.Legacy.UsedIr);
         Assert.Equal(comparison.Legacy.Source, comparison.Ir.Source);
         // x / y, p % x, the outer division and the two inside it; x / 7 needs no check
         var message = "\"" + DivisorCheck.Message + " at IrCppDeviceFunctions.cs(";
@@ -111,6 +113,7 @@ public class IrCppRouteTests(ITestOutputHelper output)
         var comparison = IrCppRouteComparer.Compare(compilation, method, dialect);
 
         Assert.True(comparison.Ir.UsedIr);
+        Assert.False(comparison.Legacy.UsedIr);
         // x / y, p % x, the outer division and the two inside it
         Assert.Equal(5, comparison.Legacy.ErrorSites.Length);
         Assert.True(comparison.Legacy.ErrorSites.SequenceEqual(comparison.Ir.ErrorSites));

@@ -25,6 +25,9 @@ internal sealed class IrCppSpellingScene(Compilation compilation, IrBody body)
         return new IrCppSpellingScene(compilation, new IrBody(front, profile, decided, sequenced, context));
     }
 
+    /// <summary>Every node of the body, in pre-order.</summary>
+    public IEnumerable<IrNode> Nodes => IrNodeChildren.DescendantsAndSelf(body.Sequenced.Body);
+
     /// <summary>The C++ names of the variables of the body.</summary>
     public IrCppNames Names { get; } = IrCppNames.Create(body, new TranspilerCppNameSource());
 
