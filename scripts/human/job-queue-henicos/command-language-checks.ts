@@ -416,11 +416,85 @@ function checkFixedNegatives(assert: AssertModule): void {
     ["node mutate with prefix", "DiffEngine_Disabled=true node scripts/human/mutate.js --phase gpumath --"],
   ];
 
+  // Rows whose refusal prints `No accepted form`: every form of the command would select tests it does not (a filter or
+  // selecting option the language cannot spell, a dropped project, property, environment setting or mutate argument, or
+  // only the generic example left). Every other row must print a form.
+  const noFormRows: ReadonlySet<string> = new Set([
+    "4001 chars",
+    "8200 chars",
+    "smart double quote filter",
+    "smart single quote filter",
+    "non-ASCII in project",
+    "F1: MSYS -a/b arg",
+    "F1: MSYS --a/b arg",
+    "F1: MSYS -I/a arg",
+    "F2: pwsh trailing colon -a:",
+    "F2: pwsh leading-dash dot -a.b",
+    "F4: -p X=Y",
+    "F4: -p:X=Y",
+    "F4: --property=X",
+    "F4: /p:X=Y",
+    "group not at the start",
+    "two groups",
+    "nested group",
+    "negated term in group",
+    "category term in group",
+    "or after group",
+    "space inside group",
+    "unclosed group",
+    "empty group",
+    "space inside filter",
+    "unknown filter key",
+    "duplicate --filter",
+    "dollar var",
+    "and-and chain",
+    "caret escape",
+    "backtick",
+    "backslash in project",
+    "dot segment in project",
+    "disallowed bash prefix",
+    "disallowed pwsh prefix",
+    "Set-Item Env",
+    "cmd set prefix",
+    "dotnet.exe",
+    "mutate unknown phase",
+    "mutate with since arg",
+    "mutate with stryker args",
+    "node mutate extra arg",
+    "node mutate unknown phase",
+    "B2/F2: pwsh colon arg injecting --filter",
+    "F3: just recipe with --filter arg",
+    "B2: Category=Stress outside filter",
+    "duplicate -c and --configuration",
+    "duplicate project",
+    "percent var",
+    "just with flag",
+    "F3: just recipe with extra arg", // the recipe builds before it tests; without --no-build it runs other binaries
+  ]);
+  const seenLabels = new Set<string>();
+
   const assertRefusalExampleAccepted = (label: string, command: string, shell: ShellName): void => {
+    seenLabels.add(label);
     const refusal = formatOutsideLanguageRefusal(command, shell);
     const acceptedLine = refusal.split("\n").find((line) => line.startsWith("Accepted form: "));
-    assert.ok(acceptedLine !== undefined, `refusal must contain Accepted form line (${label}) on ${shell}`);
-    const example = acceptedLine.slice("Accepted form: ".length).replace(/ \(dropped: .*\)$/, "");
+    const noFormLine = refusal.split("\n").find((line) => line.startsWith("No accepted form: "));
+    if (noFormRows.has(label)) {
+      assert.ok(
+        acceptedLine === undefined && noFormLine !== undefined,
+        `refusal must say No accepted form (${label}) on ${shell}:
+${refusal}`,
+      );
+      return;
+    }
+    assert.ok(
+      acceptedLine !== undefined && noFormLine === undefined,
+      `refusal must contain an Accepted form line (${label}) on ${shell}:
+${refusal}`,
+    );
+    const example = acceptedLine
+      .slice("Accepted form: ".length)
+      .replace(/ \(dropped: .*\)$/, "")
+      .replace(/ \(filter rewritten, .*\)$/, "");
     assert.ok(
       example.length <= MaxCommandLength,
       `refusal example must be <= ${MaxCommandLength} chars (${label}) on ${shell}, got ${example.length}`,
@@ -474,6 +548,9 @@ function checkFixedNegatives(assert: AssertModule): void {
   for (const [label, command, shell] of shellSpecificRejections) {
     assert.strictEqual(parseSharedCommand(command, shell), null, label);
     assertRefusalExampleAccepted(label, command, shell);
+  }
+  for (const label of noFormRows) {
+    assert.ok(seenLabels.has(label), `the no-form label ${JSON.stringify(label)} matches no row (stale label)`);
   }
   for (const shell of ["bash", "sh"] as const) {
     assert.notStrictEqual(parseSharedCommand("dotnet test tests/X > /c/x.log", shell), null, `${shell} takes /c/`);
