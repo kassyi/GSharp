@@ -55,6 +55,18 @@ public class MegaKernelInverseSqrtTests
     //           GpuBigIntNttKernels.SharedRow.cu.cs:ElementIndex
     //           `rowIndex + element * args.ColumnStride;` -> `rowIndex * args.CurrentL + element`
     // The transposing shapes (M above 65536) are in the tests below: (16000, 8000, 3) is the old (8000, 4000, 3).
+    // Two layouts of the rows serve the columns (ExecuteNttSharedRow): packed into one row space when the rows of one
+    // column that a block takes do not fill a batch (on a machine of 48 SMs every pass up to M = 2^15 points), and one
+    // column after the other otherwise (M from 2^16 points up, and one row per column). Each layout has its own
+    // modulus: a slot that takes the modulus of column 0 is red in the inputs of its layout (the packed one in
+    // (16, 4, 0) and the like on the machine's SMs, the column one in ModPow, in the macro product and in the inputs
+    // with 3 SMs such as (1200, 20, 3) and (8000, 4000, 3)).
+    // mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRowPackedBatch `var modulus = PrimeModulusAt(residue);`
+    //         -> `var modulus = PrimeModulusAt(0);`
+    // mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRowByColumn `modulus = PrimeModulusAt(residue);`
+    //         -> `modulus = PrimeModulusAt(0);`
+    // Inverting the choice of the layout (the comparison of the rows per column with the rows per batch) changes no
+    // result, since both layouts compute every row alike, so no test can tell it; only the time differs.
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(16, 4, 0)]
