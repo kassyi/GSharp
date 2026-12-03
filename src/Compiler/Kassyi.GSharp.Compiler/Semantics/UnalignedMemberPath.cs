@@ -96,8 +96,10 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
         return false;
     }
 
-    // A field or an auto-property of a struct: a member of its native layout, selected by name. A computed property is a
-    // call of its getter and ends the path: the member access is not written as a name
+    // A field or an auto-property of a struct: a member of its native layout, selected by name. A property with an
+    // accessor of its own is a call, which a member name cannot express: the location is not a path. The accessor then
+    // runs with the address of the struct as it lies, which is a misaligned address when the struct sits at an odd
+    // offset of a packed struct (the same as any member function called on such a struct)
     private static bool IsInstanceMember(ISymbol symbol) => symbol switch
     {
         IFieldSymbol { IsStatic: false, IsConst: false } => true,

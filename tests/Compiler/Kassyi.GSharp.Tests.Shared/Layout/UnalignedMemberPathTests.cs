@@ -1,5 +1,6 @@
 #nullable enable
 using System.Linq;
+using Kassyi.GSharp.Compiler.Layout;
 using Kassyi.GSharp.Compiler.Semantics;
 using Kassyi.GSharp.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
@@ -221,5 +222,86 @@ public class UnalignedMemberPathTests
 
         Assert.Equal((true, false, false, false, false), (field, setter, compound, readTwice, readItems));
         Assert.Equal(["Inner", "X"], fieldPath.Members.Select(static member => member.Name));
+    }
+
+    private const string PropertyKinds = """
+        using System.Runtime.InteropServices;
+
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct PropKinds
+        {
+            public byte A;
+            public int Auto { get; set; }
+            public int InitOnly { get; init; }
+            public int GetOnly { get; }
+            public readonly int ReadOnly { get; }
+            public int Keyword { get; set => field = value; }
+            public int Computed => A;
+        }
+        """;
+
+    private const string PropertyReads = """
+        public static class PropReads
+        {
+            public static int Run(PropKinds[] d) =>
+                d[0].Auto + d[0].InitOnly + d[0].GetOnly + d[0].ReadOnly + d[0].Keyword + d[0].Computed;
+        }
+        """;
+
+    private static readonly string[] s_propertyNames = ["Auto", "InitOnly", "GetOnly", "ReadOnly", "Keyword", "Computed"];
+
+    // The struct as source, and as a referenced assembly, which has no syntax: its private backing fields are not
+    // imported, and the layout and the path must still agree on every property
+    private static (SemanticModel Model, MemberAccessExpressionSyntax[] Reads) ParsePropertyKinds(bool fromMetadata)
+    {
+        var consumerSource = fromMetadata ? PropertyReads : PropertyKinds + PropertyReads;
+        var consumer = RoslynTestUtility.CreateCompilation(consumerSource);
+        if (fromMetadata)
+        {
+            using var image = new System.IO.MemoryStream();
+            var library = RoslynTestUtility.CreateCompilation(PropertyKinds);
+            Assert.True(library.Emit(image).Success);
+            consumer = consumer.AddReferences(MetadataReference.CreateFromImage(image.ToArray()));
+        }
+
+        Assert.DoesNotContain(consumer.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+        var tree = consumer.SyntaxTrees.Last();
+        var reads = tree.GetRoot().DescendantNodes()
+            .OfType<MemberAccessExpressionSyntax>()
+            .Where(static access => access.Parent is not MemberAccessExpressionSyntax &&
+                                    s_propertyNames.Contains(access.Name.Identifier.Text))
+            .ToArray();
+        return (consumer.GetSemanticModel(tree), reads);
+    }
+
+    private static bool HasLayoutSlot(SemanticModel model, MemberAccessExpressionSyntax access) =>
+        model.GetSymbolInfo(access).Symbol is IPropertySymbol { ContainingType: { } owner } property &&
+        TypeLayoutCalculator.GetStructLayout(owner, s_cudaDialect).DeviceFields
+            .Any(field => SymbolEqualityComparer.Default.Equals(field.Member.Symbol, property));
+
+    // The path keeps a property exactly where the layout gives it a slot and the device reads and writes it by name:
+    // an auto-property of any accessor kind. A property with an accessor of its own is a call, and a computed one has
+    // no slot at all
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Scenario(TestScenario.Boundary)]
+    public void UnalignedMemberPath_TryFind_PropertyKinds_AgreeWithTheLayoutSlots(bool fromMetadata)
+    {
+        var (model, reads) = ParsePropertyKinds(fromMetadata);
+
+        var found = reads
+            .Select(access => UnalignedMemberPath.TryFind(access, model, s_cudaDialect, out _))
+            .ToArray();
+
+        Assert.Equal(s_propertyNames, reads.Select(static access => access.Name.Identifier.Text));
+        // The four auto-properties are at odd offsets and are bound; the property with its own setter and the computed
+        // one are calls. The imported struct shows its backing fields, so it answers as the source does
+        Assert.Equal([true, true, true, true, false, false], found);
+        var slots = reads
+            .Select(access => HasLayoutSlot(model, access))
+            .ToArray();
+        // A slot in the layout: every property that stores a value, the one with a setter of its own included
+        Assert.Equal([true, true, true, true, true, false], slots);
     }
 }
