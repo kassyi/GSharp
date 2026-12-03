@@ -13,7 +13,7 @@ This document specifies the strict mapping rules between C# primitive types and 
 ## 2.1 Primitive Type Mappings
 
 > [!NOTE]
-> `nint` and `nuint` are unsupported due to the ambiguity of target pointer sizes between host and device architectures. Use explicit `long` or `ulong` for 64-bit address offsets.
+> `nint`, `nuint` and `IntPtr` work as values: arithmetic, conversions, fields, parameters and kernel parameters give the host result on the managed path, the native CPU path and CUDA. Their static members (`nint.MaxValue`, `nint.Zero`, ...) are reported as GSH0065. The size of a native integer depends on the target pointer size of host and device, so use explicit `long` or `ulong` for an address offset or any value whose width must not change. See [7. C# Language Feature Support in Device Code](07_csharp_feature_support.md).
 
 The G# AST transpiler maps .NET `SpecialType` definitions directly to their CUDA C++ counterparts. Any type not explicitly defined in this mapping is currently unsupported and will result in a compilation error.
 
@@ -78,19 +78,19 @@ To completely prevent "Multiple Definition" conflicts when multiple kernels use 
 
 ### 2.2.2 Inline Arrays and Fixed Buffers
 G# supports stack-allocated, fixed-size arrays within structs for fast, unmanaged local memory access.
-* **`[InlineArray]`**: C# 13 `[System.Runtime.CompilerServices.InlineArray(length)]` attribute is supported. The transpiler converts this to a standard C++ array field and automatically emits `operator[]` overloads for seamless device-side indexing.
+* **`[InlineArray]`**: C# 12 `[System.Runtime.CompilerServices.InlineArray(length)]` attribute is supported. The transpiler converts this to a standard C++ array field and automatically emits `operator[]` overloads for seamless device-side indexing.
 * **`unsafe fixed`**: C# `unsafe fixed` buffers (e.g., `public fixed uint Buffer[16];`) are mapped to C++ fixed-size arrays (`unsigned int Buffer[16];`). Pointer arithmetic and indexing on these buffers are natively supported in CUDA C++.
 
 ### 2.2.3 Struct Instantiation
 While heap-allocated objects (`class`) remain strictly forbidden on the GPU, stack-allocated structs can be instantiated natively within kernels. 
-The AOT transpiler supports classic initialization (`new MyStruct()`), C# 9.0 **Target-typed `new` expressions** (`new()`), and C# 10 **`record struct` / Primary Constructors** (`new Point(0, 0)`).
+The AOT transpiler supports classic initialization (`new MyStruct()`), C# 9.0 **Target-typed `new` expressions** (`new()`), C# 10 positional **`record struct`** and C# 12 **primary constructors** (`new Point(0, 0)`).
 
 ```csharp
 // Execution Context: G# Kernel (GPU)
 // All expressions are perfectly valid inside a [GpuKernel]
 Vector8 vec1 = new Vector8 { X = 1, Y = 2 };
 Vector8 vec2 = new() { X = 1, Y = 2 };
-Point p = new Point(0, 0); // record struct / Primary Constructor
+Point p = new Point(0, 0); // positional record struct or struct with a primary constructor
 ```
 *Note: A constructor of a struct declared in the compilation, a primary constructor included, becomes a C++ function that runs the field and property initializers in declaration order and then the body (`new Point(0, 0)` calls `__gsharp_ctor_...(0, 0)`); the parameters of a primary constructor that members read are stored in the struct, at the offsets of the hidden fields that C# gives them. When the CUDA launcher converts a struct with such a hidden field member by member (its host and device layouts differ), it reads and writes the host value through a generated mirror struct that declares the same fields in the same order and names the hidden ones, after checking that both have the same size and that each named field sits at the same offset. The `System.Numerics.Vector2/3/4` and `Float2/3/4`-style component constructors stay C++ brace initialization (`float3{x, y, z}`), and `new Vector3(1f)`, `new Vector3(xy, z)` and the other `Vector` constructors that the dialect maps call a prelude function. `new S()` with no parameterless constructor declared is `default(S)`, as in C#: no initializer runs. Inside a generic struct, `new T()` calls the parameterless constructor of the type argument of the construction being emitted, so a declared one (or a parameterless primary constructor) runs its initializers and body. Any other constructor without a body in the compilation (a struct from another assembly, a declared parameterless constructor included, `new Vector3(span)`) is reported as **GSH0003**. Arguments named in another order than the parameters are evaluated in the written order, as in C#. For C# Object Initializers (e.g., `new() { X = 1 }`), the transpiler emits an Immediately Invoked Function Expression (IIFE) using a C++ lambda (e.g., `[&]() { Point __gsharp_tmp; __gsharp_tmp.X = 1; return __gsharp_tmp; }()`) to safely execute arbitrary member assignments in C++ without requiring explicit constructors.*
 
