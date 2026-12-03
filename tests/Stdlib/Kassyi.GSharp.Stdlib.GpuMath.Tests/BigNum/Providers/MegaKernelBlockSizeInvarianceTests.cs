@@ -176,9 +176,9 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
     // A divisor of all one bits (2^(32 * numWords) - 1): every word of the divisor and of its transform operand is
     // 0xFFFFFFFF, which is above 2 * Prime3 (0xFC000002), so the unpack of the third column needs both of its
     // subtractions, and the products reach the largest coefficients and the longest carry chains. The oracle is the CPU
-    // provider (and the defining inequality), not the GPU.
-    // mutant: GpuBigIntDivRemKernels.NttProduct32.cu.cs:ExecuteNttUnpack32Residues
-    //         `residues[2 * m + i] = ReduceWord(word, Prime3);` -> `residues[2 * m + i] = word >= Prime3 ? word - Prime3 : word;`
+    // provider (and the defining inequality), not the GPU. This test documents the all-ones input; it does not kill
+    // the mutant that reduces the third column with one subtraction, which is equivalent (see the remark of
+    // ExecuteNttUnpack32Residues in GpuBigIntDivRemKernels.NttProduct32.cu.cs).
     // input: (32, 2048, 0) (M = 256, single-row) and (400, 32000, 3) (M = 4096)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
