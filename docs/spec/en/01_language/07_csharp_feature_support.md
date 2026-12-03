@@ -51,7 +51,7 @@ Not listed yet.
 | Range on an array (`a[1..3]`) | 8 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - the C# form copies into a new array |
 | `System.Range` as a value (`Range r = 1..^1`, `s[r]`, `GetOffsetAndLength`) | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2511) |
 | Implicit range support: `w[1..3]` on a user struct with `Length` and `Slice(int, int)` | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2511) |
-| Async streams (`IAsyncEnumerable<T>`, `await foreach`), `await using` and an extension `GetAsyncEnumerator` | 8, 9 | Not supported: [GSH0046](../03_bcl_api/diagnostics/GSH0046.md) - a kernel is not a resumable host task |
+| Async streams (an asynchronous iterator method, `await foreach`), `await using`, and an async enumerator provided by an extension method | 8, 9 | Not supported: [GSH0046](../03_bcl_api/diagnostics/GSH0046.md) - a kernel is not a resumable host task |
 | Property pattern (`p is { X: 0, Y: var y }`, `{ }` with a designation on a nullable, `{ Length: 3 }` on an array) in `is`, a switch statement and a switch expression | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2509) |
 | Positional pattern (`p is (0, var y)`) and tuple patterns (`(a, b) switch { (0, 0) => ... }`) | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2509) |
 | `x is null`, `x is not null` on a `Nullable<int>` and on an array; `x is int k`, `n is int m` and `p is S` (type test on a struct) | 7, 8 | Supported |
