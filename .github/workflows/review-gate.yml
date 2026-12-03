@@ -15,7 +15,8 @@ name: Review gate
 # since 2026-12-02, and pull_request or pull_request_review would run the pull request's own workflow. A review is
 # still counted by the next comment or manual run. The ruleset accepts the status only from GitHub Actions, so a
 # status written by hand does not pass either. A status belongs to a commit, so a push needs a new comment, and two
-# open pull requests with the same head commit share one result.
+# open pull requests with the same head commit share one result. A removed label is noticed only by the next run, so
+# removing one also needs a comment.
 on:
   issue_comment:
     types: [created, deleted]
