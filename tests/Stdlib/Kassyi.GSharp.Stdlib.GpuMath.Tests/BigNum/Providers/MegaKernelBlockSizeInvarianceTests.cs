@@ -113,7 +113,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
     //   Twins (2048, 2 * 2048 * 32 + 512, 0), (2050, 2 * 2050 * 32 + 512, 0): M = 16384 (2^14 = 128 x 128).
     // - (200, 16000, 3): M = 2048 = 32 x 64, G = 3.
     //   Twin (400, 32000, 3): M = 4096 = 64 x 64, six-step transform of Reciprocal, G = 3; B = 512: [16, 6] / [16, 5].
-    //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRow `int firstRow = virtualBlock + firstSlot * GridDimension.X;` -> `+ firstSlot`;
+    //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRowByColumn `int firstRow = virtualBlock + firstSlot * GridDimension.X;` -> `+ firstSlot`;
     //           :ExecuteNttSharedRowBatch `firstRow + slot * GridDimension.X, id & (halfLength - 1), modulus` -> `firstRow + slot`
     // - (3000, 2 * 3000 * 32 + 512, 5): M = 16384 = 128 x 128, G = 5.
     //   Twin (6000, 2 * 6000 * 32 + 512, 5): M = 32768 = 128 x 256 (N1 != N2, column-read path), G = 5.

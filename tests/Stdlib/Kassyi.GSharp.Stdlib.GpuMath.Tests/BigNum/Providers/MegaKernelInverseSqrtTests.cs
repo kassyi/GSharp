@@ -26,9 +26,9 @@ public class MegaKernelInverseSqrtTests
     // - (50, 8, 0): M = 256, one row per column; B = 256 gives G = 3 on a GPU of 3 SMs or more: row 0 of column k is
     //   in block k ((k * 1) % G), so block 0 has no row of column 1 or 2.
     //   Twin (100, 16, 0): M = 512, the old shape; B = 256 gives G = min(6, SMs).
-    //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRow `int rowsOfBlock`
+    //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRowByColumn `int rowsOfBlock`
     //           without `+ GridDimension.X - 1` or `- virtualBlock`;
-    //           :ExecuteNttSharedRow `virtualBlock += GridDimension.X;` removed (block 0 takes a row at a negative
+    //           :ExecuteNttSharedRowByColumn `virtualBlock += GridDimension.X;` removed (block 0 takes a row at a negative
     //           index of column 1)
     // - (60, 6, 0): M = 512, one row, with L / 2 = 256 = B at the smallest block.
     //   Twin (120, 12, 0): M = 1024, one row; B = 256 has L / 2 = 512 > B; B = 768 leaves 256 threads idle.
@@ -39,14 +39,14 @@ public class MegaKernelInverseSqrtTests
     //   0); B = 768 has short last batch [48, 16] / [24, 8]; G = 3 for every block size (short last batch differs per
     //   block).
     //   mutant: GpuBigIntNttKernels.cu.cs:ConfigureColumnPassArgs `args.ColumnStride = args.Grid.N2;` -> `args.Grid.N1`;
-    //           GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRow
+    //           GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRowByColumn
     //           `rowsOfBlock - firstSlot < rowsPerBatch ? ... : rowsPerBatch;` -> `rowsPerBatch`;
-    //           GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRow
+    //           GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRowByColumn
     //           `int firstRow = virtualBlock + firstSlot * GridDimension.X;` -> `+ firstSlot`;
     //           :ExecuteNttSharedRowBatch `firstRow + slot * GridDimension.X, id & (halfLength - 1), modulus` -> `firstRow + slot`
     // - (600, 10, 3): M = 4096 = 64 x 64, B = 768 by the rule.
     //   Twin (1200, 20, 3): M = 8192 = 64 x 128, B = 1024, G = 3 (several batches at the largest block).
-    //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRow `firstSlot += rowsPerBatch` -> `+= 1`;
+    //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRowByColumn `firstSlot += rowsPerBatch` -> `+= 1`;
     //           :ExecuteNttSharedRowBatch `slot * paddedLength, args, step` -> `slot * args.CurrentL`
     // - (5000, 2000, 3): M = 32768 = 128 x 256 (column read), G = 3.
     //   Twin (10000, 4000, 3): M = 65536 = 256 x 256, the exact StridedColumnMaxTransformLength boundary (column read),
