@@ -183,7 +183,7 @@ internal static class ArrayViewFieldEmitter
             writer.AppendLine($"for (int i = 0; i < {View}.Length; i++)");
             using (writer.Scope())
             {
-                writer.AppendLine($"{view.ElementUnmarshalMethodName}(ref {View}[i], ref tempArray[i], hStream);");
+                writer.AppendLine($"{view.ElementUnmarshalMethodName}(ref {View}[i], ref tempArray[i], {StructMarshalingEmitter.LaunchArraysParameter}, hStream);");
             }
         }
     }
@@ -226,7 +226,7 @@ internal static class ArrayViewFieldEmitter
         writer.AppendLine($"for (int i = 0; i < {View}.Length; i++)");
         using (writer.Scope())
         {
-            writer.AppendLine($"{view.ElementUnmarshalMethodName}(ref {View}[i], ref shadow[i], hStream);");
+            writer.AppendLine($"{view.ElementUnmarshalMethodName}(ref {View}[i], ref shadow[i], {StructMarshalingEmitter.LaunchArraysParameter}, hStream);");
         }
     }
 

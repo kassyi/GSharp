@@ -34,13 +34,25 @@ public static void VectorAdd([In] float[] a, [In] float[] b, [Out] float[] c, in
   passes it through a slot that it reads back after the launch; parameters that the caller passed one variable for
   share one slot, so an assignment through one is what the other reads, as in C#. The slot is read back
   after the elements went back to the host. The device cannot create an array, so what the kernel assigned is `null`,
-  the parameter's own value, or one of the launch's array-like arguments of the same element type or a slice of one;
-  the caller's variable gets that argument (sliced as C# slices it), as a C# call gives it. An array that is none of
-  them throws `InvalidOperationException` naming the kernel and the parameter (an array a struct argument holds is not
-  one of them yet). A launch on a CUDA stream that is being captured into a graph throws `InvalidOperationException`
+  the parameter's own value, or one of the launch's array-like arguments of the same element type, an array that a
+  struct argument holds (at any depth, also in an element of an array of structs), or a slice of one of them; the
+  caller's variable gets that array (sliced as C# slices it), as a C# call gives it. An array that is none of them
+  throws `InvalidOperationException` naming the kernel and the parameter. A `ref` struct argument that holds a field of
+  the parameter's type may be passed beside it (`K(ref s, ref s.Items)`): the parameter is then that field, so an
+  assignment through one is what the other reads. A launch on a CUDA stream that is being captured into a graph throws `InvalidOperationException`
   before it starts, because the launcher synchronizes to read the slot back. A stack array assigned to such a parameter is
   [GSH0091](../diagnostics/GSH0091.md).
-  `Launch{Kernel}Ptr` takes such a parameter as `ref GSharpArrayProxy` and gives back the proxy the kernel left. One proxy variable passed there for two such parameters whose types differ (`int[]` and `Span<int>`,
+  `Launch{Kernel}Ptr` takes such a parameter as `ref GSharpArrayProxy` and gives back the proxy the kernel left.
+- **`T[]` fields that the kernel assigns**: A kernel may assign an array field of a `ref` struct argument, or of an
+  element of an array of structs, as C# lets it. The caller's field then holds the array the kernel assigned: `null`,
+  or one of the launch's arrays (an array argument, or an array that a struct argument holds), found as for a `ref`
+  array parameter. The elements the kernel wrote go back to the array that the field held before the launch, so a write
+  made before the assignment reaches that array, as in C#. An array that is none of the launch's throws
+  `InvalidOperationException` naming the kernel and the field, after the launch's own error: a kernel that failed
+  reports its own error, and the fields it assigned before it failed hold the arrays it assigned. On CUDA every empty
+  array has one address, so an empty array assigned to a field is an empty array, not necessarily the one the kernel
+  assigned. A field of another array-like type (`Memory<T>`, `ArraySegment<T>`, ...) that the kernel assigns is not
+  written back yet. One proxy variable passed there for two such parameters whose types differ (`int[]` and `Span<int>`,
   `int[]` and `float[]`), which C# cannot pass one variable for, throws `ArgumentException` before the launch.
   An `in` or `ref readonly` array parameter is taken by value by the launchers, so it holds the array the caller's
   variable held at the call.

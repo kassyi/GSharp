@@ -139,13 +139,11 @@ native.Items.Data = global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.Empty
 native.Items.Length = host.Items.Length;
 }
 }
-public static unsafe void Unmarshal_NullableOrderArrayHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.NullableOrderArrayHolder host, ref AotContexts.NullableOrderArrayHolder native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_NullableOrderArrayHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.NullableOrderArrayHolder host, ref AotContexts.NullableOrderArrayHolder native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (native.Items.Data == global::System.IntPtr.Zero)
 {
-host.Items = default;
-}
-else if (host.Items != null)
+global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Items, native.Items);
+if (before != global::System.IntPtr.Zero && host.Items != null)
 {
 int size = checked(host.Items.Length * sizeof(global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.NullableOrderArrayInner>));
 if (size > 0)
@@ -153,7 +151,7 @@ if (size > 0)
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Items, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 try
 {
-global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), native.Items.Data, (global::System.IntPtr)size, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), before, (global::System.IntPtr)size, hStream));
 }
 finally
 {
@@ -161,8 +159,11 @@ handle.Free();
 }
 }
 }
+if (native.Items.Data == global::System.IntPtr.Zero) host.Items = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Items, native.Items)) host.Items = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.NullableOrderArrayInner>>(launchArrays, native.Items, sizeof(global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.NullableOrderArrayInner>), host.Items, "NullableOrderArrayHolder.Items");
 }
-public static unsafe void UnmarshalArrays_NullableOrderArrayHolder(in global::Kassyi.GSharp.Tests.Shared.Differential.NullableOrderArrayHolder host, ref AotContexts.NullableOrderArrayHolder native, global::System.IntPtr hStream = default)
+}
+public static unsafe void UnmarshalArrays_NullableOrderArrayHolder(in global::Kassyi.GSharp.Tests.Shared.Differential.NullableOrderArrayHolder host, ref AotContexts.NullableOrderArrayHolder native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 if (native.Items.Data != global::System.IntPtr.Zero && host.Items != null)
 {
@@ -297,7 +298,7 @@ hStream, // Stream
 __gsharp_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
-global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.AotContexts.Unmarshal_NullableOrderArrayHolder(ref h, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.AotContexts.Unmarshal_NullableOrderArrayHolder(ref h, ref __gsharp_native_0, __gsharp_device_arrays, hStream);
 // Copy back array: r
 if (__gsharp_size_1 > 0 && __gsharp_d_1 != global::System.IntPtr.Zero && __gsharp_device_arrays.TryClaimCopyBack(r))
 {
@@ -309,6 +310,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+__gsharp_device_arrays.ThrowIfUnresolved("NullableFieldOrderDifferentialKernels.ReadNullableArrayFieldKernel");
 }
 finally
 {

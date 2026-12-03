@@ -330,6 +330,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Target, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Target.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Target, native.Target.Data);
 native.Target.Length = host.Target.Length;
 }
 Marshal_WideIndexHolder(ref host.Holder, ref native.Holder, allocatedPtrs, hStream);
@@ -339,24 +340,21 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Results, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Results.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Results, native.Results.Data);
 native.Results.Length = host.Results.Length;
 }
 }
-public static unsafe void Unmarshal_WideIndexBuffers(ref global::Kassyi.GSharp.Tests.Shared.Syntax.WideIndexBuffers host, ref AotContexts.WideIndexBuffers native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_WideIndexBuffers(ref global::Kassyi.GSharp.Tests.Shared.Syntax.WideIndexBuffers host, ref AotContexts.WideIndexBuffers native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (native.Target.Data == global::System.IntPtr.Zero)
-{
-host.Target = default;
+if (native.Target.Data == global::System.IntPtr.Zero) host.Target = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Target, native.Target)) host.Target = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Target, sizeof(global::System.Int32), host.Target, "WideIndexBuffers.Target");
+Unmarshal_WideIndexHolder(ref host.Holder, ref native.Holder, launchArrays, hStream);
+if (native.Results.Data == global::System.IntPtr.Zero) host.Results = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Results, native.Results)) host.Results = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Results, sizeof(global::System.Int32), host.Results, "WideIndexBuffers.Results");
 }
-Unmarshal_WideIndexHolder(ref host.Holder, ref native.Holder, hStream);
-if (native.Results.Data == global::System.IntPtr.Zero)
+public static unsafe void UnmarshalArrays_WideIndexBuffers(in global::Kassyi.GSharp.Tests.Shared.Syntax.WideIndexBuffers host, ref AotContexts.WideIndexBuffers native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-host.Results = default;
-}
-}
-public static unsafe void UnmarshalArrays_WideIndexBuffers(in global::Kassyi.GSharp.Tests.Shared.Syntax.WideIndexBuffers host, ref AotContexts.WideIndexBuffers native, global::System.IntPtr hStream = default)
-{
-UnmarshalArrays_WideIndexHolder(in host.Holder, ref native.Holder, hStream);
+UnmarshalArrays_WideIndexHolder(in host.Holder, ref native.Holder, launchArrays, hStream);
 }
 public static void AliasHeldArrays_WideIndexBuffers(ref global::Kassyi.GSharp.Tests.Shared.Syntax.WideIndexBuffers host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
 {
@@ -419,17 +417,16 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Data, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Data.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Data, native.Data.Data);
 native.Data.Length = host.Data.Length;
 }
 }
-public static unsafe void Unmarshal_WideIndexHolder(ref global::Kassyi.GSharp.Tests.Shared.Syntax.WideIndexHolder host, ref AotContexts.WideIndexHolder native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_WideIndexHolder(ref global::Kassyi.GSharp.Tests.Shared.Syntax.WideIndexHolder host, ref AotContexts.WideIndexHolder native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (native.Data.Data == global::System.IntPtr.Zero)
-{
-host.Data = default;
+if (native.Data.Data == global::System.IntPtr.Zero) host.Data = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Data, native.Data)) host.Data = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Data, sizeof(global::System.Int32), host.Data, "WideIndexHolder.Data");
 }
-}
-public static unsafe void UnmarshalArrays_WideIndexHolder(in global::Kassyi.GSharp.Tests.Shared.Syntax.WideIndexHolder host, ref AotContexts.WideIndexHolder native, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_WideIndexHolder(in global::Kassyi.GSharp.Tests.Shared.Syntax.WideIndexHolder host, ref AotContexts.WideIndexHolder native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_WideIndexHolder(ref global::Kassyi.GSharp.Tests.Shared.Syntax.WideIndexHolder host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -473,7 +470,7 @@ public static unsafe void Marshal_WideULongIndex(ref global::Kassyi.GSharp.Tests
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Syntax.WideULongIndex, AotContexts.WideULongIndex>(ref host);
 }
-public static unsafe void Unmarshal_WideULongIndex(ref global::Kassyi.GSharp.Tests.Shared.Syntax.WideULongIndex host, ref AotContexts.WideULongIndex native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_WideULongIndex(ref global::Kassyi.GSharp.Tests.Shared.Syntax.WideULongIndex host, ref AotContexts.WideULongIndex native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.WideULongIndex, global::Kassyi.GSharp.Tests.Shared.Syntax.WideULongIndex>(ref native);
 }
@@ -828,18 +825,20 @@ if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
 }
+global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.WideIndexBuffers __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Marshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, firstIndex, secondIndex, thirdIndex);
+global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
-global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, hStream);
+__gsharp_host_arrays.ThrowIfUnresolved("WideArrayIndexKernels.ExerciseSByteIndexKernel");
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -1219,18 +1218,20 @@ if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
 }
+global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.WideIndexBuffers __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Marshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, firstIndex, secondIndex, thirdIndex);
+global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
-global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, hStream);
+__gsharp_host_arrays.ThrowIfUnresolved("WideArrayIndexKernels.ExerciseByteIndexKernel");
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -1610,18 +1611,20 @@ if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
 }
+global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.WideIndexBuffers __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Marshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, firstIndex, secondIndex, thirdIndex);
+global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
-global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, hStream);
+__gsharp_host_arrays.ThrowIfUnresolved("WideArrayIndexKernels.ExerciseShortIndexKernel");
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -2001,18 +2004,20 @@ if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
 }
+global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.WideIndexBuffers __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Marshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, firstIndex, secondIndex, thirdIndex);
+global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
-global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, hStream);
+__gsharp_host_arrays.ThrowIfUnresolved("WideArrayIndexKernels.ExerciseUShortIndexKernel");
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -2392,18 +2397,20 @@ if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
 }
+global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.WideIndexBuffers __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Marshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, firstIndex, secondIndex, thirdIndex);
+global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
-global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, hStream);
+__gsharp_host_arrays.ThrowIfUnresolved("WideArrayIndexKernels.ExerciseCharIndexKernel");
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -2783,18 +2790,20 @@ if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
 }
+global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.WideIndexBuffers __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Marshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, firstIndex, secondIndex, thirdIndex);
+global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
-global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, hStream);
+__gsharp_host_arrays.ThrowIfUnresolved("WideArrayIndexKernels.ExerciseIntIndexKernel");
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -3174,18 +3183,20 @@ if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
 }
+global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.WideIndexBuffers __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Marshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, firstIndex, secondIndex, thirdIndex);
+global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
-global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, hStream);
+__gsharp_host_arrays.ThrowIfUnresolved("WideArrayIndexKernels.ExerciseUIntIndexKernel");
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -3565,18 +3576,20 @@ if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
 }
+global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.WideIndexBuffers __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Marshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, firstIndex, secondIndex, thirdIndex);
+global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
-global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, hStream);
+__gsharp_host_arrays.ThrowIfUnresolved("WideArrayIndexKernels.ExerciseLongIndexKernel");
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -3956,18 +3969,20 @@ if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
 }
+global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.WideIndexBuffers __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Marshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, firstIndex, secondIndex, thirdIndex);
+global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
-global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, hStream);
+__gsharp_host_arrays.ThrowIfUnresolved("WideArrayIndexKernels.ExerciseULongIndexKernel");
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500

@@ -246,13 +246,11 @@ native.Output.Data = global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.Empt
 native.Output.Length = host.Output.Length;
 }
 }
-public static unsafe void Unmarshal_ReadOnlySuspensionContext(ref global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlySuspensionContext host, ref AotContexts.ReadOnlySuspension native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_ReadOnlySuspensionContext(ref global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlySuspensionContext host, ref AotContexts.ReadOnlySuspension native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (native.Source.Data == global::System.IntPtr.Zero)
 {
-host.Source = default;
-}
-else if (host.Source != null)
+global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Source, native.Source);
+if (before != global::System.IntPtr.Zero && host.Source != null)
 {
 int size = checked(host.Source.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -260,7 +258,7 @@ if (size > 0)
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Source, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 try
 {
-global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), native.Source.Data, (global::System.IntPtr)size, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), before, (global::System.IntPtr)size, hStream));
 }
 finally
 {
@@ -268,11 +266,12 @@ handle.Free();
 }
 }
 }
-if (native.Output.Data == global::System.IntPtr.Zero)
-{
-host.Output = default;
+if (native.Source.Data == global::System.IntPtr.Zero) host.Source = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Source, native.Source)) host.Source = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Source, sizeof(global::System.Int32), host.Source, "ReadOnlySuspensionContext.Source");
 }
-else if (host.Output != null)
+{
+global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Output, native.Output);
+if (before != global::System.IntPtr.Zero && host.Output != null)
 {
 int size = checked(host.Output.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -280,7 +279,7 @@ if (size > 0)
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Output, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 try
 {
-global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), native.Output.Data, (global::System.IntPtr)size, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), before, (global::System.IntPtr)size, hStream));
 }
 finally
 {
@@ -288,8 +287,11 @@ handle.Free();
 }
 }
 }
+if (native.Output.Data == global::System.IntPtr.Zero) host.Output = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Output, native.Output)) host.Output = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Output, sizeof(global::System.Int32), host.Output, "ReadOnlySuspensionContext.Output");
 }
-public static unsafe void UnmarshalArrays_ReadOnlySuspensionContext(in global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlySuspensionContext host, ref AotContexts.ReadOnlySuspension native, global::System.IntPtr hStream = default)
+}
+public static unsafe void UnmarshalArrays_ReadOnlySuspensionContext(in global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlySuspensionContext host, ref AotContexts.ReadOnlySuspension native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 if (native.Source.Data != global::System.IntPtr.Zero && host.Source != null)
 {
@@ -391,9 +393,10 @@ hStream, // Stream
 __gsharp_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
-global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.AotContexts.Unmarshal_ReadOnlySuspensionContext(ref ctx, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.AotContexts.Unmarshal_ReadOnlySuspensionContext(ref ctx, ref __gsharp_native_0, __gsharp_device_arrays, hStream);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+__gsharp_device_arrays.ThrowIfUnresolved("ReadOnlyArraySuspensionKernels.FieldArgumentKernel");
 }
 finally
 {
@@ -691,7 +694,7 @@ hStream, // Stream
 __gsharp_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
-global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.AotContexts.Unmarshal_ReadOnlySuspensionContext(ref ctx, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.AotContexts.Unmarshal_ReadOnlySuspensionContext(ref ctx, ref __gsharp_native_0, __gsharp_device_arrays, hStream);
 // Copy back array: output
 if (__gsharp_size_1 > 0 && __gsharp_d_1 != global::System.IntPtr.Zero && __gsharp_device_arrays.TryClaimCopyBack(output))
 {
@@ -703,6 +706,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+__gsharp_device_arrays.ThrowIfUnresolved("ReadOnlyArraySuspensionKernels.ChainedLocalKernel");
 }
 finally
 {

@@ -253,6 +253,11 @@ Launcher:
     CudaContextScope: __gsharp_cuda_context_scope
     # The CUDA launcher's DeviceArrayRegions: one device region per host array that its struct arguments hold (#707)
     DeviceArrays: __gsharp_device_arrays
+    # The CPU launcher's HostArrayRegions: the arrays the launch passed, with the address the kernel saw, from which an
+    # array the kernel assigned to a struct field or a ref / out parameter is resolved; also the GCHandles of Marshal_
+    HostArrays: __gsharp_host_arrays
+    # The array that the write-back of a ref / out array parameter finds among the arrays that struct arguments hold
+    HeldArray: __gsharp_held_array
     # The arguments of a launch that overlap (HostAliasGroups, #857): the groups, the pinned address, byte length and
     # element size of each compared argument, and the pinned pointer of each, followed by the parameter ordinal; on the
     # CPU, the copy that the [In] members of a group share and the element index of a member in it

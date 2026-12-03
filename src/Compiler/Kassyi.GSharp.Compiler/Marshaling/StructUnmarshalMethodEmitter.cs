@@ -16,7 +16,7 @@ internal static class StructUnmarshalMethodEmitter
             writer.AppendFullyQualifiedCsharpName(s);
             writer.Append(hasMirror ? $" {StructMarshalingEmitter.MirroredHostParameter}, ref " : " host, ref ");
             writer.AppendAotStructPath(s);
-            writer.Append(" native, global::System.IntPtr hStream = default");
+            WriteLaunchArraysAndStream(writer);
         }
 
         writer.AppendLine();
@@ -67,7 +67,7 @@ internal static class StructUnmarshalMethodEmitter
             writer.AppendFullyQualifiedCsharpName(s);
             writer.Append(hasMirror ? $" {StructMarshalingEmitter.MirroredHostParameter}, ref " : " host, ref ");
             writer.AppendAotStructPath(s);
-            writer.Append(" native, global::System.IntPtr hStream = default");
+            WriteLaunchArraysAndStream(writer);
         }
 
         writer.AppendLine();
@@ -86,6 +86,13 @@ internal static class StructUnmarshalMethodEmitter
         writer.AppendLine();
     }
 
+    // " native, ILaunchArrayRegions? launchArrays, IntPtr hStream = default"
+    private static void WriteLaunchArraysAndStream(SourceWriter writer) =>
+        writer.Append(
+            $" native, {HostTypeNames.LaunchArrayRegions}? {LaunchArrays}, {HostTypeNames.IntPtr} hStream = default");
+
+    private const string LaunchArrays = StructMarshalingEmitter.LaunchArraysParameter;
+
     private static void WriteUnmarshalArraysMember(SourceWriter writer, StructAbiMember member,
         ITranspilerDialect dialect)
     {
@@ -99,8 +106,7 @@ internal static class StructUnmarshalMethodEmitter
         {
             case NativeFieldKind.ArrayProxy:
                 var proxyName = member.Name.ToCSharpIdentifier();
-                WriteUnmarshalArrayLikeMember(writer, $"host.{proxyName}", $"native.{proxyName}", member.Type, dialect,
-                    assignNullArray: false);
+                WriteUnmarshalArrayLikeMember(writer, $"host.{proxyName}", $"native.{proxyName}", member.Type, dialect);
                 break;
             case NativeFieldKind.UserStruct when HostShadowStructs.HoldsArrayFields(member.Type) ||
                                                  member.Type.IsNullableArrayLike():
@@ -108,7 +114,7 @@ internal static class StructUnmarshalMethodEmitter
                 writer.AppendUnmarshalArraysMethodName(member.Type);
                 using (writer.Parentheses())
                 {
-                    writer.Append($"in host.{structName}, ref native.{structName}, hStream");
+                    writer.Append($"in host.{structName}, ref native.{structName}, {LaunchArrays}, hStream");
                 }
 
                 writer.AppendLine(";");
@@ -134,14 +140,13 @@ internal static class StructUnmarshalMethodEmitter
                 if (member.Type.IsArrayLikeType())
                 {
                     WriteUnmarshalArrayLikeMember(writer, "host[k]",
-                        "((global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy*)pField)[k]", member.Type, dialect,
-                        assignNullArray: false);
+                        "((global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy*)pField)[k]", member.Type, dialect);
                     return;
                 }
 
                 var shadow = AotHostNames.GetAotStructPath(member.Type);
                 writer.AppendUnmarshalArraysMethodName(member.Type);
-                writer.AppendLine($"(in host[k], ref (({shadow}*)pField)[k], hStream);");
+                writer.AppendLine($"(in host[k], ref (({shadow}*)pField)[k], {LaunchArrays}, hStream);");
             }
         }
     }
@@ -182,8 +187,13 @@ internal static class StructUnmarshalMethodEmitter
         ITranspilerDialect dialect)
     {
         var name = member.Name.ToCSharpIdentifier();
-        WriteUnmarshalArrayLikeMember(writer, $"host.{name}", $"native.{name}", member.Type, dialect);
+        WriteUnmarshalArrayLikeMember(writer, $"host.{name}", $"native.{name}", member.Type, dialect,
+            FieldLabel(member));
     }
+
+    /// <summary>The field as the user wrote it, which a report of an array the kernel assigned to it names (<c>Holder.Items</c>).</summary>
+    internal static string FieldLabel(in StructAbiMember member) =>
+        member.Symbol.ContainingType.Name + "." + member.Name;
 
     private static void WriteUnmarshalUserStruct(SourceWriter writer, StructAbiMember member)
     {
@@ -191,15 +201,17 @@ internal static class StructUnmarshalMethodEmitter
         writer.AppendUnmarshalMethodName(member.Type);
         using (writer.Parentheses())
         {
-            writer.Append($"ref host.{name}, ref native.{name}, hStream");
+            writer.Append($"ref host.{name}, ref native.{name}, {LaunchArrays}, hStream");
         }
 
         writer.AppendLine(";");
     }
 
-    // An array field, or the view of another array-like field (Memory<T>, ArraySegment<T>, ..., #1267)
+    // An array field, or the view of another array-like field (Memory<T>, ArraySegment<T>, ..., #1267). A T[] field
+    // with a field label is one the kernel may assign (an Unmarshal_ writes it back, WriteAssignedArray); without one
+    // (UnmarshalArrays_ of an in struct, whose fields the kernel cannot assign) only the elements go back.
     internal static void WriteUnmarshalArrayLikeMember(SourceWriter writer, string host, string native,
-        ITypeSymbol arrayLikeType, ITranspilerDialect dialect, bool assignNullArray = true)
+        ITypeSymbol arrayLikeType, ITranspilerDialect dialect, string? field = null)
     {
         if (arrayLikeType is not IArrayTypeSymbol { ElementType: var elementType })
         {
@@ -208,22 +220,97 @@ internal static class StructUnmarshalMethodEmitter
             return;
         }
 
-        if (!dialect.IsCuda)
+        if (field is null)
         {
-            WriteCpuUnmarshalArrayMember(writer, host, native, elementType, dialect, assignNullArray);
+            WriteElementsBack(writer, host, $"{native}.Data", $"{native}.Data != {HostTypeNames.IntPtr}.Zero && ",
+                elementType, dialect);
             return;
         }
 
-        if (assignNullArray)
+        // The CPU kernel wrote the pinned host array itself: only converted elements come back, from a shadow
+        if (!dialect.IsCuda && !KernelParameterShape.IsConverted(elementType, dialect))
         {
-            WriteNullArrayAssigned(writer, host, native);
-            writer.AppendLine($"else if ({host} != null)");
-        }
-        else
-        {
-            writer.AppendLine($"if ({native}.Data != global::System.IntPtr.Zero && {host} != null)");
+            WriteAssignedArray(writer, host, native, elementType, dialect, field);
+            return;
         }
 
+        using (writer.Scope())
+        {
+            writer.AppendLine(
+                $"{HostTypeNames.IntPtr} before = {HostTypeNames.HeldArrayResolution}.DataBefore({LaunchArrays}, {host}, {native});");
+            WriteElementsBack(writer, host, "before", $"before != {HostTypeNames.IntPtr}.Zero && ", elementType,
+                dialect);
+            WriteAssignedArray(writer, host, native, elementType, dialect, field);
+        }
+    }
+
+    // if (<native>.Data == IntPtr.Zero) <host> = default;
+    // else if (HeldArrayResolution.IsReassigned(launchArrays, <host>, <native>))
+    //   <host> = HeldArrayResolution.Resolve<E>(launchArrays, <native>, sizeof(<E as the kernel reads it>), <host>, "<S>.<F>");
+    // [WHY] The kernel may assign another array to the field, as C# lets it (a ref struct, an element of an array of
+    // structs). The device cannot create an array, so the value is null (#1841: a null array has no address) or one of
+    // the launch's arrays, which the launch recorded before it ran; the elements of every array went back to the array
+    // that held them before the launch (WriteElementsBack), so assigning the found array is all that is left.
+    private static void WriteAssignedArray(SourceWriter writer, string host, string native, ITypeSymbol elementType,
+        ITranspilerDialect dialect, string field)
+    {
+        writer.AppendLine($"if ({native}.Data == {HostTypeNames.IntPtr}.Zero) {host} = default;");
+        writer.Append(
+            $"else if ({HostTypeNames.HeldArrayResolution}.IsReassigned({LaunchArrays}, {host}, {native})) " +
+            $"{host} = {HostTypeNames.HeldArrayResolution}.Resolve<");
+        writer.AppendFullyQualifiedCsharpName(elementType);
+        writer.Append($">({LaunchArrays}, {native}, sizeof(");
+        WriteDeviceElementType(writer, elementType, dialect);
+        writer.AppendLine($"), {host}, {SymbolDisplay.FormatLiteral(field, quote: true)});");
+    }
+
+    // The element as the kernel's memory holds it: the shadow struct of a converted element
+    private static void WriteDeviceElementType(SourceWriter writer, ITypeSymbol elementType,
+        ITranspilerDialect dialect)
+    {
+        if (KernelParameterShape.IsConverted(elementType, dialect))
+        {
+            writer.AppendAotStructPath(elementType);
+            return;
+        }
+
+        writer.AppendFullyQualifiedCsharpName(elementType);
+    }
+
+    // Copies the elements the kernel wrote at <data> back into <host>, the array the field held before the launch
+    // CUDA: if (<condition><host> != null) { int size = ...; if (size > 0) { <copy from data, element by element for a
+    //       converted element> } }
+    // CPU:  the kernel wrote the pinned host array itself; only the shadow of converted elements is read back:
+    //       if (<condition><host> != null) { <shadow>* shadow = (<shadow>*)<data>; for (...) Unmarshal_<E>(...); }
+    private static void WriteElementsBack(SourceWriter writer, string host, string data, string condition,
+        ITypeSymbol elementType, ITranspilerDialect dialect)
+    {
+        if (!dialect.IsCuda)
+        {
+            if (!KernelParameterShape.IsConverted(elementType, dialect))
+            {
+                return;
+            }
+
+            writer.AppendLine($"if ({condition}{host} != null)");
+            using (writer.Scope())
+            {
+                writer.AppendAotStructPath(elementType);
+                writer.Append("* shadow = (");
+                writer.AppendAotStructPath(elementType);
+                writer.AppendLine($"*){data};");
+                writer.AppendLine($"for (int i = 0; i < {host}.Length; i++)");
+                using (writer.Scope())
+                {
+                    writer.AppendUnmarshalMethodName(elementType);
+                    writer.AppendLine($"(ref {host}[i], ref shadow[i], {LaunchArrays}, hStream);");
+                }
+            }
+
+            return;
+        }
+
+        writer.AppendLine($"if ({condition}{host} != null)");
         using (writer.Scope())
         {
             StructBlockCopyEmitter.WriteArrayElementSize(writer, host, elementType);
@@ -235,74 +322,20 @@ internal static class StructUnmarshalMethodEmitter
                 {
                     StructMarshalMethodEmitter.WriteShadowArray(writer, "tempArray", host, elementType);
 
-                    StructBlockCopyEmitter.WritePinnedCopy(writer, "tempArray", $"{native}.Data", toDevice: false);
+                    StructBlockCopyEmitter.WritePinnedCopy(writer, "tempArray", data, toDevice: false);
 
                     writer.AppendLine($"for (int i = 0; i < {host}.Length; i++)");
                     using (writer.Scope())
                     {
                         writer.AppendUnmarshalMethodName(elementType);
-                        writer.AppendLine($"(ref {host}[i], ref tempArray[i], hStream);");
+                        writer.AppendLine($"(ref {host}[i], ref tempArray[i], {LaunchArrays}, hStream);");
                     }
                 }
                 else
                 {
-                    StructBlockCopyEmitter.WritePinnedCopy(writer, host, $"{native}.Data", toDevice: false);
+                    StructBlockCopyEmitter.WritePinnedCopy(writer, host, data, toDevice: false);
                 }
             }
         }
     }
-
-    // if (<native>.Data == IntPtr.Zero) <host> = default;
-    // [WHY] The kernel assigned a null array to the field (a null array has no address). The marshaled arrays are
-    // pinned or copied in place, so the host array keeps its elements, but the field itself must become what the
-    // kernel wrote, as C# does (#1841). An array the launcher marshaled is never at address 0: an empty array gets
-    // EmptyArrayData and a null host array stays null.
-    private static void WriteNullArrayAssigned(SourceWriter writer, string host, string native)
-    {
-        writer.AppendLine($"if ({native}.Data == global::System.IntPtr.Zero)");
-        using (writer.Scope())
-        {
-            writer.AppendLine($"{host} = default;");
-        }
-    }
-
-    // if (<host> != null) {
-    //   List<IntPtr> pinnedHandles = allocatedPtrs ?? throw new ArgumentNullException("allocatedPtrs");
-    //   [<element shadow>[] shadow = new <element shadow>[<host>.Length];
-    //    for (...) Marshal_<element>(ref <host>[i], ref shadow[i], ...);]
-    //   GCHandle handle = GCHandle.Alloc(<host or shadow>, GCHandleType.Pinned);
-    //   pinnedHandles.Add(GCHandle.ToIntPtr(handle));
-    //   <native>.Data = handle.AddrOfPinnedObject(); <native>.Length = <host>.Length; }
-
-    private static void WriteCpuUnmarshalArrayMember(SourceWriter writer, string host, string native,
-        ITypeSymbol elementType, ITranspilerDialect dialect, bool assignNullArray = true)
-    {
-        if (assignNullArray)
-        {
-            WriteNullArrayAssigned(writer, host, native);
-        }
-
-        if (!KernelParameterShape.IsConverted(elementType, dialect))
-        {
-            return;
-        }
-
-        writer.AppendLine(assignNullArray
-            ? $"else if ({host} != null)"
-            : $"if ({native}.Data != global::System.IntPtr.Zero && {host} != null)");
-        using (writer.Scope())
-        {
-            writer.AppendAotStructPath(elementType);
-            writer.Append("* shadow = (");
-            writer.AppendAotStructPath(elementType);
-            writer.AppendLine($"*){native}.Data;");
-            writer.AppendLine($"for (int i = 0; i < {host}.Length; i++)");
-            using (writer.Scope())
-            {
-                writer.AppendUnmarshalMethodName(elementType);
-                writer.AppendLine($"(ref {host}[i], ref shadow[i], hStream);");
-            }
-        }
-    }
-
 }

@@ -245,7 +245,7 @@ public static unsafe void Marshal_TwoStageRangeParameters(ref global::Kassyi.GSh
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Runtime.TwoStageRangeParameters, AotContexts.TwoStageRangeParameters>(ref host);
 }
-public static unsafe void Unmarshal_TwoStageRangeParameters(ref global::Kassyi.GSharp.Tests.Shared.Runtime.TwoStageRangeParameters host, ref AotContexts.TwoStageRangeParameters native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_TwoStageRangeParameters(ref global::Kassyi.GSharp.Tests.Shared.Runtime.TwoStageRangeParameters host, ref AotContexts.TwoStageRangeParameters native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.TwoStageRangeParameters, global::Kassyi.GSharp.Tests.Shared.Runtime.TwoStageRangeParameters>(ref native);
 }
@@ -263,7 +263,7 @@ public static unsafe void Marshal_TakeSkipBounds(ref global::Kassyi.GSharp.Tests
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Runtime.TakeSkipBounds, AotContexts.TakeSkipBounds>(ref host);
 }
-public static unsafe void Unmarshal_TakeSkipBounds(ref global::Kassyi.GSharp.Tests.Shared.Runtime.TakeSkipBounds host, ref AotContexts.TakeSkipBounds native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_TakeSkipBounds(ref global::Kassyi.GSharp.Tests.Shared.Runtime.TakeSkipBounds host, ref AotContexts.TakeSkipBounds native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.TakeSkipBounds, global::Kassyi.GSharp.Tests.Shared.Runtime.TakeSkipBounds>(ref native);
 }
@@ -284,7 +284,7 @@ public static unsafe void Marshal_ThreeStageRangeParameters(ref global::Kassyi.G
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Runtime.ThreeStageRangeParameters, AotContexts.ThreeStageRangeParameters>(ref host);
 }
-public static unsafe void Unmarshal_ThreeStageRangeParameters(ref global::Kassyi.GSharp.Tests.Shared.Runtime.ThreeStageRangeParameters host, ref AotContexts.ThreeStageRangeParameters native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_ThreeStageRangeParameters(ref global::Kassyi.GSharp.Tests.Shared.Runtime.ThreeStageRangeParameters host, ref AotContexts.ThreeStageRangeParameters native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.ThreeStageRangeParameters, global::Kassyi.GSharp.Tests.Shared.Runtime.ThreeStageRangeParameters>(ref native);
 }

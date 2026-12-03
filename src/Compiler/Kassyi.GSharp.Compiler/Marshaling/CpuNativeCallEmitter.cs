@@ -12,10 +12,10 @@ internal static class CpuNativeCallEmitter
     private const string GridBlockCount = GSharpInternalNames.Launcher.GridBlockCount;
 
     // __gsharp_hfunc(<launch dimensions>, __gsharp_launch_block_count, <arguments>[, p___gsharp_auto_result]);
-    // CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+    // CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);     (unless the caller writes it, WriteErrorCheck)
     // The call of the delegate of Launch{Kernel} and of the function pointer of Launch{Kernel}Ptr
     internal static void WriteCall(SourceWriter writer, in KernelHostModel kernel,
-        in CpuNativeArgumentPlan arguments)
+        in CpuNativeArgumentPlan arguments, bool checkError = true)
     {
         writer.Append(FunctionHandle);
         using (writer.Parentheses())
@@ -43,8 +43,16 @@ internal static class CpuNativeCallEmitter
         }
 
         writer.AppendLine(";");
-        writer.AppendLine($"{HostTypeNames.CpuKernelLoader}.ThrowIfNativeError({DllPath});");
+        if (checkError)
+        {
+            WriteErrorCheck(writer);
+        }
     }
+
+    // CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+    /// <summary>Throws the error the native kernel recorded, after <see cref="WriteCall"/>.</summary>
+    internal static void WriteErrorCheck(SourceWriter writer) =>
+        writer.AppendLine($"{HostTypeNames.CpuKernelLoader}.ThrowIfNativeError({DllPath});");
 
     // The argument in the form that CpuNativeArgumentPlan chose
     // [WHY] A switch statement, not a switch expression: each form is written straight into the writer, so no argument

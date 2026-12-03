@@ -55,7 +55,7 @@ public static unsafe void Marshal_MandelbrotDimensions(ref global::Henicos.Bench
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Henicos.Benchmarks.ComputeBenchmarks.MandelbrotDimensions, AotContexts.MandelbrotDimensions>(ref host);
 }
-public static unsafe void Unmarshal_MandelbrotDimensions(ref global::Henicos.Benchmarks.ComputeBenchmarks.MandelbrotDimensions host, ref AotContexts.MandelbrotDimensions native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_MandelbrotDimensions(ref global::Henicos.Benchmarks.ComputeBenchmarks.MandelbrotDimensions host, ref AotContexts.MandelbrotDimensions native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.MandelbrotDimensions, global::Henicos.Benchmarks.ComputeBenchmarks.MandelbrotDimensions>(ref native);
 }
@@ -79,7 +79,7 @@ public static unsafe void Marshal_MandelbrotViewport(ref global::Henicos.Benchma
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Henicos.Benchmarks.ComputeBenchmarks.MandelbrotViewport, AotContexts.MandelbrotViewport>(ref host);
 }
-public static unsafe void Unmarshal_MandelbrotViewport(ref global::Henicos.Benchmarks.ComputeBenchmarks.MandelbrotViewport host, ref AotContexts.MandelbrotViewport native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_MandelbrotViewport(ref global::Henicos.Benchmarks.ComputeBenchmarks.MandelbrotViewport host, ref AotContexts.MandelbrotViewport native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.MandelbrotViewport, global::Henicos.Benchmarks.ComputeBenchmarks.MandelbrotViewport>(ref native);
 }

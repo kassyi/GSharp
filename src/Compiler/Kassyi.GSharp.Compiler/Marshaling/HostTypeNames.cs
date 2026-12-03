@@ -20,6 +20,9 @@ internal static class HostTypeNames
     public const string ArrayProxy = "global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy";
     public const string ArrayPinning = "global::Kassyi.GSharp.Runtime.Interop.ArrayPinning";
     public const string ArrayReferenceMatch = "global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch";
+    public const string HeldArrayResolution = "global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution";
+    public const string LaunchArrayRegions = "global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions";
+    public const string HostArrayRegions = "global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions";
     public const string MemoryExtensions = "global::System.MemoryExtensions";
     public const string Unsafe = "global::System.Runtime.CompilerServices.Unsafe";
     public const string GCHandle = "global::System.Runtime.InteropServices.GCHandle";

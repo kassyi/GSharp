@@ -281,7 +281,7 @@ native.Immutable.Length = view.Length;
 Marshal___gsharp_nullable_of_Memory_Int32(ref host.Optional, ref native.Optional, deviceArrays, hStream);
 Marshal___gsharp_nullable_of_ArraySegment_Int32(ref host.OptionalSegment, ref native.OptionalSegment, deviceArrays, hStream);
 }
-public static unsafe void Unmarshal_ArrayViewFields(ref global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFields host, ref AotContexts.ArrayViewFields native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_ArrayViewFields(ref global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFields host, ref AotContexts.ArrayViewFields native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host.Tag = native.Tag;
 {
@@ -312,10 +312,10 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 }
 }
-Unmarshal___gsharp_nullable_of_Memory_Int32(ref host.Optional, ref native.Optional, hStream);
-Unmarshal___gsharp_nullable_of_ArraySegment_Int32(ref host.OptionalSegment, ref native.OptionalSegment, hStream);
+Unmarshal___gsharp_nullable_of_Memory_Int32(ref host.Optional, ref native.Optional, launchArrays, hStream);
+Unmarshal___gsharp_nullable_of_ArraySegment_Int32(ref host.OptionalSegment, ref native.OptionalSegment, launchArrays, hStream);
 }
-public static unsafe void UnmarshalArrays_ArrayViewFields(in global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFields host, ref AotContexts.ArrayViewFields native, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_ArrayViewFields(in global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFields host, ref AotContexts.ArrayViewFields native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 {
 global::System.Span<global::System.Int32> view = host.Memory.Span;
@@ -345,8 +345,8 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 }
 }
-UnmarshalArrays___gsharp_nullable_of_Memory_Int32(in host.Optional, ref native.Optional, hStream);
-UnmarshalArrays___gsharp_nullable_of_ArraySegment_Int32(in host.OptionalSegment, ref native.OptionalSegment, hStream);
+UnmarshalArrays___gsharp_nullable_of_Memory_Int32(in host.Optional, ref native.Optional, launchArrays, hStream);
+UnmarshalArrays___gsharp_nullable_of_ArraySegment_Int32(in host.OptionalSegment, ref native.OptionalSegment, launchArrays, hStream);
 }
 public static void AliasHeldArrays_ArrayViewFields(ref global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFields host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
 {
@@ -402,7 +402,7 @@ native.Value.Length = view.Length;
 }
 }
 }
-public static unsafe void Unmarshal___gsharp_nullable_of_Memory_Int32(ref global::System.Nullable<global::System.Memory<global::System.Int32>> host, ref AotContexts.__gsharp_nullable_of_Memory_Int32 native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal___gsharp_nullable_of_Memory_Int32(ref global::System.Nullable<global::System.Memory<global::System.Int32>> host, ref AotContexts.__gsharp_nullable_of_Memory_Int32 native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 if (native.HasValue == 0)
 {
@@ -426,7 +426,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 host = value;
 }
-public static unsafe void UnmarshalArrays___gsharp_nullable_of_Memory_Int32(in global::System.Nullable<global::System.Memory<global::System.Int32>> host, ref AotContexts.__gsharp_nullable_of_Memory_Int32 native, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays___gsharp_nullable_of_Memory_Int32(in global::System.Nullable<global::System.Memory<global::System.Int32>> host, ref AotContexts.__gsharp_nullable_of_Memory_Int32 native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 if (!host.HasValue || native.HasValue == 0)
 {
@@ -501,7 +501,7 @@ native.Value.Length = view.Length;
 }
 }
 }
-public static unsafe void Unmarshal___gsharp_nullable_of_ArraySegment_Int32(ref global::System.Nullable<global::System.ArraySegment<global::System.Int32>> host, ref AotContexts.__gsharp_nullable_of_ArraySegment_Int32 native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal___gsharp_nullable_of_ArraySegment_Int32(ref global::System.Nullable<global::System.ArraySegment<global::System.Int32>> host, ref AotContexts.__gsharp_nullable_of_ArraySegment_Int32 native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 if (native.HasValue == 0)
 {
@@ -525,7 +525,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 host = value;
 }
-public static unsafe void UnmarshalArrays___gsharp_nullable_of_ArraySegment_Int32(in global::System.Nullable<global::System.ArraySegment<global::System.Int32>> host, ref AotContexts.__gsharp_nullable_of_ArraySegment_Int32 native, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays___gsharp_nullable_of_ArraySegment_Int32(in global::System.Nullable<global::System.ArraySegment<global::System.Int32>> host, ref AotContexts.__gsharp_nullable_of_ArraySegment_Int32 native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 if (!host.HasValue || native.HasValue == 0)
 {
@@ -571,14 +571,14 @@ native = default;
 native.Tag = host.Tag;
 Marshal_NestedViewFields(ref host.Inner, ref native.Inner, deviceArrays, hStream);
 }
-public static unsafe void Unmarshal_OuterViewFields(ref global::Kassyi.GSharp.Tests.Shared.Differential.OuterViewFields host, ref AotContexts.OuterViewFields native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_OuterViewFields(ref global::Kassyi.GSharp.Tests.Shared.Differential.OuterViewFields host, ref AotContexts.OuterViewFields native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host.Tag = native.Tag;
-Unmarshal_NestedViewFields(ref host.Inner, ref native.Inner, hStream);
+Unmarshal_NestedViewFields(ref host.Inner, ref native.Inner, launchArrays, hStream);
 }
-public static unsafe void UnmarshalArrays_OuterViewFields(in global::Kassyi.GSharp.Tests.Shared.Differential.OuterViewFields host, ref AotContexts.OuterViewFields native, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_OuterViewFields(in global::Kassyi.GSharp.Tests.Shared.Differential.OuterViewFields host, ref AotContexts.OuterViewFields native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-UnmarshalArrays_NestedViewFields(in host.Inner, ref native.Inner, hStream);
+UnmarshalArrays_NestedViewFields(in host.Inner, ref native.Inner, launchArrays, hStream);
 }
 public static void AliasHeldArrays_OuterViewFields(ref global::Kassyi.GSharp.Tests.Shared.Differential.OuterViewFields host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
 {
@@ -658,7 +658,7 @@ native.Segment.Length = view.Length;
 }
 }
 }
-public static unsafe void Unmarshal_NestedViewFields(ref global::Kassyi.GSharp.Tests.Shared.Differential.NestedViewFields host, ref AotContexts.NestedViewFields native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_NestedViewFields(ref global::Kassyi.GSharp.Tests.Shared.Differential.NestedViewFields host, ref AotContexts.NestedViewFields native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host.Tag = native.Tag;
 {
@@ -690,7 +690,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 }
 }
-public static unsafe void UnmarshalArrays_NestedViewFields(in global::Kassyi.GSharp.Tests.Shared.Differential.NestedViewFields host, ref AotContexts.NestedViewFields native, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_NestedViewFields(in global::Kassyi.GSharp.Tests.Shared.Differential.NestedViewFields host, ref AotContexts.NestedViewFields native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 {
 global::System.Span<global::System.Int32> view = host.Memory.Span;
@@ -847,7 +847,7 @@ native.Managed.Length = view.Length;
 }
 }
 }
-public static unsafe void Unmarshal_ArrayViewElementFields(ref global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewElementFields host, ref AotContexts.ArrayViewElementFields native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_ArrayViewElementFields(ref global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewElementFields host, ref AotContexts.ArrayViewElementFields native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 {
 global::System.Span<global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewElement> view = host.Elements.Span;
@@ -868,7 +868,7 @@ handle.Free();
 }
 for (int i = 0; i < view.Length; i++)
 {
-Unmarshal_ArrayViewElement(ref view[i], ref tempArray[i], hStream);
+Unmarshal_ArrayViewElement(ref view[i], ref tempArray[i], launchArrays, hStream);
 }
 }
 }
@@ -892,7 +892,7 @@ handle.Free();
 }
 for (int i = 0; i < view.Length; i++)
 {
-Unmarshal_ArrayViewElement(ref view[i], ref tempArray[i], hStream);
+Unmarshal_ArrayViewElement(ref view[i], ref tempArray[i], launchArrays, hStream);
 }
 }
 }
@@ -912,7 +912,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 }
 }
-public static unsafe void UnmarshalArrays_ArrayViewElementFields(in global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewElementFields host, ref AotContexts.ArrayViewElementFields native, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_ArrayViewElementFields(in global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewElementFields host, ref AotContexts.ArrayViewElementFields native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 {
 global::System.Span<global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewElement> view = host.Elements.Span;
@@ -933,7 +933,7 @@ handle.Free();
 }
 for (int i = 0; i < view.Length; i++)
 {
-Unmarshal_ArrayViewElement(ref view[i], ref tempArray[i], hStream);
+Unmarshal_ArrayViewElement(ref view[i], ref tempArray[i], launchArrays, hStream);
 }
 }
 }
@@ -957,7 +957,7 @@ handle.Free();
 }
 for (int i = 0; i < view.Length; i++)
 {
-Unmarshal_ArrayViewElement(ref view[i], ref tempArray[i], hStream);
+Unmarshal_ArrayViewElement(ref view[i], ref tempArray[i], launchArrays, hStream);
 }
 }
 }
@@ -1002,7 +1002,7 @@ fixed (byte* pField = native.V)
 *((global::System.Numerics.Vector2*)pField) = host.V;
 }
 }
-public static unsafe void Unmarshal_ArrayViewElement(ref global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewElement host, ref AotContexts.ArrayViewElement native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_ArrayViewElement(ref global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewElement host, ref AotContexts.ArrayViewElement native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host.X = native.X;
 fixed (byte* pField = native.V)
@@ -1156,7 +1156,7 @@ __gsharp_alias_ranges[5] = 0;
 __gsharp_aliases.CopyToHost(__gsharp_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 6)), hStream);
 }
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_ArrayViewFields(ref h, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_ArrayViewFields(ref h, ref __gsharp_native_0, __gsharp_device_arrays, hStream);
 // Copy back array: r
 if (__gsharp_size_1 > 0 && __gsharp_d_1 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(0) == true) && __gsharp_device_arrays.TryClaimCopyBack(r))
 {
@@ -1168,6 +1168,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+__gsharp_device_arrays.ThrowIfUnresolved("ArrayViewFieldDifferentialKernels.MemoryKernel");
 }
 finally
 {
@@ -1368,7 +1369,7 @@ __gsharp_alias_ranges[5] = 0;
 __gsharp_aliases.CopyToHost(__gsharp_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 6)), hStream);
 }
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_ArrayViewFields(ref h, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_ArrayViewFields(ref h, ref __gsharp_native_0, __gsharp_device_arrays, hStream);
 // Copy back array: r
 if (__gsharp_size_1 > 0 && __gsharp_d_1 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(0) == true) && __gsharp_device_arrays.TryClaimCopyBack(r))
 {
@@ -1380,6 +1381,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+__gsharp_device_arrays.ThrowIfUnresolved("ArrayViewFieldDifferentialKernels.ReadOnlyMemoryKernel");
 }
 finally
 {
@@ -1585,7 +1587,7 @@ __gsharp_alias_ranges[5] = 0;
 __gsharp_aliases.CopyToHost(__gsharp_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 6)), hStream);
 }
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_ArrayViewFields(ref h, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_ArrayViewFields(ref h, ref __gsharp_native_0, __gsharp_device_arrays, hStream);
 // Copy back array: r
 if (__gsharp_size_1 > 0 && __gsharp_d_1 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(0) == true) && __gsharp_device_arrays.TryClaimCopyBack(r))
 {
@@ -1597,6 +1599,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+__gsharp_device_arrays.ThrowIfUnresolved("ArrayViewFieldDifferentialKernels.SegmentKernel");
 }
 finally
 {
@@ -1797,7 +1800,7 @@ __gsharp_alias_ranges[5] = 0;
 __gsharp_aliases.CopyToHost(__gsharp_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 6)), hStream);
 }
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_ArrayViewFields(ref h, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_ArrayViewFields(ref h, ref __gsharp_native_0, __gsharp_device_arrays, hStream);
 // Copy back array: r
 if (__gsharp_size_1 > 0 && __gsharp_d_1 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(0) == true) && __gsharp_device_arrays.TryClaimCopyBack(r))
 {
@@ -1809,6 +1812,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+__gsharp_device_arrays.ThrowIfUnresolved("ArrayViewFieldDifferentialKernels.ImmutableArrayKernel");
 }
 finally
 {
@@ -2014,7 +2018,7 @@ __gsharp_alias_ranges[5] = 0;
 __gsharp_aliases.CopyToHost(__gsharp_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 6)), hStream);
 }
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_ArrayViewFields(ref h, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_ArrayViewFields(ref h, ref __gsharp_native_0, __gsharp_device_arrays, hStream);
 // Copy back array: r
 if (__gsharp_size_1 > 0 && __gsharp_d_1 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(0) == true) && __gsharp_device_arrays.TryClaimCopyBack(r))
 {
@@ -2026,6 +2030,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+__gsharp_device_arrays.ThrowIfUnresolved("ArrayViewFieldDifferentialKernels.OptionalMemoryKernel");
 }
 finally
 {
@@ -2227,7 +2232,7 @@ __gsharp_alias_ranges[5] = 0;
 __gsharp_aliases.CopyToHost(__gsharp_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 6)), hStream);
 }
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_ArrayViewFields(ref h, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_ArrayViewFields(ref h, ref __gsharp_native_0, __gsharp_device_arrays, hStream);
 // Copy back array: r
 if (__gsharp_size_1 > 0 && __gsharp_d_1 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(0) == true) && __gsharp_device_arrays.TryClaimCopyBack(r))
 {
@@ -2239,6 +2244,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+__gsharp_device_arrays.ThrowIfUnresolved("ArrayViewFieldDifferentialKernels.OptionalSegmentKernel");
 }
 finally
 {
@@ -2440,7 +2446,7 @@ __gsharp_alias_ranges[5] = 0;
 __gsharp_aliases.CopyToHost(__gsharp_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 6)), hStream);
 }
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_ArrayViewFields(ref h, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_ArrayViewFields(ref h, ref __gsharp_native_0, __gsharp_device_arrays, hStream);
 // Copy back array: r
 if (__gsharp_size_1 > 0 && __gsharp_d_1 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(0) == true) && __gsharp_device_arrays.TryClaimCopyBack(r))
 {
@@ -2452,6 +2458,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+__gsharp_device_arrays.ThrowIfUnresolved("ArrayViewFieldDifferentialKernels.LengthsKernel");
 }
 finally
 {
@@ -2667,7 +2674,7 @@ __gsharp_alias_ranges[5] = 0;
 __gsharp_aliases.CopyToHost(__gsharp_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 6)), hStream);
 }
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_OuterViewFields(ref h, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_OuterViewFields(ref h, ref __gsharp_native_0, __gsharp_device_arrays, hStream);
 // Copy back array: r
 if (__gsharp_size_1 > 0 && __gsharp_d_1 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(0) == true) && __gsharp_device_arrays.TryClaimCopyBack(r))
 {
@@ -2679,6 +2686,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+__gsharp_device_arrays.ThrowIfUnresolved("ArrayViewFieldDifferentialKernels.NestedByValueKernel");
 }
 finally
 {
@@ -2954,7 +2962,7 @@ if (__gsharp_aliases.GetGroupLayout(__gsharp_alias_group).CopiesBack)
 global::Kassyi.GSharp.Runtime.Interop.HostAliasStaging.CopyToHost(__gsharp_aliases, __gsharp_alias_group, hStream);
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < __gsharp_alias_host.Length; __gsharp_alias_index++)
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_NestedViewFields(ref __gsharp_alias_host[__gsharp_alias_index], ref __gsharp_alias_native[__gsharp_alias_index], hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_NestedViewFields(ref __gsharp_alias_host[__gsharp_alias_index], ref __gsharp_alias_native[__gsharp_alias_index], __gsharp_device_arrays, hStream);
 }
 }
 }
@@ -2972,7 +2980,7 @@ global::System.Span<global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFie
 global::System.Span<global::Kassyi.GSharp.Tests.Shared.Differential.NestedViewFields> __gsharp_host_0 = items;
 for (int __gsharp_index_0 = 0; __gsharp_index_0 < __gsharp_native_0.Length; __gsharp_index_0++)
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_NestedViewFields(ref __gsharp_host_0[__gsharp_index_0], ref __gsharp_native_0[__gsharp_index_0], hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_NestedViewFields(ref __gsharp_host_0[__gsharp_index_0], ref __gsharp_native_0[__gsharp_index_0], __gsharp_device_arrays, hStream);
 }
 }
 // Copy back array: r
@@ -2986,6 +2994,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+__gsharp_device_arrays.ThrowIfUnresolved("ArrayViewFieldDifferentialKernels.ArrayOfStructsKernel");
 }
 finally
 {
@@ -3213,7 +3222,7 @@ __gsharp_alias_ranges[5] = 0;
 __gsharp_aliases.CopyToHost(__gsharp_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__gsharp_alias_ranges, 6)), hStream);
 }
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_ArrayViewElementFields(ref h, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.ArrayViewFieldDifferentialKernels.AotContexts.Unmarshal_ArrayViewElementFields(ref h, ref __gsharp_native_0, __gsharp_device_arrays, hStream);
 // Copy back array: r
 if (__gsharp_size_1 > 0 && __gsharp_d_1 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(0) == true) && __gsharp_device_arrays.TryClaimCopyBack(r))
 {
@@ -3225,6 +3234,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+__gsharp_device_arrays.ThrowIfUnresolved("ArrayViewFieldDifferentialKernels.ConvertedElementsKernel");
 }
 finally
 {

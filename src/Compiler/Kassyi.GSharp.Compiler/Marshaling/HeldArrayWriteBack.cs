@@ -1,0 +1,129 @@
+namespace Kassyi.GSharp.Compiler.Marshaling;
+
+/// <summary>
+/// Writes the launcher side of giving the caller the arrays a kernel assigned to the <c>T[]</c> fields of its struct
+/// arguments, and of finding an array that a struct argument holds for a <c>ref</c> / <c>out</c> array parameter
+/// (<see cref="ArrayReferenceWriteBack"/>).
+/// </summary>
+/// <remarks>
+/// The device cannot create an array, so an array the kernel assigned is one the launch passed: an array argument, or
+/// an array that a struct argument holds, at any depth. Each launch that marshals such arrays records them with the
+/// address the kernel saw before it runs (<c>ILaunchArrayRegions</c>: the CUDA <c>DeviceArrayRegions</c>, which
+/// <c>Marshal_</c> fills already, and the CPU <c>HostArrayRegions</c>, which is also the list of the handles that
+/// <c>Marshal_</c> pins the arrays with), and the generated <c>Unmarshal_</c> methods resolve a reassigned field
+/// against it (<c>HeldArrayResolution</c>). A launch without a struct or converted argument that holds a <c>T[]</c>
+/// writes none of this.
+/// </remarks>
+internal static class HeldArrayWriteBack
+{
+    private const string HostArrays = GSharpInternalNames.Launcher.HostArrays;
+
+    /// <summary>
+    /// Whether <paramref name="shape"/> holds arrays in fields that a kernel may assign: a user struct with array
+    /// fields, or an array whose (converted) elements have array fields.
+    /// </summary>
+    public static bool HoldsArrays(in KernelParameterShape shape) =>
+        (shape.IsCustomStruct && shape.HasArrayFields) ||
+        (shape.IsArray && (shape.Cuda.ConvertedElementHasArrayFields || shape.Cpu.ConvertedElementHasArrayFields));
+
+    /// <summary>Whether a parameter of <paramref name="kernel"/> <see cref="HoldsArrays"/>.</summary>
+    public static bool AnyHoldsArrays(in KernelHostModel kernel) => AnyHoldsArrays(kernel.Parameters);
+
+    private static bool AnyHoldsArrays(EquatableArray<KernelParameterShape> parameters) =>
+        parameters
+            .AsStackEnumerable()
+            .Any(static shape => HoldsArrays(shape));
+
+    /// <summary>
+    /// Whether the CPU launcher of <paramref name="kernel"/> keeps a <c>HostArrayRegions</c>: it marshals a converted
+    /// struct or array (the arguments that have a list of pinned handles), one of which holds arrays.
+    /// </summary>
+    public static bool UsesHostArrays(in KernelHostModel kernel) => UsesHostArrays(kernel.Parameters);
+
+    /// <inheritdoc cref="UsesHostArrays(in KernelHostModel)"/>
+    public static bool UsesHostArrays(EquatableArray<KernelParameterShape> parameters) =>
+        AnyHoldsArrays(parameters) &&
+        parameters
+            .AsStackEnumerable()
+            .Any(static shape => shape.IsCpuConvertedStruct || shape.IsCpuConvertedArray);
+
+    // foreach (IntPtr <handle> in __gsharp_host_arrays) GCHandle.FromIntPtr(<handle>).Free();
+    /// <summary>
+    /// Frees, in the CPU launcher's <c>finally</c> block, the handles that <c>Marshal_</c> pinned into the launch's
+    /// <c>HostArrayRegions</c>, which every argument's list of handles is (<see cref="UsesHostArrays(in KernelHostModel)"/>).
+    /// </summary>
+    public static void WriteCpuRelease(SourceWriter writer, in KernelHostModel kernel)
+    {
+        if (!UsesHostArrays(kernel))
+        {
+            return;
+        }
+
+        const string Handle = GSharpInternalNames.Launcher.PinnedHandle;
+        writer.Append($"foreach ({HostTypeNames.IntPtr} {Handle} in {HostArrays}) ");
+        writer.AppendLine($"{HostTypeNames.GCHandle}.FromIntPtr({Handle}).Free();");
+    }
+
+    // <regions>.ThrowIfUnresolved("<kernel>");
+    /// <summary>
+    /// Throws, after the launch's own error, the error of a field to which the kernel assigned an array that is none of
+    /// the launch's; <paramref name="regions"/> is the launcher's <c>ILaunchArrayRegions</c>, or <see langword="null"/>
+    /// for a launcher that keeps none.
+    /// </summary>
+    public static void WriteThrowIfUnresolved(SourceWriter writer, in KernelHostModel kernel, string? regions) =>
+        writer.AppendLineIf(regions is not null && AnyHoldsArrays(kernel),
+            $"{regions}.ThrowIfUnresolved({SymbolDisplay.FormatLiteral(kernel.MessageName, quote: true)});");
+
+    /// <summary>The CPU launcher's <c>HostArrayRegions</c> of <paramref name="kernel"/>, or <c>null</c> without one.</summary>
+    public static string CpuRegions(in KernelHostModel kernel) => UsesHostArrays(kernel) ? HostArrays : "null";
+
+    /// <summary>
+    /// The launcher's <c>ILaunchArrayRegions</c> that holds the arrays the struct arguments of <paramref name="kernel"/>
+    /// hold: the CUDA <c>DeviceArrayRegions</c> or the CPU <c>HostArrayRegions</c>; <see langword="null"/> when no
+    /// argument holds arrays.
+    /// </summary>
+    public static string? Regions(in KernelHostModel kernel, bool isCuda)
+    {
+        if (!isCuda)
+        {
+            return UsesHostArrays(kernel) ? HostArrays : null;
+        }
+
+        return AnyHoldsArrays(kernel) &&
+            kernel.Parameters
+                .AsStackEnumerable()
+                .Any(static shape => shape.MarshalsCudaArrays)
+                ? GSharpInternalNames.Launcher.DeviceArrays
+                : null;
+    }
+
+    // HostArrayRegions __gsharp_host_arrays = new();
+    /// <summary>Declares the CPU launcher's <c>HostArrayRegions</c> when it keeps one (<see cref="UsesHostArrays"/>).</summary>
+    public static void WriteCpuDeclaration(SourceWriter writer, in KernelHostModel kernel) =>
+        writer.AppendLineIf(UsesHostArrays(kernel), $"{HostTypeNames.HostArrayRegions} {HostArrays} = new();");
+
+    // __gsharp_host_arrays.Record(<name>, <the data address the native call passed>);   for each T[] argument
+    // [WHY] Inside the fixed statements, right after the call: the address the kernel saw is the pinned one, which a
+    // later lookup could not compute again once the array is unpinned
+    /// <summary>Records each <c>T[]</c> argument of a CPU launch in its <c>HostArrayRegions</c>.</summary>
+    public static void WriteCpuArgumentRecords(SourceWriter writer, in KernelHostModel kernel,
+        in CpuNativeArgumentPlan arguments)
+    {
+        if (!UsesHostArrays(kernel))
+        {
+            return;
+        }
+
+        foreach (var shape in kernel.Parameters)
+        {
+            if (!shape.IsArray || shape.Container != ArrayContainerKind.Array)
+            {
+                continue;
+            }
+
+            writer.Append($"{HostArrays}.Record({shape.ValueExpression}, ");
+            CpuNativeCallEmitter.WriteArrayProxyData(writer, shape, arguments.Arguments[shape.Ordinal].Group);
+            writer.AppendLine(");");
+        }
+    }
+}
