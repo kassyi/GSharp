@@ -15,11 +15,13 @@ name: Issue status
 # Backlog when it stops, stays with the person or agent doing the work. Issues with the tracking label are left alone:
 # their stages come as separate pull requests, and the parent stays In progress until it closes.
 #
-# pull_request_target runs the workflow of the default branch and checks nothing out, so a pull request cannot change
-# what this workflow does with its token. Pull requests from forks are skipped, so an outside branch name cannot move
-# an issue. The state of the pull request is read again from the API, because a queued run may start after it changed.
+# The trigger is pull_request, not pull_request_target: GitHub refuses to start pull_request_target runs in this
+# public repository (startup_failure). A pull_request run gets the write token only for a branch of this repository,
+# where only collaborators can push; it checks nothing out. Pull requests from forks are skipped, so an outside branch
+# name cannot move an issue. The state of the pull request is read again from the API, because a queued run may start
+# after it changed.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, ready_for_review, converted_to_draft, edited, closed]
   issues:
     types: [opened]
