@@ -344,6 +344,9 @@ record has a phase (`waiting`, `running`, or `ended` with a provisional outcome)
     Linux processes in each running WSL distribution (the name is in `WSLENV`; a stopped distribution is not
     started). Linux: `/proc/<pid>/environ`, for processes that called `setsid`. Not covered: a native Windows program
     that msys started (dotnet.exe) has no msys environment; `taskkill /T` reaches it while its parent chain holds.
+    The observer (`DetachedObserver.apply`) searches for the recorded marker as well when it ends a lost client's job or
+    frees its slots because the process table shows no process of the command: msys forks can hide the survivors from
+    that table, and nothing else would stop them.
     Left alone on purpose: build servers that other jobs share and that inherit the marker of the job that started
     them (`SharedServerPattern`: `VBCSCompiler`, the Razor server `rzc.dll`, MSBuild nodes started with
     `/nodeReuse:true`); the process group of the command still gets its SIGTERM and SIGKILL.

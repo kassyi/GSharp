@@ -32,7 +32,15 @@ import type { RunOptions } from "./client.ts";
 import { gitBashPath } from "./git-bash.ts";
 import { request } from "./client-connect.ts";
 import { ProcessTable } from "./system.ts";
-import { delay, getSelfTestWaitMs, stopAndWait, withActiveWait, type QueueFixture } from "./self-test-support.ts";
+import {
+  deadPid,
+  delay,
+  getSelfTestWaitMs,
+  registration,
+  stopAndWait,
+  withActiveWait,
+  type QueueFixture,
+} from "./self-test-support.ts";
 
 /** A sleep length no other process uses: a random one in the range of an hour or more. */
 function uniqueSleep(): number {
@@ -316,29 +324,15 @@ async function cancelSparesOtherJob(fixture: QueueFixture, port: number, family:
 }
 
 /**
- * A client that is killed alone leaves its command running (the job becomes an orphan the scheduler watches); the
- * scheduler's cancel then stops what the command started, by the marker the client reported (also when the scheduler
- * was restarted meanwhile, so that the marker came from the state file). The scheduler ends an orphan as lost when it
- * cannot see a process of its command (msys forks hide them from its process table): a run that loses that race to the
- * cancel has nothing to check and is tried again, up to three times; the checks of a run that reaches the cancel are
- * never skipped.
+ * A client that is killed alone leaves its command running (the job becomes an orphan the scheduler watches). Either the
+ * scheduler's cancel reaches the orphan first and stops what the command started by the marker the client reported
+ * (also when the scheduler was restarted meanwhile, so that the marker came from the state file), or its observer ends
+ * the orphan first because its process table shows no process of the command (msys forks hide them) and then searches
+ * for the same marker. Which of the two comes first is a matter of seconds, so the check is the same for both: no
+ * process of the command is left and its slot came back. Each path is also checked alone, without any race, by
+ * lostCommandIsSwept (the observer) and by the cancel rows above (the cancel of a job whose client lives).
  */
 async function cancelOrphan(fixture: QueueFixture, port: number, family: Family, restart: boolean): Promise<void> {
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    if (await cancelOrphanOnce(fixture, port, family, restart)) {
-      return;
-    }
-  }
-  assert.fail("the scheduler ended the orphan as lost before the cancel reached it, three times");
-}
-
-/** One run of cancelOrphan: false when the scheduler had already ended the orphan (as lost) when the cancel came. */
-async function cancelOrphanOnce(
-  fixture: QueueFixture,
-  port: number,
-  family: Family,
-  restart: boolean,
-): Promise<boolean> {
   const first = uniqueSleep();
   const second = first + 2;
   const { jobId, ended, client } = await startRun(fixture, port, family.shell, family.twoSleeps(first, second));
@@ -361,15 +355,44 @@ async function cancelOrphanOnce(
       );
     }
     // Over the connection, not through a new node process: the race is a matter of seconds
-    const cancelled = await request(port, { type: "cancel", id: jobId });
-    if (!Array.isArray(cancelled?.cancelled) || !cancelled.cancelled.includes(jobId)) {
-      return false;
-    }
+    await request(port, { type: "cancel", id: jobId });
     await untilProcesses("no process of the orphan's command is left", find, 0);
     assert.strictEqual(await fixture.usedWithin(port, 0), 0, "its slot came back");
-    return true;
   } finally {
     family.kill(find());
+  }
+}
+
+/**
+ * The observer's path, forced: a job whose recorded command pid is that of a process that has exited (so the process
+ * table shows nothing of the command) while processes that carry its marker run on, as msys forks do. The scheduler
+ * frees the job's slots and searches for the marker it recorded, so those processes are stopped. `clientAlive` picks the
+ * branch: the client is gone (the job ends as lost) or alive (the job waits for its report, as provisionally lost).
+ */
+async function lostCommandIsSwept(
+  fixture: QueueFixture,
+  port: number,
+  family: Family,
+  clientAlive: boolean,
+): Promise<void> {
+  const first = uniqueSleep();
+  const second = first + 2;
+  const marker = newMarker(port, 99);
+  const survivors = fixture.track(family.launch(first, second, markEnvironment(process.env, marker)));
+  const find = (): number[] => family.find([first, second]);
+  try {
+    await untilProcesses("the marked processes run", find, 2);
+    const raw = await fixture.rawClient(port);
+    raw.send(registration(`lost sweep ${first}`, 1, clientAlive ? process.pid : deadPid()));
+    assert.ok((await raw.until("granted")) !== null, "the raw job is granted");
+    raw.send({ type: "started", commandPid: deadPid(), spawnedAt: Date.now(), mark: marker });
+    await delay(200); // the scheduler reads "started" before the close
+    raw.socket.destroy();
+    await untilProcesses("the processes of the lost command are stopped", find, 0);
+    assert.strictEqual(await fixture.usedWithin(port, 0), 0, "the slots of the lost command came back");
+  } finally {
+    family.kill(find());
+    survivors.kill();
   }
 }
 
@@ -378,6 +401,8 @@ interface Family {
   shell: string;
   /** A command that starts two sleeps of these lengths and waits for one of them. */
   twoSleeps: (first: number, second: number) => string;
+  /** Starts the same two sleeps directly, with this environment (a marker in it), as a process of its own. */
+  launch: (first: number, second: number, env: NodeJS.ProcessEnv) => ChildProcess;
   find: (seconds: readonly number[]) => number[];
   kill: (pids: readonly number[]) => void;
 }
@@ -505,14 +530,30 @@ export async function checkCancelLeavesNothing(fixture: QueueFixture, port: numb
   // Two jobs of one kind of process: the marker of one never reaches the other
   const family: Family | null =
     process.platform === "win32" && gitBashPath() !== "bash"
-      ? { shell: "bash", twoSleeps: (a, b) => `bash -c 'sleep ${a} & sleep ${b}'`, find: msysFind, kill: killWindows }
+      ? {
+          shell: "bash",
+          twoSleeps: (a, b) => `bash -c 'sleep ${a} & sleep ${b}'`,
+          launch: (a, b, env) =>
+            spawn(gitBashPath(), ["-c", `sleep ${a} & sleep ${b}`], { env, stdio: "ignore", windowsHide: true }),
+          find: msysFind,
+          kill: killWindows,
+        }
       : process.platform === "linux"
-        ? { shell: "sh", twoSleeps: (a, b) => `sleep ${a} & sleep ${b}`, find: linuxProcesses, kill: killLinux }
+        ? {
+            shell: "sh",
+            twoSleeps: (a, b) => `sleep ${a} & sleep ${b}`,
+            launch: (a, b, env) =>
+              spawn("sh", ["-c", `sleep ${a} & sleep ${b}`], { env, stdio: "ignore", detached: true }),
+            find: linuxProcesses,
+            kill: killLinux,
+          }
         : null;
   if (family !== null) {
     await cancelSparesOtherJob(fixture, port, family);
     await cancelOrphan(fixture, port, family, false);
     await cancelOrphan(fixture, port, family, true);
+    await lostCommandIsSwept(fixture, port, family, false);
+    await lostCommandIsSwept(fixture, port, family, true);
   } else {
     process.stdout.write(
       "self-test: no msys or Linux processes here, the check that a cancel spares another job is skipped\n",

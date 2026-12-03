@@ -79,6 +79,9 @@ export class DetachedObserver {
   /** Applies the plan of each observation to its record, unless the record changed since it was read. */
   apply(observations: Observation[], now: number): void {
     const server = this.server;
+    // The jobs whose command seems gone: the process table shows no process of it, but a process that its tree does not
+    // lead to (msys forks) may run on. Their recorded markers are searched for once the steps are applied.
+    const gone: string[] = [];
     for (const { job, epoch, seen } of observations) {
       if (job.epoch !== epoch || server.records.get(job.id) !== job) {
         continue;
@@ -95,9 +98,20 @@ export class DetachedObserver {
         );
       } else if (step.final) {
         server.finish(job, "lost", "the command of a lost client exited");
+        this.gone(gone, job);
       } else {
         server.freeSlots(job, "the command of a lost client exited");
+        this.gone(gone, job);
       }
+    }
+    if (gone.length > 0) {
+      void ProcessTable.killMarked(gone); // one search, off the event loop; shared build servers stay
+    }
+  }
+
+  private gone(marks: string[], job: ServerJob): void {
+    if (job.mark !== undefined) {
+      marks.push(job.mark);
     }
   }
 }
