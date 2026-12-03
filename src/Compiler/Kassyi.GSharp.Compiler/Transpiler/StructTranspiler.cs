@@ -10,13 +10,26 @@ internal static class StructTranspiler
     /// <summary>
     /// Emits the C++ struct definition for the specified named struct symbol, handling InlineArray structures and operator overloads.
     /// </summary>
-    public static void WriteStructDefinition(INamedTypeSymbol structSym, ref TranspileContext context)
+    public static void WriteStructDefinition(INamedTypeSymbol structSym, ref TranspileContext context,
+        StructBodyPlacement placement = StructBodyPlacement.Inline)
     {
         var previousStructType = context.Emitter.CurrentStructType;
         context.Emitter.CurrentStructType = structSym;
 
         try
         {
+            if (placement == StructBodyPlacement.Definition)
+            {
+                // The bodies of a struct of a cycle: functions, which no pack of the definition applies to. An inline
+                // array struct has none: its definition is written whole in the declaration stage
+                if (structSym.GetAttribute(KnownAttributes.InlineArray) == null)
+                {
+                    StructDefinitionEmitter.WriteStandardStructDefinition(structSym, ref context, placement);
+                }
+
+                return;
+            }
+
             var hasPack = StructLayoutReader.TryGetPack(structSym, out var packValue);
             if (hasPack)
             {
@@ -30,7 +43,7 @@ internal static class StructTranspiler
             }
             else
             {
-                StructDefinitionEmitter.WriteStandardStructDefinition(structSym, ref context);
+                StructDefinitionEmitter.WriteStandardStructDefinition(structSym, ref context, placement);
             }
 
             if (hasPack)
@@ -121,7 +134,9 @@ internal static class StructTranspiler
     /// of the writer marks the part failed instead of stopping the transpilation: a definition that the method's own
     /// text does not contain (<see cref="WriteDiscoveredDefinitions"/>), or a struct exported on its own.
     /// </param>
-    public static StructSourcePart WriteDefinitionPart(INamedTypeSymbol type, ref TranspileContext context, bool isolate)
+    /// <param name="placement">Which stage of a struct of a cycle to write; <see cref="StructBodyPlacement.Inline"/> otherwise.</param>
+    public static StructSourcePart WriteDefinitionPart(INamedTypeSymbol type, ref TranspileContext context, bool isolate,
+        StructBodyPlacement placement = StructBodyPlacement.Inline)
     {
         var writer = context.Emitter.Writer;
         var includes = context.Emitter.RequiredIncludes;
@@ -135,7 +150,7 @@ internal static class StructTranspiler
         context.Reporter = reporter.Intercept(failure.Mark, forward: !isolate);
         try
         {
-            WriteStructDefinition(type, ref context);
+            WriteStructDefinition(type, ref context, placement);
         }
         catch (Exception exception) when (isolate && exception is not OperationCanceledException)
         {

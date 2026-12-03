@@ -110,6 +110,9 @@ hidden fields of captured primary-constructor parameters, and backing fields of 
   default for structs), `LayoutKind.Explicit` with `[FieldOffset]`, and `LayoutKind.Auto`, along with `Pack` and `Size`:
   * **Packing (`Pack`)**: When `Pack > 0`, the transpiler wraps the C++ struct definition in `#pragma pack(push, Pack)`
     and `#pragma pack(pop)`, capping field alignment on the device just as on the CLR.
+    The one exception is a CUDA vector type declared with `__align__` (`float2`, `float4`, `int2`, `double2`, ...) and any
+    struct that holds one: nvcc does not lower its alignment under `#pragma pack`, so G# keeps it on the device while the
+    CLR lowers it. The device and host layouts then differ, and the struct is converted when it crosses.
   * **Explicit Offsets (`[FieldOffset]`)**: In `LayoutKind.Explicit` structs, fields sharing an offset are emitted in an
     anonymous C++ `union`, and byte gaps between fields are filled with explicit padding arrays. Partially overlapping
     fields, offsets that are not multiples of a field's device alignment, union arms whose host and device layouts

@@ -96,8 +96,15 @@ internal static class StructDefinitionEmitter
     /// Writes the definition of a struct other than an <c>[InlineArray]</c> one, followed by its constructors,
     /// conversion operators and truth operators.
     /// </summary>
-    public static void WriteStandardStructDefinition(INamedTypeSymbol structSym, ref TranspileContext context)
+    public static void WriteStandardStructDefinition(INamedTypeSymbol structSym, ref TranspileContext context,
+        StructBodyPlacement placement = StructBodyPlacement.Inline)
     {
+        if (placement == StructBodyPlacement.Definition)
+        {
+            WriteDeferredBodies(structSym, ref context);
+            return;
+        }
+
         WriteStructHeader(ref context, structSym);
 
         using (context.Emitter.Writer.Scope())
@@ -112,14 +119,40 @@ internal static class StructDefinitionEmitter
                 StructMemberEmitter.WriteSequentialMembers(structSym, layout, ref context);
             }
 
-            WriteMemberFunctions(structSym, ref context);
+            WriteMemberFunctions(structSym, placement, ref context);
         }
 
         context.Emitter.Writer.AppendLine(";");
         WriteStructStaticAsserts(structSym, isInlineArray: false, ref context);
-        StructConstructorEmitter.WriteStructConstructors(structSym, ref context);
-        StructConversionEmitter.WriteStructConversionOperators(structSym, ref context);
-        StructTruthOperatorEmitter.WriteTruthOperators(structSym, ref context);
+        StructConstructorEmitter.WriteStructConstructors(structSym, ref context, placement);
+        StructConversionEmitter.WriteStructConversionOperators(structSym, ref context, placement);
+        StructTruthOperatorEmitter.WriteTruthOperators(structSym, ref context, placement);
+        context.Emitter.Writer
+            .AppendLine("#endif")
+            .AppendLine();
+    }
+
+    // The bodies of a struct of a cycle, after every definition of the cycle (StructBodyPlacement.Definition): the
+    // accessors outside the struct, then the constructor, conversion and truth operator functions, in a guard of their own
+    private static void WriteDeferredBodies(INamedTypeSymbol structSym, ref TranspileContext context)
+    {
+        var guardName = Backends.Cpp.CppNameFormatter.GetIncludeGuardName(
+            structSym,
+            CppNameFormatterForwarders.TryGetUserTypeName,
+            "_BODIES");
+        context.Emitter.Writer.Append("#ifndef ").AppendLine(guardName)
+            .Append("#define ").AppendLine(guardName);
+        foreach (var member in structSym.GetMembers())
+        {
+            if (member is IPropertySymbol property && StructAbiMembers.HasAccessorFunctions(property))
+            {
+                StructPropertyEmitter.WriteAccessors(property, ref context, StructBodyPlacement.Definition);
+            }
+        }
+
+        StructConstructorEmitter.WriteStructConstructors(structSym, ref context, StructBodyPlacement.Definition);
+        StructConversionEmitter.WriteStructConversionOperators(structSym, ref context, StructBodyPlacement.Definition);
+        StructTruthOperatorEmitter.WriteTruthOperators(structSym, ref context, StructBodyPlacement.Definition);
         context.Emitter.Writer
             .AppendLine("#endif")
             .AppendLine();
@@ -127,7 +160,8 @@ internal static class StructDefinitionEmitter
 
     // The member functions inside the struct: the conversion members of a ref struct, the computed properties, and the
     // declarations of Dispose and of the sort comparison members
-    private static void WriteMemberFunctions(INamedTypeSymbol structSym, ref TranspileContext context)
+    private static void WriteMemberFunctions(INamedTypeSymbol structSym, StructBodyPlacement placement,
+        ref TranspileContext context)
     {
         var hasDefaultConstructor = false;
         foreach (var member in structSym.GetMembers())
@@ -142,7 +176,7 @@ internal static class StructDefinitionEmitter
             }
             else if (member is IPropertySymbol property && StructAbiMembers.HasAccessorFunctions(property))
             {
-                StructPropertyEmitter.WriteAccessors(property, ref context);
+                StructPropertyEmitter.WriteAccessors(property, ref context, placement);
             }
         }
 

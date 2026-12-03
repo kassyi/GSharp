@@ -89,6 +89,37 @@ internal static class GenericExpansion
             return expanding.ToImmutableArray();
         });
 
+    /// <summary>
+    /// Whether a member of <paramref name="owner"/> creates, through an expansive edge on a cycle of the type
+    /// parameters (<see cref="GetExpandingCallees"/>), a member of the definition of <paramref name="created"/>: the
+    /// creation of <c>Deep&lt;Wrap&lt;T&gt;&gt;</c> in the constructor of <c>Deep&lt;T&gt;</c>, which makes a larger
+    /// construction each time it runs. A creation with a constant type argument is not one.
+    /// <paramref name="isRelevant"/> limits the members that count (the bodies that the device definition of the struct
+    /// emits, not a host-only method that happens to recurse).
+    /// </summary>
+    public static bool IsExpandingCreation(INamedTypeSymbol owner, INamedTypeSymbol created, Compilation compilation,
+        Func<IMethodSymbol, bool>? isRelevant = null)
+    {
+        var createdDefinition = created.OriginalDefinition;
+        foreach (var method in GetMethods(owner, compilation))
+        {
+            if (isRelevant != null && !isRelevant(method))
+            {
+                continue;
+            }
+
+            foreach (var callee in GetExpandingCallees(method, compilation))
+            {
+                if (SymbolEqualityComparer.Default.Equals(callee.ContainingType.OriginalDefinition, createdDefinition))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     // How a generic body runs code of a type argument
     [Flags]
     private enum TypeParameterUse
@@ -283,14 +314,18 @@ internal static class GenericExpansion
         return canonical.DeclaringMethod is { } method
             ? ImmutableArray.Create(GetCanonicalDefinition(method))
             : canonical.DeclaringType is { } type
-                ? s_methods.For(compilation).GetOrAdd(type.OriginalDefinition, static t =>
-                {
-                    var methods = ImmutableArray.CreateBuilder<IMethodSymbol>();
-                    AddMethods(t, methods);
-                    return methods.ToImmutable();
-                })
+                ? GetMethods(type, compilation)
                 : ImmutableArray<IMethodSymbol>.Empty;
     }
+
+    // The methods of a type and of the types in it
+    private static ImmutableArray<IMethodSymbol> GetMethods(INamedTypeSymbol type, Compilation compilation) =>
+        s_methods.For(compilation).GetOrAdd(type.OriginalDefinition, static t =>
+        {
+            var methods = ImmutableArray.CreateBuilder<IMethodSymbol>();
+            AddMethods(t, methods);
+            return methods.ToImmutable();
+        });
 
     private static void AddMethods(INamedTypeSymbol type, ImmutableArray<IMethodSymbol>.Builder methods)
     {
@@ -298,6 +333,14 @@ internal static class GenericExpansion
         {
             switch (member)
             {
+                // [WHY] An ordinary method of a struct that no device attribute marks is host code: the device never
+                // runs it, so the creations in it add no edge to the graph (the constructors, accessors, conversions and
+                // operators are the bodies that the struct definition emits)
+                case IMethodSymbol { MethodKind: MethodKind.Ordinary } hostMethod
+                    when type.TypeKind == TypeKind.Struct &&
+                         !hostMethod.HasAttribute(KnownAttributes.GpuDeviceFunction) &&
+                         !hostMethod.HasAttribute(KnownAttributes.GpuKernel):
+                    break;
                 case IMethodSymbol method:
                     methods.Add(GetCanonicalDefinition(method));
                     break;

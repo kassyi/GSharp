@@ -102,7 +102,7 @@ public class StructLayoutSizeTests
         var vectorCpu = TypeLayoutCalculator.GetStructLayout(GetStructSymbol(nameof(SizedVector4)), s_cpuDialect);
         Assert.Equal(20, Unsafe.SizeOf<SizedVector4>());
         Assert.Equal(Unsafe.SizeOf<SizedVector4>(), vectorCuda.Host.Size);
-        Assert.Equal(new TypeLayout(32, 16), vectorCuda.Device);
+        Assert.Equal(new TypeLayout(32, 16, 16), vectorCuda.Device);
         Assert.Equal(TransferClass.Convert, vectorCuda.Transfer);
         Assert.Equal(new TypeLayout(20, 4), vectorCpu.Device);
         Assert.Equal(TransferClass.Identical, vectorCpu.Transfer);
@@ -133,7 +133,7 @@ public class StructLayoutSizeTests
         var cpu = TypeLayoutCalculator.GetStructLayout(symbol, s_cpuDialect);
 
         Assert.Equal(32, cuda.Host.Size);
-        Assert.Equal(new TypeLayout(32, 8), cuda.Device);
+        Assert.Equal(new TypeLayout(32, 8, 8), cuda.Device);
         Assert.Equal(TransferClass.Convert, cuda.Transfer);
         Assert.Equal(32, cpu.Host.Size);
         Assert.Equal(new TypeLayout(32, 4), cpu.Device);
