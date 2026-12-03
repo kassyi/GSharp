@@ -26,6 +26,8 @@ This section defines the core language syntax, type system constraints, executio
   Compile-time static determinism, prohibited C# features (classes, LINQ, strings), and compiler diagnostics (`GSHxxxx`).
 - **[1.6 Semantics Charter](06_semantics.md)**
   Which definition wins when C#, the GPU and the CPU paths disagree, and how undefined behavior is reported.
+- **[1.7 C# Language Feature Support in Device Code](07_csharp_feature_support.md)**
+  Which C# language features device code supports, reports or does not build, version by version.
 
 ## See also
 
