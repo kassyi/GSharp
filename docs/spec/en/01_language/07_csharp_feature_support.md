@@ -80,7 +80,7 @@ The compiler builds against Roslyn 5.9 and parses the syntax of C# 13 to 15. Fea
 | Lambda `(scoped s) => ...` (or `s => ...`) whose parameter is a `Span<T>` | 14 | Broken: CUDA build fails, no diagnostic (#2505) |
 | Partial constructor in a struct | 14 | Supported |
 | Partial event in a struct, accessors without a delegate field, declared and not subscribed | 14 | Supported |
-| `+=` / `-=` on a partial event with accessors | 14 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - read as delegate combination (issue to be filed) |
+| `+=` / `-=` on a partial event with accessors | 14 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - read as delegate combination (#2548) |
 | Partial event in a struct whose implementing part keeps a delegate field | 14 | Not supported: [GSH0078](../03_bcl_api/diagnostics/GSH0078.md) - the field is a delegate, a reference type with no device layout |
 | Extension block: instance and static methods | 14 | Broken: the generator throws and no launcher is made (#885) |
 | Extension block: operator | 14 | Broken: internal compiler error (#885) |
