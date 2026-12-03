@@ -161,6 +161,14 @@ public class Ntt35FusedConvolutionPropertyTests
             // mutant: Ntt35ConvolutionLauncher.Transform.cs:BuildRowResidues `primes[2]` -> `primes[1]` (prime 3 transformed with prime 2) [all words]
             // mutant: Ntt35TablelessKernels.Residues.cu.cs:MultiplyNttTablelessSharedRowResiduesKernel `BlockIndex.Y == 2` -> `BlockIndex.Y == 3` [all words]
             // mutant: Ntt35TablelessKernels.Residues.cu.cs:MultiplyNttFusedMiddleSquareRowResiduesKernel `BlockIndex.Y == 2` -> `BlockIndex.Y == 3` [all words]
+            // P-fused-product-middle-pass: the product of two factors multiplies each row of the left factor's transform by the
+            // same row of the right factor's transform inside the middle pass.
+            // mutant: Ntt35TablelessKernels.cu.cs:MultiplyAndBitReverseInPlace `ModMul(valK, rightTransformed[rowBase + k], modulus)` -> `ModMul(valK, rightTransformed[k], modulus)` [281 words and up, 2D rows]
+            // mutant: Ntt35TablelessKernels.cu.cs:MultiplyAndBitReverseInPlace `rightTransformed[rowBase + revK]` -> `rightTransformed[rowBase + k]` [26 words and up]
+            // mutant: Ntt35TablelessKernels.cu.cs:MultiplyAndBitReverseInPlace `ModMul(sRow[padK], rightTransformed[rowBase + k], modulus)` -> `ModMul(sRow[padK], sRow[padK], modulus)` [all words]
+            // mutant: Ntt35TablelessKernels.Residues.cu.cs:MultiplyNttFusedMiddleMultiplyRowResiduesKernel `BlockIndex.Y == 2` -> `BlockIndex.Y == 3` [all words]
+            // mutant: Ntt35ConvolutionLauncher.Transform.cs:BuildFusedMiddleMultiplyResidues `rightTransformed[1]` -> `rightTransformed[0]` [all words]
+            // mutant: Ntt35ConvolutionLauncher.cs:Multiply `LaunchTablelessNttHost(workspace, scratch.OperandB, scratch.TmpBufs, shape, isInverse: false);` removed [all words]
             Assert.True(expectedSquare == actualSquare, $"Square mismatch: words={words} case={idx}");
             Assert.True(expectedSquare == actualMultiply, $"Multiply(x,x) mismatch: words={words} case={idx}");
         }

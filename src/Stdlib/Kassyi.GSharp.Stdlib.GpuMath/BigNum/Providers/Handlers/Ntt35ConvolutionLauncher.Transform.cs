@@ -67,6 +67,26 @@ internal static partial class Ntt35ConvolutionLauncher
         GpuWorkspace workspace,
         GpuBigUInt[] buffers,
         GpuBigUInt[] tempBuffers,
+        NttLaunchShape shape) =>
+        LaunchFusedNtt(workspace, buffers, tempBuffers, rightTransformed: null, shape);
+
+    // Forward NTT of the buffers, pointwise product with rightTransformed and inverse NTT. The right factor's
+    // transform must be complete and in natural order, as LaunchTablelessNttHost leaves it.
+    private static void LaunchFusedMultiplyNttHost(
+        GpuWorkspace workspace,
+        GpuBigUInt[] buffers,
+        GpuBigUInt[] rightTransformed,
+        GpuBigUInt[] tempBuffers,
+        NttLaunchShape shape) =>
+        LaunchFusedNtt(workspace, buffers, tempBuffers, rightTransformed, shape);
+
+    // A null rightTransformed squares the buffers. In a transform of more than 512 points the product happens in the
+    // middle pass: the right factor's rows are laid out like the rows the middle pass transforms.
+    private static void LaunchFusedNtt(
+        GpuWorkspace workspace,
+        GpuBigUInt[] buffers,
+        GpuBigUInt[] tempBuffers,
+        GpuBigUInt[]? rightTransformed,
         NttLaunchShape shape)
     {
         var (m, n1, n2) = (shape.TransformLength, shape.N1, shape.N2);
@@ -74,12 +94,9 @@ internal static partial class Ntt35ConvolutionLauncher
         {
             var blockDim = (uint)Math.Max(32, m / 2);
             var padLen = m + (m >> 5);
-            Ntt35TablelessKernels.LaunchMultiplyNttFusedMiddleSquareRowResiduesKernelPtr(
-                BuildFusedMiddleSquareResidues(
-                    buffers, buffers, m, m, maxBlocks: 1, applyTwiddleAfter: false),
-                gridDimX: 1, gridDimY: PrimeRows, blockDimX: blockDim,
-                sharedMemBytes: (uint)((padLen + m) * 4),
-                hStream: workspace.Stream);
+            LaunchFusedMiddle(
+                workspace, buffers, buffers, rightTransformed, m, m, maxBlocks: 1, applyTwiddleAfter: false,
+                gridDimX: 1, blockDim, sharedMemBytes: (uint)((padLen + m) * 4));
             return;
         }
 
@@ -90,17 +107,15 @@ internal static partial class Ntt35ConvolutionLauncher
         // Forward Transpose: (n2 x n1) buffer -> (n1 x n2) tempBuffer.
         LaunchTransposeResidues(workspace, buffers, tempBuffers, width: n1, height: n2);
 
-        // Fused Middle Pass: Forward Pass 2 + Pointwise Square + In-Shared Bit-Reverse + Inverse Pass 1 (with twiddle after).
+        // Fused Middle Pass: Forward Pass 2 + Pointwise Product + In-Shared Bit-Reverse + Inverse Pass 1 (with twiddle after).
         var threadsNeeded = n2 / 2;
         var midBlockDim = (uint)Math.Min(512, Math.Max(256, threadsNeeded));
         var persistentMidBlocks = PersistentBlocksFor(workspace, n2 <= 2048 ? 6u : 3u);
         var midGridDim = Math.Min(persistentMidBlocks, (uint)n1);
         var midPadLen = n2 + (n2 >> 5);
-        Ntt35TablelessKernels.LaunchMultiplyNttFusedMiddleSquareRowResiduesKernelPtr(
-            BuildFusedMiddleSquareResidues(tempBuffers, buffers, m, n2, maxBlocks: n1, applyTwiddleAfter: true),
-            gridDimX: midGridDim, gridDimY: PrimeRows, blockDimX: midBlockDim,
-            sharedMemBytes: (uint)((midPadLen + n2) * 4),
-            hStream: workspace.Stream);
+        LaunchFusedMiddle(
+            workspace, tempBuffers, buffers, rightTransformed, m, n2, maxBlocks: n1, applyTwiddleAfter: true,
+            midGridDim, midBlockDim, sharedMemBytes: (uint)((midPadLen + n2) * 4));
 
         // Inverse Transpose: (n1 x n2) buffer -> (n2 x n1) tempBuffer.
         LaunchTransposeResidues(workspace, buffers, tempBuffers, width: n2, height: n1);
@@ -108,6 +123,36 @@ internal static partial class Ntt35ConvolutionLauncher
         // Inverse Pass 2: n2 rows of length n1 from tempBuffer into transposed buffer.
         LaunchTablelessSharedRow(workspace, tempBuffers, buffers, m, maxBlocks: n2, currentL: n1,
             isInverse: true, applyTwiddleAfter: false);
+    }
+
+    private static void LaunchFusedMiddle(
+        GpuWorkspace workspace,
+        GpuBigUInt[] input,
+        GpuBigUInt[] output,
+        GpuBigUInt[]? rightTransformed,
+        int transformLength,
+        int currentL,
+        int maxBlocks,
+        bool applyTwiddleAfter,
+        uint gridDimX,
+        uint blockDim,
+        uint sharedMemBytes)
+    {
+        if (rightTransformed is null)
+        {
+            Ntt35TablelessKernels.LaunchMultiplyNttFusedMiddleSquareRowResiduesKernelPtr(
+                BuildFusedMiddleSquareResidues(
+                    input, output, transformLength, currentL, maxBlocks, applyTwiddleAfter),
+                gridDimX: gridDimX, gridDimY: PrimeRows, blockDimX: blockDim,
+                sharedMemBytes: sharedMemBytes, hStream: workspace.Stream);
+            return;
+        }
+
+        Ntt35TablelessKernels.LaunchMultiplyNttFusedMiddleMultiplyRowResiduesKernelPtr(
+            BuildFusedMiddleMultiplyResidues(
+                input, output, rightTransformed, transformLength, currentL, maxBlocks, applyTwiddleAfter),
+            gridDimX: gridDimX, gridDimY: PrimeRows, blockDimX: blockDim,
+            sharedMemBytes: sharedMemBytes, hStream: workspace.Stream);
     }
 
     private static void LaunchTransposeResidues(
@@ -213,6 +258,50 @@ internal static partial class Ntt35ConvolutionLauncher
         {
             InputBuffer = input.ToProxy(),
             OutputBuffer = output.ToProxy(),
+            RowForwardRoot = spec.RootForLength(currentL, isInverse: false),
+            InverseRootM = applyTwiddleAfter ? spec.RootForLength(transformLength, isInverse: true) : 1u,
+            P = spec.Prime,
+            Pm = spec.BarrettMagic,
+            ApplyTwiddleAfter = applyTwiddleAfter,
+            MaxBlocks = maxBlocks,
+            CurrentL = currentL
+        };
+
+    private static Ntt35TablelessKernels.AotContexts.NttFusedMiddleMultiplyResidues BuildFusedMiddleMultiplyResidues(
+        GpuBigUInt[] input,
+        GpuBigUInt[] output,
+        GpuBigUInt[] rightTransformed,
+        int transformLength,
+        int currentL,
+        int maxBlocks,
+        bool applyTwiddleAfter)
+    {
+        var primes = PrimeModulusSpec.All;
+        return new Ntt35TablelessKernels.AotContexts.NttFusedMiddleMultiplyResidues
+        {
+            Residue1 = BuildFusedMiddleMultiply(primes[0], input[0], output[0], rightTransformed[0], transformLength,
+                currentL, maxBlocks, applyTwiddleAfter),
+            Residue2 = BuildFusedMiddleMultiply(primes[1], input[1], output[1], rightTransformed[1], transformLength,
+                currentL, maxBlocks, applyTwiddleAfter),
+            Residue3 = BuildFusedMiddleMultiply(primes[2], input[2], output[2], rightTransformed[2], transformLength,
+                currentL, maxBlocks, applyTwiddleAfter)
+        };
+    }
+
+    private static Ntt35TablelessKernels.AotContexts.NttFusedMiddleMultiply BuildFusedMiddleMultiply(
+        PrimeModulusSpec spec,
+        GpuBigUInt input,
+        GpuBigUInt output,
+        GpuBigUInt rightTransformed,
+        int transformLength,
+        int currentL,
+        int maxBlocks,
+        bool applyTwiddleAfter) =>
+        new()
+        {
+            InputBuffer = input.ToProxy(),
+            OutputBuffer = output.ToProxy(),
+            RightTransformed = rightTransformed.ToProxy(),
             RowForwardRoot = spec.RootForLength(currentL, isInverse: false),
             InverseRootM = applyTwiddleAfter ? spec.RootForLength(transformLength, isInverse: true) : 1u,
             P = spec.Prime,

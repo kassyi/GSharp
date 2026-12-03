@@ -24,6 +24,14 @@ public static partial class Ntt35TablelessKernels
         public NttFusedMiddleSquareContext Residue3;
     }
 
+    /// <summary>The fused middle-pass arguments of a product for the three primes, in the order of the primes.</summary>
+    public struct NttFusedMiddleMultiplyResiduesContext
+    {
+        public NttFusedMiddleMultiplyContext Residue1;
+        public NttFusedMiddleMultiplyContext Residue2;
+        public NttFusedMiddleMultiplyContext Residue3;
+    }
+
     /// <summary>
     /// Runs <see cref="ExecuteNttTablelessSharedRow"/> for prime <c>BlockIndex.Y + 1</c>; launch with a grid of 3 rows.
     /// </summary>
@@ -60,5 +68,25 @@ public static partial class Ntt35TablelessKernels
         }
 
         ExecuteNttFusedMiddleSquareRow(args);
+    }
+
+    /// <summary>
+    /// Runs <see cref="ExecuteNttFusedMiddleMultiplyRow"/> for prime <c>BlockIndex.Y + 1</c>; launch with a grid of 3
+    /// rows.
+    /// </summary>
+    [GpuKernel]
+    public static void MultiplyNttFusedMiddleMultiplyRowResiduesKernel(NttFusedMiddleMultiplyResiduesContext ctx)
+    {
+        NttFusedMiddleMultiplyContext args = ctx.Residue1;
+        if (BlockIndex.Y == 1)
+        {
+            args = ctx.Residue2;
+        }
+        else if (BlockIndex.Y == 2)
+        {
+            args = ctx.Residue3;
+        }
+
+        ExecuteNttFusedMiddleMultiplyRow(args);
     }
 }

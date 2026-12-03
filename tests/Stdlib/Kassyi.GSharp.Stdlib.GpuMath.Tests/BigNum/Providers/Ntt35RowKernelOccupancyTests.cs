@@ -21,11 +21,13 @@ public class Ntt35RowKernelOccupancyTests(ITestOutputHelper output)
         { "Row", 4096, 512, 2 },
         { "FusedMiddleSquare", 2048, 256, 5 },
         { "FusedMiddleSquare", 4096, 512, 2 },
+        { "FusedMiddleMultiply", 2048, 256, 5 },
+        { "FusedMiddleMultiply", 4096, 512, 2 },
     };
 
     // The check can fail: a kernel above 48 registers per thread fits 4 blocks of 256 threads, not 5. The kernel of
     // the launch that takes the three primes at once is where such a rise would come from.
-    // input: row length 2048 at 256 threads, 4096 at 512 threads, for the row kernel and the fused middle kernel
+    // input: row length 2048 at 256 threads, 4096 at 512 threads, for the row kernel and the fused middle kernels
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [MemberData(nameof(RowLaunches))]
@@ -35,9 +37,12 @@ public class Ntt35RowKernelOccupancyTests(ITestOutputHelper output)
         CudaCapability.EnsureGpuAvailable();
         using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
         using var scope = new GpuKernelLoader.CudaContextScope(workspace.IsolatedContext.Handle);
-        var hfunc = kernel == "Row"
-            ? Ntt35TablelessKernels.ResolveMultiplyNttTablelessSharedRowResiduesKernel()
-            : Ntt35TablelessKernels.ResolveMultiplyNttFusedMiddleSquareRowResiduesKernel();
+        var hfunc = kernel switch
+        {
+            "Row" => Ntt35TablelessKernels.ResolveMultiplyNttTablelessSharedRowResiduesKernel(),
+            "FusedMiddleSquare" => Ntt35TablelessKernels.ResolveMultiplyNttFusedMiddleSquareRowResiduesKernel(),
+            _ => Ntt35TablelessKernels.ResolveMultiplyNttFusedMiddleMultiplyRowResiduesKernel()
+        };
         var attributes = GpuKernelLoader.GetKernelAttributes(hfunc);
         var sharedMemBytes = (uint)((rowLength + (rowLength >> 5) + rowLength) * 4);
         CudaException.ThrowIfError(
