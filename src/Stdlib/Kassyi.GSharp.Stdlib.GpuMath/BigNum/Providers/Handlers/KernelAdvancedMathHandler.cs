@@ -20,11 +20,14 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
     // failure.
     private const int SqrtCorrectionMaxSteps = 4;
 
-    // The twiddle factors of the 2-prime NTT per CUDA context and transform length. Device memory belongs to the
-    // context it was allocated in, and this handler serves every workspace, isolated contexts included, so the key
-    // holds the number of the context the upload allocates in (0 in CPU fallback mode, where the pointers are host
-    // addresses).
-    private readonly ConcurrentDictionary<(long ContextId, int Length), Lazy<TwiddleCache>> _twiddleCache = new();
+    // The twiddle factors of the cooperative NTT per CUDA context, transform length and number of residue columns.
+    // Device memory belongs to the context it was allocated in, and this handler serves every workspace, isolated
+    // contexts included, so the key holds the number of the context the upload allocates in (0 in CPU fallback mode,
+    // where the pointers are host addresses). A kernel of two columns and one of three keep tables of their own: the
+    // three-column kernels run at half the length of the two-column one, so a shared entry would hold a table that
+    // one of its users never reads.
+    private readonly ConcurrentDictionary<(long ContextId, int Length, int ResidueCount), Lazy<TwiddleCache>>
+        _twiddleCache = new();
 
     /// <inheritdoc />
     public void Mul(GpuWorkspace workspace, GpuBigUInt leftOperand, uint rightOperand,
@@ -379,9 +382,8 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
 
     // --- cooperative MegaKernel support ---
 
-    // The twiddle tables of one transform length: the table of each of the three NTT primes (as many words as the
-    // length), back to back in prime order, forward and inverse. A kernel of two residue columns reads the first two
-    // tables, and a kernel of three reads all of them.
+    // The twiddle tables of one transform length: the table of each residue column's prime (as many words as the
+    // length), back to back in prime order, forward and inverse.
     internal sealed class TwiddleCache
     {
         public GSharpArrayProxy Forward { get; init; }
@@ -389,18 +391,28 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
     }
 
     /// <summary>
-    /// Returns the twiddle factors of transform length <paramref name="m"/> in the context current for this thread,
-    /// uploading them through <paramref name="workspace"/> the first time; a failed upload is not kept.
+    /// Returns the twiddle factors of transform length <paramref name="m"/> for a kernel of
+    /// <paramref name="residueCount"/> residue columns (the tables of the first <paramref name="residueCount"/> NTT
+    /// primes) in the context current for this thread, uploading them through <paramref name="workspace"/> the first
+    /// time; a failed upload is not kept and frees what it allocated.
     /// </summary>
-    internal TwiddleCache GetOrCreateTwiddleFactors(GpuWorkspace workspace, int m)
+    internal TwiddleCache GetOrCreateTwiddleFactors(GpuWorkspace workspace, int m, int residueCount)
     {
-        var key = (CudaModuleCache.CurrentContextId, m);
+        var key = (CudaModuleCache.CurrentContextId, m, residueCount);
         var lazy = _twiddleCache.GetOrAdd(key, k => new Lazy<TwiddleCache>(() =>
         {
-            var (dForward, dInverse) = UploadTwiddles(workspace, k.Length, NttWorkspaceBuffers.TwiddlePrimeCount);
-            workspace.Provider.SynchronizeStream(workspace.Stream);
+            var (dForward, dInverse) = UploadTwiddles(workspace, k.Length, k.ResidueCount);
+            try
+            {
+                workspace.Provider.SynchronizeStream(workspace.Stream);
+            }
+            catch
+            {
+                FreeTwiddles(workspace, dForward, dInverse);
+                throw;
+            }
 
-            var words = NttWorkspaceBuffers.TwiddlePrimeCount * k.Length;
+            var words = k.ResidueCount * k.Length;
             return new TwiddleCache
             {
                 Forward = new GSharpArrayProxy(dForward, words),
@@ -415,7 +427,7 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         catch
         {
             // Lazy keeps the exception; drop it so that the next call uploads again
-            _twiddleCache.TryRemove(new KeyValuePair<(long, int), Lazy<TwiddleCache>>(key, lazy));
+            _twiddleCache.TryRemove(new KeyValuePair<(long, int, int), Lazy<TwiddleCache>>(key, lazy));
             throw;
         }
     }
@@ -436,7 +448,7 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
     }
 
     /// <summary>
-    /// The number of transform lengths with twiddle factors kept for the context numbered
+    /// The number of (transform length, residue count) pairs with twiddle factors kept for the context numbered
     /// <paramref name="contextId"/>.
     /// </summary>
     internal int CountTwiddleFactors(long contextId)
@@ -480,10 +492,30 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         }
 
         var dForward = workspace.Provider.AllocateMemory(words);
-        var dInverse = workspace.Provider.AllocateMemory(words);
-        workspace.Provider.CopyHostToDevice(dForward, forward, words, workspace.Stream);
-        workspace.Provider.CopyHostToDevice(dInverse, inverse, words, workspace.Stream);
-        return (dForward, dInverse);
+        var dInverse = IntPtr.Zero;
+        try
+        {
+            dInverse = workspace.Provider.AllocateMemory(words);
+            workspace.Provider.CopyHostToDevice(dForward, forward, words, workspace.Stream);
+            workspace.Provider.CopyHostToDevice(dInverse, inverse, words, workspace.Stream);
+            return (dForward, dInverse);
+        }
+        catch
+        {
+            FreeTwiddles(workspace, dForward, dInverse);
+            throw;
+        }
+    }
+
+    // Frees the tables of an upload that failed; a table that was never allocated is the null pointer.
+    private static void FreeTwiddles(GpuWorkspace workspace, IntPtr forward, IntPtr inverse)
+    {
+        if (inverse != IntPtr.Zero)
+        {
+            workspace.Provider.FreeMemory(inverse);
+        }
+
+        workspace.Provider.FreeMemory(forward);
     }
 
     // --- Shared helpers ---

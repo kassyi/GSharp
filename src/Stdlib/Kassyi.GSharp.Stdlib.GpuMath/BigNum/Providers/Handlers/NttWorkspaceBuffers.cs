@@ -27,11 +27,6 @@ internal readonly struct NttWorkspaceBuffers : IDisposable
     /// </summary>
     public const int MegaKernelResidueCount32 = 3;
 
-    /// <summary>
-    /// The number of NTT primes whose twiddle tables a transform length keeps (see <see cref="Twiddle"/>).
-    /// </summary>
-    public const int TwiddlePrimeCount = 3;
-
     public readonly int ResidueCount;
     public readonly int TransformLength;
     public readonly uint InverseLength1;
@@ -62,7 +57,7 @@ internal readonly struct NttWorkspaceBuffers : IDisposable
         InverseLength1 = primes[0].InverseOfLength(m);
         InverseLength2 = primes[1].InverseOfLength(m);
         InverseLength3 = residueCount == MegaKernelResidueCount32 ? primes[2].InverseOfLength(m) : 0u;
-        Twiddle = handler.GetOrCreateTwiddleFactors(workspace, m);
+        Twiddle = handler.GetOrCreateTwiddleFactors(workspace, m, residueCount);
 
         ProductBuf = workspace.RentTemp(slotWords);
         Kept1Buf = workspace.RentTemp(slotWords);

@@ -1,3 +1,5 @@
+using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+
 namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
@@ -53,14 +55,18 @@ public class GpuBigIntContextTests
         var advancedMath = GSharpKernelProvider.Instance.KernelAdvancedMath;
 
         // Populate the shared twiddle cache through the first workspace
-        var cached = advancedMath.GetOrCreateTwiddleFactors(context, TransformLength);
+        var cached = advancedMath.GetOrCreateTwiddleFactors(
+            context, TransformLength, NttWorkspaceBuffers.MegaKernelResidueCount32);
 
         // Act
         context.Dispose();
 
         // Assert - Shared provider caches must not be cleared on individual context disposal
         using var next = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
-        Assert.Same(cached, advancedMath.GetOrCreateTwiddleFactors(next, TransformLength));
+        Assert.Same(
+            cached,
+            advancedMath.GetOrCreateTwiddleFactors(
+                next, TransformLength, NttWorkspaceBuffers.MegaKernelResidueCount32));
     }
 
     [SkippableFact]
