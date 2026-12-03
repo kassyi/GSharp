@@ -119,6 +119,16 @@ public static unsafe class Accesses
 
     public static void SpanWrite(Span<int> s, int i, int v) => s[i] = v;
 
+    public static void RefConditionalWrite(int[] a, int[] b, bool c, int i) => (c ? ref a[i] : ref b[i]) = 1;
+
+    public static int RefConditionalRead(int[] a, int[] b, bool c, int i, int j)
+    {
+        int v = c ? ref a[i] : ref b[j];
+        return v;
+    }
+
+    public static void RefConditionalUpdate(int[] a, int[] b, bool c, int i) => (c ? ref a[i] : ref b[i]) += 2;
+
     public static void ElementWithWritingValue(int[] a, int i) => a[i] = Bump(a);
 
     public static void SwapElements(int[] a, int i, int j) => (a[i], a[j]) = (a[j], a[i]);

@@ -72,6 +72,17 @@ public static partial class ManagedRaceEntryKernels
         r = r + 1;
     }
 
+    // A ref conditional names the location of the branch it takes: one write, then one read and one write of that
+    // element, the even threads in a and the odd ones in b
+    [GpuKernel]
+    public static void RefConditionalKernel(int[] a, int[] b)
+    {
+        int i = ThreadIndex.X;
+        bool even = (i & 1) == 0;
+        (even ? ref a[i] : ref b[i]) = i;
+        (even ? ref a[i] : ref b[i]) += 1;
+    }
+
     // The callee reports the read and the write of its ref parameter; the call reports nothing
     [GpuKernel]
     public static void RefParameterKernel(int[] a) => AddOne(ref a[ThreadIndex.X]);

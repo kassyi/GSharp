@@ -73,6 +73,8 @@ internal static class ManagedRaceAccess
     private static bool IsCandidate(ExpressionSyntax expression) => expression switch
     {
         ElementAccessExpressionSyntax or IdentifierNameSyntax or InvocationExpressionSyntax => true,
+        // c ? ref a[i] : ref b[i]: the location of the branch that is taken
+        ConditionalExpressionSyntax { WhenTrue: RefExpressionSyntax, WhenFalse: RefExpressionSyntax } => true,
         MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression }
             or MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.PointerMemberAccessExpression } => true,
         PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PointerIndirectionExpression } => true,
@@ -214,6 +216,10 @@ internal static class ManagedRaceAccess
             case InvocationExpressionSyntax invocation:
                 return model.GetSymbol(invocation) is IMethodSymbol { RefKind: not RefKind.None } method
                     ? method.ReturnType
+                    : null;
+            case ConditionalExpressionSyntax:
+                return model.GetSafeOperation(expression) is IConditionalOperation { IsRef: true } conditional
+                    ? conditional.Type
                     : null;
             case MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.PointerMemberAccessExpression }:
                 return model.GetSafeOperation(expression) is IFieldReferenceOperation { Field.IsStatic: false } pointerField

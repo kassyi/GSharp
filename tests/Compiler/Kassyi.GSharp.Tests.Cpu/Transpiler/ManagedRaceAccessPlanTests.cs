@@ -38,6 +38,7 @@ public class ManagedRaceAccessPlanTests
     [InlineData("RefReturnRead", "Read")]
     [InlineData("ExtensionReceiverRead", "Read")]
     [InlineData("LibraryMethodReceiverRead", "Read")]
+    [InlineData("RefConditionalRead", "Read")]
     public void Plan_ReadOfALocation_IsOneRead(string name, string expected) =>
         Assert.Equal(expected, Describe(name));
 
@@ -60,6 +61,7 @@ public class ManagedRaceAccessPlanTests
     [InlineData("PointerFieldWrite", "Write")]
     [InlineData("RefLocalWrite", "Write")]
     [InlineData("SpanWrite", "Write")]
+    [InlineData("RefConditionalWrite", "Write")]
     public void Plan_SimpleAssignment_IsOneWrite(string name, string expected) =>
         Assert.Equal(expected, Describe(name));
 
@@ -71,6 +73,7 @@ public class ManagedRaceAccessPlanTests
     [InlineData("PostIncrement", "Update")]
     [InlineData("PreDecrement", "Update")]
     [InlineData("NestedFieldCompound", "Update")]
+    [InlineData("RefConditionalUpdate", "Update")]
     public void Plan_CompoundAssignmentAndStep_IsOneUpdate(string name, string expected) =>
         Assert.Equal(expected, Describe(name));
 

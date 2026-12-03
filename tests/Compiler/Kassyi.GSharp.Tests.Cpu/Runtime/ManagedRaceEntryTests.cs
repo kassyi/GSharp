@@ -97,6 +97,33 @@ public class ManagedRaceEntryTests
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
+    public void RefConditionalKernel_AssignmentThroughTheConditional_ReportsTheElementOfTheBranchTaken()
+    {
+        var a = new int[Threads];
+        var b = new int[Threads];
+        var handleA = GCHandle.Alloc(a, GCHandleType.Pinned);
+        var handleB = GCHandle.Alloc(b, GCHandleType.Pinned);
+        try
+        {
+            var capture = Run(() => ManagedRaceEntryKernels.LaunchRefConditionalKernel(a, b, blockDimX: Threads));
+
+            // Each thread writes its element, then reads and writes it: 2 writes and 1 read, in a for even threads and
+            // in b for odd ones
+            Assert.Equal((Threads, 2 * Threads), (capture.Count(ManagedRaceAccessKind.Read), capture.Count(ManagedRaceAccessKind.Write)));
+            var expected = Enumerable.Range(0, Threads)
+                .Select(i => (i % 2 == 0 ? handleA : handleB).AddrOfPinnedObject() + (i * sizeof(int))).Order().ToArray();
+            Assert.Equal(expected, Addresses(capture, ManagedRaceAccessKind.Read));
+            Assert.Equal(expected.Concat(expected).Order().ToArray(), Addresses(capture, ManagedRaceAccessKind.Write));
+        }
+        finally
+        {
+            handleA.Free();
+            handleB.Free();
+        }
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
     public void RefParameterKernel_CalleeUsesTheParameter_ReportsInTheCallee()
     {
         var a = new int[Threads];

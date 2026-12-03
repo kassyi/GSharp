@@ -172,12 +172,17 @@ internal sealed partial class ManagedExecutionRewriter
             SyntaxFactory.InvocationExpression(
                 ManagedNames.CreateMemberAccess(name),
                 SyntaxFactory.ArgumentList(SyntaxFactory.SeparatedList([
-                    SyntaxFactory.Argument(expression.WithoutTrivia()).WithRefKindKeyword(SyntaxFactory.Token(keyword)),
+                    SyntaxFactory.Argument(ParenthesizeConditional(expression.WithoutTrivia()))
+                        .WithRefKindKeyword(SyntaxFactory.Token(keyword)),
                     SyntaxFactory.Argument(CreateSite(report.Site))
                 ]))
             ),
             node);
     }
+
+    // A ref conditional is written in parentheses where it follows ref, in or out: ref (c ? ref a[i] : ref b[i])
+    private static ExpressionSyntax ParenthesizeConditional(ExpressionSyntax expression) =>
+        expression is ConditionalExpressionSyntax ? SyntaxFactory.ParenthesizedExpression(expression) : expression;
 
     // The simple assignment <array>[<index>] = <value> whose value writes memory, written so that C# checks the element
     // after the value: <store><<element type>>(<array>, <index>, <value>, <site>)
