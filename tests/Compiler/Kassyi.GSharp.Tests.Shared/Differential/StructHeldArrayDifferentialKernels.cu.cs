@@ -142,6 +142,60 @@ public static partial class StructHeldArrayDifferentialKernels
         o[0] = items[0];
     }
 
+    /// <summary>Assigns the array that a <c>Nullable</c> struct argument holds.</summary>
+    [GpuKernel]
+    public static void AssignNullableHeldKernel(ref int[] a, HeldArrayPair? pair)
+    {
+        a = pair.GetValueOrDefault().Items;
+    }
+
+    /// <summary>Assigns <paramref name="other"/> to the field of the value of a <c>Nullable</c> struct.</summary>
+    [GpuKernel]
+    public static void AssignNullableFieldKernel(ref HeldArrayPair? pair, int[] other)
+    {
+        HeldArrayPair value = pair.GetValueOrDefault();
+        value.Items = other;
+        pair = value;
+    }
+
+    /// <summary>
+    /// Writes through the first field, assigns <paramref name="other"/> to it, then writes through the second field,
+    /// which the caller sets to the same array.
+    /// </summary>
+    [GpuKernel]
+    public static void AssignOneOfTwoHoldersKernel(ref HeldArrayPair pair, int[] other)
+    {
+        pair.Items[0] = 3;
+        pair.Items = other;
+        pair.Other[0] += 4;
+    }
+
+    /// <summary>
+    /// Through a span that the caller makes over <paramref name="pairs"/> (one memory, which the CPU converts as one
+    /// group): assigns <paramref name="other"/> to the field of element 0, and to the field of element 1 the other
+    /// array element 1 holds.
+    /// </summary>
+    [GpuKernel]
+    public static void AssignFieldThroughSpanKernel(HeldArrayPair[] pairs, Span<HeldArrayPair> view, int[] other)
+    {
+        view[0].Items = other;
+        view[1].Items = view[1].Other;
+    }
+
+    /// <summary>Assigns the <c>ref</c> array parameter to the field.</summary>
+    [GpuKernel]
+    public static void AssignFieldFromRefParameterKernel(ref HeldArrayPair pair, ref int[] a)
+    {
+        pair.Items = a;
+    }
+
+    /// <summary>Assigns the <c>in</c> array parameter to the field.</summary>
+    [GpuKernel]
+    public static void AssignFieldFromInParameterKernel(ref HeldArrayPair pair, in int[] a)
+    {
+        pair.Items = a;
+    }
+
     /// <summary>Assigns <paramref name="other"/> to the field, then every thread stops when <paramref name="fail"/> is not 0.</summary>
     [GpuKernel]
     public static void AssignFieldThenStopKernel(ref HeldArrayPair pair, int[] other, int fail)

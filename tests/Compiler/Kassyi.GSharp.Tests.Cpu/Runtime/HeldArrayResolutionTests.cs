@@ -100,13 +100,48 @@ public class HeldArrayResolutionTests
         regions.ThrowIfUnresolved("K.M");
     }
 
+    // Without the launch's arrays (a hand-written Unmarshal_ call) a reassigned field cannot be resolved: it throws
+    // instead of keeping the old array
     [Fact]
-    [Scenario(TestScenario.Boundary)]
-    public void Resolve_NoRegions_KeepsTheField()
+    [Scenario(TestScenario.SadPath)]
+    public void Resolve_NoRegions_Throws()
     {
         int[] first = [1, 2, 3];
 
-        Assert.Same(first, HeldArrayResolution.Resolve(null, new GSharpArrayProxy(Second, 2), sizeof(int), first, "S.F"));
+        var error = Assert.Throws<InvalidOperationException>(() =>
+            HeldArrayResolution.Resolve(null, new GSharpArrayProxy(Second, 2), sizeof(int), first, "S.F"));
+        Assert.Contains("'S.F'", error.Message, StringComparison.Ordinal);
+    }
+
+    // Without the launch's arrays, a field of another length copies nothing back (no address) and counts as reassigned
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void DataBefore_NoRegionsAndAnotherLength_IsZero()
+    {
+        int[] first = [1, 2, 3];
+
+        Assert.Equal(IntPtr.Zero, HeldArrayResolution.DataBefore(null, first, new GSharpArrayProxy(Second, 1)));
+        Assert.Equal((IntPtr)Second, HeldArrayResolution.DataBefore(null, first, new GSharpArrayProxy(Second, 3)));
+        Assert.True(HeldArrayResolution.IsReassigned(null, first, new GSharpArrayProxy(Second, 1)));
+    }
+
+    // Only CUDA has one address for every empty array; on the CPU an empty array that is no array of the launch is a
+    // real miss
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Resolve_UnknownEmptyArray_IsAnEmptyArrayOnCudaAndReportedOnTheCpu()
+    {
+        int[] first = [1, 2, 3];
+        var device = DeviceRegions(first, [4]);
+        var host = HostRegions(first, [4]);
+
+        Assert.Empty(Assert.IsType<int[]>(
+            HeldArrayResolution.Resolve(device, new GSharpArrayProxy(GSharpArrayProxy.EmptyArrayData, 0), sizeof(int),
+                first, "S.F")));
+        device.ThrowIfUnresolved("K.M");
+
+        Assert.Same(first, HeldArrayResolution.Resolve(host, new GSharpArrayProxy(0x90000, 0), sizeof(int), first, "S.F"));
+        Assert.Throws<InvalidOperationException>(() => host.ThrowIfUnresolved("K.M"));
     }
 
     [Theory]
