@@ -28,7 +28,7 @@ G# supports standard procedural programming paradigms essential for GPU compute 
 | Local functions / Lambdas | Yes | C++ Lambdas | Supported for lambdas and local functions, capturing or not. Transpiled to C++ lambda expressions that capture by reference (`[&]`), as C# closures capture variables, not values. |
 | `goto` | Yes | `goto` | Supported, also on the CPU paths, where a label that a `goto` reaches from after a barrier starts a state of the state machine. A `goto` whose jump crosses a barrier in the source text (a `Gpu.SyncThreads()` or a call to a device function that may suspend lies between the `goto` and its label) is reported as [GSH0040](../03_bcl_api/diagnostics/GSH0040.md). |
 | `try` / `catch` / `finally` | No | - | GPU execution does not support C++ exception handling for performance reasons. |
-| `yield return` | Yes (`[GpuDeviceFunction]`) | Inlined `foreach` body | Supported in a `[GpuDeviceFunction]` that returns `IEnumerable<T>`; lowered by inlining the iterator body directly into each consumer `foreach`. Not in `[GpuKernel]`, and not across a barrier (GSH0046, GSH0070-GSH0073). |
+| `yield return` | Yes (`[GpuDeviceFunction]`) | Inlined `foreach` body | Supported in a `[GpuDeviceFunction]` that returns `IEnumerable<T>`; lowered by inlining the iterator body directly into each consumer `foreach`. Not in `[GpuKernel]`, and not across a barrier (GSH0046, GSH0070-GSH0073). A barrier in a `foreach` over a device iterator is reported as [GSH0072](../03_bcl_api/diagnostics/GSH0072.md) by the analyzer; with the analyzers off, the generated managed C# does not compile (#2197). A `ref` local in a device iterator (C# 13) stops the native and CUDA builds with no diagnostic (#2504). |
 | `await` / `async` | No | - | Asynchronous execution within a kernel is unsupported. |
 | `lock` | No | - | Use `Gpu.AtomicAdd` or `Gpu.SyncThreads` for synchronization instead. |
 
@@ -69,9 +69,10 @@ Standard C# operators map directly to their CUDA C++ counterparts with identical
   side, then the setter, and the value is the one C# defines; with a user-defined or lifted operator, or with `??=`, it
   is [GSH0003](../03_bcl_api/diagnostics/GSH0003.md).
 * **Ternary Conditional & Null-Coalescing:** `? :`, `??`, `??=`. Null-coalescing operators are fully supported with zero-allocation branching.
-* **Null-Conditional Access:** `a?.b`, `a?[i]` and the null-conditional assignment (`a?[i] = v`, `a?[i] += v`) on an
-  array and on a `Nullable<T>` of a struct. The receiver is evaluated once; the access, its index and arguments and the
-  right side of an assignment are evaluated only when it is not null. `?[]` on a `Nullable<T>` and `?.` on a
+* **Null-Conditional Access:** `a?.b` on an array (`a?.Length`) and on a `Nullable<T>` of a struct, `a?[i]` on an array, and the
+  null-conditional assignment (`a?[i] = v`, `a?[i] += v`, C# 14) on an array. C# itself rejects the assignment to a
+  field through a nullable struct (`s?.X = v`, CS0131). The receiver is evaluated once; the access, its index and
+  arguments and the right side of an assignment are evaluated only when it is not null. `?[]` on a `Nullable<T>` and `?.` on a
   `Nullable<T>` of an array view or of a vector (`Vector2?`, `Float2?`) are
   [GSH0003](../03_bcl_api/diagnostics/GSH0003.md), and so is an extension method that returns `void`, called through
   `?.` in a `for` incrementor or initializer. A call that suspends at a barrier inside the access is
@@ -248,19 +249,7 @@ extern "C" __global__ void SampleKernel(GSharpArray<int> data, unsigned int __gs
 
 ## 2.6 C# 13 to 15 Language Features
 
-The compiler builds against Roslyn 5.9 and parses C# 13 to 15 syntax. In device code (`[GpuKernel]` and `[GpuDeviceFunction]`), the C# 13 to 15 language features are handled as follows:
-
-| Feature | Version | Status |
-| :--- | :--- | :--- |
-| Labeled `break` / `continue` | C# 15 | Supported, also when the named loop or switch contains a barrier, warp collective or suspending call (#1990) |
-| Extension indexer | C# 15 | Not supported yet; the native build fails (#885) |
-| Extension block members | C# 14 | A static `[GpuDeviceFunction]` method of a block is supported: C# compiles it to a static method of the class around the block, and the class is the one that G# reopens. A block with type parameters is supported when the member does not name them (the same function for every type argument); naming one is [GSH0003](../03_bcl_api/diagnostics/GSH0003.md), as for a member of a generic type. A `[GpuKernel]` in a block is [GSH0111](../03_bcl_api/diagnostics/GSH0111.md). An instance method or accessor of a block, and every member that is not a device function, is not supported yet: an instance `[GpuDeviceFunction]` is reported as [GSH0066](../03_bcl_api/diagnostics/GSH0066.md) (#885) |
-| Collection expression arguments (`with(...)`) | C# 15 | Reported as [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) |
-| `union` types | C# 15 | Reported ([GSH0078](../03_bcl_api/diagnostics/GSH0078.md): the union keeps its case in an `object` field; [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) for the case constructors and type patterns) |
-| `closed` classes | C# 15 | Reported as [GSH0001](../03_bcl_api/diagnostics/GSH0001.md), as every class |
-| User-defined compound assignment (`operator +=`) | C# 14 | Reported as [GSH0060](../03_bcl_api/diagnostics/GSH0060.md), as every user-defined operator |
-| First-class spans (an extension on `ReadOnlySpan<T>` called on an array) | C# 14 | Supported |
-| Types named with the contextual keywords `union` / `closed` (`@union`) | C# 15 | Supported |
+The compiler builds against Roslyn 5.9 and parses C# 13 to 15 syntax. What device code (`[GpuKernel]` and `[GpuDeviceFunction]`) does with each of these language features, is listed in [7. C# Language Feature Support in Device Code](07_csharp_feature_support.md). That page lists C# 13 to 15 now; its sections for older versions are placeholders ("Not listed yet") until they are checked.
 
 ## See also
 
