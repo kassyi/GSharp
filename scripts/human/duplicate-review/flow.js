@@ -5,7 +5,7 @@
 
 const { parseKeys, keyLabel, makeRedactor } = require('./keys');
 const api = require('./api');
-const { parseVerdictLines, keepFindings } = require('./verdicts');
+const { parseVerdictLines, keepFindings, dropMirroredPairs } = require('./verdicts');
 
 // 1.5 million tokens of input at about four characters a token: the most one run sends
 const InputLimitChars = 6000000;
@@ -227,7 +227,7 @@ async function runReview(options, deps) {
       }
       throw error;
     }
-    const findings = [];
+    let findings = [];
     // A request that did not succeed (errored, canceled, expired, or missing from the results) is a failure of the run,
     // but the answers that did come are still read and reported
     let failed = 0;
@@ -245,6 +245,7 @@ async function runReview(options, deps) {
         }
       }
     }
+    findings = dropMirroredPairs(findings);
     note(`Answers: ${taken.length - failed} of ${taken.length}; findings still in main: ${findings.length}`);
     const exitFor = (code) => finish(failed > 0 ? 1 : code);
     if (findings.length === 0) {
