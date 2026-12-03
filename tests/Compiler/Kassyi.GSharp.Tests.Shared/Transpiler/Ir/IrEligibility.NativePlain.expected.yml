@@ -11,7 +11,7 @@
 #   eligible:     the methods of the population with an IR body
 kinds:
   Kernel: 4587
-  DeviceFunction: 1302
+  DeviceFunction: 1303
   SuspendingDeviceFunction: 468
   Iterator: 120
 reasons:
@@ -19,7 +19,7 @@ reasons:
   IrNotBuilt: 0
   StrykerMutant: 1
   SplitCall: 11
-  OpaqueNode: 142
+  OpaqueNode: 143
   RemovedCall: 3
   Macro: 6
   SharedMemoryLocal: 27
@@ -51,6 +51,7 @@ opaque:
   - {key: "UnsupportedShape/IdentifierName", count: 2}
   - {key: "Invalid/SimpleMemberAccessExpression", count: 1}
   - {key: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+  - {key: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
   - {key: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 1}
   - {key: "UnsupportedOperation/TryStatement", count: 1}
   - {key: "UnsupportedOperation/TupleExpression", count: 1}

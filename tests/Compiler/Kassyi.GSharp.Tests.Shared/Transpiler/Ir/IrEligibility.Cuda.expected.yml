@@ -15,7 +15,7 @@
 #                 does with them): the reason, or NotInPopulation and the emission kind
 kinds:
   Kernel: 4587
-  DeviceFunction: 1302
+  DeviceFunction: 1303
   SuspendingDeviceFunction: 468
   Iterator: 120
 reasons:
@@ -23,7 +23,7 @@ reasons:
   IrNotBuilt: 0
   StrykerMutant: 2
   SplitCall: 0
-  OpaqueNode: 192
+  OpaqueNode: 193
   RemovedCall: 3
   Macro: 13
   SharedMemoryLocal: 24
@@ -37,7 +37,7 @@ opaque:
   - {key: "UnsupportedOperation/CoalesceAssignmentExpression", count: 10}
   - {key: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 10}
   - {key: "UnsupportedOperation/IdentifierName", count: 9}
-  - {key: "UnsupportedOperation/SimpleAssignmentExpression", count: 7}
+  - {key: "UnsupportedOperation/SimpleAssignmentExpression", count: 8}
   - {key: "UnsupportedOperation/ThrowStatement", count: 7}
   - {key: "UnsupportedShape/InvocationExpression", count: 6}
   - {key: "UnsupportedOperation/LabeledStatement", count: 5}
