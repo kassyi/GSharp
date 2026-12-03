@@ -51,3 +51,4 @@ A rule is stateless and gets everything through `ref TranspileContext context`:
 | `Nullable<T>.GetValueOrDefault()` and `GetValueOrDefault(T)` written from `HasValue` and `Value` (#1143) | `NullableGetValueOrDefaultRule.Claims` | |
 
 The smallest example is `Transpiler/Rules/ExpressionRules/ParenthesizedExpressionTranspilerRule.cs`.
+| Read a computed property of a struct that G# emits (`s.Sum` → `s.__gsharp_mb_Sum()`); a compound assignment, step or chained assignment of one (receiver found once, getter, value, setter, in the C# order, #908); the symbol questions are in `calls.md` | write the member name as usual, then `PropertyAccessorCallEmitter.AppendCallIfGetter`; `PropertyAccessorAssignment.TranspileAssignment`, `PropertyAccessorAssignment.TranspileStep` | |
