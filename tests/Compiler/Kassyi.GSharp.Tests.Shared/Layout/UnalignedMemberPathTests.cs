@@ -250,8 +250,8 @@ public class UnalignedMemberPathTests
 
     private static readonly string[] s_propertyNames = ["Auto", "InitOnly", "GetOnly", "ReadOnly", "Keyword", "Computed"];
 
-    // The struct as source, and as a referenced assembly, which has no syntax: its private backing fields are not
-    // imported, and the layout and the path must still agree on every property
+    // The struct as source, and as a referenced assembly, which has no syntax: Roslyn imports its private backing fields
+    // as well, so both answer in the same way
     private static (SemanticModel Model, MemberAccessExpressionSyntax[] Reads) ParsePropertyKinds(bool fromMetadata)
     {
         var consumerSource = fromMetadata ? PropertyReads : PropertyKinds + PropertyReads;
@@ -286,7 +286,7 @@ public class UnalignedMemberPathTests
     [InlineData(false)]
     [InlineData(true)]
     [Scenario(TestScenario.Boundary)]
-    public void UnalignedMemberPath_TryFind_PropertyKinds_AgreeWithTheLayoutSlots(bool fromMetadata)
+    public void UnalignedMemberPath_TryFind_PropertyKinds_KeepOnlyThePropertiesThatTheDeviceStoresAsFields(bool fromMetadata)
     {
         var (model, reads) = ParsePropertyKinds(fromMetadata);
 
@@ -295,8 +295,10 @@ public class UnalignedMemberPathTests
             .ToArray();
 
         Assert.Equal(s_propertyNames, reads.Select(static access => access.Name.Identifier.Text));
-        // The four auto-properties are at odd offsets and are bound; the property with its own setter and the computed
-        // one are calls. The imported struct shows its backing fields, so it answers as the source does
+        // The four auto-properties are at odd offsets and are bound. A property with accessors of its own (the field
+        // keyword) and a computed one are read and written through member functions (PropertyAccessorCall), which a
+        // member name cannot express: the path is not taken, although the field keyword property has a slot in the layout.
+        // The two disagree by design; the accessor then runs on a misaligned this, as for any member function
         Assert.Equal([true, true, true, true, false, false], found);
         var slots = reads
             .Select(access => HasLayoutSlot(model, access))

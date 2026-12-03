@@ -77,7 +77,8 @@ public class TransferPlanGrowthTests
 
         var plan = await Task.Run(() => TransferPlanner.Plan(head, s_cudaDialect));
 
-        Assert.NotNull(plan);
+        // Every nullable is 8 bytes on both sides, so the whole chain is one block
+        Assert.IsType<TransferPlan.Blit>(plan);
     }
 
     [Fact(Timeout = 30_000)]
@@ -144,28 +145,62 @@ public class TransferPlanGrowthTests
             static tree => tree.ToString().Contains("NullableChainKernel", System.StringComparison.Ordinal));
     }
 
-    // A parameter by value, of a struct that is larger than a kernel parameter may be: the run still ends, with a
-    // diagnostic at most, and the kernel is not planned 2^28 times
+    // A parameter by value of a struct whose chain of two fields per level reaches the same struct 2^40 ways, with a size
+    // that a kernel parameter may have (the fields overlap): KernelParameterShape.Classify walks every field to count
+    // its arrays
     [Fact(Timeout = 60_000)]
     [Scenario(TestScenario.Boundary)]
-    public async Task RunGenerator_KernelParameterByValueOfAPlainChain_Completes()
+    public async Task RunGenerator_KernelParameterByValueOfAUnionChain_Completes()
     {
+        var union = Chain("V", NullableDepth, "public int X;", static (name, below) =>
+            $"[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Explicit)] " +
+            $"public struct {name} {{ [System.Runtime.InteropServices.FieldOffset(0)] public {below} A; " +
+            $"[System.Runtime.InteropServices.FieldOffset(0)] public {below} B; }}");
         var source = $$"""
             using Kassyi.GSharp.Core;
 
-            {{PlainChain()}}
+            {{union}}
 
             public static partial class PlanGrowthKernels
             {
                 [GpuKernel]
-                public static void PlainByValueKernel(Q{{PlainDepth}} data) { }
+                public static void UnionByValueKernel(V{{NullableDepth}} data) { }
             }
             """;
 
-        var (driver, _, _) = await Task.Run(() => GeneratorTestRunner.RunGenerator(source));
+        var (driver, output, diagnostics) = await Task.Run(() => GeneratorTestRunner.RunGenerator(source));
 
         var run = driver.GetRunResult();
         Assert.All(run.Results, static result => Assert.Null(result.Exception));
+        Assert.DoesNotContain(diagnostics, static d => d.Severity == DiagnosticSeverity.Error);
+        Assert.Contains(
+            output.SyntaxTrees,
+            static tree => tree.ToString().Contains("UnionByValueKernel", System.StringComparison.Ordinal));
+    }
+
+    // MemoB is reached below MemoA (through its array, where the plan stops at MemoA) and directly: the plan of the
+    // direct MemoB is its own, not the one cut under MemoA
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_StructReachedBelowACutAndDirectly_PlansItAsItWouldAlone()
+    {
+        const string Source = """
+            public struct MemoA { public MemoB B; }
+            public struct MemoB { public MemoA[] Arr; }
+            public struct MemoTop { public MemoA A; public MemoB B; }
+            """;
+        var compilation = RoslynTestUtility.CreateCompilation(Source);
+
+        var alone = TransferPlanner.Plan(GetType(compilation, "MemoB"), s_cudaDialect);
+        var top = TransferPlanner.Plan(GetType(compilation, "MemoTop"), s_cudaDialect);
+
+        var members = top switch
+        {
+            TransferPlan.Convert convert => convert.Members,
+            TransferPlan.Blit blit => blit.Members,
+            _ => throw new Xunit.Sdk.XunitException($"Unexpected plan {top.GetType().Name}"),
+        };
+        Assert.Equal(alone, members.Single(static member => member.Name == "B").Plan);
     }
 
     [Fact(Timeout = 60_000)]
