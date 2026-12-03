@@ -29,6 +29,13 @@ internal static class CpuNativeCallEmitter
             for (var i = 0; i < parameters.Length; i++)
             {
                 writer.Append(", ");
+                if (ArrayReferenceWriteBack.SharesSlot(kernel, i))
+                {
+                    // The slot of an earlier parameter when the caller passed one variable for both
+                    writer.Append(KernelHostNames.GetLocal(LauncherLocal.SharedReferenceSlot, parameters[i]));
+                    continue;
+                }
+
                 WriteArgument(writer, parameters[i], arguments.Arguments[i]);
             }
 
@@ -59,6 +66,9 @@ internal static class CpuNativeCallEmitter
                 writer.AppendIf(argument.Group is not null,
                     $"{argument.Group?.Member} ? ({shape.AotStructPath}*){argument.Group?.Pointer} : ");
                 writer.Append($"&{KernelHostNames.GetLocal(LauncherLocal.Native, shape)}");
+                break;
+            case CpuNativeArgumentForm.SlotAddress:
+                writer.Append($"&{KernelHostNames.GetLocal(LauncherLocal.ReferenceSlot, shape)}");
                 break;
             case CpuNativeArgumentForm.PinnedAddress:
                 writer.Append(KernelHostNames.GetLocal(LauncherLocal.Pinned, shape));
@@ -132,10 +142,21 @@ internal static class CpuNativeCallEmitter
     internal static void WriteArrayProxy(SourceWriter writer, in KernelParameterShape shape,
         (string Member, string Pointer)? group)
     {
-        var pinned = KernelHostNames.GetLocal(LauncherLocal.Pinned, shape);
         writer.Append($"new {HostTypeNames.ArrayProxy} {{ Data = ");
+        WriteArrayProxyData(writer, shape, group);
+        writer.Append($", Length = {shape.LengthExpression} }}");
+    }
+
+    /// <summary>
+    /// The <c>Data</c> of the proxy of <see cref="WriteArrayProxy"/>: the address of the elements the native kernel
+    /// reads, which a <c>ref</c> / <c>out</c> array's write-back compares (<see cref="ArrayReferenceWriteBack"/>).
+    /// </summary>
+    internal static void WriteArrayProxyData(SourceWriter writer, in KernelParameterShape shape,
+        (string Member, string Pointer)? group)
+    {
+        var pinned = KernelHostNames.GetLocal(LauncherLocal.Pinned, shape);
         writer.AppendIf(shape.IsCpuConvertedArray, $"{shape.NullTestExpression} ? {HostTypeNames.IntPtr}.Zero : ");
         writer.AppendIf(group is not null, $"{group?.Member} ? {group?.Pointer} : ");
-        writer.Append($"({HostTypeNames.IntPtr}){pinned}, Length = {shape.LengthExpression} }}");
+        writer.Append($"({HostTypeNames.IntPtr}){pinned}");
     }
 }

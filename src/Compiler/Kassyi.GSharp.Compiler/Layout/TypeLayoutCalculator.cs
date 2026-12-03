@@ -77,21 +77,23 @@ internal static class TypeLayoutCalculator
     {
         var valOffset = AlignUp(1, valLayout.Alignment);
         var size = AlignUp(valOffset + valLayout.Size, valLayout.Alignment);
-        return new TypeLayout(size, valLayout.Alignment);
+        return new TypeLayout(size, valLayout.Alignment, valLayout.PackFloor);
     }
 
     private static TypeLayout GetDeviceStructLayout(INamedTypeSymbol namedStruct, ITranspilerDialect dialect,
         StructPath? path)
     {
-        using var step = StructPath.Enter(path, namedStruct);
-        if (step.IsCycle)
+        using (var step = StructPath.Enter(path, namedStruct))
         {
-            // [WHY] A struct that holds itself is CS0523; any size lets the walk end
-            return new TypeLayout(4, 4);
+            if (step.IsCycle)
+            {
+                // [WHY] A struct that holds itself is CS0523; any size lets the walk end
+                return new TypeLayout(4, 4);
+            }
         }
 
-        StructLayoutReader.Read(namedStruct, out var kind, out var pack, out var explicitSize);
-        return ComputeDeviceStructLayout(namedStruct, dialect, kind, pack, explicitSize, fields: null, step.Path);
+        // The step above is left, so the struct is entered once, by the layout that the table keeps
+        return GetStructLayout(namedStruct, dialect, path).Device;
     }
 
 
@@ -104,10 +106,16 @@ internal static class TypeLayoutCalculator
     public static StructLayoutInfo GetStructLayout(INamedTypeSymbol structType, ITranspilerDialect dialect,
         StructPath? path = null)
     {
+        if (StructLayoutCache.TryGet(structType, dialect, out var cached))
+        {
+            return cached;
+        }
+
         // [WHY] Already on the path only when a caller asks again for a struct it is laying out; the walks of the
         // fields below stop at it, and its host layout there is not known, so ClassifyTransfer returns before it asks
         // for the fields' transfer classes: this layout ends either way
         using var step = StructPath.Enter(path, structType);
+        var cutsBefore = step.Path.CutCount;
         StructLayoutReader.Read(structType, out var kind, out var pack, out var explicitSize);
 
         // 1. Device (D)
@@ -131,7 +139,14 @@ internal static class TypeLayoutCalculator
             ? TransferClass.Unsupported
             : TransferClassifier.ClassifyTransfer(dialect, deviceLayout, deviceFields, hostLayout, step.Path);
 
-        return new StructLayoutInfo(kind, pack, deviceLayout, deviceFields, hostLayout, transfer, unsupported);
+        var layout = new StructLayoutInfo(kind, pack, deviceLayout, deviceFields, hostLayout, transfer, unsupported);
+        if (!step.IsCycle && step.Path.CutCount == cutsBefore)
+        {
+            // [WHY] No walk below met a struct already on the path, so the layout does not depend on the path
+            StructLayoutCache.Add(structType, dialect, layout);
+        }
+
+        return layout;
     }
 
 
@@ -143,11 +158,16 @@ internal static class TypeLayoutCalculator
     {
         var end = 0;
         var maxAlign = 1;
+        var maxFloor = 1;
         foreach (var member in StructAbiMembers.Get(structType))
         {
             var elemLayout = GetDeviceLayout(member.Type, dialect, path);
             var fieldSize = elemLayout.Size * member.ElementCount;
-            var effectiveAlign = pack > 0 ? Math.Min(elemLayout.Alignment, pack) : elemLayout.Alignment;
+            // [WHY] nvcc does not lower the alignment of a __builtin_align__ type (float2, float4, ...) or of a struct
+            // that holds one under #pragma pack, so Pack lowers an alignment only down to the member's PackFloor
+            var effectiveAlign = pack > 0
+                ? Math.Max(Math.Min(elemLayout.Alignment, pack), elemLayout.PackFloor)
+                : elemLayout.Alignment;
             int offset;
             if (kind == TypeLayoutKind.Explicit)
             {
@@ -161,6 +181,7 @@ internal static class TypeLayoutCalculator
             }
 
             maxAlign = Math.Max(maxAlign, effectiveAlign);
+            maxFloor = Math.Max(maxFloor, elemLayout.PackFloor);
             fields?.Add(new FieldLayout(member, offset, new TypeLayout(fieldSize, effectiveAlign)));
         }
 
@@ -169,7 +190,7 @@ internal static class TypeLayoutCalculator
             end = Math.Max(end, explicitSize);
         }
 
-        return new TypeLayout(Math.Max(AlignUp(end, maxAlign), 1), maxAlign);
+        return new TypeLayout(Math.Max(AlignUp(end, maxAlign), 1), maxAlign, maxFloor);
     }
 
     private static ImmutableArray<FieldLayout> MarkCopiedFields(ImmutableArray<FieldLayout> fields, TypeLayoutKind kind)

@@ -20,12 +20,20 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
     internal const int BlockSizeOfTheRule = 0;
     internal static readonly int[] CandidateBlockSizes = [1024, 768, 512, 256];
 
+    // The transform of the inverse square root of the root of r = (numWords + 1) / 2 words holds its
+    // 4 * (r + 1) + 3 * ceil((r + 1) / 2) words (32-bit digits over three primes), which is 16, 128, 2048 and 8192
+    // points for numWords 4, 33, 512 and 2050. The twins 5, 67, 1025 and 4101 are about twice as wide and have the
+    // transform length that 4, 33, 512 and 2050 had with 16-bit digits over two primes: 32, 256, 4096 and 16384.
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(4)]
+    [InlineData(5)]
     [InlineData(33)]
+    [InlineData(67)]
     [InlineData(512)]
+    [InlineData(1025)]
     [InlineData(2050)]
+    [InlineData(4101)]
     public void Sqrt_AcrossCandidateBlockSizes_MatchesCpuOracleBitForBit(int numWords)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -77,6 +85,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
                 Assert.True(CooperativeMegaKernelLauncher.TryGetCachedOverrideBlockSize(
                     gpuWorkspace,
                     static () => GpuBigIntSqrtKernels.ResolveInverseSqrtNewtonRaphsonMegaKernel(),
+                    NttWorkspaceBuffers.MegaKernelResidueCount32,
                     4 * (rootWords + 1) + 3 * GpuBigIntDivRem.SqrtFloorMarginWords(rootWords),
                     out var chosenBlockSize));
                 Assert.Equal(blockSize, chosenBlockSize);
@@ -94,24 +103,37 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
         }
     }
 
-    // - (16, 1024, 0): M = 256 (2^8, single-row), Newton iterations and override checks in the method body below.
-    // - (1024, 2 * 1024 * 32 + 512, 0), (1025, 2 * 1025 * 32 + 512, 0): M = 16384 (2^14 = 128 x 128, column-read),
+    // The product of Reciprocal has numWords + 2 * ceil(targetBits / 32) words and its transform M = the power of two
+    // that holds as many points (32-bit digits over three primes). The second input of each pair (the "twin") is about
+    // twice as wide and has the M that the first had with 16-bit digits over two primes: the old shape stays covered.
+    // - (16, 1024, 0): M = 128 (2^7, single-row), Newton iterations and override checks in the method body below.
+    //   Twin (32, 2048, 0): M = 256.
+    // - (1024, 2 * 1024 * 32 + 512, 0), (1025, 2 * 1025 * 32 + 512, 0): M = 8192 (2^13 = 64 x 128, column-read),
     //   carry-chunk boundary checks in the method body below.
-    // - (200, 16000, 3): M = 4096 = 64 x 64, six-step transform of Reciprocal, G = 3; B = 512: [16, 6] / [16, 5].
-    //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRow `int firstRow = virtualBlock + firstSlot * GridDimension.X;` -> `+ firstSlot`;
+    //   Twins (2048, 2 * 2048 * 32 + 512, 0), (2050, 2 * 2050 * 32 + 512, 0): M = 16384 (2^14 = 128 x 128).
+    // - (200, 16000, 3): M = 2048 = 32 x 64, G = 3.
+    //   Twin (400, 32000, 3): M = 4096 = 64 x 64, six-step transform of Reciprocal, G = 3; B = 512: [16, 6] / [16, 5].
+    //   mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRowByColumn `int firstRow = virtualBlock + firstSlot * GridDimension.X;` -> `+ firstSlot`;
     //           :ExecuteNttSharedRowBatch `firstRow + slot * GridDimension.X, id & (halfLength - 1), modulus` -> `firstRow + slot`
-    // - (3000, 2 * 3000 * 32 + 512, 5): M = 32768 = 128 x 256 (N1 != N2, column-read path), G = 5.
+    // - (3000, 2 * 3000 * 32 + 512, 5): M = 16384 = 128 x 128, G = 5.
+    //   Twin (6000, 2 * 6000 * 32 + 512, 5): M = 32768 = 128 x 256 (N1 != N2, column-read path), G = 5.
     //   mutant: GpuBigIntNttKernels.cu.cs:ConfigureColumnPassArgs `args.ColumnStride = args.Grid.N2;` -> `args.Grid.N1`
-    // - (8000, 2 * 8000 * 32 + 512, 3): M = 131072 = 256 x 512 (N1 != N2, transposes), G = 3.
-    //   mutant: GpuBigIntNttKernels.cu.cs:ExecuteForwardNtt / :ExecuteInverseNtt `TransposeTiles(buffer, temporaryBuffer, length2, length1, matrixCount);` -> `(..., length1, length2, matrixCount)`;
-    //           GpuBigIntFermatKernels.cu.cs:TransposeTileBatches `int tile = BlockIndex.X + (firstSlot + slot) * GridDimension.X;` -> `+ firstSlot + slot`
+    // - (8000, 2 * 8000 * 32 + 512, 3): M = 65536 = 256 x 256, the exact StridedColumnMaxTransformLength boundary
+    //   (column read), G = 3.
+    // The transposing shape (M above 65536) is in the test below: (16000, 2 * 16000 * 32 + 512, 3) is the old
+    // (8000, 2 * 8000 * 32 + 512, 3).
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(16, 1024, 0)]
+    [InlineData(32, 2048, 0)]
     [InlineData(1024, 2 * 1024 * 32 + 512, 0)]
     [InlineData(1025, 2 * 1025 * 32 + 512, 0)]
+    [InlineData(2048, 2 * 2048 * 32 + 512, 0)]
+    [InlineData(2050, 2 * 2050 * 32 + 512, 0)]
     [InlineData(200, 16000, 3)]
+    [InlineData(400, 32000, 3)]
     [InlineData(3000, 2 * 3000 * 32 + 512, 5)]
+    [InlineData(6000, 2 * 6000 * 32 + 512, 5)]
     [InlineData(8000, 2 * 8000 * 32 + 512, 3)]
     public void ReciprocalMega_AcrossCandidateBlockSizes_MatchesCpuOracleBitForBit(
         int numWords, int targetBits, int smCount)
@@ -120,23 +142,60 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
         AssertReciprocalMegaMatchesCpuOracle(numWords, targetBits, smCount, CandidateBlockSizes);
     }
 
-    // The inputs above at the block size the launcher's rule chooses (no override). (200, 16000, 3): M = 4096 with
-    // 3 SMs, so the rule takes 768 threads (4096 <= 2 * 3 * 768).
+    // The inputs above at the block size the launcher's rule chooses (no override). (200, 16000, 3): M = 2048 with
+    // 3 SMs, so the rule takes 512 threads (2048 <= 2 * 3 * 512); its twin (400, 32000, 3): M = 4096, 768 threads
+    // (4096 <= 2 * 3 * 768).
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData(16, 1024, 0)]
+    [InlineData(32, 2048, 0)]
     [InlineData(1024, 2 * 1024 * 32 + 512, 0)]
+    [InlineData(2048, 2 * 2048 * 32 + 512, 0)]
     [InlineData(200, 16000, 3)]
+    [InlineData(400, 32000, 3)]
     public void ReciprocalMega_BlockSizeOfTheRule_MatchesCpuOracleBitForBit(int numWords, int targetBits, int smCount)
     {
         CudaCapability.EnsureGpuAvailable();
         AssertReciprocalMegaMatchesCpuOracle(numWords, targetBits, smCount, [BlockSizeOfTheRule]);
     }
 
-    private static void AssertReciprocalMegaMatchesCpuOracle(
-        int numWords, int targetBits, int smCount, int[] blockSizes)
+    // (16000, 2 * 16000 * 32 + 512, 3): M = 131072 = 256 x 512 (N1 != N2), above StridedColumnMaxTransformLength: the
+    // three residue columns transpose, G = 3. It is the shape of the old (8000, 2 * 8000 * 32 + 512, 3).
+    // mutant: GpuBigIntNttKernels.cu.cs:ExecuteForwardNtt / :ExecuteInverseNtt
+    //         `TransposeTiles(buffer, temporaryBuffer, length2, length1, matrixCount);` -> `(..., length1, length2, matrixCount)`;
+    //         GpuBigIntFermatKernels.cu.cs:TransposeTileBatches
+    //         `int tile = BlockIndex.X + (firstSlot + slot) * GridDimension.X;` -> `+ firstSlot + slot`
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReciprocalMega_ThreeColumnsTransposed_MatchesCpuOracleBitForBit()
     {
-        var divisorWords = CreateNormalizedWords(seed: 7300 + numWords, numWords);
+        CudaCapability.EnsureGpuAvailable();
+        AssertReciprocalMegaMatchesCpuOracle(16000, 2 * 16000 * 32 + 512, 3, CandidateBlockSizes);
+    }
+
+    // A divisor of all one bits (2^(32 * numWords) - 1): every word of the divisor and of its transform operand is
+    // 0xFFFFFFFF, which is above 2 * Prime3 (0xFC000002), so the unpack of the third column needs both of its
+    // subtractions, and the products reach the largest coefficients and the longest carry chains. The oracle is the CPU
+    // provider (and the defining inequality), not the GPU. This test documents the all-ones input; it does not kill
+    // the mutant that reduces the third column with one subtraction, which is equivalent (see the remark of
+    // ExecuteNttUnpack32Residues in GpuBigIntDivRemKernels.NttProduct32.cu.cs).
+    // input: (32, 2048, 0) (M = 256, single-row) and (400, 32000, 3) (M = 4096)
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(32, 2048, 0)]
+    [InlineData(400, 32000, 3)]
+    public void ReciprocalMega_AllOnesDivisor_MatchesCpuOracleBitForBit(int numWords, int targetBits, int smCount)
+    {
+        CudaCapability.EnsureGpuAvailable();
+        var allOnes = new uint[numWords];
+        Array.Fill(allOnes, uint.MaxValue);
+        AssertReciprocalMegaMatchesCpuOracle(numWords, targetBits, smCount, CandidateBlockSizes, allOnes);
+    }
+
+    private static void AssertReciprocalMegaMatchesCpuOracle(
+        int numWords, int targetBits, int smCount, int[] blockSizes, uint[]? divisorWordsOrNull = null)
+    {
+        var divisorWords = divisorWordsOrNull ?? CreateNormalizedWords(seed: 7300 + numWords, numWords);
         var divisor = FromWords(divisorWords);
         var resultWords = targetBits / 32 + 1;
 
@@ -208,6 +267,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
                     Assert.True(CooperativeMegaKernelLauncher.TryGetCachedOverrideBlockSize(
                         gpuWorkspace,
                         resolveKernel,
+                        NttWorkspaceBuffers.MegaKernelResidueCount32,
                         productWords,
                         out var chosenBlockSize));
                     Assert.Equal(blockSize, chosenBlockSize);
@@ -228,20 +288,28 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
         }
     }
 
-    // The launch takes the block size of the rule: with 3 SMs a product of 258 words (M = 1024 <= 2 * 3 * 256) runs
-    // 256 threads on min(max(2, 2 * 1024 / 256), 3) = 3 blocks, and one of 2430 words (M = 8192 > 2 * 3 * 1024) the
-    // largest block that fits, on 3 blocks.
+    // The launch takes the block size of the rule, which sees the points of one column: with 3 SMs a product of 258
+    // words (M = 512 <= 2 * 3 * 256) runs 256 threads on min(max(3, ceil(3 * 512 / 256)), 3) = 3 blocks, one of 2430
+    // words (M = 4096 <= 2 * 3 * 768, not <= 2 * 3 * 512) 768 threads, and one of 4860 words (M = 8192 > 2 * 3 * 1024)
+    // the largest block that fits, on 3 blocks.
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
     //         CooperativeMegaKernelLauncher.cs:PrepareLaunchShape
     //         `var blockDim = ChooseBlockDim(transformLength, effectiveSmCount, largestFitting, candidates);`
     //         -> `largestFitting`
-    // input: 258 words
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
+    //         CooperativeMegaKernelLauncher.cs:PrepareLaunchShape
+    //         `var transformLength = TransformLengthFor(residueCount, requiredLen);`
+    //         -> `var transformLength = TransformLengthFor16(requiredLen);` (258 words: M = 1024, 256 threads still;
+    //         2430 words: M = 8192, the largest block instead of 768)
+    // input: 258 words, 2430 words
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData(false, 258, 256)]
-    [InlineData(false, 2430, 0)]
+    [InlineData(false, 2430, 768)]
+    [InlineData(false, 4860, 0)]
     [InlineData(true, 258, 256)]
-    [InlineData(true, 2430, 0)]
+    [InlineData(true, 2430, 768)]
+    [InlineData(true, 4860, 0)]
     public void PrepareLaunchShape_ThreeSms_ChoosesTheBlockSizeOfTheRule(
         bool isReciprocal, int requiredLen, int expectedBlockSize)
     {
@@ -251,6 +319,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
 
         var shape = CooperativeMegaKernelLauncher.PrepareLaunchShape(
             workspace,
+            NttWorkspaceBuffers.MegaKernelResidueCount32,
             requiredLen,
             resolveKernel,
             kernelName);
@@ -269,18 +338,19 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
 
     // A single-candidate override must govern the launched block and grid dimensions, not fall back to the default
     // rule (on 258 words with 3 SMs, the default rule takes 256 threads on 3 blocks for every override). The grid is
-    // min(max(2, ceil(2048 / c)), 3) for the 2048 points of both residue columns.
+    // min(max(3, ceil(1536 / c)), 3) = 3 for the 1536 points of the three residue columns (at 1024 threads the points
+    // alone would give 2 blocks: the column count lifts it to 3).
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
     //         CooperativeMegaKernelLauncher.cs:PrepareLaunchShape
     //         `var overrideCandidates = CandidateBlockSizesOverride;` -> `null`
     // input: candidateBlockSize = 512 (or 768 / 1024) on 258 words, 3 SMs
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData(false, 1024, 2u)]
+    [InlineData(false, 1024, 3u)]
     [InlineData(false, 768, 3u)]
     [InlineData(false, 512, 3u)]
     [InlineData(false, 256, 3u)]
-    [InlineData(true, 1024, 2u)]
+    [InlineData(true, 1024, 3u)]
     [InlineData(true, 768, 3u)]
     [InlineData(true, 512, 3u)]
     [InlineData(true, 256, 3u)]
@@ -296,7 +366,51 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
             CooperativeMegaKernelLauncher.CandidateBlockSizesOverride = [candidateBlockSize];
             var shape = CooperativeMegaKernelLauncher.PrepareLaunchShape(
                 workspace,
+                NttWorkspaceBuffers.MegaKernelResidueCount32,
                 258,
+                resolveKernel,
+                kernelName);
+
+            Assert.Equal((uint)candidateBlockSize, shape.BlockDim);
+            Assert.Equal(expectedGridDim, shape.GridDim);
+        }
+        finally
+        {
+            CooperativeMegaKernelLauncher.CandidateBlockSizesOverride = null;
+        }
+    }
+
+    // On 8 SMs a product of 1500 words (M = 2048, 6144 points of the three residue columns) runs min(max(3, ceil(6144
+    // / c)), 8) blocks of c threads: 6 at 1024, and 8 at 768, 512 and 256, where the points alone would give 8, 12 and
+    // 24.
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
+    //         CooperativeMegaKernelLauncher.cs:PrepareLaunchShape
+    //         `var gridDim = ComputeClampedGridDim(residueCount, transformLength, blockDim, effectiveSmCount);`
+    //         -> `ComputeClampedGridDim(1, transformLength, blockDim, effectiveSmCount)` (1024 threads: 2 blocks
+    //         instead of 6)
+    // input: candidateBlockSize = 1024 on 1500 words, 8 SMs
+    [SkippableTheory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData(false, 1024, 6u)]
+    [InlineData(false, 768, 8u)]
+    [InlineData(false, 256, 8u)]
+    [InlineData(true, 1024, 6u)]
+    [InlineData(true, 768, 8u)]
+    [InlineData(true, 256, 8u)]
+    public void PrepareLaunchShape_EightSmsWithCandidateOverride_GridCountsThePointsOfTheThreeColumns(
+        bool isReciprocal, int candidateBlockSize, uint expectedGridDim)
+    {
+        CudaCapability.EnsureGpuAvailable();
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot) { DeviceSmCount = 8 };
+        var (resolveKernel, kernelName) = KernelTarget(isReciprocal);
+
+        try
+        {
+            CooperativeMegaKernelLauncher.CandidateBlockSizesOverride = [candidateBlockSize];
+            var shape = CooperativeMegaKernelLauncher.PrepareLaunchShape(
+                workspace,
+                NttWorkspaceBuffers.MegaKernelResidueCount32,
+                1500,
                 resolveKernel,
                 kernelName);
 
@@ -334,9 +448,9 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
         var recipFunc = GpuBigIntDivRemKernels.ResolveReciprocalNewtonRaphsonMegaKernel();
 
         var sqrtSmem = CooperativeMegaKernelLauncher.ComputeMegaKernelSharedMemoryBytes(
-            CooperativeMegaKernelLauncher.TransformLengthFor(4 * 16 + 3 * 4));
+            CooperativeMegaKernelLauncher.TransformLengthFor32(4 * 16 + 3 * 4));
         var recipSmem = CooperativeMegaKernelLauncher.ComputeMegaKernelSharedMemoryBytes(
-            CooperativeMegaKernelLauncher.TransformLengthFor(16 + 2 * 32));
+            CooperativeMegaKernelLauncher.TransformLengthFor32(16 + 2 * 32));
 
         // Default launches without override must populate the default occupancy cache with a valid candidate.
         // mutant: src/Runtime/Kassyi.GSharp.Runtime/Aot/CooperativeLaunchOccupancy.cs:GetOrChooseBlockSize
@@ -362,7 +476,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
         using var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
         const int RequiredLen = 76;
         var sharedMemBytes = CooperativeMegaKernelLauncher.ComputeMegaKernelSharedMemoryBytes(
-            CooperativeMegaKernelLauncher.TransformLengthFor(RequiredLen));
+            CooperativeMegaKernelLauncher.TransformLengthFor32(RequiredLen));
 
         try
         {
@@ -383,6 +497,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
                 var hasCachedA = CooperativeMegaKernelLauncher.TryGetCachedOverrideBlockSize(
                     workspace,
                     static () => GpuBigIntSqrtKernels.ResolveInverseSqrtNewtonRaphsonMegaKernel(),
+                    NttWorkspaceBuffers.MegaKernelResidueCount32,
                     RequiredLen,
                     out var cachedA);
                 return (resolvedA, hasCachedA, cachedA);
@@ -398,6 +513,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
             var hasCachedB = CooperativeMegaKernelLauncher.TryGetCachedOverrideBlockSize(
                 workspace,
                 static () => GpuBigIntSqrtKernels.ResolveInverseSqrtNewtonRaphsonMegaKernel(),
+                NttWorkspaceBuffers.MegaKernelResidueCount32,
                 RequiredLen,
                 out var cachedB);
             flowBResolved.Set();

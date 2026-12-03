@@ -121,7 +121,7 @@ public class GpuWorkspace : IGpuResourceScope
     /// <summary>
     /// Gets or sets the size of a square root, in 32-bit words, above which it takes a half-precision inverse square
     /// root by host-driven precision doubling and one Karp-Markstein step instead of one cooperative mega-kernel.
-    /// Default is 5956 words.
+    /// Default is 11914 words.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -133,8 +133,8 @@ public class GpuWorkspace : IGpuResourceScope
     /// <para>
     /// The result is exactly the same either way; only the time differs. The size at which the two take the same time
     /// depends on the GPU (its number of SMs and its launch latency), so measure it on yours and set it here. The
-    /// default, 5956 root words, is where the cooperative mega-kernel stops being the faster path: up to 5956 words
-    /// its transforms fit 65536 points, and from 5957 words they need 131072 points, where host-driven precision
+    /// default, 11914 root words, is where the cooperative mega-kernel stops being the faster path: up to 11914 words
+    /// its transforms fit 65536 points, and from 11915 words they need 131072 points, where host-driven precision
     /// doubling is faster. The value comes from the <c>arithmetic sqrt-path</c> benchmark on an idle machine. 0
     /// sends every root to the precision doubling, <see cref="int.MaxValue"/> every root to the mega-kernel.</para>
     /// </remarks>
@@ -147,7 +147,7 @@ public class GpuWorkspace : IGpuResourceScope
             ArgumentOutOfRangeException.ThrowIfNegative(value);
             field = value;
         }
-    } = 5956;
+    } = 11914;
 
     /// <summary>
     /// Gets the tuning parameters of the big-float transcendental functions (<c>Exp</c>, <c>Log</c>, <c>Pow</c>) run on
@@ -477,7 +477,7 @@ public class GpuWorkspace : IGpuResourceScope
 
             if (IsolatedContext.Handle != IntPtr.Zero)
             {
-                GSharpKernelProvider.Instance.KernelAdvancedMath.ForgetContext(IsolatedContext.Id);
+                GSharpKernelProvider.Instance.KernelAdvancedMath.Twiddles.Forget(IsolatedContext.Id);
                 GpuKernelLoader.DestroyContext(IsolatedContext.Handle);
             }
         }

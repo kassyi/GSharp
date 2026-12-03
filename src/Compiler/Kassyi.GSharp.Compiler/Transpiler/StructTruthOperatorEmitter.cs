@@ -41,7 +41,8 @@ internal static class StructTruthOperatorEmitter
     /// <summary>
     /// Writes the truth operators of <paramref name="structSym"/> that <see cref="IsEmittedTruthOperator"/> emits.
     /// </summary>
-    public static void WriteTruthOperators(INamedTypeSymbol structSym, ref TranspileContext context)
+    public static void WriteTruthOperators(INamedTypeSymbol structSym, ref TranspileContext context,
+        StructBodyPlacement placement = StructBodyPlacement.Inline)
     {
         var compilation = context.Query.SemanticModel.Compilation;
         foreach (var member in structSym.GetMembers())
@@ -51,7 +52,7 @@ internal static class StructTruthOperatorEmitter
                 TryGetDeclaration(method, out var declaration) &&
                 compilation.ContainsSyntaxTree(declaration.SyntaxTree))
             {
-                StructConversionEmitter.WriteOperatorFunction(method, declaration, ref context);
+                StructConversionEmitter.WriteOperatorFunction(method, declaration, ref context, placement);
             }
         }
     }

@@ -110,4 +110,29 @@ internal enum LauncherLocal
     /// <c>__gsharp_alias_ref_{ordinal}</c>.
     /// </summary>
     AliasReference,
+
+    /// <summary>
+    /// The slot that holds the <c>GSharpArray</c> of a <c>ref</c> / <c>out</c> array parameter that the kernel may
+    /// assign during the launch: its device allocation on CUDA, a local on the CPU, <c>__gsharp_slot_{ordinal}</c>.
+    /// </summary>
+    ReferenceSlot,
+
+    /// <summary>
+    /// The slot that a <see cref="ReferenceSlot"/> parameter passes to the kernel: the slot of an earlier parameter that
+    /// the caller passed the same variable for, or its own, <c>__gsharp_slot_at_{ordinal}</c> (a device address on CUDA,
+    /// a pointer to the slot on the CPU).
+    /// </summary>
+    SharedReferenceSlot,
+
+    /// <summary>
+    /// The stackalloc'd copy of the slot that the CUDA launcher reads back after the launch,
+    /// <c>__gsharp_back_{ordinal}</c>.
+    /// </summary>
+    ReferenceReadBack,
+
+    /// <summary>
+    /// The value that the read-back slot resolves to, assigned to the parameter once every slot is resolved,
+    /// <c>__gsharp_assigned_{ordinal}</c>.
+    /// </summary>
+    ReferenceValue,
 }

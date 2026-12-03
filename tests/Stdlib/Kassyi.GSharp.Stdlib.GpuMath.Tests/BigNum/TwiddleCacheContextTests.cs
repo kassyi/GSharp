@@ -1,10 +1,11 @@
 using System.Numerics;
 using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
-/// The twiddle factors of the 2-prime NTT are device memory of the context they were uploaded in: a division in one
+/// The twiddle factors of the cooperative NTT are device memory of the context they were uploaded in: a division in one
 /// workspace context never reads the factors of another, including one that has been destroyed.
 /// </summary>
 /// <remarks>
@@ -20,6 +21,7 @@ public class TwiddleCacheContextTests
 
     // Any power of two up to the NTT limit; the tests compare which factors the cache hands out, not their values
     private const int TransformLength = 64;
+    private const int Columns = NttWorkspaceBuffers.MegaKernelResidueCount32;
 
     private static readonly BigInteger s_dividend = BigInteger.Pow(10, 300);
     private static readonly BigInteger s_divisor = BigInteger.Pow(10, 20) + 7;
@@ -61,57 +63,84 @@ public class TwiddleCacheContextTests
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.HappyPath)]
-    public void GetOrCreateTwiddleFactors_KeepsOneSetPerContextAndExecutionMode()
+    public void GetOrCreate_KeepsOneSetPerContextAndExecutionMode()
     {
         CudaCapability.EnsureGpuAvailable();
         var handler = GSharpKernelProvider.Instance.KernelAdvancedMath;
 
         using var shared = new GpuWorkspace(64);
-        var inShared = handler.GetOrCreateTwiddleFactors(shared, TransformLength);
-        Assert.Same(inShared, handler.GetOrCreateTwiddleFactors(shared, TransformLength));
+        var inShared = handler.Twiddles.GetOrCreate(shared, TransformLength, Columns);
+        Assert.Same(inShared, handler.Twiddles.GetOrCreate(shared, TransformLength, Columns));
 
         using (var isolated = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot, useIsolatedContext: true))
         {
             using (isolated.ActivateContext())
             {
-                var inIsolated = handler.GetOrCreateTwiddleFactors(isolated, TransformLength);
+                var inIsolated = handler.Twiddles.GetOrCreate(isolated, TransformLength, Columns);
                 Assert.NotSame(inShared, inIsolated);
                 Assert.NotEqual(inShared.Forward.Data, inIsolated.Forward.Data);
-                Assert.Same(inIsolated, handler.GetOrCreateTwiddleFactors(isolated, TransformLength));
+                Assert.Same(inIsolated, handler.Twiddles.GetOrCreate(isolated, TransformLength, Columns));
             }
 
-            Assert.Equal(1, handler.CountTwiddleFactors(isolated.IsolatedContext.Id));
+            Assert.Equal(1, handler.Twiddles.Count(isolated.IsolatedContext.Id));
             isolated.Dispose();
-            Assert.Equal(0, handler.CountTwiddleFactors(isolated.IsolatedContext.Id));
+            Assert.Equal(0, handler.Twiddles.Count(isolated.IsolatedContext.Id));
         }
 
         // In CPU fallback mode the factors are host memory and must not be handed to a GPU launch, nor the reverse
         GpuKernelLoader.ForceCpuFallback = true;
         try
         {
-            Assert.NotSame(inShared, handler.GetOrCreateTwiddleFactors(shared, TransformLength));
+            Assert.NotSame(inShared, handler.Twiddles.GetOrCreate(shared, TransformLength, Columns));
         }
         finally
         {
             GpuKernelLoader.ForceCpuFallback = false;
         }
 
-        Assert.Same(inShared, handler.GetOrCreateTwiddleFactors(shared, TransformLength));
+        Assert.Same(inShared, handler.Twiddles.GetOrCreate(shared, TransformLength, Columns));
+    }
+
+    // The tables of a kernel of two residue columns and of one of three are two entries, each with exactly as many
+    // tables as columns: the two-column kernel does not hold a third table it never reads.
+    // mutant: NttTwiddleCache.cs:GetOrCreate `var key = (CudaModuleCache.CurrentContextId, m, residueCount);`
+    //         -> `var key = (CudaModuleCache.CurrentContextId, m, 3);` (the two-column call returns the three-table entry)
+    // input: length 64 with 2 and with 3 residue columns
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Stdlib)]
+    [Scenario(TestScenario.Boundary)]
+    public void GetOrCreate_OtherResidueCount_IsAnEntryOfItsOwnWithThatManyTables()
+    {
+        CudaCapability.EnsureGpuAvailable();
+        var handler = GSharpKernelProvider.Instance.KernelAdvancedMath;
+        using var isolated = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot, useIsolatedContext: true);
+        using var scope = isolated.ActivateContext();
+
+        var two = handler.Twiddles.GetOrCreate(isolated, TransformLength, NttWorkspaceBuffers.MegaKernelResidueCount16);
+        var three = handler.Twiddles.GetOrCreate(isolated, TransformLength, NttWorkspaceBuffers.MegaKernelResidueCount32);
+
+        Assert.NotSame(two, three);
+        Assert.Equal(2 * TransformLength, two.Forward.Length);
+        Assert.Equal(2 * TransformLength, two.Inverse.Length);
+        Assert.Equal(3 * TransformLength, three.Forward.Length);
+        Assert.Equal(3 * TransformLength, three.Inverse.Length);
+        Assert.Equal(2, handler.Twiddles.Count(isolated.IsolatedContext.Id));
     }
 
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.SadPath)]
-    public void GetOrCreateTwiddleFactors_AfterFailedUpload_TriesAgain()
+    public void GetOrCreate_AfterFailedUpload_TriesAgain()
     {
         CudaCapability.EnsureGpuAvailable();
         var handler = GSharpKernelProvider.Instance.KernelAdvancedMath;
         using var shared = new GpuWorkspace(64);
 
         // Length 0 fails while computing the root of unity; a kept failure would rethrow the same exception object
-        var first = Assert.Throws<DivideByZeroException>(() => handler.GetOrCreateTwiddleFactors(shared, 0));
-        var second = Assert.Throws<DivideByZeroException>(() => handler.GetOrCreateTwiddleFactors(shared, 0));
+        var first = Assert.Throws<DivideByZeroException>(() => handler.Twiddles.GetOrCreate(shared, 0, Columns));
+        var second = Assert.Throws<DivideByZeroException>(() => handler.Twiddles.GetOrCreate(shared, 0, Columns));
         Assert.NotSame(first, second);
     }
 

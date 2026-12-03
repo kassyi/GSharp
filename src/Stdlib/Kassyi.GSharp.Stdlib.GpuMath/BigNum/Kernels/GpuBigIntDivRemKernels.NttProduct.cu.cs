@@ -45,7 +45,7 @@ public static partial class GpuBigIntDivRemKernels
     /// pass into <paramref name="destination"/>. Ends with a grid synchronization.
     /// </summary>
     [GpuDeviceFunction]
-    internal static void ExecuteNttTransformOperand(
+    internal static void ExecuteNttTransformOperand16(
         NewtonRaphsonContext core,
         uint[] operand,
         int numWords,
@@ -108,7 +108,7 @@ public static partial class GpuBigIntDivRemKernels
     /// via 2-prime CRT, and resolves carries into <paramref name="resultDest"/>. Ends with a grid synchronization.
     /// </summary>
     [GpuDeviceFunction]
-    internal static void ExecuteNttResiduesToWords(
+    internal static void ExecuteNttResiduesToWords16(
         NewtonRaphsonContext core,
         NttResidues residues,
         uint[] resultDest,
@@ -149,7 +149,7 @@ public static partial class GpuBigIntDivRemKernels
     /// <paramref name="resultDest"/>. Ends with a grid synchronization.
     /// </summary>
     [GpuDeviceFunction]
-    internal static void ExecuteNttMultiplyByKept(
+    internal static void ExecuteNttMultiplyByKept16(
         NewtonRaphsonContext core,
         uint[] operand,
         int numWords,
@@ -159,9 +159,9 @@ public static partial class GpuBigIntDivRemKernels
         int chunkSize)
     {
         var product = core.Workspace.NttScratch.Product;
-        ExecuteNttTransformOperand(core, operand, numWords, product);
+        ExecuteNttTransformOperand16(core, operand, numWords, product);
         ExecuteNttPointwiseResidues(core, product, kept, product);
-        ExecuteNttResiduesToWords(core, product, resultDest, numWordsResult, chunkSize);
+        ExecuteNttResiduesToWords16(core, product, resultDest, numWordsResult, chunkSize);
     }
 
     /// <summary>
@@ -170,7 +170,7 @@ public static partial class GpuBigIntDivRemKernels
     /// <paramref name="resultDest"/>. Ends with a grid synchronization.
     /// </summary>
     [GpuDeviceFunction]
-    internal static void ExecuteNttMultiplyKept(
+    internal static void ExecuteNttMultiplyKept16(
         NewtonRaphsonContext core,
         NttResidues left,
         NttResidues right,
@@ -180,7 +180,7 @@ public static partial class GpuBigIntDivRemKernels
     {
         var product = core.Workspace.NttScratch.Product;
         ExecuteNttPointwiseResidues(core, left, right, product);
-        ExecuteNttResiduesToWords(core, product, resultDest, numWordsResult, chunkSize);
+        ExecuteNttResiduesToWords16(core, product, resultDest, numWordsResult, chunkSize);
     }
 
     /// <summary>
