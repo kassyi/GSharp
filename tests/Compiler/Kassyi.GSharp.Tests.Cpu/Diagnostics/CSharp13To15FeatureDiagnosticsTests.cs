@@ -19,6 +19,11 @@ public class CSharp13To15FeatureDiagnosticsTests
     [Scenario(TestScenario.SadPath)]
     public async Task ImplicitIndexInitializer_CSharp13IndexFromEnd_ReportsGsh0003AtEachKey(string dialect)
     {
+        // [^1] needs a Length (or Count) on the type, so the test case must be valid C#
+        var source = RoslynTestUtility.ReadTestCase(TestCase);
+        var compilation = RoslynTestUtility.CreateCompilationAt(TestCase, source);
+        Assert.Empty(compilation.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
+
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
@@ -152,8 +157,8 @@ public class CSharp13To15FeatureDiagnosticsTests
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'lambda converted to an expression tree"));
     }
 
-    // Non-virtual static interface members, C# 15: the call is resolved at compile time but is reported as an interface
-    // call (GSH0107), and the static field lives in host memory (GSH0065)
+    // Static members in an interface bind at compile time since C# 8; the call is reported as an interface call
+    // (GSH0107) and the static field lives in host memory (GSH0065). This test pins both IDs.
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]

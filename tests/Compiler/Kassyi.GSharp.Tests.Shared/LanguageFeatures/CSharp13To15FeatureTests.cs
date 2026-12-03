@@ -278,6 +278,27 @@ public class CSharp13To15FeatureTests : SpanKernelPathTestBase
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Syntax)]
     [Scenario(TestScenario.HappyPath)]
+    public void UnsafeIterator_PointerOperationsOutsideTheYield_MatchesHostResult(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = new int[ThreadCount];
+        for (int t = 0; t < ThreadCount; t++)
+        {
+            int s = 0;
+            foreach (var v in CSharp13To15FeatureKernels.PointerSequence(t)) { s += v; }
+            expected[t] = s;
+        }
+
+        Run(managed, () => CSharp13To15FeatureKernels.LaunchUnsafeIteratorKernel(output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
     public void UnionAndClosedDeclarations_KernelThatDoesNotUseThem_Runs(bool managed)
     {
         var output = new int[ThreadCount];

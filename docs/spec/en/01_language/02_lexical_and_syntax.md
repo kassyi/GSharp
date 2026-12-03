@@ -249,7 +249,7 @@ extern "C" __global__ void SampleKernel(GSharpArray<int> data, unsigned int __gs
 
 ## 2.6 C# 13 to 15 Language Features
 
-The compiler builds against Roslyn 5.9 and parses C# 13 to 15 syntax. What device code (`[GpuKernel]` and `[GpuDeviceFunction]`) does with each of these language features, and with the features of the older versions, is listed in [7. C# Language Feature Support in Device Code](07_csharp_feature_support.md).
+The compiler builds against Roslyn 5.9 and parses C# 13 to 15 syntax. What device code (`[GpuKernel]` and `[GpuDeviceFunction]`) does with each of these language features, is listed in [7. C# Language Feature Support in Device Code](07_csharp_feature_support.md). That page lists C# 13 to 15 now; its sections for older versions are placeholders ("Not listed yet") until they are checked.
 
 ## See also
 

@@ -10,7 +10,7 @@ namespace Kassyi.GSharp.Tests.TestCases
     public struct Box
     {
         public int A, B, C;
-
+        public int Length => 3;
         public int this[int i]
         {
             get => i switch { 0 => A, 1 => B, _ => C };

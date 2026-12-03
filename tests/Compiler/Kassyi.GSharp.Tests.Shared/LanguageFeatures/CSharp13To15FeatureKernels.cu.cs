@@ -174,6 +174,10 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
         [GpuDeviceFunction]
         public static int Twice(int x) => x * 2;
 
+        // A generic method of the same name: before C# 13 it made the method group ambiguous, so `var f = Twice` had no
+        // natural type; C# 13 drops a generic candidate that no type arguments were given for
+        public static T Twice<T>(T x, string label) => x;
+
         [GpuKernel]
         public static void MethodGroupNaturalTypeKernel(int[] o)
         {
@@ -182,6 +186,32 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
             o[t] = f(t);
             Gpu.SyncThreads();
             o[t + 32] = f(-t);
+        }
+
+        [GpuDeviceFunction]
+        public static IEnumerable<int> PointerSequence(int n)
+        {
+            int a;
+            unsafe
+            {
+                int* p = stackalloc int[2];
+                p[0] = n;
+                p[1] = n + 1;
+                a = p[0] + *(p + 1);
+            }
+
+            yield return a;
+            yield return a + 1;
+        }
+
+        [GpuKernel]
+        public static void UnsafeIteratorKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            int s = 0;
+            foreach (var v in PointerSequence(t)) { s += v; }
+            Gpu.SyncThreads();
+            o[t] = s;
         }
 
         [GpuKernel]
