@@ -27,7 +27,194 @@ A **Broken** row is a defect, not a limit of the design. Where a form is rejecte
 
 ## C# 1 and 2
 
-Not listed yet.
+The rows below are the forms of C# 1 and C# 2 that a user may write in device code. A form that works the same inside a kernel body, inside a `[GpuDeviceFunction]` and across a `Gpu.SyncThreads()` barrier has one row; a row names the context where it differs.
+
+### Declarations, names and directives
+
+| Feature | C# | Status |
+| :--- | :--- | :--- |
+| `#define`, `#undef`, `#if`, `#elif`, `#else`, `#endif`, `#pragma warning`, `#pragma checksum`, `#line`, `#warning` in the file of a kernel | 1 | Supported |
+| `#region` / `#endregion` in a body, after a barrier | 1 | Broken: generated C# does not compile (#2492) |
+| `#error` | 1 | Not applicable: the directive stops every build of the file |
+| `extern alias` | 2 | Not probed: the test projects declare no aliased reference |
+| `__arglist`, `__makeref`, `__refvalue`, `__reftype` | 1 | Not probed: undocumented keywords with no device meaning |
+| Comments, also ones that end in a backslash or hold `//` inside a string or a `char` | 1 | Supported |
+| Identifiers: non-ASCII letters, `\u` escapes, verbatim names (`@class`, `@int`) | 1 | Supported |
+| Names of C++ keywords and macros (`auto`, `register`, `signed`, `template`) and of CUDA types (`float2`, `dim3`, `int4`) for locals, parameters, structs and device functions | 1 | Supported |
+| Identifier that contains `__` | 1 | Not supported yet: [GSH0055](../03_bcl_api/diagnostics/GSH0055.md) (#916) |
+| `using` alias of a type or a static type (`using M = System.Math;`), `global::` qualifier, `namespace A.B` and `namespace A { namespace B { } }` | 1, 2 | Supported |
+| `::` alias qualifier (`Alias::Type`) | 2 | Broken: generated C# loses the alias (#2490) |
+| Attributes on a device function (`[MethodImpl]`, `[Obsolete]`, the `return:` target, a user-defined attribute) and a call to an `[Obsolete]` function | 1 | Supported |
+| `[module: ...]` attribute in the file of a kernel | 1 | Supported |
+| Kernel in a nested static class, kernel class split over two files (`partial`), `[GpuDeviceFunction]` in a separate static class | 1, 2 | Supported |
+| `partial` struct split over two declarations | 2 | Supported |
+| `[GpuKernel]` as an instance method, or in a struct | 1 | Not supported: [GSH0111](../03_bcl_api/diagnostics/GSH0111.md) - a kernel is a static entry point |
+| `[GpuKernel]` on a generic method | 2 | Not supported yet: [GSH0111](../03_bcl_api/diagnostics/GSH0111.md) (#1752) |
+| `[GpuKernel]` that returns a value | 1 | Not probed: a kernel result is not collected by the test harness; the form builds with no diagnostic |
+| `yield` in a `[GpuKernel]` | 2 | Not supported: [GSH0046](../03_bcl_api/diagnostics/GSH0046.md) - a kernel is an entry point, not an iterator |
+| `[GpuDeviceFunction]` instance method on a class | 1 | Not supported: [GSH0066](../03_bcl_api/diagnostics/GSH0066.md) - device code has no class instances |
+| Call to an ordinary static method that has no `[GpuDeviceFunction]` | 1 | Not supported: [GSH0107](../03_bcl_api/diagnostics/GSH0107.md) - the attribute is the explicit marker that a method is device code |
+| `extern` (`[DllImport]`) method called from device code | 1 | Not supported: [GSH0107](../03_bcl_api/diagnostics/GSH0107.md) - a managed-only runtime service |
+
+### Literals, constants and types
+
+| Feature | C# | Status |
+| :--- | :--- | :--- |
+| Integer, `uint`, `long`, `ulong`, hexadecimal and `int.MinValue` literals | 1 | Supported |
+| Floating-point literals (`1.5f`, `.5`, `1e3`, `1E-3`, `1d`, `16777217f`) and `char` literals with escapes | 1 | Supported |
+| `const` fields and locals with folded expressions; `const string` field with `Length` and an index | 1 | Supported |
+| `default(T)` for built-in types, enums, structs, nullable and generic structs | 2 | Supported |
+| `sizeof` of a built-in type inside a larger constant expression (`sizeof(int) * 100 + t`), also in an `unsafe` class | 1 | Supported |
+| `sizeof(int)` as a lone operand | 1 | Broken: reported as GSH0003 although it is a C# constant (#2507) |
+| `sizeof` of a struct | 1 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2526) |
+| `typeof(int)` and `typeof(T)` used as a value | 1, 2 | Not supported: [GSH0060](../03_bcl_api/diagnostics/GSH0060.md) - a `Type` is a reflection object |
+| `decimal` | 1 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2532) |
+| `string` local, `string` initialised from a literal, `Length` of it | 1 | Not supported yet: [GSH0002](../03_bcl_api/diagnostics/GSH0002.md) (#2301) |
+| `string` parameter of a device function: `Length`, an index, `==`, and `??` of parameters passed on as an argument | 1, 2 | Supported (as a read-only view of constants) |
+| `??` of `string` parameters, the result kept in a `string` local | 2 | Not supported yet: [GSH0002](../03_bcl_api/diagnostics/GSH0002.md) (#2301) |
+| `string` concatenation | 1 | Not supported: [GSH0002](../03_bcl_api/diagnostics/GSH0002.md) - each concatenation creates a string |
+| `switch` on a `string` | 1 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2510) |
+| `object`: boxing an `int`, `is` / `as` / unbox, a local set to `null` | 1 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - a boxed value is a heap object |
+| Class instance: `new` of a class | 1 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - a class instance is a heap object |
+| Class instance as a kernel parameter | 1 | Not supported: [GSH0112](../03_bcl_api/diagnostics/GSH0112.md) - the parameter has no device layout |
+| `abstract` class with `virtual` / `override` dispatch | 1 | Not supported: [GSH0066](../03_bcl_api/diagnostics/GSH0066.md) - dynamic dispatch through a class instance |
+| Jagged array `int[][]` | 1 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - an array of arrays is a heap graph |
+| `List<int>` | 2 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - `List<T>` is a heap collection |
+| `KeyValuePair<int, int>` and other BCL generic structs | 2 | Not supported yet: [GSH0088](../03_bcl_api/diagnostics/GSH0088.md) (#2525) |
+| Enumerations with every underlying type: arithmetic, casts, comparison, `default` | 1 | Supported |
+| `[Flags]` enum with `\|`, `&`, `^`, `~`, compound assignment and `(f & X) != 0` | 1 | Supported |
+| `Enum.HasFlag` | 1 | Not supported yet: [GSH0109](../03_bcl_api/diagnostics/GSH0109.md) (#449) |
+| `Enum.ToString`, `Enum.IsDefined` | 1 | Not supported: [GSH0002](../03_bcl_api/diagnostics/GSH0002.md) - reflection over enum names |
+| `Equals`, `GetHashCode`, `CompareTo` on `int` | 1 | Not supported yet: [GSH0109](../03_bcl_api/diagnostics/GSH0109.md) (#2522) |
+
+### Operators and expressions
+
+| Feature | C# | Status |
+| :--- | :--- | :--- |
+| `&`, `\|`, `^`, `~` on `int`, `uint`, `long`, `ulong`, `byte` | 1 | Supported |
+| `&&`, `\|\|`, `!`, `&`, `\|`, `^` on `bool` with side effects; compound `&=`, `\|=`, `^=` on `bool` | 1 | Supported |
+| `+ - * / %` on `int` with negative operands and `int.MinValue`; signed overflow wraps | 1 | Supported |
+| `int.MinValue / -1` and `int.MinValue % -1` | 1 | Supported (the result the semantics page fixes: [6. Semantics](06_semantics.md)) |
+| `uint` and `ulong` arithmetic: wrap, division, conversion to `double` | 1 | Supported |
+| Shifts of `int`, `long`, `ulong` with a count outside the width, or negative | 1 | Supported (the count is masked) |
+| `byte`, `short`, `ushort`, `sbyte`, `char` promotion; `uint - int` | 1 | Supported |
+| Unary `+ - ! ~`, `-int.MinValue` | 1 | Supported |
+| `double` arithmetic, `%`, infinity and NaN results; relational and equality operators with NaN and infinity | 1 | Supported |
+| `float` arithmetic with special values | 1 | Supported; CUDA fuses a multiply and an add into one operation, so a result built from an overflowing product can differ from the CPU paths (#725) |
+| Explicit numeric conversions, in range and wrapping | 1 | Supported |
+| `float` / `double` to integer outside the target range, and NaN (unchecked) | 1 | Supported |
+| `char` arithmetic, comparison, `++` and casts | 1 | Supported |
+| `?:` with mixed operand types and nested, right-associative `?:` | 1 | Supported |
+| Precedence of `+ * - / % << & \| ^`; assignment as an operand (`(p = 3) + p`); chained assignment (`p = q = t`) | 1 | Supported |
+| `q-- - -q + - -q` (unary minus applied to unary minus) | 1 | Broken: the managed path prints `--q` and decrements twice (#2484) |
+| Compound assignment on `int`, `byte`, `short`, `char`, `uint`, `long`, `double`; on an array element, with the index evaluated once | 1 | Supported |
+| Prefix and postfix `++` and `--` on `int`, `byte`, `char`, `float`, `long` | 1 | Supported |
+| Operands and arguments with side effects are evaluated left to right | 1 | Supported |
+| `is` on a value type (always true) | 1 | Supported |
+| Statements without an effect: parenthesized assignment, `++` on a discarded result, empty blocks | 1 | Supported |
+| `checked` and `unchecked` expressions and blocks | 1 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#723) |
+| User-defined binary, unary, relational and equality operators, `++` / `--`, compound assignment, `&` and `\|` with `operator true` / `operator false` | 1 | Not supported yet: [GSH0060](../03_bcl_api/diagnostics/GSH0060.md) (#900) |
+| User-defined `operator true` / `operator false` used by `if`, `while`, `?:` or `!` | 1 | Broken: the native and CUDA builds fail, no diagnostic (#2176) |
+| User-defined implicit and explicit conversion operators | 1 | Supported |
+
+### Statements
+
+| Feature | C# | Status |
+| :--- | :--- | :--- |
+| `if` / `else if` / `else`, `while`, `do` / `while`, `for` with several initializers and iterators, `foreach` over an array parameter | 1 | Supported |
+| `break` and `continue` in nested loops and in a `switch` in a loop | 1 | Supported |
+| `goto` to a label (backward, forward, out of nested loops), `goto case`, `goto default` | 1 | Supported |
+| `switch` on `int`, `char`, `long`, `ulong`, `bool` and an enum (also with a value no case names): grouped labels, `default` in the middle, a section that ends in `throw`, `continue` or `goto` | 1, 2 | Supported |
+| `return` early in a device function and in a `void` kernel | 1 | Supported |
+| Same local name in sibling blocks; `const` locals; several declarators in one declaration | 1 | Supported |
+| `throw` statement and `throw` expression on a path that is taken, and on one that is not | 1 | Supported |
+| Integer division or remainder by zero; read of a null array | 1 | Supported (throws on every path) |
+| `try` / `catch` | 1 | Not supported: [GSH0038](../03_bcl_api/diagnostics/GSH0038.md) - CUDA device code has no exception unwinding |
+| `try` / `finally` | 1 | Not supported yet: [GSH0038](../03_bcl_api/diagnostics/GSH0038.md) (#915) |
+| `lock` | 1 | Not supported: [GSH0047](../03_bcl_api/diagnostics/GSH0047.md) - a host mutex object; use `Gpu.Atomic` |
+| `using` statement over a struct that implements `IDisposable`, also nested and left through `break` | 1 | Supported (without a barrier: see the next row) |
+| `using` statement with a `Gpu.SyncThreads()` in its block, or in a body that has a barrier | 1 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#928) |
+| Array element out of range, negative index | 1 | Broken: native CPU and CUDA do not throw (#718) |
+
+### Arrays, parameters and calls
+
+| Feature | C# | Status |
+| :--- | :--- | :--- |
+| `Length` of an array parameter; `== null` and `!= null`; an index of type `uint`, `long`, `byte`, `char`, `short` | 1 | Supported |
+| `int[] x = { ... }`, `new int[N]` of a constant size, element writes and `Length` | 1 | Supported |
+| `int[] x = { ... }` kept across a barrier | 1 | Broken: generated C# does not compile (#2491) |
+| `new int[N]` of a constant size kept across a barrier | 1 | Broken: native CPU build stops with `#error GSH0001` (#1554) |
+| `new int[n]` with a thread-dependent `n` | 1 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - a GPU thread stack cannot grow |
+| An array passed to a device function and changed there | 1 | Supported |
+| `Array.GetLength`, `LongLength`, `Rank`; rectangular arrays `int[,]` and `foreach` over them | 1 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2515) |
+| `params` array parameter | 1 | Not supported: [GSH0034](../03_bcl_api/diagnostics/GSH0034.md) - the call creates a heap array |
+| `out` and `ref` parameters, early `return` in a `void` function with `out`, the same variable passed twice by `ref` | 1 | Supported |
+| Recursive and mutually recursive device functions | 1 | Supported |
+| Struct indexer (`this[int]`): get, set, get and set with `+=` | 1 | Broken: the native and CUDA builds fail, no diagnostic (#1033) |
+| Struct indexer with two parameters | 1 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2531) |
+
+### Structs, properties and interfaces
+
+| Feature | C# | Status |
+| :--- | :--- | :--- |
+| Struct constructors with parameters, instance methods, mutating methods, `this = ...`, constructor chaining, `readonly` fields | 1 | Supported |
+| Struct assignment and by-value passing copy; nested structs; a struct array parameter with member calls on its elements | 1 | Supported |
+| Calling a mutating method on a `readonly` field of a struct type mutates a copy | 1 | Supported |
+| Struct with a `volatile` field or an `int*` field; `[StructLayout(Explicit)]` with overlapping `[FieldOffset]` fields | 1 | Supported |
+| Struct with only a `const` field and a static method; types nested in a struct or a static class | 1 | Supported |
+| `static readonly` field of an unmanaged type read in device code | 1 | Not supported yet: [GSH0065](../03_bcl_api/diagnostics/GSH0065.md) (#901) |
+| Mutable `static` field, static constructor, or `static` member of a struct that is not a `const` | 1 | Not supported: [GSH0065](../03_bcl_api/diagnostics/GSH0065.md) - host memory |
+| Properties with `get` / `set` over a field, computed `get`-only properties, `++` and `+=` on a property; `private set`, `internal set` | 1, 2 | Supported |
+| Event declared in a struct | 1 | Not supported: [GSH0078](../03_bcl_api/diagnostics/GSH0078.md) - the backing field is a delegate, a reference type |
+| Struct that implements an interface, a method called on the struct type directly | 1 | Supported |
+| Struct converted to its interface type and called through it; explicit interface implementation called through a cast | 1 | Not supported yet: [GSH0107](../03_bcl_api/diagnostics/GSH0107.md) (#2533) |
+| Struct that overrides `Equals(object)` and `GetHashCode`, or `ToString`, called directly | 1 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md), [GSH0004](../03_bcl_api/diagnostics/GSH0004.md) - the `object` parameter and the `string` result are heap values |
+| Fixed-size buffers (`fixed int V[8]`) of `byte`, `short`, `char`, `double`, `bool`, `long`: in a local struct, copied with the struct, as a kernel parameter and as an array element | 2 | Supported |
+
+### Delegates and anonymous methods
+
+| Feature | C# | Status |
+| :--- | :--- | :--- |
+| `delegate` type, `Func<T, R>` and `Action<T>` converted from a method group and invoked as `f(x)`; `!= null` and `== null` on a delegate | 1, 2 | Supported |
+| Anonymous method (`delegate (int x) { ... }`), also capturing a local and with a `ref` parameter | 2 | Supported |
+| Delegate as a parameter of a device function (a method group or an anonymous method as the argument) | 1 | Broken: CUDA build fails, no diagnostic (#2251) |
+| `f.Invoke(x)` on a delegate | 1 | Broken: the native and CUDA builds fail, no diagnostic (#2485) |
+| Anonymous method without a parameter list, converted to a delegate that has parameters | 2 | Broken: the native and CUDA builds fail, no diagnostic (#2489) |
+| Delegate creation expression (`new Transform(Square)`) | 1 | Not supported yet: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) (#2521) |
+| Anonymous method whose body holds `Gpu.SyncThreads()` | 2 | Not supported yet: [GSH0037](../03_bcl_api/diagnostics/GSH0037.md) (#2057) |
+| Multicast delegate (`+=`, `-=`) | 1 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - the target list is a run-time heap object |
+| Device function that returns a delegate which captures a parameter | 1 | Not supported: [GSH0004](../03_bcl_api/diagnostics/GSH0004.md) - a returned closure outlives the frame |
+
+### Unsafe code
+
+| Feature | C# | Status |
+| :--- | :--- | :--- |
+| `unsafe` block in a method without a barrier | 1 | Supported |
+| `unsafe` block in a device function that also reaches a barrier | 1 | Broken: generated C# does not compile (#1253) |
+| Address-of a local, dereference, pointer to pointer, pointer to a struct (`->`, `(*p).F`), `stackalloc int*` | 1 | Supported (not kept across a barrier: see the next row) |
+| Pointer to a local or a `stackalloc` buffer kept across a barrier | 1 | Not supported yet: [GSH0041](../03_bcl_api/diagnostics/GSH0041.md) (#923) |
+| `fixed` over an array, over `&array[i]`, over a field of an array element, with several declarators; pointer indexing, arithmetic, difference, comparison and casts | 1 | Supported |
+| `Gpu.SyncThreads()` inside a `fixed` block, or a pointer from a `fixed` kept across a barrier | 1 | Not supported yet: [GSH0043](../03_bcl_api/diagnostics/GSH0043.md) (#924) |
+| `fixed (char* p = "abc")` over a string literal | 1 | Broken: native and CUDA builds fail, no diagnostic (#2488) |
+| `stackalloc` with a thread-dependent size | 1 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - a GPU thread stack cannot grow |
+
+### Nullable values and generics (C# 2)
+
+| Feature | C# | Status |
+| :--- | :--- | :--- |
+| `int?`: `HasValue`, `Value`, `??`, `GetValueOrDefault`, assignment of `null`, `== null`; `Nullable<int>` spelled out; `Nullable<S>` of a user struct; `int?` and `int?[]` as kernel parameters | 2 | Supported |
+| Lifted numeric conversions between `int?`, `long?`, `double?`; `??` chains | 2 | Supported |
+| Lifted operators on `int?` and `bool?`: `+ - * / %`, comparisons, `== !=` with a value, `&`, `\|`, `^`, `!`, unary `-` and `~`, `++`, `+=` | 2 | Broken: the native and CUDA builds fail, no diagnostic (#984) |
+| `int?.Value` on `null`, `(int)n` of a `null` | 2 | Broken: native CPU and CUDA do not throw (#718) |
+| Generic struct with fields and an object initializer, with a constructor, nested and with several type parameters, with a `static` field | 2 | Supported |
+| Generic struct with methods, a static method, or constraints | 2 | Not supported yet: [GSH0066](../03_bcl_api/diagnostics/GSH0066.md) (#2513) |
+| Generic device method, also with constraints (`struct`, an interface, `new()`) | 2 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) |
+| Generic device method that does not use its type parameter, called as `Const<int>(t)` | 2 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2512) |
+| Iterator device function (`yield return`, `yield break`) used by `foreach`, also nested | 2 | Supported |
+| `Gpu.SyncThreads()` in the body of a `foreach` over a device iterator | 2 | Broken: generated C# does not compile (#2197) |
+| Iterator that returns `IEnumerator<int>`, an iterator that is an instance method of a struct, a generic iterator, a device function that returns an array as `IEnumerable<int>` | 2 | Not supported yet: [GSH0070](../03_bcl_api/diagnostics/GSH0070.md) (#918) |
+| `foreach` over a struct with a `GetEnumerator` pattern; `GetEnumerator`, `MoveNext`, `Current` called by hand | 1, 2 | Not supported yet: [GSH0007](../03_bcl_api/diagnostics/GSH0007.md), [GSH0019](../03_bcl_api/diagnostics/GSH0019.md) (#902) |
+| `yield return` inside `try` / `finally` | 2 | Not supported: [GSH0038](../03_bcl_api/diagnostics/GSH0038.md) - CUDA device code has no exception unwinding |
 
 ## C# 3 to 6
 

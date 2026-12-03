@@ -78,7 +78,7 @@ Standard C# operators map directly to their CUDA C++ counterparts with identical
   `?.` in a `for` incrementor or initializer. A call that suspends at a barrier inside the access is
   [GSH0062](../03_bcl_api/diagnostics/GSH0062.md).
 * **Pointer Operators:** `*` (dereference), `&` (address-of), `->` (member access), as well as postfix increment/decrement (`ptr++`, `ptr--`). *Note: The `unsafe` keyword must be used in the C# method signature.*
-* **`sizeof(T)`:** Supported. Translated directly to `sizeof(T)` in C++.
+* **`sizeof(T)`:** `sizeof` of a built-in type inside a larger constant expression (`sizeof(int) * 100 + t`) is folded to a constant and works. `sizeof(int)` as a lone operand is reported as [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2507), and so is `sizeof` of a struct (#2526).
 * **Order of evaluation:** As in C#, operands and arguments are evaluated from left to right, and an assignment finds
   its target before it evaluates the value (compound assignments read the target first). C++ does not keep that order
   for call arguments and binary operands, and evaluates the right side of an assignment first, so when one operand
