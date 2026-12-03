@@ -36,7 +36,7 @@
       <_GSharpBuiltAnalyzer Include="@(Analyzer)"
         Condition="'%(Analyzer.NuGetPackageId)' == '' and '%(Analyzer.FrameworkReferenceName)' == '' and Exists('%(Analyzer.FullPath)')" />
       <_GSharpRepoAnalyzer Include="@(_GSharpBuiltAnalyzer)"
-        Condition="$([System.String]::Copy('%(FullPath)').StartsWith('$(MSBuildThisFileDirectory)', System.StringComparison.OrdinalIgnoreCase))" />
+        Condition="$([System.String]::Copy('%(FullPath)').StartsWith('$(MSBuildThisFileDirectory)', System.StringComparison.OrdinalIgnoreCase)) and ('$(NetCoreRoot)' == '' or !$([System.String]::Copy('%(FullPath)').StartsWith('$(NetCoreRoot)', System.StringComparison.OrdinalIgnoreCase)))" />
     </ItemGroup>
     <GetFileHash Files="@(_GSharpRepoAnalyzer)" Algorithm="SHA256" Condition="'@(_GSharpRepoAnalyzer)' != ''">
       <Output TaskParameter="Items" ItemName="_GSharpRepoAnalyzerHashed" />
@@ -48,11 +48,25 @@
       <_GSharpAnalyzerCopy Include="@(_GSharpRepoAnalyzerHashed)"
         ContentDir="$(_GSharpAnalyzerRoot)$([System.String]::Copy('%(FileHash)').Substring(0, 16).ToLowerInvariant())" />
     </ItemGroup>
-    <!-- Builds of other projects copy the same bytes to the same file at the same time; Copy retries a file in use. -->
-    <Copy SourceFiles="@(_GSharpAnalyzerCopy)" DestinationFiles="@(_GSharpAnalyzerCopy->'%(ContentDir)/%(Filename)%(Extension)')"
-      SkipUnchangedFiles="true" Retries="10" RetryDelayMilliseconds="200" Condition="'@(_GSharpAnalyzerCopy)' != ''" />
-    <!-- The mark beside each folder records its last use; touching the analyzer itself would make the compiler run again. -->
+    <!-- The mark beside each folder records its last use; touching the analyzer itself would make the compiler run again.
+         It is written before the copy, so another build never sees a new folder without a mark. -->
+    <MakeDir Directories="$(_GSharpAnalyzerRoot)" Condition="'@(_GSharpAnalyzerCopy)' != ''" />
     <Touch Files="@(_GSharpAnalyzerCopy->'%(ContentDir).used')" AlwaysCreate="true" ContinueOnError="true" Condition="'@(_GSharpAnalyzerCopy)' != ''" />
+    <!-- Builds of other projects copy the same bytes at the same time. Each copies to a name of its own and renames it,
+         so a file under its final name is always whole and is never written again. -->
+    <ItemGroup>
+      <_GSharpAnalyzerNew Include="@(_GSharpAnalyzerCopy)" Condition="!Exists('%(ContentDir)/%(Filename)%(Extension)')" />
+    </ItemGroup>
+    <PropertyGroup Condition="'@(_GSharpAnalyzerNew)' != ''">
+      <_GSharpAnalyzerCopyId>$(MSBuildProjectName).$([System.Guid]::NewGuid().ToString('N')).tmp</_GSharpAnalyzerCopyId>
+    </PropertyGroup>
+    <MakeDir Directories="@(_GSharpAnalyzerNew->'%(ContentDir)')" Condition="'@(_GSharpAnalyzerNew)' != ''" />
+    <Copy SourceFiles="@(_GSharpAnalyzerNew)" DestinationFiles="@(_GSharpAnalyzerNew->'%(ContentDir)/%(Filename)%(Extension).$(_GSharpAnalyzerCopyId)')"
+      Condition="'@(_GSharpAnalyzerNew)' != ''" />
+    <Move SourceFiles="@(_GSharpAnalyzerNew->'%(ContentDir)/%(Filename)%(Extension).$(_GSharpAnalyzerCopyId)')"
+      DestinationFiles="@(_GSharpAnalyzerNew->'%(ContentDir)/%(Filename)%(Extension)')" ContinueOnError="true" Condition="'@(_GSharpAnalyzerNew)' != ''" />
+    <!-- Left only when another build renamed its copy at the same moment and the move above failed. -->
+    <Delete Files="@(_GSharpAnalyzerNew->'%(ContentDir)/%(Filename)%(Extension).$(_GSharpAnalyzerCopyId)')" ContinueOnError="true" Condition="'@(_GSharpAnalyzerNew)' != ''" />
     <ItemGroup Condition="'@(_GSharpAnalyzerCopy)' != ''">
       <Analyzer Remove="@(_GSharpRepoAnalyzer)" />
       <Analyzer Include="@(_GSharpAnalyzerCopy->'%(ContentDir)/%(Filename)%(Extension)')" />
@@ -62,6 +76,8 @@
       <_GSharpStaleAnalyzerDir Include="$([System.IO.Directory]::GetDirectories($(_GSharpAnalyzerRoot)))" />
       <_GSharpStaleAnalyzerDir Remove="@(_GSharpStaleAnalyzerDir)"
         Condition="$([System.IO.File]::GetLastWriteTime('%(FullPath).used').Ticks) &gt; $([System.DateTime]::Now.AddDays(-$(GSharpAnalyzerContentDays)).Ticks)" />
+      <!-- A folder this build uses stays even when its mark could not be written. -->
+      <_GSharpStaleAnalyzerDir Remove="@(_GSharpAnalyzerCopy->'%(ContentDir)')" />
     </ItemGroup>
     <!-- The server loads a copy of each analyzer, so removing a folder never breaks a running server -->
     <RemoveDir Directories="@(_GSharpStaleAnalyzerDir)" ContinueOnError="WarnAndContinue" Condition="'@(_GSharpStaleAnalyzerDir)' != ''" />
