@@ -308,6 +308,77 @@ public class ManagedRaceEntryTests
                                       r.Operand == 0x1122334455667788UL && r.Operand2 == unchecked((ulong)long.MinValue + 3)));
     }
 
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReorderedAtomicsKernel_NamedArgumentsInAnotherOrder_ReportTheValuesStoredAndCompared()
+    {
+        var c = new int[4];
+
+        var capture = Run(() => ManagedRaceEntryKernels.LaunchReorderedAtomicsKernel(c, blockDimX: 1));
+
+        // The location is told by its parameter wherever it is written, and each report has the value stored (operand) and
+        // the value compared with (operand2) whichever of them is written first
+        Assert.Equal(4, capture.Reports.Length);
+        Assert.Contains(capture.Reports, static r => r is { Family: ManagedRaceAtomicFamily.Add, Operand: 5, Operand2: 0 });
+        Assert.Contains(capture.Reports, static r => r is { Family: ManagedRaceAtomicFamily.CompareExchange, Operand: 9, Operand2: 1 });
+        Assert.Contains(capture.Reports, static r => r is { Family: ManagedRaceAtomicFamily.CompareExchange, Operand: 8, Operand2: 2 });
+        Assert.Contains(capture.Reports, static r => r is { Family: ManagedRaceAtomicFamily.CompareExchange, Operand: 7, Operand2: 3 });
+        Assert.All(capture.Reports, static r => Assert.Equal(sizeof(int), r.Size));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void PropertyCoalesceKernel_SetterOfANullTag_WritesOnlyWhereItAssigns()
+    {
+        var b = new RaceEntryBox[Threads];
+        for (var i = 1; i < Threads; i += 2)
+        {
+            b[i].Tag = 1;
+        }
+
+        var handle = GCHandle.Alloc(b, GCHandleType.Pinned);
+        try
+        {
+            var capture = Run(() => ManagedRaceEntryKernels.LaunchPropertyCoalesceKernel(b, blockDimX: Threads));
+
+            var element = Unsafe.SizeOf<RaceEntryBox>();
+            var start = handle.AddrOfPinnedObject();
+            Assert.Equal(Threads, capture.Count(ManagedRaceAccessKind.Read));
+            Assert.Equal(
+                Enumerable.Range(0, Threads / 2).Select(i => start + (2 * i * element)).ToArray(),
+                Addresses(capture, ManagedRaceAccessKind.Write));
+            Assert.All(capture.Reports, report => Assert.Equal(element, report.Size));
+        }
+        finally
+        {
+            handle.Free();
+        }
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void MutatingGetterKernel_GetterThatIncrementsAField_ReadsAndWritesTheElement()
+    {
+        var b = new RaceEntryBox[Threads];
+        var o = new int[Threads];
+        var handle = GCHandle.Alloc(b, GCHandleType.Pinned);
+        try
+        {
+            var capture = Run(() => ManagedRaceEntryKernels.LaunchMutatingGetterKernel(b, o, blockDimX: Threads));
+
+            var element = Unsafe.SizeOf<RaceEntryBox>();
+            var start = handle.AddrOfPinnedObject();
+            var elements = Enumerable.Range(0, Threads).Select(i => start + (i * element)).ToArray();
+            Assert.Equal(elements, Addresses(capture, ManagedRaceAccessKind.Read));
+            Assert.Equal(2 * Threads, capture.Count(ManagedRaceAccessKind.Write));
+            Assert.Equal(Enumerable.Repeat(1, Threads), b.Select(static e => e.Hits));
+        }
+        finally
+        {
+            handle.Free();
+        }
+    }
+
     // The site of each report names the access in the source of the kernel
     [Fact]
     [Scenario(TestScenario.Boundary)]

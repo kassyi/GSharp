@@ -53,8 +53,7 @@ internal static class ManagedRaceAccess
 
         var indexType = use == RaceUse.Write ? GetOrderedStoreIndexType(expression, model) : SpecialType.None;
         return new RaceLocationPlan(use, type, indexType != SpecialType.None,
-            IsOutput: use == RaceUse.Write && expression is IdentifierNameSyntax name &&
-                      model.GetSymbol(name) is IParameterSymbol { RefKind: RefKind.Out },
+            IsOutput: use == RaceUse.Write && IsRootedInOutParameter(expression, model),
             IndexType: indexType);
     }
 
@@ -73,6 +72,8 @@ internal static class ManagedRaceAccess
     private static bool IsCandidate(ExpressionSyntax expression) => expression switch
     {
         ElementAccessExpressionSyntax or IdentifierNameSyntax or InvocationExpressionSyntax => true,
+        // this of a struct: the value of the whole instance (S Snapshot() => this)
+        ThisExpressionSyntax => true,
         // c ? ref a[i] : ref b[i]: the location of the branch that is taken
         ConditionalExpressionSyntax { WhenTrue: RefExpressionSyntax, WhenFalse: RefExpressionSyntax } => true,
         MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression }
@@ -80,6 +81,21 @@ internal static class ManagedRaceAccess
         PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PointerIndirectionExpression } => true,
         _ => false
     };
+
+    // An out parameter, or a field of one that is a value (p.X, p.Inner.Z): it may not be assigned yet, so it is not passed
+    // by ref
+    private static bool IsRootedInOutParameter(ExpressionSyntax expression, SemanticModel model)
+    {
+        while (expression is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } member &&
+               model.GetSymbol(member) is IFieldSymbol { IsStatic: false } &&
+               model.GetTypeSymbol(member.Expression) is { IsValueType: true })
+        {
+            expression = member.Expression;
+        }
+
+        return expression is IdentifierNameSyntax name &&
+               model.GetSymbol(name) is IParameterSymbol { RefKind: RefKind.Out };
+    }
 
     // The operand of nameof, typeof and sizeof is not evaluated
     private static bool IsUnevaluated(ExpressionSyntax expression)
@@ -171,7 +187,7 @@ internal static class ManagedRaceAccess
                 !method.IsReadOnly && IsReadOnlyLocation(model.GetSafeOperation(receiver)) ? RaceUse.Read : RaceUse.None,
             // A property that returns a reference only takes the address of its field
             IPropertySymbol { RefKind: not RefKind.None } => RaceUse.None,
-            IPropertySymbol property => GetPropertyUse(access, property, model.GetSafeOperation(receiver)),
+            IPropertySymbol property => GetPropertyUse(access, property, model.GetSafeOperation(receiver), model),
             _ => RaceUse.Read
         };
     }
@@ -179,7 +195,7 @@ internal static class ManagedRaceAccess
     // How the code uses the property that access names: the receiver is written by a set accessor, read and written by
     // a compound assignment, ++ or --, and read by a get accessor (the variable itself where the accessor may change it)
     private static RaceUse GetPropertyUse(MemberAccessExpressionSyntax access, IPropertySymbol property,
-        IOperation? receiver)
+        IOperation? receiver, SemanticModel model)
     {
         SyntaxNode current = access;
         while (current.Parent is ParenthesizedExpressionSyntax parenthesized)
@@ -189,8 +205,13 @@ internal static class ManagedRaceAccess
 
         return current.Parent switch
         {
-            AssignmentExpressionSyntax assignment when assignment.Left == current =>
-                assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) ? RaceUse.Write : RaceUse.Update,
+            AssignmentExpressionSyntax assignment when assignment.Left == current => assignment.Kind() switch
+            {
+                SyntaxKind.SimpleAssignmentExpression => RaceUse.Write,
+                // The setter runs only when the getter gives null
+                SyntaxKind.CoalesceAssignmentExpression => RaceUse.Coalesce,
+                _ => RaceUse.Update
+            },
             PrefixUnaryExpressionSyntax
             {
                 RawKind: (int)SyntaxKind.PreIncrementExpression or (int)SyntaxKind.PreDecrementExpression
@@ -200,10 +221,79 @@ internal static class ManagedRaceAccess
                 RawKind: (int)SyntaxKind.PostIncrementExpression or (int)SyntaxKind.PostDecrementExpression
             } => RaceUse.Update,
             ArgumentSyntax { Parent: TupleExpressionSyntax tuple } when IsDeconstructionTarget(tuple) => RaceUse.Write,
-            // A get accessor that may change its receiver works on the variable, unless the variable is readonly, where
-            // C# works on a copy
-            _ when property.GetMethod is { IsReadOnly: false } && !IsReadOnlyLocation(receiver) => RaceUse.ReadVariable,
+            // A get accessor that changes its receiver reads and writes the variable it works on, unless the variable is
+            // readonly, where C# works on a copy
+            _ when MayChangeReceiver(property.GetMethod, model.Compilation) && !IsReadOnlyLocation(receiver) =>
+                RaceUse.Update,
             _ => RaceUse.Read
+        };
+    }
+
+    // Whether the get accessor changes the instance it runs on: it assigns, steps or passes by reference a field of its type
+    // (a parameter of a primary constructor is one), or calls a method of its type that is not readonly. The accessor of
+    // another assembly, and an auto-implemented one, change nothing
+    private static bool MayChangeReceiver(IMethodSymbol? getter, Compilation compilation)
+    {
+        if (getter is not { IsReadOnly: false, IsStatic: false, ContainingType: { IsValueType: true } type } ||
+            getter.DeclaringSyntaxReferences.IsEmpty)
+        {
+            return false;
+        }
+
+        foreach (var reference in getter.DeclaringSyntaxReferences)
+        {
+            var syntax = reference.GetSyntax();
+            var model = compilation.GetSemanticModel(syntax.SyntaxTree);
+            foreach (var node in syntax.DescendantNodesAndSelf())
+            {
+                var changed = node switch
+                {
+                    AssignmentExpressionSyntax assignment => IsFieldOf(assignment.Left, type, model),
+                    PrefixUnaryExpressionSyntax
+                    {
+                        RawKind: (int)SyntaxKind.PreIncrementExpression or (int)SyntaxKind.PreDecrementExpression
+                    } prefix => IsFieldOf(prefix.Operand, type, model),
+                    PostfixUnaryExpressionSyntax postfix => IsFieldOf(postfix.Operand, type, model),
+                    ArgumentSyntax { RefKindKeyword.RawKind: not (int)SyntaxKind.None } argument =>
+                        IsFieldOf(argument.Expression, type, model),
+                    InvocationExpressionSyntax invocation => model.GetSymbol(invocation) is IMethodSymbol
+                    {
+                        IsStatic: false,
+                        IsReadOnly: false,
+                        MethodKind: MethodKind.Ordinary
+                    } callee && SymbolEqualityComparer.Default.Equals(callee.ContainingType, type) &&
+                    invocation.Expression is IdentifierNameSyntax or MemberAccessExpressionSyntax
+                    {
+                        Expression: ThisExpressionSyntax
+                    },
+                    _ => false
+                };
+                if (changed)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    // A field of the struct (written by its name or through this, in a chain of fields), or a parameter of its primary
+    // constructor that the struct captures
+    private static bool IsFieldOf(ExpressionSyntax expression, INamedTypeSymbol type, SemanticModel model)
+    {
+        while (expression is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } member &&
+               member.Expression is not ThisExpressionSyntax)
+        {
+            expression = member.Expression;
+        }
+
+        return model.GetSymbol(expression) switch
+        {
+            IFieldSymbol { IsStatic: false } field => SymbolEqualityComparer.Default.Equals(field.ContainingType, type),
+            IParameterSymbol { ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.Constructor } ctor } =>
+                SymbolEqualityComparer.Default.Equals(ctor.ContainingType, type),
+            _ => false
         };
     }
 
@@ -221,6 +311,10 @@ internal static class ManagedRaceAccess
                                           field.Instance is { Type.IsValueType: true } instance &&
                                           IsReadOnlyLocation(instance),
         IInlineArrayAccessOperation inline => IsReadOnlyLocation(inline.Instance),
+        // c ? ref in1 : ref in2 is a readonly reference when a branch is one
+        IConditionalOperation { IsRef: true } conditional => IsReadOnlyLocation(conditional.WhenTrue) ||
+                                                             conditional.WhenFalse is { } whenFalse &&
+                                                             IsReadOnlyLocation(whenFalse),
         IImplicitIndexerReferenceOperation { Instance.Type.Name: "ReadOnlySpan" } => true,
         _ => false
     };
@@ -275,6 +369,16 @@ internal static class ManagedRaceAccess
             case InvocationExpressionSyntax invocation:
                 return model.GetSymbol(invocation) is IMethodSymbol { RefKind: not RefKind.None } method
                     ? method.ReturnType
+                    : null;
+            case ThisExpressionSyntax:
+                // In a constructor this may not be assigned yet
+                return model.GetSafeOperation(expression) is IInstanceReferenceOperation
+                       {
+                           ReferenceKind: InstanceReferenceKind.ContainingTypeInstance,
+                           Type: { IsValueType: true } thisType
+                       } &&
+                       expression.FirstAncestorOrSelf<BaseMethodDeclarationSyntax>() is not ConstructorDeclarationSyntax
+                    ? thisType
                     : null;
             case ConditionalExpressionSyntax:
                 return model.GetSafeOperation(expression) is IConditionalOperation { IsRef: true } conditional

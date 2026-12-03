@@ -25,6 +25,20 @@ public partial struct RaceEntryBox
 
     public int Count { get; set; }
 
+    public int? Tag { get; set; }
+
+    public int Hits;
+
+    // Changes the instance it runs on
+    public int NextHit
+    {
+        get
+        {
+            Hits++;
+            return Hits;
+        }
+    }
+
     // Not readonly: a call on a readonly location works on a copy of it
     [GpuDeviceFunction]
     public int Touch() => Value;
@@ -120,6 +134,34 @@ public static partial class ManagedRaceEntryKernels
         int i = ThreadIndex.X;
         ReadOnlySpan<RaceEntryBox> s = b;
         o[i] = s[i].Touch();
+    }
+
+    // The setter of Tag runs only for the elements whose Tag is null: the whole element is read by every thread and written
+    // by those
+    [GpuKernel]
+    public static void PropertyCoalesceKernel(RaceEntryBox[] b)
+    {
+        int i = ThreadIndex.X;
+        b[i].Tag ??= 7;
+    }
+
+    // The getter changes the element it runs on: it is read and written
+    [GpuKernel]
+    public static void MutatingGetterKernel(RaceEntryBox[] b, int[] o)
+    {
+        int i = ThreadIndex.X;
+        o[i] = b[i].NextHit;
+    }
+
+    // Named arguments in another order than the parameters: the location is told by its parameter, and each report
+    // names the value stored and the value compared with
+    [GpuKernel]
+    public static void ReorderedAtomicsKernel(int[] c)
+    {
+        Interlocked.Add(value: 5, location1: ref c[0]);
+        Interlocked.CompareExchange(comparand: 1, location1: ref c[1], value: 9);
+        Interlocked.CompareExchange(comparand: 2, value: 8, location1: ref c[2]);
+        Interlocked.CompareExchange(ref c[3], comparand: 3, value: 7);
     }
 
     // The callee reports the read and the write of its ref parameter; the call reports nothing

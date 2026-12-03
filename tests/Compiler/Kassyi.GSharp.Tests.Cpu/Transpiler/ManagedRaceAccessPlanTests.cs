@@ -93,9 +93,12 @@ public class ManagedRaceAccessPlanTests
     // A get accessor that may change its receiver gets the variable; the copy of a readonly one is a read of its value
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("MutatingGetterRead", "ReadVariable")]
+    [InlineData("MutatingGetterRead", "Update")]
     [InlineData("MutatingGetterOnReadOnly", "Read")]
-    public void Plan_MutatingGetter_KeepsTheVariableUnlessItIsReadOnly(string name, string expected) =>
+    [InlineData("NonMutatingGetterRead", "Read")]
+    [InlineData("ConditionalGetterOnElements", "Update")]
+    [InlineData("ConditionalGetterOnIn", "Read")]
+    public void Plan_MutatingGetter_ReadsAndWritesTheVariableUnlessItIsReadOnly(string name, string expected) =>
         Assert.Equal(expected, Describe(name));
 
     // A method that takes the receiver by reference reports itself: a readonly method of a readonly location, any
@@ -107,6 +110,21 @@ public class ManagedRaceAccessPlanTests
     [InlineData("WritableMutate")]
     public void Plan_ReceiverThatTheCalleeReports_ReportsNothingAtTheCall(string name) =>
         Assert.Equal("", Describe(name));
+
+    // The setter of a property runs only when the getter gives null; an out struct is written field by field
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("CoalesceProperty", "Coalesce")]
+    [InlineData("CoalesceResult", "Coalesce")]
+    [InlineData("FillOut", "Write:out Write:out")]
+    public void Plan_PropertyCoalesceAndOutFields_AreReportedAsTheirUseNeeds(string name, string expected) =>
+        Assert.Equal(expected, Describe(name));
+
+    // The value of the whole instance is read where this is used as a value, and not where it only names a field
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_ThisAsAValue_IsARead() =>
+        Assert.Equal("Read", DescribeMember("ManagedRaceAccessCases.Pair", "Snapshot"));
 
     // ??= always reads its target and writes it only when it assigns
     [Fact]
@@ -184,6 +202,11 @@ public class ManagedRaceAccessPlanTests
     [InlineData("InterlockedExchangeUsed", "Atomic:Exchange/Value/used")]
     [InlineData("InterlockedOr", "Atomic:Or/Value/unused")]
     [InlineData("InterlockedRead", "Atomic:Load/NoOperand/used")]
+    [InlineData("InterlockedReadIn", "Atomic:Load/NoOperand/used")]
+    [InlineData("ReturnedDiscardAssignment", "Atomic:Add/NoOperand/used")]
+    [InlineData("DiscardStatement", "Atomic:Add/NoOperand/unused")]
+    [InlineData("ReorderedAdd", "Atomic:Add/Value/unused")]
+    [InlineData("ReorderedCompareExchange", "Atomic:CompareExchange/Compare/unused")]
     [InlineData("ByteExchange", "Atomic:Exchange/Value/unused")]
     [InlineData("ShortCompareExchange", "Atomic:CompareExchange/Compare/unused")]
     [InlineData("NativeIntExchange", "Atomic:Exchange/Value/unused")]

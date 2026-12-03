@@ -66,6 +66,21 @@ public class ManagedRaceVersionGeneratorTests
         Assert.Contains("__gsharp_race_load(in *p,", versions, StringComparison.Ordinal);
     }
 
+    // p.X = 1 and p.Y = 2 on an out struct, and ??= as the value of a return: the copies compile
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.Boundary)]
+    public void ManagedVersion_FieldsOfAnOutStructAndNullableCoalesce_Compile(string dialect)
+    {
+        var (result, output) = Run(dialect);
+
+        AssertCompiles(result, output);
+        var versions = GetVersions(result);
+        Assert.Contains(ManagedName("Fill"), versions, StringComparison.Ordinal);
+        Assert.Contains(ManagedName("Pick"), versions, StringComparison.Ordinal);
+    }
+
     // Two overloads that both get a copy: the copies are overloads of one name, and their site tables are named apart
     [Theory]
     [InlineData("Cpu")]

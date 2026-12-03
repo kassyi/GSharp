@@ -116,8 +116,6 @@ RaceAccess:
     # C# order), report it to an entry and hand it back
     Load: { Value: __gsharp_race_load, Managed: ManagedGpuContext.RaceAccess.cs }
     ReadReference: { Value: __gsharp_race_read_ref, Managed: ManagedGpuContext.RaceAccess.cs }
-    # The read of a variable that a get accessor may change: the variable is handed back, not its value
-    ReadVariable: { Value: __gsharp_race_read_variable, Managed: ManagedGpuContext.RaceAccess.cs }
     WriteReference: { Value: __gsharp_race_write_ref, Managed: ManagedGpuContext.RaceAccess.cs }
     UpdateReference: { Value: __gsharp_race_update_ref, Managed: ManagedGpuContext.RaceAccess.cs }
     # The write to an out parameter, which may not be assigned yet and so cannot be passed by ref
@@ -129,6 +127,13 @@ RaceAccess:
     CoalesceTarget: { Value: __gsharp_race_coalesce_target, Managed: ManagedGpuContext.RaceAccess.cs }
     CoalesceValue: { Value: __gsharp_race_coalesce_value, Managed: ManagedGpuContext.RaceAccess.cs }
     AtomicReference: { Value: __gsharp_race_atomic_ref, Managed: ManagedGpuContext.RaceAccess.cs }
+    AtomicRead: { Value: __gsharp_race_atomic_read, Managed: ManagedGpuContext.RaceAccess.cs }
+    # A call whose location argument is evaluated after its operands (named arguments in another order): the operands
+    # are kept, the location reports
+    AtomicAt: { Value: __gsharp_race_atomic_at, Managed: ManagedGpuContext.RaceAccess.cs }
+    AtomicAtCompare: { Value: __gsharp_race_atomic_at_compare, Managed: ManagedGpuContext.RaceAccess.cs }
+    # The conversion of a ulong or nuint index of an ordered store, which overflows at its place
+    WideIndex: { Value: __gsharp_race_wide_index, Managed: ManagedGpuContext.RaceAccess.cs }
     # An atomic operation with operands: the location is staged (out into a local StagePrefix<n>), each operand is
     # evaluated, the last one reports. A compare-and-swap keeps its first operand (out into FirstPrefix<n>).
     AtomicStage: { Value: __gsharp_race_atomic_stage, Managed: ManagedGpuContext.RaceAccess.cs }

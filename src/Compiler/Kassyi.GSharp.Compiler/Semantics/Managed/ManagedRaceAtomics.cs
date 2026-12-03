@@ -112,36 +112,49 @@ internal static class ManagedRaceAtomics
             return false;
         }
 
-        if (model.GetSafeOperation(node) is { } operation)
-        {
-            var parent = operation.Parent;
-            while (parent is IParenthesizedOperation)
-            {
-                parent = parent.Parent;
-            }
-
-            return parent switch
-            {
-                IExpressionStatementOperation => false,
-                ISimpleAssignmentOperation { Target: IDiscardOperation } => false,
-                _ => true
-            };
-        }
-
-        return IsResultUsed(node);
+        return model.GetSafeOperation(node) is { } operation ? !IsValueIgnored(operation) : IsResultUsed(node);
     }
 
-    // The syntax of a node without an operation: a statement, or the value of an assignment to a discard
-    private static bool IsResultUsed(InvocationExpressionSyntax node) =>
-        node.Parent switch
+    // The value of an expression that a statement ignores, or that an assignment to a discard takes and that is ignored
+    // itself: _ = Interlocked.Increment(ref x); but not return _ = Interlocked.Increment(ref x);
+    private static bool IsValueIgnored(IOperation operation)
+    {
+        var parent = operation.Parent;
+        while (parent is IParenthesizedOperation)
+        {
+            operation = parent;
+            parent = parent.Parent;
+        }
+
+        return parent switch
+        {
+            IExpressionStatementOperation => true,
+            ISimpleAssignmentOperation { Target: IDiscardOperation } assignment when assignment.Value == operation =>
+                IsValueIgnored(assignment),
+            _ => false
+        };
+    }
+
+    // The syntax of a node without an operation: a statement, or the value of an assignment to a discard that a statement
+    // ignores
+    private static bool IsResultUsed(SyntaxNode node)
+    {
+        var current = node;
+        while (current.Parent is ParenthesizedExpressionSyntax parenthesized)
+        {
+            current = parenthesized;
+        }
+
+        return current.Parent switch
         {
             ExpressionStatementSyntax => false,
             AssignmentExpressionSyntax
             {
                 Left: IdentifierNameSyntax { Identifier.ValueText: "_" }
-            } assignment => assignment.Right != node,
+            } assignment when assignment.Right == current => IsResultUsed(assignment),
             _ => true
         };
+    }
 
     // The intrinsics take every operand in the type of the location, which is what the report writes the operand as
     private static bool HasSameTypes(ImmutableArray<IParameterSymbol> parameters, ITypeSymbol location)

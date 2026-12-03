@@ -9,12 +9,6 @@ internal enum RaceUse
     /// <summary>The value of the location is read.</summary>
     Read,
 
-    /// <summary>
-    /// The location is read through a member that may change it (a get accessor that is not readonly): the call keeps
-    /// the variable, where a read of its value would make the copy that C# does not make.
-    /// </summary>
-    ReadVariable,
-
     /// <summary>The location is the target of a simple assignment.</summary>
     Write,
 
@@ -133,7 +127,7 @@ internal readonly record struct RaceLocationPlan(
     /// <summary>The kind the table of sites records for the access.</summary>
     public RaceSiteKind SiteKind => Use switch
     {
-        RaceUse.Read or RaceUse.ReadVariable => RaceSiteKind.Read,
+        RaceUse.Read => RaceSiteKind.Read,
         RaceUse.Write => RaceSiteKind.Write,
         _ => RaceSiteKind.ReadWrite
     };

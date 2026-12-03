@@ -4,8 +4,33 @@ namespace ManagedRaceVersionCase;
 
 // Device functions whose copies only report their memory accesses to the race entries: one reads through a pointer, and
 // two overloads of one name both get a copy
+public struct OutPair
+{
+    public int X;
+    public int Y;
+}
+
 public static unsafe partial class Functions
 {
+    // The fields of an out struct are assigned one by one: the copy must not pass them by ref before that
+    [GpuDeviceFunction]
+    public static void Fill(out OutPair p)
+    {
+        p.X = 1;
+        p.Y = 2;
+    }
+
+    // ??= on a nullable element is an expression of the underlying type, which the copy must keep
+    [GpuDeviceFunction]
+    public static int Pick(int?[] values) => values[0] ??= 7;
+
+    [GpuKernel]
+    public static void OutKernel(int[] output, int?[] values)
+    {
+        Fill(out OutPair p);
+        output[ThreadIndex.X] = p.X + p.Y + Pick(values);
+    }
+
     [GpuDeviceFunction]
     public static int Get(int* p) => *p;
 

@@ -25,6 +25,14 @@ public struct Pair
 
     public int Prop { get; set; }
 
+    public int? Value { get; set; }
+
+    // Reads its own field only
+    public int Doubled => X * 2;
+
+    // The whole instance by value: a read of it
+    public Pair Snapshot() => this;
+
     public int Calls;
 
     // Not readonly: it works on the variable it is called on
@@ -126,6 +134,24 @@ public static unsafe class Accesses
     public static int MutatingGetterRead(Pair[] a, int i) => a[i].Next;
 
     public static int MutatingGetterOnReadOnly(in Pair p) => p.Next;
+
+    public static int NonMutatingGetterRead(Pair[] a, int i) => a[i].Doubled;
+
+    public static void CoalesceProperty(Pair[] a) => a[0].Value ??= 7;
+
+    public static int CoalesceResult(int?[] a) => a[0] ??= 7;
+
+    // A ref conditional over readonly references is a readonly reference: the getter works on a copy
+    public static int ConditionalGetterOnIn(in Pair l, in Pair r, bool c) => (c ? ref l : ref r).Next;
+
+    public static int ConditionalGetterOnElements(Pair[] a, bool c, int i, int j) => (c ? ref a[i] : ref a[j]).Next;
+
+    // The fields of an out struct, assigned one by one, are not passed by ref before they are assigned
+    public static void FillOut(out Pair p)
+    {
+        p.X = 1;
+        p.Y.Z = 2;
+    }
 
     public static int RefLocalPropertyRead(Pair[] a)
     {
@@ -271,6 +297,22 @@ public static unsafe class Accesses
     public static void InterlockedOr(int[] a, int i) => Interlocked.Or(ref a[i], 4);
 
     public static long InterlockedRead(long[] a, int i) => Interlocked.Read(ref a[i]);
+
+    public static ulong InterlockedReadIn(ulong[] a, int i) => Interlocked.Read(in a[i]);
+
+    // The result of the discard assignment is the value of the return: the result of the atomic is used
+    public static int ReturnedDiscardAssignment(int[] a)
+    {
+        return _ = Interlocked.Increment(ref a[0]);
+    }
+
+    public static void DiscardStatement(int[] a) => _ = Interlocked.Increment(ref a[0]);
+
+    // Named arguments in another order than the parameters: the location is told by its parameter
+    public static void ReorderedAdd(int[] a, int i) => Interlocked.Add(value: 5, location1: ref a[i]);
+
+    public static void ReorderedCompareExchange(int[] a, int i) =>
+        Interlocked.CompareExchange(comparand: 1, location1: ref a[i], value: 9);
 
     // Where the result is dropped without being an expression statement of a method
     public static void VoidLambda(int[] a, int i)

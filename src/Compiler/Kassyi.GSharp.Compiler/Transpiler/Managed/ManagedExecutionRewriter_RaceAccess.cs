@@ -78,7 +78,7 @@ internal sealed partial class ManagedExecutionRewriter
 
         if (expression is InvocationExpressionSyntax invocation &&
             ManagedRaceAtomics.Plan(invocation, semanticModel) is { } atomic &&
-            HasAtomicShape(invocation, atomic))
+            GetAtomicRoles(invocation, atomic) is not null)
         {
             return new RaceReport(null, atomic, AddRaceSite(node, RaceSiteKind.Atomic));
         }
@@ -97,9 +97,30 @@ internal sealed partial class ManagedExecutionRewriter
             : null;
     }
 
-    // The arguments are those of the parameters, in order: the report stages the location in the first and reports in
-    // the last, which C# evaluates in that order
-    private static bool HasAtomicShape(InvocationExpressionSyntax invocation, RaceAtomicPlan plan)
+    // The role of each argument of the atomic call, in the order the arguments are written (and so evaluated): the location
+    // and the operands are told by the parameter each binds to, as named arguments may reorder them; null when the call is
+    // not written in a form the wrappers handle (a parameter bound twice or not at all, a location passed by value)
+    private enum AtomicRole
+    {
+        Location,
+        FirstParameter,
+        SecondParameter
+    }
+
+    private static int IndexOfParameter(IMethodSymbol method, string name)
+    {
+        for (var i = 0; i < method.Parameters.Length; i++)
+        {
+            if (method.Parameters[i].Name == name)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private AtomicRole[]? GetAtomicRoles(InvocationExpressionSyntax invocation, RaceAtomicPlan plan)
     {
         var count = plan.Shape switch
         {
@@ -107,9 +128,32 @@ internal sealed partial class ManagedExecutionRewriter
             RaceAtomicShape.Value => 2,
             _ => 3
         };
-        return invocation.ArgumentList.Arguments.Count == count &&
-               invocation.ArgumentList.Arguments[0].RefKindKeyword.IsKind(SyntaxKind.RefKeyword) &&
-               invocation.ArgumentList.Arguments[0].NameColon is null;
+        var arguments = invocation.ArgumentList.Arguments;
+        if (arguments.Count != count || semanticModel.GetSymbol(invocation) is not IMethodSymbol method)
+        {
+            return null;
+        }
+
+        var roles = new AtomicRole[count];
+        var seen = new bool[count];
+        for (var i = 0; i < count; i++)
+        {
+            var index = arguments[i].NameColon is { } name ? IndexOfParameter(method, name.Name.Identifier.ValueText) : i;
+            if (index < 0 || index >= count || seen[index])
+            {
+                return null;
+            }
+
+            seen[index] = true;
+            roles[i] = (AtomicRole)index;
+            if (roles[i] == AtomicRole.Location && arguments[i].RefKindKeyword.Kind() is not
+                (SyntaxKind.RefKeyword or SyntaxKind.InKeyword))
+            {
+                return null;
+            }
+        }
+
+        return roles;
     }
 
     private int AddRaceSite(SyntaxNode node, RaceSiteKind kind)
@@ -134,7 +178,8 @@ internal sealed partial class ManagedExecutionRewriter
 
         if (report.Atomic is { } atomic && expression is InvocationExpressionSyntax call)
         {
-            return WithOriginalTrivia(WrapAtomic(call, atomic, report.Site), node);
+            return WithOriginalTrivia(
+                WrapAtomic(call, atomic, report.Site, GetAtomicRoles((InvocationExpressionSyntax)node, atomic) ?? []), node);
         }
 
         if (report.Volatile is { } volatilePlan && expression is InvocationExpressionSyntax volatileCall)
@@ -173,7 +218,6 @@ internal sealed partial class ManagedExecutionRewriter
         var (name, keyword) = location.Use switch
         {
             RaceUse.Read => (GSharpInternalNames.RaceAccess.Load, SyntaxKind.InKeyword),
-            RaceUse.ReadVariable => (GSharpInternalNames.RaceAccess.ReadVariable, SyntaxKind.RefKeyword),
             RaceUse.Write when location.IsOutput => (GSharpInternalNames.RaceAccess.WriteOutput, SyntaxKind.OutKeyword),
             RaceUse.Write => (GSharpInternalNames.RaceAccess.WriteReference, SyntaxKind.RefKeyword),
             _ => (GSharpInternalNames.RaceAccess.UpdateReference, SyntaxKind.RefKeyword)
@@ -194,8 +238,9 @@ internal sealed partial class ManagedExecutionRewriter
     // <coalesce target>(ref <target>, out var <stage>, <site>) ??= <coalesce value><<type>>(<stage>, <value>, <site>)
     private SyntaxNode WrapCoalesceTarget(SyntaxNode node, ExpressionSyntax target, RaceLocationPlan location, int site)
     {
+        // The target is the element itself (a[i] ??= v), or the receiver of the property that is assigned (a[i].P ??= v)
         var assignment = node.Parent;
-        while (assignment is ParenthesizedExpressionSyntax)
+        while (assignment is ParenthesizedExpressionSyntax or MemberAccessExpressionSyntax)
         {
             assignment = assignment.Parent;
         }
@@ -226,8 +271,17 @@ internal sealed partial class ManagedExecutionRewriter
 
         _coalesceAssignments.Remove(original);
 
+        // The value keeps the type of the right side, which gives ??= its result type (int for a ??= 7 on an int? element);
+        // the location gives the size of the write
+        var valueType = semanticModel.GetTypeSymbol(original.Right) ??
+                        semanticModel.GetSafeOperation(original)?.Type ?? staged.Type;
         var value = CallRace(
-            CreateGenericName(GSharpInternalNames.RaceAccess.CoalesceValue, staged.Type.ToCsharpTypeSyntax()),
+            SyntaxFactory.GenericName(
+                SyntaxFactory.Identifier(GSharpInternalNames.RaceAccess.CoalesceValue),
+                SyntaxFactory.TypeArgumentList(SyntaxFactory.SeparatedList([
+                    staged.Type.ToCsharpTypeSyntax(),
+                    valueType.ToCsharpTypeSyntax()
+                ]))),
             SyntaxFactory.Argument(SyntaxFactory.IdentifierName(staged.Stage)),
             SyntaxFactory.Argument(rewritten.Right.WithoutTrivia()),
             SyntaxFactory.Argument(CreateSite(staged.Site)));
@@ -303,21 +357,13 @@ internal sealed partial class ManagedExecutionRewriter
     }
 
     // An index that C# converts to ulong or nuint is checked as it is evaluated, before the value (conv.ovf.i.un), and
-    // the store checks the bounds after it: the conversion is the argument, checked((long)<index>) or
-    // checked((nint)<index>), so that it overflows where C# does and the store takes the index as a long
+    // the store checks the bounds after it: the conversion is a call that checks it where C# does, <wide index>(<index>),
+    // outside of which the index is evaluated in the context of the user's code, and the store takes a long
     private static ExpressionSyntax ConvertWideIndex(ExpressionSyntax index, SpecialType indexType)
     {
-        TypeSyntax? target = indexType switch
-        {
-            SpecialType.System_UInt64 => SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.LongKeyword)),
-            SpecialType.System_UIntPtr => SyntaxFactory.IdentifierName("nint"),
-            _ => null
-        };
-        return target is null
-            ? index
-            : SyntaxFactory.CheckedExpression(
-                SyntaxKind.CheckedExpression,
-                SyntaxFactory.CastExpression(target, SyntaxFactory.ParenthesizedExpression(index)));
+        return indexType is SpecialType.System_UInt64 or SpecialType.System_UIntPtr
+            ? CallRace(GSharpInternalNames.RaceAccess.WideIndex, SyntaxFactory.Argument(index))
+            : index;
     }
 
     // Volatile.Read(ref <location>) and Volatile.Write(ref <location>, <value>) report the location as a read and a
@@ -342,29 +388,30 @@ internal sealed partial class ManagedExecutionRewriter
         return call.WithArgumentList(call.ArgumentList.WithArguments(arguments.Replace(arguments[0], wrapped)));
     }
 
-    // The atomic call with its arguments wrapped so that the report is made after they are evaluated, in the order C#
-    // evaluates them (the location first, then each operand): the location is staged in the first argument, the
-    // operands are kept or reported in the next ones
-    private InvocationExpressionSyntax WrapAtomic(InvocationExpressionSyntax call, RaceAtomicPlan plan, int site)
+    // The atomic call with its arguments wrapped so that the report is made once all of them are evaluated, in the order they
+    // are written (C# evaluates them so, whichever parameter each binds to): every argument but the last one keeps what it
+    // evaluated (the location is staged as an address, an operand is kept in a local), and the last one reports
+    //   <call>(ref <stage>(ref <location>, out var <s>), <value>(<s>, <operand>, ...))      the location first
+    //   <call>(<keep>(<operand>, out var <k>), ref <at>(ref <location>, <k>, ...))            the location last
+    private InvocationExpressionSyntax WrapAtomic(InvocationExpressionSyntax call, RaceAtomicPlan plan, int site,
+        AtomicRole[] roles)
     {
         var arguments = call.ArgumentList.Arguments;
-        var location = arguments[0].Expression.WithoutTrivia();
-        var type = plan.OperandType.ToCsharpTypeSyntax();
         var family = NumberLiteral((int)plan.Family);
         var usesResult = SyntaxFactory.LiteralExpression(
             plan.UsesResult ? SyntaxKind.TrueLiteralExpression : SyntaxKind.FalseLiteralExpression);
         var siteNumber = CreateSite(site);
-        var counter = site.ToString(CultureInfo.InvariantCulture);
-        var stage = GSharpInternalNames.RaceAccess.StagePrefix + counter;
-        var first = GSharpInternalNames.RaceAccess.FirstPrefix + counter;
 
         if (plan.Shape == RaceAtomicShape.NoOperand)
         {
             // <call>(ref <atomic reference>(ref <location>, <family>, <operand>, <uses result>, <site>))
+            var location = arguments[0].Expression.WithoutTrivia();
             var reported = CallRace(
-                GSharpInternalNames.RaceAccess.AtomicReference,
+                arguments[0].RefKindKeyword.IsKind(SyntaxKind.InKeyword)
+                    ? GSharpInternalNames.RaceAccess.AtomicRead
+                    : GSharpInternalNames.RaceAccess.AtomicReference,
                 WithNegate(plan.NegateOperand,
-                ByReference(location),
+                SyntaxFactory.Argument(location).WithRefKindKeyword(arguments[0].RefKindKeyword),
                 SyntaxFactory.Argument(family),
                 SyntaxFactory.Argument(SyntaxFactory.LiteralExpression(
                     SyntaxKind.NumericLiteralExpression, SyntaxFactory.Literal(plan.FixedOperand))),
@@ -374,50 +421,99 @@ internal sealed partial class ManagedExecutionRewriter
                 arguments.Replace(arguments[0], arguments[0].WithExpression(reported))));
         }
 
-        // ref <stage>(ref <location>, out var <stage local>)
-        var staged = CallRace(
-            GSharpInternalNames.RaceAccess.AtomicStage,
-            ByReference(location),
-            DeclareOut(stage));
-        var wrappedLocation = arguments[0].WithExpression(staged);
-        if (plan.Shape == RaceAtomicShape.Value)
+        var type = plan.OperandType.ToCsharpTypeSyntax();
+        var counter = site.ToString(CultureInfo.InvariantCulture);
+        var stage = GSharpInternalNames.RaceAccess.StagePrefix + counter;
+        var kept = new[]
         {
-            // <value><<type>>(<stage local>, <operand>, <family>, <uses result>, <site>)
-            var operand = CallRace(
-                CreateGenericName(GSharpInternalNames.RaceAccess.AtomicValue, type),
-                WithNegate(plan.NegateOperand,
-                SyntaxFactory.Argument(SyntaxFactory.IdentifierName(stage)),
-                SyntaxFactory.Argument(arguments[1].Expression.WithoutTrivia()),
-                SyntaxFactory.Argument(family),
-                SyntaxFactory.Argument(usesResult),
-                SyntaxFactory.Argument(siteNumber)));
-            return call.WithArgumentList(call.ArgumentList.WithArguments(SyntaxFactory.SeparatedList([
-                wrappedLocation,
-                arguments[1].WithExpression(operand)
-            ])));
+            GSharpInternalNames.RaceAccess.FirstPrefix + counter,
+            GSharpInternalNames.RaceAccess.FirstPrefix + counter + "b"
+        };
+        var last = roles.Length - 1;
+        // The compared operand is the second parameter of Interlocked.CompareExchange(location, value, comparand) and the
+        // first of Gpu.AtomicCAS(address, compare, value): the one evaluated first is expected when it is that one
+        var comparand = plan.FirstIsExpected ? AtomicRole.FirstParameter : AtomicRole.SecondParameter;
+        var firstEvaluated = roles[0] == AtomicRole.Location ? roles[1] : roles[0];
+        var firstIsExpected = SyntaxFactory.LiteralExpression(
+            firstEvaluated == comparand ? SyntaxKind.TrueLiteralExpression : SyntaxKind.FalseLiteralExpression);
+
+        var wrapped = new ArgumentSyntax[arguments.Count];
+        var operandsSeen = 0;
+        for (var i = 0; i < arguments.Count; i++)
+        {
+            var argument = arguments[i];
+            var expression = argument.Expression.WithoutTrivia();
+            ExpressionSyntax replacement;
+            if (roles[i] == AtomicRole.Location)
+            {
+                if (i != last)
+                {
+                    // ref <stage>(ref <location>, out var <stage local>)
+                    replacement = CallRace(GSharpInternalNames.RaceAccess.AtomicStage, ByReference(expression),
+                        DeclareOut(stage));
+                }
+                else if (plan.Shape == RaceAtomicShape.Value)
+                {
+                    // <at><<type>>(ref <location>, <kept operand>, <family>, <uses result>, <site>)
+                    replacement = CallRace(
+                        CreateGenericName(GSharpInternalNames.RaceAccess.AtomicAt, type),
+                        WithNegate(plan.NegateOperand,
+                        ByReference(expression),
+                        SyntaxFactory.Argument(SyntaxFactory.IdentifierName(kept[0])),
+                        SyntaxFactory.Argument(family),
+                        SyntaxFactory.Argument(usesResult),
+                        SyntaxFactory.Argument(siteNumber)));
+                }
+                else
+                {
+                    replacement = CallRace(
+                        CreateGenericName(GSharpInternalNames.RaceAccess.AtomicAtCompare, type),
+                        ByReference(expression),
+                        SyntaxFactory.Argument(SyntaxFactory.IdentifierName(kept[0])),
+                        SyntaxFactory.Argument(SyntaxFactory.IdentifierName(kept[1])),
+                        SyntaxFactory.Argument(firstIsExpected),
+                        SyntaxFactory.Argument(usesResult),
+                        SyntaxFactory.Argument(siteNumber));
+                }
+            }
+            else if (i != last)
+            {
+                // <keep><<type>>(<operand>, out var <kept local>)
+                replacement = CallRace(
+                    CreateGenericName(GSharpInternalNames.RaceAccess.AtomicFirst, type),
+                    SyntaxFactory.Argument(expression),
+                    DeclareOut(kept[operandsSeen]));
+                operandsSeen++;
+            }
+            else if (plan.Shape == RaceAtomicShape.Value)
+            {
+                // <value><<type>>(<stage local>, <operand>, <family>, <uses result>, <site>)
+                replacement = CallRace(
+                    CreateGenericName(GSharpInternalNames.RaceAccess.AtomicValue, type),
+                    WithNegate(plan.NegateOperand,
+                    SyntaxFactory.Argument(SyntaxFactory.IdentifierName(stage)),
+                    SyntaxFactory.Argument(expression),
+                    SyntaxFactory.Argument(family),
+                    SyntaxFactory.Argument(usesResult),
+                    SyntaxFactory.Argument(siteNumber)));
+            }
+            else
+            {
+                // <compare><<type>>(<stage local>, <first operand>, <operand>, <first is expected>, <uses result>, <site>)
+                replacement = CallRace(
+                    CreateGenericName(GSharpInternalNames.RaceAccess.AtomicCompare, type),
+                    SyntaxFactory.Argument(SyntaxFactory.IdentifierName(stage)),
+                    SyntaxFactory.Argument(SyntaxFactory.IdentifierName(kept[0])),
+                    SyntaxFactory.Argument(expression),
+                    SyntaxFactory.Argument(firstIsExpected),
+                    SyntaxFactory.Argument(usesResult),
+                    SyntaxFactory.Argument(siteNumber));
+            }
+
+            wrapped[i] = argument.WithExpression(replacement);
         }
 
-        // The first operand is kept for the report of the second:
-        // <first><<type>>(<operand>, out var <first local>), then
-        // <compare><<type>>(<stage local>, <first local>, <operand>, <first is expected>, <uses result>, <site>)
-        var kept = CallRace(
-            CreateGenericName(GSharpInternalNames.RaceAccess.AtomicFirst, type),
-            SyntaxFactory.Argument(arguments[1].Expression.WithoutTrivia()),
-            DeclareOut(first));
-        var compare = CallRace(
-            CreateGenericName(GSharpInternalNames.RaceAccess.AtomicCompare, type),
-            SyntaxFactory.Argument(SyntaxFactory.IdentifierName(stage)),
-            SyntaxFactory.Argument(SyntaxFactory.IdentifierName(first)),
-            SyntaxFactory.Argument(arguments[2].Expression.WithoutTrivia()),
-            SyntaxFactory.Argument(SyntaxFactory.LiteralExpression(
-                plan.FirstIsExpected ? SyntaxKind.TrueLiteralExpression : SyntaxKind.FalseLiteralExpression)),
-            SyntaxFactory.Argument(usesResult),
-            SyntaxFactory.Argument(siteNumber));
-        return call.WithArgumentList(call.ArgumentList.WithArguments(SyntaxFactory.SeparatedList([
-            wrappedLocation,
-            arguments[1].WithExpression(kept),
-            arguments[2].WithExpression(compare)
-        ])));
+        return call.WithArgumentList(call.ArgumentList.WithArguments(SyntaxFactory.SeparatedList(wrapped)));
     }
 
     // The arguments, and the negate flag of the report of a subtraction or a decrement after them

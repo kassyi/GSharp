@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using Xunit;
@@ -18,7 +19,9 @@ namespace Kassyi.GSharp.Tests.Shared.Differential;
 /// checks the bounds of its element when it stores, after a right side that throws or writes; a compound assignment and
 /// a deconstruction before the right side): the cases of an index out of range are checked on the managed path, and the
 /// native and CUDA release paths do not check bounds yet (#718 (array and span bounds and similar are not checked as
-/// in C#)), so they are listed there as known divergences.
+/// in C#)), so the cases that would write out of range run on the managed path only, and the one that throws before it
+/// touches the array (a division by zero in the right side of a deconstruction) lists the other paths as a known
+/// divergence.
 /// </remarks>
 [Category(TestCategory.Differential)]
 [TestTarget(ExecutionTarget.GpuExecution)]
@@ -54,9 +57,9 @@ public sealed class ThrowOrderDifferentialTests
         WithoutNull(ThrowOrderDifferentialKernels.LaunchReadIndexElementThenAssignedCallKernel),
         WithoutNull(ThrowOrderDifferentialKernels.LaunchElementThenCompoundCallKernel),
         WithoutNull(ThrowOrderDifferentialKernels.LaunchOutOfRangeElementThenDivisionKernel),
-        WithoutNull(ThrowOrderDifferentialKernels.LaunchOutOfRangeElementThenAssignedCallKernel),
-        WithoutNull(ThrowOrderDifferentialKernels.LaunchOutOfRangeElementThenCompoundCallKernel),
-        WithoutNull(ThrowOrderDifferentialKernels.LaunchOutOfRangeDeconstructionThenCallKernel),
+        WithoutNull(ThrowOrderDifferentialKernels.LaunchOutOfRangeElementThenAssignedCallKernel, writesOutOfRange: true),
+        WithoutNull(ThrowOrderDifferentialKernels.LaunchOutOfRangeElementThenCompoundCallKernel, writesOutOfRange: true),
+        WithoutNull(ThrowOrderDifferentialKernels.LaunchOutOfRangeDeconstructionThenCallKernel, writesOutOfRange: true),
         WithoutNull(ThrowOrderDifferentialKernels.LaunchOutOfRangeDeconstructionThenDivisionKernel),
     ];
 
@@ -106,20 +109,29 @@ public sealed class ThrowOrderDifferentialTests
             K0,
             s.GridX, s.GridY, s.GridZ, s.BlockX, s.BlockY, s.BlockZ, 0, default, default));
 
-    // No null input: the form checks an element of o, in range (#718)
+    // No null input: the form checks an element of o, in range (#718); one that writes out of range runs on the paths that
+    // check the bounds only, as the native and CUDA code would write past the array
     private static DifferentialCase WithoutNull(
         Int32ScalarLaunch launch,
+        bool writesOutOfRange = false,
         [CallerArgumentExpression(nameof(launch))] string launchExpression = "") =>
         Create(launchExpression, [1], (b, s) => launch(
             b.Get<int>("o"),
             K0,
-            s.GridX, s.GridY, s.GridZ, s.BlockX, s.BlockY, s.BlockZ, 0, default, default));
+            s.GridX, s.GridY, s.GridZ, s.BlockX, s.BlockY, s.BlockZ, 0, default, default), writesOutOfRange);
 
     // The case of one kernel: o starts as {-1, -1}, and seed 0 asks the launch for a null array
     private static DifferentialCase Create(
-        string launchExpression, int[] seeds, Action<DiffBuffers, LaunchShape> launch) =>
+        string launchExpression, int[] seeds, Action<DiffBuffers, LaunchShape> launch, bool writesOutOfRange = false) =>
         new(DiffKernelNames.FromLaunchExpression(launchExpression, paramName: nameof(launch)))
         {
+            SkippedPaths = writesOutOfRange
+                ? new Dictionary<DiffPath, string>
+                {
+                    [DiffPath.Native] = "#718 (an array element out of range is written past the array on native)",
+                    [DiffPath.Cuda] = "#718 (an array element out of range is written past the array on the release CUDA build)",
+                }
+                : null,
             Shape = LaunchShapes.SingleThread(),
             Seeds = seeds,
             OracleExceptions = OracleExceptionMode.MatchOracle,
