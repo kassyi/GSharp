@@ -2714,7 +2714,7 @@ return;
 }
 
 register:
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CppIdentifierRenameKernels__KeywordLabelKernel + 1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CppIdentifierRenameKernels__KeywordLabelKernel + 2) * rounds;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(data, global::Kassyi.GSharp.Core.ThreadIndex.X, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CppIdentifierRenameKernels__KeywordLabelKernel + 2) * rounds, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CppIdentifierRenameKernels__KeywordLabelKernel + 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -3024,7 +3024,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CppIdentifierRenameKernels__template) = global::Kassyi.GSharp.Tests.Shared.Syntax.CppIdentifierRenameKernels.@class(global::Kassyi.GSharp.Tests.Shared.Syntax.CppIdentifierRenameKernels.friend(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CppIdentifierRenameKernels__template + 1)));
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(data, tid, global::Kassyi.GSharp.Tests.Shared.Syntax.CppIdentifierRenameKernels.@class(global::Kassyi.GSharp.Tests.Shared.Syntax.CppIdentifierRenameKernels.friend(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CppIdentifierRenameKernels__template + 1))), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CppIdentifierRenameKernels__template);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

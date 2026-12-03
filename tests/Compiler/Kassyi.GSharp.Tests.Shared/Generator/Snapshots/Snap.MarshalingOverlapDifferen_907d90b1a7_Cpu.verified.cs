@@ -443,7 +443,7 @@ case 0:
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref written[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__SpanAndReadOnlySpanKernel) += 10;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__SpanAndReadOnlySpanKernel + 1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in read[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__SpanAndReadOnlySpanKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in read[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__SpanAndReadOnlySpanKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__SpanAndReadOnlySpanKernel + 1);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -807,7 +807,7 @@ case 0:
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref element, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__RefElementAndArrayKernel) += 10;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__RefElementAndArrayKernel + 1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in array[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__RefElementAndArrayKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in array[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__RefElementAndArrayKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__RefElementAndArrayKernel + 1);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref array[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__RefElementAndArrayKernel + 3) += 100;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__RefElementAndArrayKernel + 4) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in element, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__RefElementAndArrayKernel + 5);
 }
@@ -1165,7 +1165,7 @@ case 0:
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref written[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InSpanAndSpanKernel) += 10;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InSpanAndSpanKernel + 1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in readOnly[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InSpanAndSpanKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in readOnly[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InSpanAndSpanKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InSpanAndSpanKernel + 1);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -1542,7 +1542,7 @@ case 0:
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref first[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoInSpansKernel) += 10;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoInSpansKernel + 1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in second[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoInSpansKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in second[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoInSpansKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoInSpansKernel + 1);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -1933,9 +1933,9 @@ case 0:
 {
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InSpanAndOutArrayKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in readOnly[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InSpanAndOutArrayKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in readOnly[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InSpanAndOutArrayKernel + 1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InSpanAndOutArrayKernel);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref written[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InSpanAndOutArrayKernel + 2) = 77;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InSpanAndOutArrayKernel + 3) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in readOnly[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InSpanAndOutArrayKernel + 4);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 1, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in readOnly[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InSpanAndOutArrayKernel + 4), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InSpanAndOutArrayKernel + 3);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -2314,9 +2314,9 @@ case 0:
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref slice[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ArrayAndSliceKernel) += 10;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ArrayAndSliceKernel + 1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in array[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ArrayAndSliceKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in array[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ArrayAndSliceKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ArrayAndSliceKernel + 1);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref array[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ArrayAndSliceKernel + 3) += 100;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ArrayAndSliceKernel + 4) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in slice[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ArrayAndSliceKernel + 5);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 1, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in slice[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ArrayAndSliceKernel + 5), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ArrayAndSliceKernel + 4);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -2682,9 +2682,9 @@ case 0:
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref a[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ThreeChainedSlicesKernel) += 10;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ThreeChainedSlicesKernel + 1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ThreeChainedSlicesKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ThreeChainedSlicesKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ThreeChainedSlicesKernel + 1);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref b[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ThreeChainedSlicesKernel + 3) += 100;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ThreeChainedSlicesKernel + 4) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in c[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ThreeChainedSlicesKernel + 5);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 1, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in c[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ThreeChainedSlicesKernel + 5), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ThreeChainedSlicesKernel + 4);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref c[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ThreeChainedSlicesKernel + 6) += 1000;
 }
 
@@ -3069,9 +3069,9 @@ case 0:
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref memory.Span[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__MemoryAndSegmentKernel) += 10;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__MemoryAndSegmentKernel + 1) = segment[0];
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 0, segment[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__MemoryAndSegmentKernel + 1);
 segment[1] += 100;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__MemoryAndSegmentKernel + 2) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in memory.Span[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__MemoryAndSegmentKernel + 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 1, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in memory.Span[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__MemoryAndSegmentKernel + 3), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__MemoryAndSegmentKernel + 2);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -3430,9 +3430,9 @@ case 0:
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref ints[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__IntAndLongViewsKernel) += 5;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__IntAndLongViewsKernel + 1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in longs[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__IntAndLongViewsKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in longs[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__IntAndLongViewsKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__IntAndLongViewsKernel + 1);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref longs[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__IntAndLongViewsKernel + 3) += 1L << 32;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__IntAndLongViewsKernel + 4) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ints[5], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__IntAndLongViewsKernel + 5);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(observed, 1, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ints[5], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__IntAndLongViewsKernel + 5), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__IntAndLongViewsKernel + 4);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -4536,8 +4536,8 @@ if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref left[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__AdjacentSlicesKernel) += 10;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref right[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__AdjacentSlicesKernel + 1) += 100;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__AdjacentSlicesKernel + 2) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in left[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__AdjacentSlicesKernel + 3);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__AdjacentSlicesKernel + 4) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in right[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__AdjacentSlicesKernel + 5);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in left[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__AdjacentSlicesKernel + 3), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__AdjacentSlicesKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 1, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in right[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__AdjacentSlicesKernel + 5), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__AdjacentSlicesKernel + 4);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -4915,7 +4915,7 @@ case 0:
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref array[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndInFieldKernel) = 7;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndInFieldKernel + 1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in bags[0].Data, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndInFieldKernel + 3)[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndInFieldKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in bags[0].Data, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndInFieldKernel + 3)[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndInFieldKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndInFieldKernel + 1);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -5308,7 +5308,7 @@ case 0:
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in pairs[0].First, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoInFieldsKernel + 1)[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoInFieldsKernel) = 9;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoInFieldsKernel + 2) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in pairs[0].Second, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoInFieldsKernel + 4)[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoInFieldsKernel + 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in pairs[0].Second, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoInFieldsKernel + 4)[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoInFieldsKernel + 3), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoInFieldsKernel + 2);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -5682,7 +5682,7 @@ case 0:
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref array[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndReadOnlySpanFieldKernel) = 7;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndReadOnlySpanFieldKernel + 1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in bags[0].Data, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndReadOnlySpanFieldKernel + 3)[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndReadOnlySpanFieldKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in bags[0].Data, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndReadOnlySpanFieldKernel + 3)[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndReadOnlySpanFieldKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndReadOnlySpanFieldKernel + 1);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -6209,8 +6209,8 @@ if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref ints[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InIntAndLongViewsKernel) += 8;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref longs[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InIntAndLongViewsKernel + 1) += 1L << 32;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InIntAndLongViewsKernel + 2) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in longs[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InIntAndLongViewsKernel + 3);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InIntAndLongViewsKernel + 4) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ints[5], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InIntAndLongViewsKernel + 5);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in longs[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InIntAndLongViewsKernel + 3), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InIntAndLongViewsKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(observed, 1, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ints[5], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InIntAndLongViewsKernel + 5), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InIntAndLongViewsKernel + 4);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -6607,8 +6607,8 @@ if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref ints[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndLongMemoryKernel) += 8;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref longs.Span[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndLongMemoryKernel + 1) += 1L << 32;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndLongMemoryKernel + 2) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in longs.Span[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndLongMemoryKernel + 3);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndLongMemoryKernel + 4) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ints[5], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndLongMemoryKernel + 5);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in longs.Span[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndLongMemoryKernel + 3), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndLongMemoryKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(observed, 1, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ints[5], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndLongMemoryKernel + 5), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndLongMemoryKernel + 4);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -7005,9 +7005,9 @@ case 0:
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref ints[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndUintSegmentKernel) += 8;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndUintSegmentKernel + 1) = uints[1];
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(observed, 0, uints[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndUintSegmentKernel + 1);
 uints[2] += 5u;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndUintSegmentKernel + 2) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ints[3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndUintSegmentKernel + 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(observed, 1, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ints[3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndUintSegmentKernel + 3), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndUintSegmentKernel + 2);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -7418,8 +7418,8 @@ if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref slice[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoArraysSliceAndStructKernel) += 1;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref first[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoArraysSliceAndStructKernel + 1) += 10;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoArraysSliceAndStructKernel + 2) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in second[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoArraysSliceAndStructKernel + 3) + bag.Tag;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoArraysSliceAndStructKernel + 4) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in slice[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoArraysSliceAndStructKernel + 5) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in bag.Data[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoArraysSliceAndStructKernel + 6);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in second[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoArraysSliceAndStructKernel + 3) + bag.Tag, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoArraysSliceAndStructKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 1, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in slice[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoArraysSliceAndStructKernel + 5) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in bag.Data[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoArraysSliceAndStructKernel + 6), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoArraysSliceAndStructKernel + 4);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -7837,9 +7837,9 @@ case 0:
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref a[1].A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ConvertedSlicesKernel) += 10f;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ConvertedSlicesKernel + 1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0].A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ConvertedSlicesKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0].A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ConvertedSlicesKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ConvertedSlicesKernel + 1);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref b[1].V, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ConvertedSlicesKernel + 3) = new global::System.Numerics.Vector2(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[1].V.X, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ConvertedSlicesKernel + 4) + 1f, 2f);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ConvertedSlicesKernel + 5) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[2].V.X, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ConvertedSlicesKernel + 6);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(observed, 1, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[2].V.X, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ConvertedSlicesKernel + 6), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__ConvertedSlicesKernel + 5);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -8229,7 +8229,7 @@ case 0:
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref a[1].A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InConvertedSlicesKernel) = 7f;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InConvertedSlicesKernel + 1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0].A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InConvertedSlicesKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0].A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InConvertedSlicesKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InConvertedSlicesKernel + 1);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -9021,9 +9021,9 @@ case 0:
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref a[1].Tag, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__DeepBagSlicesKernel) += 5;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__DeepBagSlicesKernel + 1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0].Tag, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__DeepBagSlicesKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0].Tag, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__DeepBagSlicesKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__DeepBagSlicesKernel + 1);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0].Data, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__DeepBagSlicesKernel + 4)[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__DeepBagSlicesKernel + 3) += 100;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__DeepBagSlicesKernel + 5) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[1].Data, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__DeepBagSlicesKernel + 7)[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__DeepBagSlicesKernel + 6);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 1, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[1].Data, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__DeepBagSlicesKernel + 7)[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__DeepBagSlicesKernel + 6), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__DeepBagSlicesKernel + 5);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -9559,9 +9559,9 @@ case 0:
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref bag.Tag, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__RefAndSpanOfDeepBagsKernel) += 5;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__RefAndSpanOfDeepBagsKernel + 1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in bags[1].Tag, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__RefAndSpanOfDeepBagsKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in bags[1].Tag, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__RefAndSpanOfDeepBagsKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__RefAndSpanOfDeepBagsKernel + 1);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in bags[1].Data, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__RefAndSpanOfDeepBagsKernel + 4)[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__RefAndSpanOfDeepBagsKernel + 3) += 100;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__RefAndSpanOfDeepBagsKernel + 5) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in bag.Data, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__RefAndSpanOfDeepBagsKernel + 7)[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__RefAndSpanOfDeepBagsKernel + 6);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 1, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in bag.Data, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__RefAndSpanOfDeepBagsKernel + 7)[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__RefAndSpanOfDeepBagsKernel + 6), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__RefAndSpanOfDeepBagsKernel + 5);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -11513,13 +11513,13 @@ case 0:
 {
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__OutElementAndItsArrayKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in array[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__OutElementAndItsArrayKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in array[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__OutElementAndItsArrayKernel + 1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__OutElementAndItsArrayKernel);
 }
 
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_out(out element, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__OutElementAndItsArrayKernel + 2) = 7;
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__OutElementAndItsArrayKernel + 3) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in array[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__OutElementAndItsArrayKernel + 4);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 1, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in array[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__OutElementAndItsArrayKernel + 4), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__OutElementAndItsArrayKernel + 3);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -15560,7 +15560,7 @@ case 0:
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__OutStructAndRefOfItKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in other.Tag, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__OutStructAndRefOfItKernel + 1);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__OutStructAndRefOfItKernel + 2) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in other.Data, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__OutStructAndRefOfItKernel + 4)[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__OutStructAndRefOfItKernel + 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(observed, 1, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in other.Data, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__OutStructAndRefOfItKernel + 4)[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__OutStructAndRefOfItKernel + 3), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__OutStructAndRefOfItKernel + 2);
 }
 
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_out(out bag, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__OutStructAndRefOfItKernel + 5) = default;
@@ -16039,7 +16039,7 @@ case 0:
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref a[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoLongViewsKernel) += 10L;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoLongViewsKernel + 1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoLongViewsKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoLongViewsKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoLongViewsKernel + 1);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -16752,8 +16752,8 @@ if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref a[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoVector2ViewsKernel) = new global::System.Numerics.Vector2(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[0].X, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoVector2ViewsKernel + 1) + 1f, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[0].Y, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoVector2ViewsKernel + 2) + 2f);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref a[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoVector2ViewsKernel + 3) = new global::System.Numerics.Vector2(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[1].X, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoVector2ViewsKernel + 4) + 10f, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[1].Y, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoVector2ViewsKernel + 5) + 20f);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoVector2ViewsKernel + 6) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0].X, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoVector2ViewsKernel + 7);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref observed[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoVector2ViewsKernel + 8) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0].Y, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoVector2ViewsKernel + 9);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(observed, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0].X, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoVector2ViewsKernel + 7), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoVector2ViewsKernel + 6);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(observed, 1, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0].Y, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoVector2ViewsKernel + 9), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoVector2ViewsKernel + 8);
 }
 
 __gsharp_ctx.__gsharp_state = -1;

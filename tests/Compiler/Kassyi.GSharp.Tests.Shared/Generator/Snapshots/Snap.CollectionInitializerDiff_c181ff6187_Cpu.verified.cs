@@ -725,16 +725,9 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 8
 // C# reads cells[tid] before the Add of the element writes it
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 9, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in cells[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__CollectionInitializerDifferentialKernels__CollectionInitializerKernel + 11) + new global::Kassyi.GSharp.Tests.Shared.Differential.CollectionInitializerBag { { cells, tid } }.Sum, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__CollectionInitializerDifferentialKernels__CollectionInitializerKernel + 10);
 // A user-defined implicit conversion to the parameter type of Add
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 10], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__CollectionInitializerDifferentialKernels__CollectionInitializerKernel + 12) = new global::Kassyi.GSharp.Tests.Shared.Differential.CollectionInitializerBag
-{
-global::Kassyi.GSharp.Tests.Shared.Differential.CollectionInitializerDifferentialKernels.MetersOf(x)
-}.Sum;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 10, new global::Kassyi.GSharp.Tests.Shared.Differential.CollectionInitializerBag { global::Kassyi.GSharp.Tests.Shared.Differential.CollectionInitializerDifferentialKernels.MetersOf(x) }.Sum, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__CollectionInitializerDifferentialKernels__CollectionInitializerKernel + 12);
 // Each element binds an Add of its own: Add(int), then Add(double)
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 11], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__CollectionInitializerDifferentialKernels__CollectionInitializerKernel + 13) = new global::Kassyi.GSharp.Tests.Shared.Differential.CollectionInitializerBag
-{
-x,
-0.5
-}.Sum;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 11, new global::Kassyi.GSharp.Tests.Shared.Differential.CollectionInitializerBag { x, 0.5 }.Sum, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__CollectionInitializerDifferentialKernels__CollectionInitializerKernel + 13);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

@@ -278,7 +278,7 @@ case 0:
 {
 int[] a = new int[4];
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref a[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__ConditionalKernel) = 5;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__ConditionalKernel + 1) = global::Kassyi.GSharp.Tests.Shared.Core.ConditionalStackArrayKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__SumArray(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__ConditionalKernel + 2) > 1 ? a : input);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, global::Kassyi.GSharp.Tests.Shared.Core.ConditionalStackArrayKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__SumArray(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__ConditionalKernel + 2) > 1 ? a : input), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__ConditionalKernel + 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -605,7 +605,7 @@ case 0:
 {
 int[] a = new int[4];
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref a[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__ReversedKernel) = 5;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__ReversedKernel + 1) = global::Kassyi.GSharp.Tests.Shared.Core.ConditionalStackArrayKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__SumArray(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__ReversedKernel + 2) > 1 ? input : a);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, global::Kassyi.GSharp.Tests.Shared.Core.ConditionalStackArrayKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__SumArray(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__ReversedKernel + 2) > 1 ? input : a), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__ReversedKernel + 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -934,7 +934,7 @@ case 0:
 int[] a = new int[4];
 int[] b = [7, 8];
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref a[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__DifferentSizesKernel) = 5;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__DifferentSizesKernel + 1) = global::Kassyi.GSharp.Tests.Shared.Core.ConditionalStackArrayKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__SumArray(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__DifferentSizesKernel + 2) > 1 ? a : b);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, global::Kassyi.GSharp.Tests.Shared.Core.ConditionalStackArrayKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__SumArray(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__DifferentSizesKernel + 2) > 1 ? a : b), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__DifferentSizesKernel + 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -1256,8 +1256,8 @@ case 0:
 int[] a = new int[3];
 int[] b = new int[3];
 global::Kassyi.GSharp.Tests.Shared.Core.ConditionalStackArrayKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__SetFirst(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__EqualSizesWriterKernel) > 1 ? a : b);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__EqualSizesWriterKernel + 1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__EqualSizesWriterKernel + 2);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__EqualSizesWriterKernel + 3) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__EqualSizesWriterKernel + 4);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__EqualSizesWriterKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__EqualSizesWriterKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 1, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__EqualSizesWriterKernel + 4), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__EqualSizesWriterKernel + 3);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -1576,7 +1576,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 global::System.Span<int> empty = stackalloc int[0];
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__EmptySpanKernel) = global::Kassyi.GSharp.Tests.Shared.Core.ConditionalStackArrayKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__SumSpan(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__EmptySpanKernel + 1) > 1 ? empty : input);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, global::Kassyi.GSharp.Tests.Shared.Core.ConditionalStackArrayKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__SumSpan(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__EmptySpanKernel + 1) > 1 ? empty : input), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__EmptySpanKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -1904,7 +1904,7 @@ case 0:
 int[] a = new int[4];
 int[] b = [7, 8, 9, 10];
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref a[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__NestedTrueSideKernel) = 5;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__NestedTrueSideKernel + 1) = global::Kassyi.GSharp.Tests.Shared.Core.ConditionalStackArrayKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__SumArray(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__NestedTrueSideKernel + 2) > 1 ? (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__NestedTrueSideKernel + 3) > 1 ? a : b) : input);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, global::Kassyi.GSharp.Tests.Shared.Core.ConditionalStackArrayKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__SumArray(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__NestedTrueSideKernel + 2) > 1 ? (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__NestedTrueSideKernel + 3) > 1 ? a : b) : input), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__NestedTrueSideKernel + 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -2238,11 +2238,11 @@ case 0:
 {
 int[] a = new int[4];
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref a[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__SwitchArmKernel) = 5;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__SwitchArmKernel + 1) = global::Kassyi.GSharp.Tests.Shared.Core.ConditionalStackArrayKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__SumArray(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__SwitchArmKernel + 2) switch
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, global::Kassyi.GSharp.Tests.Shared.Core.ConditionalStackArrayKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__SumArray(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__SwitchArmKernel + 2) switch
 {
 1 => a,
 _ => input
-});
+}), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__SwitchArmKernel + 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -2569,7 +2569,7 @@ case 0:
 {
 int[] a = new int[4];
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref a[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__NotNullArmKernel) = 5;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__NotNullArmKernel + 1) = global::Kassyi.GSharp.Tests.Shared.Core.ConditionalStackArrayKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__SumArray(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__NotNullArmKernel + 2) > 1 ? global::Kassyi.GSharp.Core.Gpu.NotNull(a) : input);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, global::Kassyi.GSharp.Tests.Shared.Core.ConditionalStackArrayKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__SumArray(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__NotNullArmKernel + 2) > 1 ? global::Kassyi.GSharp.Core.Gpu.NotNull(a) : input), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__NotNullArmKernel + 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -2898,7 +2898,7 @@ case 0:
 int[] a = [1, 2, 3];
 int[] b = [4, 5, 6];
 var picked = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__VarLengthKernel) > 1 ? a : b;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__VarLengthKernel + 1) = picked.Length * 10 + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in picked[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__VarLengthKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, picked.Length * 10 + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in picked[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__VarLengthKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__VarLengthKernel + 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -3221,9 +3221,9 @@ case 0:
 int[] a = [1, 2, 3];
 int[] b = [4, 5, 6];
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__MemberAccessKernel + 1) > 1 ? a : b)[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__MemberAccessKernel) = 42;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__MemberAccessKernel + 2) = (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__MemberAccessKernel + 3) > 1 ? a : b).Length;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__MemberAccessKernel + 4) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__MemberAccessKernel + 5);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__MemberAccessKernel + 6) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__MemberAccessKernel + 7);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__MemberAccessKernel + 3) > 1 ? a : b).Length, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__MemberAccessKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 1, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__MemberAccessKernel + 5), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__MemberAccessKernel + 4);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 2, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__MemberAccessKernel + 7), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayKernels__MemberAccessKernel + 6);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

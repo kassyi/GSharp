@@ -166,7 +166,7 @@ var col = global::Kassyi.GSharp.Core.BlockIndex.X * global::Kassyi.GSharp.Core.B
 var row = global::Kassyi.GSharp.Core.BlockIndex.Y * global::Kassyi.GSharp.Core.BlockDimension.Y + global::Kassyi.GSharp.Core.ThreadIndex.Y;
 if (col < width && row < height)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[col * height + row], __gsharp_race_first_site_sm_Henicos__Benchmarks__ComputeBenchmarks__TransposeKernels__TransposeKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in input[row * width + col], __gsharp_race_first_site_sm_Henicos__Benchmarks__ComputeBenchmarks__TransposeKernels__TransposeKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(output, col * height + row, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in input[row * width + col], __gsharp_race_first_site_sm_Henicos__Benchmarks__ComputeBenchmarks__TransposeKernels__TransposeKernel + 1), __gsharp_race_first_site_sm_Henicos__Benchmarks__ComputeBenchmarks__TransposeKernels__TransposeKernel);
 }
 
 __gsharp_ctx.__gsharp_state = -1;

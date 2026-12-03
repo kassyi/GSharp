@@ -173,7 +173,7 @@ case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 int sum = global::Kassyi.GSharp.Tests.Shared.Syntax.MethodAttributesKernels.InlinedAdd(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in input[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__MethodAttributesKernels__MethodAttributesKernel), 100);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__MethodAttributesKernels__MethodAttributesKernel + 1) = global::Kassyi.GSharp.Tests.Shared.Syntax.MethodAttributesKernels.MultiAttributeMultiply(sum, 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, tid, global::Kassyi.GSharp.Tests.Shared.Syntax.MethodAttributesKernels.MultiAttributeMultiply(sum, 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__MethodAttributesKernels__MethodAttributesKernel + 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

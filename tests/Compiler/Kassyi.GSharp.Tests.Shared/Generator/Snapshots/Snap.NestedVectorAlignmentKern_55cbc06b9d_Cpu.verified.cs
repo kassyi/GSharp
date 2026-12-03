@@ -273,11 +273,11 @@ byte* basePtr = (byte*)&s;
 // Field3_Float4: 16 (alignment 16)
 // Field4_Short: 32
 // Field5_Double2: 48 (alignment 16, next multiple after 34)
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref offsets[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Runtime__NestedVectorAlignmentKernels__WriteExpectedOffsetsKernel) = (int)((byte*)&s.Field1_Byte - basePtr);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref offsets[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Runtime__NestedVectorAlignmentKernels__WriteExpectedOffsetsKernel + 1) = (int)((byte*)&s.Field2_Float2 - basePtr);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref offsets[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Runtime__NestedVectorAlignmentKernels__WriteExpectedOffsetsKernel + 2) = (int)((byte*)&s.Field3_Float4 - basePtr);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref offsets[3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Runtime__NestedVectorAlignmentKernels__WriteExpectedOffsetsKernel + 3) = (int)((byte*)&s.Field4_Short - basePtr);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref offsets[4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Runtime__NestedVectorAlignmentKernels__WriteExpectedOffsetsKernel + 4) = (int)((byte*)&s.Field5_Double2 - basePtr);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(offsets, 0, (int)((byte*)&s.Field1_Byte - basePtr), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Runtime__NestedVectorAlignmentKernels__WriteExpectedOffsetsKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(offsets, 1, (int)((byte*)&s.Field2_Float2 - basePtr), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Runtime__NestedVectorAlignmentKernels__WriteExpectedOffsetsKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(offsets, 2, (int)((byte*)&s.Field3_Float4 - basePtr), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Runtime__NestedVectorAlignmentKernels__WriteExpectedOffsetsKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(offsets, 3, (int)((byte*)&s.Field4_Short - basePtr), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Runtime__NestedVectorAlignmentKernels__WriteExpectedOffsetsKernel + 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(offsets, 4, (int)((byte*)&s.Field5_Double2 - basePtr), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Runtime__NestedVectorAlignmentKernels__WriteExpectedOffsetsKernel + 4);
 // struct size manually set for test verification instead of using sizeof
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref offsets[5], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Runtime__NestedVectorAlignmentKernels__WriteExpectedOffsetsKernel + 5) = 64;
 }

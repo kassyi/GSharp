@@ -1162,7 +1162,7 @@ uint* ptrI = pIdx;
 uint* ptrV = pVal;
 for (int i = 0; i < 3; i++)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dest[global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in *ptrI++, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerComplexAssignmentKernel + 1)], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerComplexAssignmentKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in *ptrV++, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerComplexAssignmentKernel + 2) + 10u;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(dest, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in *ptrI++, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerComplexAssignmentKernel + 1), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in *ptrV++, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerComplexAssignmentKernel + 2) + 10u, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerComplexAssignmentKernel);
 }
 }
 
@@ -1502,7 +1502,7 @@ var alias = other;
 var aliasOfAlias = alias;
 fixed (uint* pSrc = src, pElement = &src[1], pOther = other, pAlias = aliasOfAlias)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dest[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in *pSrc, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel + 1) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in pElement[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel + 2) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in pAlias[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel + 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(dest, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in *pSrc, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel + 1) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in pElement[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel + 2) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in pAlias[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel + 3), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dest[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel + 4) = pSrc == pOther ? 1u : 0u;
 }
 

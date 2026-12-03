@@ -172,7 +172,7 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__TestCases__Analyzers__WmmaUserMarker__UserMarkerExpressionKernels__UserMarkerExpressionKernel) = new global::Kassyi.GSharp.Tests.TestCases.Analyzers.WmmaUserMarker.ExpressionLayoutTag(5).X;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, new global::Kassyi.GSharp.Tests.TestCases.Analyzers.WmmaUserMarker.ExpressionLayoutTag(5).X, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__TestCases__Analyzers__WmmaUserMarker__UserMarkerExpressionKernels__UserMarkerExpressionKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

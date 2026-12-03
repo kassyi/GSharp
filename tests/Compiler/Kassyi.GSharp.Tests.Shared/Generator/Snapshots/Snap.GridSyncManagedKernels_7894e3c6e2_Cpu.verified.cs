@@ -762,7 +762,7 @@ case 5:
 // 3. Block 0 of each grid writes to blockSums
 if (__gsharp_ctx.localTid == 0)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.blockSums[global::Kassyi.GSharp.Core.BlockIndex.X], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__GridSyncManagedKernels__GlobalReductionKernel + 4) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in shared[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__GridSyncManagedKernels__GlobalReductionKernel + 5);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.blockSums, global::Kassyi.GSharp.Core.BlockIndex.X, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in shared[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__GridSyncManagedKernels__GlobalReductionKernel + 5), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__GridSyncManagedKernels__GlobalReductionKernel + 4);
 }
 
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridSyncRequested = true;

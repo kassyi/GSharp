@@ -33,7 +33,7 @@ public partial class StackLinqRangeKernels
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Runtime__StackLinqRangeKernels__CountedThree(int[] counter)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref counter[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Runtime__StackLinqRangeKernels__CountedThree) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in counter[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Runtime__StackLinqRangeKernels__CountedThree + 1) + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(counter, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in counter[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Runtime__StackLinqRangeKernels__CountedThree + 1) + 1, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Runtime__StackLinqRangeKernels__CountedThree);
 return 3;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Runtime__StackLinqRangeKernels__CountedThree = new global::Kassyi.GSharp.Core.ManagedRaceSite[]

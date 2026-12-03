@@ -190,7 +190,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int i = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref values[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__FileLocalTypeKernels__ApplyKernel) = global::Kassyi.GSharp.Tests.Shared.Syntax.FileLocalTypeKernels.Apply(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in values[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__FileLocalTypeKernels__ApplyKernel + 1), factor);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(values, i, global::Kassyi.GSharp.Tests.Shared.Syntax.FileLocalTypeKernels.Apply(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in values[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__FileLocalTypeKernels__ApplyKernel + 1), factor), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__FileLocalTypeKernels__ApplyKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

@@ -4017,9 +4017,9 @@ return;
 
 __gsharp_ctx.c = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.conds[__gsharp_ctx.t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__BarrierAndWarpDifferentialKernels__RefTernaryParameterWriteAcrossBarrierReproKernel);
 __gsharp_ctx.localFallback = 10;
-((__gsharp_ctx.c & 1) == 0 ? ref __gsharp_ctx.paramAssign : ref __gsharp_ctx.localFallback) = 777;
-((__gsharp_ctx.c & 2) == 0 ? ref __gsharp_ctx.paramCompound : ref __gsharp_ctx.localFallback) += 100;
-++((__gsharp_ctx.c & 4) == 0 ? ref __gsharp_ctx.paramInc : ref __gsharp_ctx.localFallback);
+(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref ((__gsharp_ctx.c & 1) == 0 ? ref __gsharp_ctx.paramAssign : ref __gsharp_ctx.localFallback), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__BarrierAndWarpDifferentialKernels__RefTernaryParameterWriteAcrossBarrierReproKernel + 1)) = 777;
+(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref ((__gsharp_ctx.c & 2) == 0 ? ref __gsharp_ctx.paramCompound : ref __gsharp_ctx.localFallback), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__BarrierAndWarpDifferentialKernels__RefTernaryParameterWriteAcrossBarrierReproKernel + 2)) += 100;
+++(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref ((__gsharp_ctx.c & 4) == 0 ? ref __gsharp_ctx.paramInc : ref __gsharp_ctx.localFallback), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__BarrierAndWarpDifferentialKernels__RefTernaryParameterWriteAcrossBarrierReproKernel + 3));
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __gsharp_ctx.__gsharp_state = 1;
 return;
@@ -4028,10 +4028,10 @@ return;
 case 1:
 {
 int col = __gsharp_ctx.t * 4;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.dst[col + 0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__BarrierAndWarpDifferentialKernels__RefTernaryParameterWriteAcrossBarrierReproKernel + 1) = __gsharp_ctx.paramAssign;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.dst[col + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__BarrierAndWarpDifferentialKernels__RefTernaryParameterWriteAcrossBarrierReproKernel + 2) = __gsharp_ctx.paramCompound;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.dst[col + 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__BarrierAndWarpDifferentialKernels__RefTernaryParameterWriteAcrossBarrierReproKernel + 3) = __gsharp_ctx.paramInc;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.dst[col + 3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__BarrierAndWarpDifferentialKernels__RefTernaryParameterWriteAcrossBarrierReproKernel + 4) = __gsharp_ctx.localFallback;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.dst[col + 0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__BarrierAndWarpDifferentialKernels__RefTernaryParameterWriteAcrossBarrierReproKernel + 4) = __gsharp_ctx.paramAssign;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.dst[col + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__BarrierAndWarpDifferentialKernels__RefTernaryParameterWriteAcrossBarrierReproKernel + 5) = __gsharp_ctx.paramCompound;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.dst[col + 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__BarrierAndWarpDifferentialKernels__RefTernaryParameterWriteAcrossBarrierReproKernel + 6) = __gsharp_ctx.paramInc;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.dst[col + 3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__BarrierAndWarpDifferentialKernels__RefTernaryParameterWriteAcrossBarrierReproKernel + 7) = __gsharp_ctx.localFallback;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -4041,6 +4041,9 @@ return;
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__BarrierAndWarpDifferentialKernels__RefTernaryParameterWriteAcrossBarrierReproKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
 new global::Kassyi.GSharp.Core.ManagedRaceSite("BarrierAndWarpDifferentialKernels.cs", 466, 17, "RefTernaryParameterWriteAcrossBarrierReproKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("BarrierAndWarpDifferentialKernels.cs", 469, 10, "RefTernaryParameterWriteAcrossBarrierReproKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("BarrierAndWarpDifferentialKernels.cs", 470, 10, "RefTernaryParameterWriteAcrossBarrierReproKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("BarrierAndWarpDifferentialKernels.cs", 471, 12, "RefTernaryParameterWriteAcrossBarrierReproKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
 new global::Kassyi.GSharp.Core.ManagedRaceSite("BarrierAndWarpDifferentialKernels.cs", 476, 9, "RefTernaryParameterWriteAcrossBarrierReproKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
 new global::Kassyi.GSharp.Core.ManagedRaceSite("BarrierAndWarpDifferentialKernels.cs", 477, 9, "RefTernaryParameterWriteAcrossBarrierReproKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
 new global::Kassyi.GSharp.Core.ManagedRaceSite("BarrierAndWarpDifferentialKernels.cs", 478, 9, "RefTernaryParameterWriteAcrossBarrierReproKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),

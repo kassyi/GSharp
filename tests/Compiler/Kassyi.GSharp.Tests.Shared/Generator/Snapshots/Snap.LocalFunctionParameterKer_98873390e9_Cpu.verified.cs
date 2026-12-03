@@ -168,7 +168,7 @@ int Lookup([global::Kassyi.GSharp.Core.GpuReadOnly] int[] values, [global::Kassy
 return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in values[index], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionParameterKernels__ReadOnlyLocalFunctionParameterKernel) * factor;
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionParameterKernels__ReadOnlyLocalFunctionParameterKernel + 1) = Lookup(table, scale, tid);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, tid, Lookup(table, scale, tid), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionParameterKernels__ReadOnlyLocalFunctionParameterKernel + 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

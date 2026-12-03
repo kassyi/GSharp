@@ -586,7 +586,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__MuKernel) = global::Kassyi.GSharp.Tests.DeviceLibrary.LibMath.Mu(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in values[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__MuKernel + 1));
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(result, tid, global::Kassyi.GSharp.Tests.DeviceLibrary.LibMath.Mu(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in values[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__MuKernel + 1)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__MuKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -902,7 +902,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__QualifiedMuKernel) = global::Kassyi.GSharp.Tests.DeviceLibrary.LibMath.Mu(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in values[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__QualifiedMuKernel + 1));
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(result, tid, global::Kassyi.GSharp.Tests.DeviceLibrary.LibMath.Mu(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in values[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__QualifiedMuKernel + 1)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__QualifiedMuKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -1231,7 +1231,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__SumPairKernel) = global::Kassyi.GSharp.Tests.DeviceLibrary.LibMath.SumPair(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in pairs[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__SumPairKernel + 1));
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, tid, global::Kassyi.GSharp.Tests.DeviceLibrary.LibMath.SumPair(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in pairs[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__SumPairKernel + 1)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__SumPairKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -1558,7 +1558,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__QuotientKernel) = global::Kassyi.GSharp.Tests.DeviceLibrary.LibMath.__gsharp_managed_Kassyi__GSharp__Tests__DeviceLibrary__LibMath__Quotient(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__QuotientKernel + 1), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in d[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__QuotientKernel + 2));
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, tid, global::Kassyi.GSharp.Tests.DeviceLibrary.LibMath.__gsharp_managed_Kassyi__GSharp__Tests__DeviceLibrary__LibMath__Quotient(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__QuotientKernel + 1), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in d[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__QuotientKernel + 2)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__QuotientKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -2580,7 +2580,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__TwiceKernel) = global::Kassyi.GSharp.Tests.DeviceLibrary.LibMath.Twice(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in values[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__TwiceKernel + 1));
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, tid, global::Kassyi.GSharp.Tests.DeviceLibrary.LibMath.Twice(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in values[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__TwiceKernel + 1)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__TwiceKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -3647,7 +3647,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__Length3Kernel) = global::Kassyi.GSharp.Tests.DeviceLibrary.LibMath.Length3(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in xs[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__Length3Kernel + 1), 1f, 2f);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(result, tid, global::Kassyi.GSharp.Tests.DeviceLibrary.LibMath.Length3(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in xs[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__Length3Kernel + 1), 1f, 2f), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__Length3Kernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -3980,7 +3980,7 @@ case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 var v = new global::Kassyi.GSharp.Core.Float3(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in xs[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__Dot3Kernel), 1f, 2f);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__Dot3Kernel + 1) = global::Kassyi.GSharp.Tests.DeviceLibrary.LibMath.Dot3(v);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(result, tid, global::Kassyi.GSharp.Tests.DeviceLibrary.LibMath.Dot3(v), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__Dot3Kernel + 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -5652,7 +5652,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__SizedKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[tid].A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__SizedKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[tid].A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__SizedKernel + 1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__SizedKernel);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data[tid].A, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__SizedKernel + 2) = tid * 10;
 __gsharp_ctx.__gsharp_state = -1;
 return;
@@ -5999,7 +5999,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__IntFloatUnionKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[tid].Bits, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__IntFloatUnionKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[tid].Bits, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__IntFloatUnionKernel + 1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__IntFloatUnionKernel);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data[tid].Value, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__IntFloatUnionKernel + 2) = -global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[tid].Value, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CrossAssemblyKernels__IntFloatUnionKernel + 3);
 __gsharp_ctx.__gsharp_state = -1;
 return;

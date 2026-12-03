@@ -305,7 +305,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int i = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__PartialMethodKernels__PartialFillKernel) = global::Kassyi.GSharp.Tests.Shared.Syntax.PartialMethodKernels.SevenPlus(i);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(data, i, global::Kassyi.GSharp.Tests.Shared.Syntax.PartialMethodKernels.SevenPlus(i), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__PartialMethodKernels__PartialFillKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

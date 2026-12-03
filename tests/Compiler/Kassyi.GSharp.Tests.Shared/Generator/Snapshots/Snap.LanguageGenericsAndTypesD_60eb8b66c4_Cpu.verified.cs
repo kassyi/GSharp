@@ -239,6 +239,15 @@ new global::Kassyi.GSharp.Core.ManagedRaceSite("LanguageGenericsAndTypesDifferen
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__AddOffsetFromArray = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__AddOffsetFromArray);
 
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__ReadTagPlusTenOnIn(in global::Kassyi.GSharp.Tests.Shared.Differential.DiffGenBox<int> box) => global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in box, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__ReadTagPlusTenOnIn).TagPlusTen + (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in box, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__ReadTagPlusTenOnIn + 1).IsPositiveTag ? 5 : 0);
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__ReadTagPlusTenOnIn = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LanguageGenericsAndTypesDifferentialKernels.cs", 161, 9, "ReadTagPlusTenOnIn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LanguageGenericsAndTypesDifferentialKernels.cs", 161, 27, "ReadTagPlusTenOnIn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__ReadTagPlusTenOnIn = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__ReadTagPlusTenOnIn);
+
 }
 }
 
@@ -577,8 +586,8 @@ int y = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ys[ti
 int o = tid * 3;
 using (var intBox = new global::Kassyi.GSharp.Tests.Shared.Differential.DiffGenScope<int>(x, y & 0xFF, r, o + 2))
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__GenericStructScopeUsingKernel + 2) = intBox.Value + (intBox.IsPositiveTag ? 1 : 0);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__GenericStructScopeUsingKernel + 3) = intBox.TagPlusTen;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 0, intBox.Value + (intBox.IsPositiveTag ? 1 : 0), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__GenericStructScopeUsingKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 1, intBox.TagPlusTen, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__GenericStructScopeUsingKernel + 3);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -1372,7 +1381,7 @@ return;
 }
 
 var roCell = new global::Kassyi.GSharp.Tests.Shared.Differential.DiffReadonlyCell(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in xs[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__ReadonlyStructWeightedSumKernel), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ys[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__ReadonlyStructWeightedSumKernel + 1));
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__ReadonlyStructWeightedSumKernel + 2) = roCell.WeightedSum;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, tid, roCell.WeightedSum, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__ReadonlyStructWeightedSumKernel + 2);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -1745,9 +1754,9 @@ int o = tid * 3;
 var pAdd = new global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.NestedPayload(x, y, global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.NestedMode.Add);
 var pXor = new global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.NestedPayload(x, y, global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.NestedMode.Xor);
 var pScale = new global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.NestedPayload(x, y, global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.NestedMode.Scale);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__NestedTypesInNamespaceAndClassKernel + 2) = global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.InnerHelper.EvaluatePayload(pAdd);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__NestedTypesInNamespaceAndClassKernel + 3) = global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.InnerHelper.EvaluatePayload(pXor);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__NestedTypesInNamespaceAndClassKernel + 4) = global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.InnerHelper.EvaluatePayload(pScale);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 0, global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.InnerHelper.EvaluatePayload(pAdd), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__NestedTypesInNamespaceAndClassKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 1, global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.InnerHelper.EvaluatePayload(pXor), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__NestedTypesInNamespaceAndClassKernel + 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 2, global::Kassyi.GSharp.Tests.Shared.Differential.OuterTypeScope.MidTypeScope.InnerHelper.EvaluatePayload(pScale), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__NestedTypesInNamespaceAndClassKernel + 4);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -2484,7 +2493,7 @@ return;
 }
 
 var box = new global::Kassyi.GSharp.Tests.Shared.Differential.DiffGenBox<int>(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in xs[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__InReceiverExtensionMethodKernel), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ys[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__InReceiverExtensionMethodKernel + 1));
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__InReceiverExtensionMethodKernel + 2) = global::Kassyi.GSharp.Tests.Shared.Differential.DiffGenBoxExtensions.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__ReadInWeighted(in box, 11);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, tid, global::Kassyi.GSharp.Tests.Shared.Differential.DiffGenBoxExtensions.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__ReadInWeighted(in box, 11), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__InReceiverExtensionMethodKernel + 2);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -3938,7 +3947,7 @@ int y = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ys[ti
 int o = tid * 3;
 var probeBox = new global::Kassyi.GSharp.Tests.Shared.Differential.DiffGenBox<int>(x, y);
 int tagBefore = probeBox.Tag;
-int tagAfterInExt = global::Kassyi.GSharp.Tests.Shared.Differential.DiffGenBoxExtensions.ReadTagPlusTenOnIn(in probeBox);
+int tagAfterInExt = global::Kassyi.GSharp.Tests.Shared.Differential.DiffGenBoxExtensions.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__ReadTagPlusTenOnIn(in probeBox);
 var roHolder = new global::Kassyi.GSharp.Tests.Shared.Differential.DiffReadonlyBoxHolder(new global::Kassyi.GSharp.Tests.Shared.Differential.DiffGenBox<int>(x, y));
 int roFieldTagAfter = roHolder.ReadonlyBox.TagPlusTen + roHolder.ReadonlyBox.Value;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__ReadonlyPropertyAccessOnInAndFieldKernel + 2) = tagBefore;
@@ -4680,7 +4689,7 @@ int y = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ys[ti
 global::System.Span<int> scratch = stackalloc int[2];
 int idx = 0;
 (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref scratch[idx++], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__DeconstructionSideEffectingTargetOrderKernel + 2), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref scratch[idx++], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__DeconstructionSideEffectingTargetOrderKernel + 3)) = (x + 10, y + 20);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__DeconstructionSideEffectingTargetOrderKernel + 4) = (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in scratch[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__DeconstructionSideEffectingTargetOrderKernel + 5) * 3) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in scratch[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__DeconstructionSideEffectingTargetOrderKernel + 6) + (idx * 100);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, tid, (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in scratch[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__DeconstructionSideEffectingTargetOrderKernel + 5) * 3) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in scratch[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__DeconstructionSideEffectingTargetOrderKernel + 6) + (idx * 100), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__DeconstructionSideEffectingTargetOrderKernel + 4);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -5777,7 +5786,7 @@ var rec2 = rec1 with
 {
 Right = y - 4
 };
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__ReadonlyRecordStructWithExpressionKernel + 2) = rec2.Combined;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 0, rec2.Combined, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__ReadonlyRecordStructWithExpressionKernel + 2);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__ReadonlyRecordStructWithExpressionKernel + 3) = sideCount;
 __gsharp_ctx.__gsharp_state = -1;
 return;

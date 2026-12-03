@@ -1799,7 +1799,7 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_sm_FileLocalRepro__PlainKernels__Run) = global::FileLocalRepro.PlainKernels.Plain(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_sm_FileLocalRepro__PlainKernels__Run + 1));
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(data, global::Kassyi.GSharp.Core.ThreadIndex.X, global::FileLocalRepro.PlainKernels.Plain(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_sm_FileLocalRepro__PlainKernels__Run + 1)), __gsharp_race_first_site_sm_FileLocalRepro__PlainKernels__Run);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

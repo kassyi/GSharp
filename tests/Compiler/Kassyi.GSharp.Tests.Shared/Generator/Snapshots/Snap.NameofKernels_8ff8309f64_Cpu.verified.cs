@@ -32,7 +32,7 @@ public partial class NameofKernels
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__AddNameLength(int t, int[] inputs, int[] r)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[t], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__AddNameLength) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inputs[t], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__AddNameLength + 1) + "NameofKernels".Length;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, t, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inputs[t], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__AddNameLength + 1) + "NameofKernels".Length, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__AddNameLength);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__AddNameLength = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
@@ -523,9 +523,9 @@ case 0:
 {
 bool same = "NameofKernels" == "NameofKernels";
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__NameComparisonKernel) = same ? 1 : 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__NameComparisonKernel + 1) = "r" != "r" ? 1 : 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__NameComparisonKernel + 2) = "Label" == "Label" && global::Kassyi.GSharp.Tests.Shared.Syntax.NameofKernels.Label != "Label" ? 1 : 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__NameComparisonKernel + 3) = ("r" + "ab").Length;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, 1, "r" != "r" ? 1 : 0, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__NameComparisonKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, 2, "Label" == "Label" && global::Kassyi.GSharp.Tests.Shared.Syntax.NameofKernels.Label != "Label" ? 1 : 0, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__NameComparisonKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, 3, ("r" + "ab").Length, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__NameComparisonKernel + 3);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__NameComparisonKernel + 4) = global::Kassyi.GSharp.Tests.Shared.Syntax.NameofKernels.Label.Length;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[5], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__NameofKernels__NameComparisonKernel + 5) = "abc".Length;
 __gsharp_ctx.__gsharp_state = -1;

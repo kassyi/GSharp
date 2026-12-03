@@ -244,13 +244,13 @@ int o = tid * 5;
 for (int __gsharp_unroll_0 = 0; __gsharp_unroll_0 < unchecked(0 + 2); __gsharp_unroll_0++)
 {
 int Square(int i) => i * i;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + __gsharp_unroll_0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__UnrollShadowDifferentialKernels__UnrollShadowKernel + 1) = Square(x + 3) + __gsharp_unroll_0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + __gsharp_unroll_0, Square(x + 3) + __gsharp_unroll_0, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__UnrollShadowDifferentialKernels__UnrollShadowKernel + 1);
 }
 
 for (int __gsharp_unroll_1 = 0; __gsharp_unroll_1 < unchecked(0 + 2); __gsharp_unroll_1++)
 {
 global::System.Func<int, int> twice = i => i * 2;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 2 + __gsharp_unroll_1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__UnrollShadowDifferentialKernels__UnrollShadowKernel + 2) = twice(x + 5) + __gsharp_unroll_1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 2 + __gsharp_unroll_1, twice(x + 5) + __gsharp_unroll_1, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__UnrollShadowDifferentialKernels__UnrollShadowKernel + 2);
 }
 
 var ctx = new global::Kassyi.GSharp.Tests.Shared.Differential.DiffUnrollContext

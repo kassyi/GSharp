@@ -2004,15 +2004,15 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref singles[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__OmittedArgumentKernel) = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.ScaleBy(3f);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref singles[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__OmittedArgumentKernel + 1) = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.ScaleByAttribute(3f);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref singles[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__OmittedArgumentKernel + 2) = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.NaNByAttribute();
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref doubles[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__OmittedArgumentKernel + 3) = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.OffsetBy(0.5);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref doubles[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__OmittedArgumentKernel + 4) = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.OffsetByAttribute(0.5);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref longs[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__OmittedArgumentKernel + 5) = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.Widen();
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref longs[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__OmittedArgumentKernel + 6) = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.WidenByAttribute();
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref codes[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__OmittedArgumentKernel + 7) = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.CodeOf();
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref codes[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__OmittedArgumentKernel + 8) = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.CodeOfAttribute();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(singles, 0, global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.ScaleBy(3f), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__OmittedArgumentKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(singles, 1, global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.ScaleByAttribute(3f), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__OmittedArgumentKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(singles, 2, global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.NaNByAttribute(), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__OmittedArgumentKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<double>(doubles, 0, global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.OffsetBy(0.5), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__OmittedArgumentKernel + 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<double>(doubles, 1, global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.OffsetByAttribute(0.5), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__OmittedArgumentKernel + 4);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(longs, 0, global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.Widen(), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__OmittedArgumentKernel + 5);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(longs, 1, global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.WidenByAttribute(), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__OmittedArgumentKernel + 6);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(codes, 0, global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.CodeOf(), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__OmittedArgumentKernel + 7);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(codes, 1, global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.CodeOfAttribute(), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__OmittedArgumentKernel + 8);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -4022,9 +4022,9 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref singles[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__NullableDefaultKernel) = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.NullableNaN();
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref codes[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__NullableDefaultKernel + 1) = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.NullableCodeByAttribute();
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref codes[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__NullableDefaultKernel + 2) = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.NullableCode();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(singles, 0, global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.NullableNaN(), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__NullableDefaultKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(codes, 0, global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.NullableCodeByAttribute(), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__NullableDefaultKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(codes, 1, global::Kassyi.GSharp.Tests.Shared.Syntax.ConstFieldLiteralKernels.NullableCode(), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ConstFieldLiteralKernels__NullableDefaultKernel + 2);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

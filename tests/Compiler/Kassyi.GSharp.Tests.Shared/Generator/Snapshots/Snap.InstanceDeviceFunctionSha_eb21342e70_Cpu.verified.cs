@@ -133,9 +133,14 @@ public partial class InstanceDeviceFunctionShapeKernels
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __gsharp_managed_Kassyi__GSharp__Tests__TestCases__Emission__InstanceDeviceFunctionShapeKernels__CallMutatingOnIn(in global::Kassyi.GSharp.Tests.TestCases.Emission.EmissionDeviceCounter p)
 {
-p.__gsharp_managed_Kassyi__GSharp__Tests__TestCases__Emission__EmissionDeviceCounter__Add(5);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in p, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__TestCases__Emission__InstanceDeviceFunctionShapeKernels__CallMutatingOnIn).__gsharp_managed_Kassyi__GSharp__Tests__TestCases__Emission__EmissionDeviceCounter__Add(5);
 return p.__gsharp_managed_Kassyi__GSharp__Tests__TestCases__Emission__EmissionDeviceCounter__Read();
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__TestCases__Emission__InstanceDeviceFunctionShapeKernels__CallMutatingOnIn = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InstanceDeviceFunctionShapeKernels.cs", 21, 9, "CallMutatingOnIn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__TestCases__Emission__InstanceDeviceFunctionShapeKernels__CallMutatingOnIn = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__TestCases__Emission__InstanceDeviceFunctionShapeKernels__CallMutatingOnIn);
 
 }
 }
@@ -310,7 +315,7 @@ X = 10
 c.__gsharp_managed_Kassyi__GSharp__Tests__TestCases__Emission__EmissionDeviceCounter__Add(2);
 int a = global::Kassyi.GSharp.Tests.TestCases.Emission.InstanceDeviceFunctionShapeKernels.__gsharp_managed_Kassyi__GSharp__Tests__TestCases__Emission__InstanceDeviceFunctionShapeKernels__CallMutatingOnIn(in c);
 global::Kassyi.GSharp.Tests.TestCases.Emission.InstanceDeviceFunctionShapeKernels.Make(7).__gsharp_managed_Kassyi__GSharp__Tests__TestCases__Emission__EmissionDeviceCounter__Add(3);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__TestCases__Emission__InstanceDeviceFunctionShapeKernels__InstanceMethodsKernel) = c.__gsharp_managed_Kassyi__GSharp__Tests__TestCases__Emission__EmissionDeviceCounter__Read() + a;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, global::Kassyi.GSharp.Core.ThreadIndex.X, c.__gsharp_managed_Kassyi__GSharp__Tests__TestCases__Emission__EmissionDeviceCounter__Read() + a, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__TestCases__Emission__InstanceDeviceFunctionShapeKernels__InstanceMethodsKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

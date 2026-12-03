@@ -205,7 +205,7 @@ case 0:
 {
 int[] a = new int[4];
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref a[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayNullableDisabledKernels__ConditionalKernel) = 5;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayNullableDisabledKernels__ConditionalKernel + 1) = global::Kassyi.GSharp.Tests.Shared.Core.ConditionalStackArrayNullableDisabledKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayNullableDisabledKernels__SumArray(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayNullableDisabledKernels__ConditionalKernel + 2) > 1 ? a : input);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, global::Kassyi.GSharp.Tests.Shared.Core.ConditionalStackArrayNullableDisabledKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayNullableDisabledKernels__SumArray(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in flag[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayNullableDisabledKernels__ConditionalKernel + 2) > 1 ? a : input), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__ConditionalStackArrayNullableDisabledKernels__ConditionalKernel + 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

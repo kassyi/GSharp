@@ -216,7 +216,7 @@ case 2:
 {
 if (__gsharp_ctx.tid == 0)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefIndexerKernels__AtomicAddSharedMemoryKernel + 2) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in counter[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefIndexerKernels__AtomicAddSharedMemoryKernel + 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.output, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in counter[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefIndexerKernels__AtomicAddSharedMemoryKernel + 3), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefIndexerKernels__AtomicAddSharedMemoryKernel + 2);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -571,7 +571,7 @@ case 1:
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefIndexerKernels__MBarrierSharedMemoryKernel) = __gsharp_ctx.tid * 3;
 global::Kassyi.GSharp.Core.Gpu.MBarrierArrive(ref bar[0]);
 global::Kassyi.GSharp.Core.Gpu.MBarrierWait(ref bar[0], 0);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.output[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefIndexerKernels__MBarrierSharedMemoryKernel + 1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[(__gsharp_ctx.tid + 1) % 32], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefIndexerKernels__MBarrierSharedMemoryKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.output, __gsharp_ctx.tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[(__gsharp_ctx.tid + 1) % 32], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefIndexerKernels__MBarrierSharedMemoryKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRefIndexerKernels__MBarrierSharedMemoryKernel + 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

@@ -10,8 +10,8 @@
 #   occurrences:  every node the C++ writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 4514
-  DeviceFunction: 1286
+  Kernel: 4521
+  DeviceFunction: 1289
   SuspendingDeviceFunction: 468
   Iterator: 120
 reasons:
@@ -19,11 +19,11 @@ reasons:
   IrNotBuilt: 0
   StrykerMutant: 1
   SplitCall: 11
-  OpaqueNode: 138
+  OpaqueNode: 139
   RemovedCall: 3
   Macro: 6
   SharedMemoryLocal: 27
-  UnsupportedForm: 941
+  UnsupportedForm: 943
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 18}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 18}
@@ -33,9 +33,9 @@ opaque:
   - {key: "UnsupportedOperation/CoalesceAssignmentExpression", count: 7}
   - {key: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 6}
   - {key: "UnsupportedOperation/ThrowStatement", count: 6}
+  - {key: "UnsupportedOperation/PointerIndirectionExpression", count: 5}
   - {key: "UnsupportedOperation/YieldReturnStatement", count: 5}
   - {key: "Invalid/InvocationExpression", count: 4}
-  - {key: "UnsupportedOperation/PointerIndirectionExpression", count: 4}
   - {key: "UnsupportedOperation/SwitchExpression", count: 4}
   - {key: "UnsupportedOperation/SwitchStatement", count: 4}
   - {key: "UnsupportedShape/InvocationExpression", count: 4}
@@ -70,9 +70,9 @@ firstHit:
   - {key: "NativePlain:IrConversion/Transparent", count: 31}
   - {key: "NativePlain:IrConditional/-", count: 28}
   - {key: "NativePlain:IrFieldReference/-", count: 17}
+  - {key: "NativePlain:IrElementReference/NullChecked", count: 16}
   - {key: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 16}
   - {key: "NativePlain:IrCall/TargetNull", count: 15}
-  - {key: "NativePlain:IrElementReference/NullChecked", count: 15}
   - {key: "NativePlain:IrPropertyReference/Other", count: 14}
   - {key: "NativePlain:IrVariableReference/Ref", count: 14}
   - {key: "NativePlain:IrElementReference/None", count: 13}
@@ -85,9 +85,9 @@ firstHit:
   - {key: "NativePlain:IrConversion/Unsupported", count: 3}
   - {key: "NativePlain:IrPropertyReference/Getter", count: 3}
   - {key: "NativePlain:IrConstant/NonDeviceValue", count: 2}
+  - {key: "NativePlain:IrConversion/FloatToInteger", count: 2}
   - {key: "NativePlain:IrCall/BclIntrinsicMap", count: 1}
   - {key: "NativePlain:IrCoalesce/-", count: 1}
-  - {key: "NativePlain:IrConversion/FloatToInteger", count: 1}
   - {key: "NativePlain:IrLocalDeclaration/Type:String", count: 1}
   - {key: "NativePlain:IrUnary/-", count: 1}
   - {key: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
@@ -96,7 +96,7 @@ occurrences:
   - {key: "NativePlain:IrFieldReference/-", count: 539}
   - {key: "NativePlain:IrAssignment/-", count: 527}
   - {key: "NativePlain:IrVariableReference/Ref", count: 457}
-  - {key: "NativePlain:IrElementReference/NullChecked", count: 366}
+  - {key: "NativePlain:IrElementReference/NullChecked", count: 368}
   - {key: "NativePlain:IrConversion/Transparent", count: 322}
   - {key: "NativePlain:IrCall/DeviceFunction", count: 177}
   - {key: "NativePlain:IrCompoundAssignment/-", count: 125}
@@ -111,9 +111,9 @@ occurrences:
   - {key: "NativePlain:IrCall/TargetNull", count: 41}
   - {key: "NativePlain:IrInitializedObject/-", count: 36}
   - {key: "NativePlain:IrPropertyReference/ArrayMember", count: 26}
+  - {key: "NativePlain:IrConversion/FloatToInteger", count: 23}
   - {key: "NativePlain:IrDefaultValue/Default", count: 23}
   - {key: "NativePlain:IrUnary/-", count: 23}
-  - {key: "NativePlain:IrConversion/FloatToInteger", count: 22}
   - {key: "NativePlain:IrPropertyReference/Getter", count: 21}
   - {key: "NativePlain:IrConversion/Unsupported", count: 20}
   - {key: "NativePlain:IrVariableReference/Type:String", count: 19}

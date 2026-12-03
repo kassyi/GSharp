@@ -3854,7 +3854,7 @@ return;
 }
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NintFromIntKernel) = (nint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NintFromIntKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(dst, t, (nint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NintFromIntKernel + 1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NintFromIntKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -4183,7 +4183,7 @@ return;
 }
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NintFromUIntKernel) = (nint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NintFromUIntKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(dst, t, (nint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NintFromUIntKernel + 1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NintFromUIntKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -4512,7 +4512,7 @@ return;
 }
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NintFromULongKernel) = (nint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NintFromULongKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(dst, t, (nint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NintFromULongKernel + 1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NintFromULongKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -4841,7 +4841,7 @@ return;
 }
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NintFromFloatKernel) = (nint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NintFromFloatKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(dst, t, (nint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NintFromFloatKernel + 1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NintFromFloatKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -5170,7 +5170,7 @@ return;
 }
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NintFromDoubleKernel) = (nint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NintFromDoubleKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(dst, t, (nint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NintFromDoubleKernel + 1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NintFromDoubleKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -5499,7 +5499,7 @@ return;
 }
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromIntKernel) = (nuint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromIntKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<ulong>(dst, t, (nuint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromIntKernel + 1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromIntKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -5828,7 +5828,7 @@ return;
 }
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromUIntKernel) = (nuint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromUIntKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<ulong>(dst, t, (nuint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromUIntKernel + 1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromUIntKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -6157,7 +6157,7 @@ return;
 }
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromULongKernel) = (nuint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromULongKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<ulong>(dst, t, (nuint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromULongKernel + 1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromULongKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -6486,7 +6486,7 @@ return;
 }
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromFloatKernel) = (nuint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromFloatKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<ulong>(dst, t, (nuint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromFloatKernel + 1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromFloatKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -6815,7 +6815,7 @@ return;
 }
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromDoubleKernel) = (nuint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromDoubleKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<ulong>(dst, t, (nuint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromDoubleKernel + 1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromDoubleKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -7144,7 +7144,7 @@ return;
 }
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromLongKernel) = (nuint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromLongKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<ulong>(dst, t, (nuint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromLongKernel + 1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__NativeIntegerConversionKernels__NuintFromLongKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

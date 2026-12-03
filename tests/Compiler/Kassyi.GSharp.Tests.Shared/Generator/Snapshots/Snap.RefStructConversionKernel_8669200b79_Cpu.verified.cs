@@ -608,7 +608,7 @@ case 0:
 int i = global::Kassyi.GSharp.Core.ThreadIndex.X;
 global::Kassyi.GSharp.Tests.Shared.Syntax.ExplicitScaledRef s = (global::Kassyi.GSharp.Tests.Shared.Syntax.ExplicitScaledRef)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in input[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__RefStructConversionKernels__ExplicitRefStructConversionKernel);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref fields[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__RefStructConversionKernels__ExplicitRefStructConversionKernel + 1) = s.V;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref converted[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__RefStructConversionKernels__ExplicitRefStructConversionKernel + 2) = (int)s;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(converted, i, (int)s, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__RefStructConversionKernels__ExplicitRefStructConversionKernel + 2);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

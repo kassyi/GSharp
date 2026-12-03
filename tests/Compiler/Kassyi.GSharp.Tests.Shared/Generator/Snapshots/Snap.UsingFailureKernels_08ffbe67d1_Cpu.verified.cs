@@ -242,7 +242,7 @@ public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__UsingFai
 {
 if (initFail != 0)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref source[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Core__UsingFailureKernels__CheckedId) = global::System.MemoryExtensions.AsSpan(source, initFail).Length;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(source, 0, global::System.MemoryExtensions.AsSpan(source, initFail).Length, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Core__UsingFailureKernels__CheckedId);
 }
 
 return id;
@@ -6102,12 +6102,12 @@ Fail = 0
 )
 {
 #pragma warning disable CS8509
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref outs[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__UsingFailureKernels__SwitchInBodyKernel) = mode switch
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(outs, 0, mode switch
 {
 0 => 5,
 1 => 6,
 var __gsharp_unmatched => throw new global::System.Runtime.CompilerServices.SwitchExpressionException(__gsharp_unmatched),
-};
+}, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__UsingFailureKernels__SwitchInBodyKernel);
 #pragma warning restore CS8509
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref outs[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__UsingFailureKernels__SwitchInBodyKernel + 1) = 9;
 }
@@ -6580,12 +6580,12 @@ Id = 3,
 Fail = 0
 };
 #pragma warning disable CS8509
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref outs[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__UsingFailureKernels__SwitchUnderNestedKernel) = mode switch
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(outs, 0, mode switch
 {
 0 => 5,
 1 => 6,
 var __gsharp_unmatched => throw new global::System.Runtime.CompilerServices.SwitchExpressionException(__gsharp_unmatched),
-};
+}, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__UsingFailureKernels__SwitchUnderNestedKernel);
 #pragma warning restore CS8509
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref outs[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__UsingFailureKernels__SwitchUnderNestedKernel + 1) = 9;
 }
@@ -6995,12 +6995,12 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref outs[0]
 }
 
 #pragma warning disable CS8509
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref outs[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__UsingFailureKernels__SwitchAfterUsingKernel + 1) = mode switch
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(outs, 1, mode switch
 {
 0 => 5,
 1 => 6,
 var __gsharp_unmatched => throw new global::System.Runtime.CompilerServices.SwitchExpressionException(__gsharp_unmatched),
-};
+}, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__UsingFailureKernels__SwitchAfterUsingKernel + 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -7975,12 +7975,12 @@ Id = 2,
 Fail = 0
 };
 #pragma warning disable CS8509
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref outs[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__UsingFailureKernels__BlockScopeKernel + 1) = mode switch
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(outs, 1, mode switch
 {
 0 => 5,
 1 => 6,
 var __gsharp_unmatched => throw new global::System.Runtime.CompilerServices.SwitchExpressionException(__gsharp_unmatched),
-};
+}, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__UsingFailureKernels__BlockScopeKernel + 1);
 #pragma warning restore CS8509
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref outs[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__UsingFailureKernels__BlockScopeKernel + 2) = 3;
 __gsharp_ctx.__gsharp_state = -1;
@@ -8401,12 +8401,12 @@ Slot = 2 * t + 1
 )
 {
 #pragma warning disable CS8509
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref outs[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__UsingFailureKernels__PartialKernel) = t % 2 == 1 ? t switch
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(outs, t, t % 2 == 1 ? t switch
 {
 0 => 1,
 2 => 2,
 var __gsharp_unmatched => throw new global::System.Runtime.CompilerServices.SwitchExpressionException(__gsharp_unmatched),
-} : 10 + t;
+} : 10 + t, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__UsingFailureKernels__PartialKernel);
 #pragma warning restore CS8509
 }
 

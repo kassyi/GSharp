@@ -181,8 +181,8 @@ case 0:
 int tid = (global::Kassyi.GSharp.Core.BlockIndex.X * global::Kassyi.GSharp.Core.BlockDimension.X) + global::Kassyi.GSharp.Core.ThreadIndex.X;
 if (tid == 0)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref lengths[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__PointerLaunchDifferentialKernels__TwoLengthsKernel) = a.Length;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref lengths[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__PointerLaunchDifferentialKernels__TwoLengthsKernel + 1) = b.Length;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(lengths, 0, a.Length, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__PointerLaunchDifferentialKernels__TwoLengthsKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(lengths, 1, b.Length, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__PointerLaunchDifferentialKernels__TwoLengthsKernel + 1);
 }
 
 if (tid < a.Length && tid < b.Length)
@@ -518,7 +518,7 @@ case 0:
 {
 if ((global::Kassyi.GSharp.Core.BlockIndex.X * global::Kassyi.GSharp.Core.BlockDimension.X) + global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__PointerLaunchDifferentialKernels__OptionalLengthKernel) = optional is null ? -1 : optional.Length;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 0, optional is null ? -1 : optional.Length, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__PointerLaunchDifferentialKernels__OptionalLengthKernel);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -838,7 +838,7 @@ case 0:
 {
 if ((global::Kassyi.GSharp.Core.BlockIndex.X * global::Kassyi.GSharp.Core.BlockDimension.X) + global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__PointerLaunchDifferentialKernels__OverloadedOptionalKernel_o0) = optional is null ? -1 : optional.Length;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 0, optional is null ? -1 : optional.Length, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__PointerLaunchDifferentialKernels__OverloadedOptionalKernel_o0);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -1162,7 +1162,7 @@ case 0:
 {
 if ((global::Kassyi.GSharp.Core.BlockIndex.X * global::Kassyi.GSharp.Core.BlockDimension.X) + global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__PointerLaunchDifferentialKernels__OverloadedOptionalKernel_o1) = optional is null ? -2 : optional.Length;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, 0, optional is null ? -2 : optional.Length, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__PointerLaunchDifferentialKernels__OverloadedOptionalKernel_o1);
 }
 
 __gsharp_ctx.__gsharp_state = -1;

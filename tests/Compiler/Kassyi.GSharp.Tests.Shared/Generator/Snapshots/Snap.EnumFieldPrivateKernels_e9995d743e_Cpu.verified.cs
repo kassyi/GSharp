@@ -1360,7 +1360,7 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldPrivateKernels__ReadPrivateEnumBlockKernel) = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateBlock.ModeOf(block) + block.Count;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, global::Kassyi.GSharp.Core.ThreadIndex.X, global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateBlock.ModeOf(block) + block.Count, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldPrivateKernels__ReadPrivateEnumBlockKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -1689,7 +1689,7 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldPrivateKernels__ReadPrivateEnumArrayKernel) = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateBlock.ModeOf(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in blocks[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldPrivateKernels__ReadPrivateEnumArrayKernel + 1));
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, global::Kassyi.GSharp.Core.ThreadIndex.X, global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateBlock.ModeOf(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in blocks[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldPrivateKernels__ReadPrivateEnumArrayKernel + 1)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldPrivateKernels__ReadPrivateEnumArrayKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -2030,7 +2030,7 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref value.Data[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldPrivateKernels__ReadPrivateEnumExplicitKernel) = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateExplicit.ValueOf(value);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(value.Data, global::Kassyi.GSharp.Core.ThreadIndex.X, global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateExplicit.ValueOf(value), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldPrivateKernels__ReadPrivateEnumExplicitKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

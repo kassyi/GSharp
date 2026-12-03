@@ -588,13 +588,13 @@ int lastIndex = __gsharp_ctx.treeSize - 1;
 int lastOffset = global::Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels.GpuStreamCompactionKernels.GetConflictFreeOffset(lastIndex);
 if (__gsharp_ctx.blockSums != null)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.blockSums[__gsharp_ctx.bIdx], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__BlockExclusiveScan + 6) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in sharedMem[lastIndex + lastOffset], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__BlockExclusiveScan + 7);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(__gsharp_ctx.blockSums, __gsharp_ctx.bIdx, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in sharedMem[lastIndex + lastOffset], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__BlockExclusiveScan + 7), __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__BlockExclusiveScan + 6);
 }
 
 // A single-block launch is the whole scan (or its last level), so its block sum is the total
 if (__gsharp_ctx.total != null && global::Kassyi.GSharp.Core.GridDimension.X == 1)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.total[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__BlockExclusiveScan + 8) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in sharedMem[lastIndex + lastOffset], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__BlockExclusiveScan + 9);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(__gsharp_ctx.total, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in sharedMem[lastIndex + lastOffset], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__BlockExclusiveScan + 9), __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__BlockExclusiveScan + 8);
 }
 
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref sharedMem[lastIndex + lastOffset], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__BlockExclusiveScan + 10) = 0u;
@@ -648,12 +648,12 @@ case 9:
 {
 if (__gsharp_ctx.globalA < __gsharp_ctx.elementCount)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.output[__gsharp_ctx.globalA], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__BlockExclusiveScan + 15) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in sharedMem[__gsharp_ctx.indexA + __gsharp_ctx.offsetA], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__BlockExclusiveScan + 16);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(__gsharp_ctx.output, __gsharp_ctx.globalA, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in sharedMem[__gsharp_ctx.indexA + __gsharp_ctx.offsetA], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__BlockExclusiveScan + 16), __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__BlockExclusiveScan + 15);
 }
 
 if (__gsharp_ctx.globalB < __gsharp_ctx.elementCount)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.output[__gsharp_ctx.globalB], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__BlockExclusiveScan + 17) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in sharedMem[__gsharp_ctx.indexB + __gsharp_ctx.offsetB], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__BlockExclusiveScan + 18);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(__gsharp_ctx.output, __gsharp_ctx.globalB, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in sharedMem[__gsharp_ctx.indexB + __gsharp_ctx.offsetB], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__BlockExclusiveScan + 18), __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__BlockExclusiveScan + 17);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -1391,7 +1391,7 @@ int srcOffset = globalTid * wordsPerElement;
 int dstOffset = destinationIndex * wordsPerElement;
 for (int i = 0; i < wordsPerElement; i++)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[dstOffset + i], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactBigUIntArray + 2) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in input[srcOffset + i], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactBigUIntArray + 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(output, dstOffset + i, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in input[srcOffset + i], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactBigUIntArray + 3), __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactBigUIntArray + 2);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -1771,10 +1771,10 @@ int srcOffset = globalTid * wordsPerElement;
 int dstOffset = destinationIndex * wordsPerElement;
 for (int i = 0; i < wordsPerElement; i++)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref outputValues[dstOffset + i], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactSignedVector + 2) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inputValues[srcOffset + i], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactSignedVector + 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(outputValues, dstOffset + i, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inputValues[srcOffset + i], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactSignedVector + 3), __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactSignedVector + 2);
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref outputSigns[destinationIndex], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactSignedVector + 4) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inputSigns[globalTid], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactSignedVector + 5);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(outputSigns, destinationIndex, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inputSigns[globalTid], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactSignedVector + 5), __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactSignedVector + 4);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -2183,11 +2183,11 @@ int srcOffset = globalTid * wordsPerElement;
 int dstOffset = destinationIndex * wordsPerElement;
 for (int i = 0; i < wordsPerElement; i++)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref outputSignificands[dstOffset + i], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactFloatVector + 2) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inputSignificands[srcOffset + i], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactFloatVector + 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(outputSignificands, dstOffset + i, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inputSignificands[srcOffset + i], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactFloatVector + 3), __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactFloatVector + 2);
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref outputExponents[destinationIndex], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactFloatVector + 4) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inputExponents[globalTid], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactFloatVector + 5);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref outputSigns[destinationIndex], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactFloatVector + 6) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inputSigns[globalTid], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactFloatVector + 7);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(outputExponents, destinationIndex, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inputExponents[globalTid], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactFloatVector + 5), __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactFloatVector + 4);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(outputSigns, destinationIndex, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inputSigns[globalTid], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactFloatVector + 7), __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__CompactFloatVector + 6);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

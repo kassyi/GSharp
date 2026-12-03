@@ -270,14 +270,14 @@ X = v
 };
 int o = tid * 7;
 int k = v;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__TypeTestKernel + 1) = v is int ? 1 : 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__TypeTestKernel + 2) = v is long ? 1 : 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__TypeTestKernel + 3) = point is global::Kassyi.GSharp.Tests.Shared.Differential.IDiffTypeTestShape ? 1 : 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__TypeTestKernel + 4) = point is object ? 1 : 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__TypeTestKernel + 5) = v is int? ? 1 : 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 5], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__TypeTestKernel + 6) = point is global::Kassyi.GSharp.Tests.Shared.Differential.DiffTypeTestPoint ? 1 : 0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 0, v is int ? 1 : 0, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__TypeTestKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 1, v is long ? 1 : 0, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__TypeTestKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 2, point is global::Kassyi.GSharp.Tests.Shared.Differential.IDiffTypeTestShape ? 1 : 0, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__TypeTestKernel + 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 3, point is object ? 1 : 0, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__TypeTestKernel + 4);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 4, v is int? ? 1 : 0, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__TypeTestKernel + 5);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 5, point is global::Kassyi.GSharp.Tests.Shared.Differential.DiffTypeTestPoint ? 1 : 0, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__TypeTestKernel + 6);
 // The operand is evaluated, as in C#
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 6], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__TypeTestKernel + 7) = (global::Kassyi.GSharp.Tests.Shared.Differential.TypeTestDifferentialKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__Step(ref k) is int ? 100 : 0) + k;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 6, (global::Kassyi.GSharp.Tests.Shared.Differential.TypeTestDifferentialKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__Step(ref k) is int ? 100 : 0) + k, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__TypeTestKernel + 7);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -655,20 +655,20 @@ return;
 int v = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inputs[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel) % 1000;
 int? maybe = v % 2 == 0 ? v : null;
 int o = tid * 12;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 1) = inputs is int[] ? 1 : 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 2) = maybe is int ? 1 : 0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 0, inputs is int[] ? 1 : 0, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 1, maybe is int ? 1 : 0, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 2);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 3) = maybe is not null ? 1 : 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 4) = inputs is { } ? 1 : 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 5) = inputs is not int[] ? 1 : 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 5], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 6) = (inputs as int[]).Length > 0 ? 1 : 0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 3, inputs is { } ? 1 : 0, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 4);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 4, inputs is not int[] ? 1 : 0, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 5);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 5, (inputs as int[]).Length > 0 ? 1 : 0, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 6);
 int? same = maybe as int? ;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 6], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 7) = same.HasValue ? (same.Value + 1) : -1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 7], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 8) = maybe is long ? 1 : 0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 6, same.HasValue ? (same.Value + 1) : -1, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 7);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 7, maybe is long ? 1 : 0, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 8);
 // The variable gets the value when the pattern holds; the operand is evaluated once
 int k = 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 8], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 9) = ((global::Kassyi.GSharp.Tests.Shared.Differential.TypeTestDifferentialKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__Step(ref k) > 0 ? inputs : inputs)is int[] seen) ? seen.Length + k : -1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 9], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 10) = maybe is int unwrapped ? unwrapped + 1 : -1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 10], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 11) = v is int plain ? plain + 2 : -1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 8, ((global::Kassyi.GSharp.Tests.Shared.Differential.TypeTestDifferentialKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__Step(ref k) > 0 ? inputs : inputs)is int[] seen) ? seen.Length + k : -1, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 9);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 9, maybe is int unwrapped ? unwrapped + 1 : -1, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 10);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 10, v is int plain ? plain + 2 : -1, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 11);
 if (maybe is not int absent)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 11], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 12) = -7;
@@ -1061,10 +1061,10 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o], _
 switch (v % 3)
 {
 case 0:
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__PatternScopeKernel + 2) = maybe is int zero ? zero : -1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 1, maybe is int zero ? zero : -1, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__PatternScopeKernel + 2);
 break;
 case 1:
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__PatternScopeKernel + 3) = maybe is int one ? one + 10 : -2;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, o + 1, maybe is int one ? one + 10 : -2, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__PatternScopeKernel + 3);
 break;
 default:
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[o + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TypeTestDifferentialKernels__PatternScopeKernel + 4) = -3;

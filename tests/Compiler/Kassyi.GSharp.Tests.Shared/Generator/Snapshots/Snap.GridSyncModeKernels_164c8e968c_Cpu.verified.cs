@@ -325,7 +325,7 @@ return;
 
 case 5:
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.result[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Runtime__GridSyncModeKernels__EveryModeSpellingKernel + 5) = __gsharp_ctx.sum + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.values[__gsharp_ctx.next], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Runtime__GridSyncModeKernels__EveryModeSpellingKernel + 6);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.result, __gsharp_ctx.tid, __gsharp_ctx.sum + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.values[__gsharp_ctx.next], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Runtime__GridSyncModeKernels__EveryModeSpellingKernel + 6), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Runtime__GridSyncModeKernels__EveryModeSpellingKernel + 5);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -2018,7 +2018,7 @@ if (!(__gsharp_ctx.round < __gsharp_ctx.rounds))
 goto case 4;
 __gsharp_ctx.from = (__gsharp_ctx.round & 1) * __gsharp_ctx.threads;
 __gsharp_ctx.to = __gsharp_ctx.threads - __gsharp_ctx.from;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.buffer[__gsharp_ctx.to + __gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Runtime__GridSyncModeKernels__FastRoundsKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.buffer[__gsharp_ctx.from + __gsharp_ctx.neighbor], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Runtime__GridSyncModeKernels__FastRoundsKernel + 1) + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.buffer, __gsharp_ctx.to + __gsharp_ctx.tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.buffer[__gsharp_ctx.from + __gsharp_ctx.neighbor], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Runtime__GridSyncModeKernels__FastRoundsKernel + 1) + 1, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Runtime__GridSyncModeKernels__FastRoundsKernel);
 global::Kassyi.GSharp.Core.ManagedGpuContext.GridSyncRequested = true;
 __gsharp_ctx.__gsharp_state = 2;
 return;

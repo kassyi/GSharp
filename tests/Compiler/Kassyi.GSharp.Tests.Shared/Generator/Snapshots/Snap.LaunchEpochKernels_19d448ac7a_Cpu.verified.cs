@@ -953,11 +953,11 @@ case 0:
 {
 int tid = global::Kassyi.GSharp.Core.BlockIndex.X * global::Kassyi.GSharp.Core.BlockDimension.X + global::Kassyi.GSharp.Core.ThreadIndex.X;
 int key = tid == failingThread ? global::Kassyi.GSharp.Tests.Cuda.LaunchEpochKernels.FailKey : 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Cuda__LaunchEpochKernels__FillUnlessFailKernel) = key switch
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(result, tid, key switch
 {
 0 => tid,
 var __gsharp_unmatched => throw new global::System.Runtime.CompilerServices.SwitchExpressionException(__gsharp_unmatched),
-};
+}, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Cuda__LaunchEpochKernels__FillUnlessFailKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

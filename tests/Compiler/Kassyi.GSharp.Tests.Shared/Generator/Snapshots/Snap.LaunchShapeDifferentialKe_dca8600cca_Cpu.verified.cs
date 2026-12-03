@@ -2682,7 +2682,7 @@ case 4:
 if (__gsharp_ctx.gid < __gsharp_ctx.rows)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.outPermuted[__gsharp_ctx.gid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LaunchShapeDifferentialKernels__MultiDimSharedMemoryAndBarrierKernel + 8) = __gsharp_ctx.permuted;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.outBlockSum[__gsharp_ctx.gid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LaunchShapeDifferentialKernels__MultiDimSharedMemoryAndBarrierKernel + 9) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in dynamicBuf[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LaunchShapeDifferentialKernels__MultiDimSharedMemoryAndBarrierKernel + 10);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.outBlockSum, __gsharp_ctx.gid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in dynamicBuf[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LaunchShapeDifferentialKernels__MultiDimSharedMemoryAndBarrierKernel + 10), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LaunchShapeDifferentialKernels__MultiDimSharedMemoryAndBarrierKernel + 9);
 }
 
 __gsharp_ctx.__gsharp_state = -1;

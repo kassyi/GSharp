@@ -931,10 +931,10 @@ switch (mode)
 {
 case 0:
 int Next(int v) => v + 1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__LocalFunctionAcrossSectionsKernel) = Next(1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, Next(1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__LocalFunctionAcrossSectionsKernel);
 break;
 default:
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__LocalFunctionAcrossSectionsKernel + 1) = Next(2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, Next(2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__LocalFunctionAcrossSectionsKernel + 1);
 break;
 }
 
@@ -1272,11 +1272,11 @@ switch (mode)
 case 0:
 int bonus = 10;
 int Add(int v) => v + bonus;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__CapturingLocalFunctionAcrossSectionsKernel) = Add(1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, Add(1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__CapturingLocalFunctionAcrossSectionsKernel);
 break;
 default:
 bonus = 100;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__CapturingLocalFunctionAcrossSectionsKernel + 1) = Add(2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, Add(2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__CapturingLocalFunctionAcrossSectionsKernel + 1);
 break;
 }
 
@@ -1615,10 +1615,10 @@ switch (mode)
 case 0:
 int Inner(int v) => v * 3;
 int Outer(int v) => Inner(v) + 1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__ChainedLocalFunctionAcrossSectionsKernel) = Outer(2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, Outer(2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__ChainedLocalFunctionAcrossSectionsKernel);
 break;
 default:
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__ChainedLocalFunctionAcrossSectionsKernel + 1) = Outer(5);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, Outer(5), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__ChainedLocalFunctionAcrossSectionsKernel + 1);
 break;
 }
 
@@ -3336,11 +3336,11 @@ case 0:
 switch (mode)
 {
 case 0:
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__SharedFunctionUsedAboveDeclarationKernel) = Twice(3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, Twice(3), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__SharedFunctionUsedAboveDeclarationKernel);
 int Twice(int v) => v * 2;
 break;
 default:
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__SharedFunctionUsedAboveDeclarationKernel + 1) = Twice(4);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, Twice(4), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__SharedFunctionUsedAboveDeclarationKernel + 1);
 break;
 }
 
@@ -3678,11 +3678,11 @@ switch (mode)
 {
 case 0:
 int Add(int v) => Times(v) + 1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__FunctionCallsLaterSectionFunctionKernel) = Add(1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, Add(1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__FunctionCallsLaterSectionFunctionKernel);
 break;
 default:
 int Times(int v) => v * 10;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__FunctionCallsLaterSectionFunctionKernel + 1) = Times(2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, Times(2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__FunctionCallsLaterSectionFunctionKernel + 1);
 break;
 }
 
@@ -4029,10 +4029,10 @@ switch (mode)
 {
 case 0:
 int Factorial(int n) => n <= 1 ? 1 : n * Factorial(n - 1);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__SharedRecursiveFunctionKernel) = Factorial(3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, Factorial(3), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__SharedRecursiveFunctionKernel);
 break;
 default:
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__SharedRecursiveFunctionKernel + 1) = Factorial(4);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, Factorial(4), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__SharedRecursiveFunctionKernel + 1);
 break;
 }
 

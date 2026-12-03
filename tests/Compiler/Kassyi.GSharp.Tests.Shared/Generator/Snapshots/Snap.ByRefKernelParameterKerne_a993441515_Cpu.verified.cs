@@ -2537,7 +2537,7 @@ return;
 
 case 2:
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.o[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ByRefKernelParameterKernels__SpanBarrierKernel + 2) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in sp[(__gsharp_ctx.tid + 1) % sp.Length], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ByRefKernelParameterKernels__SpanBarrierKernel + 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.o, __gsharp_ctx.tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in sp[(__gsharp_ctx.tid + 1) % sp.Length], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ByRefKernelParameterKernels__SpanBarrierKernel + 3), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ByRefKernelParameterKernels__SpanBarrierKernel + 2);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -2898,7 +2898,7 @@ return;
 
 case 1:
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.o[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ByRefKernelParameterKernels__ReadOnlySpanBarrierKernel + 1) = __gsharp_ctx.a + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in rs[(__gsharp_ctx.tid + 1) % rs.Length], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ByRefKernelParameterKernels__ReadOnlySpanBarrierKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.o, __gsharp_ctx.tid, __gsharp_ctx.a + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in rs[(__gsharp_ctx.tid + 1) % rs.Length], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ByRefKernelParameterKernels__ReadOnlySpanBarrierKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ByRefKernelParameterKernels__ReadOnlySpanBarrierKernel + 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

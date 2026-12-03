@@ -35,7 +35,7 @@ public partial class UnsupportedIntrinsicArgumentKernels
 private static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__UnsupportedIntrinsicArgumentKernels__Tick(int[] data, int slot)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref data[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Core__UnsupportedIntrinsicArgumentKernels__Tick)++;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data[slot], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Core__UnsupportedIntrinsicArgumentKernels__Tick + 1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Core__UnsupportedIntrinsicArgumentKernels__Tick + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(data, slot, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Core__UnsupportedIntrinsicArgumentKernels__Tick + 2), __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Core__UnsupportedIntrinsicArgumentKernels__Tick + 1);
 return 0;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Core__UnsupportedIntrinsicArgumentKernels__Tick = new global::Kassyi.GSharp.Core.ManagedRaceSite[]

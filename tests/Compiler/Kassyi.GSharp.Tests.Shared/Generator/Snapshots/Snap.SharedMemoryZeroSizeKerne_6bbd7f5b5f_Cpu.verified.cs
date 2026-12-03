@@ -512,7 +512,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 var empty = new global::Kassyi.GSharp.Core.SharedMemory<int>(0, 0x8e83fc80939e1014UL);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryZeroSizeKernels__ReadEmptyKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in empty[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryZeroSizeKernels__ReadEmptyKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in empty[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryZeroSizeKernels__ReadEmptyKernel + 1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryZeroSizeKernels__ReadEmptyKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

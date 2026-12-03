@@ -166,7 +166,7 @@ case 0:
 {
 int t = global::Kassyi.GSharp.Core.ThreadIndex.X;
 int[] arr = [t, 7, 3];
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__FirstClassSpanKernels__SpanReceiverKernel) = global::Kassyi.GSharp.Tests.Shared.Syntax.SpanExtensions.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__SpanExtensions__FirstTwo(arr);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, t, global::Kassyi.GSharp.Tests.Shared.Syntax.SpanExtensions.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__SpanExtensions__FirstTwo(arr), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__FirstClassSpanKernels__SpanReceiverKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

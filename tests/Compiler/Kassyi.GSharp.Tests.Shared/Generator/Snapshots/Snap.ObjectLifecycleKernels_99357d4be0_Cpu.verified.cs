@@ -209,7 +209,7 @@ int tid = global::Kassyi.GSharp.Core.BlockIndex.X * global::Kassyi.GSharp.Core.B
 if (tid < length)
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.LifecycleObjectState s = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in states[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ObjectLifecycleKernels__Kernel_uLifecycleUpdate);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref states[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ObjectLifecycleKernels__Kernel_uLifecycleUpdate + 1) = global::Kassyi.GSharp.Tests.Shared.Syntax.ObjectLifecycleKernels.TransformState(s, multiplier);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<global::Kassyi.GSharp.Tests.Shared.Syntax.LifecycleObjectState>(states, tid, global::Kassyi.GSharp.Tests.Shared.Syntax.ObjectLifecycleKernels.TransformState(s, multiplier), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__ObjectLifecycleKernels__Kernel_uLifecycleUpdate + 1);
 }
 
 __gsharp_ctx.__gsharp_state = -1;

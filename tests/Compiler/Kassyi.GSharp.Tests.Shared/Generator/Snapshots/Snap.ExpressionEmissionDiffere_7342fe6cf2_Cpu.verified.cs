@@ -501,25 +501,25 @@ return;
 int v = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__SwitchArmConversionKernel);
 int col = t * 4;
 // Col 0: int and long arms: long
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__SwitchArmConversionKernel + 1) = (v & 3) switch
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(dst, col + 0, (v & 3) switch
 {
 0 => 1,
 1 => -1,
 2 => int.MaxValue,
 _ => 2L * v
-};
+}, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__SwitchArmConversionKernel + 1);
 // Col 1: uint and int arms: long in C#, where C++ would pick unsigned int
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__SwitchArmConversionKernel + 2) = (v & 3) switch
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(dst, col + 1, (v & 3) switch
 {
 0 => 1u,
 1 => (uint)v,
 2 => -1,
 _ => v
-};
+}, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__SwitchArmConversionKernel + 2);
 // Col 2: nested switch expressions whose inner arms are short, byte and long
 short s = (short)v;
 byte b = (byte)v;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__SwitchArmConversionKernel + 3) = (v & 1) switch
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(dst, col + 2, (v & 1) switch
 {
 0 => (v & 2) switch
 {
@@ -530,38 +530,38 @@ _ => (v & 4) switch
 {
 0 => 7L,
 _ => s
-}};
+}}, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__SwitchArmConversionKernel + 3);
 // Col 3: a switch expression in an operand, whose int and long arms make the operand long
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__SwitchArmConversionKernel + 4) = 3 * ((v & 1) switch
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(dst, col + 3, 3 * ((v & 1) switch
 {
 0 => v,
 _ => long.MaxValue / 4
-});
+}), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__SwitchArmConversionKernel + 4);
 // Float columns: int, float and long arms convert to float; int and double arms to double
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref fdst[col + 0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__SwitchArmConversionKernel + 5) = (v & 3) switch
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(fdst, col + 0, (v & 3) switch
 {
 0 => 1,
 1 => 2.5f,
 2 => v,
 _ => (long)v * 3
-};
+}, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__SwitchArmConversionKernel + 5);
 double d = (v & 1) switch
 {
 0 => v,
 _ => 0.25
 };
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref fdst[col + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__SwitchArmConversionKernel + 6) = (float)d;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref fdst[col + 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__SwitchArmConversionKernel + 7) = (v & 1) switch
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(fdst, col + 2, (v & 1) switch
 {
 0 => (char)(v & 0x7F),
 _ => -0.0f
-};
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref fdst[col + 3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__SwitchArmConversionKernel + 8) = (v & 3) switch
+}, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__SwitchArmConversionKernel + 7);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(fdst, col + 3, (v & 3) switch
 {
 0 => s,
 1 => b,
 _ => float.NaN
-};
+}, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__SwitchArmConversionKernel + 8);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -955,7 +955,7 @@ double x = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in d[
 float y = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in f[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__FloatingSwitchKernel + 1);
 int col = t * 4;
 // Col 0: double constants, special values included
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__FloatingSwitchKernel + 2) = x switch
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(dst, col + 0, x switch
 {
 0.5 => 1,
 1.5 => 2,
@@ -966,9 +966,9 @@ double.NegativeInfinity => 6,
 double.MaxValue => 7,
 double.Epsilon => 8,
 _ => 0
-};
+}, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__FloatingSwitchKernel + 2);
 // Col 1: float constants, without a NaN arm (NaN takes the discard)
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__FloatingSwitchKernel + 3) = y switch
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(dst, col + 1, y switch
 {
 0.5f => 1,
 -2.5f => 2,
@@ -976,7 +976,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col
 float.PositiveInfinity => 4,
 float.MinValue => 5,
 _ => 0
-};
+}, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__FloatingSwitchKernel + 3);
 // Col 2: the governing expression is evaluated once
 double g = x;
 int matched = (g += 1.0) switch
@@ -988,7 +988,7 @@ _ => 40
 };
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__FloatingSwitchKernel + 4) = matched + (g == x + 1.0 ? 100 : 0);
 // Col 3: floating switch expressions nested in each other, with float NaN arms
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__FloatingSwitchKernel + 5) = x switch
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(dst, col + 3, x switch
 {
 0.5 => y switch
 {
@@ -1000,7 +1000,7 @@ _ => y switch
 0f => 13,
 float.NaN => 14,
 _ => 15
-}};
+}}, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__FloatingSwitchKernel + 5);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -1398,7 +1398,7 @@ int? r = (v & 3) switch
 2 => (short)v,
 _ => default
 };
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullableSwitchKernel + 1) = r ?? -1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(dst, col + 0, r ?? -1, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullableSwitchKernel + 1);
 // Col 1: a Nullable<int> input with a null arm
 int? m = default;
 if ((v & 4) != 0)
@@ -1406,13 +1406,13 @@ if ((v & 4) != 0)
 m = v & 3;
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullableSwitchKernel + 2) = m switch
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(dst, col + 1, m switch
 {
 1 => 10,
 null => 20,
 3 => 30,
 _ => 40
-};
+}, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullableSwitchKernel + 2);
 // Col 2: a Nullable<double> input with NaN, zero and null arms
 double? x = default;
 if ((v & 1) != 0)
@@ -1420,21 +1420,21 @@ if ((v & 1) != 0)
 x = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in d[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullableSwitchKernel + 3);
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullableSwitchKernel + 4) = x switch
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(dst, col + 2, x switch
 {
 double.NaN => 1,
 0.0 => 2,
 null => 3,
 0.5 => 4,
 _ => 5
-};
+}, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullableSwitchKernel + 4);
 // Col 3: an array arm and a null arm
 int[]? picked = (v & 8) switch
 {
 0 => a,
 _ => null
 };
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullableSwitchKernel + 5) = picked == null ? -1 : global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in picked[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullableSwitchKernel + 6);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(dst, col + 3, picked == null ? -1 : global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in picked[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullableSwitchKernel + 6), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullableSwitchKernel + 5);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -1821,7 +1821,7 @@ return;
 
 int col = t * 4;
 // Col 0: ! on an element access, a member access and an argument
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullForgivingAndArrayCoalesceKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a![t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullForgivingAndArrayCoalesceKernel + 1) + a!.Length * 1000 + global::Kassyi.GSharp.Tests.Shared.Differential.ExpressionEmissionDifferentialKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__ElementOf(b!, t);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(dst, col + 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a![t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullForgivingAndArrayCoalesceKernel + 1) + a!.Length * 1000 + global::Kassyi.GSharp.Tests.Shared.Differential.ExpressionEmissionDifferentialKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__ElementOf(b!, t), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullForgivingAndArrayCoalesceKernel);
 // Col 1: ?? on arrays evaluates its right side only when the left side is null
 int[]? pick = default;
 if ((global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullForgivingAndArrayCoalesceKernel + 2) & 1) == 0)
@@ -1831,7 +1831,7 @@ pick = a;
 
 int rightCount = 0;
 int[] chosen = pick ?? (rightCount++ >= 0 ? b : a);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullForgivingAndArrayCoalesceKernel + 3) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in chosen[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullForgivingAndArrayCoalesceKernel + 4) + rightCount * 1000;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(dst, col + 1, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in chosen[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullForgivingAndArrayCoalesceKernel + 4) + rightCount * 1000, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullForgivingAndArrayCoalesceKernel + 3);
 // Col 2: ??= on an array local assigns only while it is null
 int[]? target = default;
 if ((global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullForgivingAndArrayCoalesceKernel + 5) & 2) != 0)
@@ -1842,7 +1842,7 @@ target = b;
 int assignCount = 0;
 target ??= assignCount++ >= 0 ? a : b;
 target ??= assignCount++ >= 0 ? b : a;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullForgivingAndArrayCoalesceKernel + 6) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in target[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullForgivingAndArrayCoalesceKernel + 7) + assignCount * 1000;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(dst, col + 2, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in target[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullForgivingAndArrayCoalesceKernel + 7) + assignCount * 1000, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullForgivingAndArrayCoalesceKernel + 6);
 // Col 3: ?? in a member access and an element access, and the value of ??=
 int[]? other = default;
 if ((global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullForgivingAndArrayCoalesceKernel + 8) & 4) != 0)
@@ -1851,7 +1851,7 @@ other = a;
 }
 
 int[] assigned = other ??= b;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullForgivingAndArrayCoalesceKernel + 9) = (pick ?? b).Length + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in (pick ?? b)[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullForgivingAndArrayCoalesceKernel + 10) * 10 + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in assigned[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullForgivingAndArrayCoalesceKernel + 11) * 100;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(dst, col + 3, (pick ?? b).Length + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in (pick ?? b)[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullForgivingAndArrayCoalesceKernel + 10) * 10 + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in assigned[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullForgivingAndArrayCoalesceKernel + 11) * 100, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__NullForgivingAndArrayCoalesceKernel + 9);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -2266,16 +2266,13 @@ v,
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__ImplicitArgumentConversionKernel + 2) = v2.X + v2.Y;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__ImplicitArgumentConversionKernel + 3) = v3.X * 0.5f + v3.Y + v3.Z;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__ImplicitArgumentConversionKernel + 4) = v4.X + v4.Y + v4.Z + v4.W;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__ImplicitArgumentConversionKernel + 5) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in w[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__ImplicitArgumentConversionKernel + 6) - global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in w[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__ImplicitArgumentConversionKernel + 7);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(dst, col + 3, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in w[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__ImplicitArgumentConversionKernel + 6) - global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in w[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__ImplicitArgumentConversionKernel + 7), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__ImplicitArgumentConversionKernel + 5);
 double? nd = new double? (v);
 double? nl = new double? (l);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref ddst[col + 0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__ImplicitArgumentConversionKernel + 8) = nd.Value;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref ddst[col + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__ImplicitArgumentConversionKernel + 9) = nl.Value;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref ddst[col + 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__ImplicitArgumentConversionKernel + 10) = new global::System.Numerics.Vector2(l, v).X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref ddst[col + 3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__ImplicitArgumentConversionKernel + 11) = new global::System.Numerics.Vector3(v)
-{
-Y = l
-}.Y;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<double>(ddst, col + 0, nd.Value, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__ImplicitArgumentConversionKernel + 8);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<double>(ddst, col + 1, nl.Value, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__ImplicitArgumentConversionKernel + 9);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<double>(ddst, col + 2, new global::System.Numerics.Vector2(l, v).X, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__ImplicitArgumentConversionKernel + 10);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<double>(ddst, col + 3, new global::System.Numerics.Vector3(v) { Y = l }.Y, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ExpressionEmissionDifferentialKernels__ImplicitArgumentConversionKernel + 11);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

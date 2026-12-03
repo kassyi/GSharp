@@ -158,7 +158,7 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref c[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Runtime__PtxEngineExperimentKernels__AddKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Runtime__PtxEngineExperimentKernels__AddKernel + 1) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Runtime__PtxEngineExperimentKernels__AddKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(c, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Runtime__PtxEngineExperimentKernels__AddKernel + 1) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Runtime__PtxEngineExperimentKernels__AddKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Runtime__PtxEngineExperimentKernels__AddKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

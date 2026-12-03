@@ -343,7 +343,7 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__DeviceFunctionEarlyNullCheckKernels__DirectKernel) = global::Kassyi.GSharp.Tests.Shared.Core.DeviceFunctionEarlyNullCheckKernels.ProbeDirect(input!);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, global::Kassyi.GSharp.Tests.Shared.Core.DeviceFunctionEarlyNullCheckKernels.ProbeDirect(input!), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__DeviceFunctionEarlyNullCheckKernels__DirectKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -656,7 +656,7 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__DeviceFunctionEarlyNullCheckKernels__NestedCallerKernel) = global::Kassyi.GSharp.Tests.Shared.Core.DeviceFunctionEarlyNullCheckKernels.OuterCaller(input);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, global::Kassyi.GSharp.Tests.Shared.Core.DeviceFunctionEarlyNullCheckKernels.OuterCaller(input), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__DeviceFunctionEarlyNullCheckKernels__NestedCallerKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -994,7 +994,7 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__DeviceFunctionEarlyNullCheckKernels__StructFieldKernel) = global::Kassyi.GSharp.Tests.Shared.Core.DeviceFunctionEarlyNullCheckKernels.ProbeStruct(bag);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, 0, global::Kassyi.GSharp.Tests.Shared.Core.DeviceFunctionEarlyNullCheckKernels.ProbeStruct(bag), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__DeviceFunctionEarlyNullCheckKernels__StructFieldKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

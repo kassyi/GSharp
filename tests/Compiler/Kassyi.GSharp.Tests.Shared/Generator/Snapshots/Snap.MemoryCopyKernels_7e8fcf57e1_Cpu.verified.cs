@@ -164,7 +164,7 @@ case 0:
 var idx = global::Kassyi.GSharp.Core.BlockIndex.X * global::Kassyi.GSharp.Core.BlockDimension.X + global::Kassyi.GSharp.Core.ThreadIndex.X;
 if (idx < n)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[idx], __gsharp_race_first_site_sm_Henicos__Benchmarks__ComputeBenchmarks__MemoryCopyKernels__MemoryCopyKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in src[idx], __gsharp_race_first_site_sm_Henicos__Benchmarks__ComputeBenchmarks__MemoryCopyKernels__MemoryCopyKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(dst, idx, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in src[idx], __gsharp_race_first_site_sm_Henicos__Benchmarks__ComputeBenchmarks__MemoryCopyKernels__MemoryCopyKernel + 1), __gsharp_race_first_site_sm_Henicos__Benchmarks__ComputeBenchmarks__MemoryCopyKernels__MemoryCopyKernel);
 }
 
 __gsharp_ctx.__gsharp_state = -1;

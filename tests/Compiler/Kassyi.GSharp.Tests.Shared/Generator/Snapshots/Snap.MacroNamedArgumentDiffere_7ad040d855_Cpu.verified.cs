@@ -621,7 +621,7 @@ uint __gsharp_gsl_s_0 = global::Kassyi.GSharp.Core.ManagedGpuContext.GridStrideS
 for (uint __gsharp_gsl_0 = global::Kassyi.GSharp.Core.ManagedGpuContext.GridStrideStart(); __gsharp_gsl_0 < __gsharp_gsl_n_0; __gsharp_gsl_0 += __gsharp_gsl_s_0)
 {
 int __gsharp_unroll_0 = (int)__gsharp_gsl_0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[__gsharp_unroll_0 * 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MacroNamedArgumentDifferentialKernels__GridStrideLoopNamedArgumentsKernel) = (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in xs[__gsharp_unroll_0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MacroNamedArgumentDifferentialKernels__GridStrideLoopNamedArgumentsKernel + 1) & 0xFFFF) * 3 + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, __gsharp_unroll_0 * 2, (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in xs[__gsharp_unroll_0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MacroNamedArgumentDifferentialKernels__GridStrideLoopNamedArgumentsKernel + 1) & 0xFFFF) * 3 + 1, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MacroNamedArgumentDifferentialKernels__GridStrideLoopNamedArgumentsKernel);
 }
 }
 
@@ -632,7 +632,7 @@ uint __gsharp_gsl_s_1 = global::Kassyi.GSharp.Core.ManagedGpuContext.GridStrideS
 for (uint __gsharp_gsl_1 = global::Kassyi.GSharp.Core.ManagedGpuContext.GridStrideStart(); __gsharp_gsl_1 < __gsharp_gsl_n_1; __gsharp_gsl_1 += __gsharp_gsl_s_1)
 {
 int __gsharp_unroll_1 = (int)__gsharp_gsl_1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[(__gsharp_unroll_1 * 2) + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MacroNamedArgumentDifferentialKernels__GridStrideLoopNamedArgumentsKernel + 2) = (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in xs[__gsharp_unroll_1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MacroNamedArgumentDifferentialKernels__GridStrideLoopNamedArgumentsKernel + 3) & 0xFFFF) + offset;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, (__gsharp_unroll_1 * 2) + 1, (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in xs[__gsharp_unroll_1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MacroNamedArgumentDifferentialKernels__GridStrideLoopNamedArgumentsKernel + 3) & 0xFFFF) + offset, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__MacroNamedArgumentDifferentialKernels__GridStrideLoopNamedArgumentsKernel + 2);
 }
 }
 

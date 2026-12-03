@@ -282,7 +282,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[v + 3
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[v + 40], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__IntegerSemanticsKernels__IntOperators + 40) = global::Kassyi.GSharp.Tests.Shared.Syntax.IntegerSemanticsKernels.ShiftedConstant << 33;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[v + 41], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__IntegerSemanticsKernels__IntOperators + 41) = -8 >>> 1;
 // Roslyn folds int.MinValue % -1 to 0; C++ leaves it undefined (x86 traps)
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[v + 42], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__IntegerSemanticsKernels__IntOperators + 42) = int.MinValue % -1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, v + 42, int.MinValue % -1, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__IntegerSemanticsKernels__IntOperators + 42);
 // A target whose evaluation writes something (k++) is evaluated once
 int k = v + 43;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref o[k++], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__IntegerSemanticsKernels__IntOperators + 43) += a;
@@ -391,7 +391,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[v + 3
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[v + 31], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__IntegerSemanticsKernels__LongOperators + 31) = 1L << 64;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[v + 32], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__IntegerSemanticsKernels__LongOperators + 32) = (long)global::Kassyi.GSharp.Tests.Shared.Syntax.IntegerSemanticsKernels.ShiftedConstant << 64;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[v + 33], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__IntegerSemanticsKernels__LongOperators + 33) = -8L >>> 1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[v + 34], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__IntegerSemanticsKernels__LongOperators + 34) = long.MinValue % -1L;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<long>(o, v + 34, long.MinValue % -1L, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__IntegerSemanticsKernels__LongOperators + 34);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__IntegerSemanticsKernels__LongOperators = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {

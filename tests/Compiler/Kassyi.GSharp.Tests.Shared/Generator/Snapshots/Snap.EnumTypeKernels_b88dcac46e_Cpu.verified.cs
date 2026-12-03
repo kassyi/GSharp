@@ -196,7 +196,7 @@ global::Kassyi.GSharp.Tests.Shared.Syntax.PacketColor localColor = item.Color;
 global::Kassyi.GSharp.Tests.Shared.Syntax.PacketFlags localFlags = item.Flags;
 if ((localFlags & global::Kassyi.GSharp.Tests.Shared.Syntax.PacketFlags.Active) != global::Kassyi.GSharp.Tests.Shared.Syntax.PacketFlags.None)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EnumTypeKernels__EvaluatePacketsKernel + 1) = global::Kassyi.GSharp.Tests.Shared.Syntax.EnumTypeKernels.ScoreColor(localColor) + (localColor == bonusColor ? 100 : 0) + item.Payload;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, tid, global::Kassyi.GSharp.Tests.Shared.Syntax.EnumTypeKernels.ScoreColor(localColor) + (localColor == bonusColor ? 100 : 0) + item.Payload, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EnumTypeKernels__EvaluatePacketsKernel + 1);
 }
 else
 {

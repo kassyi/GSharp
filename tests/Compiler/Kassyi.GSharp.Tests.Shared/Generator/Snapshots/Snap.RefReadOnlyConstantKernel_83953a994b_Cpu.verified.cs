@@ -192,7 +192,7 @@ const int localConstant = 3;
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 #pragma warning disable CS9193 // A constant is passed to the ref readonly parameter on purpose
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__RefReadOnlyConstantKernels__ConstantLocalToRefReadOnlyKernel) = global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__RefReadOnlyConstantKernels__ReadOnlyId(localConstant);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, tid, global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__RefReadOnlyConstantKernels__ReadOnlyId(localConstant), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__RefReadOnlyConstantKernels__ConstantLocalToRefReadOnlyKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -502,7 +502,7 @@ case 0:
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 #pragma warning disable CS9193 // A constant is passed to the ref readonly parameter on purpose
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref r[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__RefReadOnlyConstantKernels__ConstantFieldToRefReadOnlyKernel) = global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__RefReadOnlyConstantKernels__ReadOnlyId(global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.FieldConstant);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(r, tid, global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__RefReadOnlyConstantKernels__ReadOnlyId(global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.FieldConstant), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__RefReadOnlyConstantKernels__ConstantFieldToRefReadOnlyKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

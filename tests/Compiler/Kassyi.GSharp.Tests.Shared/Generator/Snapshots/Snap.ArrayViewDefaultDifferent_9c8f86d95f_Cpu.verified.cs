@@ -193,7 +193,7 @@ global::System.ArraySegment<int> t = global::Kassyi.GSharp.Core.ManagedGpuContex
 // The native path runs on after the failed Slice (#1714 (the native CPU path keeps running a thread after a
 // failed C# check)) and does not check the index yet (#718 (array and span bounds are not checked as in C#)),
 // so t[0] of the empty view it returns would read address 0 and end the test host
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ArrayViewDefaultDifferentialKernels__SegmentSliceKernel + 3) = 100 + t.Count * 10 + (t.Count > 0 ? t[0] : 0);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(dst, 1, 100 + t.Count * 10 + (t.Count > 0 ? t[0] : 0), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ArrayViewDefaultDifferentialKernels__SegmentSliceKernel + 3);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -570,7 +570,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[0],
 
 s.CopyTo(target);
 #pragma warning restore CS8604
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ArrayViewDefaultDifferentialKernels__SegmentCopyToKernel + 3) = 100 + s.Count;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(dst, 1, 100 + s.Count, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ArrayViewDefaultDifferentialKernels__SegmentCopyToKernel + 3);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -959,7 +959,7 @@ d = destination;
 
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ArrayViewDefaultDifferentialKernels__SegmentCopyToSegmentKernel + 2) = 1;
 s.CopyTo(d);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ArrayViewDefaultDifferentialKernels__SegmentCopyToSegmentKernel + 3) = 100 + s.Count;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(dst, 1, 100 + s.Count, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ArrayViewDefaultDifferentialKernels__SegmentCopyToSegmentKernel + 3);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -1705,7 +1705,7 @@ case 0:
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ArrayViewDefaultDifferentialKernels__NullableImmutableKernel) = 1;
 // s.Value.Length reads the length of the view, not a member function of a user struct
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ArrayViewDefaultDifferentialKernels__NullableImmutableKernel + 1) = s.HasValue ? 10 + s.Value.Length : 2;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(dst, 1, s.HasValue ? 10 + s.Value.Length : 2, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ArrayViewDefaultDifferentialKernels__NullableImmutableKernel + 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -2042,7 +2042,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ArrayViewDefaultDifferentialKernels__NullableImmutableHasValueKernel) = 1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ArrayViewDefaultDifferentialKernels__NullableImmutableHasValueKernel + 1) = s.HasValue ? 10 : 2;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(dst, 1, s.HasValue ? 10 : 2, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__ArrayViewDefaultDifferentialKernels__NullableImmutableHasValueKernel + 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

@@ -3787,7 +3787,7 @@ int s = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in sel[t
 float fv = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in fa[t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__SwitchDifferentialKernels__SwitchExpressionFloatSpecialKernel + 1);
 int col = t * 2;
 // Col 0: switch expression returning IEEE-754 special float bit patterns (+0.0f vs -0.0f, NaN, +/-Infinity)
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__SwitchDifferentialKernels__SwitchExpressionFloatSpecialKernel + 2) = (s & 7) switch
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(dst, col + 0, (s & 7) switch
 {
 0 => 0.0f,
 1 => -0.0f,
@@ -3797,7 +3797,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col
 5 => -1.5f,
 6 => 42.25f,
 _ => fv
-};
+}, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__SwitchDifferentialKernels__SwitchExpressionFloatSpecialKernel + 2);
 // Col 1: nested ternary with NaN comparisons (<, <=, >, >=, ==, !=)
 // In IEEE-754 / C#, any relational comparison (<, <=, >, >=, ==) with NaN is false, and != is true.
 float probe = (s & 3) == 0 ? float.NaN : fv;
@@ -4203,15 +4203,15 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col
 // Col 2: ref ternary as assignment target and compound assignment target
 int leftSlot = (x & 0xFF) + 1;
 int rightSlot = (y & 0xFF) + 2;
-((z & 1) == 0 ? ref leftSlot : ref rightSlot) = 50;
-((z & 2) == 0 ? ref leftSlot : ref rightSlot) += 7;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__SwitchDifferentialKernels__TernaryNestedAndRefKernel + 5) = leftSlot * 1000 + rightSlot;
+(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref ((z & 1) == 0 ? ref leftSlot : ref rightSlot), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__SwitchDifferentialKernels__TernaryNestedAndRefKernel + 5)) = 50;
+(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref ((z & 2) == 0 ? ref leftSlot : ref rightSlot), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__SwitchDifferentialKernels__TernaryNestedAndRefKernel + 6)) += 7;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__SwitchDifferentialKernels__TernaryNestedAndRefKernel + 7) = leftSlot * 1000 + rightSlot;
 // Col 3: ref ternary where RHS mutates variable read by LHS condition (C# evaluates LHS ref first)
 int p = (x & 1) == 0 ? 1 : -1;
 int slotA = 10;
 int slotB = 20;
-(p > 0 ? ref slotA : ref slotB) = (p = -1) + 100;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__SwitchDifferentialKernels__TernaryNestedAndRefKernel + 6) = slotA * 1000 + slotB + p;
+(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref (p > 0 ? ref slotA : ref slotB), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__SwitchDifferentialKernels__TernaryNestedAndRefKernel + 8)) = (p = -1) + 100;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__SwitchDifferentialKernels__TernaryNestedAndRefKernel + 9) = slotA * 1000 + slotB + p;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -4225,7 +4225,10 @@ new global::Kassyi.GSharp.Core.ManagedRaceSite("SwitchDifferentialKernels.cs", 6
 new global::Kassyi.GSharp.Core.ManagedRaceSite("SwitchDifferentialKernels.cs", 679, 17, "TernaryNestedAndRefKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 new global::Kassyi.GSharp.Core.ManagedRaceSite("SwitchDifferentialKernels.cs", 691, 9, "TernaryNestedAndRefKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
 new global::Kassyi.GSharp.Core.ManagedRaceSite("SwitchDifferentialKernels.cs", 699, 9, "TernaryNestedAndRefKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SwitchDifferentialKernels.cs", 704, 10, "TernaryNestedAndRefKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SwitchDifferentialKernels.cs", 705, 10, "TernaryNestedAndRefKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
 new global::Kassyi.GSharp.Core.ManagedRaceSite("SwitchDifferentialKernels.cs", 706, 9, "TernaryNestedAndRefKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SwitchDifferentialKernels.cs", 712, 10, "TernaryNestedAndRefKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
 new global::Kassyi.GSharp.Core.ManagedRaceSite("SwitchDifferentialKernels.cs", 713, 9, "TernaryNestedAndRefKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__SwitchDifferentialKernels__TernaryNestedAndRefKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__SwitchDifferentialKernels__TernaryNestedAndRefKernel);
@@ -5054,7 +5057,7 @@ int? target = (v & 1) == 0 ? new int? () : new int? (77);
 int assignTouches = 0;
 target ??= (++assignTouches) * 10 + (w & 0xF);
 target ??= (++assignTouches) * 100;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst[col + 2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__SwitchDifferentialKernels__NullCoalesceAndNullCheckMatchingKernel + 4) = (target ?? -1) + assignTouches * 1000;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(dst, col + 2, (target ?? -1) + assignTouches * 1000, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__SwitchDifferentialKernels__NullCoalesceAndNullCheckMatchingKernel + 4);
 // Col 3: array and non-empty stackalloc span null checks (is null, is not null, == null, != null)
 global::System.Span<int> nonEmptySpan = stackalloc int[2];
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref nonEmptySpan[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__SwitchDifferentialKernels__NullCoalesceAndNullCheckMatchingKernel + 5) = v;

@@ -158,7 +158,7 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref c[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Generator__SourceGeneratorTestKernels__MyTestKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Generator__SourceGeneratorTestKernels__MyTestKernel + 1) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Generator__SourceGeneratorTestKernels__MyTestKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(c, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Generator__SourceGeneratorTestKernels__MyTestKernel + 1) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Generator__SourceGeneratorTestKernels__MyTestKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Generator__SourceGeneratorTestKernels__MyTestKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

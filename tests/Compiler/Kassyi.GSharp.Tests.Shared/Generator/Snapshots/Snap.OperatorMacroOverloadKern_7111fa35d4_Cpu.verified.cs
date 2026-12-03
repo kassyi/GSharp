@@ -283,7 +283,7 @@ public partial class ConstantShrOps
 public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__ConstantShrOps__Shr_o0(uint[] result, uint[] value, byte shift)
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ConstantShrOps__Shr_o0) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in value[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ConstantShrOps__Shr_o0 + 1) + 1000u;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(result, tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in value[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ConstantShrOps__Shr_o0 + 1) + 1000u, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ConstantShrOps__Shr_o0);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__ConstantShrOps__Shr_o0 = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
@@ -296,7 +296,7 @@ private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tes
 public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__ConstantShrOps__Shr_o1(uint[] result, uint[] value, long shift)
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ConstantShrOps__Shr_o1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in value[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ConstantShrOps__Shr_o1 + 1) >> (int)shift;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(result, tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in value[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ConstantShrOps__Shr_o1 + 1) >> (int)shift, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ConstantShrOps__Shr_o1);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__ConstantShrOps__Shr_o1 = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
@@ -325,7 +325,7 @@ public partial class CtxOps
 public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__CtxOps__Add_o0(uint[] result, uint[] left, uint[] right)
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__CtxOps__Add_o0) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in left[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__CtxOps__Add_o0 + 1) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in right[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__CtxOps__Add_o0 + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(result, tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in left[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__CtxOps__Add_o0 + 1) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in right[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__CtxOps__Add_o0 + 2), __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__CtxOps__Add_o0);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__CtxOps__Add_o0 = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
@@ -339,7 +339,7 @@ private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tes
 public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__CtxOps__Add_o1(ref global::Kassyi.GSharp.Tests.Shared.Syntax.ShiftCtx ctx, global::Kassyi.GSharp.Tests.Shared.Syntax.CtxRef result, global::Kassyi.GSharp.Tests.Shared.Syntax.CtxRef left, global::Kassyi.GSharp.Tests.Shared.Syntax.CtxRef right)
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result.Data[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__CtxOps__Add_o1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in left.Data[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__CtxOps__Add_o1 + 1) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in right.Data[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__CtxOps__Add_o1 + 2) + (uint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ctx.Bias, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__CtxOps__Add_o1 + 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(result.Data, tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in left.Data[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__CtxOps__Add_o1 + 1) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in right.Data[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__CtxOps__Add_o1 + 2) + (uint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ctx.Bias, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__CtxOps__Add_o1 + 3), __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__CtxOps__Add_o1);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__CtxOps__Add_o1 = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
@@ -3097,7 +3097,7 @@ public partial class PickOps
 public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__PickOps__Add_o0(uint[] result, uint[] left, uint[] right)
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__PickOps__Add_o0) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in left[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__PickOps__Add_o0 + 1) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in right[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__PickOps__Add_o0 + 2) + global::Kassyi.GSharp.Tests.Shared.Syntax.PickOps.ArrayOverloadAdds;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(result, tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in left[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__PickOps__Add_o0 + 1) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in right[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__PickOps__Add_o0 + 2) + global::Kassyi.GSharp.Tests.Shared.Syntax.PickOps.ArrayOverloadAdds, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__PickOps__Add_o0);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__PickOps__Add_o0 = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
@@ -3111,7 +3111,7 @@ private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tes
 public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__PickOps__Add_o1(global::Kassyi.GSharp.Tests.Shared.Syntax.PickRef result, global::Kassyi.GSharp.Tests.Shared.Syntax.PickRef left, global::Kassyi.GSharp.Tests.Shared.Syntax.PickRef right)
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result.Data[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__PickOps__Add_o1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in left.Data[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__PickOps__Add_o1 + 1) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in right.Data[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__PickOps__Add_o1 + 2) + global::Kassyi.GSharp.Tests.Shared.Syntax.PickOps.ExactOverloadAdds;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(result.Data, tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in left.Data[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__PickOps__Add_o1 + 1) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in right.Data[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__PickOps__Add_o1 + 2) + global::Kassyi.GSharp.Tests.Shared.Syntax.PickOps.ExactOverloadAdds, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__PickOps__Add_o1);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__PickOps__Add_o1 = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
@@ -3141,7 +3141,7 @@ public partial class ReversedShiftOps
 public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__ReversedShiftOps__Shift_o0(ref global::Kassyi.GSharp.Tests.Shared.Syntax.ShiftCtx ctx, uint[] result, uint[] value, int shift)
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ReversedShiftOps__Shift_o0) = (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in value[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ReversedShiftOps__Shift_o0 + 1) << shift) + (uint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ctx.Bias, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ReversedShiftOps__Shift_o0 + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(result, tid, (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in value[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ReversedShiftOps__Shift_o0 + 1) << shift) + (uint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ctx.Bias, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ReversedShiftOps__Shift_o0 + 2), __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ReversedShiftOps__Shift_o0);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__ReversedShiftOps__Shift_o0 = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
@@ -3171,7 +3171,7 @@ public partial class ShiftOps
 public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__ShiftOps__Shift_o1(ref global::Kassyi.GSharp.Tests.Shared.Syntax.ShiftCtx ctx, uint[] result, uint[] value, int shift)
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ShiftOps__Shift_o1) = (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in value[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ShiftOps__Shift_o1 + 1) << shift) + (uint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ctx.Bias, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ShiftOps__Shift_o1 + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(result, tid, (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in value[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ShiftOps__Shift_o1 + 1) << shift) + (uint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ctx.Bias, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ShiftOps__Shift_o1 + 2), __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ShiftOps__Shift_o1);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__ShiftOps__Shift_o1 = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
@@ -3201,7 +3201,7 @@ public partial class ShrOps
 public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__ShrOps__Shr_o0(uint[] result, uint[] value, float shift)
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ShrOps__Shr_o0) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in value[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ShrOps__Shr_o0 + 1) + 1000u;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(result, tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in value[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ShrOps__Shr_o0 + 1) + 1000u, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ShrOps__Shr_o0);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__ShrOps__Shr_o0 = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
@@ -3214,7 +3214,7 @@ private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tes
 public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__ShrOps__Shr_o1(uint[] result, uint[] value, long shift)
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ShrOps__Shr_o1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in value[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ShrOps__Shr_o1 + 1) >> (int)shift;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(result, tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in value[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ShrOps__Shr_o1 + 1) >> (int)shift, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__ShrOps__Shr_o1);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__ShrOps__Shr_o1 = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
@@ -3243,7 +3243,7 @@ public partial class SubOps
 public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__SubOps__Sub_o0(global::Kassyi.GSharp.Tests.Shared.Syntax.SubRef result, in global::Kassyi.GSharp.Tests.Shared.Syntax.SubRef left, global::Kassyi.GSharp.Tests.Shared.Syntax.SubRef right)
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result.Data[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__SubOps__Sub_o0) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in left.Data, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__SubOps__Sub_o0 + 2)[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__SubOps__Sub_o0 + 1) - global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in right.Data[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__SubOps__Sub_o0 + 3) + 1000u;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(result.Data, tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in left.Data, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__SubOps__Sub_o0 + 2)[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__SubOps__Sub_o0 + 1) - global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in right.Data[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__SubOps__Sub_o0 + 3) + 1000u, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__SubOps__Sub_o0);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__SubOps__Sub_o0 = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
@@ -3258,7 +3258,7 @@ private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tes
 public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__SubOps__Sub_o1(global::Kassyi.GSharp.Tests.Shared.Syntax.SubRef result, global::Kassyi.GSharp.Tests.Shared.Syntax.SubRef left, global::Kassyi.GSharp.Tests.Shared.Syntax.SubRef right)
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result.Data[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__SubOps__Sub_o1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in left.Data[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__SubOps__Sub_o1 + 1) - global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in right.Data[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__SubOps__Sub_o1 + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(result.Data, tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in left.Data[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__SubOps__Sub_o1 + 1) - global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in right.Data[tid], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__SubOps__Sub_o1 + 2), __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__SubOps__Sub_o1);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__SubOps__Sub_o1 = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
