@@ -1616,6 +1616,10 @@
 - {file: "TestCases/Generators/DeviceImportStructsLibrary.cs", method: "LibStructs.GridTouch", node: "expression", reason: "UnsupportedOperation", operation: "DelegateCreation", syntax: "SimpleLambdaExpression", count: 1}
 - {file: "TestCases/Generators/DeviceThrowConsumer.cs", method: "ThrowImportKernels.CheckKernel", node: "expression", reason: "Invalid", operation: "Invalid", syntax: "InvocationExpression", count: 1}
 - {file: "TestCases/Generators/DeviceThrowLibrary.cs", method: "LibThrow.Check", node: "statement", reason: "UnsupportedOperation", operation: "Throw", syntax: "ThrowStatement", count: 1}
+- {file: "TestCases/Generators/ExtensionBlockImportConsumer.cs", method: "ImportKernels.ImportKernel", node: "expression", reason: "Invalid", operation: "Invalid", syntax: "InvocationExpression", count: 5}
+- {file: "TestCases/Generators/ExtensionBlockUnsupportedMembers.cs", method: ".Count", node: "expression", reason: "UnsupportedShape", operation: "ParameterReference", syntax: "IdentifierName", count: 1}
+- {file: "TestCases/Generators/ExtensionBlockUnsupportedMembers.cs", method: ".Doubled", node: "expression", reason: "UnsupportedShape", operation: "ParameterReference", syntax: "IdentifierName", count: 1}
+- {file: "TestCases/Generators/ExtensionBlockUnsupportedMembers.cs", method: ".Sum", node: "expression", reason: "UnsupportedShape", operation: "ParameterReference", syntax: "IdentifierName", count: 2}
 - {file: "TestCases/Generators/FailedStructApp.cs", method: "HoldKernels.HoldKernel", node: "expression", reason: "Invalid", operation: "Invalid", syntax: "InvocationExpression", count: 1}
 - {file: "TestCases/Generators/FailedStructLibraryB.cs", method: "LibB.Hold", node: "expression", reason: "Invalid", operation: "Binary", syntax: "AddExpression", count: 1}
 - {file: "TestCases/Generators/FailedStructLibraryB.cs", method: "LibB.Hold", node: "expression", reason: "Invalid", operation: "Invalid", syntax: "ObjectCreationExpression", count: 1}
