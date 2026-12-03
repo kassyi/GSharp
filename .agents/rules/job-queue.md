@@ -18,13 +18,14 @@ node scripts/human/job-queue.js status [<id>]               # the jobs ahead and
 
 - `--gpu` for every test run that uses the GPU (a CUDA test project, `just test`), mutant and name-filtered runs
   included. `run --gpu` refuses a command outside the share language at once (exit 2, nothing queued) and prints the
-  form it accepts, which selects no test the command would not. When it prints `No accepted form` and a reason, rewrite
-  the filter into the share language yourself, or use `--gpu-exclusive`. Use `--gpu-exclusive` only when the command
-  cannot be said in the language, or for a benchmark, `just test-category` or a timing measurement. Never add
-  `--gpu-exclusive` to be safe: it holds the GPU from every other job. A CPU suite under `--gpu` keeps the GPU from the
-  jobs that need it. `just fuzz-diff` and `fuzz-differential.js` take the GPU lock themselves: queue them without
-  `--gpu`. `just long-checks` (`scripts/human/long-checks.js`) is a slot-free orchestrator that queues each step through
-  `job-queue.js` itself: run it directly without wrapping it in `run`.
+  form it accepts, which selects no test the command would not. When it prints `No accepted form` and a reason, queue
+  the command with `--gpu-exclusive`, or change it into one of the documented shared forms (the `just test` filter, a
+  name filter, or the leading name group); do not reshape a filter by hand to fit. Also use `--gpu-exclusive` for a
+  benchmark, `just test-category` or a timing measurement. Never add `--gpu-exclusive` to be safe: it holds the GPU from
+  every other job. A CPU suite under `--gpu` keeps the GPU from the jobs that need it. `just fuzz-diff` and
+  `fuzz-differential.js` take the GPU lock themselves: queue them without `--gpu`. `just long-checks`
+  (`scripts/human/long-checks.js`) is a slot-free orchestrator that queues each step through `job-queue.js` itself: run
+  it directly without wrapping it in `run`.
 - Whether a `--gpu` run shares the GPU or uses it alone is decided for it: only a test run whose filter excludes Stress,
   Benchmark and GpuTrap (as `just test` does; one leading name group `(Name~A|Name~B)&...` is allowed) may share; a
   filter that names tests alone shares only when `--list-tests` finds none of them. `--gpu-exclusive` asks for the GPU

@@ -464,9 +464,16 @@ function checkFixedNegatives(assert: AssertModule): void {
     "node mutate unknown phase",
     "B2/F2: pwsh colon arg injecting --filter",
     "F3: just recipe with --filter arg",
+    "B2: Category=Stress outside filter",
+    "duplicate -c and --configuration",
+    "duplicate project",
+    "percent var",
+    "just with flag",
   ]);
+  const seenLabels = new Set<string>();
 
   const assertRefusalExampleAccepted = (label: string, command: string, shell: ShellName): void => {
+    seenLabels.add(label);
     const refusal = formatOutsideLanguageRefusal(command, shell);
     const acceptedLine = refusal.split("\n").find((line) => line.startsWith("Accepted form: "));
     const noFormLine = refusal.split("\n").find((line) => line.startsWith("No accepted form: "));
@@ -540,6 +547,9 @@ ${refusal}`,
   for (const [label, command, shell] of shellSpecificRejections) {
     assert.strictEqual(parseSharedCommand(command, shell), null, label);
     assertRefusalExampleAccepted(label, command, shell);
+  }
+  for (const label of noFormRows) {
+    assert.ok(seenLabels.has(label), `the no-form label ${JSON.stringify(label)} matches no row (stale label)`);
   }
   for (const shell of ["bash", "sh"] as const) {
     assert.notStrictEqual(parseSharedCommand("dotnet test tests/X > /c/x.log", shell), null, `${shell} takes /c/`);

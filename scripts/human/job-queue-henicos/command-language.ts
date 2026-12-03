@@ -765,8 +765,59 @@ const DefaultForm: ExtractedExample = formOf(DefaultExample, []);
 const SelectionOption =
   /^(?:--|--filter|--testcasefilter|--tests|-t|--settings|-s|--test-modules|--solution|--project|-f|--framework|-p|\/p|-property|--property|\/property)(?:[=:]|$)/i;
 
-/** A selecting option hidden inside another token, as `-x:--filter` is for PowerShell. */
-const EmbeddedSelectionOption = /--(?:filter|testcasefilter|tests|settings)/i;
+/**
+ * Options the form may drop because they cannot change which tests or binaries run, with their arity (the number of
+ * separate value tokens). Anything else that the form would drop (an unknown option, an extra argument, `-c`, `-r`,
+ * `-a`, `--os`, `-e`, `--test-adapter-path`, ...) gives no form: the list fails closed.
+ */
+const HarmlessOptions: ReadonlyMap<string, 0 | 1> = new Map<string, 0 | 1>([
+  ["--no-restore", 0], // skips the restore step
+  ["--no-build", 0], // a repeated flag
+  ["--nologo", 0], // banner
+  ["--disable-build-servers", 0], // a repeated flag
+  ["-nodeReuse", 0], // node reuse, as -nodeReuse:false
+  ["--results-directory", 1], // where result files go
+  ["--diag", 1], // diagnostic log file
+  ["-d", 1], // short for --diag
+  ["-bl", 0], // binary log, as -bl or -bl:<file>
+  ["/bl", 0], // binary log, as /bl or /bl:<file>
+  ["--collect", 1], // data collector: adds output, no selection
+  ["-v", 1], // verbosity
+  ["--verbosity", 1], // verbosity
+  ["--logger", 1], // result output
+  ["-l", 1], // short for --logger
+  ["--blame", 0], // the --blame* options only watch the test host
+  ["--blame-crash", 0],
+  ["--blame-hang", 0],
+  ["--blame-crash-collect-always", 0],
+  ["--blame-crash-dump-type", 1],
+  ["--blame-hang-dump-type", 1],
+  ["--blame-hang-timeout", 1],
+]);
+
+/** How a harmless option is written: its name and whether its value is attached (`name:value`, `name=value`). */
+function harmlessOption(token: string): { arity: 0 | 1; attached: boolean } | null {
+  const direct = HarmlessOptions.get(token);
+  if (direct !== undefined) {
+    return { arity: direct, attached: false };
+  }
+  const cut = token.search(/[=:]/);
+  if (cut > 0 && HarmlessOptions.has(token.slice(0, cut))) {
+    return { arity: 0, attached: true };
+  }
+  return null;
+}
+
+/** Why the form cannot drop `token`, which is not on the harmless list. */
+function dropReason(token: string): string {
+  if (SelectionOption.test(token)) {
+    return `dropping ${shortToken(token)} would change which tests run`;
+  }
+  if (!token.startsWith("-") && !token.startsWith("/")) {
+    return `dropping ${shortToken(token)} (a project or argument the form cannot carry) would change which tests run`;
+  }
+  return `dropping ${shortToken(token)}, which is not known to leave the selection alone, could change which tests or binaries run`;
+}
 
 /** A filter spelled in the share language with the same selection, or the reason there is none. */
 type FilterForm = { form: string } | { reason: string };
@@ -994,9 +1045,26 @@ function buildDotnetTestExample(
   let mergeStderr = false;
   const rewritten: string[] = [];
   let unsafeReason: string | null = null;
-  let droppedPositional: string | null = null;
   const refuseForm = (reason: string): void => {
     unsafeReason ??= reason;
+  };
+  // Drops the option at tokens[i] (and its value token) and returns the index of its last token. Only an option on the
+  // harmless list may be dropped; anything else gives no form.
+  const dropOption = (i: number): number => {
+    const t = tokens[i] as string;
+    const harmless = harmlessOption(t);
+    if (harmless === null) {
+      dropped.push(t);
+      refuseForm(dropReason(t));
+      return i;
+    }
+    const next = tokens[i + 1];
+    if (harmless.arity === 1 && next !== undefined && !isCommandSeparator(next) && !next.startsWith("-")) {
+      dropped.push(`${t} ${next}`);
+      return i + 1;
+    }
+    dropped.push(t);
+    return i;
   };
 
   for (let i = 0; i < tokens.length; i++) {
@@ -1020,7 +1088,7 @@ function buildDotnetTestExample(
         seenOptions.add("no-build");
         kept.push(t);
       } else {
-        dropped.push(t);
+        i = dropOption(i);
       }
       continue;
     }
@@ -1029,7 +1097,7 @@ function buildDotnetTestExample(
         seenOptions.add("no-node-reuse");
         kept.push(t);
       } else {
-        dropped.push(t);
+        i = dropOption(i);
       }
       continue;
     }
@@ -1038,7 +1106,7 @@ function buildDotnetTestExample(
         seenOptions.add("disable-build-servers");
         kept.push(t);
       } else {
-        dropped.push(t);
+        i = dropOption(i);
       }
       continue;
     }
@@ -1047,7 +1115,7 @@ function buildDotnetTestExample(
         seenOptions.add("nologo");
         kept.push(t);
       } else {
-        dropped.push(t);
+        i = dropOption(i);
       }
       continue;
     }
@@ -1056,7 +1124,7 @@ function buildDotnetTestExample(
         seenOptions.add("blame-crash");
         kept.push(t);
       } else {
-        dropped.push(t);
+        i = dropOption(i);
       }
       continue;
     }
@@ -1069,9 +1137,10 @@ function buildDotnetTestExample(
           kept.push(t, next);
         } else {
           dropped.push(`${t} ${next}`);
+          refuseForm(`dropping the repeated ${t} ${next} could change which binaries run`);
         }
       } else {
-        dropped.push(t);
+        i = dropOption(i);
       }
       continue;
     }
@@ -1086,7 +1155,7 @@ function buildDotnetTestExample(
           dropped.push(`${t} ${next}`);
         }
       } else {
-        dropped.push(t);
+        i = dropOption(i);
       }
       continue;
     }
@@ -1101,7 +1170,7 @@ function buildDotnetTestExample(
           dropped.push(`${t} ${next}`);
         }
       } else {
-        dropped.push(t);
+        i = dropOption(i);
       }
       continue;
     }
@@ -1116,7 +1185,7 @@ function buildDotnetTestExample(
           dropped.push(`${t} ${next}`);
         }
       } else {
-        dropped.push(t);
+        i = dropOption(i);
       }
       continue;
     }
@@ -1179,6 +1248,17 @@ function buildDotnetTestExample(
       }
       continue;
     }
+    if (/^(?:\d|&|\*)?>>?/.test(t) && t !== "2>&1") {
+      // Another output redirection of the shell (`2> f`, `&> f`, `>f`): it cannot change which tests run.
+      const target = /^(?:\d|&|\*)?>>?$/.test(t) ? tokens[i + 1] : undefined;
+      if (target !== undefined && !isCommandSeparator(target)) {
+        dropped.push(`${t} ${target}`);
+        i++;
+      } else {
+        dropped.push(t);
+      }
+      continue;
+    }
     if (t === "2>&1") {
       if (!mergeStderr) {
         mergeStderr = true;
@@ -1192,12 +1272,7 @@ function buildDotnetTestExample(
       kept.push(t);
       continue;
     }
-    dropped.push(t);
-    if (SelectionOption.test(t) || EmbeddedSelectionOption.test(t)) {
-      refuseForm(`dropping ${shortToken(t)} would change which tests run`);
-    } else if (!t.startsWith("-")) {
-      droppedPositional ??= t;
-    }
+    i = dropOption(i);
   }
 
   if (unsafeReason !== null) {
@@ -1207,13 +1282,6 @@ function buildDotnetTestExample(
   const hasAnyKept = keptPrefixes.length > 0 || kept.length > 0 || redirectStdout !== null || mergeStderr;
   if (!hasAnyKept) {
     return DefaultForm;
-  }
-
-  if (droppedPositional !== null && !hasProject) {
-    // A dropped path may name the project; without one the form runs the project of the current directory.
-    return noForm(
-      `dropping ${shortToken(droppedPositional)} would leave no project, and the form would run the one of the current directory`,
-    );
   }
 
   const parts: string[] = [];
@@ -1283,7 +1351,7 @@ function buildAcceptedExampleCore(command: string, shell: ShellName, options?: R
     }
     const example = `just mutate ${phase}`;
     return parseSharedCommand(example, shell) !== null
-      ? formOf(example, [...allPrefixesDropped, ...tailTokens.slice(1)])
+      ? formOf(example, [...allPrefixesDropped, ...(firstArg !== undefined ? tailTokens.slice(1) : tailTokens)])
       : DefaultForm;
   }
 
@@ -1352,6 +1420,10 @@ function buildAcceptedExampleCore(command: string, shell: ShellName, options?: R
   return DefaultForm;
 }
 
+/** A command that runs tests in some form: dotnet test / vstest / run / exec / msbuild, a just recipe, a test executable. */
+const RunsTests =
+  /(?:^|[\s;&|])(?:dotnet(?:\.exe)?[ \t]+(?:test|vstest|run|exec|msbuild)|just[ \t]+\S+|node[ \t]+\S*mutate\.js|\S+\.exe)(?=$|[ \t\r\n;|&])/i;
+
 /**
  * The accepted form of a refused command, or a form with no example and its reason. The form never selects a test the
  * command would not: a dropped or unrewritable `--filter` (or another option that picks tests) gives no form, and so does
@@ -1359,9 +1431,9 @@ function buildAcceptedExampleCore(command: string, shell: ShellName, options?: R
  */
 function buildAcceptedExample(command: string, shell: ShellName, options?: RefusalOptions): ExtractedExample {
   const built = buildAcceptedExampleCore(command, shell, options);
-  if (built.example === DefaultExample && /(?:^|[\s;&|])dotnet(?:\.exe)?[ \t]+test(?=$|[ \t\r\n;|&])/i.test(command)) {
-    // The generic example is another project's tests: no use for a command that runs tests of its own.
-    return noForm("the generic example would run other tests than this command, and no form of it fits the language");
+  if (built.example === DefaultExample && RunsTests.test(command)) {
+    // The generic example is another project's tests: it may only stand for a command that runs none.
+    return noForm("the command runs tests, and the generic example would run other tests than it");
   }
   if (built.example === DefaultExample && /--filter/i.test(command)) {
     return noForm("no spelling of this command in the share language selects the same tests");
