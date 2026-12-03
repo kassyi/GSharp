@@ -5,9 +5,11 @@ namespace Kassyi.GSharp.Tests.Shared.Differential;
 
 /// <summary>
 /// Static <c>[GpuDeviceFunction]</c> members of C# 14 extension blocks. C# compiles each of them to a static method of
-/// the class around the block, so the overloads of the blocks and of the class share one set of device names.
+/// the class around the block, so the overloads of the blocks and of the class share one set of device names. The
+/// class is internal: a generator test compiles this file next to the test assembly, and a public block member of the
+/// assembly would make every call of it ambiguous.
 /// </summary>
-public static partial class ExtensionBlockDeviceFunctions
+internal static partial class ExtensionBlockDeviceFunctions
 {
     extension(int value)
     {

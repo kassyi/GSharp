@@ -160,6 +160,65 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         Assert.DoesNotContain(run.Generator, static d => d.Id == "CS8785");
     }
 
+    // Another assembly calls the members of the blocks: the names come from the records of the library, which keys them
+    // by the implementation method, so each call reaches the function that the library defines
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu", "GSharpSharedCpuDeviceCode.g.cs")]
+    [InlineData("Cuda", "GSharpSharedCudaDeviceCode.g.cs")]
+    public void Generator_MembersOfExtensionBlocksOfAnotherAssembly_CallTheFunctionsOfTheLibrary(string dialect,
+        string deviceHint)
+    {
+        var library = DeviceLibraryBuilder.Build("ExtensionBlockLibrary", null,
+            RoslynTestUtility.ReadTestCase("Generators/ExtensionBlockDeviceFunctions.cs"));
+        var consumer = DeviceLibraryBuilder.CreateConsumer(
+            RoslynTestUtility.ReadTestCase("Generators/ExtensionBlockImportConsumer.cs"), library);
+
+        var driver = CSharpGeneratorDriver.Create(
+                generators: [new GpuKernelGenerator().AsSourceGenerator()],
+                additionalTexts: null,
+                parseOptions: s_parseOptions,
+                optionsProvider: new TestAnalyzerConfigOptionsProvider(dialect))
+            .RunGeneratorsAndUpdateCompilation(consumer, out var output, out _);
+        var result = driver.GetRunResult().Results.Single();
+
+        Assert.Null(result.Exception);
+        var kernel = GetSource(result, "ExtensionBlockImportCase__ImportKernels.g.cs");
+        var device = GetSource(result, deviceHint);
+        for (var ordinal = 0; ordinal < 4; ordinal++)
+        {
+            var name = "__gsharp_fn_ExtensionBlockCase__Ext__Twice_o" + ordinal;
+            Assert.Contains(name + "(", kernel, StringComparison.Ordinal);
+            Assert.Contains(name + "(", device, StringComparison.Ordinal);
+        }
+
+        Assert.True(GetErrors(output).Length == 0, GetErrors(output));
+    }
+
+    // The managed copy of a kernel is written into a file without the user's using directives: C# finds a block member
+    // through the namespace of its class, so the file imports it
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Generator_MemberOfExtensionBlockInAnotherNamespace_ImportsItsNamespaceInTheManagedCopy()
+    {
+        var compilation = RoslynTestUtility.CreateCompilationAt(
+                ("ext.cs", RoslynTestUtility.ReadTestCase("Generators/ExtensionBlockDeviceFunctions.cs")),
+                ("consumer.cs", RoslynTestUtility.ReadTestCase("Generators/ExtensionBlockImportConsumer.cs")))
+            .WithAssemblyName("ExtensionBlockTest");
+        var driver = CSharpGeneratorDriver.Create(
+                generators: [new GpuKernelGenerator().AsSourceGenerator()],
+                additionalTexts: null,
+                parseOptions: s_parseOptions,
+                optionsProvider: new TestAnalyzerConfigOptionsProvider("Cpu"))
+            .RunGeneratorsAndUpdateCompilation(compilation, out var output, out _);
+        var result = driver.GetRunResult().Results.Single();
+
+        Assert.Null(result.Exception);
+        Assert.Contains("using global::ExtensionBlockCase;",
+            GetSource(result, "ExtensionBlockImportCase__ImportKernels.g.cs"), StringComparison.Ordinal);
+        Assert.True(GetErrors(output).Length == 0, GetErrors(output));
+    }
+
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public async Task Analyzers_StaticAccessorOfExtensionBlock_ReportsGSH0065WithTheClassAroundTheBlock()

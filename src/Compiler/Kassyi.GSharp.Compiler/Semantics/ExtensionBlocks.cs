@@ -43,6 +43,53 @@ internal static class ExtensionBlocks
         member.ContainingType is { } type ? GetHostType(type).Name : string.Empty;
 
     /// <summary>
+    /// The namespaces of the classes whose extension block members the GPU methods of <paramref name="type"/> call, which
+    /// the generated file imports: the copy of a body is written into a file that has none of the user's
+    /// <c>using</c> directives, and C# finds a block member (<c>int.Twice(x)</c>) only through the namespace of its
+    /// class. Empty when no such call is in another namespace than the one around the generated code.
+    /// </summary>
+    /// <remarks>
+    /// A reduced call of a classic extension method is written as a static call of its class instead
+    /// (<c>ManagedNameQualifier</c>); a block member has no such form that binds as the user's call did (the static form
+    /// also sees the methods of the class and of the other blocks).
+    /// </remarks>
+    public static EquatableArray<string> GetCalledNamespaces(INamedTypeSymbol type, Compilation compilation)
+    {
+        var namespaces = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var member in type.GetMembers())
+        {
+            if (member is not IMethodSymbol method || !GpuExecutionSpace.IsGpuFunction(method))
+            {
+                continue;
+            }
+
+            foreach (var reference in method.DeclaringSyntaxReferences)
+            {
+                if (!compilation.ContainsSyntaxTree(reference.SyntaxTree))
+                {
+                    continue;
+                }
+
+                var model = compilation.GetCachedSemanticModel(reference.SyntaxTree);
+                foreach (var node in reference.GetSyntax().DescendantNodes())
+                {
+                    if (node is InvocationExpressionSyntax call &&
+                        model.GetSymbol(call) is IMethodSymbol { ContainingType: { } block } &&
+                        IsExtensionBlock(block) &&
+                        !GetHostType(block).ContainingNamespace.IsGlobalNamespace)
+                    {
+                        namespaces.Add(GetHostType(block).ContainingNamespace.GetCsharpNamespaceName());
+                    }
+                }
+            }
+        }
+
+        return namespaces.Count == 0
+            ? default
+            : ImmutableArray.CreateRange(namespaces).AsEquatableArray();
+    }
+
+    /// <summary>
     /// The method that C# compiles <paramref name="method"/> to: its implementation in the class around the block when it
     /// is a member of an extension block, <paramref name="method"/> itself otherwise.
     /// </summary>
