@@ -79,12 +79,13 @@ public class CSharp7TupleTests : SpanKernelPathTestBase
     [Scenario(TestScenario.HappyPath)]
     public void TupleParameter_OutTupleWithOutVar_MatchesHostResult(bool managed)
     {
-        var output = new int[ThreadCount];
-        var expected = new int[ThreadCount];
+        var output = new int[ThreadCount * 2];
+        var expected = new int[ThreadCount * 2];
         for (int t = 0; t < ThreadCount; t++)
         {
             CSharp7TupleKernels.MakeOut(t, out var p);
-            expected[t] = p.A + p.B;
+            expected[t] = p.A;
+            expected[t + 32] = p.B;
         }
 
         Run(managed, () => CSharp7TupleKernels.LaunchTupleOutParameterKernel(output, blockDimX: ThreadCount));

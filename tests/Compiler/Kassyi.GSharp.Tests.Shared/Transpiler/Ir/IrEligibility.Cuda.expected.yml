@@ -15,7 +15,7 @@
 #                 does with them): the reason, or NotInPopulation and the emission kind
 kinds:
   Kernel: 4624
-  DeviceFunction: 1321
+  DeviceFunction: 1323
   SuspendingDeviceFunction: 468
   Iterator: 121
 reasons:
@@ -27,7 +27,7 @@ reasons:
   RemovedCall: 3
   Macro: 13
   SharedMemoryLocal: 24
-  UnsupportedForm: 1363
+  UnsupportedForm: 1365
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 26}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 19}
@@ -66,7 +66,7 @@ opaque:
   - {key: "UnsupportedShape/IsPatternExpression", count: 1}
 split:
 firstHit:
-  - {key: "Cuda:IrBinary/-", count: 372}
+  - {key: "Cuda:IrBinary/-", count: 374}
   - {key: "Cuda:IrAssignment/-", count: 271}
   - {key: "Cuda:IrCall/DialectIntrinsic", count: 168}
   - {key: "Cuda:IrCompoundAssignment/-", count: 111}
@@ -99,8 +99,8 @@ firstHit:
   - {key: "Cuda:IrUnary/-", count: 1}
   - {key: "Cuda:IrVariableReference/Type:Pointer", count: 1}
 occurrences:
-  - {key: "Cuda:IrBinary/-", count: 1478}
-  - {key: "Cuda:IrFieldReference/-", count: 729}
+  - {key: "Cuda:IrBinary/-", count: 1480}
+  - {key: "Cuda:IrFieldReference/-", count: 730}
   - {key: "Cuda:IrAssignment/-", count: 725}
   - {key: "Cuda:IrVariableReference/Ref", count: 558}
   - {key: "Cuda:IrElementReference/NullChecked", count: 502}
@@ -116,8 +116,8 @@ occurrences:
   - {key: "Cuda:IrIncrement/-", count: 73}
   - {key: "Cuda:IrInitializedObject/-", count: 64}
   - {key: "Cuda:IrElementReference/None", count: 63}
-  - {key: "Cuda:IrVariableReference/This", count: 61}
-  - {key: "Cuda:IrConversion/Cast", count: 57}
+  - {key: "Cuda:IrVariableReference/This", count: 62}
+  - {key: "Cuda:IrConversion/Cast", count: 58}
   - {key: "Cuda:IrConstant/Unwritten", count: 56}
   - {key: "Cuda:IrSequence/-", count: 48}
   - {key: "Cuda:IrPropertyReference/Getter", count: 32}

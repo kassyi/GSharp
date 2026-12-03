@@ -11,7 +11,7 @@
 #   eligible:     the methods of the population with an IR body
 kinds:
   Kernel: 4624
-  DeviceFunction: 1321
+  DeviceFunction: 1323
   SuspendingDeviceFunction: 468
   Iterator: 121
 reasons:
@@ -23,7 +23,7 @@ reasons:
   RemovedCall: 3
   Macro: 6
   SharedMemoryLocal: 27
-  UnsupportedForm: 964
+  UnsupportedForm: 966
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 20}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 18}
@@ -62,7 +62,7 @@ split:
   - {key: "SuspendingCall", count: 3}
   - {key: "WarpShuffle", count: 1}
 firstHit:
-  - {key: "NativePlain:IrBinary/-", count: 331}
+  - {key: "NativePlain:IrBinary/-", count: 333}
   - {key: "NativePlain:IrAssignment/-", count: 193}
   - {key: "NativePlain:IrCompoundAssignment/-", count: 104}
   - {key: "NativePlain:IrCall/DeviceFunction", count: 40}
@@ -94,8 +94,8 @@ firstHit:
   - {key: "NativePlain:IrUnary/-", count: 1}
   - {key: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
 occurrences:
-  - {key: "NativePlain:IrBinary/-", count: 1202}
-  - {key: "NativePlain:IrFieldReference/-", count: 560}
+  - {key: "NativePlain:IrBinary/-", count: 1204}
+  - {key: "NativePlain:IrFieldReference/-", count: 561}
   - {key: "NativePlain:IrAssignment/-", count: 538}
   - {key: "NativePlain:IrVariableReference/Ref", count: 470}
   - {key: "NativePlain:IrElementReference/NullChecked", count: 367}
@@ -107,9 +107,9 @@ occurrences:
   - {key: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 81}
   - {key: "NativePlain:IrPropertyReference/Other", count: 74}
   - {key: "NativePlain:IrElementReference/None", count: 58}
+  - {key: "NativePlain:IrVariableReference/This", count: 57}
   - {key: "NativePlain:IrIncrement/-", count: 56}
-  - {key: "NativePlain:IrVariableReference/This", count: 56}
-  - {key: "NativePlain:IrConversion/Cast", count: 49}
+  - {key: "NativePlain:IrConversion/Cast", count: 50}
   - {key: "NativePlain:IrCall/TargetNull", count: 41}
   - {key: "NativePlain:IrInitializedObject/-", count: 37}
   - {key: "NativePlain:IrPropertyReference/ArrayMember", count: 26}

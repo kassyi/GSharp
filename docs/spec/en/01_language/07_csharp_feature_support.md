@@ -40,7 +40,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Feature | C# | Status |
 | :--- | :--- | :--- |
 | Tuple local created with `default` and filled element by element (`p.Item1`, declared names, a `long` and an `int` element, nine elements) | 7.0 | Supported |
-| Tuple variable passed to a device function, returned from one, passed `ref` or `out` | 7.0 | Supported |
+| Tuple variable passed to a device function, returned from one, passed `ref` or `out` | 7.0 | Supported (not when an `out` variable is used after a barrier: see the `out var` rows below) |
 | Tuple as a struct field (element assignment) and as a kernel parameter | 7.0 | Supported |
 | Swap of locals `(a, b) = (b, a)` | 7.0 | Supported |
 | Tuple literal held in a local (`(int, int) p = (a, b)`, named, nested) or in a struct field initializer | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298) |

@@ -31,13 +31,15 @@ public partial class CSharp7PatternKernels
 {
 private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(421436367u, "CSharp7PatternKernels.cs", 41, 13, "DeclarationPatternKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(263450279u, "CSharp7PatternKernels.cs", 42, 13, "DeclarationPatternKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1101780795u, "CSharp7PatternKernels.cs", 43, 13, "DeclarationPatternKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(11739755u, "CSharp7PatternKernels.cs", 44, 13, "DeclarationPatternKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1335802175u, "CSharp7PatternKernels.cs", 45, 13, "DeclarationPatternKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1512078599u, "CSharp7PatternKernels.cs", 46, 13, "DeclarationPatternKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1050548643u, "CSharp7PatternKernels.cs", 47, 13, "DeclarationPatternKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1949132191u, "CSharp7PatternKernels.cs", 50, 13, "DeclarationPatternKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1832487727u, "CSharp7PatternKernels.cs", 51, 13, "DeclarationPatternKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1554668319u, "CSharp7PatternKernels.cs", 52, 13, "DeclarationPatternKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1359940935u, "CSharp7PatternKernels.cs", 53, 13, "DeclarationPatternKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2005363959u, "CSharp7PatternKernels.cs", 54, 13, "DeclarationPatternKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2114558391u, "CSharp7PatternKernels.cs", 55, 13, "DeclarationPatternKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(368752823u, "CSharp7PatternKernels.cs", 56, 13, "DeclarationPatternKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(325125807u, "CSharp7PatternKernels.cs", 57, 13, "DeclarationPatternKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(156473247u, "CSharp7PatternKernels.cs", 58, 13, "DeclarationPatternKernel", "G#: a null array is read"),
 };
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -66,14 +68,18 @@ int __gsharp_id_2_v;
 long long __gsharp_id_3_w;
 System_Nullable<int> __gsharp_id_4_n;
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__PatternPoint __gsharp_id_5_pt;
-int __gsharp_id_6_positive;
-int __gsharp_id_8_nullableValue;
-int __gsharp_id_10_negated;
-int __gsharp_id_12_loop;
-int __gsharp_id_13_k;
-int __gsharp_id_15_either;
-int __gsharp_id_18_wide;
-int __gsharp_id_20_structValue;
+System_Nullable<long long> __gsharp_id_6_maybeLong;
+System_Nullable<__gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__PatternPoint> __gsharp_id_7_maybePoint;
+int __gsharp_id_8_positive;
+int __gsharp_id_10_nullableValue;
+int __gsharp_id_12_negated;
+int __gsharp_id_14_loop;
+int __gsharp_id_15_k;
+int __gsharp_id_17_either;
+int __gsharp_id_20_wide;
+int __gsharp_id_22_structValue;
+int __gsharp_id_24_nullableLong;
+int __gsharp_id_26_nullablePoint;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp7PatternKernels__DeclarationPatternKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp7PatternKernels__DeclarationPatternKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
@@ -95,60 +101,80 @@ __gsharp_ctx->__gsharp_id_4_n=(__gsharp_ctx->__gsharp_id_1_t%2==0?System_Nullabl
 __gsharp_ctx->__gsharp_id_5_pt=([&]() {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__PatternPoint __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_X = __gsharp_ctx->__gsharp_id_1_t; return __gsharp_tmp; }
 ());
-int __gsharp_id_7_i;
-__gsharp_ctx->__gsharp_id_6_positive=(([&]() {
-auto __gsharp_seq_0 = __gsharp_ctx->__gsharp_id_2_v;
-__gsharp_id_7_i = __gsharp_seq_0;
-return true;
-}())&&__gsharp_id_7_i>0?__gsharp_id_7_i:(-1));
-int __gsharp_id_9_m;
-__gsharp_ctx->__gsharp_id_8_nullableValue=(([&]() {
-auto __gsharp_seq_1 = __gsharp_ctx->__gsharp_id_4_n;
-__gsharp_id_9_m = __gsharp_seq_1.Value;
-return __gsharp_seq_1.HasValue;
-}())?__gsharp_id_9_m:(-99));
-__gsharp_ctx->__gsharp_id_8_nullableValue=__gsharp_add_i32(__gsharp_ctx->__gsharp_id_8_nullableValue,((!__gsharp_ctx->__gsharp_id_4_n.HasValue)?1000:0));
-int __gsharp_id_11_j;
-__gsharp_ctx->__gsharp_id_10_negated=(!(([&]() {
-auto __gsharp_seq_2 = __gsharp_ctx->__gsharp_id_2_v;
-__gsharp_id_11_j = __gsharp_seq_2;
-return true;
-}()))?0:__gsharp_add_i32(__gsharp_id_11_j,1));
-__gsharp_ctx->__gsharp_id_12_loop=0;
-__gsharp_ctx->__gsharp_id_13_k=__gsharp_ctx->__gsharp_id_1_t;
-int __gsharp_id_14_s;
-while(([&]() {
-auto __gsharp_seq_3 = __gsharp_ctx->__gsharp_id_13_k;
-__gsharp_id_14_s = __gsharp_seq_3;
-return true;
-}())&&__gsharp_id_14_s>0)
+__gsharp_ctx->__gsharp_id_6_maybeLong=(__gsharp_ctx->__gsharp_id_1_t%3==0?System_Nullable<long long>(__gsharp_ctx->__gsharp_id_1_t):System_Nullable<long long>());
+__gsharp_ctx->__gsharp_id_7_maybePoint=nullptr;
+if(__gsharp_ctx->__gsharp_id_1_t%4==0)
 {
-__gsharp_ctx->__gsharp_id_12_loop=__gsharp_add_i32(__gsharp_ctx->__gsharp_id_12_loop,__gsharp_id_14_s);
-__gsharp_ctx->__gsharp_id_13_k=__gsharp_sub_i32(__gsharp_ctx->__gsharp_id_13_k,7);
+__gsharp_ctx->__gsharp_id_7_maybePoint=([&]() {
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__PatternPoint __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_X = __gsharp_ctx->__gsharp_id_1_t; return __gsharp_tmp; }
+());
 }
-int __gsharp_id_16_p;
-int __gsharp_id_17_q;
-__gsharp_ctx->__gsharp_id_15_either=((([&]() {
+int __gsharp_id_9_i;
+__gsharp_ctx->__gsharp_id_8_positive=(([&]() {
+auto __gsharp_seq_0 = __gsharp_ctx->__gsharp_id_2_v;
+__gsharp_id_9_i = __gsharp_seq_0;
+return true;
+}())&&__gsharp_id_9_i>0?__gsharp_id_9_i:(-1));
+int __gsharp_id_11_m;
+__gsharp_ctx->__gsharp_id_10_nullableValue=(([&]() {
+auto __gsharp_seq_1 = __gsharp_ctx->__gsharp_id_4_n;
+__gsharp_id_11_m = __gsharp_seq_1.Value;
+return __gsharp_seq_1.HasValue;
+}())?__gsharp_id_11_m:(-99));
+__gsharp_ctx->__gsharp_id_10_nullableValue=__gsharp_add_i32(__gsharp_ctx->__gsharp_id_10_nullableValue,((!__gsharp_ctx->__gsharp_id_4_n.HasValue)?1000:0));
+int __gsharp_id_13_j;
+__gsharp_ctx->__gsharp_id_12_negated=(!(([&]() {
+auto __gsharp_seq_2 = __gsharp_ctx->__gsharp_id_2_v;
+__gsharp_id_13_j = __gsharp_seq_2;
+return true;
+}()))?0:__gsharp_add_i32(__gsharp_id_13_j,1));
+__gsharp_ctx->__gsharp_id_14_loop=0;
+__gsharp_ctx->__gsharp_id_15_k=__gsharp_ctx->__gsharp_id_1_t;
+int __gsharp_id_16_s;
+while(([&]() {
+auto __gsharp_seq_3 = __gsharp_ctx->__gsharp_id_15_k;
+__gsharp_id_16_s = __gsharp_seq_3;
+return true;
+}())&&__gsharp_id_16_s>0)
+{
+__gsharp_ctx->__gsharp_id_14_loop=__gsharp_add_i32(__gsharp_ctx->__gsharp_id_14_loop,__gsharp_id_16_s);
+__gsharp_ctx->__gsharp_id_15_k=__gsharp_sub_i32(__gsharp_ctx->__gsharp_id_15_k,7);
+}
+int __gsharp_id_18_p;
+int __gsharp_id_19_q;
+__gsharp_ctx->__gsharp_id_17_either=((([&]() {
 auto __gsharp_seq_4 = __gsharp_ctx->__gsharp_id_2_v;
-__gsharp_id_16_p = __gsharp_seq_4;
+__gsharp_id_18_p = __gsharp_seq_4;
 return true;
-}())&&__gsharp_id_16_p>0)||(([&]() {
+}())&&__gsharp_id_18_p>0)||(([&]() {
 auto __gsharp_seq_5 = __gsharp_ctx->__gsharp_id_2_v;
-__gsharp_id_17_q = __gsharp_seq_5;
+__gsharp_id_19_q = __gsharp_seq_5;
 return true;
-}())&&__gsharp_id_17_q<(-8))?1:0);
-long long __gsharp_id_19_l;
-__gsharp_ctx->__gsharp_id_18_wide=(([&]() {
+}())&&__gsharp_id_19_q<(-8))?1:0);
+long long __gsharp_id_21_l;
+__gsharp_ctx->__gsharp_id_20_wide=(([&]() {
 auto __gsharp_seq_6 = __gsharp_ctx->__gsharp_id_3_w;
-__gsharp_id_19_l = __gsharp_seq_6;
+__gsharp_id_21_l = __gsharp_seq_6;
 return true;
-}())&&__gsharp_id_19_l<0?(int)__gsharp_neg_i64(__gsharp_id_19_l):99);
-__gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__PatternPoint __gsharp_id_21_r;
-__gsharp_ctx->__gsharp_id_20_structValue=(([&]() {
+}())&&__gsharp_id_21_l<0?(int)__gsharp_neg_i64(__gsharp_id_21_l):99);
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__PatternPoint __gsharp_id_23_r;
+__gsharp_ctx->__gsharp_id_22_structValue=(([&]() {
 auto __gsharp_seq_7 = __gsharp_ctx->__gsharp_id_5_pt;
-__gsharp_id_21_r = __gsharp_seq_7;
+__gsharp_id_23_r = __gsharp_seq_7;
 return true;
-}())?__gsharp_add_i32(__gsharp_id_21_r.__gsharp_mb_X,1):0);
+}())?__gsharp_add_i32(__gsharp_id_23_r.__gsharp_mb_X,1):0);
+long long __gsharp_id_25_ml;
+__gsharp_ctx->__gsharp_id_24_nullableLong=(([&]() {
+auto __gsharp_seq_8 = __gsharp_ctx->__gsharp_id_6_maybeLong;
+__gsharp_id_25_ml = __gsharp_seq_8.Value;
+return __gsharp_seq_8.HasValue;
+}())?(int)__gsharp_id_25_ml:(-7));
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__PatternPoint __gsharp_id_27_mp;
+__gsharp_ctx->__gsharp_id_26_nullablePoint=(([&]() {
+auto __gsharp_seq_9 = __gsharp_ctx->__gsharp_id_7_maybePoint;
+__gsharp_id_27_mp = __gsharp_seq_9.Value;
+return __gsharp_seq_9.HasValue;
+}())?__gsharp_add_i32(__gsharp_id_27_mp.__gsharp_mb_X,1):(-8));
 __gsharp_yielded_for_block_barrier=true;
 __gsharp_state=1;
 return;
@@ -156,13 +182,15 @@ return;
 case 1:
 __gsharp_switch_1_state_1:
 {
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_ctx->__gsharp_id_1_t, 421436367u)=__gsharp_ctx->__gsharp_id_6_positive;
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_add_i32(__gsharp_ctx->__gsharp_id_1_t,32), 263450279u)=__gsharp_ctx->__gsharp_id_8_nullableValue;
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_add_i32(__gsharp_ctx->__gsharp_id_1_t,64), 1101780795u)=__gsharp_ctx->__gsharp_id_10_negated;
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_add_i32(__gsharp_ctx->__gsharp_id_1_t,96), 11739755u)=__gsharp_ctx->__gsharp_id_12_loop;
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_add_i32(__gsharp_ctx->__gsharp_id_1_t,128), 1335802175u)=__gsharp_ctx->__gsharp_id_15_either;
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_add_i32(__gsharp_ctx->__gsharp_id_1_t,160), 1512078599u)=__gsharp_ctx->__gsharp_id_18_wide;
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_add_i32(__gsharp_ctx->__gsharp_id_1_t,192), 1050548643u)=__gsharp_ctx->__gsharp_id_20_structValue;
+__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_ctx->__gsharp_id_1_t, 1949132191u)=__gsharp_ctx->__gsharp_id_8_positive;
+__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_add_i32(__gsharp_ctx->__gsharp_id_1_t,32), 1832487727u)=__gsharp_ctx->__gsharp_id_10_nullableValue;
+__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_add_i32(__gsharp_ctx->__gsharp_id_1_t,64), 1554668319u)=__gsharp_ctx->__gsharp_id_12_negated;
+__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_add_i32(__gsharp_ctx->__gsharp_id_1_t,96), 1359940935u)=__gsharp_ctx->__gsharp_id_14_loop;
+__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_add_i32(__gsharp_ctx->__gsharp_id_1_t,128), 2005363959u)=__gsharp_ctx->__gsharp_id_17_either;
+__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_add_i32(__gsharp_ctx->__gsharp_id_1_t,160), 2114558391u)=__gsharp_ctx->__gsharp_id_20_wide;
+__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_add_i32(__gsharp_ctx->__gsharp_id_1_t,192), 368752823u)=__gsharp_ctx->__gsharp_id_22_structValue;
+__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_add_i32(__gsharp_ctx->__gsharp_id_1_t,224), 325125807u)=__gsharp_ctx->__gsharp_id_24_nullableLong;
+__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_add_i32(__gsharp_ctx->__gsharp_id_1_t,256), 156473247u)=__gsharp_ctx->__gsharp_id_26_nullablePoint;
 __gsharp_state=-1;
 return;
 }
@@ -258,6 +286,8 @@ public int v;
 public long w;
 public int? n;
 public global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.PatternPoint pt;
+public long? maybeLong;
+public global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.PatternPoint? maybePoint;
 public int positive;
 public int nullableValue;
 public int negated;
@@ -266,6 +296,8 @@ public int k;
 public int either;
 public int wide;
 public int structValue;
+public int nullableLong;
+public int nullablePoint;
 public uint __gsharp_number_warp_paths(uint next) {
 __gsharp_warp_path = next++;
 return next;
@@ -289,6 +321,16 @@ __gsharp_ctx.pt = new global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.Patter
 {
 X = __gsharp_ctx.t
 };
+__gsharp_ctx.maybeLong = __gsharp_ctx.t % 3 == 0 ? __gsharp_ctx.t : null;
+__gsharp_ctx.maybePoint = null;
+if (__gsharp_ctx.t % 4 == 0)
+{
+__gsharp_ctx.maybePoint = new global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.PatternPoint
+{
+X = __gsharp_ctx.t
+};
+}
+
 __gsharp_ctx.positive = __gsharp_ctx.v is int i && i > 0 ? i : -1;
 __gsharp_ctx.nullableValue = __gsharp_ctx.n is int m ? m : -99;
 __gsharp_ctx.nullableValue += __gsharp_ctx.n is null ? 1000 : 0;
@@ -304,6 +346,8 @@ __gsharp_ctx.k -= 7;
 __gsharp_ctx.either = (__gsharp_ctx.v is int p && p > 0) || (__gsharp_ctx.v is int q && q < -8) ? 1 : 0;
 __gsharp_ctx.wide = __gsharp_ctx.w is long l && l < 0 ? (int)-l : 99;
 __gsharp_ctx.structValue = __gsharp_ctx.pt is global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.PatternPoint r ? r.X + 1 : 0;
+__gsharp_ctx.nullableLong = __gsharp_ctx.maybeLong is long ml ? (int)ml : -7;
+__gsharp_ctx.nullablePoint = __gsharp_ctx.maybePoint is global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.PatternPoint mp ? mp.X + 1 : -8;
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __gsharp_ctx.__gsharp_state = 1;
 return;
@@ -318,6 +362,8 @@ __gsharp_ctx.o[__gsharp_ctx.t + 96] = __gsharp_ctx.loop;
 __gsharp_ctx.o[__gsharp_ctx.t + 128] = __gsharp_ctx.either;
 __gsharp_ctx.o[__gsharp_ctx.t + 160] = __gsharp_ctx.wide;
 __gsharp_ctx.o[__gsharp_ctx.t + 192] = __gsharp_ctx.structValue;
+__gsharp_ctx.o[__gsharp_ctx.t + 224] = __gsharp_ctx.nullableLong;
+__gsharp_ctx.o[__gsharp_ctx.t + 256] = __gsharp_ctx.nullablePoint;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }

@@ -85,7 +85,8 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
         {
             int t = ThreadIndex.X;
             MakeOut(t, out var p);
-            o[t] = p.A + p.B;
+            o[t] = p.A;
+            o[t + 32] = p.B;
         }
 
         // A tuple field of a struct, assigned element by element

@@ -69,7 +69,8 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1524528947u, "CSharp7Tuple
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1244433539u, "CSharp7TupleKernels.cs", 75, 13, "TupleDeviceFunctionKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1030638931u, "CSharp7TupleKernels.cs", 79, 13, "TupleDeviceFunctionKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(370337595u, "CSharp7TupleKernels.cs", 88, 13, "TupleOutParameterKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(365237961u, "CSharp7TupleKernels.cs", 101, 13, "TupleStructFieldKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2026485335u, "CSharp7TupleKernels.cs", 89, 13, "TupleOutParameterKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1638247967u, "CSharp7TupleKernels.cs", 102, 13, "TupleStructFieldKernel", "G#: a null array is read"),
 };
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -813,7 +814,8 @@ __gsharp_switch_1_state_0:
 int __gsharp_id_1_t = (int)threadIdx.x;
 System_ValueTuple<int, int> __gsharp_id_2_p;
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp7TupleKernels__MakeOut(__gsharp_id_1_t,&__gsharp_id_2_p);
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 370337595u)=__gsharp_add_i32(__gsharp_id_2_p.Item1,__gsharp_id_2_p.Item2);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 370337595u)=__gsharp_id_2_p.Item1;
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_add_i32(__gsharp_id_1_t,32), 2026485335u)=__gsharp_id_2_p.Item2;
 __gsharp_state=-1;
 return;
 }
@@ -917,7 +919,8 @@ case 0:
 {
 int t = global::Kassyi.GSharp.Core.ThreadIndex.X;
 global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp7TupleKernels.MakeOut(t, out var p);
-o[t] = p.A + p.B;
+o[t] = p.A;
+o[t + 32] = p.B;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -1144,7 +1147,7 @@ case 1:
 __gsharp_switch_1_state_1:
 {
 __gsharp_ctx->__gsharp_id_2_box.__gsharp_mb_Pair.Item1=__gsharp_add_i32(__gsharp_ctx->__gsharp_id_2_box.__gsharp_mb_Pair.Item1,1);
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_ctx->__gsharp_id_1_t, 365237961u)=__gsharp_add_i32(__gsharp_ctx->__gsharp_id_2_box.__gsharp_mb_Pair.Item1,__gsharp_mul_i32(__gsharp_ctx->__gsharp_id_2_box.__gsharp_mb_Pair.Item2,10));
+__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_ctx->__gsharp_id_1_t, 1638247967u)=__gsharp_add_i32(__gsharp_ctx->__gsharp_id_2_box.__gsharp_mb_Pair.Item1,__gsharp_mul_i32(__gsharp_ctx->__gsharp_id_2_box.__gsharp_mb_Pair.Item2,10));
 __gsharp_state=-1;
 return;
 }
