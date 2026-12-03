@@ -31,10 +31,13 @@ public static partial class GpuBigIntNttKernels
         // Which of two layouts of the rows to use is decided once per launch from values every thread shares. When the
         // rows of one column that a block takes do not fill a batch, the columns are packed into one row space so
         // that their rows share the batches and the blocks; otherwise each column fills its batches by itself and
-        // the columns go one after the other.
+        // the columns go one after the other. The packed layout splits a global row into column and row with a shift,
+        // which is right only when MaxBlocks is a power of two (the row counts N1 and N2 of the matrix split, or 1);
+        // any other row count takes the column loop.
         int residueCount = args.ResidueCount < 1 ? 1 : args.ResidueCount;
         int rowsOfBlockPerColumn = (args.MaxBlocks + GridDimension.X - 1) / GridDimension.X;
-        if (residueCount > 1 && rowsOfBlockPerColumn < rowsPerBatch)
+        bool rowsArePowerOfTwo = (args.MaxBlocks & (args.MaxBlocks - 1)) == 0;
+        if (residueCount > 1 && rowsArePowerOfTwo && rowsOfBlockPerColumn < rowsPerBatch)
         {
             ExecuteNttSharedRowPacked(
                 sRows, args, halfLength, maxLog2Length, paddedLength, rowsPerBatch, residueCount);
