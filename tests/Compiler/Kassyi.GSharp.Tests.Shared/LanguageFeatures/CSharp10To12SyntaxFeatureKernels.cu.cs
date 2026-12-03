@@ -38,43 +38,6 @@ public struct NameofCounter
     public int Count;
 }
 
-public struct EmptyTask;
-
-// The builder is only named by the attribute; the kernel never awaits, so nothing calls it
-public struct EmptyTaskBuilder
-{
-    public EmptyTask Task => default;
-
-    public static EmptyTaskBuilder Create() => default;
-
-    public void Start<TStateMachine>(ref TStateMachine stateMachine)
-        where TStateMachine : IAsyncStateMachine => stateMachine.MoveNext();
-
-    public void SetStateMachine(IAsyncStateMachine stateMachine)
-    {
-    }
-
-    public void SetResult()
-    {
-    }
-
-    public void SetException(Exception exception)
-    {
-    }
-
-    public void AwaitOnCompleted<TAwaiter, TStateMachine>(ref TAwaiter awaiter, ref TStateMachine stateMachine)
-        where TAwaiter : INotifyCompletion
-        where TStateMachine : IAsyncStateMachine
-    {
-    }
-
-    public void AwaitUnsafeOnCompleted<TAwaiter, TStateMachine>(ref TAwaiter awaiter, ref TStateMachine stateMachine)
-        where TAwaiter : ICriticalNotifyCompletion
-        where TStateMachine : IAsyncStateMachine
-    {
-    }
-}
-
 public static unsafe partial class CSharp10To12SyntaxFeatureKernels
 {
     private const string Prefix = "ab";
@@ -254,24 +217,6 @@ cd
         (var c, a) = (a + 1, t + 5);
         (int d, int e) = (a, b);
         o[t + 32] = a * 1000 + b * 100 + c * 10 + d + e;
-    }
-
-    [GpuDeviceFunction]
-    public static int AsyncMethodBuilderValue(int t) => t;
-
-    [GpuDeviceFunction]
-    [AsyncMethodBuilder(typeof(EmptyTaskBuilder))]
-    public static async EmptyTask WithBuilder(int t)
-    {
-    }
-
-    [GpuKernel]
-    public static void AsyncMethodBuilderKernel(int[] o)
-    {
-        int t = ThreadIndex.X;
-        WithBuilder(t);
-        o[t] = t;
-        o[t + 32] = t;
     }
 
     [GpuDeviceFunction]

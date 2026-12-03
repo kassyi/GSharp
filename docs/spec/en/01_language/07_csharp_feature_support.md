@@ -71,7 +71,7 @@ The compiler accepts `record struct`, `with`, lambdas with natural types, `requi
 | `[CallerArgumentExpression]` | 10 | Supported |
 | Deconstruction that assigns one variable and declares another (`(a, var b) = ...`) | 10 | Supported |
 | Variable declared by a deconstruction before `Gpu.SyncThreads()` and used after it | 10 | Broken: managed CPU build fails, no diagnostic (#967) |
-| `[AsyncMethodBuilder]` on a device function that the kernel calls without `await` | 10 | Supported (the builder is never called) |
+| `[AsyncMethodBuilder]` on a device function that the kernel calls without `await` | 10 | Broken: build fails with the stack barrier model, no diagnostic (issue to be filed) |
 | `async` device function returning `Task<int>`, `await` | 10 | Not supported: [GSH0004](../03_bcl_api/diagnostics/GSH0004.md) - a kernel is not a resumable host task |
 | Implicit implementation of a non-public interface member | 10 | Not applicable: C# rejects the form (CS0737) |
 | `#line (l, c)-(l, c) n "file"`, `#line hidden` and `#line default` in a device body | 10 | Supported |

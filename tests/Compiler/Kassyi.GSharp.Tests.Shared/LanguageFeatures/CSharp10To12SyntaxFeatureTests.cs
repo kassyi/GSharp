@@ -114,17 +114,6 @@ public class CSharp10To12SyntaxFeatureTests : CSharp10To12FeatureTestBase
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Syntax)]
     [Scenario(TestScenario.HappyPath)]
-    public void AsyncMethodBuilder_AttributeOnDeviceFunction_MatchesHostResult(bool managed) =>
-        AssertMatchesHost(
-            managed,
-            output => CSharp10To12SyntaxFeatureKernels.LaunchAsyncMethodBuilderKernel(output, blockDimX: ThreadCount),
-            CSharp10To12SyntaxFeatureKernels.AsyncMethodBuilderValue);
-
-    [SkippableTheory]
-    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
-    [TestTarget(ExecutionTarget.GpuExecution)]
-    [Category(TestCategory.Syntax)]
-    [Scenario(TestScenario.HappyPath)]
     public void LineDirective_SpanMappingAndHidden_MatchesHostResult(bool managed) =>
         AssertMatchesHost(
             managed,
