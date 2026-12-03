@@ -1377,7 +1377,10 @@ function buildAcceptedExampleCore(command: string, shell: ShellName, options?: R
           i++;
         }
       } else if (tok === "--") {
+        // mutate.js forwards everything after "--" to Stryker; a forwarded argument is never a wrapper option
         consumed.push(tok);
+        leftovers.push(...args.slice(i + 1));
+        break;
       } else {
         leftovers.push(tok);
       }
@@ -1443,7 +1446,9 @@ function buildAcceptedExample(command: string, shell: ShellName, options?: Refus
 
 /** A token cut to 80 characters for the refusal message. */
 function shortToken(token: string): string {
-  return token.length > 80 ? `${token.slice(0, 77)}...` : token;
+  // A quoted token may hold a line break; shown raw it would split the three-line refusal
+  const oneLine = token.replace(/\r/g, "\\r").replace(/\n/g, "\\n");
+  return oneLine.length > 80 ? `${oneLine.slice(0, 77)}...` : oneLine;
 }
 
 /**

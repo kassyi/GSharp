@@ -1188,6 +1188,19 @@ function checkOutsideLanguageRefusal(assert: AssertModule): void {
   );
   assert.ok(noFormOf("node scripts/human/mutate.js --phase gpumath --dry-run")?.includes("--dry-run"));
   assert.ok(noFormOf("node scripts/human/mutate.js --phase unknown")?.includes("--phase unknown"));
+  assert.ok(
+    noFormOf("node scripts/human/mutate.js --phase compiler -- --phase gpumath")?.includes(
+      "dropping --phase gpumath would change which mutants run",
+    ),
+    "a --phase after -- goes to Stryker and does not change the phase of the form",
+  );
+  const lineBreakRefusal = formatOutsideLanguageRefusal('dotnet test tests/X --filter "Name~A\nName~B"', "bash");
+  assert.strictEqual(
+    lineBreakRefusal.split("\n").length,
+    3,
+    `a line break in a filter stays escaped:\n${lineBreakRefusal}`,
+  );
+  assert.ok(lineBreakRefusal.includes('"Name~A\\nName~B"'), lineBreakRefusal);
   assert.strictEqual(
     extractExample(formatOutsideLanguageRefusal("node scripts/human/mutate.js --phase=gpumath", "pwsh")),
     "just mutate gpumath",
