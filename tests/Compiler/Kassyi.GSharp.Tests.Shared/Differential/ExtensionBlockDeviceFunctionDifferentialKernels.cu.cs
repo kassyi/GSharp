@@ -9,6 +9,11 @@ namespace Kassyi.GSharp.Tests.Shared.Differential;
 /// class is internal: a generator test compiles this file next to the test assembly, and a public block member of the
 /// assembly would make every call of it ambiguous.
 /// </summary>
+internal struct ExtensionBlockBox<T> where T : unmanaged
+{
+    public T Value;
+}
+
 internal static partial class ExtensionBlockDeviceFunctions
 {
     extension(int value)
@@ -19,6 +24,10 @@ internal static partial class ExtensionBlockDeviceFunctions
         [GpuDeviceFunction]
         public static int Twice(long x) => (int)x * 3;
 
+        // Another overload than the class's own Rescale(int): int.Rescale(x) calls this one, as C# binds it
+        [GpuDeviceFunction]
+        public static int Rescale(long x) => (int)x * 7;
+
         // Reaches a barrier: called through the resume protocol, and run by a managed state machine
         [GpuDeviceFunction]
         public static int SyncAdd(int x)
@@ -26,6 +35,13 @@ internal static partial class ExtensionBlockDeviceFunctions
             Gpu.SyncThreads();
             return x + 1;
         }
+    }
+
+    // Does not name its type parameter: the same function for every type argument
+    extension<T>(ExtensionBlockBox<T> box) where T : unmanaged
+    {
+        [GpuDeviceFunction]
+        public static int Four() => 4;
     }
 
     extension(long other)
@@ -38,6 +54,9 @@ internal static partial class ExtensionBlockDeviceFunctions
     public static int Twice(byte x) => x * 5;
 
     [GpuDeviceFunction]
+    public static int Rescale(int x) => x * 10;
+
+    [GpuDeviceFunction]
     public static int Chain(int x) => int.Twice(x) + 1;
 }
 
@@ -48,7 +67,7 @@ internal static partial class ExtensionBlockDeviceFunctions
 [SkipSnapshotConsistency("Verified by ExtensionBlockDeviceFunctionDifferentialTests and ExtensionBlockDeviceFunctionGeneratorTests")]
 public static partial class ExtensionBlockDeviceFunctionDifferentialKernels
 {
-    public static readonly string[] Columns = ["int_overload", "long_overload", "other_block", "class_overload", "chain"];
+    public static readonly string[] Columns = ["int_overload", "long_overload", "other_block", "class_overload", "chain", "block_not_class", "generic_block"];
 
     [GpuKernel]
     public static void ExtensionBlockStaticKernel(int[] xs, int[] r)
@@ -56,12 +75,15 @@ public static partial class ExtensionBlockDeviceFunctionDifferentialKernels
         int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
         if (tid >= xs.Length) return;
         int x = xs[tid] & 0x3FF;
-        int o = tid * 5;
+        int o = tid * 7;
         r[o + 0] = int.Twice(x);
         r[o + 1] = int.Twice((long)x);
         r[o + 2] = long.Twice((short)(x & 0x7F));
         r[o + 3] = ExtensionBlockDeviceFunctions.Twice((byte)(x & 0x7F));
         r[o + 4] = ExtensionBlockDeviceFunctions.Chain(x);
+        // Binds the block's Rescale(long), not the class's Rescale(int)
+        r[o + 5] = int.Rescale(x);
+        r[o + 6] = ExtensionBlockBox<int>.Four();
     }
 
     [GpuKernel]

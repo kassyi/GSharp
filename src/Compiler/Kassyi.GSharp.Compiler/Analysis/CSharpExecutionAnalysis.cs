@@ -140,7 +140,7 @@ internal static class CSharpExecutionAnalysis
         {
             case InvocationExpressionSyntax invocation when model.GetSymbol(invocation) is IMethodSymbol callee:
                 return NeedsOtherThreads(SyncIntrinsicClassifier.Classify(callee))
-                    ? $"{ExtensionBlocks.GetHostTypeName(callee)}.{callee.Name}(){OneThreadAtATime}"
+                    ? $"{callee.ContainingType.Name}.{callee.Name}(){OneThreadAtATime}"
                     : FindGeneratedMeaning(node, model);
             case AssignmentExpressionSyntax:
                 return FindGeneratedMeaning(node, model);

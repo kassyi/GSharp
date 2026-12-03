@@ -49,7 +49,7 @@ internal static class DeviceMethodResults
         {
             header = HostClassHeader.Create(methodSymbol.ContainingType, compilation);
         }
-        catch (Exception naming)
+        catch (Exception naming) when (naming is not OperationCanceledException)
         {
             // [WHY] This handler runs because the transpilation failed, so it must not fail itself: a throw here would
             // end the whole generator run (CS8785) and drop the code of every kernel, with the first failure unreported.

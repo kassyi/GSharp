@@ -11,6 +11,10 @@ public static partial class Ext
 
         [GpuDeviceFunction]
         public static int Twice(long x) => (int)x * 3;
+
+        // The class has its own Rescale(int): int.Rescale(x) calls this one
+        [GpuDeviceFunction]
+        public static int Rescale(long x) => (int)x * 7;
     }
 
     extension(long other)
@@ -21,6 +25,9 @@ public static partial class Ext
 
     [GpuDeviceFunction]
     public static int Twice(byte x) => x * 5;
+
+    [GpuDeviceFunction]
+    public static int Rescale(int x) => x * 10;
 
     [GpuDeviceFunction]
     public static int Chain(int x) => int.Twice(x) + 1;
@@ -36,5 +43,6 @@ public static partial class Kern
         data[3] = long.Twice((short)data[1]);
         data[4] = Ext.Twice((byte)data[1]);
         data[5] = Ext.Chain(data[1]);
+        data[6] = int.Rescale(data[1]);
     }
 }

@@ -80,7 +80,6 @@ internal static class WrapperEmitter
             using static {ManagedNames.Context};
             """);
         writer.AppendLineIf(referencesStackLinq, "using global::Kassyi.ZeroAlloc.Linq;");
-        WriteImportedNamespaces(writer, header);
         writer.AppendLine(GeneratedCSharpWarningSuppressions);
         writer.AppendLine();
 
@@ -95,16 +94,6 @@ internal static class WrapperEmitter
 
         CloseClassDeclaration(writer, header);
         return writer.ToString();
-    }
-
-    // using global::<namespace>; for the class of each extension block member that the copied bodies call: C# finds the
-    // member through the namespace of its class (ExtensionBlocks.GetCalledNamespaces)
-    private static void WriteImportedNamespaces(SourceWriter writer, in HostClassHeader header)
-    {
-        foreach (var name in header.ImportedNamespaces)
-        {
-            writer.AppendLine($"using global::{name};");
-        }
     }
 
     // #define <symbol> for each symbol that the user's files of the class define and the kept [Conditional] calls
@@ -140,7 +129,6 @@ internal static class WrapperEmitter
             using static {ManagedNames.Context};
             using global::Kassyi.ZeroAlloc.Linq;
             """);
-        WriteImportedNamespaces(writer, model.Class);
         writer.AppendLine(GeneratedCSharpWarningSuppressions);
 
         writer.AppendLine();

@@ -30,10 +30,6 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 /// <c>[Conditional]</c> calls that a <c>#define</c> of the user's file keeps
 /// (<see cref="RemovedCalls.GetSymbolsToDefine"/>).
 /// </param>
-/// <param name="ImportedNamespaces">
-/// The namespaces that the generated files of the class import for the extension block members that its GPU methods call
-/// (<see cref="ExtensionBlocks.GetCalledNamespaces"/>).
-/// </param>
 internal readonly record struct HostClassHeader(
     string HintName,
     string Namespace,
@@ -44,8 +40,7 @@ internal readonly record struct HostClassHeader(
     EquatableArray<string> OuterDeclarations,
     string FullyQualifiedName,
     EquatableArray<string> DefinedSymbols = default,
-    EquatableArray<string> WarmupRelayHosts = default,
-    EquatableArray<string> ImportedNamespaces = default)
+    EquatableArray<string> WarmupRelayHosts = default)
 {
     public bool IsGlobalNamespace => Namespace.Length == 0;
 
@@ -65,8 +60,7 @@ internal readonly record struct HostClassHeader(
             type.DeclaredAccessibility == Microsoft.CodeAnalysis.Accessibility.Public,
             CreateOuterDeclarations(type),
             type.GetFullyQualifiedCsharpName(),
-            RemovedCalls.GetSymbolsToDefine(type, compilation),
-            ImportedNamespaces: ExtensionBlocks.GetCalledNamespaces(type, compilation));
+            RemovedCalls.GetSymbolsToDefine(type, compilation));
     }
 
     /// <summary>

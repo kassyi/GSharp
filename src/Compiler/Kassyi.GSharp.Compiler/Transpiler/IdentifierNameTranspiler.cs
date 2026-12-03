@@ -172,7 +172,7 @@ internal static class IdentifierNameTranspiler
             context.Reporter.Fail(
                 GSharpDiagnostics.StaticMemberAccessNotSupported,
                 node,
-                ExtensionBlocks.GetHostTypeName(symbol),
+                symbol.ContainingType?.Name ?? string.Empty,
                 symbol.Name);
         }
 
