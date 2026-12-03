@@ -123,9 +123,12 @@ internal static class HostShadowStructs
     /// inline array elements, or elements of array-like fields.
     /// </summary>
     public static bool HoldsSeveralArrayLikes(ITypeSymbol type) =>
-        CountArrayLikes(type, structPath: null) >= 2;
+        CountArrayLikes(type, structPath: null, new Dictionary<INamedTypeSymbol, int>(SymbolEqualityComparer.Default)) >= 2;
 
-    private static int CountArrayLikes(ITypeSymbol type, StructPath? structPath)
+    // [WHY] counted holds the finished counts of the structs below, which did not meet a struct on the path: a struct
+    // held twice below another is counted once, not once per way to reach it (time exponential in the depth of a chain)
+    private static int CountArrayLikes(ITypeSymbol type, StructPath? structPath,
+        Dictionary<INamedTypeSymbol, int> counted)
     {
         var unwrapped = type.UnwrapNullable();
         if (unwrapped.IsArrayLikeType())
@@ -142,16 +145,22 @@ internal static class HostShadowStructs
             return 0;
         }
 
+        if (counted.TryGetValue(named, out var known))
+        {
+            return known;
+        }
+
         using var step = StructPath.Enter(structPath, named);
         if (step.IsCycle)
         {
             return 0;
         }
 
+        var cutsBefore = step.Path.CutCount;
         var count = 0;
         foreach (var member in StructAbiMembers.Get(named))
         {
-            var perElement = CountArrayLikes(member.Type, step.Path);
+            var perElement = CountArrayLikes(member.Type, step.Path, counted);
             if (perElement == 0)
             {
                 continue;
@@ -163,8 +172,14 @@ internal static class HostShadowStructs
             count += contribution;
             if (count >= 2)
             {
-                return 2;
+                count = 2;
+                break;
             }
+        }
+
+        if (step.Path.CutCount == cutsBefore)
+        {
+            counted.Add(named, count);
         }
 
         return count;

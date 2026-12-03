@@ -256,7 +256,9 @@ public static class YamlDialectGenerator
                     if (kvp.Value.Size is { } size && kvp.Value.Align is { } align)
                     {
                         var key = CSharpStringLiteral.Quote(kvp.Key);
-                        writer.Line($"case {key}: layout = new TypeLayout({size}, {align}); return true;");
+                        var packFloor = kvp.Value.ForcedAlign ? align : 1;
+                        writer.Line(
+                            $"case {key}: layout = new TypeLayout({size}, {align}, {packFloor}); return true;");
                     }
                 }
             }

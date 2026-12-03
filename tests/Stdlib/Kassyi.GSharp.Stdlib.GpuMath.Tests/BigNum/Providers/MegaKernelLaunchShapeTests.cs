@@ -11,9 +11,10 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Providers;
 [Category(TestCategory.Stdlib)]
 public class MegaKernelLaunchShapeTests
 {
-    // Both launches below are a product of 258 words: M = 1024. On 3 SMs the rule takes the smallest block c with
-    // 1024 <= 2 * 3 * c, 256, and a grid of min(max(2, ceil(2 * 1024 / c)), 3) blocks (the points of both residue
-    // columns): 2 at c = 1024, 3 at 768, 512 and 256.
+    // Both launches below are a product of 258 words: M = 512 (32-bit digits over three primes). On 3 SMs the rule
+    // takes the smallest block c with 512 <= 2 * 3 * c, 256, and a grid of min(max(3, ceil(3 * 512 / c)), 3) blocks
+    // (the points of the three residue columns, at least one block per column): 3 at every block size, where the
+    // points alone would give 2 at c = 1024.
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
     public void InverseSqrtMega_ThreeSmsDefaultRule_LaunchesWithRuleBlockAndGridDim()
@@ -35,7 +36,7 @@ public class MegaKernelLaunchShapeTests
     // input: numWords = 60, marginWords = 6, smCount = 3, override [256] (or [768] / [512])
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData(1024, 2u)]
+    [InlineData(1024, 3u)]
     [InlineData(768, 3u)]
     [InlineData(512, 3u)]
     [InlineData(256, 3u)]
@@ -73,7 +74,7 @@ public class MegaKernelLaunchShapeTests
     // input: numWords = 58, targetBits = 3200, smCount = 3, override [256] (or [768] / [512])
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData(1024, 2u)]
+    [InlineData(1024, 3u)]
     [InlineData(768, 3u)]
     [InlineData(512, 3u)]
     [InlineData(256, 3u)]

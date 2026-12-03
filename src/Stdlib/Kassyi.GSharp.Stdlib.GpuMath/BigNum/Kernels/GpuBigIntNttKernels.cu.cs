@@ -214,49 +214,13 @@ public static partial class GpuBigIntNttKernels
     public static void ExecuteResolveNttCarriesBlocked(uint[] uncarriedLow, uint[] uncarriedHigh,
         uint[] outputBuffer, uint[] blockCarries, int transformLength, int maxWordCount, int chunkSize)
     {
-        var tIdx = ThreadIndex.X;
-        var bDim = BlockDimension.X;
         var numBlocks = (maxWordCount + chunkSize - 1) / chunkSize;
-
-        var sharedCarry = new SharedMemory<uint>(32);
-        var sharedH = new SharedMemory<uint>(32);
 
         for (int bIdx = BlockIndex.X; bIdx < numBlocks; bIdx += GridDimension.X)
         {
-            int startIdx = bIdx * chunkSize;
-            int i = startIdx + tIdx;
-
+            int i = bIdx * chunkSize + ThreadIndex.X;
             ulong localSum = ComputeNttLocalSum(uncarriedLow, uncarriedHigh, i, maxWordCount, transformLength);
-
-            uint L = (uint)(localSum & 0xFFFFFFFFul);
-            uint H = (uint)(localSum >> 32);
-
-            int laneId = tIdx % 32;
-            int warpId = tIdx / 32;
-
-            uint prevH = ResolveOverlapH(H, sharedH, laneId, warpId);
-
-            ulong sum = (ulong)L + prevH;
-            uint g = (uint)(sum >> 32);
-            uint p = (uint)sum == 0xFFFFFFFFu ? 1u : 0u;
-
-            uint carryIn = ComputeBlockCarryScan(g, p, sharedCarry, laneId, warpId, bDim);
-
-            if (i < maxWordCount)
-            {
-                outputBuffer[i] = (uint)sum + carryIn;
-            }
-
-            if (tIdx == 0)
-            {
-                uint lastH = sharedH[((bDim + 31) / 32) - 1];
-                uint waveCarry =
-                    GpuBigIntKernels.ApplyCarry(GpuBigIntKernels.UnpackCarryState(sharedCarry[((bDim + 31) / 32) - 1]),
-                        0u);
-                blockCarries[bIdx] = lastH + waveCarry;
-            }
-
-            Gpu.SyncThreads();
+            ResolveChunkCarries(localSum, outputBuffer, blockCarries, bIdx, i, maxWordCount);
         }
     }
 

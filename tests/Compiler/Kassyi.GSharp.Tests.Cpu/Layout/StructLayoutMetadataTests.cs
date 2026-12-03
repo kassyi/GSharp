@@ -52,7 +52,7 @@ public class StructLayoutMetadataTests
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.HappyPath)]
     [InlineData("Layout/HostLayoutCases.cs", "SizedGeneric", null,
-        "Sequential pack=0 device=TypeLayout { Size = 16, Alignment = 8 }")]
+        "Sequential pack=0 device=TypeLayout { Size = 16, Alignment = 8, PackFloor = 1 }")]
     [InlineData("Layout/GenericLayoutCases.cs", "PackedGeneric", null, "host=True/9/1 [B@0, V@1]")]
     [InlineData("Layout/GenericLayoutCases.cs", "ExplicitGeneric", null, "host=True/16/8 [B@0, V@8]")]
     [InlineData("Layout/GenericLayoutCases.cs", "GenericOuter", "ExplicitInner", "host=True/24/8 [I@4, V@16]")]

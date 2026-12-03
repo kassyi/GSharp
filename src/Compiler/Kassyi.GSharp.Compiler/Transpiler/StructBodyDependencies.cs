@@ -14,13 +14,16 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// </remarks>
 internal static class StructBodyDependencies
 {
-    private static readonly PerCompilationSymbolCache<INamedTypeSymbol, ImmutableArray<ITypeSymbol>> s_types = new();
+    private static readonly PerCompilationSymbolCache<INamedTypeSymbol, ImmutableArray<(ITypeSymbol Type, Location Origin)>>
+        s_types = new();
 
     /// <summary>
     /// The types named in the emitted bodies of <paramref name="structSym"/> that are, or contain, a user struct (an
-    /// array-like of one included); the struct itself is not listed.
+    /// array-like of one included); the struct itself is not listed. Each comes with the place of the first operation
+    /// of that type, where a diagnostic about it is reported.
     /// </summary>
-    public static ImmutableArray<ITypeSymbol> Get(INamedTypeSymbol structSym, Compilation compilation)
+    public static ImmutableArray<(ITypeSymbol Type, Location Origin)> Get(INamedTypeSymbol structSym,
+        Compilation compilation)
     {
         var cache = s_types.For(compilation);
         return cache.TryGetValue(structSym, out var cached)
@@ -28,10 +31,11 @@ internal static class StructBodyDependencies
             : cache.GetOrAdd(structSym, Collect(structSym, compilation));
     }
 
-    private static ImmutableArray<ITypeSymbol> Collect(INamedTypeSymbol structSym, Compilation compilation)
+    private static ImmutableArray<(ITypeSymbol Type, Location Origin)> Collect(INamedTypeSymbol structSym,
+        Compilation compilation)
     {
         var definition = structSym.OriginalDefinition;
-        var types = new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default);
+        var types = new Dictionary<ITypeSymbol, Location>(SymbolEqualityComparer.Default);
         foreach (var reference in definition.DeclaringSyntaxReferences)
         {
             if (reference.GetSyntax() is not TypeDeclarationSyntax declaration ||
@@ -47,22 +51,40 @@ internal static class StructBodyDependencies
             }
         }
 
-        var result = ImmutableArray.CreateBuilder<ITypeSymbol>(types.Count);
-        foreach (var type in types)
+        var result = ImmutableArray.CreateBuilder<(ITypeSymbol Type, Location Origin)>(types.Count);
+        foreach (var entry in types)
         {
+            var type = entry.Key;
             if (StructTypeSubstitution.SubstituteTypeParameters(type, structSym, compilation) is { } substituted &&
                 !type.IsEqualTo(definition) && !substituted.IsEqualTo(structSym))
             {
-                result.Add(substituted);
+                result.Add((substituted, entry.Value));
             }
         }
 
         return result.ToImmutable();
     }
 
+    /// <summary>
+    /// Whether <paramref name="method"/> is a body that the device definition of its struct emits: an emitted
+    /// constructor, the accessor of a computed property, an emitted conversion, or an emitted truth operator. Another
+    /// method of the struct is a device function of its own, or host code.
+    /// </summary>
+    public static bool IsEmittedBody(IMethodSymbol method, Compilation compilation) =>
+        method.MethodKind switch
+        {
+            MethodKind.Constructor => StructConstructorEmitter.IsEmittedStructConstructor(method, compilation),
+            MethodKind.PropertyGet or MethodKind.PropertySet =>
+                method.AssociatedSymbol is IPropertySymbol property && StructAbiMembers.HasAccessorFunctions(property),
+            MethodKind.Conversion => StructConversionEmitter.IsEmittedStructConversion(method, compilation) ||
+                                     StructConversionEmitter.HasRefStructConversionBody(method, compilation),
+            MethodKind.UserDefinedOperator => StructTruthOperatorEmitter.IsEmittedTruthOperator(method, compilation),
+            _ => false
+        };
+
     // The types of the syntax of one member that the device definition emits as code
     private static void AddMemberTypes(MemberDeclarationSyntax member, SemanticModel model, Compilation compilation,
-        HashSet<ITypeSymbol> types)
+        Dictionary<ITypeSymbol, Location> types)
     {
         switch (member)
         {
@@ -115,7 +137,7 @@ internal static class StructBodyDependencies
     // creation, a default value, a conversion, a call result, a local) and of every local it declares
     // [WHY] Operations rather than syntax: a type named only for a constant (Other.Value), as the receiver of a static
     // member (Other.Helper(x)) or inside nameof needs no definition, and a host-only struct named so must not get one
-    private static void AddTypes(SyntaxNode? body, SemanticModel model, HashSet<ITypeSymbol> types)
+    private static void AddTypes(SyntaxNode? body, SemanticModel model, Dictionary<ITypeSymbol, Location> types)
     {
         if (body != null && model.GetOperation(body) is { } operation)
         {
@@ -123,7 +145,7 @@ internal static class StructBodyDependencies
         }
     }
 
-    private static void AddOperationTypes(IOperation operation, HashSet<ITypeSymbol> types)
+    private static void AddOperationTypes(IOperation operation, Dictionary<ITypeSymbol, Location> types)
     {
         // A constant (nameof included) is written as its value
         if (operation.ConstantValue.HasValue)
@@ -131,10 +153,10 @@ internal static class StructBodyDependencies
             return;
         }
 
-        AddIfStructLike(operation.Type, types);
+        AddIfStructLike(operation.Type, operation, types);
         if (operation is IVariableDeclaratorOperation declarator)
         {
-            AddIfStructLike(declarator.Symbol.Type, types);
+            AddIfStructLike(declarator.Symbol.Type, operation, types);
         }
 
         foreach (var child in operation.ChildOperations)
@@ -144,14 +166,15 @@ internal static class StructBodyDependencies
     }
 
     // A type that is, or after the substitution of a type parameter can be, a user struct or an array-like of one
-    private static void AddIfStructLike(ITypeSymbol? type, HashSet<ITypeSymbol> types)
+    private static void AddIfStructLike(ITypeSymbol? type, IOperation operation, Dictionary<ITypeSymbol, Location> types)
     {
         var element = type.TryGetArrayLikeElementType(out var elementType) ? elementType : type;
         if (type != null &&
             (element is ITypeParameterSymbol ||
-             (element is INamedTypeSymbol named && EmittedUserTypes.IsEmittedUserType(named))))
+             (element is INamedTypeSymbol named && EmittedUserTypes.IsEmittedUserType(named))) &&
+            !types.ContainsKey(type))
         {
-            types.Add(type);
+            types[type] = operation.Syntax.GetLocation();
         }
     }
 }

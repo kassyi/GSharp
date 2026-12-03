@@ -12,7 +12,7 @@ public class NttMultiplyMacroTests
     // Exercises the public ExecuteNttMultiplyMacro at both a single-row transform (M = 1024 <= 1024) and a
     // transpose-backed six-step transform (M = 131072 > 65536), comparing against BigInteger multiplication.
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:ExecuteNttMultiplyMacro
-    //   `ExecuteNttTransformOperand(core, opB, numWordsB, nttScratch.Kept1);` -> removed
+    //   `ExecuteNttTransformOperand16(core, opB, numWordsB, nttScratch.Kept1);` -> removed
     // input: (200, 200) and (20000, 20000)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
@@ -37,7 +37,8 @@ public class NttMultiplyMacroTests
         using var gpuB = new GpuBigUInt(workspace, wordsB);
         using var gpuResult = new GpuBigUInt(workspace, numWordsResult);
         using var buffers = new NttWorkspaceBuffers(
-            workspace, numWordsResult, numWordsResult, (int)BlockDim, handler);
+            workspace, NttWorkspaceBuffers.MegaKernelResidueCount16, numWordsResult, numWordsResult, (int)BlockDim,
+            handler);
 
         var sharedMemBytes = CooperativeMegaKernelLauncher.ComputeMegaKernelSharedMemoryBytes(buffers.TransformLength);
         var core = BuildMacroContext(gpuA, gpuResult, in buffers);
@@ -74,7 +75,7 @@ public class NttMultiplyMacroTests
         Ntt = new NttMultiplyMacroTestKernels.AotContexts.Ntt
         {
             TransformLength = buffers.TransformLength,
-            ResidueCount = NttWorkspaceBuffers.ResidueCount,
+            ResidueCount = buffers.ResidueCount,
             InverseLength1 = buffers.InverseLength1,
             InverseLength2 = buffers.InverseLength2,
             TwiddleFactors = new NttMultiplyMacroTestKernels.AotContexts.TwiddleFactor
