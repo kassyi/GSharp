@@ -388,6 +388,15 @@ public static unsafe class Accesses
 
     public static int[] ForgivingRead(ref int[]? a) => a!;
 
+    // The same target for an out parameter (which may not be passed by ref before it is assigned), with parentheses, and
+    // as the receiver of a property
+    public static void ForgivingOutTarget(out int[]? a, int[] other, int[] o) => (a!, o[0]) = (other, 1);
+
+    // (a)! is not a suppression (it parses as a cast of !), a! in parentheses is
+    public static void ParenthesizedForgivingTarget(ref int[]? a, int[] other, int[] o) => ((a!), o[0]) = (other, 1);
+
+    public static void ForgivingPropertyTarget(Pair[] items, int[] scratch) => (items[0].Value!, scratch[0]) = (1, 2);
+
     public static void SwapElements(int[] a, int i, int j) => (a[i], a[j]) = (a[j], a[i]);
 
     // --- Named, not accessed ---

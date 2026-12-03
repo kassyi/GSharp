@@ -27,6 +27,10 @@ public static partial class Functions
     public static void VolatileWriteNamed(int[] a, int v) => Volatile.Write(value: v, location: ref a[0]);
 
     // ??= of a constant on a nullable element converts the constant, and an anonymous type is a type that cannot be named
+    // An out parameter that is the target of a deconstruction with ! is written with out, not passed by ref unassigned
+    [GpuDeviceFunction]
+    public static void ForgivingOut(out int[]? a, int[] other, int[] o) => (a!, o[0]) = (other, 1);
+
     [GpuDeviceFunction]
     public static byte CoalesceConstant(byte?[] a) => a[0] ??= 7;
 

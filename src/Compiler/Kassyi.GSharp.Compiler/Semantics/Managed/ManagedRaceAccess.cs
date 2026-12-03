@@ -92,11 +92,25 @@ internal static class ManagedRaceAccess
     // by ref
     private static bool IsRootedInOutParameter(ExpressionSyntax expression, SemanticModel model)
     {
-        while (expression is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } member &&
-               model.GetSymbol(member) is IFieldSymbol { IsStatic: false } &&
-               model.GetTypeSymbol(member.Expression) is { IsValueType: true })
+        while (true)
         {
-            expression = member.Expression;
+            // Parentheses and the null-forgiving operator do not change which variable it is: (p)!, p!
+            switch (expression)
+            {
+                case ParenthesizedExpressionSyntax parenthesized:
+                    expression = parenthesized.Expression;
+                    continue;
+                case PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } forgiving:
+                    expression = forgiving.Operand;
+                    continue;
+                case MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } member
+                    when model.GetSymbol(member) is IFieldSymbol { IsStatic: false } &&
+                         model.GetTypeSymbol(member.Expression) is { IsValueType: true }:
+                    expression = member.Expression;
+                    continue;
+            }
+
+            break;
         }
 
         return expression is IdentifierNameSyntax name &&
@@ -213,10 +227,15 @@ internal static class ManagedRaceAccess
     private static RaceUse GetPropertyUse(MemberAccessExpressionSyntax access, IPropertySymbol property,
         IOperation? receiver, SemanticModel model)
     {
+        // The target of a deconstruction may be written (a.P!, o[0]) = ... or ((a.P)!, ...)
         SyntaxNode current = access;
-        while (current.Parent is ParenthesizedExpressionSyntax parenthesized)
+        while (current.Parent is { } parent &&
+               parent is ParenthesizedExpressionSyntax or PostfixUnaryExpressionSyntax
+               {
+                   RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
+               })
         {
-            current = parenthesized;
+            current = parent;
         }
 
         return current.Parent switch

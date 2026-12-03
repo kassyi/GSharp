@@ -179,6 +179,9 @@ public class ManagedRaceAccessPlanTests
     [Scenario(TestScenario.Boundary)]
     [InlineData("ForgivingTarget", "Write Write")]
     [InlineData("ForgivingRead", "Read")]
+    [InlineData("ForgivingOutTarget", "Write:out Write")]
+    [InlineData("ParenthesizedForgivingTarget", "Write Write")]
+    [InlineData("ForgivingPropertyTarget", "Write Write")]
     public void Plan_NullForgivingOperator_IsTheLocationWhereItIsAssigned(string name, string expected) =>
         Assert.Equal(expected, Describe(name));
 

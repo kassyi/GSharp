@@ -63,6 +63,11 @@ public class ManagedRaceAtomicRewriteTests
         Assert.Contains("location: ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref a[0],", write);
     }
 
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ManagedVersion_NullForgivingOutParameterTarget_IsWrittenWithOut() =>
+        Assert.Contains("__gsharp_race_write_out(out a!,", Normalize(Generate("ForgivingOut")));
+
     // The value of ??= has the type that the right side converts to: byte for a constant, object for the anonymous type
     [Fact]
     [Scenario(TestScenario.Boundary)]
