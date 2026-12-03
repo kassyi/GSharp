@@ -1,0 +1,72 @@
+#nullable enable
+using Kassyi.GSharp.Core;
+
+namespace Kassyi.GSharp.Tests.Shared.Differential;
+
+/// <summary>
+/// Static <c>[GpuDeviceFunction]</c> members of C# 14 extension blocks. C# compiles each of them to a static method of
+/// the class around the block, so the overloads of the blocks and of the class share one set of device names.
+/// </summary>
+public static partial class ExtensionBlockDeviceFunctions
+{
+    extension(int value)
+    {
+        [GpuDeviceFunction]
+        public static int Twice(int x) => x * 2;
+
+        [GpuDeviceFunction]
+        public static int Twice(long x) => (int)x * 3;
+
+        // Reaches a barrier: called through the resume protocol, and run by a managed state machine
+        [GpuDeviceFunction]
+        public static int SyncAdd(int x)
+        {
+            Gpu.SyncThreads();
+            return x + 1;
+        }
+    }
+
+    extension(long other)
+    {
+        [GpuDeviceFunction]
+        public static int Twice(short x) => x * 4;
+    }
+
+    [GpuDeviceFunction]
+    public static int Twice(byte x) => x * 5;
+
+    [GpuDeviceFunction]
+    public static int Chain(int x) => int.Twice(x) + 1;
+}
+
+/// <summary>
+/// The kernels that call <see cref="ExtensionBlockDeviceFunctions"/>. ExtensionBlockDeviceFunctionDifferentialTests runs
+/// them on every path, and ExtensionBlockDeviceFunctionGeneratorTests builds the same shapes.
+/// </summary>
+[SkipSnapshotConsistency("Verified by ExtensionBlockDeviceFunctionDifferentialTests and ExtensionBlockDeviceFunctionGeneratorTests")]
+public static partial class ExtensionBlockDeviceFunctionDifferentialKernels
+{
+    public static readonly string[] Columns = ["int_overload", "long_overload", "other_block", "class_overload", "chain"];
+
+    [GpuKernel]
+    public static void ExtensionBlockStaticKernel(int[] xs, int[] r)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (tid >= xs.Length) return;
+        int x = xs[tid] & 0x3FF;
+        int o = tid * 5;
+        r[o + 0] = int.Twice(x);
+        r[o + 1] = int.Twice((long)x);
+        r[o + 2] = long.Twice((short)(x & 0x7F));
+        r[o + 3] = ExtensionBlockDeviceFunctions.Twice((byte)(x & 0x7F));
+        r[o + 4] = ExtensionBlockDeviceFunctions.Chain(x);
+    }
+
+    [GpuKernel]
+    public static void ExtensionBlockSuspendingKernel(int[] xs, int[] r)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        int x = xs[tid] & 0x3FF;
+        r[tid] = int.SyncAdd(x);
+    }
+}
