@@ -10,6 +10,7 @@ internal static class PointerLaunchPlan
     /// <summary>Classifies <paramref name="shape"/> for the pointer launcher.</summary>
     public static PointerArgumentKind Classify(in KernelParameterShape shape) => shape switch
     {
+        { IsArrayReference: true } => PointerArgumentKind.ArrayReference,
         { IsArray: true, IsNullableValue: true } => PointerArgumentKind.NullableArray,
         { IsArray: true } => PointerArgumentKind.Array,
         { RefKind: RefKind.Ref or RefKind.Out } => PointerArgumentKind.Reference,
@@ -21,14 +22,14 @@ internal static class PointerLaunchPlan
 
     /// <summary>Whether the pointer launcher takes <paramref name="kind"/> as a <c>GSharpArrayProxy</c>.</summary>
     public static bool IsProxy(PointerArgumentKind kind) =>
-        kind is PointerArgumentKind.Array or PointerArgumentKind.NullableArray;
+        kind is PointerArgumentKind.Array or PointerArgumentKind.NullableArray or PointerArgumentKind.ArrayReference;
 
     /// <summary>
     /// The proxy that the pointer launcher reads for <paramref name="shape"/>: the parameter, or its value (a
     /// <c>GSharpArrayProxy?</c> without a value reads as a null proxy).
     /// </summary>
     public static string GetProxyExpression(in KernelParameterShape shape) =>
-        Classify(shape) == PointerArgumentKind.NullableArray
+        shape.IsNullableValue
             ? $"{shape.Identifier}.GetValueOrDefault()"
             : shape.Identifier;
 }

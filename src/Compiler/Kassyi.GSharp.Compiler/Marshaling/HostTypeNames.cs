@@ -19,6 +19,8 @@ internal static class HostTypeNames
     public const string CpuKernelLoader = "global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader";
     public const string ArrayProxy = "global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy";
     public const string ArrayPinning = "global::Kassyi.GSharp.Runtime.Interop.ArrayPinning";
+    public const string ArrayReferenceMatch = "global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch";
+    public const string MemoryExtensions = "global::System.MemoryExtensions";
     public const string Unsafe = "global::System.Runtime.CompilerServices.Unsafe";
     public const string GCHandle = "global::System.Runtime.InteropServices.GCHandle";
     public const string GCHandleType = "global::System.Runtime.InteropServices.GCHandleType";

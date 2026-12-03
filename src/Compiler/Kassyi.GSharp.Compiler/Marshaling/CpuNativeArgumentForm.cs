@@ -17,6 +17,12 @@ internal enum CpuNativeArgumentForm
     /// </summary>
     NullableProxyAddress,
 
+    /// <summary>
+    /// The address of the slot of a <c>ref</c> / <c>out</c> array that the kernel may assign, which the launcher reads
+    /// back after the call: <c>&amp;__gsharp_slot_&lt;n&gt;</c> (<see cref="ArrayReferenceWriteBack"/>).
+    /// </summary>
+    SlotAddress,
+
     /// <summary>The address of the native shadow struct: <c>&amp;__gsharp_native_&lt;n&gt;</c>.</summary>
     ShadowAddress,
 
