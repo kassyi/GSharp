@@ -34,10 +34,10 @@ public static partial class GpuBigIntDivRemKernels
         int chunkSize)
     {
         var nttScratch = core.Workspace.NttScratch;
-        ExecuteNttTransformOperand(core, opA, numWordsA, nttScratch.Product);
-        ExecuteNttTransformOperand(core, opB, numWordsB, nttScratch.Kept1);
+        ExecuteNttTransformOperand16(core, opA, numWordsA, nttScratch.Product);
+        ExecuteNttTransformOperand16(core, opB, numWordsB, nttScratch.Kept1);
         ExecuteNttPointwiseResidues(core, nttScratch.Product, nttScratch.Kept1, nttScratch.Product);
-        ExecuteNttResiduesToWords(core, nttScratch.Product, resultDest, numWordsResult, chunkSize);
+        ExecuteNttResiduesToWords16(core, nttScratch.Product, resultDest, numWordsResult, chunkSize);
     }
 
     [GpuKernel(Cooperative = true)]
@@ -57,13 +57,13 @@ public static partial class GpuBigIntDivRemKernels
 
         // Kept2 holds b̂ = T(targetOperand), invariant across all iterations and the final correction.
         // Kept1 holds x̂ = T(resultBuffer), updated once per iteration and reused for b*x and x*diff.
-        ExecuteNttTransformOperand(core, ops.TargetOperand, n, nttScratch.Kept2);
+        ExecuteNttTransformOperand32(core, ops.TargetOperand, n, nttScratch.Kept2);
 
         for (int i = 0; i < dims.Iterations; i++)
         {
             // 1. x̂ = T(resultBuffer), currentProduct = b * x (n, resultWords -> n + resultWords)
-            ExecuteNttTransformOperand(core, ops.ResultBuffer, resultWords, nttScratch.Kept1);
-            ExecuteNttMultiplyKept(core, nttScratch.Kept1, nttScratch.Kept2, currentProduct, n + resultWords,
+            ExecuteNttTransformOperand32(core, ops.ResultBuffer, resultWords, nttScratch.Kept1);
+            ExecuteNttMultiplyKept32(core, nttScratch.Kept1, nttScratch.Kept2, currentProduct, n + resultWords,
                 chunkSize);
 
             // 2. diff = constant - currentProduct (block-parallel subtraction on block 0)
@@ -74,7 +74,7 @@ public static partial class GpuBigIntDivRemKernels
 
             // 3. nextIter = x * diff (resultWords, n + resultWords -> n + 2 * resultWords)
             uint[] nextIter = Gpu.NotNull(iterScratch.NextIter);
-            ExecuteNttMultiplyByKept(core, iterScratch.Diff, n + resultWords, nttScratch.Kept1, nextIter,
+            ExecuteNttMultiplyByKept32(core, iterScratch.Diff, n + resultWords, nttScratch.Kept1, nextIter,
                 n + 2 * resultWords, chunkSize);
 
             // 4. copy resultBuffer = nextIter >> targetBits
@@ -83,8 +83,8 @@ public static partial class GpuBigIntDivRemKernels
 
         // Final correction to x = floor(2^T / b): r = 2^T - b * x, then r moves into [0, b) and x by the same steps.
         // The Newton result is floor(2^T / b) or one less, so this takes at most one step after convergence.
-        ExecuteNttTransformOperand(core, ops.ResultBuffer, resultWords, nttScratch.Kept1);
-        ExecuteNttMultiplyKept(core, nttScratch.Kept1, nttScratch.Kept2, currentProduct, n + resultWords, chunkSize);
+        ExecuteNttTransformOperand32(core, ops.ResultBuffer, resultWords, nttScratch.Kept1);
+        ExecuteNttMultiplyKept32(core, nttScratch.Kept1, nttScratch.Kept2, currentProduct, n + resultWords, chunkSize);
 
         // Constant holds 2^(T+1) in n + 2 * resultWords words; reading it shifted right by one bit gives 2^T.
         int remainderWords = n + resultWords;

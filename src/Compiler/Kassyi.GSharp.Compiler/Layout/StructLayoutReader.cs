@@ -18,6 +18,16 @@ internal static class StructLayoutReader
     /// </summary>
     public static void Read(INamedTypeSymbol structType, out TypeLayoutKind kind, out int pack, out int size)
     {
+        // [WHY] System.ValueTuple is [StructLayout(LayoutKind.Auto)]: the CLR orders its fields as it likes, which a tuple
+        // type symbol (not the metadata type) does not show
+        if (structType.IsTupleType)
+        {
+            kind = TypeLayoutKind.Auto;
+            pack = 0;
+            size = 0;
+            return;
+        }
+
         if (MetadataStructLayoutReader.TryRead(structType, out kind, out pack, out size))
         {
             return;

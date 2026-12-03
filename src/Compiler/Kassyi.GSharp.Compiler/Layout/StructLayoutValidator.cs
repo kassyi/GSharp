@@ -33,6 +33,14 @@ public static class StructLayoutValidator
             return HasDeviceRepresentation(named.TypeArguments[0], dialect);
         }
 
+        // A ValueTuple is System_ValueTuple of its elements, the elements past the seventh in Rest
+        if (named.IsTupleType)
+        {
+            return named.TupleElements
+                .AsStackEnumerable()
+                .All(dialect, static (element, d) => HasDeviceRepresentation(element.Type, d));
+        }
+
         return EmittedUserTypes.IsEmittedUserType(named) || named.IsSharedMemoryType() || named.IsWmmaFragmentType() ||
                named.IsWmmaMarkerType();
     }

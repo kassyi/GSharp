@@ -17,6 +17,8 @@ public static class Program
           prelude <resources directory> <output directory>
           internal-names <InternalNames.yml> <Prelude directory> <Core source directory> <output directory>
           demangle [<log|->] [<symbols>]   (demangle --help for details)
+          clones [--root <dir>] [--out <file>]   (bodies repeated under other names, as YAML)
+          duplicate-candidates --base <rev> --head <rev> --out <dir> [--pr <n>] [--title <t>]   (methods a pull request added that may copy one at its base)
         """;
 
     public static int Main(string[] args) => Run(args, Console.Error);
@@ -32,6 +34,16 @@ public static class Program
         if (args is ["demangle", ..])
         {
             return LogDemangler.Run(args[1..]);
+        }
+
+        if (args is ["clones", ..])
+        {
+            return CloneReport.Run(args[1..], error);
+        }
+
+        if (args is ["duplicate-candidates", ..])
+        {
+            return DuplicateCandidateReport.Run(args[1..], error);
         }
 
         Action? generator = args switch

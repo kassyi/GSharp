@@ -31,7 +31,7 @@ public static partial class GpuBigIntSqrtKernels
 
 ## InverseSqrtNewtonRaphsonMegaKernel(NewtonRaphsonContext)
 
-A cooperative GPU kernel (`[GpuKernel(Cooperative = true)]`) that executes the Newton-Raphson inverse square root iteration loop entirely on the GPU using grid-wide synchronization (`Gpu.SyncGrid`).
+A cooperative GPU kernel (`[GpuKernel(Cooperative = true)]`) that executes the Newton-Raphson inverse square root iteration loop entirely on the GPU using grid-wide synchronization (`Gpu.SyncGrid`) and three-prime NTT multiplication of 32-bit digits.
 
 ```csharp
 [GpuKernel(Cooperative = true)]

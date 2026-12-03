@@ -134,13 +134,20 @@ internal sealed class StructLayoutRule :
     }
 
     // The user struct of a marshaled type or of its Nullable. A StackLinq enumerable is a StackLinq.cuh template on the
-    // device, not a struct laid out from its C# fields (#1086)
+    // device, not a struct laid out from its C# fields (#1086). A tuple that holds a managed reference ((int, string))
+    // (or holds one in a nested tuple) is GSH0112 at the parameter (KernelDeclaration.FindManagedReference), reported
+    // once there
     private static INamedTypeSymbol? AsUserStruct(ITypeSymbol marshaledType) =>
         marshaledType.UnwrapNullable() is INamedTypeSymbol structType &&
         TypeLayoutCalculator.IsUserStruct(structType) &&
-        !StackLinqHelper.IsStackLinqType(structType)
+        !StackLinqHelper.IsStackLinqType(structType) &&
+        !HoldsManagedTupleElement(structType)
             ? structType
             : null;
+
+    // At any depth, as GSH0112 looks for it: ((int, string), int) holds the string in its nested tuple
+    private static bool HoldsManagedTupleElement(INamedTypeSymbol structType) =>
+        structType.IsTupleType && KernelDeclaration.FindManagedReference(structType) is not null;
 
     // GSH0079 when a member type has no device representation, GSH0078 for any other reason. Returns whether it
     // reported.
@@ -200,7 +207,8 @@ internal sealed class StructLayoutRule :
         return true;
     }
 
-    // [WHY] A struct that holds itself by value is CS0523, which no field order fixes, so the advice is left out
+    // [WHY] A struct that holds itself by value is CS0523, which no field order fixes, so the advice is left out. No field
+    // order fixes a tuple either (the runtime always lays it out): the advice names a struct instead
     private static void ReportConverted(ITypeSymbol type, SyntaxNode typeSyntax, ref ValidationContext context)
     {
         var difference = TransferClassifier.DescribeLayoutDifference(type, context.Dialect, out var holdsItself);
@@ -209,7 +217,10 @@ internal sealed class StructLayoutRule :
             typeSyntax,
             TypeLayoutCalculator.FormatTypeName(type),
             difference,
-            holdsItself ? "" : " Reorder the fields or avoid array fields to transfer them as one block.");
+            holdsItself ? ""
+            : type.UnwrapNullable() is INamedTypeSymbol { IsTupleType: true }
+                ? " Use a struct with the same fields to transfer them as one block."
+                : " Reorder the fields or avoid array fields to transfer them as one block.");
     }
 
     // The element of the first [InlineArray] in the struct, its nested structs included, that is converted element by

@@ -86,7 +86,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
     //   NttWorkspaceBuffers.cs:NttWorkspaceBuffers `ChunkSize = carryChunkSize;` -> `ChunkSize = 1024;`
     //   input: numWords 200 and 3270 (ThrowIfBlockCarriesTooSmall throws before the launch)
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.NttProduct.cu.cs:ExecuteNttResiduesToWords
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.NttProduct.cu.cs:ExecuteNttResiduesToWords16
     //   `int numBlocks = (numWordsResult + chunkSize - 1) / chunkSize;` -> `int numBlocks = 1;`
     //   input: numWords 3270 (the carries across chunks 1..20 are lost and the result differs from BigInteger.ModPow)
     // numWords 99 transforms 1024 points as one shared-memory row on 512 threads (one butterfly per thread); numWords
@@ -153,7 +153,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
 
         Assert.True(expected == gpuResult.ToBigInteger(), $"seed {seed} mismatch");
         var sharedMemBytes = CooperativeMegaKernelLauncher.ComputeMegaKernelSharedMemoryBytes(
-            CooperativeMegaKernelLauncher.TransformLengthFor(5 * numWords + 16));
+            CooperativeMegaKernelLauncher.TransformLengthFor16(5 * numWords + 16));
         var expectedBlockDim = expectedBlockSize != 0
             ? (uint)expectedBlockSize
             : CooperativeMegaKernelLauncher.ResolveCooperativeBlockDim(
@@ -214,6 +214,46 @@ public class ModPowPolyAlgorithmTests : IDisposable
     {
         CudaCapability.EnsureGpuAvailable();
         AssertModPowNttMatchesBigIntegerReference(6600);
+    }
+
+    // A modulus of all one bits (2^(32n) - 1, odd), the base one below it (2^(32n) - 2) and an exponent of all one bits
+    // (2^64 - 1, so that the multiply branch is taken at every one of the 64 steps): every word of the products and of
+    // the Barrett reciprocal is at its largest, so the coefficients of the NTT products and the carry chains are as
+    // long as they get, and the unpacked 16-bit digits are all 0xFFFF. The modular exponentiation keeps two primes of
+    // 16-bit digits, and its transform lengths are the ones it had before the inverse square root and the reciprocal
+    // took three primes (numWords 99: 1024 points as one row, 202: 4096 points as 64 x 64, 400: 8192 points as
+    // 64 x 128); the reciprocal inside runs on the three-prime transform. The oracle is BigInteger.ModPow.
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntNttKernels.cu.cs:ExecuteNttCrt2Residues
+    //   `ulong value2 = ModMul2(residues[transformLength + index], inverseLength2);`
+    //   -> `ulong value2 = ModMul2(residues[index], inverseLength2);`
+    //   input: numWords 99, 202 and 400
+    // input: numWords 99, 202, 400
+    [SkippableTheory]
+    [Category(TestCategory.Stdlib)]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(99)]
+    [InlineData(202)]
+    [InlineData(400)]
+    public void ModPow_AllOnesNearModulus_MatchesBigIntegerReference(int numWords)
+    {
+        CudaCapability.EnsureGpuAvailable();
+        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.GSharpAot);
+        workspace.PolyAlgorithmThreshold = numWords * 32;
+
+        var modValue = (BigInteger.One << (numWords * 32)) - 1;
+        var baseValue = modValue - 1;
+        var expValue = (BigInteger.One << 64) - 1;
+        var expected = BigInteger.ModPow(baseValue, expValue, modValue);
+
+        using var gpuBase = GpuBigUInt.FromBigInteger(workspace, baseValue, numWords);
+        using var gpuExp = GpuBigUInt.FromBigInteger(workspace, expValue, 2);
+        using var gpuMod = GpuBigUInt.FromBigInteger(workspace, modValue, numWords);
+        using var gpuResult = new GpuBigUInt(workspace, numWords);
+
+        GpuBigIntDivRem.ModPow(gpuBase, gpuExp, gpuMod, gpuResult);
+
+        var actual = gpuResult.ToBigInteger();
+        Assert.True(expected == actual, $"numWords {numWords}: expected {expected}, actual {actual}");
     }
 
     private static void AssertModPowNttMatchesBigIntegerReference(int numWords)
@@ -351,7 +391,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
         const int NumWords = 64;
         const int TargetBits = 96 * NumWords + 512;
         const uint BlockDim = 1024u;
-        var transformLength = CooperativeMegaKernelLauncher.TransformLengthFor(2 * NumWords + (TargetBits + 31) / 32);
+        var transformLength = CooperativeMegaKernelLauncher.TransformLengthFor16(2 * NumWords + (TargetBits + 31) / 32);
         var sharedMemBytes = CooperativeMegaKernelLauncher.ComputeMegaKernelSharedMemoryBytes(transformLength);
         int blocksPerSm;
         using (new GpuKernelLoader.CudaContextScope(Context.IsolatedContext.Handle))
