@@ -137,7 +137,7 @@ public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerR
             context.Reporter.Fail(
                 GSharpDiagnostics.StaticMemberAccessNotSupported,
                 node,
-                symbol.ContainingType?.Name ?? string.Empty,
+                ExtensionBlocks.GetHostTypeName(symbol),
                 symbol.Name
             );
         }
