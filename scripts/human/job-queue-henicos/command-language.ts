@@ -815,7 +815,8 @@ function harmlessOption(token: string): { arity: 0 | 1; attached: boolean } | nu
  */
 function recipeArgumentsAreHarmless(args: readonly string[]): boolean {
   for (let i = 0; i < args.length; i++) {
-    const option = harmlessOption(args[i] as string);
+    // The recipes build before they test, so --no-build is what keeps the binaries the command meant to run
+    const option = args[i] === "--no-build" ? null : harmlessOption(args[i] as string);
     if (option === null) {
       return false;
     }
@@ -1446,7 +1447,7 @@ function buildAcceptedExampleCore(command: string, shell: ShellName, options?: R
  * just recipe, any node script (test-memory.js, mutate.js, ...), any executable.
  */
 const RunsTests =
-  /(?:^|[\s;&|])(?:dotnet(?:\.exe)?[ \t]+(?!build(?=$|[ \t\r\n;|&]))\S+|dotnet-stryker|just[ \t]+\S+|node[ \t]+\S+|\S+\.exe)(?=$|[ \t\r\n;|&])/i;
+  /(?:^|[\s;&|])(?:dotnet(?:\.exe)?[ \t]+(?!build(?=$|[ \t\r\n;|&]))\S+|dotnet-stryker|just[ \t]+\S+|node[ \t]+\S+|\S+\.exe["']?)(?=$|[ \t\r\n;|&])/i;
 
 /**
  * The accepted form of a refused command, or a form with no example and its reason. The form never selects a test the

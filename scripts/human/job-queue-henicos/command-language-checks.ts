@@ -469,6 +469,7 @@ function checkFixedNegatives(assert: AssertModule): void {
     "duplicate project",
     "percent var",
     "just with flag",
+    "F3: just recipe with extra arg", // the recipe builds before it tests; without --no-build it runs other binaries
   ]);
   const seenLabels = new Set<string>();
 

@@ -1203,7 +1203,12 @@ function checkOutsideLanguageRefusal(assert: AssertModule): void {
     "just test",
     "a harmless recipe option is dropped with its value",
   );
+  assert.ok(
+    noFormOf("just test --no-build")?.includes("dropping the arguments of just test (--no-build)"),
+    "the recipe builds before it tests, so a dropped --no-build would run other binaries",
+  );
   for (const runner of [
+    '"X:\\__dummy__\\Program Files\\dotnet\\dotnet.exe" test tests/Compiler/Kassyi.GSharp.Tests.Cpu',
     "node scripts/human/test-memory.js Kassyi.GSharp.Tests.Cpu",
     "dotnet-stryker --project Kassyi.GSharp.Tests.Cpu",
     "dotnet stryker",
