@@ -94,6 +94,29 @@ public class IrCppRouteTests(ITestOutputHelper output)
         AssertSameSideOutputs(comparison, "Division");
     }
 
+    // With a table the sites are numbered in the order they are planned, so the text shows that order: the syntax
+    // route plans the site of a division when it enters it, before the divisions inside its operands. The tree has a
+    // file path, so that the places tell the sites apart
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Scenario(TestScenario.HappyPath)]
+    public void Generate_DeviceDivisionWithATable_NumbersTheSitesLikeTheLegacyRoute(bool onCuda)
+    {
+        var compilation = RoslynTestUtility.CreateCompilationAt(@"X:\__dummy__\IrCppDeviceFunctions.cs",
+            RoslynTestUtility.ReadTestCase(DeviceFunctionCases));
+        var method = IrTestCases.FindMethod(compilation, DeviceFunctionType, "Division");
+        ITranspilerDialect dialect = onCuda ? new GSharpCudaDialect() : new StandardCppDialect();
+
+        var comparison = IrCppRouteComparer.Compare(compilation, method, dialect);
+
+        Assert.True(comparison.Ir.UsedIr);
+        // x / y, p % x, the outer division and the two inside it
+        Assert.Equal(5, comparison.Legacy.ErrorSites.Length);
+        Assert.True(comparison.Legacy.ErrorSites.SequenceEqual(comparison.Ir.ErrorSites));
+        Assert.Equal(comparison.Legacy.Source, comparison.Ir.Source);
+    }
+
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void Generate_CorpusEligibleMethods_AreIdenticalExceptTheListedDifferences()
