@@ -175,8 +175,8 @@ public static partial class RefArrayArgumentDifferentialKernels
     }
 
     /// <summary>
-    /// Assigns <paramref name="source"/> to <paramref name="a"/> and stores <c>k[0]</c>, which is <c>source[0]</c>
-    /// when the caller passes one variable for both.
+    /// Assigns <paramref name="source"/> to <paramref name="a"/> and stores <c>k[0]</c>. The launchers take
+    /// <paramref name="k"/> by value, so <c>k[0]</c> reads the array that the caller passed, not the assignment.
     /// </summary>
     [GpuKernel]
     public static void InBesideAssignedKernel(ref int[] a, in int[] k, int[] source, int[] o)
