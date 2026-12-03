@@ -63,13 +63,27 @@
     <MakeDir Directories="@(_GSharpAnalyzerNew->'%(ContentDir)')" Condition="'@(_GSharpAnalyzerNew)' != ''" />
     <Copy SourceFiles="@(_GSharpAnalyzerNew)" DestinationFiles="@(_GSharpAnalyzerNew->'%(ContentDir)/%(Filename)%(Extension).$(_GSharpAnalyzerCopyId)')"
       Condition="'@(_GSharpAnalyzerNew)' != ''" />
-    <Move SourceFiles="@(_GSharpAnalyzerNew->'%(ContentDir)/%(Filename)%(Extension).$(_GSharpAnalyzerCopyId)')"
-      DestinationFiles="@(_GSharpAnalyzerNew->'%(ContentDir)/%(Filename)%(Extension)')" ContinueOnError="true" Condition="'@(_GSharpAnalyzerNew)' != ''" />
-    <!-- Left only when another build renamed its copy at the same moment and the move above failed. -->
-    <Delete Files="@(_GSharpAnalyzerNew->'%(ContentDir)/%(Filename)%(Extension).$(_GSharpAnalyzerCopyId)')" ContinueOnError="true" Condition="'@(_GSharpAnalyzerNew)' != ''" />
+    <!-- The source can be rebuilt by another build between the hash above and the copy. Only a copy whose bytes match
+         its folder name is published; otherwise the folder would hold the wrong analyzer for every later build. -->
+    <ItemGroup Condition="'@(_GSharpAnalyzerNew)' != ''">
+      <_GSharpAnalyzerTemp Include="@(_GSharpAnalyzerNew->'%(ContentDir)/%(Filename)%(Extension).$(_GSharpAnalyzerCopyId)')"
+        ExpectedHash="%(FileHash)" FinalPath="%(ContentDir)/%(Filename)%(Extension)" />
+    </ItemGroup>
+    <GetFileHash Files="@(_GSharpAnalyzerTemp)" Algorithm="SHA256" Condition="'@(_GSharpAnalyzerTemp)' != ''">
+      <Output TaskParameter="Items" ItemName="_GSharpAnalyzerTempHashed" />
+    </GetFileHash>
+    <ItemGroup Condition="'@(_GSharpAnalyzerTempHashed)' != ''">
+      <_GSharpAnalyzerVerified Include="@(_GSharpAnalyzerTempHashed)" Condition="'%(FileHash)' == '%(ExpectedHash)'" />
+    </ItemGroup>
+    <Move SourceFiles="@(_GSharpAnalyzerVerified)" DestinationFiles="@(_GSharpAnalyzerVerified->'%(FinalPath)')"
+      ContinueOnError="true" Condition="'@(_GSharpAnalyzerVerified)' != ''" />
+    <!-- Left when the bytes did not match, or when another build renamed its copy at the same moment. -->
+    <Delete Files="@(_GSharpAnalyzerTemp)" ContinueOnError="true" Condition="'@(_GSharpAnalyzerTemp)' != ''" />
+    <!-- An analyzer whose copy was not published keeps its build output path for this build. -->
     <ItemGroup Condition="'@(_GSharpAnalyzerCopy)' != ''">
-      <Analyzer Remove="@(_GSharpRepoAnalyzer)" />
-      <Analyzer Include="@(_GSharpAnalyzerCopy->'%(ContentDir)/%(Filename)%(Extension)')" />
+      <_GSharpAnalyzerReady Include="@(_GSharpAnalyzerCopy)" Condition="Exists('%(ContentDir)/%(Filename)%(Extension)')" />
+      <Analyzer Remove="@(_GSharpAnalyzerReady)" />
+      <Analyzer Include="@(_GSharpAnalyzerReady->'%(ContentDir)/%(Filename)%(Extension)')" />
     </ItemGroup>
     <!-- Not in a design-time build, which runs beside command line builds of the same project. -->
     <ItemGroup Condition="'@(_GSharpAnalyzerCopy)' != '' and '$(DesignTimeBuild)' != 'true'">
