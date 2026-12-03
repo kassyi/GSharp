@@ -763,30 +763,79 @@ const DefaultForm: ExtractedExample = formOf(DefaultExample, []);
 
 /** Options that choose which tests, projects or frameworks run: dropping one can widen the selection. */
 const SelectionOption =
-  /^(?:--|--filter|--testcasefilter|--tests|-t|--settings|-s|--test-modules|--solution|--project|-f|--framework)(?:=|$)/i;
+  /^(?:--|--filter|--testcasefilter|--tests|-t|--settings|-s|--test-modules|--solution|--project|-f|--framework|-p|\/p|-property|--property|\/property)(?:[=:]|$)/i;
+
+/** A selecting option hidden inside another token, as `-x:--filter` is for PowerShell. */
+const EmbeddedSelectionOption = /--(?:filter|testcasefilter|tests|settings)/i;
+
+/** A filter spelled in the share language with the same selection, or the reason there is none. */
+type FilterForm = { form: string } | { reason: string };
 
 /**
- * The filter spelled in the share language with the same selection, or null when there is none: spaces around the
- * operators and parentheses are removed, and a lone group of positive name terms `(A|B)` becomes the flat `A|B`.
- * Nothing else is rewritten (nested groups, negated terms in a group and unknown keys have no same-selection form).
+ * The filter spelled in the share language with the same selection: a filter the language accepts as written, or a
+ * lone group of positive name terms `(A|B)` as the flat `A|B`. Nothing else is rewritten: spaces are not removed
+ * (a vstest value may be literal), and nested groups, negated terms in a group and unknown keys have no
+ * same-selection form.
  */
-function rewriteFilter(inner: string): string | null {
+function rewriteFilter(inner: string): FilterForm {
   if (isValidFilter(inner)) {
-    return inner;
+    return { form: inner };
   }
-  const tight = inner.replace(/ *([&|()]) */g, "$1").trim();
-  if (isValidFilter(tight)) {
-    return tight;
+  if (/\s/.test(inner)) {
+    return {
+      reason: `the filter ${shortToken(`"${inner}"`)} contains spaces, which the share filter language does not take (the same filter without them may select other tests)`,
+    };
   }
-  const lone = /^\(([^()&|]+(?:\|[^()&|]+)*)\)$/.exec(tight);
+  const lone = /^\(([^()&|]+(?:\|[^()&|]+)*)\)$/.exec(inner);
   if (lone !== null) {
     const names = (lone[1] as string).split("|");
     if (names.every((term) => isPositiveNameTerm(term, false))) {
       const flat = names.join("|");
-      return isValidFilter(flat) ? flat : null;
+      if (isValidFilter(flat)) {
+        return { form: flat };
+      }
+    }
+  }
+  return {
+    reason: `the filter ${shortToken(`"${inner}"`)} has no spelling in the share filter language that selects the same tests`,
+  };
+}
+
+/** Environment variables that cannot change which tests run, so dropping one keeps the selection. */
+const HarmlessEnvNames: ReadonlySet<string> = new Set([
+  "DiffEngine_Disabled", // only keeps the snapshot diff viewer from opening
+  "DOTNET_CLI_UI_LANGUAGE", // language of the CLI messages
+  "DOTNET_NOLOGO", // hides the first-run banner
+  "DOTNET_CLI_TELEMETRY_OPTOUT", // telemetry only
+  "DOTNET_SKIP_FIRST_TIME_EXPERIENCE", // first-run message only
+]);
+
+/** The first dropped environment assignment that could change which tests run, or null. */
+function selectingPrefix(droppedPrefixes: readonly string[]): string | null {
+  for (const raw of droppedPrefixes) {
+    const m = /^(?:\$env:)?([A-Za-z_][A-Za-z0-9_]*)=/.exec(raw);
+    if (m === null || !HarmlessEnvNames.has(m[1] as string)) {
+      return raw;
     }
   }
   return null;
+}
+
+/** The arguments after a recipe-like head up to the first command separator, without output redirections. */
+function headArguments(tailTokens: readonly string[]): string[] {
+  const args: string[] = [];
+  for (let i = 0; i < tailTokens.length; i++) {
+    const t = tailTokens[i] as string;
+    if (isCommandSeparator(t)) {
+      break;
+    }
+    if (t === ">" || t === ">>") {
+      i++;
+    } else if (t !== "2>&1") {
+      args.push(t);
+    }
+  }
+  return args;
 }
 
 function unquoteSimple(token: string): string {
@@ -1076,21 +1125,19 @@ function buildDotnetTestExample(
       if (next !== undefined && !isCommandSeparator(next) && !next.startsWith("-")) {
         i++;
         const inner = unquoteSimple(next);
-        const form = hasFilter ? null : rewriteFilter(inner);
-        if (form !== null) {
+        const form: FilterForm = hasFilter
+          ? { reason: "a second --filter would be dropped, and the last one may be the one that selects" }
+          : rewriteFilter(inner);
+        if ("form" in form) {
           hasFilter = true;
-          kept.push("--filter", `"${form}"`);
-          if (form !== inner) {
-            rewritten.push(`${shortToken(`"${inner}"`)} as "${shortToken(form)}"`);
+          kept.push("--filter", `"${form.form}"`);
+          if (form.form !== inner) {
+            rewritten.push(`${shortToken(`"${inner}"`)} as "${shortToken(form.form)}"`);
           }
         } else {
           // Dropping the filter would run every test of the project, so no form is printed.
           dropped.push(`--filter ${next}`);
-          refuseForm(
-            hasFilter
-              ? "a second --filter would be dropped, and the last one may be the one that selects"
-              : `the filter ${shortToken(`"${inner}"`)} has no spelling in the share filter language that selects the same tests`,
-          );
+          refuseForm(form.reason);
         }
       } else {
         dropped.push(t);
@@ -1146,7 +1193,7 @@ function buildDotnetTestExample(
       continue;
     }
     dropped.push(t);
-    if (SelectionOption.test(t)) {
+    if (SelectionOption.test(t) || EmbeddedSelectionOption.test(t)) {
       refuseForm(`dropping ${shortToken(t)} would change which tests run`);
     } else if (!t.startsWith("-")) {
       droppedPositional ??= t;
@@ -1188,8 +1235,15 @@ function buildAcceptedExampleCore(command: string, shell: ShellName, options?: R
   const trimmed = command.trim();
   const { keptPrefixes, droppedPrefixes, rest } = peelLeadingPrefixes(trimmed, shell);
 
+  const droppedEnv = selectingPrefix(droppedPrefixes);
+  const envReason = (): ExtractedExample =>
+    noForm(`dropping the environment setting ${shortToken(droppedEnv ?? "")} could change which tests run`);
+
   const dotnetHead = /^dotnet[ \t]+test(?=$|[ \t\r\n;|&])/.exec(rest);
   if (dotnetHead !== null) {
+    if (droppedEnv !== null) {
+      return envReason();
+    }
     const omitSplitNoBuild =
       options?.splitBuild !== undefined && !/(?:^|\s)--no-build(?:\s|$)/i.test(options.splitBuild.originalCommand);
     const built = buildDotnetTestExample(
@@ -1209,40 +1263,65 @@ function buildAcceptedExampleCore(command: string, shell: ShellName, options?: R
 
   const justMutateHead = /^just[ \t]+mutate(?=$|[ \t\r\n;|&])/.exec(rest);
   if (justMutateHead !== null) {
+    if (droppedEnv !== null) {
+      return envReason();
+    }
     const tailTokens = tokenizeForExample(rest.slice(justMutateHead[0].length)).filter((t) => t !== "\n");
-    const firstArg = tailTokens[0];
+    const args = headArguments(tailTokens);
+    const firstArg = args[0];
     let phase: MutatePhase = "gpumath";
-    const dropped = [...allPrefixesDropped];
-    if (firstArg !== undefined && MutatePhaseSet.has(firstArg)) {
+    if (firstArg !== undefined) {
+      if (!MutatePhaseSet.has(firstArg)) {
+        return noForm(
+          `the phase ${shortToken(firstArg)} is not one the form can name, and another phase mutates other code`,
+        );
+      }
       phase = firstArg as MutatePhase;
-      dropped.push(...tailTokens.slice(1));
-    } else {
-      dropped.push(...tailTokens);
+    }
+    if (args.length > 1) {
+      return noForm(`dropping ${shortToken(args.slice(1).join(" "))} would change which mutants run`);
     }
     const example = `just mutate ${phase}`;
-    return parseSharedCommand(example, shell) !== null ? formOf(example, dropped) : DefaultForm;
+    return parseSharedCommand(example, shell) !== null
+      ? formOf(example, [...allPrefixesDropped, ...tailTokens.slice(1)])
+      : DefaultForm;
   }
 
   const nodeMutateHead = /^node[ \t]+scripts\/human\/mutate\.js(?=$|[ \t\r\n;|&])/.exec(rest);
   if (nodeMutateHead !== null) {
+    if (droppedEnv !== null) {
+      return envReason();
+    }
     const tailTokens = tokenizeForExample(rest.slice(nodeMutateHead[0].length)).filter((t) => t !== "\n");
+    const args = headArguments(tailTokens);
     let phase: MutatePhase = "gpumath";
-    for (let i = 0; i < tailTokens.length; i++) {
-      const tok = tailTokens[i] as string;
-      if (tok === "--phase" && tailTokens[i + 1] !== undefined && MutatePhaseSet.has(tailTokens[i + 1] as string)) {
-        phase = tailTokens[i + 1] as MutatePhase;
-        break;
-      }
-      if (tok.startsWith("--phase=")) {
-        const val = tok.slice("--phase=".length);
-        if (MutatePhaseSet.has(val)) {
-          phase = val as MutatePhase;
-          break;
+    const leftovers: string[] = [];
+    const consumed: string[] = [];
+    for (let i = 0; i < args.length; i++) {
+      const tok = args[i] as string;
+      const value =
+        tok === "--phase" ? args[i + 1] : tok.startsWith("--phase=") ? tok.slice("--phase=".length) : undefined;
+      if (value !== undefined && MutatePhaseSet.has(value)) {
+        phase = value as MutatePhase;
+        consumed.push(tok);
+        if (tok === "--phase") {
+          consumed.push(value);
+          i++;
         }
+      } else if (tok === "--") {
+        consumed.push(tok);
+      } else {
+        leftovers.push(tok);
       }
     }
+    if (leftovers.length > 0) {
+      return noForm(`dropping ${shortToken(leftovers.join(" "))} would change which mutants run`);
+    }
     const example = `just mutate ${phase}`;
-    return parseSharedCommand(example, shell) !== null ? formOf(example, []) : DefaultForm;
+    const notInForm = tailTokens.filter((t) => !consumed.includes(t));
+    return parseSharedCommand(example, shell) !== null
+      ? formOf(example, [...allPrefixesDropped, ...notInForm])
+      : DefaultForm;
   }
 
   const justRecipeHead = /^just[ \t]+([A-Za-z][A-Za-z0-9_-]*)(?=$|[ \t\r\n;|&])/.exec(rest);
@@ -1250,10 +1329,12 @@ function buildAcceptedExampleCore(command: string, shell: ShellName, options?: R
     const recipeName = justRecipeHead[1] as string;
     const allowedByConfig = options?.sharedRecipes === undefined || options.sharedRecipes.includes(recipeName);
     if (allowedByConfig) {
+      if (droppedEnv !== null) {
+        return envReason();
+      }
       const tailTokens = tokenizeForExample(rest.slice(justRecipeHead[0].length)).filter((t) => t !== "\n");
       const dropped = [...allPrefixesDropped, ...tailTokens];
-      const firstSeparator = tailTokens.findIndex(isCommandSeparator);
-      const recipeArgs = firstSeparator < 0 ? tailTokens : tailTokens.slice(0, firstSeparator);
+      const recipeArgs = headArguments(tailTokens);
       if (recipeArgs.some((arg) => SelectionOption.test(arg) || !arg.startsWith("-"))) {
         // A filter, a test name or another selecting argument of the recipe would be dropped, which widens the run.
         return noForm(
@@ -1278,6 +1359,10 @@ function buildAcceptedExampleCore(command: string, shell: ShellName, options?: R
  */
 function buildAcceptedExample(command: string, shell: ShellName, options?: RefusalOptions): ExtractedExample {
   const built = buildAcceptedExampleCore(command, shell, options);
+  if (built.example === DefaultExample && /(?:^|[\s;&|])dotnet(?:\.exe)?[ \t]+test(?=$|[ \t\r\n;|&])/i.test(command)) {
+    // The generic example is another project's tests: no use for a command that runs tests of its own.
+    return noForm("the generic example would run other tests than this command, and no form of it fits the language");
+  }
   if (built.example === DefaultExample && /--filter/i.test(command)) {
     return noForm("no spelling of this command in the share language selects the same tests");
   }

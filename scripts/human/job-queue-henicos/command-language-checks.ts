@@ -416,18 +416,73 @@ function checkFixedNegatives(assert: AssertModule): void {
     ["node mutate with prefix", "DiffEngine_Disabled=true node scripts/human/mutate.js --phase gpumath --"],
   ];
 
+  // Rows whose refusal prints `No accepted form`: every form of the command would select tests it does not (a filter or
+  // selecting option the language cannot spell, a dropped project, property, environment setting or mutate argument, or
+  // only the generic example left). Every other row must print a form.
+  const noFormRows: ReadonlySet<string> = new Set([
+    "4001 chars",
+    "8200 chars",
+    "smart double quote filter",
+    "smart single quote filter",
+    "non-ASCII in project",
+    "F1: MSYS -a/b arg",
+    "F1: MSYS --a/b arg",
+    "F1: MSYS -I/a arg",
+    "F2: pwsh trailing colon -a:",
+    "F2: pwsh leading-dash dot -a.b",
+    "F4: -p X=Y",
+    "F4: -p:X=Y",
+    "F4: --property=X",
+    "F4: /p:X=Y",
+    "group not at the start",
+    "two groups",
+    "nested group",
+    "negated term in group",
+    "category term in group",
+    "or after group",
+    "space inside group",
+    "unclosed group",
+    "empty group",
+    "space inside filter",
+    "unknown filter key",
+    "duplicate --filter",
+    "dollar var",
+    "and-and chain",
+    "caret escape",
+    "backtick",
+    "backslash in project",
+    "dot segment in project",
+    "disallowed bash prefix",
+    "disallowed pwsh prefix",
+    "Set-Item Env",
+    "cmd set prefix",
+    "dotnet.exe",
+    "mutate unknown phase",
+    "mutate with since arg",
+    "mutate with stryker args",
+    "node mutate extra arg",
+    "node mutate unknown phase",
+    "B2/F2: pwsh colon arg injecting --filter",
+    "F3: just recipe with --filter arg",
+  ]);
+
   const assertRefusalExampleAccepted = (label: string, command: string, shell: ShellName): void => {
     const refusal = formatOutsideLanguageRefusal(command, shell);
     const acceptedLine = refusal.split("\n").find((line) => line.startsWith("Accepted form: "));
-    if (acceptedLine === undefined) {
-      // A command that names a filter (or other selection) the language cannot spell gets no form: a form without it
-      // would run tests the command does not select.
+    const noFormLine = refusal.split("\n").find((line) => line.startsWith("No accepted form: "));
+    if (noFormRows.has(label)) {
       assert.ok(
-        /--filter/.test(command) && refusal.split("\n").some((line) => line.startsWith("No accepted form: ")),
-        `refusal must contain an Accepted form line or, for a filter, a No accepted form line (${label}) on ${shell}`,
+        acceptedLine === undefined && noFormLine !== undefined,
+        `refusal must say No accepted form (${label}) on ${shell}:
+${refusal}`,
       );
       return;
     }
+    assert.ok(
+      acceptedLine !== undefined && noFormLine === undefined,
+      `refusal must contain an Accepted form line (${label}) on ${shell}:
+${refusal}`,
+    );
     const example = acceptedLine
       .slice("Accepted form: ".length)
       .replace(/ \(dropped: .*\)$/, "")

@@ -930,49 +930,68 @@ function checkOutsideLanguageRefusal(assert: AssertModule): void {
     refusal.split("\n").find((l) => l.startsWith("No accepted form: ")) ?? null;
 
   // Rule 1: build-split notice, "in test part" position, omit split-added --no-build, keep user-written --no-build
-  const splitAdded = formatOutsideLanguageRefusal("dotnet test --no-build tests/X -p:Foo=1", "bash", {
-    splitBuild: { build: "dotnet build tests/X", originalCommand: "dotnet test tests/X -p:Foo=1" },
+  const splitAdded = formatOutsideLanguageRefusal("dotnet test --no-build tests/X --no-restore", "bash", {
+    splitBuild: { build: "dotnet build tests/X", originalCommand: "dotnet test tests/X --no-restore" },
   });
   const splitAddedLines = splitAdded.split("\n");
   assert.strictEqual(splitAddedLines.length, 4, "split refusal has 4 lines");
   assert.ok(splitAddedLines[0]?.includes("`dotnet build tests/X` would run first as a CPU job"));
   assert.ok(splitAddedLines[1]?.includes("in test part at pos"));
-  assert.strictEqual(splitAddedLines[2], "Accepted form: dotnet test tests/X (dropped: -p:Foo=1)");
+  assert.strictEqual(splitAddedLines[2], "Accepted form: dotnet test tests/X (dropped: --no-restore)");
 
-  const splitKept = formatOutsideLanguageRefusal("dotnet test tests/X --no-build -p:Foo=1", "bash", {
+  const splitKept = formatOutsideLanguageRefusal("dotnet test tests/X --no-build --no-restore", "bash", {
     splitBuild: {
       build: "dotnet build tests/X",
-      originalCommand: "dotnet build tests/X && dotnet test tests/X --no-build -p:Foo=1",
+      originalCommand: "dotnet build tests/X && dotnet test tests/X --no-build --no-restore",
     },
   });
   assert.strictEqual(
     splitKept.split("\n")[2],
-    "Accepted form: dotnet test tests/X --no-build (dropped: -p:Foo=1)",
+    "Accepted form: dotnet test tests/X --no-build (dropped: --no-restore)",
     "user-written --no-build is kept when split",
   );
+  // A dropped MSBuild property can select tests (VSTestTestCaseFilter, TargetFramework, ...): no form
+  const splitProperty = formatOutsideLanguageRefusal("dotnet test --no-build tests/X -p:Foo=1", "bash", {
+    splitBuild: { build: "dotnet build tests/X", originalCommand: "dotnet test tests/X -p:Foo=1" },
+  });
+  assert.strictEqual(splitProperty.split("\n")[2], "No accepted form: dropping -p:Foo=1 would change which tests run.");
 
   // Rule 2: keeps all in-language items in original order (prefixes, blame, verbosity, logger, redirect) and drops only out-of-language
   const richBash =
-    "ROWBATCH_ROOTS=1 DiffEngine_Disabled=true dotnet test --blame-crash tests/X --blame-crash-dump-type mini " +
-    '-v minimal -p:Configuration=Release --blame-hang-timeout 30s --logger "console;verbosity=detailed" ' +
+    "DOTNET_NOLOGO=1 DiffEngine_Disabled=true dotnet test --blame-crash tests/X --blame-crash-dump-type mini " +
+    '-v minimal --no-restore --blame-hang-timeout 30s --logger "console;verbosity=detailed" ' +
     '--filter "Name~Foo" > tmp/out.log 2>&1';
   const richBashRefusal = formatOutsideLanguageRefusal(richBash, "bash");
   assert.strictEqual(
     richBashRefusal.split("\n")[1],
     "Accepted form: DiffEngine_Disabled=true dotnet test --blame-crash tests/X --blame-crash-dump-type mini " +
       '-v minimal --blame-hang-timeout 30s --logger "console;verbosity=detailed" --filter "Name~Foo" ' +
-      "> tmp/out.log 2>&1 (dropped: ROWBATCH_ROOTS=1, -p:Configuration=Release)",
+      "> tmp/out.log 2>&1 (dropped: DOTNET_NOLOGO=1, --no-restore)",
   );
 
   const richPwsh =
-    "$env:DiffEngine_Disabled='true'; $env:ROWBATCH_ROOTS='1'; dotnet test tests/X --no-build " +
+    "$env:DiffEngine_Disabled='true'; $env:DOTNET_NOLOGO='1'; dotnet test tests/X --no-build " +
     "--logger 'console;verbosity=normal' --filter Name~Bar | Tee-Object log.txt";
   const richPwshRefusal = formatOutsideLanguageRefusal(richPwsh, "pwsh");
   assert.strictEqual(
     richPwshRefusal.split("\n")[1],
     "Accepted form: $env:DiffEngine_Disabled='true'; dotnet test tests/X --no-build " +
       '--logger "console;verbosity=normal" --filter "Name~Bar" ' +
-      "(dropped: $env:ROWBATCH_ROOTS='1';, |, Tee-Object, log.txt)",
+      "(dropped: $env:DOTNET_NOLOGO='1';, |, Tee-Object, log.txt)",
+  );
+
+  // The same commands with an environment setting or a property that can select tests give no form
+  assert.ok(
+    noFormLineOf(
+      formatOutsideLanguageRefusal(richBash.replace("DOTNET_NOLOGO=1", "ROWBATCH_ROOTS=1"), "bash"),
+    )?.includes("ROWBATCH_ROOTS=1"),
+    "a dropped environment setting that is not on the allowlist gives no form",
+  );
+  assert.ok(
+    noFormLineOf(
+      formatOutsideLanguageRefusal(richBash.replace("--no-restore", "-p:Configuration=Release"), "bash"),
+    )?.includes("-p:Configuration=Release"),
+    "a dropped property gives no form",
   );
 
   // Separator stops item collection so tokens from a trailing command are not pulled in
@@ -1017,87 +1036,111 @@ function checkOutsideLanguageRefusal(assert: AssertModule): void {
       '(filter rewritten, same tests: "(Name~A|Name~B)" as "Name~A|Name~B")',
   );
   assert.strictEqual(
-    filterRefusal('dotnet test tests/X --filter "(FullyQualifiedName~A)" -p:A=1').split("\n")[1],
+    filterRefusal('dotnet test tests/X --filter "(FullyQualifiedName~A)" --no-restore').split("\n")[1],
     'Accepted form: dotnet test tests/X --filter "FullyQualifiedName~A" ' +
-      '(filter rewritten, same tests: "(FullyQualifiedName~A)" as "FullyQualifiedName~A") (dropped: -p:A=1)',
+      '(filter rewritten, same tests: "(FullyQualifiedName~A)" as "FullyQualifiedName~A") (dropped: --no-restore)',
   );
-  // 2. Spaces around the operators are removed
+  // 2. A filter the language already accepts is kept as written (same selection; the share rules decide on sharing)
   assert.strictEqual(
-    filterRefusal('dotnet test tests/X --filter "Name~A & Name~B"').split("\n")[1],
-    'Accepted form: dotnet test tests/X --filter "Name~A&Name~B" ' +
-      '(filter rewritten, same tests: "Name~A & Name~B" as "Name~A&Name~B")',
+    filterRefusal('dotnet test tests/X --filter "Name~A&Name~B" --no-restore').split("\n")[1],
+    'Accepted form: dotnet test tests/X --filter "Name~A&Name~B" (dropped: --no-restore)',
   );
-  assert.strictEqual(
-    filterRefusal("dotnet test tests/X --filter 'Name~A | Name~B'", "pwsh").split("\n")[1],
-    'Accepted form: dotnet test tests/X --filter "Name~A|Name~B" ' +
-      '(filter rewritten, same tests: "Name~A | Name~B" as "Name~A|Name~B")',
-  );
-  // 3. A filter the language already accepts is kept as written (same selection; the share rules decide on sharing)
-  assert.strictEqual(
-    filterRefusal('dotnet test tests/X --filter "Name~A&Name~B" -p:A=1').split("\n")[1],
-    'Accepted form: dotnet test tests/X --filter "Name~A&Name~B" (dropped: -p:A=1)',
-  );
-  // 4. Everything else has no form, with the reason and the --gpu-exclusive line
-  const noFormCases: readonly (readonly [string, string])[] = [
-    ["nested parentheses", 'dotnet test tests/X --filter "((Name~A|Name~B))"'],
-    ["negated term in a group", 'dotnet test tests/X --filter "(Name~A|Name!=B)"'],
-    ["category term in a group", 'dotnet test tests/X --filter "(Name~A|Category=Stress)"'],
-    ["unknown key", 'dotnet test tests/X --filter "Foo~A" -p:A=1'],
-    ["shell variable", 'dotnet test tests/X --filter "$FILTER"'],
-    ["second filter", 'dotnet test tests/X --filter "Name~A" --filter "Name~B"'],
-    ["filter without value", "dotnet test tests/X --filter -p:A=1"],
-    ["filter with equals sign", "dotnet test tests/X --filter=Name~A -p:A=1"],
-    ["test case filter option", 'dotnet test tests/X --testcasefilter "Name~A" -p:A=1'],
-    ["runsettings arguments", "dotnet test tests/X -p:A=1 -- RunConfiguration.MaxCpuCount=1"],
-    ["settings file", "dotnet test tests/X -s my.runsettings -p:A=1"],
-    ["framework", "dotnet test tests/X -f net10.0 -p:A=1"],
-    ["dropped project path", 'dotnet test ./tests/X --filter "Name~A" -p:A=1'],
-    ["filter after a chained build", 'echo hi && dotnet test tests/X --filter "Name~A"'],
-    ["overlong filter", `dotnet test tests/X --filter "Name~${"a".repeat(8200)}"`],
+  // 3. Everything else has no form, with the reason and the --gpu-exclusive line. The reason text is pinned.
+  const spaces = "contains spaces";
+  const noSpelling = "has no spelling in the share filter language";
+  const wouldChange = "would change which tests run";
+  const noFormCases: readonly (readonly [string, string, string])[] = [
+    ["nested parentheses", 'dotnet test tests/X --filter "((Name~A|Name~B))"', noSpelling],
+    ["negated term in a group", 'dotnet test tests/X --filter "(Name~A|Name!=B)"', noSpelling],
+    ["category term in a group", 'dotnet test tests/X --filter "(Name~A|Category=Stress)"', noSpelling],
+    ["unknown key", 'dotnet test tests/X --filter "Foo~A"', noSpelling],
+    ["shell variable", 'dotnet test tests/X --filter "$FILTER"', noSpelling],
+    ["spaces around an operator", 'dotnet test tests/X --filter "Name~A & Name~B"', spaces],
+    ["spaces in a group", 'dotnet test tests/X --filter "(Name~A | Name~B)"', spaces],
+    ["second filter", 'dotnet test tests/X --filter "Name~A" --filter "Name~B"', "a second --filter"],
+    ["filter without value", "dotnet test tests/X --filter --no-restore", "--filter has no value"],
+    ["filter with equals sign", "dotnet test tests/X --filter=Name~A", "dropping --filter=Name~A " + wouldChange],
+    ["filter with colon", "dotnet test tests/X --filter:Name~A", "dropping --filter:Name~A " + wouldChange],
+    ["test case filter option", 'dotnet test tests/X --testcasefilter "Name~A"', wouldChange],
+    ["tests option with colon", "dotnet test tests/X --tests:Foo", "dropping --tests:Foo " + wouldChange],
+    ["runsettings arguments", "dotnet test tests/X -- RunConfiguration.MaxCpuCount=1", "dropping -- " + wouldChange],
+    ["settings file", "dotnet test tests/X -s my.runsettings", "dropping -s " + wouldChange],
+    ["settings with colon", "dotnet test tests/X -s:my.runsettings", "dropping -s:my.runsettings " + wouldChange],
+    ["settings option with colon", "dotnet test tests/X --settings:my.runsettings", wouldChange],
+    ["framework", "dotnet test tests/X -f net10.0", "dropping -f " + wouldChange],
+    ["framework with colon", "dotnet test tests/X -f:net10.0", "dropping -f:net10.0 " + wouldChange],
+    ["framework option with colon", "dotnet test tests/X --framework:net10.0", wouldChange],
+    ["option hidden in a token", "dotnet test tests/X -x:--filter Category=Stress", wouldChange],
+    ["property", "dotnet test tests/X -p:VSTestTestCaseFilter=Name~A", "dropping -p:VSTestTestCaseFilter=Name~A"],
+    ["slash property", "dotnet test tests/X /p:TargetFramework=net10.0", "dropping /p:TargetFramework=net10.0"],
+    ["long property", "dotnet test tests/X --property:RunSettingsFilePath=a.runsettings", wouldChange],
+    ["dropped project path", 'dotnet test ./tests/X --filter "Name~A" --no-restore', "would leave no project"],
+    [
+      "dropped environment setting",
+      "ROWBATCH_ROOTS=1 dotnet test tests/X --blame-crash",
+      "dropping the environment setting ROWBATCH_ROOTS=1",
+    ],
+    ["mid-line test command", "echo hi && dotnet test tests/X --no-build", "the generic example would run other tests"],
+    ["test command after a build", "dotnet build tests/X && dotnet test tests/X --no-build", "the generic example"],
+    [
+      "selecting option after a chained command",
+      "echo hi && dotnet test tests/X -s a.runsettings",
+      "the generic example",
+    ],
+    ["overlong filter", `dotnet test tests/X --filter "Name~${"a".repeat(8200)}"`, "the generic example"],
   ];
-  for (const [label, cmd] of noFormCases) {
+  for (const [label, cmd, reason] of noFormCases) {
     const refusal = filterRefusal(cmd);
     assert.strictEqual(acceptedLineOf(refusal), null, `no Accepted form for ${label}:\n${refusal}`);
-    assert.ok(noFormLineOf(refusal) !== null, `a No accepted form line for ${label}:\n${refusal}`);
+    assert.ok(noFormLineOf(refusal)?.includes(reason), `the reason of ${label} names ${reason}:\n${refusal}`);
     assert.strictEqual(refusal.split("\n").length, 3, `three lines for ${label}`);
     assert.ok(refusal.endsWith("exclusive GPU access."), `the --gpu-exclusive line stays last for ${label}`);
   }
+  // Environment settings that cannot change the selection are dropped as before
+  assert.strictEqual(
+    filterRefusal('DOTNET_NOLOGO=1 dotnet test tests/X --filter "Name~A" --no-restore').split("\n")[1],
+    'Accepted form: dotnet test tests/X --filter "Name~A" (dropped: DOTNET_NOLOGO=1, --no-restore)',
+  );
   // A chained command after the test command is dropped as before; its options do not matter
   assert.strictEqual(
-    filterRefusal('dotnet test tests/X --filter "Name~A" -p:A=1; dotnet test tests/Y').split("\n")[1],
-    'Accepted form: dotnet test tests/X --filter "Name~A" (dropped: -p:A=1, ;, dotnet, test, ...)',
+    filterRefusal('dotnet test tests/X --filter "Name~A" --no-restore; dotnet test tests/Y').split("\n")[1],
+    'Accepted form: dotnet test tests/X --filter "Name~A" (dropped: --no-restore, ;, dotnet, test, ...)',
   );
 
-  // Rule 3: head dispatch (mid-line dotnet test -> DefaultExample; mutate -> just mutate <phase>; just <recipe>)
-  assert.strictEqual(
-    extractExample(formatOutsideLanguageRefusal("echo hi && dotnet test tests/X --no-build", "bash")),
-    DefaultExample,
-    "mid-line dotnet test must not produce a dotnet test example from the tail",
-  );
-  assert.strictEqual(
-    extractExample(formatOutsideLanguageRefusal("dotnet build tests/X && dotnet test tests/X --no-build", "bash")),
-    DefaultExample,
-    "dotnet build && dotnet test without build-split falls back to DefaultExample",
-  );
+  // Rule 3: head dispatch (a dotnet test command that has no form never gets the generic example, since that runs other
+  // tests; mutate -> just mutate <phase> only when nothing that narrows the mutants is dropped; just <recipe>)
+  const noFormOf = (cmd: string): string | null => noFormLineOf(formatOutsideLanguageRefusal(cmd, "bash"));
+  assert.ok(noFormOf("echo hi && dotnet test tests/X --no-build")?.includes("generic example"));
+  assert.ok(noFormOf("dotnet build tests/X && dotnet test tests/X --no-build")?.includes("generic example"));
   assert.strictEqual(extractExample(formatOutsideLanguageRefusal("just mutate", "bash")), "just mutate gpumath");
-  assert.strictEqual(extractExample(formatOutsideLanguageRefusal("just mutate other", "bash")), "just mutate gpumath");
   assert.strictEqual(
-    extractExample(formatOutsideLanguageRefusal("just mutate compiler -- -m Foo", "bash")),
+    extractExample(formatOutsideLanguageRefusal("just mutate compiler > tmp/out.log", "bash")),
     "just mutate compiler",
+    "an output redirection does not change which mutants run",
   );
+  assert.ok(noFormOf("just mutate other")?.includes("the phase other"), "another phase mutates other code");
+  assert.ok(noFormOf("just mutate compiler -- -m Foo")?.includes("would change which mutants run"));
+  assert.ok(noFormOf("just mutate gpumath main")?.includes("dropping main would change which mutants run"));
+  assert.ok(noFormOf("DOTNET_NOLOGO=1 ROWBATCH_ROOTS=1 just mutate gpumath")?.includes("ROWBATCH_ROOTS=1"));
   assert.strictEqual(
-    extractExample(
-      formatOutsideLanguageRefusal("node scripts/human/mutate.js --phase compiler-cuda -- --since main", "bash"),
-    ),
-    "just mutate compiler-cuda",
+    formatOutsideLanguageRefusal("DOTNET_NOLOGO=1 just mutate gpumath", "bash").split("\n")[1],
+    "Accepted form: just mutate gpumath (dropped: DOTNET_NOLOGO=1)",
   );
+  assert.ok(
+    noFormOf("node scripts/human/mutate.js --phase compiler-cuda -- --since main")?.includes(
+      "dropping --since main would change which mutants run",
+    ),
+  );
+  assert.ok(noFormOf("node scripts/human/mutate.js --phase gpumath --dry-run")?.includes("--dry-run"));
+  assert.ok(noFormOf("node scripts/human/mutate.js --phase unknown")?.includes("--phase unknown"));
   assert.strictEqual(
     extractExample(formatOutsideLanguageRefusal("node scripts/human/mutate.js --phase=gpumath", "pwsh")),
     "just mutate gpumath",
   );
   assert.strictEqual(
-    extractExample(formatOutsideLanguageRefusal("node scripts/human/mutate.js --phase unknown", "bash")),
-    "just mutate gpumath",
+    formatOutsideLanguageRefusal("node scripts/human/mutate.js --phase compiler > tmp/out.log", "bash").split("\n")[1],
+    "Accepted form: just mutate compiler (dropped: >, tmp/out.log)",
+    "the dropped arguments of mutate.js are listed",
   );
   // The recipe takes no arguments: dropping its --filter would run the whole suite, so there is no form (was "just test")
   const recipeFilter = formatOutsideLanguageRefusal('just test --filter "Name~A"', "bash");
@@ -1176,13 +1219,14 @@ function checkOutsideLanguageRefusal(assert: AssertModule): void {
         );
         continue;
       }
+      const ex = extractExample(refusal);
+      // The example without its notes: a dropped filter is named in the notes, so the whole line would hide it
       if (cmd.includes("--filter")) {
         assert.ok(
-          line.includes("--filter"),
-          `the form of a command with --filter keeps a filter on ${shell}: ${JSON.stringify(cmd.slice(0, 60))} -> ${line.slice(0, 120)}`,
+          ex.includes("--filter"),
+          `the form of a command with --filter keeps a filter on ${shell}: ${JSON.stringify(cmd.slice(0, 60))} -> ${ex.slice(0, 120)}`,
         );
       }
-      const ex = extractExample(refusal);
       assert.ok(
         ex.length <= MaxCommandLength,
         `example must be <= ${MaxCommandLength} chars on ${shell} for ${JSON.stringify(cmd.slice(0, 60))}`,

@@ -18,18 +18,18 @@ node scripts/human/job-queue.js status [<id>]               # the jobs ahead and
 
 - `--gpu` for every test run that uses the GPU (a CUDA test project, `just test`), mutant and name-filtered runs
   included. `run --gpu` refuses a command outside the share language at once (exit 2, nothing queued) and prints the
-  form it accepts (never one that selects more tests than the command did; when no such form exists it says
-  `No accepted form` and why): rewrite the command to that form, and use `--gpu-exclusive` only when it cannot say what you need,
-  or for a benchmark, `just test-category` or a timing measurement. Never add `--gpu-exclusive` to be safe: it holds
-  the GPU from every other job. A CPU suite under `--gpu` keeps the GPU from the jobs that need it. `just fuzz-diff`
-  and `fuzz-differential.js` take the GPU lock themselves: queue them without `--gpu`. `just long-checks`
-  (`scripts/human/long-checks.js`) is a slot-free orchestrator that queues each step through `job-queue.js` itself:
-  run it directly without wrapping it in `run`.
-- Whether a `--gpu` run shares the GPU or uses it alone is decided for it: only a test run whose filter excludes
-  Stress, Benchmark and GpuTrap (as `just test` does; one leading name group `(Name~A|Name~B)&...` is allowed) may
-  share; a filter that names tests alone shares only when `--list-tests` finds none of them. `--gpu-exclusive` asks for the GPU alone. Queue non-test timing measurements
-  (scripts, direct `.exe` launches, env-prefixed timing runs (`ROWBATCH_*`)) with `--gpu-exclusive` so they never share
-  the GPU with another job.
+  form it accepts, which selects no test the command would not. When it prints `No accepted form` and a reason, rewrite
+  the filter into the share language yourself, or use `--gpu-exclusive`. Use `--gpu-exclusive` only when the command
+  cannot be said in the language, or for a benchmark, `just test-category` or a timing measurement. Never add
+  `--gpu-exclusive` to be safe: it holds the GPU from every other job. A CPU suite under `--gpu` keeps the GPU from the
+  jobs that need it. `just fuzz-diff` and `fuzz-differential.js` take the GPU lock themselves: queue them without
+  `--gpu`. `just long-checks` (`scripts/human/long-checks.js`) is a slot-free orchestrator that queues each step through
+  `job-queue.js` itself: run it directly without wrapping it in `run`.
+- Whether a `--gpu` run shares the GPU or uses it alone is decided for it: only a test run whose filter excludes Stress,
+  Benchmark and GpuTrap (as `just test` does; one leading name group `(Name~A|Name~B)&...` is allowed) may share; a
+  filter that names tests alone shares only when `--list-tests` finds none of them. `--gpu-exclusive` asks for the GPU
+  alone. Queue non-test timing measurements (scripts, direct `.exe` launches, env-prefixed timing runs (`ROWBATCH_*`))
+  with `--gpu-exclusive` so they never share the GPU with another job.
 - A build and the tests of what it built go into one job, as one quoted string:
   `run -- "dotnet build X && dotnet test X --no-build"`. Under `--gpu`, `run` puts the build into a CPU job of its own.
 - A test run outside `just` sets `DiffEngine_Disabled=true` (`run -- "DiffEngine_Disabled=true dotnet test X"`): a
