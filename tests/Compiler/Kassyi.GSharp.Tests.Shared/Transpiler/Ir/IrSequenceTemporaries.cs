@@ -64,6 +64,7 @@ internal sealed record IrSequenceTemporaries(
         {
 #pragma warning disable RS0030 // C++ text: the struct parts written in front of the function are not its own
             text = text.Replace(part.Text, string.Empty);
+            text = part.DeferredText.Length > 0 ? text.Replace(part.DeferredText, string.Empty) : text;
 #pragma warning restore RS0030
         }
 

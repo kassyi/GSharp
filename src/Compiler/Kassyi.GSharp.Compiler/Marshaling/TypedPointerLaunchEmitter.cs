@@ -33,6 +33,7 @@ internal static class TypedPointerLaunchEmitter
         {
             foreach (var p in kernel.Host.Parameters)
             {
+                writer.AppendIf(p.IsArrayReference, "ref ");
                 writer.Append(p.Identifier);
                 if (p.BufferElementTypeName is not null)
                 {

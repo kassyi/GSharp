@@ -3,27 +3,27 @@ Backend: Cuda
 Inherits: StandardCpp
 Capabilities: AllGpuFeatures
 Types:
-  System.Numerics.Vector2: { cpp: "float2", size: 8, align: 8 }
+  System.Numerics.Vector2: { cpp: "float2", size: 8, align: 8, forcedAlign: true }
   System.Numerics.Vector3: { cpp: "float3", size: 12, align: 4 }
-  System.Numerics.Vector4: { cpp: "float4", size: 16, align: 16 }
-  Kassyi.GSharp.Core.Float2: { cpp: "float2", size: 8, align: 8 }
+  System.Numerics.Vector4: { cpp: "float4", size: 16, align: 16, forcedAlign: true }
+  Kassyi.GSharp.Core.Float2: { cpp: "float2", size: 8, align: 8, forcedAlign: true }
   Kassyi.GSharp.Core.Float3: { cpp: "float3", size: 12, align: 4 }
-  Kassyi.GSharp.Core.Float4: { cpp: "float4", size: 16, align: 16 }
-  Kassyi.GSharp.Core.Int2: { cpp: "int2", size: 8, align: 8 }
+  Kassyi.GSharp.Core.Float4: { cpp: "float4", size: 16, align: 16, forcedAlign: true }
+  Kassyi.GSharp.Core.Int2: { cpp: "int2", size: 8, align: 8, forcedAlign: true }
   Kassyi.GSharp.Core.Int3: { cpp: "int3", size: 12, align: 4 }
-  Kassyi.GSharp.Core.Int4: { cpp: "int4", size: 16, align: 16 }
-  Kassyi.GSharp.Core.UInt2: { cpp: "uint2", size: 8, align: 8 }
+  Kassyi.GSharp.Core.Int4: { cpp: "int4", size: 16, align: 16, forcedAlign: true }
+  Kassyi.GSharp.Core.UInt2: { cpp: "uint2", size: 8, align: 8, forcedAlign: true }
   Kassyi.GSharp.Core.UInt3: { cpp: "uint3", size: 12, align: 4 }
-  Kassyi.GSharp.Core.UInt4: { cpp: "uint4", size: 16, align: 16 }
-  Kassyi.GSharp.Core.Double2: { cpp: "double2", size: 16, align: 16 }
+  Kassyi.GSharp.Core.UInt4: { cpp: "uint4", size: 16, align: 16, forcedAlign: true }
+  Kassyi.GSharp.Core.Double2: { cpp: "double2", size: 16, align: 16, forcedAlign: true }
   Kassyi.GSharp.Core.Double3: { cpp: "double3", size: 24, align: 8 }
-  Kassyi.GSharp.Core.Double4: { cpp: "double4", size: 32, align: 16 }
-  Kassyi.GSharp.Core.Long2: { cpp: "longlong2", size: 16, align: 16 }
+  Kassyi.GSharp.Core.Double4: { cpp: "double4", size: 32, align: 16, forcedAlign: true }
+  Kassyi.GSharp.Core.Long2: { cpp: "longlong2", size: 16, align: 16, forcedAlign: true }
   Kassyi.GSharp.Core.Long3: { cpp: "longlong3", size: 24, align: 8 }
-  Kassyi.GSharp.Core.Long4: { cpp: "longlong4", size: 32, align: 16 }
-  Kassyi.GSharp.Core.ULong2: { cpp: "ulonglong2", size: 16, align: 16 }
+  Kassyi.GSharp.Core.Long4: { cpp: "longlong4", size: 32, align: 16, forcedAlign: true }
+  Kassyi.GSharp.Core.ULong2: { cpp: "ulonglong2", size: 16, align: 16, forcedAlign: true }
   Kassyi.GSharp.Core.ULong3: { cpp: "ulonglong3", size: 24, align: 8 }
-  Kassyi.GSharp.Core.ULong4: { cpp: "ulonglong4", size: 32, align: 16 }
+  Kassyi.GSharp.Core.ULong4: { cpp: "ulonglong4", size: 32, align: 16, forcedAlign: true }
 Intrinsics:
   Kassyi.GSharp.Core.FastMath.Exp(float): "__expf"
   Kassyi.GSharp.Core.FastMath.Log(float): "__logf"

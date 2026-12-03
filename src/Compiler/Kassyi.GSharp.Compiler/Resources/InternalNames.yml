@@ -307,6 +307,15 @@ Launcher:
     AliasCopyPrefix: __gsharp_alias_copy_
     AliasStartPrefix: __gsharp_alias_start_
     AliasReferencePrefix: __gsharp_alias_ref_
+    # A ref / out array parameter that the kernel may assign (KernelParameterKind.ArrayReference): the slot that holds
+    # its GSharpArray during the launch (a device allocation on CUDA, a local on the CPU), the copy that the CUDA
+    # launcher reads back into, the value it resolves to, and the element offset of a candidate argument; the slot that
+    # a parameter takes when the caller passed it the variable of an earlier parameter (the earlier one's slot)
+    ReferenceSlotPrefix: __gsharp_slot_
+    ReferenceSlotSharedPrefix: __gsharp_slot_at_
+    ReferenceReadBackPrefix: __gsharp_back_
+    ReferenceValuePrefix: __gsharp_assigned_
+    ReferenceOffset: __gsharp_offset
     # A group of converted elements (HostAliasStaging): the loop over the groups, the host elements and their device
     # layout of one group, the loop over its elements, and the handles that the CPU Marshal_ calls pin
     AliasGroup: __gsharp_alias_group

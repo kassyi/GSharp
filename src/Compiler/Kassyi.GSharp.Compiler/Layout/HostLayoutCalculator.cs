@@ -128,11 +128,28 @@ internal static class HostLayoutCalculator
     // A struct already on the path holds itself (CS0523) and has no host layout
     private static bool TryGetStructHostLayout(INamedTypeSymbol structType, out TypeLayout layout, StructPath? path)
     {
+        if (StructLayoutCache.TryGetHost(structType, out var cached))
+        {
+            return TryGetKnownLayout(cached, out layout);
+        }
+
         using var step = StructPath.Enter(path, structType);
+        var cutsBefore = step.Path.CutCount;
         StructLayoutReader.Read(structType, out var kind, out var pack, out var explicitSize);
         var structHost = step.IsCycle
             ? default
             : ComputeStructHostLayout(structType, kind, pack, explicitSize, step.Path);
+        if (!step.IsCycle && step.Path.CutCount == cutsBefore)
+        {
+            // [WHY] No walk below met a struct already on the path, so the layout does not depend on the path
+            StructLayoutCache.AddHost(structType, structHost);
+        }
+
+        return TryGetKnownLayout(structHost, out layout);
+    }
+
+    private static bool TryGetKnownLayout(HostLayout structHost, out TypeLayout layout)
+    {
         if (!structHost.IsKnown)
         {
             layout = default;

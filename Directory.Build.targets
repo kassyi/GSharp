@@ -13,4 +13,74 @@
     <None Include="$(MSBuildThisFileDirectory)assets/branding/icons/gsharp-icon-128.png" Pack="true" PackagePath="" Visible="false" />
     <None Include="$(MSBuildThisFileDirectory)THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="" Visible="false" />
   </ItemGroup>
+
+  <!--
+    Pass the analyzers and generators this repository builds itself to the compiler from a folder named after their
+    content, not from their build output path. The compiler server shared by every build on the machine keeps each
+    analyzer it loaded by its path and cannot load it again; when a rebuilt analyzer shows up at the same path, it
+    rejects the compilation and shuts down for every worktree. With a content folder a rebuilt analyzer has a new path
+    and is loaded beside the old one.
+    One folder per analyzer file under obj/analyzers at the repository root, shared by every project, configuration
+    and target framework: the server loads each version once for the whole worktree, not once per project.
+    Analyzers from packages (NuGetPackageId set, wherever the package folder is), from the SDK or a targeting pack
+    (FrameworkReferenceName set), and analyzers that are not built yet (a design-time build, a build with no project
+    references) keep their own path.
+    Set GSharpAnalyzerContentPath to false to pass the build output paths again.
+  -->
+  <PropertyGroup>
+    <!-- Folders that no build used for this many days are removed. -->
+    <GSharpAnalyzerContentDays Condition="'$(GSharpAnalyzerContentDays)' == ''">2</GSharpAnalyzerContentDays>
+  </PropertyGroup>
+  <Target Name="GSharpCopyAnalyzersToContentPath" BeforeTargets="CoreCompile" Condition="'$(GSharpAnalyzerContentPath)' != 'false'">
+    <ItemGroup>
+      <_GSharpBuiltAnalyzer Include="@(Analyzer)"
+        Condition="'%(Analyzer.NuGetPackageId)' == '' and '%(Analyzer.FrameworkReferenceName)' == '' and Exists('%(Analyzer.FullPath)')" />
+      <_GSharpRepoAnalyzer Include="@(_GSharpBuiltAnalyzer)"
+        Condition="$([System.String]::Copy('%(FullPath)').StartsWith('$(MSBuildThisFileDirectory)', System.StringComparison.OrdinalIgnoreCase)) and ('$(NetCoreRoot)' == '' or !$([System.String]::Copy('%(FullPath)').StartsWith('$(NetCoreRoot)', System.StringComparison.OrdinalIgnoreCase)))" />
+    </ItemGroup>
+    <GetFileHash Files="@(_GSharpRepoAnalyzer)" Algorithm="SHA256" Condition="'@(_GSharpRepoAnalyzer)' != ''">
+      <Output TaskParameter="Items" ItemName="_GSharpRepoAnalyzerHashed" />
+    </GetFileHash>
+    <PropertyGroup Condition="'@(_GSharpRepoAnalyzer)' != ''">
+      <_GSharpAnalyzerRoot>$([MSBuild]::NormalizeDirectory($(MSBuildThisFileDirectory), 'obj', 'analyzers'))</_GSharpAnalyzerRoot>
+    </PropertyGroup>
+    <ItemGroup Condition="'@(_GSharpRepoAnalyzer)' != ''">
+      <_GSharpAnalyzerCopy Include="@(_GSharpRepoAnalyzerHashed)"
+        ContentDir="$(_GSharpAnalyzerRoot)$([System.String]::Copy('%(FileHash)').Substring(0, 16).ToLowerInvariant())" />
+    </ItemGroup>
+    <!-- The mark beside each folder records its last use; touching the analyzer itself would make the compiler run again.
+         It is written before the copy, so another build never sees a new folder without a mark. -->
+    <MakeDir Directories="$(_GSharpAnalyzerRoot)" Condition="'@(_GSharpAnalyzerCopy)' != ''" />
+    <Touch Files="@(_GSharpAnalyzerCopy->'%(ContentDir).used')" AlwaysCreate="true" ContinueOnError="true" Condition="'@(_GSharpAnalyzerCopy)' != ''" />
+    <!-- Builds of other projects copy the same bytes at the same time. Each copies to a name of its own and renames it,
+         so a file under its final name is always whole and is never written again. -->
+    <ItemGroup>
+      <_GSharpAnalyzerNew Include="@(_GSharpAnalyzerCopy)" Condition="!Exists('%(ContentDir)/%(Filename)%(Extension)')" />
+    </ItemGroup>
+    <PropertyGroup Condition="'@(_GSharpAnalyzerNew)' != ''">
+      <_GSharpAnalyzerCopyId>$(MSBuildProjectName).$([System.Guid]::NewGuid().ToString('N')).tmp</_GSharpAnalyzerCopyId>
+    </PropertyGroup>
+    <MakeDir Directories="@(_GSharpAnalyzerNew->'%(ContentDir)')" Condition="'@(_GSharpAnalyzerNew)' != ''" />
+    <Copy SourceFiles="@(_GSharpAnalyzerNew)" DestinationFiles="@(_GSharpAnalyzerNew->'%(ContentDir)/%(Filename)%(Extension).$(_GSharpAnalyzerCopyId)')"
+      Condition="'@(_GSharpAnalyzerNew)' != ''" />
+    <Move SourceFiles="@(_GSharpAnalyzerNew->'%(ContentDir)/%(Filename)%(Extension).$(_GSharpAnalyzerCopyId)')"
+      DestinationFiles="@(_GSharpAnalyzerNew->'%(ContentDir)/%(Filename)%(Extension)')" ContinueOnError="true" Condition="'@(_GSharpAnalyzerNew)' != ''" />
+    <!-- Left only when another build renamed its copy at the same moment and the move above failed. -->
+    <Delete Files="@(_GSharpAnalyzerNew->'%(ContentDir)/%(Filename)%(Extension).$(_GSharpAnalyzerCopyId)')" ContinueOnError="true" Condition="'@(_GSharpAnalyzerNew)' != ''" />
+    <ItemGroup Condition="'@(_GSharpAnalyzerCopy)' != ''">
+      <Analyzer Remove="@(_GSharpRepoAnalyzer)" />
+      <Analyzer Include="@(_GSharpAnalyzerCopy->'%(ContentDir)/%(Filename)%(Extension)')" />
+    </ItemGroup>
+    <!-- Not in a design-time build, which runs beside command line builds of the same project. -->
+    <ItemGroup Condition="'@(_GSharpAnalyzerCopy)' != '' and '$(DesignTimeBuild)' != 'true'">
+      <_GSharpStaleAnalyzerDir Include="$([System.IO.Directory]::GetDirectories($(_GSharpAnalyzerRoot)))" />
+      <_GSharpStaleAnalyzerDir Remove="@(_GSharpStaleAnalyzerDir)"
+        Condition="$([System.IO.File]::GetLastWriteTime('%(FullPath).used').Ticks) &gt; $([System.DateTime]::Now.AddDays(-$(GSharpAnalyzerContentDays)).Ticks)" />
+      <!-- A folder this build uses stays even when its mark could not be written. -->
+      <_GSharpStaleAnalyzerDir Remove="@(_GSharpAnalyzerCopy->'%(ContentDir)')" />
+    </ItemGroup>
+    <!-- The server loads a copy of each analyzer, so removing a folder never breaks a running server -->
+    <RemoveDir Directories="@(_GSharpStaleAnalyzerDir)" ContinueOnError="WarnAndContinue" Condition="'@(_GSharpStaleAnalyzerDir)' != ''" />
+    <Delete Files="@(_GSharpStaleAnalyzerDir->'%(FullPath).used')" ContinueOnError="WarnAndContinue" Condition="'@(_GSharpStaleAnalyzerDir)' != ''" />
+  </Target>
 </Project>

@@ -5,6 +5,7 @@ Rules read on demand: read the file before the work its description names, and f
 (.claude/rules/ holds the rules loaded at start and those loaded with the files their paths cover.)
 - .agents/rules/agent-scripts.md: Read before writing or changing a script under scripts/ or .agents/, or a justfile recipe - language, folders, conventions, and the catalog of scripts.
 - .agents/rules/agent-tool-mapping.md: Read before following a workflow or skill written with Antigravity tool names, or before starting a subagent - the tool name mapping and when delegating is worth it.
+- .agents/rules/chat-registry.md: Read when starting a Claude chat or when asked to call another chat - the registry of chats in tmp/status, the first-reply topic confirmation, resolving a call name to a session before SendMessage.
 - .agents/rules/coding-style.md: Read before writing or editing any C# - no empty catch, no null-forgiving operator, naming, zero allocation, the StackLinq policy, kernel files.
 - .agents/rules/generator-invariants.md: Read before changing the compiler under src/Compiler - diagnostics, original spans, struct guards, ref/out, design-time I/O, evaluation order.
 - .agents/rules/gsharp-naming-conventions.md: Read before naming a kernel, a device function or a generated launch wrapper in C# - suffixes, no underscores or prefixes.

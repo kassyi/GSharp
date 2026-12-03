@@ -9,9 +9,14 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// function or the struct whose transpilation wrote it.
 /// </param>
 /// <param name="InternalError">The message of the exception that stopped writing it, or an empty string.</param>
+/// <param name="DeferredText">
+/// The bodies of a struct of a cycle (<see cref="StructEmissionGroup.DefersBodies"/>), which follow the definitions of
+/// the whole cycle, or an empty string: <paramref name="Text"/> then only declares them.
+/// </param>
 internal readonly record struct StructSourcePart(
     INamedTypeSymbol Type,
     string Text,
     EquatableArray<string> Includes,
     bool Failed,
-    string InternalError);
+    string InternalError,
+    string DeferredText = "");

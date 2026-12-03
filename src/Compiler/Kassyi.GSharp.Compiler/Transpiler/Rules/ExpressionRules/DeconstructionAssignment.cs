@@ -273,6 +273,7 @@ internal static class DeconstructionAssignment
         var values = ImmutableArray.CreateBuilder<ExpressionEffects>();
         AddValueEffects(plan.Value, model, values);
         var boundTargets = ArrayPool<int>.Shared.Rent(targets.Length);
+        var boundPaths = new UnalignedMemberPath?[targets.Length];
         var spilled = context.Emitter.SpilledExpressions;
         try
         {
@@ -282,14 +283,14 @@ internal static class DeconstructionAssignment
                 for (var i = 0; i < targets.Length; i++)
                 {
                     boundTargets[i] = targets[i].Node is ExpressionSyntax target && NeedsBinding(i, targets, values)
-                        ? BindTarget(target, ref context)
+                        ? BindTarget(target, ref context, out boundPaths[i])
                         : -1;
                 }
 
                 EmitValue(plan.Value, plan, declared: false, ref context);
                 for (var i = 0; i < targets.Length; i++)
                 {
-                    EmitStore(targets[i].Node, boundTargets[i], i, ref context);
+                    EmitStore(targets[i].Node, boundTargets[i], boundPaths[i], i, ref context);
                 }
             }
         }
@@ -316,11 +317,15 @@ internal static class DeconstructionAssignment
     // be, so its
     // receiver is, and the setter is called on it. Returns the temporary, or ReceiverBound for a receiver (the store
     // visits the target, which writes the receiver's temporary)
-    private static int BindTarget(ExpressionSyntax target, ref TranspileContext context)
+    private static int BindTarget(ExpressionSyntax target, ref TranspileContext context,
+        out UnalignedMemberPath? path)
     {
+        path = null;
         if (!PropertyAccessorCallEmitter.CallsSetter(target, ref context))
         {
-            return EvaluationOrder.DeclareTemp(ref context, target, reference: true);
+            var location = EvaluationOrder.DeclareLocation(ref context, target);
+            path = location.Path;
+            return location.Temp;
         }
 
         if (target.UnwrapParentheses() is MemberAccessExpressionSyntax { Expression: var receiver })
@@ -333,7 +338,8 @@ internal static class DeconstructionAssignment
     }
 
     // <target> = __gsharp_tuple_<i>; (<target>(__gsharp_tuple_<i>); for a setter call); nothing for a discard
-    private static void EmitStore(SyntaxNode? target, int bound, int index, ref TranspileContext context)
+    private static void EmitStore(SyntaxNode? target, int bound, UnalignedMemberPath? path, int index,
+        ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
         if (target == null)
@@ -356,7 +362,7 @@ internal static class DeconstructionAssignment
 
         if (bound >= 0)
         {
-            EvaluationOrder.AppendTempName(writer, bound);
+            EvaluationOrder.AppendLocation(ref context, new EvaluationOrder.LocationTemp(bound, path));
         }
         else
         {

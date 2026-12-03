@@ -23,6 +23,12 @@ internal sealed class StructPath
     private readonly HashSet<INamedTypeSymbol> _structs = new(SymbolEqualityComparer.Default);
 
     /// <summary>
+    /// How many times a walk on this path has stopped at a struct already on it. A layout computed while this stayed
+    /// the same does not depend on the path, so <see cref="StructLayoutCache"/> may keep it.
+    /// </summary>
+    public int CutCount { get; private set; }
+
+    /// <summary>
     /// Enters <paramref name="structType"/> on <paramref name="path"/>, or on a new path when it is
     /// <see langword="null"/> (the start of a walk). <see cref="Step.IsCycle"/> tells that the struct is already on it.
     /// </summary>
@@ -45,8 +51,17 @@ internal sealed class StructPath
     }
 
     /// <summary>Whether <paramref name="structType"/> is on the path: a field of its type closes a cycle.</summary>
-    public bool Contains(INamedTypeSymbol structType) =>
-        _structs.Contains(structType) || GrowingGenericStructs.HoldsAnotherConstructionByValue(structType, _structs);
+    public bool Contains(INamedTypeSymbol structType)
+    {
+        if (!_structs.Contains(structType) &&
+            !GrowingGenericStructs.HoldsAnotherConstructionByValue(structType, _structs))
+        {
+            return false;
+        }
+
+        CutCount++;
+        return true;
+    }
 
     /// <summary>One struct entered on a <see cref="StructPath"/>; disposing it leaves the struct.</summary>
     public readonly ref struct Step

@@ -487,23 +487,23 @@ public class GSharpKernelFloatProviderTests : IDisposable
             $"{(inverse ? "rsqrt" : "sqrt")}({value}): actual {BigFloatReference.Describe(resSig.ToBigInteger(), res.Exponent, false)}");
     }
 
-    // On a workspace with the default threshold (5956 root words), a significand of 5956 words keeps the mega-kernel
-    // and one of 5957 or 6500 words takes the precision doubling; either way the result is RZ_p of the root, p = 32
+    // On a workspace with the default threshold (11914 root words), a significand of 11914 words keeps the mega-kernel
+    // and one of 11915 or 12500 words takes the precision doubling; either way the result is RZ_p of the root, p = 32
     // words.
     // The other float tests stop at 16 words, so without this test no float root reaches the doubling by default.
-    // mutant: GpuBigIntDivRem.Sqrt.cs:SqrtFloor `>` -> `>=` (5956 counts a doubling run)
-    // mutant: GpuWorkspace.cs:SqrtPrecisionDoublingThresholdWords `} = 5956;` -> `} = 5957;` (5957 counts no doubling run)
+    // mutant: GpuBigIntDivRem.Sqrt.cs:SqrtFloor `>` -> `>=` (11914 counts a doubling run)
+    // mutant: GpuWorkspace.cs:SqrtPrecisionDoublingThresholdWords `} = 11914;` -> `} = 11915;` (11915 counts no doubling run)
     [SkippableTheory]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.Boundary)]
-    [InlineData(2u, 0, 5956)]
-    [InlineData(2u, 0, 5957)]
-    [InlineData(2u, 1, 5957)]
-    [InlineData(3u, 0, 5957)]
-    [InlineData(9u, 0, 5957)]
-    [InlineData(0xFFFFFFFFu, 7, 5957)]
-    [InlineData(2u, 0, 6500)]
+    [InlineData(2u, 0, 11914)]
+    [InlineData(2u, 0, 11915)]
+    [InlineData(2u, 1, 11915)]
+    [InlineData(3u, 0, 11915)]
+    [InlineData(9u, 0, 11915)]
+    [InlineData(0xFFFFFFFFu, 7, 11915)]
+    [InlineData(2u, 0, 12500)]
     public void Sqrt_SignificandAroundDefaultThreshold_IsRoundedTowardZero(uint value, int exponent, int resultWords)
     {
         using var workspace = new GpuWorkspace(resultWords * 8, GpuExecutionEngine.GSharpAot);
@@ -520,8 +520,8 @@ public class GSharpKernelFloatProviderTests : IDisposable
         Assert.False(res.IsNegative);
         Assert.Equal(expectedSig, resSig.ToBigInteger());
         Assert.Equal(expectedExp, (long)res.Exponent);
-        // The path follows the size of the root: one doubling run above 5956 words, none at 5956.
-        Assert.Equal(resultWords > 5956 ? 1 : 0, workspace.InverseSqrtDoublingRuns - runsBefore);
+        // The path follows the size of the root: one doubling run above 11914 words, none at 11914.
+        Assert.Equal(resultWords > 11914 ? 1 : 0, workspace.InverseSqrtDoublingRuns - runsBefore);
         workspace.ThrowIfDeviceErrors();
     }
 

@@ -53,6 +53,7 @@ internal static class DialectTranspilerExtensions
               p.Modifiers.Any(SyntaxKind.InKeyword);
 
         var typeContext = CreateTypeContext(ref context, dialect);
-        CppTypeWriter.AppendParameter(in typeContext, typeSymbol, parameterSymbol, isPassedByAddress);
+        CppTypeWriter.AppendParameter(in typeContext, typeSymbol, parameterSymbol, isPassedByAddress,
+            context.Emitter.IsArrayPassedByValue(parameterSymbol));
     }
 }
