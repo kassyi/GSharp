@@ -1,0 +1,149 @@
+name: Issue status
+
+# Keeps the GitHub Status of an issue in step with its pull requests, so the issue list shows what is really being
+# worked on:
+#
+# - a new issue without a status gets Backlog;
+# - an open, non-draft pull request moves the open issues it names from no status, Backlog, Todo or In progress to
+#   In review;
+# - a pull request turned back into a draft, or closed while an issue it named stays open, moves that issue from
+#   In review back to In progress, unless another open, non-draft pull request still names it.
+#
+# A pull request names an issue of this repository by a closing keyword (GitHub's closingIssuesReferences, which only
+# a pull request into the default branch has) or by its branch name, <type>/issue-<n>-<slug>. Closing an issue sets
+# Done by itself, so an issue a merged pull request closes is left alone. Setting In progress when work starts, and
+# Backlog when it stops, stays with the person or agent doing the work. Issues with the tracking label are left alone:
+# their stages come as separate pull requests, and the parent stays In progress until it closes.
+#
+# The trigger is pull_request, not pull_request_target: GitHub refuses to start pull_request_target runs in this
+# public repository (startup_failure). A pull_request run gets the write token only for a branch of this repository,
+# where only collaborators can push; it checks nothing out. Pull requests from forks are skipped, so an outside branch
+# name cannot move an issue. The state of the pull request is read again from the API, because a queued run may start
+# after it changed.
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, converted_to_draft, edited, closed]
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  status:
+    name: Issue status
+    if: github.event_name == 'issues' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set the issue statuses
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          NAME: ${{ github.event.repository.name }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          ISSUE: ${{ github.event.issue.number }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+
+          gql() { gh api graphql -f owner="$OWNER" -f name="$NAME" "$@"; }
+
+          # The fields that say which issues a pull request names, and a jq function that turns them into numbers.
+          PR_FIELDS='number state merged isDraft headRefName closingIssuesReferences(first: 50) { nodes { number repository { nameWithOwner } } }'
+          NAMED='def named: ([.closingIssuesReferences.nodes[] | select(.repository.nameWithOwner == $repo) | .number]
+            + [(.headRefName | capture("^[^/]+/issue-(?<n>[0-9]+)(-|$)") | .n | tonumber)?]) | unique;'
+
+          statuses=$(gql -f query='query($owner: String!, $name: String!) {
+              repository(owner: $owner, name: $name) { planningStatuses(first: 50) { nodes { id name } } } }' \
+            --jq '.data.repository.planningStatuses.nodes[] | "\(.id)\t\(.name)"')
+          status_id() {
+            awk -F '\t' -v n="$1" '$2 == n { print $1 }' <<<"$statuses"
+          }
+
+          # Prints "<node id> <state> <tracking> <status name>" of an issue, <tracking> being yes when it carries the
+          # tracking label; nothing for a pull request or a missing number.
+          # Any other error fails the run.
+          issue_info() {
+            local out
+            if ! out=$(gql -F n="$1" -f query='query($owner: String!, $name: String!, $n: Int!) {
+                repository(owner: $owner, name: $name) { issueOrPullRequest(number: $n) {
+                  ... on Issue { id state status { name } labels(first: 50) { nodes { name } } } } } }' 2>&1); then
+              if grep -q 'Could not resolve to an issue or pull request' <<<"$out"; then
+                return 0
+              fi
+              echo "$out" >&2
+              return 1
+            fi
+            jq -r '.data.repository.issueOrPullRequest | select(.id != null)
+              | "\(.id) \(.state) \(if any(.labels.nodes[]; .name == "tracking") then "yes" else "no" end) \(.status.name // "none")"' <<<"$out"
+          }
+
+          set_status() {
+            gh api graphql -f issue="$1" -f status="$2" \
+              -f query='mutation($issue: ID!, $status: ID!) {
+                setIssueStatus(input: { issueId: $issue, statusId: $status }) { issue { number status { name } } } }' \
+              --jq '.data.setIssueStatus.issue | "#\(.number) -> \(.status.name)"'
+          }
+
+          if [ "$EVENT" = issues ]; then
+            info=$(issue_info "$ISSUE")
+            read -r id state tracking current <<<"$info"
+            if [ -n "$id" ] && [ "$current" = none ]; then
+              set_status "$id" "$(status_id Backlog)"
+            fi
+            exit 0
+          fi
+
+          pr=$(gql -F n="$PR" -f query="query(\$owner: String!, \$name: String!, \$n: Int!) {
+              repository(owner: \$owner, name: \$name) { pullRequest(number: \$n) { $PR_FIELDS } } }" \
+            --jq '.data.repository.pullRequest')
+          named=$(jq -r --arg repo "$REPO" "$NAMED"' named[]' <<<"$pr")
+          pr_state=$(jq -r .state <<<"$pr")
+          pr_draft=$(jq -r .isDraft <<<"$pr")
+
+          review=$(status_id "In review")
+          progress=$(status_id "In progress")
+
+          if [ "$pr_state" = OPEN ] && [ "$pr_draft" = false ]; then
+            for n in $named; do
+              info=$(issue_info "$n")
+              read -r id state tracking current <<<"$info"
+              [ -n "$id" ] && [ "$state" = OPEN ] && [ "$tracking" = no ] || continue
+              case "$current" in
+                none|Backlog|Todo|"In progress") set_status "$id" "$review" ;;
+              esac
+            done
+            exit 0
+          fi
+
+          # Turned into a draft, or closed. Issues a merge closes get Done from GitHub.
+          skip=""
+          if [ "$(jq -r .merged <<<"$pr")" = true ]; then
+            skip=$(jq -r --arg repo "$REPO" '.closingIssuesReferences.nodes[]
+              | select(.repository.nameWithOwner == $repo) | .number' <<<"$pr")
+          fi
+          # Every page, so an issue named by the 101st open pull request is not taken for unnamed.
+          others=$(gql --paginate -f query="query(\$owner: String!, \$name: String!, \$endCursor: String) {
+              repository(owner: \$owner, name: \$name) { pullRequests(states: OPEN, first: 100, after: \$endCursor) {
+                nodes { $PR_FIELDS } pageInfo { hasNextPage endCursor } } } }" \
+            --jq '.data.repository.pullRequests.nodes[]' | jq -s .)
+          still_named=$(jq -r --arg repo "$REPO" --argjson pr "$PR" "$NAMED"'
+            [.[] | select((.isDraft | not) and .number != $pr) | named[]] | unique[]' <<<"$others")
+
+          for n in $named; do
+            if grep -qx "$n" <<<"$skip" || grep -qx "$n" <<<"$still_named"; then
+              continue
+            fi
+            info=$(issue_info "$n")
+            read -r id state tracking current <<<"$info"
+            if [ -n "$id" ] && [ "$state" = OPEN ] && [ "$tracking" = no ] && [ "$current" = "In review" ]; then
+              set_status "$id" "$progress"
+            fi
+          done
