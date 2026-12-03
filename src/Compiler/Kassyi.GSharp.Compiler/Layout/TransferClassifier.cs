@@ -135,17 +135,21 @@ public static class TransferClassifier
     /// elements, as a dotted path (<c>Inner.Values</c>): the arrays that the launcher allocates and copies for each element.
     /// </summary>
     public static bool TryFindArrayField(INamedTypeSymbol structType, out string path) =>
-        TryFindArrayField(structType, out path, structPath: null);
+        TryFindArrayField(structType, out path, structPath: null, new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default));
 
-    private static bool TryFindArrayField(INamedTypeSymbol structType, out string path, StructPath? structPath)
+    // [WHY] arrayFree holds the structs whose walk ended without an array and without meeting a struct on the path: a
+    // struct held twice below another is not walked twice, which would take time exponential in the depth of a chain
+    private static bool TryFindArrayField(INamedTypeSymbol structType, out string path, StructPath? structPath,
+        HashSet<INamedTypeSymbol> arrayFree)
     {
         using var step = StructPath.Enter(structPath, structType);
-        if (step.IsCycle)
+        if (step.IsCycle || arrayFree.Contains(structType))
         {
             path = string.Empty;
             return false;
         }
 
+        var cutsBefore = step.Path.CutCount;
         foreach (var member in StructAbiMembers.Get(structType))
         {
             if (member.Type.IsArrayLikeType() || member.Type.IsNullableArrayLike())
@@ -157,13 +161,18 @@ public static class TransferClassifier
             // A Nullable<S> holds the arrays of S (#972)
             if (member.Type.UnwrapNullable() is INamedTypeSymbol { TypeKind: TypeKind.Struct } nested &&
                 TypeLayoutCalculator.IsUserStruct(nested) &&
-                TryFindArrayField(nested, out var nestedPath, step.Path))
+                TryFindArrayField(nested, out var nestedPath, step.Path, arrayFree))
             {
                 path = member.Kind == StructAbiMemberKind.InlineArrayElement
                     ? nestedPath
                     : $"{member.Name}.{nestedPath}";
                 return true;
             }
+        }
+
+        if (step.Path.CutCount == cutsBefore)
+        {
+            arrayFree.Add(structType);
         }
 
         path = string.Empty;
