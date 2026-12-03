@@ -1,0 +1,94 @@
+name: Duplicate review
+
+# Once a week, a model reads the methods that the pull requests merged to main in the last seven days added, next to the
+# existing methods that look like the same helper (the `duplicate-candidates` mode of the Generators tool), and the
+# duplicates it finds are commented on a standing issue. It is not a required check and runs for no pull request: the
+# API keys are reachable only from `schedule` and `workflow_dispatch`, never from `pull_request` (a fork would read
+# them). Without a key, or when every key is out of credit, the run says so in its summary and ends successfully.
+#
+# Settings (made by the owner, never by this file):
+#   secret   ANTHROPIC_API_KEYS        one API key per line (blank lines and lines starting with # are ignored); the
+#                                      keys are tried in order and the first with credit makes the batch. The old
+#                                      secret ANTHROPIC_API_KEY is read when this one is empty.
+#   variable DUPLICATE_REVIEW_ISSUE    the number of the issue that receives the comment
+on:
+  # Monday 03:00 JST
+  schedule:
+    - cron: "0 18 * * 0"
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "Merges after this date (default: 7 days ago)"
+        required: false
+        default: ""
+        type: string
+      dry_run:
+        description: "Only list the pull requests, the input size and the estimated cost (no API call)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  review:
+    name: Duplicate review
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    # The script ends its own run 270 minutes after it starts (--max-minutes, counting the build, the candidates, the
+    # requests and the waits) and then posts the batch id; checkout, setup and that last step need well under 60 more
+    timeout-minutes: 330
+    env:
+      DOTNET_NOLOGO: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The pull requests of a week need their merge commits and both parents
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22.18.0"
+
+      # The inputs go through the environment, never into the shell text
+      - name: Review
+        env:
+          ANTHROPIC_API_KEYS: ${{ secrets.ANTHROPIC_API_KEYS }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DUPLICATE_REVIEW_ISSUE: ${{ vars.DUPLICATE_REVIEW_ISSUE }}
+          GH_TOKEN: ${{ github.token }}
+          REVIEW_SINCE: ${{ inputs.since }}
+          REVIEW_DRY_RUN: ${{ inputs.dry_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(--work-dir "$RUNNER_TEMP/duplicate-review")
+          if [ -n "${REVIEW_SINCE:-}" ]; then args+=(--since "$REVIEW_SINCE"); fi
+          if [ "${REVIEW_DRY_RUN:-false}" = "true" ]; then args+=(--dry-run); fi
+          node scripts/human/duplicate-review.js "${args[@]}"
+
+      # The job summary holds 1 MiB at most; the whole report is kept here for a week (it names code of this public repository only)
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: duplicate-review-report
+          path: ${{ runner.temp }}/duplicate-review/report.md
+          if-no-files-found: ignore
+          retention-days: 7
