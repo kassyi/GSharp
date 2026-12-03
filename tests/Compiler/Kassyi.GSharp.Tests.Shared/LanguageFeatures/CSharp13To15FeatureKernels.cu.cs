@@ -59,7 +59,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
         }
     }
 
-    // A partial event whose accessors keep no delegate field (C# 14)
+    // A partial event whose accessors keep no delegate field (C# 14): each accessor changes an int field
     public partial struct EventSource
     {
         public int V;
@@ -71,8 +71,8 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
     {
         public partial event Action Changed
         {
-            add { }
-            remove { }
+            add { V += 10; }
+            remove { V += 100; }
         }
     }
 
@@ -208,10 +208,14 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
         public static void UnsafeIteratorKernel(int[] o)
         {
             int t = ThreadIndex.X;
-            int s = 0;
-            foreach (var v in PointerSequence(t)) { s += v; }
+            int i = 0;
+            foreach (var v in PointerSequence(t))
+            {
+                o[t * 2 + i] = v;
+                i++;
+            }
+
             Gpu.SyncThreads();
-            o[t] = s;
         }
 
         [GpuKernel]

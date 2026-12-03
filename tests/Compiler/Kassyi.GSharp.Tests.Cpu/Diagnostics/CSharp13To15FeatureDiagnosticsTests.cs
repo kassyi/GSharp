@@ -139,8 +139,23 @@ public class CSharp13To15FeatureDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 172, 13, 172, 16)],
+            [(Analyzer, 183, 13, 183, 16)],
             diagnostics.Ranges(GSharpDiagnostics.StructLayoutNotRepresentable.Id, "'_handler'"));
+    }
+
+    // += and -= on a partial event with accessors: the compiler reads them as delegate combination (GSH0003), although
+    // the accessors are ordinary methods that could be called
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task PartialEvent_SubscribeAndUnsubscribe_ReportsGsh0003AsDelegateCombination(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
+
+        Assert.Equal(
+            [(Analyzer, 174, 13, 174, 33), (Analyzer, 175, 13, 175, 33)],
+            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'delegate combination"));
     }
 
     // A lambda converted to an expression tree, whose arguments may be optional or named since C# 14: GSH0003 at the lambda

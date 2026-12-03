@@ -280,13 +280,16 @@ public class CSharp13To15FeatureTests : SpanKernelPathTestBase
     [Scenario(TestScenario.HappyPath)]
     public void UnsafeIterator_PointerOperationsOutsideTheYield_MatchesHostResult(bool managed)
     {
-        var output = new int[ThreadCount];
-        var expected = new int[ThreadCount];
+        var output = new int[ThreadCount * 2];
+        var expected = new int[ThreadCount * 2];
         for (int t = 0; t < ThreadCount; t++)
         {
-            int s = 0;
-            foreach (var v in CSharp13To15FeatureKernels.PointerSequence(t)) { s += v; }
-            expected[t] = s;
+            int i = 0;
+            foreach (var v in CSharp13To15FeatureKernels.PointerSequence(t))
+            {
+                expected[t * 2 + i] = v;
+                i++;
+            }
         }
 
         Run(managed, () => CSharp13To15FeatureKernels.LaunchUnsafeIteratorKernel(output, blockDimX: ThreadCount));

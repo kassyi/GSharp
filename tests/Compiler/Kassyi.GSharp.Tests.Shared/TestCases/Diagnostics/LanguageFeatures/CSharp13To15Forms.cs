@@ -166,6 +166,17 @@ namespace Kassyi.GSharp.Tests.TestCases
         }
 
         [GpuKernel]
+        public static void PartialEventSubscribeKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            var s = new EventAccessors { V = t };
+            Action handler = static () => { };
+            s.Changed += handler;
+            s.Changed -= handler;
+            o[t] = s.V;
+        }
+
+        [GpuKernel]
         public static void PartialEventWithFieldKernel(int[] o)
         {
             int t = ThreadIndex.X;
@@ -186,5 +197,17 @@ namespace Kassyi.GSharp.Tests.TestCases
         private Action _handler;
 
         public partial event Action Changed { add { _handler += value; } remove { _handler -= value; } }
+    }
+
+    public partial struct EventAccessors
+    {
+        public int V;
+
+        public partial event Action Changed;
+    }
+
+    public partial struct EventAccessors
+    {
+        public partial event Action Changed { add { V += 10; } remove { V += 100; } }
     }
 }
