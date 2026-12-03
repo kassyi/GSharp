@@ -54,7 +54,10 @@ internal static class ArrayReferenceParameters
         var fields = ImmutableArray.CreateBuilder<(int Ordinal, string Path)>();
         foreach (var other in method.Parameters)
         {
-            if (other.RefKind != RefKind.Ref || other.Ordinal == parameter.Ordinal)
+            // A struct whose fields the kernel never writes shows the parameter's own value, so only one the body
+            // writes (a field, the struct, or a ref to either) needs the field as the parameter's slot
+            if (other.RefKind != RefKind.Ref || other.Ordinal == parameter.Ordinal ||
+                (!BodyWrites(parameter) && !BodyWritesInto(other)))
             {
                 continue;
             }
@@ -102,18 +105,33 @@ internal static class ArrayReferenceParameters
             .Any(parameter.Name, static (reference, name) => ContainsWrite(reference.GetSyntax(), name));
     }
 
-    // Whether a node below node writes the name, outside the lambdas and local functions whose own parameter hides it
-    private static bool ContainsWrite(SyntaxNode node, string name)
+    // Whether a node below node writes the name, outside the lambdas and local functions whose own parameter hides it;
+    // with intoMembers, a write to a member of it (name.Field, name.Inner.Field) counts as well
+    private static bool ContainsWrite(SyntaxNode node, string name, bool intoMembers = false)
     {
         foreach (var child in node.ChildNodes())
         {
-            if (!DeclaresParameter(child, name) && (WritesName(child, name) || ContainsWrite(child, name)))
+            if (!DeclaresParameter(child, name) &&
+                (WritesName(child, name, intoMembers) || ContainsWrite(child, name, intoMembers)))
             {
                 return true;
             }
         }
 
         return false;
+    }
+
+    // Whether the kernel's body writes struct parameter structParameter or one of its fields at any depth
+    private static bool BodyWritesInto(IParameterSymbol structParameter)
+    {
+        if (structParameter.ContainingSymbol is not IMethodSymbol { DeclaringSyntaxReferences.Length: > 0 } method)
+        {
+            return true;
+        }
+
+        return method.DeclaringSyntaxReferences
+            .AsStackEnumerable()
+            .Any(structParameter.Name, static (reference, name) => ContainsWrite(reference.GetSyntax(), name, true));
     }
 
     private static bool DeclaresParameter(SyntaxNode node, string name) => node switch
@@ -130,29 +148,38 @@ internal static class ArrayReferenceParameters
             .AsStackEnumerable()
             .Any(name, static (parameter, n) => parameter.Identifier.ValueText == n);
 
-    private static bool WritesName(SyntaxNode node, string name) => node switch
+    private static bool WritesName(SyntaxNode node, string name, bool intoMembers = false) => node switch
     {
-        AssignmentExpressionSyntax assignment => TargetsName(assignment.Left, name),
+        AssignmentExpressionSyntax assignment => TargetsName(assignment.Left, name, intoMembers),
         ArgumentSyntax { RefKindKeyword.RawKind: (int)SyntaxKind.RefKeyword or (int)SyntaxKind.OutKeyword } argument =>
-            TargetsName(argument.Expression, name),
-        RefExpressionSyntax refExpression => TargetsName(refExpression.Expression, name),
-        ForEachVariableStatementSyntax forEach => TargetsName(forEach.Variable, name),
+            TargetsName(argument.Expression, name, intoMembers),
+        RefExpressionSyntax refExpression => TargetsName(refExpression.Expression, name, intoMembers),
+        ForEachVariableStatementSyntax forEach => TargetsName(forEach.Variable, name, intoMembers),
         PrefixUnaryExpressionSyntax
         {
             RawKind: (int)SyntaxKind.PreIncrementExpression or (int)SyntaxKind.PreDecrementExpression
-        } prefix => TargetsName(prefix.Operand, name),
+        } prefix => TargetsName(prefix.Operand, name, intoMembers),
         PostfixUnaryExpressionSyntax
         {
             RawKind: (int)SyntaxKind.PostIncrementExpression or (int)SyntaxKind.PostDecrementExpression
-        } postfix => TargetsName(postfix.Operand, name),
+        } postfix => TargetsName(postfix.Operand, name, intoMembers),
         _ => false
     };
 
     // Whether target is the name, or a tuple that names it (a deconstruction assigns each of its elements); the
     // null-forgiving operator leaves a variable, which C# takes in a deconstruction, a ref / out argument and a ref
-    private static bool TargetsName(ExpressionSyntax target, string name)
+    private static bool TargetsName(ExpressionSyntax target, string name, bool intoMembers = false)
     {
         target = target.UnwrapParentheses();
+        // name.Field, name.Inner.Field: the member access chain down to the name
+        while (intoMembers && target is MemberAccessExpressionSyntax
+               {
+                   RawKind: (int)SyntaxKind.SimpleMemberAccessExpression
+               } member)
+        {
+            target = member.Expression.UnwrapParentheses();
+        }
+
         while (target is PostfixUnaryExpressionSyntax
                {
                    RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
@@ -165,7 +192,8 @@ internal static class ArrayReferenceParameters
         {
             return tuple.Arguments
                 .AsStackEnumerable()
-                .Any(name, static (argument, n) => TargetsName(argument.Expression, n));
+                .Any((name, intoMembers), static (argument, state) =>
+                    TargetsName(argument.Expression, state.name, state.intoMembers));
         }
 
         return target is IdentifierNameSyntax identifier && identifier.Identifier.ValueText == name;

@@ -17,8 +17,10 @@ public static class HeldArrayResolution
 {
     /// <summary>
     /// Gets the address the launch gave the first element of <paramref name="array"/>, the array a field held before the
-    /// launch: <see cref="IntPtr.Zero"/> for <see langword="null"/>, <paramref name="native"/>'s address when the launch
-    /// did not record the array (no table), so that the field counts as unchanged.
+    /// launch: <see cref="IntPtr.Zero"/> for <see langword="null"/>. Without the launch's arrays (a caller of
+    /// <c>Unmarshal_</c> that passes none), the address the field holds now when it still has the array's length, so
+    /// that the field counts as unchanged, and <see cref="IntPtr.Zero"/> otherwise, so that no element is copied from
+    /// an array of another length.
     /// </summary>
     /// <param name="regions">The arrays of the launch, or <see langword="null"/>.</param>
     /// <param name="array">The array the field held before the launch.</param>
@@ -31,7 +33,12 @@ public static class HeldArrayResolution
             return IntPtr.Zero;
         }
 
-        return regions is not null && regions.TryGetData(array, out var data) ? data : native.Data;
+        if (regions is null)
+        {
+            return native.Length == ((Array)array).Length ? native.Data : IntPtr.Zero;
+        }
+
+        return regions.TryGetData(array, out var data) ? data : native.Data;
     }
 
     /// <summary>Whether the field that held <paramref name="array"/> holds another array afterwards.</summary>
@@ -46,13 +53,16 @@ public static class HeldArrayResolution
     /// Gets the C# array that the kernel assigned to a <c>T[]</c> field: <see langword="null"/>, or the array of the
     /// launch that <paramref name="value"/> covers whole.
     /// </summary>
-    /// <param name="regions">The arrays of the launch, or <see langword="null"/>, which keeps <paramref name="current"/>.</param>
+    /// <param name="regions">The arrays of the launch, or <see langword="null"/> when the caller has none.</param>
     /// <param name="value">The array the kernel left in the field.</param>
     /// <param name="elementSize">The size in bytes of one element in the memory the kernel read.</param>
     /// <param name="current">The array the field held before the launch.</param>
     /// <param name="field">The field as the user wrote it, for the report.</param>
     /// <typeparam name="T">The element type of the field.</typeparam>
     /// <returns>The array to assign to the field.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// <paramref name="regions"/> is <see langword="null"/>: without the launch's arrays no array can be found.
+    /// </exception>
     public static T[]? Resolve<T>(ILaunchArrayRegions? regions, GSharpArrayProxy value, int elementSize, T[]? current,
         string field)
     {
@@ -63,7 +73,7 @@ public static class HeldArrayResolution
 
         if (regions is null)
         {
-            return current;
+            throw ArrayReferenceMatch.FieldWithoutLaunchArrays(field);
         }
 
         if (regions.TryFindArray<T>(value, elementSize, out var found, out var offset) && offset == 0 &&
@@ -73,8 +83,9 @@ public static class HeldArrayResolution
         }
 
         // [WHY] CUDA gives every empty array one address that is never dereferenced, so an empty array the kernel
-        // assigned names no array of the launch; it has no elements, so an empty array stands for it
-        if (value.Length == 0)
+        // assigned names no array of the launch; it has no elements, so an empty array stands for it. The CPU pins every
+        // empty array at an address of its own, so there a miss is a real one
+        if (value.Length == 0 && regions is DeviceArrayRegions)
         {
             return current is { Length: 0 } ? current : [];
         }

@@ -190,7 +190,8 @@ internal static class CpuHostLaunchEmitter
         writer.AppendLine("try");
         using (writer.Scope())
         {
-            AliasGroupEmitter.WriteCpuConversions(writer, sharing.Aliases, toDevice: true);
+            AliasGroupEmitter.WriteCpuConversions(writer, sharing.Aliases, toDevice: true,
+                HeldArrayWriteBack.Regions(kernel, isCuda: false));
 
             // [WHY] The same order as the CUDA launcher: an [Out] array that shares a shadow comes after the holders
             // that convert their elements into it (#721)
@@ -231,7 +232,7 @@ internal static class CpuHostLaunchEmitter
 
             HeldArrayWriteBack.WriteCpuRelease(writer, kernel);
 
-            AliasGroupEmitter.WriteCpuHandlesRelease(writer, sharing.Aliases);
+            AliasGroupEmitter.WriteCpuHandlesRelease(writer, sharing.Aliases, HeldArrayWriteBack.Regions(kernel, isCuda: false));
 
             AutoResultEmitter.WriteCpuConvertedRelease(writer, kernel);
         }
@@ -357,7 +358,8 @@ internal static class CpuHostLaunchEmitter
             WriteConvertedUnmarshal(writer, sharing, i, regions);
         }
 
-        AliasGroupEmitter.WriteCpuConversions(writer, sharing.Aliases, toDevice: false);
+        AliasGroupEmitter.WriteCpuConversions(writer, sharing.Aliases, toDevice: false,
+            HeldArrayWriteBack.Regions(kernel, isCuda: false));
         AutoResultEmitter.WriteCpuConvertedUnmarshal(writer, kernel);
     }
 
@@ -493,7 +495,10 @@ internal static class CpuHostLaunchEmitter
         }
     }
 
-    // <call>; [<record the T[] arguments>; <unmarshal>; ThrowIfNativeError; <regions>.ThrowIfUnresolved("<kernel>");]
+    // <call>;
+    // [try { <record the T[] arguments>; <unmarshal> } catch { ThrowIfNativeError; throw; }
+    //  ThrowIfNativeError; <regions>.ThrowIfUnresolved("<kernel>");]
+    // [WHY] The kernel's own error wins over one that the unmarshaling of what a failed kernel left raises
     private static void WriteCallAndUnmarshal(SourceWriter writer, in KernelHostModel kernel,
         in ArraySharingPlan sharing, in CpuNativeArgumentPlan arguments, bool unmarshalAfterCall)
     {
@@ -503,8 +508,20 @@ internal static class CpuHostLaunchEmitter
             return;
         }
 
-        HeldArrayWriteBack.WriteCpuArgumentRecords(writer, kernel, arguments);
-        WriteUnmarshalBlock(writer, kernel, sharing);
+        writer.AppendLine("try");
+        using (writer.Scope())
+        {
+            HeldArrayWriteBack.WriteCpuArgumentRecords(writer, kernel, arguments);
+            WriteUnmarshalBlock(writer, kernel, sharing);
+        }
+
+        writer.AppendLine("catch");
+        using (writer.Scope())
+        {
+            CpuNativeCallEmitter.WriteErrorCheck(writer);
+            writer.AppendLine("throw;");
+        }
+
         CpuNativeCallEmitter.WriteErrorCheck(writer);
         HeldArrayWriteBack.WriteThrowIfUnresolved(writer, kernel, HeldArrayWriteBack.CpuRegions(kernel));
     }

@@ -183,10 +183,11 @@ internal static class AliasGroupEmitter
         writer.AppendLineIf(plan.HasConversions, $"{HostTypeNames.PointerList}? {Handles} = null;");
 
     // if (__gsharp_alias_handles != null) foreach (IntPtr __gsharp_handle in ...) GCHandle.FromIntPtr(...).Free();
+    // (none when the handles go into the launch's HostArrayRegions <host arrays>, which frees them once)
     /// <summary>CPU: frees the handles of <see cref="WriteCpuHandlesDeclaration"/>, in the finally block.</summary>
-    public static void WriteCpuHandlesRelease(SourceWriter writer, in LaunchAliasPlan plan)
+    public static void WriteCpuHandlesRelease(SourceWriter writer, in LaunchAliasPlan plan, string? hostArrays)
     {
-        if (!plan.HasConversions)
+        if (!plan.HasConversions || hostArrays is not null)
         {
             return;
         }
@@ -201,7 +202,13 @@ internal static class AliasGroupEmitter
     /// CPU: converts the groups of converted elements into their buffers before the native call
     /// (<paramref name="toDevice"/>), or back into the host elements after it, pinning the arguments again.
     /// </summary>
-    public static void WriteCpuConversions(SourceWriter writer, in LaunchAliasPlan plan, bool toDevice)
+    /// <param name="hostArrays">
+    /// The launch's <c>HostArrayRegions</c>, or <see langword="null"/> without one: the group's <c>Marshal_</c> pins
+    /// into it and records the arrays it pins, and its <c>Unmarshal_</c> resolves an array field the kernel assigned
+    /// against it, as for the other arguments.
+    /// </param>
+    public static void WriteCpuConversions(SourceWriter writer, in LaunchAliasPlan plan, bool toDevice,
+        string? hostArrays)
     {
         if (!plan.HasConversions)
         {
@@ -211,10 +218,10 @@ internal static class AliasGroupEmitter
         writer.AppendLine($"if ({Aliases} != null)");
         using (writer.Scope())
         {
-            writer.AppendLineIf(toDevice, $"{Handles} = new();");
+            writer.AppendLineIf(toDevice, $"{Handles} = {hostArrays ?? "new()"};");
             using (AliasRangeEmitter.WritePinnedRanges(writer, plan.Ranges))
             {
-                WriteConversions(writer, plan, toDevice, isCuda: false);
+                WriteConversions(writer, plan, toDevice, isCuda: false, hostArrays ?? "null");
             }
         }
     }
@@ -242,11 +249,12 @@ internal static class AliasGroupEmitter
     //   to the device: if (<copies in>) { for (...) Marshal_<E>(ref host[i], ref native[i], <allocations>, hStream);
     //                  [HostAliasStaging.CopyToDevice(__gsharp_aliases, g, hStream);] }
     //   back:          if (<copies back>) { [HostAliasStaging.CopyToHost(__gsharp_aliases, g, hStream);]
-    //                  for (...) Unmarshal_<E>(ref host[i], ref native[i], <CUDA allocations or null>, hStream); } }
+    //                  for (...) Unmarshal_<E>(ref host[i], ref native[i], <CUDA allocations or CPU host arrays>, hStream); } }
     // [WHY] The members of a group of converted elements are one memory on the host; converting the group as a whole
     // into one buffer in the device layout lets each member address its elements in it, so a write through one member
     // is seen through the others. A launch without such a group never gets here (no groups)
-    private static void WriteConversions(SourceWriter writer, in LaunchAliasPlan plan, bool toDevice, bool isCuda)
+    private static void WriteConversions(SourceWriter writer, in LaunchAliasPlan plan, bool toDevice, bool isCuda,
+        string cpuArrays = "null")
     {
         foreach (var conversion in plan.Conversions)
         {
@@ -265,13 +273,13 @@ internal static class AliasGroupEmitter
                     writer.AppendLine($"if ({layout}.CopiesBack)");
                     using (writer.Scope())
                     {
-                        WriteConversionLoop(writer, conversion, toDevice, isCuda);
+                        WriteConversionLoop(writer, conversion, toDevice, isCuda, cpuArrays);
                     }
 
                     writer.AppendLine("else");
                     using (writer.Scope())
                     {
-                        WriteConversionLoop(writer, conversion, toDevice, isCuda, arraysOnly: true);
+                        WriteConversionLoop(writer, conversion, toDevice, isCuda, cpuArrays, arraysOnly: true);
                     }
                 }
                 else
@@ -279,7 +287,7 @@ internal static class AliasGroupEmitter
                     writer.AppendLine($"if ({layout}.{(toDevice ? "CopiesIn" : "CopiesBack")})");
                     using (writer.Scope())
                     {
-                        WriteConversionLoop(writer, conversion, toDevice, isCuda);
+                        WriteConversionLoop(writer, conversion, toDevice, isCuda, cpuArrays);
                     }
                 }
             }
@@ -287,7 +295,7 @@ internal static class AliasGroupEmitter
     }
 
     private static void WriteConversionLoop(SourceWriter writer, in AliasConversion conversion, bool toDevice,
-        bool isCuda, bool arraysOnly = false)
+        bool isCuda, string cpuArrays, bool arraysOnly = false)
     {
         writer.AppendLineIf(isCuda && !toDevice && !arraysOnly, $"{StagingType}.CopyToHost({Aliases}, {Group}, hStream);");
         writer.AppendLine($"for (int {Index} = 0; {Index} < {Host}.Length; {Index}++)");
@@ -301,7 +309,7 @@ internal static class AliasGroupEmitter
                 : conversion.UnmarshalMethod;
             writer.AppendLine(toDevice
                 ? $"{method}({elements}, {conversion.Allocations}, hStream);"
-                : $"{method}({elements}, {(isCuda ? conversion.Allocations : "null")}, hStream);");
+                : $"{method}({elements}, {(isCuda ? conversion.Allocations : cpuArrays)}, hStream);");
         }
 
         writer.AppendLineIf(isCuda && toDevice, $"{StagingType}.CopyToDevice({Aliases}, {Group}, hStream);");
