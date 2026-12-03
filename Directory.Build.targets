@@ -20,12 +20,15 @@
     analyzer it loaded by its path and cannot load it again; when a rebuilt analyzer shows up at the same path, it
     rejects the compilation and shuts down for every worktree. With a content folder a rebuilt analyzer has a new path
     and is loaded beside the old one. The folder is per configuration and target framework; older folders are removed.
-    An analyzer that is not built yet (a design-time build, a build with no project references) keeps its own path.
+    Analyzers from packages (NuGetPackageId set, wherever the package folder is) and analyzers that are not built yet
+    (a design-time build, a build with no project references) keep their own path.
     Set GSharpAnalyzerContentPath to false to pass the build output paths again.
   -->
   <Target Name="GSharpCopyAnalyzersToContentPath" BeforeTargets="CoreCompile" Condition="'$(GSharpAnalyzerContentPath)' != 'false'">
     <ItemGroup>
-      <_GSharpRepoAnalyzer Include="@(Analyzer)" Condition="Exists('%(Analyzer.FullPath)') and $([System.String]::Copy('%(Analyzer.FullPath)').StartsWith('$(MSBuildThisFileDirectory)', System.StringComparison.OrdinalIgnoreCase))" />
+      <_GSharpBuiltAnalyzer Include="@(Analyzer)" Condition="'%(Analyzer.NuGetPackageId)' == '' and Exists('%(Analyzer.FullPath)')" />
+      <_GSharpRepoAnalyzer Include="@(_GSharpBuiltAnalyzer)"
+        Condition="$([System.String]::Copy('%(FullPath)').StartsWith('$(MSBuildThisFileDirectory)', System.StringComparison.OrdinalIgnoreCase))" />
     </ItemGroup>
     <GetFileHash Files="@(_GSharpRepoAnalyzer)" Algorithm="SHA256" Condition="'@(_GSharpRepoAnalyzer)' != ''">
       <Output TaskParameter="Items" ItemName="_GSharpRepoAnalyzerHashed" />
