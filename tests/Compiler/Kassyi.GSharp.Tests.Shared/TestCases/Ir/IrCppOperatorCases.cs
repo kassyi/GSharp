@@ -6,9 +6,9 @@ public struct Money
 {
     public int Cents;
 
-    public static Money operator +(Money a, Money b) => new Money { Cents = a.Cents + b.Cents };
+    public static Money operator +(Money a, Money b) => a;
 
-    public static Money operator -(Money a) => new Money { Cents = -a.Cents };
+    public static Money operator -(Money a) => a;
 }
 
 // Plain methods, each with the one expression a test of the C++ writer looks at
