@@ -33,7 +33,7 @@
     <!-- One SDK installation and version: installations in other folders share the user's copy folder but never one
          another's pointers or copies -->
     <_GSharpInstalledSdkRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildExtensionsPath)', '..'))</_GSharpInstalledSdkRoot>
-    <_GSharpSdkRootKey>$([MSBuild]::StableStringHash('$(_GSharpInstalledSdkRoot.ToLowerInvariant())').ToString('x8'))</_GSharpSdkRootKey>
+    <_GSharpSdkRootKey>$([MSBuild]::StableStringHash('$(_GSharpInstalledSdkRoot)').ToString('x8'))</_GSharpSdkRootKey>
     <!-- Names the copy of one SDK installation and version with one setting; it holds the folder of the finished copy -->
     <_GSharpCompilerCopyPointer Condition="'$(_GSharpCompilerCopyRoot)' != ''">$(_GSharpCompilerCopyRoot)$(NETCoreSdkVersion)-$(_GSharpSdkRootKey)-gc$(GSharpCompilerServerConserveMemory).current</_GSharpCompilerCopyPointer>
     <!-- Every copy of this SDK installation, version and setting is a folder whose name starts with this; a pointer
@@ -115,18 +115,20 @@
         <SdkVersion>$([System.String]::Copy('%(Filename)').Substring(0, $([System.String]::Copy('%(Filename)').LastIndexOf('-$(_GSharpSdkRootKey)-gc'))))</SdkVersion>
       </_GSharpOwnPointerFile>
       <_GSharpUninstalledPointerFile Include="@(_GSharpOwnPointerFile)" Condition="'%(SdkVersion)' != '$(NETCoreSdkVersion)' and !Exists('$(_GSharpInstalledSdkRoot)%(SdkVersion)')" />
-      <_GSharpOwnCopyDir Include="$([System.IO.Directory]::GetDirectories('$(_GSharpCompilerCopyRoot)', '*-$(_GSharpSdkRootKey)-*'))" />
+      <!-- Listed through the files at the top of each copy: an item wildcard never fails, a directory listing can -->
+      <_GSharpOwnCopyFile Include="$(_GSharpCompilerCopyRoot)*-$(_GSharpSdkRootKey)-*\*" />
+      <_GSharpOwnCopyDir Include="@(_GSharpOwnCopyFile->'%(RootDir)%(Directory)'->Distinct())" />
       <_GSharpOwnCopyDir>
-        <CopyName>%(Filename)%(Extension)</CopyName>
+        <CopyName>$([System.IO.Path]::GetFileName($([System.String]::Copy('%(Identity)').TrimEnd('\/'))))</CopyName>
       </_GSharpOwnCopyDir>
       <_GSharpOwnCopyDir Remove="@(_GSharpOwnCopyDir)" Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('%(CopyName)', '^\d+\.\d+\.\d+.*-$(_GSharpSdkRootKey)-gc\d+-[0-9a-f]{32}$'))" />
       <_GSharpOwnCopyDir>
         <SdkVersion>$([System.String]::Copy('%(CopyName)').Substring(0, $([System.String]::Copy('%(CopyName)').LastIndexOf('-$(_GSharpSdkRootKey)-'))))</SdkVersion>
-        <WriteTicks>$([System.IO.Directory]::GetLastWriteTime('%(FullPath)').Ticks)</WriteTicks>
+        <WriteTicks>$([System.IO.Directory]::GetLastWriteTime('%(Identity)').Ticks)</WriteTicks>
       </_GSharpOwnCopyDir>
       <_GSharpOldCopyDir Include="@(_GSharpOwnCopyDir)" Condition="'%(SdkVersion)' != '$(NETCoreSdkVersion)' and !Exists('$(_GSharpInstalledSdkRoot)%(SdkVersion)')" />
-      <_GSharpOldCopyDir Include="@(_GSharpOwnCopyDir)" Condition="$([System.String]::Copy('%(FullPath)').StartsWith('$(_GSharpCompilerCopyPrefix)', System.StringComparison.OrdinalIgnoreCase)) and %(WriteTicks) &lt; $(_GSharpCopyCutoffTicks)" />
-      <_GSharpOldCopyDir Remove="$(_GSharpNewCompilerCopyDir.TrimEnd('\/'))" />
+      <_GSharpOldCopyDir Include="@(_GSharpOwnCopyDir)" Condition="$([System.String]::Copy('%(Identity)').StartsWith('$(_GSharpCompilerCopyPrefix)', System.StringComparison.OrdinalIgnoreCase)) and %(WriteTicks) &lt; $(_GSharpCopyCutoffTicks)" />
+      <_GSharpOldCopyDir Remove="$(_GSharpNewCompilerCopyDir)" />
     </ItemGroup>
     <Delete Files="@(_GSharpUninstalledPointerFile)" ContinueOnError="WarnAndContinue" />
     <RemoveDir Directories="@(_GSharpOldCopyDir)" ContinueOnError="WarnAndContinue" />
