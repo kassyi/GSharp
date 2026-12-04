@@ -242,7 +242,7 @@ internal static class AliasGroupEmitter
     //   to the device: if (<copies in>) { for (...) Marshal_<E>(ref host[i], ref native[i], <allocations>, hStream);
     //                  [HostAliasStaging.CopyToDevice(__gsharp_aliases, g, hStream);] }
     //   back:          if (<copies back>) { [HostAliasStaging.CopyToHost(__gsharp_aliases, g, hStream);]
-    //                  for (...) Unmarshal_<E>(ref host[i], ref native[i], hStream); } }
+    //                  for (...) Unmarshal_<E>(ref host[i], ref native[i], <CUDA allocations or null>, hStream); } }
     // [WHY] The members of a group of converted elements are one memory on the host; converting the group as a whole
     // into one buffer in the device layout lets each member address its elements in it, so a write through one member
     // is seen through the others. A launch without such a group never gets here (no groups)
@@ -301,7 +301,7 @@ internal static class AliasGroupEmitter
                 : conversion.UnmarshalMethod;
             writer.AppendLine(toDevice
                 ? $"{method}({elements}, {conversion.Allocations}, hStream);"
-                : $"{method}({elements}, hStream);");
+                : $"{method}({elements}, {(isCuda ? conversion.Allocations : "null")}, hStream);");
         }
 
         writer.AppendLineIf(isCuda && toDevice, $"{StagingType}.CopyToDevice({Aliases}, {Group}, hStream);");

@@ -106,6 +106,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Fixed, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Fixed.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Fixed, native.Fixed.Data);
 native.Fixed.Length = host.Fixed.Length;
 }
 if (host.Free != null)
@@ -114,21 +115,18 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Free, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Free.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Free, native.Free.Data);
 native.Free.Length = host.Free.Length;
 }
 }
-public static unsafe void Unmarshal_ReadOnlyWriteHolder(ref global::Kassyi.GSharp.Tests.TestCases.Diagnostics.ReadOnlyWriteHolder host, ref AotContexts.ReadOnlyWriteHolder native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_ReadOnlyWriteHolder(ref global::Kassyi.GSharp.Tests.TestCases.Diagnostics.ReadOnlyWriteHolder host, ref AotContexts.ReadOnlyWriteHolder native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (native.Fixed.Data == global::System.IntPtr.Zero)
-{
-host.Fixed = default;
+if (native.Fixed.Data == global::System.IntPtr.Zero) host.Fixed = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Fixed, native.Fixed)) host.Fixed = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.UInt32>(launchArrays, native.Fixed, sizeof(global::System.UInt32), host.Fixed, "ReadOnlyWriteHolder.Fixed");
+if (native.Free.Data == global::System.IntPtr.Zero) host.Free = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Free, native.Free)) host.Free = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.UInt32>(launchArrays, native.Free, sizeof(global::System.UInt32), host.Free, "ReadOnlyWriteHolder.Free");
 }
-if (native.Free.Data == global::System.IntPtr.Zero)
-{
-host.Free = default;
-}
-}
-public static unsafe void UnmarshalArrays_ReadOnlyWriteHolder(in global::Kassyi.GSharp.Tests.TestCases.Diagnostics.ReadOnlyWriteHolder host, ref AotContexts.ReadOnlyWriteHolder native, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_ReadOnlyWriteHolder(in global::Kassyi.GSharp.Tests.TestCases.Diagnostics.ReadOnlyWriteHolder host, ref AotContexts.ReadOnlyWriteHolder native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_ReadOnlyWriteHolder(ref global::Kassyi.GSharp.Tests.TestCases.Diagnostics.ReadOnlyWriteHolder host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -460,8 +458,9 @@ if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
 }
+global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.TestCases.Diagnostics.ReadOnlyArrayWriteKernels.AotContexts.ReadOnlyWriteHolder __gsharp_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = __gsharp_host_arrays;
 try
 {
 global::Kassyi.GSharp.Tests.TestCases.Diagnostics.ReadOnlyArrayWriteKernels.AotContexts.Marshal_ReadOnlyWriteHolder(ref h, ref __gsharp_native_1, __gsharp_allocated_ptrs_1, hStream);
@@ -469,13 +468,16 @@ fixed (global::System.UInt32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Inte
 fixed (global::System.UInt32* __gsharp_p_2 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(o))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (r?.Length ?? 0) }, &__gsharp_native_1, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_2, Length = (o?.Length ?? 0) });
+__gsharp_host_arrays.Record(r, (global::System.IntPtr)__gsharp_p_0);
+__gsharp_host_arrays.Record(o, (global::System.IntPtr)__gsharp_p_2);
+global::Kassyi.GSharp.Tests.TestCases.Diagnostics.ReadOnlyArrayWriteKernels.AotContexts.Unmarshal_ReadOnlyWriteHolder(ref h, ref __gsharp_native_1, __gsharp_host_arrays, hStream);
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+__gsharp_host_arrays.ThrowIfUnresolved("ReadOnlyArrayWriteKernels.DirectKernel");
 }
-global::Kassyi.GSharp.Tests.TestCases.Diagnostics.ReadOnlyArrayWriteKernels.AotContexts.Unmarshal_ReadOnlyWriteHolder(ref h, ref __gsharp_native_1, hStream);
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -1120,8 +1122,9 @@ if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
 }
+global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.TestCases.Diagnostics.ReadOnlyArrayWriteKernels.AotContexts.ReadOnlyWriteHolder __gsharp_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = __gsharp_host_arrays;
 try
 {
 global::Kassyi.GSharp.Tests.TestCases.Diagnostics.ReadOnlyArrayWriteKernels.AotContexts.Marshal_ReadOnlyWriteHolder(ref h, ref __gsharp_native_1, __gsharp_allocated_ptrs_1, hStream);
@@ -1129,13 +1132,16 @@ fixed (global::System.UInt32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Inte
 fixed (global::System.UInt32* __gsharp_p_2 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(o))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (r?.Length ?? 0) }, &__gsharp_native_1, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_2, Length = (o?.Length ?? 0) });
+__gsharp_host_arrays.Record(r, (global::System.IntPtr)__gsharp_p_0);
+__gsharp_host_arrays.Record(o, (global::System.IntPtr)__gsharp_p_2);
+global::Kassyi.GSharp.Tests.TestCases.Diagnostics.ReadOnlyArrayWriteKernels.AotContexts.Unmarshal_ReadOnlyWriteHolder(ref h, ref __gsharp_native_1, __gsharp_host_arrays, hStream);
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+__gsharp_host_arrays.ThrowIfUnresolved("ReadOnlyArrayWriteKernels.ConvertedKernel");
 }
-global::Kassyi.GSharp.Tests.TestCases.Diagnostics.ReadOnlyArrayWriteKernels.AotContexts.Unmarshal_ReadOnlyWriteHolder(ref h, ref __gsharp_native_1, hStream);
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -1780,8 +1786,9 @@ if (s_errorSites.Length > 0)
 {
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites);
 }
+global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.TestCases.Diagnostics.ReadOnlyArrayWriteKernels.AotContexts.ReadOnlyWriteHolder __gsharp_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = __gsharp_host_arrays;
 try
 {
 global::Kassyi.GSharp.Tests.TestCases.Diagnostics.ReadOnlyArrayWriteKernels.AotContexts.Marshal_ReadOnlyWriteHolder(ref h, ref __gsharp_native_1, __gsharp_allocated_ptrs_1, hStream);
@@ -1789,13 +1796,16 @@ fixed (global::System.UInt32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Inte
 fixed (global::System.UInt32* __gsharp_p_2 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(o))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (r?.Length ?? 0) }, &__gsharp_native_1, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_2, Length = (o?.Length ?? 0) });
+__gsharp_host_arrays.Record(r, (global::System.IntPtr)__gsharp_p_0);
+__gsharp_host_arrays.Record(o, (global::System.IntPtr)__gsharp_p_2);
+global::Kassyi.GSharp.Tests.TestCases.Diagnostics.ReadOnlyArrayWriteKernels.AotContexts.Unmarshal_ReadOnlyWriteHolder(ref h, ref __gsharp_native_1, __gsharp_host_arrays, hStream);
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+__gsharp_host_arrays.ThrowIfUnresolved("ReadOnlyArrayWriteKernels.DeviceFunctionKernel");
 }
-global::Kassyi.GSharp.Tests.TestCases.Diagnostics.ReadOnlyArrayWriteKernels.AotContexts.Unmarshal_ReadOnlyWriteHolder(ref h, ref __gsharp_native_1, hStream);
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500

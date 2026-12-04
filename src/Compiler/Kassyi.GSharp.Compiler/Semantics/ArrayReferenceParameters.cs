@@ -27,7 +27,8 @@ internal static class ArrayReferenceParameters
     /// </summary>
     public static bool IsWritten(IParameterSymbol parameter) =>
         IsKernelArrayReference(parameter) &&
-        (parameter.RefKind == RefKind.Out || BodyWrites(parameter) || MaySeeAnotherAssignment(parameter));
+        (parameter.RefKind == RefKind.Out || BodyWrites(parameter) || MaySeeAnotherAssignment(parameter) ||
+         MayBeStructField(parameter));
 
     /// <summary>
     /// Whether <paramref name="parameter"/> is an array-like <c>ref</c> parameter of a kernel that the device takes as a
@@ -35,7 +36,41 @@ internal static class ArrayReferenceParameters
     /// </summary>
     public static bool IsPassedByValue(IParameterSymbol parameter) =>
         IsKernelArrayReference(parameter) && parameter.RefKind == RefKind.Ref && !BodyWrites(parameter) &&
-        !MaySeeAnotherAssignment(parameter);
+        !MaySeeAnotherAssignment(parameter) && !MayBeStructField(parameter);
+
+    /// <summary>
+    /// The fields of the <c>ref</c> struct parameters of the kernel that the caller may pass for
+    /// <paramref name="parameter"/>, a <c>ref</c> <c>T[]</c> parameter (<c>Launch(ref s, ref s.Items)</c>): each
+    /// struct parameter's ordinal and the path of the field (<see cref="ArrayFieldPaths"/>).
+    /// </summary>
+    public static ImmutableArray<(int Ordinal, string Path)> GetStructFields(IParameterSymbol parameter)
+    {
+        if (parameter is not { RefKind: RefKind.Ref, Type: IArrayTypeSymbol, ContainingSymbol: IMethodSymbol method } ||
+            !method.HasAttribute(KnownAttributes.GpuKernel))
+        {
+            return [];
+        }
+
+        var fields = ImmutableArray.CreateBuilder<(int Ordinal, string Path)>();
+        foreach (var other in method.Parameters)
+        {
+            if (other.RefKind != RefKind.Ref || other.Ordinal == parameter.Ordinal)
+            {
+                continue;
+            }
+
+            foreach (var path in ArrayFieldPaths.Find(other.Type, parameter.Type, method.ContainingAssembly))
+            {
+                fields.Add((other.Ordinal, path));
+            }
+        }
+
+        return fields.ToImmutable();
+    }
+
+    // [WHY] C# lets a caller pass a field of a ref struct argument for a ref array parameter beside it, and an assignment
+    // through either is then what the other reads; only a slot that is the field in the struct's own copy shows it
+    private static bool MayBeStructField(IParameterSymbol parameter) => GetStructFields(parameter).Length > 0;
 
     private static bool IsKernelArrayReference(IParameterSymbol parameter) =>
         parameter is { RefKind: RefKind.Ref or RefKind.Out, ContainingSymbol: IMethodSymbol method } &&

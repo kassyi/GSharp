@@ -54,6 +54,12 @@ internal static class ArrayReferenceWriteBack
             return false;
         }
 
+        // A field of a ref struct parameter that the caller may pass for it (Launch(ref s, ref s.Items))
+        if (parameters[ordinal].StructFieldAliases.Length > 0)
+        {
+            return true;
+        }
+
         for (var i = 0; i < ordinal; i++)
         {
             if (parameters[i].IsArrayReference && MayBeSameVariable(parameters[i], parameters[ordinal]))
@@ -94,14 +100,25 @@ internal static class ArrayReferenceWriteBack
         }
     }
 
-    // Unsafe.AreSame(ref <name>, ref <earlier>) ? <earlier slot> : ... : <own slot>
+    // Unsafe.AreSame(ref <name>, ref <struct>.<path>) ? <field slot> : ...
+    //   : Unsafe.AreSame(ref <name>, ref <earlier>) ? <earlier slot> : ... : <own slot>
     // [WHY] In C# an assignment through either parameter is what the other reads, so both pass one slot; the
-    // comparison of the two references is the only cost, and only for parameters of one type
+    // comparison of the two references is the only cost, and only for parameters of one type. A field of a ref struct
+    // parameter that the caller passed for the parameter is that slot in the struct's own copy, which the kernel
+    // reads and writes as the struct's field (#2541)
     private static void WriteSlotChoice(SourceWriter writer, in KernelHostModel kernel, int ordinal,
-        Func<KernelParameterShape, string> slot)
+        Func<KernelParameterShape, string> slot, Func<KernelParameterShape, string, string>? fieldSlot)
     {
         var parameters = kernel.Parameters;
         var shape = parameters[ordinal];
+        // The pointer launchers take the struct as the caller's native value or device pointer: no field to compare
+        foreach (var alias in fieldSlot is null ? default : shape.StructFieldAliases)
+        {
+            var holder = parameters[alias.StructOrdinal];
+            writer.Append(
+                $"{HostTypeNames.Unsafe}.AreSame(ref {shape.Identifier}, ref {holder.Identifier}.{alias.Path}) ? {fieldSlot(holder, alias.Path)} : ");
+        }
+
         for (var i = 0; i < ordinal; i++)
         {
             var earlier = parameters[i];
@@ -257,7 +274,7 @@ internal static class ArrayReferenceWriteBack
     /// Gives each CUDA slot parameter that the caller may have passed the variable of an earlier one for the slot of
     /// that one when it did (<see cref="SharesSlot"/>), after every slot is written.
     /// </summary>
-    public static void WriteCudaSlotSharing(SourceWriter writer, in KernelHostModel kernel)
+    public static void WriteCudaSlotSharing(SourceWriter writer, in KernelHostModel kernel, bool isDevicePtr)
     {
         for (var i = 0; i < kernel.Parameters.Length; i++)
         {
@@ -268,7 +285,8 @@ internal static class ArrayReferenceWriteBack
 
             var shared = KernelHostNames.GetLocal(LauncherLocal.SharedReferenceSlot, kernel.Parameters[i]);
             writer.Append($"{IntPtrType} {shared} = ");
-            WriteSlotChoice(writer, kernel, i, static shape => KernelHostNames.GetLocal(LauncherLocal.ReferenceSlot, shape));
+            WriteSlotChoice(writer, kernel, i, static shape => KernelHostNames.GetLocal(LauncherLocal.ReferenceSlot, shape),
+                isDevicePtr ? null : CudaFieldSlot);
             writer.AppendLine(";");
             writer.AppendLine($"{KernelLaunchEmitter.KernelParams}[{i}] = &{shared};");
         }
@@ -366,12 +384,12 @@ internal static class ArrayReferenceWriteBack
             writer.AppendLine(";");
         }
 
-        WriteCpuSlotSharing(writer, kernel);
+        WriteCpuSlotSharing(writer, kernel, copyCallerProxy);
     }
 
     // <slot type>* __gsharp_slot_at_<n> = Unsafe.AreSame(ref <name>, ref <earlier>) ? &<earlier slot> : &<own slot>;
     // The native call passes it for a parameter that SharesSlot, and the slot is read back through it
-    private static void WriteCpuSlotSharing(SourceWriter writer, in KernelHostModel kernel)
+    private static void WriteCpuSlotSharing(SourceWriter writer, in KernelHostModel kernel, bool isPointerLauncher)
     {
         for (var i = 0; i < kernel.Parameters.Length; i++)
         {
@@ -383,10 +401,25 @@ internal static class ArrayReferenceWriteBack
             var shape = kernel.Parameters[i];
             var type = shape.IsNullableValue ? $"global::System.Nullable<{ArrayProxyType}>" : ArrayProxyType;
             writer.Append($"{type}* {KernelHostNames.GetLocal(LauncherLocal.SharedReferenceSlot, shape)} = ");
-            WriteSlotChoice(writer, kernel, i, static slotShape => "&" + CpuSlot(slotShape));
+            WriteSlotChoice(writer, kernel, i, static slotShape => "&" + CpuSlot(slotShape),
+                isPointerLauncher ? null : CpuFieldSlot);
             writer.AppendLine(";");
         }
     }
+
+    // (IntPtr)((byte*)__gsharp_d_<s> + ((byte*)&__gsharp_native_<s>.<path> - (byte*)&__gsharp_native_<s>))
+    // The device address of the field in the struct's device copy: the offset of the field in the native shadow struct,
+    // which is the device layout
+    private static string CudaFieldSlot(KernelParameterShape holder, string path)
+    {
+        var native = KernelHostNames.GetLocal(LauncherLocal.Native, holder);
+        var device = KernelHostNames.GetLocal(LauncherLocal.DevicePointer, holder);
+        return $"({IntPtrType})((byte*){device} + ((byte*)&{native}.{path} - (byte*)&{native}))";
+    }
+
+    // &__gsharp_native_<s>.<path>: the field in the native shadow struct that the CPU kernel reads and writes
+    private static string CpuFieldSlot(KernelParameterShape holder, string path) =>
+        $"&{KernelHostNames.GetLocal(LauncherLocal.Native, holder)}.{path}";
 
     // <slot> = *__gsharp_slot_at_<n>;   for each slot that SharesSlot, after the native call
     private static void WriteCpuSharedSlotReads(SourceWriter writer, in KernelHostModel kernel)
@@ -492,14 +525,44 @@ internal static class ArrayReferenceWriteBack
                 }
 
                 writer.Append($") {assigned} = ");
-                WriteConversion(writer, argument, candidate.Conversion, value);
+                WriteConversion(writer, argument.ValueExpression, ConvertedArrayEmitter.GetElementTypeName(argument),
+                    candidate.Conversion, value);
                 writer.AppendLine(";");
                 writer.Append("else ");
             }
 
+            WriteHeldCandidate(writer, kernel, shape, sources, value, size);
             writer.AppendLine(
                 $"throw {Match}.NotAnArgument({Literal(kernel.MessageName)}, {Literal(shape.Name)});");
         }
+    }
+
+    // if (HeldArrayResolution.TryFindHeld<E>(<regions>, <value>, sizeof(<element>), out E[]? __gsharp_held_array, out __gsharp_offset)[ && <whole>])
+    //   __gsharp_assigned_<n> = <conversion of __gsharp_held_array>;
+    // else
+    // [WHY] A struct argument may hold the array the kernel assigned, at any depth (#2541); the launch recorded every
+    // such array with the address the kernel saw before it ran, so the array is found as the launch passed it. Only a
+    // launch with an argument that holds arrays writes it.
+    private static void WriteHeldCandidate(SourceWriter writer, in KernelHostModel kernel,
+        in KernelParameterShape shape, in Sources sources, string value, string size)
+    {
+        var regions = HeldArrayWriteBack.Regions(kernel, sources.IsCuda);
+        if (regions is null || GetConversion(shape.Container, ArrayContainerKind.Array) is not { } conversion)
+        {
+            return;
+        }
+
+        const string Held = GSharpInternalNames.Launcher.HeldArray;
+        var element = ConvertedArrayEmitter.GetElementTypeName(shape);
+        writer.Append(
+            $"if ({HostTypeNames.HeldArrayResolution}.TryFindHeld<{element}>({regions}, {value}, sizeof({size}), " +
+            $"out {element}[]? {Held}, out {Offset})");
+        writer.AppendIf(conversion == ArrayReferenceConversion.Whole,
+            $" && {Offset} == 0 && {value}.Length == {Held}.Length");
+        writer.Append($") {KernelHostNames.GetLocal(LauncherLocal.ReferenceValue, shape)} = ");
+        WriteConversion(writer, Held, element, conversion, value);
+        writer.AppendLine(";");
+        writer.Append("else ");
     }
 
     private static string Literal(string value) => SymbolDisplay.FormatLiteral(value, quote: true);
@@ -560,10 +623,10 @@ internal static class ArrayReferenceWriteBack
         return transfer.ConvertedElementAotStructPath ?? ConvertedArrayEmitter.GetElementTypeName(shape);
     }
 
-    private static void WriteConversion(SourceWriter writer, in KernelParameterShape argument,
+    // <source> is the argument (or the held array) the value lies within, <element> its element type
+    private static void WriteConversion(SourceWriter writer, string source, string element,
         ArrayReferenceConversion conversion, string value)
     {
-        var source = argument.ValueExpression;
         var slice = $"{Offset}, {value}.Length";
         switch (conversion)
         {
@@ -590,7 +653,7 @@ internal static class ArrayReferenceWriteBack
                 break;
             case ArrayReferenceConversion.NewSegment:
                 writer.Append(
-                    $"new global::System.ArraySegment<{ConvertedArrayEmitter.GetElementTypeName(argument)}>({source}, {slice})");
+                    $"new global::System.ArraySegment<{element}>({source}, {slice})");
                 break;
             default:
                 throw new InvalidOperationException("The array reference conversion has no emission.");

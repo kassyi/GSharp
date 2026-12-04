@@ -144,7 +144,8 @@ internal static class StructBlockCopyEmitter
                 else
                 {
                     StructUnmarshalMethodEmitter.WriteUnmarshalArrayLikeMember(
-                        writer, "host[k]", NativeElement, member.Type, dialect);
+                        writer, "host[k]", NativeElement, member.Type, dialect,
+                        StructUnmarshalMethodEmitter.FieldLabel(member));
                 }
 
                 return;
@@ -159,7 +160,7 @@ internal static class StructBlockCopyEmitter
             else
             {
                 writer.AppendUnmarshalMethodName(member.Type);
-                writer.AppendLine($"(ref host[k], ref (({shadow}*)pField)[k], hStream);");
+                writer.AppendLine($"(ref host[k], ref (({shadow}*)pField)[k], {StructMarshalingEmitter.LaunchArraysParameter}, hStream);");
             }
         }
     }

@@ -69,6 +69,17 @@ public static class ArrayReferenceMatch
             "launch's arguments; the device cannot create an array for the caller.");
 
     /// <summary>
+    /// Creates the exception of a kernel that assigned to an array field of a struct argument an array that is none of
+    /// the launch's arrays.
+    /// </summary>
+    /// <param name="kernel">The kernel as the user wrote it.</param>
+    /// <param name="field">The field (<c>Holder.Items</c>).</param>
+    /// <returns>The exception to throw.</returns>
+    public static InvalidOperationException FieldNotAnArgument(string kernel, string field) =>
+        new($"G#: kernel '{kernel}' assigned to the field '{field}' of a struct argument an array that is not one of " +
+            "the launch's arrays; the device cannot create an array for the caller.");
+
+    /// <summary>
     /// Creates the exception of a <c>Launch{Kernel}Ptr</c> call that passed one proxy variable for two <c>ref</c> /
     /// <c>out</c> array parameters whose types differ: C# cannot pass one variable for both, so the kernel has no
     /// meaning for that call.

@@ -205,14 +205,12 @@ native.Items.Data = global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.Empty
 native.Items.Length = host.Items.Length;
 }
 }
-public static unsafe void Unmarshal_PackedSource(ref global::Kassyi.GSharp.Tests.Shared.Layout.PackedSource host, ref AotContexts.PackedSource native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_PackedSource(ref global::Kassyi.GSharp.Tests.Shared.Layout.PackedSource host, ref AotContexts.PackedSource native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host.A = native.A;
-if (native.Items.Data == global::System.IntPtr.Zero)
 {
-host.Items = default;
-}
-else if (host.Items != null)
+global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Items, native.Items);
+if (before != global::System.IntPtr.Zero && host.Items != null)
 {
 int size = checked(host.Items.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -220,7 +218,7 @@ if (size > 0)
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Items, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 try
 {
-global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), native.Items.Data, (global::System.IntPtr)size, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), before, (global::System.IntPtr)size, hStream));
 }
 finally
 {
@@ -228,8 +226,11 @@ handle.Free();
 }
 }
 }
+if (native.Items.Data == global::System.IntPtr.Zero) host.Items = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Items, native.Items)) host.Items = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Items, sizeof(global::System.Int32), host.Items, "PackedSource.Items");
 }
-public static unsafe void UnmarshalArrays_PackedSource(in global::Kassyi.GSharp.Tests.Shared.Layout.PackedSource host, ref AotContexts.PackedSource native, global::System.IntPtr hStream = default)
+}
+public static unsafe void UnmarshalArrays_PackedSource(in global::Kassyi.GSharp.Tests.Shared.Layout.PackedSource host, ref AotContexts.PackedSource native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 if (native.Items.Data != global::System.IntPtr.Zero && host.Items != null)
 {
@@ -875,7 +876,7 @@ global::System.Span<global::Kassyi.GSharp.Tests.Shared.Layout.PackedAssignmentKe
 global::System.Span<global::Kassyi.GSharp.Tests.Shared.Layout.PackedSource> __gsharp_host_0 = data;
 for (int __gsharp_index_0 = 0; __gsharp_index_0 < __gsharp_native_0.Length; __gsharp_index_0++)
 {
-global::Kassyi.GSharp.Tests.Shared.Layout.PackedAssignmentKernels.AotContexts.Unmarshal_PackedSource(ref __gsharp_host_0[__gsharp_index_0], ref __gsharp_native_0[__gsharp_index_0], hStream);
+global::Kassyi.GSharp.Tests.Shared.Layout.PackedAssignmentKernels.AotContexts.Unmarshal_PackedSource(ref __gsharp_host_0[__gsharp_index_0], ref __gsharp_native_0[__gsharp_index_0], __gsharp_device_arrays, hStream);
 }
 }
 // Copy back array: result
@@ -889,6 +890,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+__gsharp_device_arrays.ThrowIfUnresolved("PackedAssignmentKernels.PackedFusedSourceKernel");
 }
 finally
 {

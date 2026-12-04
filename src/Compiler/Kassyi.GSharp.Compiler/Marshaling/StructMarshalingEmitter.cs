@@ -8,6 +8,9 @@ internal static class StructMarshalingEmitter
     internal const string DeviceArrayRegionsType = "global::Kassyi.GSharp.Runtime.Interop.DeviceArrayRegions";
     internal const string CudaArraysParameter = "deviceArrays";
     internal const string CpuArraysParameter = "allocatedPtrs";
+    // The Unmarshal_ parameter that holds the arrays of the launch (ILaunchArrayRegions), from which an array field the
+    // kernel assigned is resolved (HeldArrayResolution)
+    internal const string LaunchArraysParameter = "launchArrays";
     internal const string MirroredHostParameter = "hostValue";
 
     /// <summary>Emits the rendered structs of a kernel class (<see cref="RenderStructs"/>).</summary>

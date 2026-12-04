@@ -10,6 +10,7 @@ internal static class NullableShadowEmitter
     private const string Host = "host";
     private const string Native = "native";
     private const string Value = "value";
+    private const string LaunchArrays = StructMarshalingEmitter.LaunchArraysParameter;
 
     /// <summary>
     /// The shadow struct, <c>Marshal_</c> and <c>Unmarshal_</c>, and the CPU array helpers when planned.
@@ -118,7 +119,7 @@ internal static class NullableShadowEmitter
         }
     }
 
-    // public static unsafe void Unmarshal_<key>(ref <T?> host, ref <shadow> native, IntPtr hStream = default)
+    // public static unsafe void Unmarshal_<key>(ref <T?> host, ref <shadow> native, ILaunchArrayRegions? launchArrays, IntPtr hStream = default)
     // { if (native.HasValue == 0) { host = null; return; }
     //   <T> value = host.GetValueOrDefault(); <read>; host = value; }
     // [WHY] The value starts from the host's, so the arrays that its fields hold stay the same objects and Unmarshal_
@@ -129,7 +130,7 @@ internal static class NullableShadowEmitter
         using (writer.Parentheses())
         {
             writer.Append($"ref {plan.NullableTypeName} {Host}, ref {plan.ShadowPath} {Native}, ");
-            writer.Append($"{HostTypeNames.IntPtr} hStream = default");
+            writer.Append($"{HostTypeNames.LaunchArrayRegions}? {LaunchArrays}, {HostTypeNames.IntPtr} hStream = default");
         }
 
         writer.AppendLine();
@@ -150,7 +151,7 @@ internal static class NullableShadowEmitter
         writer.AppendLine();
     }
 
-    // public static unsafe void UnmarshalArrays_<key>(in <T?> host, ref <shadow> native, IntPtr hStream = default)
+    // public static unsafe void UnmarshalArrays_<key>(in <T?> host, ref <shadow> native, ILaunchArrayRegions? launchArrays, IntPtr hStream = default)
     // { if (!host.HasValue || native.HasValue == 0) return;
     //   <T> value = host.GetValueOrDefault(); <read arrays>; }
     private static void WriteUnmarshalArrays(SourceWriter writer, NullableShadowPlan plan, ITranspilerDialect dialect)
@@ -164,7 +165,7 @@ internal static class NullableShadowEmitter
         using (writer.Parentheses())
         {
             writer.Append($"in {plan.NullableTypeName} {Host}, ref {plan.ShadowPath} {Native}, ");
-            writer.Append($"{HostTypeNames.IntPtr} hStream = default");
+            writer.Append($"{HostTypeNames.LaunchArrayRegions}? {LaunchArrays}, {HostTypeNames.IntPtr} hStream = default");
         }
 
         writer.AppendLine();
@@ -179,7 +180,7 @@ internal static class NullableShadowEmitter
             writer.AppendLine($"{plan.ValueTypeName} {Value} = {Host}.GetValueOrDefault();");
             if (plan.ValueForm == NullableValueForm.Shadow)
             {
-                writer.AppendLine($"{plan.ValueUnmarshalArraysMethodName}(in {Value}, ref {Native}.Value, hStream);");
+                writer.AppendLine($"{plan.ValueUnmarshalArraysMethodName}(in {Value}, ref {Native}.Value, {LaunchArrays}, hStream);");
             }
             else if (plan.ValueForm == NullableValueForm.ArrayView)
             {
@@ -196,7 +197,7 @@ internal static class NullableShadowEmitter
         switch (plan.ValueForm)
         {
             case NullableValueForm.Shadow:
-                writer.AppendLine($"{plan.ValueUnmarshalMethodName}(ref {Value}, ref {Native}.Value, hStream);");
+                writer.AppendLine($"{plan.ValueUnmarshalMethodName}(ref {Value}, ref {Native}.Value, {LaunchArrays}, hStream);");
                 break;
             case NullableValueForm.Named:
                 writer.AppendLine($"{Value} = {Native}.Value;");

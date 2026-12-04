@@ -163,13 +163,11 @@ Marshal_EnumFieldInner(ref host.Nested, ref native.Nested, deviceArrays, hStream
 native.SByteMode = host.SByteMode;
 native.ULongMode = host.ULongMode;
 }
-public static unsafe void Unmarshal_EnumFieldJob(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldJob host, ref AotContexts.EnumFieldJob native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_EnumFieldJob(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldJob host, ref AotContexts.EnumFieldJob native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (native.Data.Data == global::System.IntPtr.Zero)
 {
-host.Data = default;
-}
-else if (host.Data != null)
+global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Data, native.Data);
+if (before != global::System.IntPtr.Zero && host.Data != null)
 {
 int size = checked(host.Data.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -177,7 +175,7 @@ if (size > 0)
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Data, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 try
 {
-global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), native.Data.Data, (global::System.IntPtr)size, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), before, (global::System.IntPtr)size, hStream));
 }
 finally
 {
@@ -185,15 +183,18 @@ handle.Free();
 }
 }
 }
+if (native.Data.Data == global::System.IntPtr.Zero) host.Data = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Data, native.Data)) host.Data = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Data, sizeof(global::System.Int32), host.Data, "EnumFieldJob.Data");
+}
 host.Mode = native.Mode;
 host.ByteMode = native.ByteMode;
 host.LongMode = native.LongMode;
 host.Property = native.Property;
-Unmarshal_EnumFieldInner(ref host.Nested, ref native.Nested, hStream);
+Unmarshal_EnumFieldInner(ref host.Nested, ref native.Nested, launchArrays, hStream);
 host.SByteMode = native.SByteMode;
 host.ULongMode = native.ULongMode;
 }
-public static unsafe void UnmarshalArrays_EnumFieldJob(in global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldJob host, ref AotContexts.EnumFieldJob native, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_EnumFieldJob(in global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldJob host, ref AotContexts.EnumFieldJob native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 if (native.Data.Data != global::System.IntPtr.Zero && host.Data != null)
 {
@@ -230,7 +231,7 @@ public static unsafe void Marshal_EnumFieldInner(ref global::Kassyi.GSharp.Tests
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldInner, AotContexts.EnumFieldInner>(ref host);
 }
-public static unsafe void Unmarshal_EnumFieldInner(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldInner host, ref AotContexts.EnumFieldInner native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_EnumFieldInner(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldInner host, ref AotContexts.EnumFieldInner native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.EnumFieldInner, global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldInner>(ref native);
 }
@@ -335,9 +336,10 @@ hStream, // Stream
 __gsharp_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
-global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.Unmarshal_EnumFieldJob(ref job, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.Unmarshal_EnumFieldJob(ref job, ref __gsharp_native_0, __gsharp_device_arrays, hStream);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+__gsharp_device_arrays.ThrowIfUnresolved("EnumFieldMarshalingKernels.ReadEnumFieldsKernel");
 }
 finally
 {
@@ -559,7 +561,7 @@ if (__gsharp_aliases.GetGroupLayout(__gsharp_alias_group).CopiesBack)
 global::Kassyi.GSharp.Runtime.Interop.HostAliasStaging.CopyToHost(__gsharp_aliases, __gsharp_alias_group, hStream);
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < __gsharp_alias_host.Length; __gsharp_alias_index++)
 {
-global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.Unmarshal_EnumFieldJob(ref __gsharp_alias_host[__gsharp_alias_index], ref __gsharp_alias_native[__gsharp_alias_index], hStream);
+global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.Unmarshal_EnumFieldJob(ref __gsharp_alias_host[__gsharp_alias_index], ref __gsharp_alias_native[__gsharp_alias_index], __gsharp_device_arrays, hStream);
 }
 }
 }
@@ -570,9 +572,10 @@ if (!(__gsharp_aliases?.IsMember(0) == true))
 // Fast zero-allocation copy from device
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)(&__gsharp_native_0), __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
-global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.Unmarshal_EnumFieldJob(ref job, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.Unmarshal_EnumFieldJob(ref job, ref __gsharp_native_0, __gsharp_device_arrays, hStream);
 }
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+__gsharp_device_arrays.ThrowIfUnresolved("EnumFieldMarshalingKernels.WriteEnumFieldsKernel");
 }
 finally
 {

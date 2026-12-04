@@ -1,0 +1,377 @@
+#nullable enable
+using System;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using Xunit;
+
+namespace Kassyi.GSharp.Tests.Shared.Differential;
+
+/// <summary>
+/// An array that a struct argument holds means what it means in a C# call on every path: a <c>ref</c> / <c>out</c>
+/// array parameter can take it (or a slice of it), and an array field that the kernel assigns holds, afterwards, the
+/// array the kernel assigned, while the elements the kernel wrote reach every array they belong to. The oracle is C#
+/// itself: the expected values and identities are those a C# call of the kernel's body gives.
+/// </summary>
+[Category(TestCategory.Differential)]
+[TestTarget(ExecutionTarget.GpuExecution)]
+[Collection(TestCollections.DeviceExclusive)]
+public sealed class StructHeldArrayDifferentialTests
+{
+    private static DiffPathRunner[] Paths()
+    {
+        var paths = DiffPaths.Available.ToArray();
+        Skip.If(paths.Length == 0, "No path of this build runs this launch");
+        return paths;
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignNestedHeld_ArrayOfAStructInAStruct_CallerGetsTheHeldArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] a = [1, 2, 3];
+            var outer = new HeldArrayOuter
+            {
+                Floats = [0.5f],
+                Inner = new HeldArrayPair { Items = [4, 5], Other = [6] }
+            };
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignNestedHeldKernel(ref a, outer, blockDimX: 1));
+            Assert.True(ReferenceEquals(outer.Inner.Items, a), $"{path.Name}: a is not outer.Inner.Items");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignElementHeld_ArrayOfTheSecondElement_CallerGetsThatArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] a = [1, 2, 3];
+            HeldArrayPair[] pairs =
+            [
+                new() { Items = [4, 5], Other = [6] },
+                new() { Items = [7, 8], Other = [9] }
+            ];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignElementHeldKernel(ref a, pairs, blockDimX: 1));
+            Assert.True(ReferenceEquals(pairs[1].Items, a), $"{path.Name}: a is not pairs[1].Items");
+        }
+    }
+
+    // The managed path runs the kernel's C#, which a ref struct parameter cannot reach from the GPU threads
+    private static DiffPathRunner[] NativePaths()
+    {
+        var paths = DiffPaths.Available.Where(static p => p.Path != DiffPath.Managed).ToArray();
+        Skip.If(paths.Length == 0, "No native or CUDA path in this build");
+        return paths;
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignHeldSlice_SpanOfAHeldArray_CallerGetsTheSlice()
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            var pair = new HeldArrayPair { Items = [4, 5, 6, 7], Other = [8] };
+            int[] own = [1, 2, 3];
+            var length = -1;
+            var sameElement = false;
+            path.Run(() =>
+            {
+                Span<int> a = own;
+                StructHeldArrayDifferentialKernels.LaunchAssignHeldSliceKernel(ref a, pair, blockDimX: 1);
+                length = a.Length;
+                sameElement = a.Length > 0 && Unsafe.AreSame(ref a[0], ref pair.Items[1]);
+            });
+            Assert.Equal(2, length);
+            Assert.True(sameElement, $"{path.Name}: the span does not start at element 1 of pair.Items");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignHeldSegment_SliceOfAHeldArray_CallerGetsTheSlice()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            ArraySegment<int> a = new int[] { 1, 2, 3 };
+            var pair = new HeldArrayPair { Items = [4, 5, 6, 7], Other = [8] };
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignHeldSegmentKernel(ref a, pair, blockDimX: 1));
+            Assert.True(ReferenceEquals(pair.Items, a.Array), $"{path.Name}: the segment is not over pair.Items");
+            Assert.Equal((1, 2), (a.Offset, a.Count));
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void PickHeld_OutParameter_CallerGetsTheSecondHeldArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var pair = new HeldArrayPair { Items = [4, 5], Other = [6, 7] };
+            int[]? picked = null;
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchPickHeldKernel(pair, out picked, blockDimX: 1));
+            Assert.True(ReferenceEquals(pair.Other, picked), $"{path.Name}: picked is not pair.Other");
+        }
+    }
+
+    // A field that is longer than the array the kernel assigns to it: the launcher must neither copy the assigned
+    // array's elements into the field's former array nor read past the assigned array
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(4)]
+    [InlineData(4096)]
+    public void AssignField_ShorterArrayToARefStruct_FieldHoldsItAndTheFormerArrayKeepsItsElements(int length)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var former = Enumerable.Repeat(1, length).ToArray();
+            var pair = new HeldArrayPair { Items = former, Other = [3] };
+            int[] other = [9];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignFieldKernel(ref pair, other, blockDimX: 1));
+            Assert.True(ReferenceEquals(other, pair.Items), $"{path.Name}: pair.Items is not other");
+            var changed = former
+                .Select(static (value, index) => (value, index))
+                .Where(static e => e.value != 1)
+                .ToArray();
+            Assert.True(changed.Length == 0,
+                $"{path.Name}: {changed.Length} elements of the former array changed, first " +
+                string.Join(", ", changed.Take(8).Select(static e => $"[{e.index}]={e.value}")));
+            Assert.Equal([9], other);
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void WriteThenAssignField_BothArraysWritten_EachKeepsItsWrite()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] former = [1, 1];
+            var pair = new HeldArrayPair { Items = former, Other = [3] };
+            int[] other = [9, 9, 9];
+            path.Run(() =>
+                StructHeldArrayDifferentialKernels.LaunchWriteThenAssignFieldKernel(ref pair, other, blockDimX: 1));
+            Assert.True(ReferenceEquals(other, pair.Items), $"{path.Name}: pair.Items is not other");
+            Assert.Equal([7, 1], former);
+            Assert.Equal([8, 9, 9], other);
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void SwapFields_ThenWriteBoth_FieldsSwappedAndWritesKept()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] first = [1, 2];
+            int[] second = [5];
+            var pair = new HeldArrayPair { Items = first, Other = second };
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchSwapFieldsKernel(ref pair, blockDimX: 1));
+            Assert.True(ReferenceEquals(second, pair.Items), $"{path.Name}: pair.Items is not the former Other");
+            Assert.True(ReferenceEquals(first, pair.Other), $"{path.Name}: pair.Other is not the former Items");
+            Assert.Equal([15], second);
+            Assert.Equal([21, 2], first);
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignFieldFromStruct_ArrayOfAnotherStructArgument_FieldHoldsIt()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var pair = new HeldArrayPair { Items = [1], Other = [2] };
+            var source = new HeldArrayPair { Items = [3], Other = [4, 5] };
+            path.Run(() =>
+                StructHeldArrayDifferentialKernels.LaunchAssignFieldFromStructKernel(ref pair, source, blockDimX: 1));
+            Assert.True(ReferenceEquals(source.Other, pair.Items), $"{path.Name}: pair.Items is not source.Other");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignNestedField_StructInARefStruct_FieldHoldsTheArgument()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] former = [1, 1, 1];
+            var outer = new HeldArrayOuter
+            {
+                Floats = [0.5f],
+                Inner = new HeldArrayPair { Items = former, Other = [2] }
+            };
+            int[] other = [9];
+            path.Run(() =>
+                StructHeldArrayDifferentialKernels.LaunchAssignNestedFieldKernel(ref outer, other, blockDimX: 1));
+            Assert.True(ReferenceEquals(other, outer.Inner.Items), $"{path.Name}: outer.Inner.Items is not other");
+            Assert.Equal([1, 1, 1], former);
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignElementField_ElementOfAnArrayArgument_CallerSeesTheAssignment()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] former = [1, 1, 1];
+            int[] second = [2];
+            HeldArrayPair[] pairs =
+            [
+                new() { Items = former, Other = [3] },
+                new() { Items = second, Other = [4] }
+            ];
+            int[] other = [9];
+            path.Run(() =>
+                StructHeldArrayDifferentialKernels.LaunchAssignElementFieldKernel(pairs, other, blockDimX: 1));
+            Assert.True(ReferenceEquals(other, pairs[0].Items), $"{path.Name}: pairs[0].Items is not other");
+            Assert.True(ReferenceEquals(second, pairs[1].Items), $"{path.Name}: pairs[1].Items changed");
+            Assert.Equal([1, 1, 1], former);
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignConvertedField_ArrayOfStructsField_FieldHoldsTheArgumentAndTheFormerElementsKeepTheirWrites()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] held = [1, 1];
+            HeldArrayPair[] former = [new() { Items = held, Other = [2] }];
+            var list = new HeldPairList { Pairs = former };
+            HeldArrayPair[] other = [new() { Items = [3], Other = [4] }, new() { Items = [5], Other = [6] }];
+            path.Run(() =>
+                StructHeldArrayDifferentialKernels.LaunchAssignConvertedFieldKernel(ref list, other, blockDimX: 1));
+            Assert.True(ReferenceEquals(other, list.Pairs), $"{path.Name}: list.Pairs is not other");
+            Assert.True(ReferenceEquals(held, former[0].Items), $"{path.Name}: former[0].Items changed");
+            Assert.Equal([5, 1], held);
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignByValueField_StructPassedByValue_CallerKeepsItsField()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] former = [1];
+            var pair = new HeldArrayPair { Items = former, Other = [2] };
+            int[] other = [9];
+            var o = new int[1];
+            path.Run(() =>
+                StructHeldArrayDifferentialKernels.LaunchAssignByValueFieldKernel(pair, other, o, blockDimX: 1));
+            Assert.True(ReferenceEquals(former, pair.Items), $"{path.Name}: the caller's pair.Items changed");
+            Assert.Equal([1], former);
+            Assert.Equal(9, o[0]);
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignFieldReadItems_CallerPassesTheField_ItemsReadsTheAssignment()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] former = [1];
+            var pair = new HeldArrayPair { Items = former, Other = [2] };
+            int[] other = [9];
+            var o = new int[1];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignFieldReadItemsKernel(ref pair,
+                ref pair.Items, other, o, blockDimX: 1));
+            Assert.Equal(9, o[0]);
+            Assert.True(ReferenceEquals(other, pair.Items), $"{path.Name}: pair.Items is not other");
+            Assert.Equal([1], former);
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignItemsReadField_CallerPassesTheField_FieldReadsTheAssignment()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var pair = new HeldArrayPair { Items = [1], Other = [2] };
+            int[] other = [9];
+            var o = new int[1];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignItemsReadFieldKernel(ref pair,
+                ref pair.Items, other, o, blockDimX: 1));
+            Assert.Equal(9, o[0]);
+            Assert.True(ReferenceEquals(other, pair.Items), $"{path.Name}: pair.Items is not other");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignNestedFieldReadItems_CallerPassesTheNestedField_ItemsReadsTheAssignment()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var outer = new HeldArrayOuter
+            {
+                Floats = [0.5f],
+                Inner = new HeldArrayPair { Items = [1], Other = [2] }
+            };
+            int[] other = [9];
+            var o = new int[1];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignNestedFieldReadItemsKernel(ref outer,
+                ref outer.Inner.Items, other, o, blockDimX: 1));
+            Assert.Equal(9, o[0]);
+            Assert.True(ReferenceEquals(other, outer.Inner.Items), $"{path.Name}: outer.Inner.Items is not other");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignFieldReadItems_ItemsIsAnotherVariable_ItemsKeepsItsArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var pair = new HeldArrayPair { Items = [1], Other = [2] };
+            int[] items = [4];
+            var formerItems = items;
+            int[] other = [9];
+            var o = new int[1];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignFieldReadItemsKernel(ref pair, ref items,
+                other, o, blockDimX: 1));
+            Assert.Equal(4, o[0]);
+            Assert.True(ReferenceEquals(formerItems, items), $"{path.Name}: items changed");
+            Assert.True(ReferenceEquals(other, pair.Items), $"{path.Name}: pair.Items is not other");
+        }
+    }
+
+    // The kernel's exception wins, and the assignment it made before it stopped reaches the caller, as in C#
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void AssignFieldThenStop_KernelThrows_KernelExceptionAndFieldAssigned()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var pair = new HeldArrayPair { Items = [1], Other = [2] };
+            int[] other = [9];
+            var thrown = Record.Exception(() => path.Run(() =>
+                StructHeldArrayDifferentialKernels.LaunchAssignFieldThenStopKernel(ref pair, other, 1, blockDimX: 1)));
+            Assert.True(thrown is not null, $"{path.Name}: the failed launch did not throw");
+            Assert.Contains("assigned, then stopped", thrown.Message, StringComparison.Ordinal);
+            Assert.True(ReferenceEquals(other, pair.Items), $"{path.Name}: pair.Items is not other");
+        }
+    }
+}

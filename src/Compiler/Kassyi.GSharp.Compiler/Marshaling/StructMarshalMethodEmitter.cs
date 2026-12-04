@@ -244,6 +244,9 @@ internal static class StructMarshalMethodEmitter
                 $"{GcHandle} handle = {GcHandle}.Alloc({pinned}, {HostTypeNames.GCHandleType}.Pinned);");
             writer.AppendLine($"pinnedHandles.Add({GcHandle}.ToIntPtr(handle));");
             writer.AppendLine($"{native}.Data = handle.AddrOfPinnedObject();");
+            // [WHY] A launch that resolves the arrays a kernel assigns (HostArrayRegions) records each one with the
+            // address the kernel sees, the shadow's for converted elements
+            writer.AppendLine($"({Handles} as {HostTypeNames.HostArrayRegions})?.Record({host}, {native}.Data);");
             writer.AppendLine($"{native}.Length = {host}.Length;");
         }
     }

@@ -221,7 +221,7 @@ public static unsafe void Marshal_DiffBoolPack(ref global::Kassyi.GSharp.Tests.S
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Differential.DiffBoolPack, AotContexts.DiffBoolPack>(ref host);
 }
-public static unsafe void Unmarshal_DiffBoolPack(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffBoolPack host, ref AotContexts.DiffBoolPack native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DiffBoolPack(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffBoolPack host, ref AotContexts.DiffBoolPack native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.DiffBoolPack, global::Kassyi.GSharp.Tests.Shared.Differential.DiffBoolPack>(ref native);
 }
@@ -242,7 +242,7 @@ public static unsafe void Marshal_DiffCharPack(ref global::Kassyi.GSharp.Tests.S
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Differential.DiffCharPack, AotContexts.DiffCharPack>(ref host);
 }
-public static unsafe void Unmarshal_DiffCharPack(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffCharPack host, ref AotContexts.DiffCharPack native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DiffCharPack(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffCharPack host, ref AotContexts.DiffCharPack native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.DiffCharPack, global::Kassyi.GSharp.Tests.Shared.Differential.DiffCharPack>(ref native);
 }
@@ -266,7 +266,7 @@ public static unsafe void Marshal_DiffNullableBlitHolder(ref global::Kassyi.GSha
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Differential.DiffNullableBlitHolder, AotContexts.DiffNullableBlitHolder>(ref host);
 }
-public static unsafe void Unmarshal_DiffNullableBlitHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffNullableBlitHolder host, ref AotContexts.DiffNullableBlitHolder native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DiffNullableBlitHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffNullableBlitHolder host, ref AotContexts.DiffNullableBlitHolder native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.DiffNullableBlitHolder, global::Kassyi.GSharp.Tests.Shared.Differential.DiffNullableBlitHolder>(ref native);
 }
@@ -288,7 +288,7 @@ global::System.Int32 value = host.GetValueOrDefault();
 native.Value = value;
 }
 }
-public static unsafe void Unmarshal___gsharp_nullable_of_Int32(ref global::System.Nullable<global::System.Int32> host, ref AotContexts.__gsharp_nullable_of_Int32 native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal___gsharp_nullable_of_Int32(ref global::System.Nullable<global::System.Int32> host, ref AotContexts.__gsharp_nullable_of_Int32 native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 if (native.HasValue == 0)
 {
@@ -317,7 +317,7 @@ global::System.Byte value = host.GetValueOrDefault();
 native.Value = value;
 }
 }
-public static unsafe void Unmarshal___gsharp_nullable_of_Byte(ref global::System.Nullable<global::System.Byte> host, ref AotContexts.__gsharp_nullable_of_Byte native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal___gsharp_nullable_of_Byte(ref global::System.Nullable<global::System.Byte> host, ref AotContexts.__gsharp_nullable_of_Byte native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 if (native.HasValue == 0)
 {
@@ -346,7 +346,7 @@ global::System.Char value = host.GetValueOrDefault();
 native.Value = value;
 }
 }
-public static unsafe void Unmarshal___gsharp_nullable_of_Char(ref global::System.Nullable<global::System.Char> host, ref AotContexts.__gsharp_nullable_of_Char native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal___gsharp_nullable_of_Char(ref global::System.Nullable<global::System.Char> host, ref AotContexts.__gsharp_nullable_of_Char native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 if (native.HasValue == 0)
 {
@@ -374,7 +374,7 @@ public static unsafe void Marshal_DiffNullableVec2Holder(ref global::Kassyi.GSha
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Differential.DiffNullableVec2Holder, AotContexts.DiffNullableVec2Holder>(ref host);
 }
-public static unsafe void Unmarshal_DiffNullableVec2Holder(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffNullableVec2Holder host, ref AotContexts.DiffNullableVec2Holder native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DiffNullableVec2Holder(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffNullableVec2Holder host, ref AotContexts.DiffNullableVec2Holder native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.DiffNullableVec2Holder, global::Kassyi.GSharp.Tests.Shared.Differential.DiffNullableVec2Holder>(ref native);
 }
@@ -395,7 +395,7 @@ public static unsafe void Marshal_DiffExplicitGapped(ref global::Kassyi.GSharp.T
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Differential.DiffExplicitGapped, AotContexts.DiffExplicitGapped>(ref host);
 }
-public static unsafe void Unmarshal_DiffExplicitGapped(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffExplicitGapped host, ref AotContexts.DiffExplicitGapped native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DiffExplicitGapped(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffExplicitGapped host, ref AotContexts.DiffExplicitGapped native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.DiffExplicitGapped, global::Kassyi.GSharp.Tests.Shared.Differential.DiffExplicitGapped>(ref native);
 }
@@ -416,7 +416,7 @@ public static unsafe void Marshal_DiffFloatUintUnion(ref global::Kassyi.GSharp.T
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Differential.DiffFloatUintUnion, AotContexts.DiffFloatUintUnion>(ref host);
 }
-public static unsafe void Unmarshal_DiffFloatUintUnion(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffFloatUintUnion host, ref AotContexts.DiffFloatUintUnion native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DiffFloatUintUnion(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffFloatUintUnion host, ref AotContexts.DiffFloatUintUnion native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.DiffFloatUintUnion, global::Kassyi.GSharp.Tests.Shared.Differential.DiffFloatUintUnion>(ref native);
 }
@@ -434,7 +434,7 @@ public static unsafe void Marshal_DiffConvertExplicitUnion(ref global::Kassyi.GS
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Differential.DiffConvertExplicitUnion, AotContexts.DiffConvertExplicitUnion>(ref host);
 }
-public static unsafe void Unmarshal_DiffConvertExplicitUnion(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffConvertExplicitUnion host, ref AotContexts.DiffConvertExplicitUnion native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DiffConvertExplicitUnion(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffConvertExplicitUnion host, ref AotContexts.DiffConvertExplicitUnion native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.DiffConvertExplicitUnion, global::Kassyi.GSharp.Tests.Shared.Differential.DiffConvertExplicitUnion>(ref native);
 }
@@ -452,7 +452,7 @@ public static unsafe void Marshal_DiffVec2Padded(ref global::Kassyi.GSharp.Tests
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Differential.DiffVec2Padded, AotContexts.DiffVec2Padded>(ref host);
 }
-public static unsafe void Unmarshal_DiffVec2Padded(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffVec2Padded host, ref AotContexts.DiffVec2Padded native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DiffVec2Padded(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffVec2Padded host, ref AotContexts.DiffVec2Padded native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.DiffVec2Padded, global::Kassyi.GSharp.Tests.Shared.Differential.DiffVec2Padded>(ref native);
 }
@@ -484,7 +484,7 @@ native.Flag = host.Flag;
 native.S = host.S;
 native.C = host.C;
 }
-public static unsafe void Unmarshal_DiffAutoMixed(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffAutoMixed host, ref AotContexts.DiffAutoMixed native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DiffAutoMixed(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffAutoMixed host, ref AotContexts.DiffAutoMixed native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host.B1 = native.B1;
 host.L = native.L;
@@ -508,10 +508,10 @@ native = default;
 native.Header = host.Header;
 Marshal_DiffAutoMixed(ref host.Inner, ref native.Inner, allocatedPtrs, hStream);
 }
-public static unsafe void Unmarshal_DiffAutoNested(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffAutoNested host, ref AotContexts.DiffAutoNested native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DiffAutoNested(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffAutoNested host, ref AotContexts.DiffAutoNested native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host.Header = native.Header;
-Unmarshal_DiffAutoMixed(ref host.Inner, ref native.Inner, hStream);
+Unmarshal_DiffAutoMixed(ref host.Inner, ref native.Inner, launchArrays, hStream);
 }
 [global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 36)]
 public unsafe partial struct DiffInlineVec2Padded3
@@ -524,7 +524,7 @@ public static unsafe void Marshal_DiffInlineVec2Padded3(ref global::Kassyi.GShar
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineVec2Padded3, AotContexts.DiffInlineVec2Padded3>(ref host);
 }
-public static unsafe void Unmarshal_DiffInlineVec2Padded3(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineVec2Padded3 host, ref AotContexts.DiffInlineVec2Padded3 native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DiffInlineVec2Padded3(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineVec2Padded3 host, ref AotContexts.DiffInlineVec2Padded3 native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.DiffInlineVec2Padded3, global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineVec2Padded3>(ref native);
 }
@@ -548,7 +548,7 @@ public static unsafe void Marshal_DiffInlineOuterPacket(ref global::Kassyi.GShar
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineOuterPacket, AotContexts.DiffInlineOuterPacket>(ref host);
 }
-public static unsafe void Unmarshal_DiffInlineOuterPacket(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineOuterPacket host, ref AotContexts.DiffInlineOuterPacket native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DiffInlineOuterPacket(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineOuterPacket host, ref AotContexts.DiffInlineOuterPacket native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.DiffInlineOuterPacket, global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineOuterPacket>(ref native);
 }
@@ -563,7 +563,7 @@ public static unsafe void Marshal_DiffInlineBool3(ref global::Kassyi.GSharp.Test
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineBool3, AotContexts.DiffInlineBool3>(ref host);
 }
-public static unsafe void Unmarshal_DiffInlineBool3(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineBool3 host, ref AotContexts.DiffInlineBool3 native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DiffInlineBool3(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineBool3 host, ref AotContexts.DiffInlineBool3 native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.DiffInlineBool3, global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineBool3>(ref native);
 }
@@ -578,7 +578,7 @@ public static unsafe void Marshal_DiffInlineChar3(ref global::Kassyi.GSharp.Test
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineChar3, AotContexts.DiffInlineChar3>(ref host);
 }
-public static unsafe void Unmarshal_DiffInlineChar3(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineChar3 host, ref AotContexts.DiffInlineChar3 native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DiffInlineChar3(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineChar3 host, ref AotContexts.DiffInlineChar3 native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.DiffInlineChar3, global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineChar3>(ref native);
 }
@@ -599,7 +599,7 @@ public static unsafe void Marshal_FixedBufferPacket(ref global::Kassyi.GSharp.Te
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Differential.FixedBufferPacket, AotContexts.FixedBufferPacket>(ref host);
 }
-public static unsafe void Unmarshal_FixedBufferPacket(ref global::Kassyi.GSharp.Tests.Shared.Differential.FixedBufferPacket host, ref AotContexts.FixedBufferPacket native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_FixedBufferPacket(ref global::Kassyi.GSharp.Tests.Shared.Differential.FixedBufferPacket host, ref AotContexts.FixedBufferPacket native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.FixedBufferPacket, global::Kassyi.GSharp.Tests.Shared.Differential.FixedBufferPacket>(ref native);
 }
@@ -617,7 +617,7 @@ public static unsafe void Marshal_DiffInlineNullableVec2Holder(ref global::Kassy
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineNullableVec2Holder, AotContexts.DiffInlineNullableVec2Holder>(ref host);
 }
-public static unsafe void Unmarshal_DiffInlineNullableVec2Holder(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineNullableVec2Holder host, ref AotContexts.DiffInlineNullableVec2Holder native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DiffInlineNullableVec2Holder(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineNullableVec2Holder host, ref AotContexts.DiffInlineNullableVec2Holder native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.DiffInlineNullableVec2Holder, global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineNullableVec2Holder>(ref native);
 }
@@ -632,7 +632,7 @@ public static unsafe void Marshal_DiffInlineNullableVec2(ref global::Kassyi.GSha
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineNullableVec2, AotContexts.DiffInlineNullableVec2>(ref host);
 }
-public static unsafe void Unmarshal_DiffInlineNullableVec2(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineNullableVec2 host, ref AotContexts.DiffInlineNullableVec2 native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DiffInlineNullableVec2(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineNullableVec2 host, ref AotContexts.DiffInlineNullableVec2 native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.DiffInlineNullableVec2, global::Kassyi.GSharp.Tests.Shared.Differential.DiffInlineNullableVec2>(ref native);
 }
@@ -662,7 +662,7 @@ public static unsafe void Marshal_DiffVecAlignTorture(ref global::Kassyi.GSharp.
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Differential.DiffVecAlignTorture, AotContexts.DiffVecAlignTorture>(ref host);
 }
-public static unsafe void Unmarshal_DiffVecAlignTorture(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffVecAlignTorture host, ref AotContexts.DiffVecAlignTorture native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DiffVecAlignTorture(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffVecAlignTorture host, ref AotContexts.DiffVecAlignTorture native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.DiffVecAlignTorture, global::Kassyi.GSharp.Tests.Shared.Differential.DiffVecAlignTorture>(ref native);
 }
@@ -686,7 +686,7 @@ public static unsafe void Marshal_OuterPacket(ref global::Kassyi.GSharp.Tests.Sh
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Differential.OuterPacket, AotContexts.OuterPacket>(ref host);
 }
-public static unsafe void Unmarshal_OuterPacket(ref global::Kassyi.GSharp.Tests.Shared.Differential.OuterPacket host, ref AotContexts.OuterPacket native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_OuterPacket(ref global::Kassyi.GSharp.Tests.Shared.Differential.OuterPacket host, ref AotContexts.OuterPacket native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.OuterPacket, global::Kassyi.GSharp.Tests.Shared.Differential.OuterPacket>(ref native);
 }
@@ -704,7 +704,7 @@ public static unsafe void Marshal_InnerPair(ref global::Kassyi.GSharp.Tests.Shar
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Differential.InnerPair, AotContexts.InnerPair>(ref host);
 }
-public static unsafe void Unmarshal_InnerPair(ref global::Kassyi.GSharp.Tests.Shared.Differential.InnerPair host, ref AotContexts.InnerPair native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_InnerPair(ref global::Kassyi.GSharp.Tests.Shared.Differential.InnerPair host, ref AotContexts.InnerPair native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.InnerPair, global::Kassyi.GSharp.Tests.Shared.Differential.InnerPair>(ref native);
 }
@@ -731,7 +731,7 @@ public static unsafe void Marshal_DiffExternalNestedHolder(ref global::Kassyi.GS
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Differential.DiffExternalNestedHolder, AotContexts.DiffExternalNestedHolder>(ref host);
 }
-public static unsafe void Unmarshal_DiffExternalNestedHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffExternalNestedHolder host, ref AotContexts.DiffExternalNestedHolder native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DiffExternalNestedHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.DiffExternalNestedHolder host, ref AotContexts.DiffExternalNestedHolder native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.DiffExternalNestedHolder, global::Kassyi.GSharp.Tests.Shared.Differential.DiffExternalNestedHolder>(ref native);
 }
@@ -749,7 +749,7 @@ public static unsafe void Marshal_PackedPair(ref global::Kassyi.GSharp.Tests.Dev
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.DeviceLibrary.PackedPair, AotContexts.PackedPair>(ref host);
 }
-public static unsafe void Unmarshal_PackedPair(ref global::Kassyi.GSharp.Tests.DeviceLibrary.PackedPair host, ref AotContexts.PackedPair native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_PackedPair(ref global::Kassyi.GSharp.Tests.DeviceLibrary.PackedPair host, ref AotContexts.PackedPair native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.PackedPair, global::Kassyi.GSharp.Tests.DeviceLibrary.PackedPair>(ref native);
 }
@@ -764,7 +764,7 @@ public static unsafe void Marshal_Sized(ref global::Kassyi.GSharp.Tests.DeviceLi
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.DeviceLibrary.Sized, AotContexts.Sized>(ref host);
 }
-public static unsafe void Unmarshal_Sized(ref global::Kassyi.GSharp.Tests.DeviceLibrary.Sized host, ref AotContexts.Sized native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_Sized(ref global::Kassyi.GSharp.Tests.DeviceLibrary.Sized host, ref AotContexts.Sized native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.Sized, global::Kassyi.GSharp.Tests.DeviceLibrary.Sized>(ref native);
 }
@@ -782,7 +782,7 @@ public static unsafe void Marshal_SwapPair(ref global::Kassyi.GSharp.Tests.Devic
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.DeviceLibrary.SwapPair, AotContexts.SwapPair>(ref host);
 }
-public static unsafe void Unmarshal_SwapPair(ref global::Kassyi.GSharp.Tests.DeviceLibrary.SwapPair host, ref AotContexts.SwapPair native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_SwapPair(ref global::Kassyi.GSharp.Tests.DeviceLibrary.SwapPair host, ref AotContexts.SwapPair native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.SwapPair, global::Kassyi.GSharp.Tests.DeviceLibrary.SwapPair>(ref native);
 }
@@ -803,7 +803,7 @@ public static unsafe void Marshal_IntFloatUnion(ref global::Kassyi.GSharp.Tests.
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.DeviceLibrary.IntFloatUnion, AotContexts.IntFloatUnion>(ref host);
 }
-public static unsafe void Unmarshal_IntFloatUnion(ref global::Kassyi.GSharp.Tests.DeviceLibrary.IntFloatUnion host, ref AotContexts.IntFloatUnion native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_IntFloatUnion(ref global::Kassyi.GSharp.Tests.DeviceLibrary.IntFloatUnion host, ref AotContexts.IntFloatUnion native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.IntFloatUnion, global::Kassyi.GSharp.Tests.DeviceLibrary.IntFloatUnion>(ref native);
 }
@@ -4527,17 +4527,17 @@ fixed (global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDiffere
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, __gsharp_aliases?.IsMember(0) == true ? (global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffAutoMixed*)global::Kassyi.GSharp.Runtime.Interop.HostAliasStaging.GetBufferPointer(__gsharp_aliases, 0) : &__gsharp_native_1, __gsharp_aliases?.IsMember(1) == true ? (global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffAutoMixed*)global::Kassyi.GSharp.Runtime.Interop.HostAliasStaging.GetBufferPointer(__gsharp_aliases, 1) : &__gsharp_native_2, __gsharp_aliases?.IsMember(2) == true ? (global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffAutoMixed*)global::Kassyi.GSharp.Runtime.Interop.HostAliasStaging.GetBufferPointer(__gsharp_aliases, 2) : &__gsharp_native_3, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(arr) ? global::System.IntPtr.Zero : __gsharp_aliases?.IsMember(3) == true ? global::Kassyi.GSharp.Runtime.Interop.HostAliasStaging.GetBufferPointer(__gsharp_aliases, 3) : (global::System.IntPtr)__gsharp_p_4, Length = (arr?.Length ?? 0) }, __gsharp_aliases?.IsMember(4) == true ? (global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffAutoNested*)global::Kassyi.GSharp.Runtime.Interop.HostAliasStaging.GetBufferPointer(__gsharp_aliases, 4) : &__gsharp_native_5, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_6, Length = (probe?.Length ?? 0) }, p___gsharp_auto_result);
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Unmarshal_DiffAutoMixed(ref val, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Unmarshal_DiffAutoMixed(ref val, ref __gsharp_native_0, null, hStream);
 if (!(__gsharp_aliases?.IsMember(0) == true))
 {
 }
 if (!(__gsharp_aliases?.IsMember(1) == true))
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Unmarshal_DiffAutoMixed(ref refVal, ref __gsharp_native_2, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Unmarshal_DiffAutoMixed(ref refVal, ref __gsharp_native_2, null, hStream);
 }
 if (!(__gsharp_aliases?.IsMember(2) == true))
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Unmarshal_DiffAutoMixed(ref outVal, ref __gsharp_native_3, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Unmarshal_DiffAutoMixed(ref outVal, ref __gsharp_native_3, null, hStream);
 }
 if (!(__gsharp_aliases?.IsMember(3) == true))
 {
@@ -4545,12 +4545,12 @@ global::System.Span<global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBo
 global::System.Span<global::Kassyi.GSharp.Tests.Shared.Differential.DiffAutoMixed> __gsharp_host_4 = arr;
 for (int __gsharp_index_4 = 0; __gsharp_index_4 < __gsharp_native_4.Length; __gsharp_index_4++)
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Unmarshal_DiffAutoMixed(ref __gsharp_host_4[__gsharp_index_4], ref __gsharp_native_4[__gsharp_index_4], hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Unmarshal_DiffAutoMixed(ref __gsharp_host_4[__gsharp_index_4], ref __gsharp_native_4[__gsharp_index_4], null, hStream);
 }
 }
 if (!(__gsharp_aliases?.IsMember(4) == true))
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Unmarshal_DiffAutoNested(ref nested, ref __gsharp_native_5, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Unmarshal_DiffAutoNested(ref nested, ref __gsharp_native_5, null, hStream);
 }
 if (__gsharp_aliases != null)
 {
@@ -4602,7 +4602,7 @@ if (__gsharp_aliases.GetGroupLayout(__gsharp_alias_group).CopiesBack)
 {
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < __gsharp_alias_host.Length; __gsharp_alias_index++)
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Unmarshal_DiffAutoMixed(ref __gsharp_alias_host[__gsharp_alias_index], ref __gsharp_alias_native[__gsharp_alias_index], hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Unmarshal_DiffAutoMixed(ref __gsharp_alias_host[__gsharp_alias_index], ref __gsharp_alias_native[__gsharp_alias_index], null, hStream);
 }
 }
 }
@@ -4615,7 +4615,7 @@ if (__gsharp_aliases.GetGroupLayout(__gsharp_alias_group).CopiesBack)
 {
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < __gsharp_alias_host.Length; __gsharp_alias_index++)
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Unmarshal_DiffAutoNested(ref __gsharp_alias_host[__gsharp_alias_index], ref __gsharp_alias_native[__gsharp_alias_index], hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Unmarshal_DiffAutoNested(ref __gsharp_alias_host[__gsharp_alias_index], ref __gsharp_alias_native[__gsharp_alias_index], null, hStream);
 }
 }
 }
@@ -4623,7 +4623,7 @@ global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKe
 }
 for (int __gsharp_auto_result_index = 0; __gsharp_auto_result_index < __gsharp_auto_result_native.Length; __gsharp_auto_result_index++)
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Unmarshal_DiffAutoMixed(ref __gsharp_auto_result[__gsharp_auto_result_index], ref __gsharp_auto_result_native[__gsharp_auto_result_index], hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Unmarshal_DiffAutoMixed(ref __gsharp_auto_result[__gsharp_auto_result_index], ref __gsharp_auto_result_native[__gsharp_auto_result_index], null, hStream);
 }
 }
 finally
@@ -4692,7 +4692,7 @@ global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dl
 }
 for (int __gsharp_auto_result_index = 0; __gsharp_auto_result_index < __gsharp_auto_result_native.Length; __gsharp_auto_result_index++)
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Unmarshal_DiffAutoMixed(ref __gsharp_auto_result[__gsharp_auto_result_index], ref __gsharp_auto_result_native[__gsharp_auto_result_index], hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Unmarshal_DiffAutoMixed(ref __gsharp_auto_result[__gsharp_auto_result_index], ref __gsharp_auto_result_native[__gsharp_auto_result_index], null, hStream);
 }
 }
 finally

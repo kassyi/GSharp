@@ -18,12 +18,13 @@ namespace Kassyi.GSharp.Runtime.Interop;
 /// once after the launch (<see cref="Free"/>). A launch whose only holders are array arguments compares them pairwise
 /// instead and has no table.
 /// </remarks>
-public sealed class DeviceArrayRegions
+public sealed class DeviceArrayRegions : ILaunchArrayRegions
 {
     // Created on the first Add, so that a launch whose arrays are all null or empty allocates only this object
     private List<IntPtr>? _regions;
     private Dictionary<object, Entry>? _byArray;
     private List<(IntPtr HostAddress, nint ByteLength, IntPtr Region)>? _sharedViews;
+    private string? _unresolvedField;
 
     /// <summary>Gets the region already allocated for <paramref name="array"/> in this launch.</summary>
     /// <param name="array">The host array, compared by reference.</param>
@@ -153,6 +154,60 @@ public sealed class DeviceArrayRegions
 
         entry.CopiedBack = true;
         return true;
+    }
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// An empty array has no region: every empty array is <see cref="GSharpArrayProxy.EmptyArrayData"/> on the device.
+    /// </remarks>
+    public bool TryGetData(object array, out IntPtr data)
+    {
+        if (TryGetRegion(array, out data))
+        {
+            return true;
+        }
+
+        if (array is Array { Length: 0 })
+        {
+            data = GSharpArrayProxy.EmptyArrayData;
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <inheritdoc />
+    public bool TryFindArray<T>(GSharpArrayProxy value, int elementSize, [NotNullWhen(true)] out T[]? array,
+        out int offset)
+    {
+        if (_byArray is not null)
+        {
+            foreach (var pair in _byArray)
+            {
+                if (pair.Key is T[] candidate &&
+                    (offset = ArrayReferenceMatch.OffsetIn(value, pair.Value.Region, candidate.Length, elementSize)) >= 0)
+                {
+                    array = candidate;
+                    return true;
+                }
+            }
+        }
+
+        array = null;
+        offset = -1;
+        return false;
+    }
+
+    /// <inheritdoc />
+    public void MarkUnresolved(string field) => _unresolvedField ??= field;
+
+    /// <inheritdoc />
+    public void ThrowIfUnresolved(string kernel)
+    {
+        if (_unresolvedField is { } field)
+        {
+            throw ArrayReferenceMatch.FieldNotAnArgument(kernel, field);
+        }
     }
 
     /// <summary>Frees every recorded region on <paramref name="hStream"/> and forgets them.</summary>

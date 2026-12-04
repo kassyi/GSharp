@@ -112,7 +112,7 @@ internal static class KernelLaunchEmitter
         }
 
         WriteParameterMarshals(writer, plan, isDevicePtr);
-        ArrayReferenceWriteBack.WriteCudaSlotSharing(writer, kernel.Host);
+        ArrayReferenceWriteBack.WriteCudaSlotSharing(writer, kernel.Host, isDevicePtr);
         AutoResultEmitter.WriteCudaMarshal(writer, kernel.Host, kernel.Host.Parameters.Length);
         // The epoch is the last slot, the grid scratch the one before it
         WriteGridScratchAllocation(writer, kernel.Host, kernelParamCount - 2);
@@ -132,6 +132,9 @@ internal static class KernelLaunchEmitter
         // kernel that failed reports its own error, not an array it did not finish assigning
         ArrayReferenceWriteBack.WriteCudaReadBack(writer, kernel.Host);
         WritePostLaunchRead(writer, DecidePostLaunchRead(isDevicePtr, isCheckedBuild, kernel.Host));
+        // [WHY] After the launch's own error: a kernel that failed reports its error, not an array field it assigned
+        HeldArrayWriteBack.WriteThrowIfUnresolved(writer, kernel.Host,
+            isDevicePtr ? null : HeldArrayWriteBack.Regions(kernel.Host, isCuda: true));
         ArrayReferenceWriteBack.WriteCudaAssignments(writer, kernel.Host, isDevicePtr);
     }
 
@@ -880,7 +883,7 @@ internal static class KernelLaunchEmitter
             writer.Append(shape.UnmarshalMethodName);
             using (writer.Parentheses())
             {
-                writer.Append($"{shape.RefArgument}, ref {native}, hStream");
+                writer.Append($"{shape.RefArgument}, ref {native}, {DeviceArraysFor(shape)}, hStream");
             }
 
             writer.AppendLine(";");
@@ -894,7 +897,7 @@ internal static class KernelLaunchEmitter
         var native = KernelHostNames.GetLocal(LauncherLocal.Native, shape);
         using (WriteNotGroupMemberScope(writer, plan, paramIndex))
         {
-            writer.AppendLine($"{unmarshalArrays}(in {shape.Identifier}, ref {native}, hStream);");
+            writer.AppendLine($"{unmarshalArrays}(in {shape.Identifier}, ref {native}, {DeviceArraysFor(shape)}, hStream);");
         }
     }
 
@@ -976,7 +979,7 @@ internal static class KernelLaunchEmitter
             }
 
             ConvertedArrayEmitter.WriteShadowAndHostSpans(writer, shape, shape.Cuda);
-            ConvertedArrayEmitter.WriteElementUnmarshalLoop(writer, shape, shape.Cuda);
+            ConvertedArrayEmitter.WriteElementUnmarshalLoop(writer, shape, shape.Cuda, DeviceArraysFor(shape));
         }
     }
 

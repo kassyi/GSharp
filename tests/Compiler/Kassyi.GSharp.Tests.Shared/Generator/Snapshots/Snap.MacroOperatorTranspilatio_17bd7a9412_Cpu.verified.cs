@@ -84,7 +84,7 @@ public static unsafe void Marshal_DummyContext(ref global::TestNamespace.DummyCo
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::TestNamespace.DummyContext, AotContexts.Dummy>(ref host);
 }
-public static unsafe void Unmarshal_DummyContext(ref global::TestNamespace.DummyContext host, ref AotContexts.Dummy native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DummyContext(ref global::TestNamespace.DummyContext host, ref AotContexts.Dummy native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.Dummy, global::TestNamespace.DummyContext>(ref native);
 }

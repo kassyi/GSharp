@@ -130,6 +130,12 @@ internal readonly record struct KernelParameterShape
     /// </summary>
     public string? HeldArraysMethodName { get; init; }
 
+    /// <summary>
+    /// The fields of the <c>ref</c> struct parameters that the caller may pass for this <c>ref</c> <c>T[]</c>
+    /// parameter (<c>ArrayReferenceParameters.GetStructFields</c>), whose slot is then the field; empty otherwise.
+    /// </summary>
+    public EquatableArray<StructFieldAlias> StructFieldAliases { get; init; }
+
     /// <summary>How the parameter crosses to the CUDA device.</summary>
     public ParameterTransfer Cuda { get; init; }
 
@@ -345,11 +351,29 @@ internal readonly record struct KernelParameterShape
             {
                 Kind = ArrayReferenceParameters.IsWritten(parameter)
                     ? KernelParameterKind.ArrayReference
-                    : KernelParameterKind.Array
+                    : KernelParameterKind.Array,
+                StructFieldAliases = GetStructFieldAliases(parameter)
             }, marshaledType, elementType, kernelClass);
         }
 
         return shape.IsByRef ? ClassifyReference(parameter, shape, kernelClass) : shape;
+    }
+
+    private static EquatableArray<StructFieldAlias> GetStructFieldAliases(IParameterSymbol parameter)
+    {
+        var fields = ArrayReferenceParameters.GetStructFields(parameter);
+        if (fields.IsEmpty)
+        {
+            return default;
+        }
+
+        var aliases = ImmutableArray.CreateBuilder<StructFieldAlias>(fields.Length);
+        foreach (var (ordinal, path) in fields)
+        {
+            aliases.Add(new StructFieldAlias(ordinal, path));
+        }
+
+        return aliases.MoveToImmutable().AsEquatableArray();
     }
 
     // A user struct or a Nullable of one, by value or by reference
