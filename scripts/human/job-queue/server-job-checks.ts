@@ -20,6 +20,7 @@ import {
   type JobFacts,
 } from "./server-job-state.ts";
 import { JobServer } from "./server.ts";
+import { ProcessTable } from "./system.ts";
 import { checkRecords, describeJob } from "./server-job.ts";
 import { connectRaw, deadPid, registration, removeDirectory } from "./self-test-support.ts";
 import { until } from "./self-test-client.ts";
@@ -363,6 +364,60 @@ export async function checkOverlappingCancelsKeepTheClaim(assert: AssertModule):
     await first;
     await second;
     assert.strictEqual(job.cancelling, 0, "and releases only its own");
+
+    // The window after the first cancel has ended while the second is still stopping: the claim of the second stands, and
+    // an observation in that window does not end the job as lost. Forced with a search that fails for the first caller
+    // and waits for the second (so the first cancel ends without having cancelled the job).
+    const b = await connectRaw(port);
+    b.send(registration("B", 1, deadPid()));
+    const grantedB = await b.until("granted");
+    assert.ok(grantedB !== null);
+    const orphan = server.find(Number(grantedB.id));
+    assert.ok(orphan !== undefined);
+    b.send({ type: "started", commandPid: deadPid(), spawnedAt: Date.now(), mark: newMarker(port, orphan.id) });
+    b.close();
+    await until("B is detached", () => orphan.detached && orphan.mark !== undefined);
+    const realSearch = ProcessTable.killMarked;
+    let searches = 0;
+    let release: () => void = () => {};
+    ProcessTable.killMarked = (() => {
+      searches++;
+      return searches === 1
+        ? Promise.reject(new Error("a probe of a failing search"))
+        : new Promise<void>((resolve) => (release = resolve));
+    }) as typeof ProcessTable.killMarked;
+    try {
+      const settled = [server.cancel([orphan]), server.cancel([orphan])].map((cancel) =>
+        cancel.then(
+          (ids) => ({ failed: false, ids }),
+          () => ({ failed: true, ids: [] as number[] }),
+        ),
+      );
+      await until("both cancels reached the search", () => searches === 2);
+      const ended = await Promise.race(settled);
+      assert.strictEqual(ended.failed, true, "the cancel whose search failed has ended");
+      assert.strictEqual(orphan.cancelling, 1, "the other cancel still holds its claim");
+      server.observer.apply(
+        [{ job: orphan, epoch: orphan.epoch, seen: { clientAlive: false, commandAlive: false } }],
+        Date.now(),
+      );
+      assert.deepStrictEqual(
+        [orphan.phase, server.outcomes.has(orphan.id)],
+        ["running", false],
+        "an observation in that window does not end the job as lost",
+      );
+      release();
+      const results = await Promise.all(settled);
+      assert.deepStrictEqual(
+        results.map((result) => result.ids),
+        results.map((result) => (result.failed ? [] : [orphan.id])),
+        "the other cancel cancels the job",
+      );
+      assert.strictEqual(server.outcomes.get(orphan.id), "cancelled");
+      assert.strictEqual(orphan.cancelling, 0);
+    } finally {
+      ProcessTable.killMarked = realSearch;
+    }
   });
 }
 

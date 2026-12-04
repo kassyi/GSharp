@@ -20,8 +20,10 @@ import {
   OuterMarksVariable,
   StartupGraceMs,
   TurnMarkVariable,
+  TurnOuterVariable,
 } from "./constants.ts";
 import {
+  entryCarries,
   findMarkedProcesses,
   isMarker,
   markEnvironment,
@@ -303,10 +305,15 @@ function checkMarkerEnvironment(): void {
   if (process.platform === "win32") {
     assert.strictEqual(inside.WSLENV, `X:${MarkVariable}:${OuterMarksVariable}`, "WSL gets the outer marks too");
   }
-  const bare = unmarkedEnvironment({ ...inside, [TurnMarkVariable]: marker, KEEP: "1" });
+  const bare = unmarkedEnvironment({
+    ...inside,
+    [TurnMarkVariable]: marker,
+    [TurnOuterVariable]: outerMarker,
+    KEEP: "1",
+  });
   assert.deepStrictEqual(
-    [bare[MarkVariable], bare[OuterMarksVariable], bare[TurnMarkVariable], bare.KEEP],
-    [undefined, undefined, undefined, "1"],
+    [bare[MarkVariable], bare[OuterMarksVariable], bare[TurnMarkVariable], bare[TurnOuterVariable], bare.KEEP],
+    [undefined, undefined, undefined, undefined, "1"],
     "an unmarked environment has no marker of any kind",
   );
 }
@@ -318,15 +325,30 @@ function checkMarkerEnvironment(): void {
 function checkGpuLockEnvironment(): void {
   const outer = newMarker(47117, 5);
   const turn = newMarker(47117, 6);
+  const far = newMarker(47117, 3);
   const env = gpuLockEnvironment({ command: "x", shell: "" } as RunOptions, 6, turn, {
     [MarkVariable]: outer,
-    [OuterMarksVariable]: newMarker(47117, 3),
+    [OuterMarksVariable]: far,
     KEEP: "1",
   });
   assert.deepStrictEqual(
     [env[MarkVariable], env[OuterMarksVariable], env[TurnMarkVariable], env.KEEP],
     [undefined, undefined, turn, "1"],
     "no marker for gpu-lock.js; the turn's marker for its command",
+  );
+  for (const [name, value] of Object.entries(env)) {
+    for (const marker of [outer, far, turn]) {
+      assert.ok(!entryCarries(`${name}=${value}`, marker), `gpu-lock.js's ${name} is a marker that a search matches`);
+    }
+  }
+  assert.strictEqual(env[TurnOuterVariable], `${outer},${far}`, "the enclosing markers are handed over, unsearchable");
+  // What the inner client builds for the command under the lock (it runs with the lock's environment): its own marker
+  // is the turn's, and the enclosing markers come back as its outer marks, so that a stop of the outer job reaches it
+  const command = markEnvironment(env, turn);
+  assert.deepStrictEqual(
+    [command[MarkVariable], command[OuterMarksVariable]],
+    [turn, `${outer},${far}`],
+    "the command under the lock carries the outer marks",
   );
 }
 
@@ -483,6 +505,15 @@ async function nestedJobIsStoppedByTheOuterOne(family: Family): Promise<void> {
   const nested = family.launch(innerSleeps[0] as number, innerSleeps[1] as number, innerEnv);
   const findOuter = (): number[] => family.find(outerSleeps);
   const findInner = (): number[] => family.find(innerSleeps);
+  // A --gpu turn inside the outer job: the command under its lock gets the environment the real path builds (gpu-lock.js's
+  // environment hands the outer marker over, the inner client marks the command with the turn's marker)
+  const lockSleeps = [uniqueSleep() + 80, uniqueSleep() + 100];
+  const turnMarker = newMarker(1, 12);
+  const lockEnv = markEnvironment(
+    gpuLockEnvironment({ command: "x", shell: "" } as RunOptions, 12, turnMarker, outerEnv),
+    turnMarker,
+  );
+  const findLocked = (): number[] => family.find(lockSleeps);
   try {
     await untilProcesses("the outer job's sleeps run", findOuter, 2);
     await untilProcesses("the inner job's sleeps run", findInner, 2);
@@ -492,19 +523,23 @@ async function nestedJobIsStoppedByTheOuterOne(family: Family): Promise<void> {
     assert.strictEqual(findOuter().length, 2, "a stop of the inner job leaves the outer job's processes");
     // Start the inner ones again: the outer stop must reach them
     const again = family.launch(innerSleeps[0] as number, innerSleeps[1] as number, innerEnv);
+    let locked: ChildProcess | undefined;
     try {
       await untilProcesses("the inner job's sleeps run again", findInner, 2);
+      locked = family.launch(lockSleeps[0] as number, lockSleeps[1] as number, lockEnv);
+      await untilProcesses("the sleeps under the turn's lock run", findLocked, 2);
       await ProcessTable.killMarked([outer]);
       await untilProcesses(
-        "the outer marker stops the outer and the inner job's processes",
-        () => [...findOuter(), ...findInner()],
+        "the outer marker stops the outer job's, the inner job's and the lock's processes",
+        () => [...findOuter(), ...findInner(), ...findLocked()],
         0,
       );
     } finally {
       again.kill();
+      locked?.kill();
     }
   } finally {
-    family.kill([...findOuter(), ...findInner()]);
+    family.kill([...findOuter(), ...findInner(), ...findLocked()]);
     own.kill();
     nested.kill();
   }

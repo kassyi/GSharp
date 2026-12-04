@@ -339,7 +339,10 @@ record has a phase (`waiting`, `running`, or `ended` with a provisional outcome)
         job's command (a `run --gpu` in it) carries its own marker and the outer ones in
         `GSHARP_JOB_QUEUE_OUTER_MARKS` (comma separated, nearest first): a stop by the outer marker reaches the inner
         job's processes too, a stop by the inner one never reaches the outer job's. A nested `run` that queues no job
-        of its own just inherits both variables. The search matches a whole marker, as the process's own or as an
+        of its own just inherits both variables. A `run --gpu` in a job hands the enclosing markers to gpu-lock.js in
+        `GSHARP_JOB_QUEUE_TURN_OUTER` (a name no search matches), and the holder gives them to the command inside the
+        lock as its outer marks. The inner job can still end as lost, not cancelled, when an outer cancel kills its
+        client. The search matches a whole marker, as the process's own or as an
         element of the outer ones, so it never reaches another run, job or scheduler.
     -   **Who knows it.** The client reports the string in `started` and `adopt` (`mark`); the scheduler keeps it on the
         record and in `jobs-<port>.json` and stops with that string, never one it computes, so a job that registered
@@ -348,8 +351,9 @@ record has a phase (`waiting`, `running`, or `ended` with a provisional outcome)
     -   **Where it searches.** Windows (one search for all the markers of a stop, never on the scheduler's event loop;
         a client waits for it before it exits, `ProcessTable.settled`): Git Bash children that `taskkill /T` loses,
         read from msys `/proc/<pid>/environ` (`exename` skips native programs and names it cannot read, `winpid` gives
-        the pid, and each process is killed as soon as it is found, without `/T`, so that its pid is not reused before
-        it is killed), and Linux processes in each running WSL distribution, searched as root (the names are in
+        the pid, and each process is killed with `taskkill /T` as soon as it is found: the tree reaches a native
+        program it started, which shows no environment to msys; the process is alive when killed, so its pid is not
+        reused), and Linux processes in each running WSL distribution, searched as root (the names are in
         `WSLENV`; a stopped distribution is not started). Linux: `/proc/<pid>/environ`, for processes that called
         `setsid`; several roots are all sent their SIGTERM before one search that spares their groups' grace. Not
         covered: a native Windows program that msys started (dotnet.exe) has no msys environment; `taskkill /T` reaches

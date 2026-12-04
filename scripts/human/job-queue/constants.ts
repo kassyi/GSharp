@@ -78,6 +78,12 @@ export const OuterMarksVariable = "GSHARP_JOB_QUEUE_OUTER_MARKS";
  * is never stopped by a search for it.
  */
 export const TurnMarkVariable = "GSHARP_JOB_QUEUE_TURN_MARK";
+/**
+ * Set by the client of a --gpu turn for gpu-lock.js: the markers of the jobs around the turn (comma separated, as
+ * OuterMarksVariable), which gpu-lock.js must not carry as a marker (a stop of those jobs would kill it and leave its lock
+ * behind). The holder gives them to the command inside the lock as its OuterMarksVariable. No search matches this name.
+ */
+export const TurnOuterVariable = "GSHARP_JOB_QUEUE_TURN_OUTER";
 /** Unix: a command that ignores SIGTERM gets SIGKILL for its process group after this long. */
 export const KillGraceMs = 2000;
 /** The longest a search for marked processes may take in one step (Git Bash, one WSL distribution). */

@@ -12,10 +12,11 @@ import {
   InGpuLockVariable,
   ShellVariable,
   TurnMarkVariable,
+  TurnOuterVariable,
   TurnVariable,
 } from "./constants.ts";
 import { SchedulerLauncher } from "./client-connect.ts";
-import { unmarkedEnvironment } from "./command-marker.ts";
+import { enclosingMarkers, unmarkedEnvironment } from "./command-marker.ts";
 import type { RunOptions } from "./client.ts";
 import type { QuarantineSummary } from "./protocol.ts";
 import type { RemoteCommandPlan } from "./remote/command-translator.ts";
@@ -71,8 +72,12 @@ export function gpuLockEnvironment(
   mark?: string,
   base: NodeJS.ProcessEnv = process.env,
 ): NodeJS.ProcessEnv {
+  const enclosing = enclosingMarkers(base);
   return {
     ...unmarkedEnvironment(base),
+    // The markers around the turn, in a name no search matches: gpu-lock.js is not stopped by them, and the holder gives
+    // them to the command inside the lock
+    ...(enclosing.length > 0 ? { [TurnOuterVariable]: enclosing.join(",") } : {}),
     [InGpuLockVariable]: "1",
     [TurnVariable]: turn > 0 ? String(turn) : "",
     ...(mark !== undefined ? { [TurnMarkVariable]: mark } : {}),

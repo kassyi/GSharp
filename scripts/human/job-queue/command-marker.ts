@@ -14,7 +14,7 @@
 import * as fs from "node:fs";
 import { randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
-import { MarkVariable, OuterMarksVariable, SweepTimeoutMs, TurnMarkVariable } from "./constants.ts";
+import { MarkVariable, OuterMarksVariable, SweepTimeoutMs, TurnMarkVariable, TurnOuterVariable } from "./constants.ts";
 import { gitBashPath } from "./git-bash.ts";
 
 /** A marker is `<port>:<job id>:<12 hex digits>`; anything else never reaches a shell. */
@@ -55,8 +55,14 @@ export function isSharedBuildServer(commandLine: string): boolean {
  * The markers of the jobs that enclose a run that starts inside a job: the marker its environment already carries and
  * the outer marks that one carries (nearest first). Whatever is not a marker is dropped.
  */
-function enclosingMarkers(env: NodeJS.ProcessEnv): string[] {
-  return [env[MarkVariable], ...(env[OuterMarksVariable] ?? "").split(",")].filter(isMarker);
+export function enclosingMarkers(env: NodeJS.ProcessEnv): string[] {
+  const all = [
+    env[MarkVariable],
+    ...(env[OuterMarksVariable] ?? "").split(","),
+    // Handed to gpu-lock.js by a --gpu turn, for the command inside its lock
+    ...(env[TurnOuterVariable] ?? "").split(","),
+  ].filter(isMarker);
+  return all.filter((marker, at) => all.indexOf(marker) === at);
 }
 
 /**
@@ -109,6 +115,7 @@ export function unmarkedEnvironment(env: NodeJS.ProcessEnv = process.env): NodeJ
   delete unmarked[MarkVariable];
   delete unmarked[TurnMarkVariable];
   delete unmarked[OuterMarksVariable];
+  delete unmarked[TurnOuterVariable];
   return unmarked;
 }
 
@@ -121,8 +128,10 @@ function searcherEnvironment(): NodeJS.ProcessEnv {
  * own marker or among its outer ones), and prints its Windows pid. It reads /proc/<pid>/exename to skip the native
  * programs msys lists under a drive path (`/c/Program Files/dotnet/dotnet`: reading their environment can crash msys
  * itself) and a process whose name it cannot read, and /proc/<pid>/winpid for the pid taskkill needs, so no column of
- * `ps` is parsed. Each marked process is found on its own, so taskkill gets no /T (which follows parent pids without a
- * check of creation times). The loop forks nothing but taskkill: `read -d ''` is a builtin.
+ * `ps` is parsed. taskkill gets /T: a native program that msys started (dotnet.exe) shows no environment to msys, and
+ * once its msys parent escaped the stop of the job, the parent's tree is the only way to reach it. The parent is alive
+ * when it is killed, so its pid is not reused; the risk left is a process whose parent died earlier and whose pid is
+ * the same (rare). The loop forks nothing but taskkill: `read -d ''` is a builtin.
  */
 const MsysScript = [
   "for dir in /proc/[0-9]*; do",
@@ -145,7 +154,7 @@ const MsysScript = [
   "  winpid=",
   '  read -r winpid < "$dir/winpid" 2>/dev/null',
   "  case $winpid in ''|*[!0-9]*) continue ;; esac",
-  `  MSYS2_ARG_CONV_EXCL='*' taskkill.exe /PID "$winpid" /F > /dev/null 2>&1 && echo "$winpid"`,
+  `  MSYS2_ARG_CONV_EXCL='*' taskkill.exe /PID "$winpid" /T /F > /dev/null 2>&1 && echo "$winpid"`,
   "done",
 ].join("\n");
 

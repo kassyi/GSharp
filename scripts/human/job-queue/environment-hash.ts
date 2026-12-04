@@ -11,6 +11,7 @@ import {
   MsbuildArgsVariable,
   OuterMarksVariable,
   TurnMarkVariable,
+  TurnOuterVariable,
   TurnVariable,
 } from "./constants.ts";
 
@@ -30,6 +31,7 @@ export const VolatileEnv: readonly string[] = [
   MarkVariable,
   OuterMarksVariable,
   TurnMarkVariable,
+  TurnOuterVariable,
   CpusVariable,
   TurnVariable,
   CommandVariable,
