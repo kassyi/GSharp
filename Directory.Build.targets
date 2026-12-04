@@ -41,7 +41,9 @@
   <!-- copy the SDK's compiler folder to a new folder -> add the setting to the server's runtimeconfig.json -> point the
        version's pointer at it, unless another build did first. The projects of one build reach this at the same time,
        so the pointer is checked when the target starts and again before it is written; a copy that lost is removed.
-       A pointer that is empty, names a folder outside the copies of this SDK version or a folder that is gone is replaced. -->
+       A pointer that is empty, names a folder outside the copies of this SDK version or a folder that is gone is replaced.
+       The copy only saves memory: every step that fails warns, removes the unfinished copy and leaves the build on the
+       SDK's compiler, which evaluation has already chosen. -->
   <Target Name="GSharpCreateCompilerCopy" BeforeTargets="CoreCompile"
     Condition="'$(GSharpCompilerCopy)' != 'false' and '$(MSBuildRuntimeType)' == 'Core' and '$(_GSharpCompilerCopyPointer)' != '' and '$(DesignTimeBuild)' != 'true' and '$(_GSharpCompilerCopyValid)' != 'true'">
     <!-- The pointer as it is now: another project of this build may have written it since this one was evaluated -->
@@ -49,31 +51,47 @@
       <_GSharpCurrentCopyDir Condition="Exists('$(_GSharpCompilerCopyPointer)')">$([System.IO.File]::ReadAllText('$(_GSharpCompilerCopyPointer)').Trim())</_GSharpCurrentCopyDir>
       <_GSharpNeedsCopy Condition="!('$(_GSharpCurrentCopyDir)' != '' and $(_GSharpCurrentCopyDir.StartsWith('$(_GSharpCompilerCopyPrefix)', System.StringComparison.OrdinalIgnoreCase)) and !$(_GSharpCurrentCopyDir.Contains('..')) and Exists('$(_GSharpCurrentCopyDir)Microsoft.Build.Tasks.CodeAnalysis.dll'))">true</_GSharpNeedsCopy>
       <_GSharpSdkCompilerDir>$([System.IO.Path]::GetDirectoryName('$(RoslynTasksAssembly)'))</_GSharpSdkCompilerDir>
-      <_GSharpNewCompilerCopyDir>$(_GSharpCompilerCopyRoot)$(NETCoreSdkVersion)-$([System.Guid]::NewGuid().ToString('N'))\</_GSharpNewCompilerCopyDir>
+      <_GSharpSdkServerConfigPath>$(_GSharpSdkCompilerDir)/bincore/VBCSCompiler.runtimeconfig.json</_GSharpSdkServerConfigPath>
+      <_GSharpCopyId>$([System.Guid]::NewGuid().ToString('N'))</_GSharpCopyId>
+      <_GSharpNewCompilerCopyDir>$(_GSharpCompilerCopyPrefix)$(_GSharpCopyId)\</_GSharpNewCompilerCopyDir>
     </PropertyGroup>
     <!-- The setting is added to the SDK's text before anything is copied, so an SDK of another shape costs no copy -->
-    <PropertyGroup Condition="'$(_GSharpNeedsCopy)' == 'true'">
-      <_GSharpServerConfig>$([System.IO.File]::ReadAllText('$(_GSharpSdkCompilerDir)/bincore/VBCSCompiler.runtimeconfig.json'))</_GSharpServerConfig>
+    <PropertyGroup Condition="'$(_GSharpNeedsCopy)' == 'true' and Exists('$(_GSharpSdkServerConfigPath)')">
+      <_GSharpServerConfig>$([System.IO.File]::ReadAllText('$(_GSharpSdkServerConfigPath)'))</_GSharpServerConfig>
       <_GSharpServerConfigPatched Condition="!$(_GSharpServerConfig.Contains('System.GC.ConserveMemory'))">$(_GSharpServerConfig.Replace('"configProperties": {', '"configProperties": { "System.GC.ConserveMemory": $(GSharpCompilerServerConserveMemory),'))</_GSharpServerConfigPatched>
       <_GSharpCopyPatched Condition="'$(_GSharpServerConfigPatched)' != '' and '$(_GSharpServerConfigPatched)' != '$(_GSharpServerConfig)'">true</_GSharpCopyPatched>
     </PropertyGroup>
-    <!-- An SDK whose runtimeconfig.json has another shape, or sets the GC setting itself, gets no copy -->
+    <!-- An SDK without this file, whose file has another shape, or that sets the GC setting itself gets no copy -->
     <Warning Condition="'$(_GSharpNeedsCopy)' == 'true' and '$(_GSharpCopyPatched)' != 'true'"
-      Text="The compiler server's runtimeconfig.json of SDK $(NETCoreSdkVersion) has no configProperties section or already sets System.GC.ConserveMemory; the build keeps the SDK's compiler. Set GSharpCompilerCopy to false to silence this." />
+      Text="The compiler server's runtimeconfig.json of SDK $(NETCoreSdkVersion) is missing, has no configProperties section or already sets System.GC.ConserveMemory; the build keeps the SDK's compiler. Set GSharpCompilerCopy to false to silence this." />
     <ItemGroup Condition="'$(_GSharpCopyPatched)' == 'true'">
       <_GSharpSdkCompilerFile Include="$(_GSharpSdkCompilerDir)\**\*" Exclude="$(_GSharpSdkCompilerDir)\binfx\**" />
     </ItemGroup>
-    <Copy Condition="'$(_GSharpCopyPatched)' == 'true'" SourceFiles="@(_GSharpSdkCompilerFile)" DestinationFiles="@(_GSharpSdkCompilerFile->'$(_GSharpNewCompilerCopyDir)%(RecursiveDir)%(Filename)%(Extension)')" />
-    <WriteLinesToFile Condition="'$(_GSharpCopyPatched)' == 'true'"
-      File="$(_GSharpNewCompilerCopyDir)bincore\VBCSCompiler.runtimeconfig.json" Lines="$(_GSharpServerConfigPatched)" Overwrite="true" />
-    <!-- Read the pointer again: the copy wins only if no other copy was finished meanwhile -->
+    <Copy Condition="'$(_GSharpCopyPatched)' == 'true'" ContinueOnError="WarnAndContinue" SourceFiles="@(_GSharpSdkCompilerFile)" DestinationFiles="@(_GSharpSdkCompilerFile->'$(_GSharpNewCompilerCopyDir)%(RecursiveDir)%(Filename)%(Extension)')" />
     <PropertyGroup Condition="'$(_GSharpCopyPatched)' == 'true'">
+      <_GSharpCopyDone>$(MSBuildLastTaskResult)</_GSharpCopyDone>
+    </PropertyGroup>
+    <WriteLinesToFile Condition="'$(_GSharpCopyDone)' == 'true'" ContinueOnError="WarnAndContinue"
+      File="$(_GSharpNewCompilerCopyDir)bincore\VBCSCompiler.runtimeconfig.json" Lines="$(_GSharpServerConfigPatched)" Overwrite="true" />
+    <PropertyGroup Condition="'$(_GSharpCopyDone)' == 'true'">
+      <_GSharpCopyDone>$(MSBuildLastTaskResult)</_GSharpCopyDone>
+    </PropertyGroup>
+    <!-- Read the pointer again: the copy wins only if no other copy was finished meanwhile -->
+    <PropertyGroup Condition="'$(_GSharpCopyDone)' == 'true'">
       <_GSharpLatestCopyDir Condition="Exists('$(_GSharpCompilerCopyPointer)')">$([System.IO.File]::ReadAllText('$(_GSharpCompilerCopyPointer)').Trim())</_GSharpLatestCopyDir>
       <_GSharpCopyWins Condition="!('$(_GSharpLatestCopyDir)' != '' and $(_GSharpLatestCopyDir.StartsWith('$(_GSharpCompilerCopyPrefix)', System.StringComparison.OrdinalIgnoreCase)) and !$(_GSharpLatestCopyDir.Contains('..')) and Exists('$(_GSharpLatestCopyDir)Microsoft.Build.Tasks.CodeAnalysis.dll'))">true</_GSharpCopyWins>
     </PropertyGroup>
-    <WriteLinesToFile Condition="'$(_GSharpCopyWins)' == 'true'"
-      File="$(_GSharpCompilerCopyPointer)" Lines="$(_GSharpNewCompilerCopyDir)" Overwrite="true" />
-    <RemoveDir Condition="'$(_GSharpCopyPatched)' == 'true' and '$(_GSharpCopyWins)' != 'true'" Directories="$(_GSharpNewCompilerCopyDir)" ContinueOnError="WarnAndContinue" />
+    <!-- The pointer is replaced by a rename, never rewritten in place, so a reader sees no pointer or a whole one -->
+    <WriteLinesToFile Condition="'$(_GSharpCopyWins)' == 'true'" ContinueOnError="WarnAndContinue"
+      File="$(_GSharpCompilerCopyPointer).$(_GSharpCopyId)" Lines="$(_GSharpNewCompilerCopyDir)" Overwrite="true" />
+    <Move Condition="'$(_GSharpCopyWins)' == 'true' and '$(MSBuildLastTaskResult)' == 'true'" ContinueOnError="WarnAndContinue"
+      SourceFiles="$(_GSharpCompilerCopyPointer).$(_GSharpCopyId)" DestinationFiles="$(_GSharpCompilerCopyPointer)" />
+    <PropertyGroup Condition="'$(_GSharpCopyWins)' == 'true'">
+      <_GSharpCopyPublished>$(MSBuildLastTaskResult)</_GSharpCopyPublished>
+    </PropertyGroup>
+    <Delete Condition="'$(_GSharpCopyWins)' == 'true' and '$(_GSharpCopyPublished)' != 'true'" ContinueOnError="WarnAndContinue"
+      Files="$(_GSharpCompilerCopyPointer).$(_GSharpCopyId)" />
+    <RemoveDir Condition="'$(_GSharpCopyPatched)' == 'true' and '$(_GSharpCopyPublished)' != 'true'" Directories="$(_GSharpNewCompilerCopyDir)" ContinueOnError="WarnAndContinue" />
   </Target>
 
   <!--
