@@ -94,6 +94,36 @@
     <RemoveDir Condition="'$(_GSharpCopyPatched)' == 'true' and '$(_GSharpCopyPublished)' != 'true'" Directories="$(_GSharpNewCompilerCopyDir)" ContinueOnError="WarnAndContinue" />
   </Target>
 
+  <!-- Runs only after a new copy was published, which is when old ones appear: a pointer whose SDK version is no longer
+       installed is removed, then every copy folder that no pointer names and that is older than two days (so a copy
+       another build is still making stays). A folder still in use cannot be removed and is tried again next time. -->
+  <Target Name="GSharpRemoveOldCompilerCopies" AfterTargets="GSharpCreateCompilerCopy" Condition="'$(_GSharpCopyPublished)' == 'true'">
+    <PropertyGroup>
+      <_GSharpInstalledSdkRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildExtensionsPath)', '..'))</_GSharpInstalledSdkRoot>
+      <_GSharpCopyCutoffTicks>$([System.DateTime]::Now.AddDays(-2).Ticks)</_GSharpCopyCutoffTicks>
+    </PropertyGroup>
+    <ItemGroup>
+      <_GSharpCopyPointerFile Include="$(_GSharpCompilerCopyRoot)*.current" />
+      <_GSharpCopyPointerFile>
+        <SdkVersion>$([System.String]::Copy('%(Filename)').Substring(0, $([System.String]::Copy('%(Filename)').LastIndexOf('-gc'))))</SdkVersion>
+      </_GSharpCopyPointerFile>
+      <_GSharpUninstalledPointerFile Include="@(_GSharpCopyPointerFile)" Condition="'%(SdkVersion)' != '$(NETCoreSdkVersion)' and !Exists('$(_GSharpInstalledSdkRoot)%(SdkVersion)')" />
+      <_GSharpCopyPointerFile Remove="@(_GSharpUninstalledPointerFile)" />
+      <_GSharpCopyPointerFile>
+        <CopyDir>$([System.IO.File]::ReadAllText('%(FullPath)').Trim().TrimEnd('\/'))</CopyDir>
+      </_GSharpCopyPointerFile>
+      <_GSharpNamedCopyDir Include="@(_GSharpCopyPointerFile->'%(CopyDir)')" Condition="'%(CopyDir)' != ''" />
+      <_GSharpCopyDirOnDisk Include="$([System.IO.Directory]::GetDirectories('$(_GSharpCompilerCopyRoot)'))" />
+      <_GSharpCopyDirOnDisk>
+        <WriteTicks>$([System.IO.Directory]::GetLastWriteTime('%(Identity)').Ticks)</WriteTicks>
+      </_GSharpCopyDirOnDisk>
+      <_GSharpOldCopyDir Include="@(_GSharpCopyDirOnDisk)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)%(Extension)', '^\d+\.\d+\.\d+.*-[0-9a-f]{32}$')) and %(WriteTicks) &lt; $(_GSharpCopyCutoffTicks)" />
+      <_GSharpOldCopyDir Remove="@(_GSharpNamedCopyDir)" />
+    </ItemGroup>
+    <Delete Files="@(_GSharpUninstalledPointerFile)" ContinueOnError="WarnAndContinue" />
+    <RemoveDir Directories="@(_GSharpOldCopyDir)" ContinueOnError="WarnAndContinue" />
+  </Target>
+
   <!--
     Pass the analyzers and generators this repository builds itself to the compiler from a folder named after their
     content, not from their build output path. The compiler server shared by every build on the machine keeps each
