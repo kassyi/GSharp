@@ -18,11 +18,12 @@
     Run the shared C# compiler server with System.GC.ConserveMemory. The server reads GC settings only from its own
     runtimeconfig.json or from the environment of the build that starts it (the Csc task's EnvironmentVariables do not
     reach it), so the build uses a copy of the SDK's compiler folder whose server runtimeconfig.json carries the setting.
-    The copy is made once per SDK version under the user's local data folder and shared by every worktree, so they still
-    share one server. A build that finds no copy uses the SDK's compiler and makes the copy for the next build: which
-    compiler a build uses is decided when the project is evaluated, before any target runs.
+    The copy is made once per SDK installation, version and setting under the user's local data folder and shared by
+    every worktree, so they still share one server. A build that finds no copy uses the SDK's compiler and makes the
+    copy for the next build: which compiler a build uses is decided when the project is evaluated, before any target
+    runs.
     Measured with three test projects compiled at once on one server: the server's mean memory 15% lower and its 95th
-    percentile 11% lower, at the same speed.
+    percentile 11% lower; build times stayed within the run-to-run spread.
     Set GSharpCompilerCopy to false to use the SDK's compiler folder.
   -->
   <PropertyGroup Condition="'$(GSharpCompilerCopy)' != 'false' and '$(MSBuildRuntimeType)' == 'Core'">
@@ -35,8 +36,9 @@
     <_GSharpSdkRootKey>$([MSBuild]::StableStringHash('$(_GSharpInstalledSdkRoot.ToLowerInvariant())').ToString('x8'))</_GSharpSdkRootKey>
     <!-- Names the copy of one SDK installation and version with one setting; it holds the folder of the finished copy -->
     <_GSharpCompilerCopyPointer Condition="'$(_GSharpCompilerCopyRoot)' != ''">$(_GSharpCompilerCopyRoot)$(NETCoreSdkVersion)-$(_GSharpSdkRootKey)-gc$(GSharpCompilerServerConserveMemory).current</_GSharpCompilerCopyPointer>
-    <!-- Every copy of this SDK version is a folder whose name starts with this; a pointer elsewhere is not used -->
-    <_GSharpCompilerCopyPrefix Condition="'$(_GSharpCompilerCopyRoot)' != ''">$(_GSharpCompilerCopyRoot)$(NETCoreSdkVersion)-$(_GSharpSdkRootKey)-</_GSharpCompilerCopyPrefix>
+    <!-- Every copy of this SDK installation, version and setting is a folder whose name starts with this; a pointer
+         elsewhere is not used -->
+    <_GSharpCompilerCopyPrefix Condition="'$(_GSharpCompilerCopyRoot)' != ''">$(_GSharpCompilerCopyRoot)$(NETCoreSdkVersion)-$(_GSharpSdkRootKey)-gc$(GSharpCompilerServerConserveMemory)-</_GSharpCompilerCopyPrefix>
     <_GSharpCompilerCopyDir Condition="'$(_GSharpCompilerCopyPointer)' != '' and Exists('$(_GSharpCompilerCopyPointer)')">$([System.IO.File]::ReadAllText('$(_GSharpCompilerCopyPointer)').Trim())</_GSharpCompilerCopyDir>
     <_GSharpCompilerCopyValid Condition="'$(_GSharpCompilerCopyDir)' != '' and $(_GSharpCompilerCopyDir.StartsWith('$(_GSharpCompilerCopyPrefix)', System.StringComparison.OrdinalIgnoreCase)) and !$(_GSharpCompilerCopyDir.Contains('..')) and Exists('$(_GSharpCompilerCopyDir)Microsoft.Build.Tasks.CodeAnalysis.dll')">true</_GSharpCompilerCopyValid>
     <RoslynTasksAssembly Condition="'$(_GSharpCompilerCopyValid)' == 'true'">$(_GSharpCompilerCopyDir)Microsoft.Build.Tasks.CodeAnalysis.dll</RoslynTasksAssembly>
@@ -100,9 +102,9 @@
 
   <!-- Runs only after a new copy was published, which is when old ones appear. It reads no file, only names, and touches
        only this SDK installation's copies and pointers: those of a version no longer installed here (no build can choose
-       them), and copies of this version other than the new one that are older than two days. A pointer is replaced only
-       when it is invalid, so no build chose those copies; the age keeps a copy another build is still making. A folder
-       that cannot be removed warns and is tried again next time. -->
+       them), and copies of this version and setting other than the new one that are older than two days. A pointer is
+       replaced only when it is invalid, so no build chose those copies; the age keeps a copy another build is still
+       making. A folder that cannot be removed warns and is tried again next time. -->
   <Target Name="GSharpRemoveOldCompilerCopies" AfterTargets="GSharpCreateCompilerCopy" Condition="'$(_GSharpCopyPublished)' == 'true'">
     <PropertyGroup>
       <_GSharpCopyCutoffTicks>$([System.DateTime]::Now.AddDays(-2).Ticks)</_GSharpCopyCutoffTicks>
@@ -117,13 +119,13 @@
       <_GSharpOwnCopyDir>
         <CopyName>%(Filename)%(Extension)</CopyName>
       </_GSharpOwnCopyDir>
-      <_GSharpOwnCopyDir Remove="@(_GSharpOwnCopyDir)" Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('%(CopyName)', '^\d+\.\d+\.\d+.*-$(_GSharpSdkRootKey)-[0-9a-f]{32}$'))" />
+      <_GSharpOwnCopyDir Remove="@(_GSharpOwnCopyDir)" Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('%(CopyName)', '^\d+\.\d+\.\d+.*-$(_GSharpSdkRootKey)-gc\d+-[0-9a-f]{32}$'))" />
       <_GSharpOwnCopyDir>
         <SdkVersion>$([System.String]::Copy('%(CopyName)').Substring(0, $([System.String]::Copy('%(CopyName)').LastIndexOf('-$(_GSharpSdkRootKey)-'))))</SdkVersion>
         <WriteTicks>$([System.IO.Directory]::GetLastWriteTime('%(FullPath)').Ticks)</WriteTicks>
       </_GSharpOwnCopyDir>
       <_GSharpOldCopyDir Include="@(_GSharpOwnCopyDir)" Condition="'%(SdkVersion)' != '$(NETCoreSdkVersion)' and !Exists('$(_GSharpInstalledSdkRoot)%(SdkVersion)')" />
-      <_GSharpOldCopyDir Include="@(_GSharpOwnCopyDir)" Condition="'%(SdkVersion)' == '$(NETCoreSdkVersion)' and %(WriteTicks) &lt; $(_GSharpCopyCutoffTicks)" />
+      <_GSharpOldCopyDir Include="@(_GSharpOwnCopyDir)" Condition="$([System.String]::Copy('%(FullPath)').StartsWith('$(_GSharpCompilerCopyPrefix)', System.StringComparison.OrdinalIgnoreCase)) and %(WriteTicks) &lt; $(_GSharpCopyCutoffTicks)" />
       <_GSharpOldCopyDir Remove="$(_GSharpNewCompilerCopyDir.TrimEnd('\/'))" />
     </ItemGroup>
     <Delete Files="@(_GSharpUninstalledPointerFile)" ContinueOnError="WarnAndContinue" />
