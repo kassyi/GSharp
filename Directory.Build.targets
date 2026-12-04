@@ -29,10 +29,14 @@
     <GSharpCompilerServerConserveMemory Condition="'$(GSharpCompilerServerConserveMemory)' == ''">7</GSharpCompilerServerConserveMemory>
     <_GSharpCompilerCopyRoot Condition="'$(LOCALAPPDATA)' != ''">$([MSBuild]::NormalizeDirectory($(LOCALAPPDATA), 'GSharp', 'compiler'))</_GSharpCompilerCopyRoot>
     <_GSharpCompilerCopyRoot Condition="'$(_GSharpCompilerCopyRoot)' == '' and '$(HOME)' != ''">$([MSBuild]::NormalizeDirectory($(HOME), '.cache', 'gsharp', 'compiler'))</_GSharpCompilerCopyRoot>
-    <!-- Names the copy of one SDK version with one setting; it holds the folder of the finished copy -->
-    <_GSharpCompilerCopyPointer Condition="'$(_GSharpCompilerCopyRoot)' != ''">$(_GSharpCompilerCopyRoot)$(NETCoreSdkVersion)-gc$(GSharpCompilerServerConserveMemory).current</_GSharpCompilerCopyPointer>
+    <!-- One SDK installation and version: installations in other folders share the user's copy folder but never one
+         another's pointers or copies -->
+    <_GSharpInstalledSdkRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildExtensionsPath)', '..'))</_GSharpInstalledSdkRoot>
+    <_GSharpSdkRootKey>$([MSBuild]::StableStringHash('$(_GSharpInstalledSdkRoot.ToLowerInvariant())').ToString('x8'))</_GSharpSdkRootKey>
+    <!-- Names the copy of one SDK installation and version with one setting; it holds the folder of the finished copy -->
+    <_GSharpCompilerCopyPointer Condition="'$(_GSharpCompilerCopyRoot)' != ''">$(_GSharpCompilerCopyRoot)$(NETCoreSdkVersion)-$(_GSharpSdkRootKey)-gc$(GSharpCompilerServerConserveMemory).current</_GSharpCompilerCopyPointer>
     <!-- Every copy of this SDK version is a folder whose name starts with this; a pointer elsewhere is not used -->
-    <_GSharpCompilerCopyPrefix Condition="'$(_GSharpCompilerCopyRoot)' != ''">$(_GSharpCompilerCopyRoot)$(NETCoreSdkVersion)-</_GSharpCompilerCopyPrefix>
+    <_GSharpCompilerCopyPrefix Condition="'$(_GSharpCompilerCopyRoot)' != ''">$(_GSharpCompilerCopyRoot)$(NETCoreSdkVersion)-$(_GSharpSdkRootKey)-</_GSharpCompilerCopyPrefix>
     <_GSharpCompilerCopyDir Condition="'$(_GSharpCompilerCopyPointer)' != '' and Exists('$(_GSharpCompilerCopyPointer)')">$([System.IO.File]::ReadAllText('$(_GSharpCompilerCopyPointer)').Trim())</_GSharpCompilerCopyDir>
     <_GSharpCompilerCopyValid Condition="'$(_GSharpCompilerCopyDir)' != '' and $(_GSharpCompilerCopyDir.StartsWith('$(_GSharpCompilerCopyPrefix)', System.StringComparison.OrdinalIgnoreCase)) and !$(_GSharpCompilerCopyDir.Contains('..')) and Exists('$(_GSharpCompilerCopyDir)Microsoft.Build.Tasks.CodeAnalysis.dll')">true</_GSharpCompilerCopyValid>
     <RoslynTasksAssembly Condition="'$(_GSharpCompilerCopyValid)' == 'true'">$(_GSharpCompilerCopyDir)Microsoft.Build.Tasks.CodeAnalysis.dll</RoslynTasksAssembly>
@@ -94,21 +98,21 @@
     <RemoveDir Condition="'$(_GSharpCopyPatched)' == 'true' and '$(_GSharpCopyPublished)' != 'true'" Directories="$(_GSharpNewCompilerCopyDir)" ContinueOnError="WarnAndContinue" />
   </Target>
 
-  <!-- Runs only after a new copy was published, which is when old ones appear: a pointer whose SDK version is no longer
-       installed is removed, then every copy folder that no pointer names and that is older than two days (so a copy
-       another build is still making stays). A folder still in use cannot be removed and is tried again next time. -->
+  <!-- Runs only after a new copy was published, which is when old ones appear. A pointer of this SDK installation whose
+       version is no longer installed is removed; pointers of other installations are left alone. Then every copy folder
+       that no pointer of any installation names and that is older than two days is removed (the age keeps a copy
+       another build is still making). A folder still in use cannot be removed and is tried again next time. -->
   <Target Name="GSharpRemoveOldCompilerCopies" AfterTargets="GSharpCreateCompilerCopy" Condition="'$(_GSharpCopyPublished)' == 'true'">
     <PropertyGroup>
-      <_GSharpInstalledSdkRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildExtensionsPath)', '..'))</_GSharpInstalledSdkRoot>
       <_GSharpCopyCutoffTicks>$([System.DateTime]::Now.AddDays(-2).Ticks)</_GSharpCopyCutoffTicks>
     </PropertyGroup>
     <ItemGroup>
-      <_GSharpCopyPointerFile Include="$(_GSharpCompilerCopyRoot)*.current" />
-      <_GSharpCopyPointerFile>
-        <SdkVersion>$([System.String]::Copy('%(Filename)').Substring(0, $([System.String]::Copy('%(Filename)').LastIndexOf('-gc'))))</SdkVersion>
-      </_GSharpCopyPointerFile>
-      <_GSharpUninstalledPointerFile Include="@(_GSharpCopyPointerFile)" Condition="'%(SdkVersion)' != '$(NETCoreSdkVersion)' and !Exists('$(_GSharpInstalledSdkRoot)%(SdkVersion)')" />
-      <_GSharpCopyPointerFile Remove="@(_GSharpUninstalledPointerFile)" />
+      <_GSharpOwnPointerFile Include="$(_GSharpCompilerCopyRoot)*-$(_GSharpSdkRootKey)-gc*.current" />
+      <_GSharpOwnPointerFile>
+        <SdkVersion>$([System.String]::Copy('%(Filename)').Substring(0, $([System.String]::Copy('%(Filename)').LastIndexOf('-$(_GSharpSdkRootKey)-gc'))))</SdkVersion>
+      </_GSharpOwnPointerFile>
+      <_GSharpUninstalledPointerFile Include="@(_GSharpOwnPointerFile)" Condition="'%(SdkVersion)' != '$(NETCoreSdkVersion)' and !Exists('$(_GSharpInstalledSdkRoot)%(SdkVersion)')" />
+      <_GSharpCopyPointerFile Include="$(_GSharpCompilerCopyRoot)*.current" Exclude="@(_GSharpUninstalledPointerFile)" />
       <_GSharpCopyPointerFile>
         <CopyDir>$([System.IO.File]::ReadAllText('%(FullPath)').Trim().TrimEnd('\/'))</CopyDir>
       </_GSharpCopyPointerFile>
