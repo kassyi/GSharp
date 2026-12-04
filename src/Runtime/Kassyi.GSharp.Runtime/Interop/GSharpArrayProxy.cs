@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 namespace Kassyi.GSharp.Runtime.Interop;
 
 /// <summary>
@@ -30,6 +32,29 @@ public struct GSharpArrayProxy
     /// </summary>
     [FieldOffset(12)]
     public int Flags;
+
+    /// <summary>
+    /// Rejects a proxy that describes no array: one with a negative <see cref="Length"/>, or with no
+    /// <see cref="Data"/> and a length other than 0. Any other proxy is accepted as it is. For generated code only: the
+    /// <c>Launch{Kernel}Ptr</c> launchers check each proxy argument with it.
+    /// </summary>
+    /// <param name="proxy">The proxy that the caller passed.</param>
+    /// <param name="parameterName">The name of the launcher's parameter, for the exception.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="proxy"/> has a negative length.</exception>
+    /// <exception cref="ArgumentException"><paramref name="proxy"/> has no data and a length other than 0.</exception>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static void ThrowIfInvalid(GSharpArrayProxy proxy, string parameterName)
+    {
+        if (proxy.Length < 0)
+        {
+            throw new ArgumentOutOfRangeException(parameterName, proxy.Length, "The array length must not be negative.");
+        }
+
+        if (proxy.Data == IntPtr.Zero && proxy.Length != 0)
+        {
+            throw new ArgumentException("A null array has no elements, so its length must be 0.", parameterName);
+        }
+    }
 
     /// <summary>
     /// Initializes a proxy for <paramref name="length"/> elements at <paramref name="data"/>; <see cref="Flags"/> is

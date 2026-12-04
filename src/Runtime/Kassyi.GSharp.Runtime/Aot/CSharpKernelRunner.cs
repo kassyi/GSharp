@@ -104,6 +104,21 @@ public static class CSharpKernelRunner
             "KernelExecution.Default or KernelExecution.Managed.");
 
     /// <summary>
+    /// Throws <see cref="CannotRun"/> when the launch is under <see cref="KernelExecution.CSharp"/>. For generated code
+    /// only: the launcher of a kernel that cannot run as C# calls it before it does any work.
+    /// </summary>
+    /// <param name="kernel">The kernel, as <c>Type.Method</c>.</param>
+    /// <param name="reason">Why the kernel cannot run as C#, as the end of a sentence.</param>
+    /// <exception cref="CSharpExecutionUnsupportedException">The current execution is <see cref="KernelExecution.CSharp"/>.</exception>
+    public static void ThrowIfCSharp(string kernel, string reason)
+    {
+        if (GpuExecution.Current == KernelExecution.CSharp)
+        {
+            throw CannotRun(kernel, reason);
+        }
+    }
+
+    /// <summary>
     /// Runs the GPU threads of the launches of the current asynchronous flow in the order that
     /// <paramref name="order"/> gives for the dimensions of a launch (a permutation of the linear indices), until the
     /// returned scope is disposed. For the differential tests, which run a kernel in several orders and check that
