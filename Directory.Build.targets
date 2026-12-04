@@ -98,10 +98,11 @@
     <RemoveDir Condition="'$(_GSharpCopyPatched)' == 'true' and '$(_GSharpCopyPublished)' != 'true'" Directories="$(_GSharpNewCompilerCopyDir)" ContinueOnError="WarnAndContinue" />
   </Target>
 
-  <!-- Runs only after a new copy was published, which is when old ones appear. A pointer of this SDK installation whose
-       version is no longer installed is removed; pointers of other installations are left alone. Then every copy folder
-       that no pointer of any installation names and that is older than two days is removed (the age keeps a copy
-       another build is still making). A folder still in use cannot be removed and is tried again next time. -->
+  <!-- Runs only after a new copy was published, which is when old ones appear. It reads no file, only names, and touches
+       only this SDK installation's copies and pointers: those of a version no longer installed here (no build can choose
+       them), and copies of this version other than the new one that are older than two days. A pointer is replaced only
+       when it is invalid, so no build chose those copies; the age keeps a copy another build is still making. A folder
+       that cannot be removed warns and is tried again next time. -->
   <Target Name="GSharpRemoveOldCompilerCopies" AfterTargets="GSharpCreateCompilerCopy" Condition="'$(_GSharpCopyPublished)' == 'true'">
     <PropertyGroup>
       <_GSharpCopyCutoffTicks>$([System.DateTime]::Now.AddDays(-2).Ticks)</_GSharpCopyCutoffTicks>
@@ -112,17 +113,18 @@
         <SdkVersion>$([System.String]::Copy('%(Filename)').Substring(0, $([System.String]::Copy('%(Filename)').LastIndexOf('-$(_GSharpSdkRootKey)-gc'))))</SdkVersion>
       </_GSharpOwnPointerFile>
       <_GSharpUninstalledPointerFile Include="@(_GSharpOwnPointerFile)" Condition="'%(SdkVersion)' != '$(NETCoreSdkVersion)' and !Exists('$(_GSharpInstalledSdkRoot)%(SdkVersion)')" />
-      <_GSharpCopyPointerFile Include="$(_GSharpCompilerCopyRoot)*.current" Exclude="@(_GSharpUninstalledPointerFile)" />
-      <_GSharpCopyPointerFile>
-        <CopyDir>$([System.IO.File]::ReadAllText('%(FullPath)').Trim().TrimEnd('\/'))</CopyDir>
-      </_GSharpCopyPointerFile>
-      <_GSharpNamedCopyDir Include="@(_GSharpCopyPointerFile->'%(CopyDir)')" Condition="'%(CopyDir)' != ''" />
-      <_GSharpCopyDirOnDisk Include="$([System.IO.Directory]::GetDirectories('$(_GSharpCompilerCopyRoot)'))" />
-      <_GSharpCopyDirOnDisk>
-        <WriteTicks>$([System.IO.Directory]::GetLastWriteTime('%(Identity)').Ticks)</WriteTicks>
-      </_GSharpCopyDirOnDisk>
-      <_GSharpOldCopyDir Include="@(_GSharpCopyDirOnDisk)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)%(Extension)', '^\d+\.\d+\.\d+.*-[0-9a-f]{32}$')) and %(WriteTicks) &lt; $(_GSharpCopyCutoffTicks)" />
-      <_GSharpOldCopyDir Remove="@(_GSharpNamedCopyDir)" />
+      <_GSharpOwnCopyDir Include="$([System.IO.Directory]::GetDirectories('$(_GSharpCompilerCopyRoot)', '*-$(_GSharpSdkRootKey)-*'))" />
+      <_GSharpOwnCopyDir>
+        <CopyName>%(Filename)%(Extension)</CopyName>
+      </_GSharpOwnCopyDir>
+      <_GSharpOwnCopyDir Remove="@(_GSharpOwnCopyDir)" Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('%(CopyName)', '^\d+\.\d+\.\d+.*-$(_GSharpSdkRootKey)-[0-9a-f]{32}$'))" />
+      <_GSharpOwnCopyDir>
+        <SdkVersion>$([System.String]::Copy('%(CopyName)').Substring(0, $([System.String]::Copy('%(CopyName)').LastIndexOf('-$(_GSharpSdkRootKey)-'))))</SdkVersion>
+        <WriteTicks>$([System.IO.Directory]::GetLastWriteTime('%(FullPath)').Ticks)</WriteTicks>
+      </_GSharpOwnCopyDir>
+      <_GSharpOldCopyDir Include="@(_GSharpOwnCopyDir)" Condition="'%(SdkVersion)' != '$(NETCoreSdkVersion)' and !Exists('$(_GSharpInstalledSdkRoot)%(SdkVersion)')" />
+      <_GSharpOldCopyDir Include="@(_GSharpOwnCopyDir)" Condition="'%(SdkVersion)' == '$(NETCoreSdkVersion)' and %(WriteTicks) &lt; $(_GSharpCopyCutoffTicks)" />
+      <_GSharpOldCopyDir Remove="$(_GSharpNewCompilerCopyDir.TrimEnd('\/'))" />
     </ItemGroup>
     <Delete Files="@(_GSharpUninstalledPointerFile)" ContinueOnError="WarnAndContinue" />
     <RemoveDir Directories="@(_GSharpOldCopyDir)" ContinueOnError="WarnAndContinue" />
