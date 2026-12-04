@@ -15,6 +15,7 @@ import {
   TurnVariable,
 } from "./constants.ts";
 import { SchedulerLauncher } from "./client-connect.ts";
+import { unmarkedEnvironment } from "./command-marker.ts";
 import type { RunOptions } from "./client.ts";
 import type { QuarantineSummary } from "./protocol.ts";
 import type { RemoteCommandPlan } from "./remote/command-translator.ts";
@@ -60,6 +61,27 @@ export function gpuLockArguments(options: RunOptions, mode: ShareMode, inner: st
 }
 
 /**
+ * The environment of gpu-lock.js for a GPU turn: the caller's, without any marker (gpu-lock.js is not a process to stop
+ * by the marker of a job this run started in: a stop of that job must not kill it and leave its lock behind), plus what
+ * the inner client reads; the turn's marker goes to the command through the holder (TurnMarkVariable).
+ */
+export function gpuLockEnvironment(
+  options: RunOptions,
+  turn: number,
+  mark?: string,
+  base: NodeJS.ProcessEnv = process.env,
+): NodeJS.ProcessEnv {
+  return {
+    ...unmarkedEnvironment(base),
+    [InGpuLockVariable]: "1",
+    [TurnVariable]: turn > 0 ? String(turn) : "",
+    ...(mark !== undefined ? { [TurnMarkVariable]: mark } : {}),
+    [CommandVariable]: options.command,
+    [ShellVariable]: CommandShell.resolve(options.shell).name, // gpu-lock.js runs the inner client through cmd.exe
+  };
+}
+
+/**
  * --gpu, once the turn came: runs this script again for the same command under gpu-lock.js, which then registers the
  * command's slots as a GPU holder (granted at once). Resolves to its exit like CommandShell.run; `onChild` receives
  * gpu-lock.js. `mode` "shared" takes one seat of the lock (--mode shared); anything else takes it exclusively. `mark`
@@ -79,14 +101,7 @@ function runGpuLocked(
     innerArgs.push("--timeout-minutes", String(options.timeoutMinutes));
   }
   innerArgs.push("--command-from-env");
-  const env = {
-    ...process.env,
-    [InGpuLockVariable]: "1",
-    [TurnVariable]: turn > 0 ? String(turn) : "",
-    ...(mark !== undefined ? { [TurnMarkVariable]: mark } : {}),
-    [CommandVariable]: options.command,
-    [ShellVariable]: CommandShell.resolve(options.shell).name, // gpu-lock.js runs the inner client through cmd.exe
-  };
+  const env = gpuLockEnvironment(options, turn, mark);
   const args = gpuLockArguments(options, mode, innerArgs.join(" "));
   return new Promise((resolve) => {
     // Unix: its own process group, so that a cancel stops gpu-lock.js and everything under it (Windows: taskkill /T)

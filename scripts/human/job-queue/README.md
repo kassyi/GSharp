@@ -330,26 +330,39 @@ record has a phase (`waiting`, `running`, or `ended` with a provisional outcome)
     names it in the field `turn` of its request).
 -   **Stopping a command**: `ProcessTable.killTree` ends the command's tree (Windows `taskkill /T`, Unix SIGTERM to its
     process group, SIGKILL after `KillGraceMs` for what ignored it) and, given the command's marker, the processes that
-    left the tree. Every run of a command gets a new `GSHARP_JOB_QUEUE_MARK=<port>:<job id>:<random>` (a command inside
-    the lock of a `--gpu` turn carries the turn's marker, handed to its holder as `GSHARP_JOB_QUEUE_TURN_MARK`, so that a
-    stop of either finds it; `gpu-lock.js` itself carries none and still releases its lock). The client reports the
-    string in `started` and `adopt` (`mark`), the scheduler keeps it on the record and in `jobs-<port>.json`, and the
-    stop of a lost client's job uses that string, never one it computes, so that a job that registered again under
-    another id is still found by what its command carries. The search matches the whole entry, so it never reaches
-    another run, job or scheduler. A nested `run` inside a job starts no marker of its own: its command inherits the
-    outer job's, and the outer cancel stops it. Windows (one search for all the markers of a stop, never on the
-    scheduler's event loop; a client waits for it before it exits, `ProcessTable.settled`): Git Bash children that
-    `taskkill /T` loses, read from msys `/proc/<pid>/environ` (`exename` skips native programs, `winpid` gives the
-    pid, and each process is killed as soon as it is found, so that its pid is not reused before it is killed), and
-    Linux processes in each running WSL distribution (the name is in `WSLENV`; a stopped distribution is not
-    started). Linux: `/proc/<pid>/environ`, for processes that called `setsid`. Not covered: a native Windows program
-    that msys started (dotnet.exe) has no msys environment; `taskkill /T` reaches it while its parent chain holds.
-    The observer (`DetachedObserver.apply`) searches for the recorded marker as well when it ends a lost client's job or
-    frees its slots because the process table shows no process of the command: msys forks can hide the survivors from
-    that table, and nothing else would stop them.
-    Left alone on purpose: build servers that other jobs share and that inherit the marker of the job that started
-    them (`SharedServerPattern`: `VBCSCompiler`, the Razor server `rzc.dll`, MSBuild nodes started with
-    `/nodeReuse:true`); the process group of the command still gets its SIGTERM and SIGKILL.
+    left the tree. The rule: a command's background processes survive its normal end and a slot being freed; a cancel
+    or a lost client stops them (shared build servers excepted).
+    -   **Marker.** Every run of a command gets a new `GSHARP_JOB_QUEUE_MARK=<port>:<job id>:<random>`. A command inside
+        the lock of a `--gpu` turn carries the turn's marker, handed to its holder as `GSHARP_JOB_QUEUE_TURN_MARK`, so
+        that a stop of either finds it; `gpu-lock.js` itself carries no marker of any kind (not even the one of a job
+        its run started in), so a search never kills it and it still releases its lock. A job queued inside another
+        job's command (a `run --gpu` in it) carries its own marker and the outer ones in
+        `GSHARP_JOB_QUEUE_OUTER_MARKS` (comma separated, nearest first): a stop by the outer marker reaches the inner
+        job's processes too, a stop by the inner one never reaches the outer job's. A nested `run` that queues no job
+        of its own just inherits both variables. The search matches a whole marker, as the process's own or as an
+        element of the outer ones, so it never reaches another run, job or scheduler.
+    -   **Who knows it.** The client reports the string in `started` and `adopt` (`mark`); the scheduler keeps it on the
+        record and in `jobs-<port>.json` and stops with that string, never one it computes, so a job that registered
+        again under another id is still found. An older client sends no `mark`, and an older scheduler ignores it: no
+        search, the stop behaves as before.
+    -   **Where it searches.** Windows (one search for all the markers of a stop, never on the scheduler's event loop;
+        a client waits for it before it exits, `ProcessTable.settled`): Git Bash children that `taskkill /T` loses,
+        read from msys `/proc/<pid>/environ` (`exename` skips native programs and names it cannot read, `winpid` gives
+        the pid, and each process is killed as soon as it is found, without `/T`, so that its pid is not reused before
+        it is killed), and Linux processes in each running WSL distribution, searched as root (the names are in
+        `WSLENV`; a stopped distribution is not started). Linux: `/proc/<pid>/environ`, for processes that called
+        `setsid`; several roots are all sent their SIGTERM before one search that spares their groups' grace. Not
+        covered: a native Windows program that msys started (dotnet.exe) has no msys environment; `taskkill /T` reaches
+        it while its parent chain holds.
+    -   **The observer.** `DetachedObserver.apply` searches for the recorded marker only when it ends a job as lost
+        because its client is gone (the process table can miss msys forks, and nothing else would stop them). When it
+        only frees the slots while the client lives (right after a scheduler restart, before the adopt) it does not
+        search.
+    -   **A cancel claims the job** (`ServerJob.cancelling`, a count) before it stops anything, so the observer cannot
+        end it as lost meanwhile.
+    -   **Left alone on purpose:** build servers that other jobs share and that inherit the marker of the job that
+        started them (`SharedServerPattern`: `VBCSCompiler`, the Razor server `rzc.dll`, MSBuild nodes started with
+        `/nodeReuse:true`); the process group of the command still gets its SIGTERM and SIGKILL.
 
 ## State on disk
 

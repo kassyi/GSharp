@@ -16,6 +16,8 @@ import {
   EntryScript,
   KillGraceMs,
   MarkVariable,
+  OrphanPollMs,
+  OuterMarksVariable,
   StartupGraceMs,
   TurnMarkVariable,
 } from "./constants.ts";
@@ -25,9 +27,10 @@ import {
   markEnvironment,
   markerEntry,
   newMarker,
+  runProgram,
   unmarkedEnvironment,
 } from "./command-marker.ts";
-import { ProcessRunHost } from "./client-run-host.ts";
+import { gpuLockEnvironment, ProcessRunHost } from "./client-run-host.ts";
 import type { RunOptions } from "./client.ts";
 import { gitBashPath } from "./git-bash.ts";
 import { request } from "./client-connect.ts";
@@ -47,15 +50,20 @@ function uniqueSleep(): number {
   return 700000 + Math.floor(Math.random() * 200000) * 2;
 }
 
-/** Windows: the ids of the processes whose command line matches the regular expression. */
+/** Windows: the ids of the processes whose command line matches the regular expression; fails when the query fails. */
 function windowsProcesses(pattern: string): number[] {
   const query =
-    `Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match '${pattern}' } | ` +
+    // Stop: without it a query that fails (a bad pattern) still exits with 0 and counts as "no process"
+    `$ErrorActionPreference = 'Stop'; Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match '${pattern}' } | ` +
     "ForEach-Object { $_.ProcessId }";
   const found = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", query], {
     encoding: "utf8",
     windowsHide: true,
   });
+  assert.ok(
+    found.error === undefined && found.status === 0,
+    `the process query failed: ${found.error?.message ?? found.status}`,
+  );
   return found.stdout
     .split(/\r?\n/)
     .map((line) => Number(line.trim()))
@@ -81,13 +89,18 @@ function linuxProcesses(seconds: readonly number[]): number[] {
   return found;
 }
 
-/** WSL: the ids (inside Linux) of the processes that run `sleep <seconds>`. */
+/** WSL: the ids (inside Linux) of the processes that run `sleep <seconds>`; fails when the query fails. */
 function wslProcesses(seconds: readonly number[]): number[] {
-  const script = `ps -eo pid=,args= | grep -E '^ *[0-9]+ sleep (${seconds.join("|")})$'`;
+  const lengths = seconds.map((s) => `$3 == "${s}"`).join(" || ");
+  const script = `ps -eo pid=,args= | awk '$2 == "sleep" && NF == 3 && (${lengths}) { print $1 }'`;
   const found = spawnSync("wsl.exe", ["-e", "sh", "-c", script], { encoding: "utf8", windowsHide: true });
+  assert.ok(
+    found.error === undefined && found.status === 0,
+    `the WSL process query failed: ${found.error?.message ?? found.status}`,
+  );
   return found.stdout
     .split(/\r?\n/)
-    .map((line) => Number(line.trim().split(" ")[0]))
+    .map((line) => Number(line.trim()))
     .filter((pid) => Number.isInteger(pid) && pid > 0);
 }
 
@@ -170,16 +183,28 @@ async function cancelLeavesNothing(fixture: QueueFixture, port: number, scenario
 }
 
 /**
- * The marker file reader on a made-up /proc: a whole entry only, the process group read from stat, this process left
- * out, and the build servers that jobs share left alone (a compiler server, an MSBuild node kept for reuse; an MSBuild
- * node that is not kept is the job's own).
+ * The marker file reader on a made-up /proc: a whole marker only (as the process's own or among its outer ones), the
+ * process group read from stat, this process left out, and the build servers that jobs share left alone (a compiler
+ * server, an MSBuild node kept for reuse; an MSBuild node that is not kept is the job's own).
  */
 function checkFindMarkedProcesses(): void {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-proc-"));
   try {
-    const addProcess = (pid: number, pgid: number, marker: string | null, comm = "tool", args = ["tool"]): void => {
+    const addProcess = (
+      pid: number,
+      pgid: number,
+      marker: string | null,
+      comm = "tool",
+      args = ["tool"],
+      outer: readonly string[] = [],
+    ): void => {
       fs.mkdirSync(path.join(root, String(pid)));
-      const entries = ["PATH=/bin", ...(marker === null ? [] : [markerEntry(marker)]), "HOME=/home/x"];
+      const entries = [
+        "PATH=/bin",
+        ...(marker === null ? [] : [markerEntry(marker)]),
+        ...(outer.length > 0 ? [`${OuterMarksVariable}=${outer.join(",")}`] : []),
+        "HOME=/home/x",
+      ];
       fs.writeFileSync(path.join(root, String(pid), "environ"), `${entries.join("\0")}\0`);
       fs.writeFileSync(path.join(root, String(pid), "cmdline"), `${args.join("\0")}\0`);
       // The command name may hold spaces and parentheses
@@ -187,6 +212,7 @@ function checkFindMarkedProcesses(): void {
     };
     const a = "5:1:aaaaaaaaaaaa";
     const b = "5:1:bbbbbbbbbbbb"; // the same job id, another run
+    const inner = "5:2:cccccccccccc"; // a job queued inside job a's command
     addProcess(101, 100, a);
     addProcess(102, 7, a, "a (b) c");
     addProcess(103, 100, "5:11:aaaaaaaaaaaa"); // another job whose id starts like this one
@@ -197,6 +223,9 @@ function checkFindMarkedProcesses(): void {
     addProcess(108, 100, a, "dotnet", ["dotnet", "/sdk/MSBuild.dll", "/nodemode:1", "/nodeReuse:true", "/low:false"]);
     addProcess(109, 100, a, "dotnet", ["dotnet", "/sdk/Razor/rzc.dll", "server", "-p", "x"]);
     addProcess(110, 100, a, "dotnet", ["dotnet", "/sdk/MSBuild.dll", "/nodemode:1", "/nodeReuse:false"]); // its own
+    addProcess(111, 100, inner, "tool", ["tool"], [a]); // inside a: a stop of a reaches it, a stop of inner only inner
+    addProcess(112, 100, inner, "tool", ["tool"], ["5:9:dddddddddddd", a, b]); // a deeper chain
+    addProcess(113, 100, inner, "tool", ["tool"], ["5:9:dddddddddddd", "5:1:aaaaaaaaaaaaX"]); // an element that only starts like a
     fs.writeFileSync(path.join(root, "not-a-process"), "x");
     assert.deepStrictEqual(
       findMarkedProcesses([a], root).map((f) => [f.pid, f.pgid]),
@@ -204,13 +233,20 @@ function checkFindMarkedProcesses(): void {
         [101, 100],
         [102, 7],
         [110, 100],
+        [111, 100],
+        [112, 100],
       ],
-      "the exact entry only (not 5:11, not 55:1, not another run), the group of a name that holds parentheses, " +
-        "and not the shared build servers",
+      "the whole marker only (not 5:11, not 55:1, not another run, not an element that starts like it), as the own " +
+        "marker or among the outer ones, the group of a name that holds parentheses, and not the shared build servers",
+    );
+    assert.deepStrictEqual(
+      findMarkedProcesses([inner], root).map((f) => f.pid),
+      [111, 112, 113],
+      "a stop of the inner job reaches only its own processes, never the outer job's",
     );
     assert.deepStrictEqual(
       findMarkedProcesses([a, b], root).map((f) => f.pid),
-      [101, 102, 106, 110],
+      [101, 102, 106, 110, 111, 112],
       "several markers at once",
     );
     assert.deepStrictEqual(findMarkedProcesses([a], path.join(root, "missing")), [], "no /proc: nothing found");
@@ -240,6 +276,7 @@ function checkMarkerEnvironment(): void {
   assert.strictEqual(markerEntry(marker), `${MarkVariable}=${marker}`);
   const marked = markEnvironment({ A: "1", WSLENV: "X/p:Y" }, marker);
   assert.strictEqual(marked[MarkVariable], marker);
+  assert.strictEqual(marked[OuterMarksVariable], undefined, "a run outside any job has no outer marks");
   if (process.platform === "win32") {
     assert.strictEqual(marked.WSLENV, `X/p:Y:${MarkVariable}`, "WSLENV keeps its entries and gains the marker");
     assert.strictEqual(markEnvironment(marked, marker).WSLENV, `X/p:Y:${MarkVariable}`, "no duplicate entry");
@@ -247,11 +284,84 @@ function checkMarkerEnvironment(): void {
   } else {
     assert.strictEqual(marked.WSLENV, "X/p:Y", "WSLENV is a Windows variable: untouched elsewhere");
   }
-  // A scheduler started from inside a job gets this environment: neither marker of the job may reach it
-  const unmarked = unmarkedEnvironment({ ...marked, [TurnMarkVariable]: marker });
-  assert.strictEqual(unmarked[MarkVariable], undefined, "the command marker is removed");
-  assert.strictEqual(unmarked[TurnMarkVariable], undefined, "the turn marker is removed");
-  assert.strictEqual(unmarked.A, "1", "other variables stay");
+  // A run that queues a job inside another job's command keeps the markers around it, its own stays the first
+  const outerMarker = newMarker(47117, 5);
+  const farMarker = newMarker(47117, 3);
+  const inside = markEnvironment({ [MarkVariable]: outerMarker, [OuterMarksVariable]: farMarker, WSLENV: "X" }, marker);
+  assert.strictEqual(inside[MarkVariable], marker, "its own marker");
+  assert.strictEqual(inside[OuterMarksVariable], `${outerMarker},${farMarker}`, "the outer ones, nearest first");
+  assert.strictEqual(
+    markEnvironment({ [MarkVariable]: marker }, marker)[OuterMarksVariable],
+    undefined,
+    "never itself as an outer one",
+  );
+  assert.strictEqual(
+    markEnvironment({ [OuterMarksVariable]: `${farMarker},junk;rm` }, marker)[OuterMarksVariable],
+    farMarker,
+    "what is not a marker is dropped",
+  );
+  if (process.platform === "win32") {
+    assert.strictEqual(inside.WSLENV, `X:${MarkVariable}:${OuterMarksVariable}`, "WSL gets the outer marks too");
+  }
+  const bare = unmarkedEnvironment({ ...inside, [TurnMarkVariable]: marker, KEEP: "1" });
+  assert.deepStrictEqual(
+    [bare[MarkVariable], bare[OuterMarksVariable], bare[TurnMarkVariable], bare.KEEP],
+    [undefined, undefined, undefined, "1"],
+    "an unmarked environment has no marker of any kind",
+  );
+}
+
+/**
+ * gpu-lock.js carries no marker, not even the one of a job this --gpu run started inside (a stop of that job would kill
+ * it and leave its lock behind); its command gets the turn's marker through the holder.
+ */
+function checkGpuLockEnvironment(): void {
+  const outer = newMarker(47117, 5);
+  const turn = newMarker(47117, 6);
+  const env = gpuLockEnvironment({ command: "x", shell: "" } as RunOptions, 6, turn, {
+    [MarkVariable]: outer,
+    [OuterMarksVariable]: newMarker(47117, 3),
+    KEEP: "1",
+  });
+  assert.deepStrictEqual(
+    [env[MarkVariable], env[OuterMarksVariable], env[TurnMarkVariable], env.KEEP],
+    [undefined, undefined, turn, "1"],
+    "no marker for gpu-lock.js; the turn's marker for its command",
+  );
+}
+
+/** runProgram answers soon after the program has exited, though a process it started still holds its output. */
+async function checkRunProgramDoesNotWaitForSurvivors(): Promise<void> {
+  const script =
+    "const c=require('child_process').spawn(process.execPath,['-e','setTimeout(function(){},30000)']," +
+    "{stdio:['ignore','inherit','ignore'],detached:true});console.log(c.pid);c.unref()";
+  const started = Date.now();
+  const ran = await runProgram(process.execPath, ["-e", script], 20000);
+  const survivor = Number(ran.stdout.toString("utf8").trim());
+  try {
+    assert.ok(Date.now() - started < 10000, "answered long before the survivor that holds the output ended");
+    assert.strictEqual(ran.status, 0);
+    assert.strictEqual(ran.failure, undefined);
+  } finally {
+    if (Number.isInteger(survivor) && survivor > 0) {
+      try {
+        process.kill(survivor);
+      } catch {
+        // gone already
+      }
+    }
+  }
+}
+
+/** A failed query of the processes fails the check that asked, instead of reading as "no process is left". */
+function checkProcessQueryFailsLoudly(): void {
+  if (process.platform === "win32") {
+    assert.throws(
+      () => windowsProcesses("("),
+      /the process query failed/,
+      "a bad pattern is an error, not an empty list",
+    );
+  }
 }
 
 /** Work that a stop leaves pending (a marker search on Windows, the SIGKILL that waits for its grace elsewhere). */
@@ -293,6 +403,14 @@ async function checkExitWaitsForStops(): Promise<void> {
     }
     await delay(0);
     assert.deepStrictEqual(codes, [7, 9], "exits once, with the first code, after the work");
+    // A stop that fails is not pending for ever: it says so, and a client that waits for it still exits
+    void ProcessTable.track(Promise.reject(new Error("a probe of a failing stop")));
+    assert.strictEqual(ProcessTable.hasPending(), true, "the failing stop is pending until it has failed");
+    new ProcessRunHost(options).exit(13);
+    await ProcessTable.settled();
+    await delay(0);
+    assert.strictEqual(ProcessTable.hasPending(), false, "a failed stop is no longer pending");
+    assert.deepStrictEqual(codes, [7, 9, 13], "the client exits after a stop that failed");
     if (process.platform === "win32") {
       // The stop under gpu-lock.js first reads the process table, which can take long: that step is pending too, so that
       // a client does not exit before the marker search has even started
@@ -310,6 +428,85 @@ async function checkExitWaitsForStops(): Promise<void> {
     }
   } finally {
     process.exit = realExit;
+  }
+}
+
+/**
+ * Several roots of one command (Unix: process groups) are all sent their SIGTERM before the marker search, and the
+ * search spares every root's group: a member of one group that handles SIGTERM still runs its handler. Linux only.
+ */
+async function checkKillTreesKeepsGrace(): Promise<void> {
+  if (process.platform === "win32" || !fs.existsSync("/proc/self/environ")) {
+    process.stdout.write("self-test: no /proc here, the check of several process groups is skipped\n");
+    return;
+  }
+  const marker = newMarker(1, 2);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-roots-"));
+  const children = [0, 1].map((i) =>
+    spawn("sh", ["-c", `trap 'echo graceful > ${path.join(dir, String(i))}; exit 0' TERM; sleep 600 & wait`], {
+      env: markEnvironment(process.env, marker),
+      detached: true,
+      stdio: "ignore",
+    }),
+  );
+  try {
+    await delay(500); // the traps are installed
+    ProcessTable.killTrees(
+      children.map((child) => child.pid ?? 0),
+      marker,
+    );
+    await ProcessTable.settled();
+    for (const i of [0, 1]) {
+      assert.ok(
+        fs.existsSync(path.join(dir, String(i))),
+        `the SIGTERM handler of root ${i} ran before anything was killed`,
+      );
+    }
+  } finally {
+    children.forEach((child) => child.kill("SIGKILL"));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/**
+ * A job queued inside another job's command carries its own marker and the outer one: a stop by the outer marker
+ * reaches the inner job's processes too, and a stop by the inner one leaves the outer job's alone.
+ */
+async function nestedJobIsStoppedByTheOuterOne(family: Family): Promise<void> {
+  const outer = newMarker(1, 10);
+  const inner = newMarker(1, 11);
+  const outerSleeps = [uniqueSleep(), uniqueSleep() + 20];
+  const innerSleeps = [uniqueSleep() + 40, uniqueSleep() + 60];
+  const outerEnv = markEnvironment(process.env, outer);
+  const innerEnv = markEnvironment(outerEnv, inner);
+  const own = family.launch(outerSleeps[0] as number, outerSleeps[1] as number, outerEnv);
+  const nested = family.launch(innerSleeps[0] as number, innerSleeps[1] as number, innerEnv);
+  const findOuter = (): number[] => family.find(outerSleeps);
+  const findInner = (): number[] => family.find(innerSleeps);
+  try {
+    await untilProcesses("the outer job's sleeps run", findOuter, 2);
+    await untilProcesses("the inner job's sleeps run", findInner, 2);
+    await ProcessTable.killMarked([inner]);
+    await untilProcesses("the inner job's sleeps are stopped by its own marker", findInner, 0);
+    await delay(500);
+    assert.strictEqual(findOuter().length, 2, "a stop of the inner job leaves the outer job's processes");
+    // Start the inner ones again: the outer stop must reach them
+    const again = family.launch(innerSleeps[0] as number, innerSleeps[1] as number, innerEnv);
+    try {
+      await untilProcesses("the inner job's sleeps run again", findInner, 2);
+      await ProcessTable.killMarked([outer]);
+      await untilProcesses(
+        "the outer marker stops the outer and the inner job's processes",
+        () => [...findOuter(), ...findInner()],
+        0,
+      );
+    } finally {
+      again.kill();
+    }
+  } finally {
+    family.kill([...findOuter(), ...findInner()]);
+    own.kill();
+    nested.kill();
   }
 }
 
@@ -380,9 +577,10 @@ async function cancelOrphan(fixture: QueueFixture, port: number, family: Family,
 
 /**
  * The observer's path, forced: a job whose recorded command pid is that of a process that has exited (so the process
- * table shows nothing of the command) while processes that carry its marker run on, as msys forks do. The scheduler
- * frees the job's slots and searches for the marker it recorded, so those processes are stopped. `clientAlive` picks the
- * branch: the client is gone (the job ends as lost) or alive (the job waits for its report, as provisionally lost).
+ * table shows nothing of the command) while processes that carry its marker run on, as msys forks do. With the client
+ * gone the job ends as lost, and the scheduler searches for the marker it recorded: those processes are stopped. With
+ * the client alive (as right after a scheduler restart, before it adopts the command again) the scheduler only frees the
+ * slots and does not search: the marked processes keep running (the check stops them itself).
  */
 async function lostCommandIsSwept(
   fixture: QueueFixture,
@@ -403,8 +601,14 @@ async function lostCommandIsSwept(
     raw.send({ type: "started", commandPid: deadPid(), spawnedAt: Date.now(), mark: marker });
     await delay(200); // the scheduler reads "started" before the close
     raw.socket.destroy();
-    await untilProcesses("the processes of the lost command are stopped", find, 0);
-    assert.strictEqual(await fixture.usedWithin(port, 0), 0, "the slots of the lost command came back");
+    if (clientAlive) {
+      assert.strictEqual(await fixture.usedWithin(port, 0), 0, "the slots of the command came back");
+      await delay(OrphanPollMs + 1500); // past the observations that freed them, and one more
+      assert.strictEqual(find().length, 2, "a freed slot does not stop the command's background processes");
+    } else {
+      await untilProcesses("the processes of the lost command are stopped", find, 0);
+      assert.strictEqual(await fixture.usedWithin(port, 0), 0, "the slots of the lost command came back");
+    }
   } finally {
     family.kill(find());
     survivors.kill();
@@ -547,7 +751,11 @@ export async function checkCancelLeavesNothing(fixture: QueueFixture, port: numb
   const { startScheduler, ports } = fixture;
   checkFindMarkedProcesses();
   checkMarkerEnvironment();
+  checkGpuLockEnvironment();
+  checkProcessQueryFailsLoudly();
+  await checkRunProgramDoesNotWaitForSurvivors();
   await checkExitWaitsForStops();
+  await checkKillTreesKeepsGrace();
   ports.push(port);
   await startScheduler(port, 2);
   await delay(StartupGraceMs);
@@ -579,6 +787,7 @@ export async function checkCancelLeavesNothing(fixture: QueueFixture, port: numb
         : null;
   if (family !== null) {
     await cancelSparesOtherJob(fixture, port, family);
+    await nestedJobIsStoppedByTheOuterOne(family);
     await cancelOrphan(fixture, port, family, false);
     await cancelOrphan(fixture, port, family, true);
     await lostCommandIsSwept(fixture, port, family, false);

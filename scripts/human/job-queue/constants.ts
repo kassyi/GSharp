@@ -68,6 +68,11 @@ export const JobVariable = "GSHARP_JOB_QUEUE_JOB";
  */
 export const MarkVariable = "GSHARP_JOB_QUEUE_MARK";
 /**
+ * The markers of the jobs that enclose a run that queues a job inside another job's command (comma separated, nearest
+ * first), so that a stop of the outer job also finds the inner job's processes. The inner job's own stop never uses it.
+ */
+export const OuterMarksVariable = "GSHARP_JOB_QUEUE_OUTER_MARKS";
+/**
  * Set by the client of a --gpu turn for gpu-lock.js: the marker of the turn, which the holder that runs the command
  * inside the lock gives the command, so that a stop of the turn finds it. gpu-lock.js itself carries no MarkVariable and
  * is never stopped by a search for it.

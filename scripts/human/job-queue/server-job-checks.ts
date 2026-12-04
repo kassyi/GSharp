@@ -340,8 +340,53 @@ export async function checkObserverSparesCancelledOrphan(assert: AssertModule): 
     );
     assert.deepStrictEqual(await cancelling, [job.id], "the cancel reports the job");
     assert.strictEqual(server.outcomes.get(job.id), "cancelled", "and its outcome is cancelled, not lost");
-    assert.strictEqual(job.cancelling, false, "the claim is released");
+    assert.strictEqual(job.cancelling, 0, "the claim is released");
     assert.strictEqual(checkRecords(server), null);
+  });
+}
+
+/** Overlapping cancels of one orphan each hold a claim: the first to end does not release the other's. */
+export async function checkOverlappingCancelsKeepTheClaim(assert: AssertModule): Promise<void> {
+  await withServer(2, async (server, port) => {
+    const a = await connectRaw(port);
+    a.send(registration("A", 1, deadPid()));
+    const granted = await a.until("granted");
+    assert.ok(granted !== null);
+    const job = server.find(Number(granted.id));
+    assert.ok(job !== undefined);
+    a.send({ type: "started", commandPid: deadPid(), spawnedAt: Date.now(), mark: newMarker(port, job.id) });
+    a.close();
+    await until("A is detached", () => job.detached && job.mark !== undefined);
+    const first = server.cancel([job]);
+    const second = server.cancel([job]);
+    assert.strictEqual(job.cancelling, 2, "each cancel holds a claim");
+    await first;
+    await second;
+    assert.strictEqual(job.cancelling, 0, "and releases only its own");
+  });
+}
+
+/** An adopt that reports another marker than the record holds replaces it: the command carries what the client says. */
+export async function checkAdoptTakesTheReportedMark(assert: AssertModule): Promise<void> {
+  await withServer(2, async (server, port) => {
+    const requestA = registration("A", 1, process.pid);
+    const a = await connectRaw(port);
+    a.send(requestA);
+    const granted = await a.until("granted");
+    assert.ok(granted !== null);
+    const job = server.find(Number(granted.id));
+    assert.ok(job !== undefined);
+    const command = { commandPid: deadPid(), spawnedAt: Date.now() };
+    const stale = newMarker(port, job.id);
+    const reported = newMarker(port, job.id);
+    a.send({ type: "started", ...command, mark: stale });
+    a.close();
+    await until("A is detached", () => job.detached && job.mark === stale);
+    const back = await connectRaw(port);
+    back.send({ ...requestA, type: "adopt", id: job.id, ...command, mark: reported });
+    assert.strictEqual((await back.until("adopted"))?.id, job.id);
+    assert.strictEqual(job.mark, reported, "the marker the adopt reports replaces the stale one");
+    back.close();
   });
 }
 
@@ -543,6 +588,8 @@ export const JobServerChecks: Record<string, (assert: AssertModule) => Promise<v
   checkRecordsFollowTheJobs,
   checkObservationEpoch,
   checkObserverSparesCancelledOrphan,
+  checkOverlappingCancelsKeepTheClaim,
+  checkAdoptTakesTheReportedMark,
   checkCloseCommutes,
   checkFinalOutcomeStays,
   checkStartAndRestore,

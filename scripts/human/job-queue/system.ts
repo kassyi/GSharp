@@ -133,9 +133,13 @@ export class ProcessTable {
 
   /** Registers work that a stop started, so that `settled` waits for it. */
   static track(work: Promise<void>): Promise<void> {
-    ProcessTable.pending.add(work);
-    void work.then(() => ProcessTable.pending.delete(work));
-    return work;
+    // A stop that fails says so and is done: it never stays pending, so that a client that waits for it still exits
+    const entry = work.catch((error: unknown) =>
+      prefix(`a stop of the command did not finish: ${errorMessage(error)}`),
+    );
+    ProcessTable.pending.add(entry);
+    void entry.finally(() => ProcessTable.pending.delete(entry));
+    return entry;
   }
 
   /**
@@ -145,31 +149,44 @@ export class ProcessTable {
    * Unix: SIGTERM first, SIGKILL for what is left after KillGraceMs.
    */
   static killTree(pid: number | undefined, marker?: string): void {
-    if (pid === undefined || !Number.isInteger(pid) || pid <= 0) {
+    ProcessTable.killTrees(pid === undefined ? [] : [pid], marker);
+  }
+
+  /**
+   * killTree for several roots of one command: every root is stopped first (Unix: the SIGTERM of each process group),
+   * and only then one search for the marker, which leaves the members of every root's group to their grace.
+   */
+  static killTrees(pids: readonly number[], marker?: string): void {
+    const roots = pids.filter((pid) => Number.isInteger(pid) && pid > 0);
+    if (roots.length === 0) {
       return;
     }
     if (process.platform === "win32") {
-      spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { stdio: "ignore", windowsHide: true });
+      for (const pid of roots) {
+        spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { stdio: "ignore", windowsHide: true });
+      }
       if (marker !== undefined) {
         void ProcessTable.killMarked([marker]);
       }
       return;
     }
-    try {
-      process.kill(-pid, "SIGTERM");
-    } catch (error) {
-      if (errorCode(error) !== "ESRCH") {
-        prefix(`could not stop the command's process group ${pid}: ${errorMessage(error)}`);
+    for (const pid of roots) {
+      try {
+        process.kill(-pid, "SIGTERM");
+      } catch (error) {
+        if (errorCode(error) !== "ESRCH") {
+          prefix(`could not stop the command's process group ${pid}: ${errorMessage(error)}`);
+        }
       }
     }
     if (marker !== undefined) {
-      // Outside the group the SIGTERM did not reach them, and nothing waits for them: no grace
-      ProcessTable.killMarkedProcesses(findMarkedProcesses([marker]).filter((found) => found.pgid !== pid));
+      // Outside every root's group the SIGTERM did not reach them, and nothing waits for them: no grace
+      ProcessTable.killMarkedProcesses(findMarkedProcesses([marker]).filter((found) => !roots.includes(found.pgid)));
     }
     ProcessTable.track(
       new Promise<void>((resolve) => {
         setTimeout(() => {
-          ProcessTable.escalate(pid, marker);
+          ProcessTable.escalate(roots, marker);
           resolve();
         }, KillGraceMs);
       }),
@@ -202,15 +219,17 @@ export class ProcessTable {
   /** Resolves once every SIGKILL escalation and marker search that a stop started is done; a process that ends waits for it. */
   static async settled(): Promise<void> {
     while (ProcessTable.pending.size > 0) {
-      await Promise.all([...ProcessTable.pending]);
+      await Promise.allSettled([...ProcessTable.pending]);
     }
   }
 
-  /** Unix: after the grace, SIGKILL for the group that is still alive and for the marked processes left. */
-  private static escalate(pid: number, marker: string | undefined): void {
-    if (ProcessTable.isGroupAlive(pid)) {
-      prefix(`the command's process group ${pid} ignored SIGTERM for ${KillGraceMs} ms; sending SIGKILL`);
-      ProcessTable.signal(-pid, "SIGKILL");
+  /** Unix: after the grace, SIGKILL for the groups that are still alive and for the marked processes left. */
+  private static escalate(pids: readonly number[], marker: string | undefined): void {
+    for (const pid of pids) {
+      if (ProcessTable.isGroupAlive(pid)) {
+        prefix(`the command's process group ${pid} ignored SIGTERM for ${KillGraceMs} ms; sending SIGKILL`);
+        ProcessTable.signal(-pid, "SIGKILL");
+      }
     }
     if (marker !== undefined) {
       ProcessTable.killMarkedProcesses(findMarkedProcesses([marker]));

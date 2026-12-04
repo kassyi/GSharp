@@ -614,11 +614,11 @@ export class JobServer {
     const orphans = requested.filter((job) => job.connection === null && job.phase === "running");
     // Claimed before the first wait: the observer leaves a job that is being cancelled alone, so that it cannot end it
     // as lost (the dead client, the roots just killed) while the stop is still searching, and the outcome is "cancelled"
-    orphans.forEach((job) => (job.cancelling = true));
+    orphans.forEach((job) => (job.cancelling = (job.cancelling ?? 0) + 1));
     try {
       return await this.cancelClaimed(requested, orphans);
     } finally {
-      orphans.forEach((job) => (job.cancelling = false));
+      orphans.forEach((job) => (job.cancelling = (job.cancelling ?? 1) - 1));
     }
   }
 
@@ -630,7 +630,11 @@ export class JobServer {
     const sweep: string[] = [];
     orphans.forEach((job, index) => {
       const roots = live[index] ?? [];
-      roots.forEach((pid) => ProcessTable.killTree(pid, process.platform === "win32" ? undefined : job.mark));
+      if (process.platform === "win32") {
+        roots.forEach((pid) => ProcessTable.killTree(pid));
+      } else {
+        ProcessTable.killTrees(roots, job.mark); // every group first, then one search that spares their grace
+      }
       if (job.mark !== undefined && (process.platform === "win32" || roots.length === 0)) {
         sweep.push(job.mark);
       }

@@ -106,7 +106,7 @@ function rebind(
     job.commandPid = cmdPid;
     job.spawnedAt = numberField(message, "spawnedAt");
   }
-  job.mark ??= markField(message);
+  job.mark = markField(message) ?? job.mark; // the mark an adopt reports is what the command carries
   if (plan.to === "running" && job.phase !== "running") {
     // Its command runs: the grant was not saved before a crash, or a provisional end is taken back
     scheduler.detach(job);

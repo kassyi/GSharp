@@ -356,12 +356,12 @@ export function send(socket: Socket | null, message: ServerMessage | (ClientMess
   }
 }
 
-/** A number field of a received message, or the fallback when it is missing or not a finite number. */
 /** The marker a client reports for its command: a string newMarker could have made, else none (it reaches a shell). */
 export function markField(message: Incoming): string | undefined {
   return isMarker(message.mark) ? message.mark : undefined;
 }
 
+/** A number field of a received message, or the fallback when it is missing or not a finite number. */
 export function numberField(message: Incoming, name: string, fallback = 0): number {
   const value = Number(message[name]);
   return Number.isFinite(value) ? value : fallback;
