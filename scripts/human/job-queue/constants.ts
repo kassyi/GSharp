@@ -62,6 +62,32 @@ export const KeptOutcomes = 500; // the outcomes of ended jobs kept for --after 
 export const ClientGraceMs = 60 * 1000;
 
 export const JobVariable = "GSHARP_JOB_QUEUE_JOB";
+/**
+ * In the environment of every process of a queued command: `<scheduler port>:<job id>`. A cancel finds the processes
+ * that left the process tree (msys forks, WSL, setsid) by this exact entry (command-marker.ts).
+ */
+export const MarkVariable = "GSHARP_JOB_QUEUE_MARK";
+/**
+ * The markers of the jobs that enclose a run that queues a job inside another job's command (comma separated, nearest
+ * first), so that a stop of the outer job also finds the inner job's processes. The inner job's own stop never uses it.
+ */
+export const OuterMarksVariable = "GSHARP_JOB_QUEUE_OUTER_MARKS";
+/**
+ * Set by the client of a --gpu turn for gpu-lock.js: the marker of the turn, which the holder that runs the command
+ * inside the lock gives the command, so that a stop of the turn finds it. gpu-lock.js itself carries no MarkVariable and
+ * is never stopped by a search for it.
+ */
+export const TurnMarkVariable = "GSHARP_JOB_QUEUE_TURN_MARK";
+/**
+ * Set by the client of a --gpu turn for gpu-lock.js: the markers of the jobs around the turn (comma separated, as
+ * OuterMarksVariable), which gpu-lock.js must not carry as a marker (a stop of those jobs would kill it and leave its lock
+ * behind). The holder gives them to the command inside the lock as its OuterMarksVariable. No search matches this name.
+ */
+export const TurnOuterVariable = "GSHARP_JOB_QUEUE_TURN_OUTER";
+/** Unix: a command that ignores SIGTERM gets SIGKILL for its process group after this long. */
+export const KillGraceMs = 2000;
+/** The longest a search for marked processes may take in one step (Git Bash, one WSL distribution). */
+export const SweepTimeoutMs = 15000;
 export const InGpuLockVariable = "GSHARP_JOB_QUEUE_IN_GPU_LOCK";
 /**
  * The id of the --gpu run whose turn started gpu-lock.js: the GPU holder that its command registers names it, so that a

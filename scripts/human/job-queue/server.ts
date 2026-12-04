@@ -23,6 +23,7 @@ import { RunHistory } from "./history.ts";
 import {
   idField,
   keysField,
+  markField,
   memoryMbField,
   numberField,
   offloadField,
@@ -390,6 +391,7 @@ export class JobServer {
       pid: numberField(message, "pid"),
       commandPid: numberField(message, "commandPid"),
       spawnedAt: numberField(message, "spawnedAt"),
+      ...(markField(message) !== undefined ? { mark: markField(message) } : {}),
       cwd,
       // Resolved once by the client; an older client sends none, and its directory stands for its worktree
       worktree,
@@ -610,8 +612,36 @@ export class JobServer {
     // A GPU holder and the --gpu run whose turn started it are cancelled together (cancelTargets)
     requested = cancelTargets(requested, this.scheduler.running.concat(this.scheduler.waiting));
     const orphans = requested.filter((job) => job.connection === null && job.phase === "running");
+    // Claimed before the first wait: the observer leaves a job that is being cancelled alone, so that it cannot end it
+    // as lost (the dead client, the roots just killed) while the stop is still searching, and the outcome is "cancelled"
+    orphans.forEach((job) => (job.cancelling = (job.cancelling ?? 0) + 1));
+    try {
+      return await this.cancelClaimed(requested, orphans);
+    } finally {
+      orphans.forEach((job) => (job.cancelling = (job.cancelling ?? 1) - 1));
+    }
+  }
+
+  private async cancelClaimed(requested: ServerJob[], orphans: ServerJob[]): Promise<number[]> {
     const live = await commandProcesses(orphans);
-    orphans.forEach((_, index) => (live[index] ?? []).forEach(ProcessTable.killTree));
+    // The command's own processes, and the ones that left its tree, found by the marker its client reported (a string it
+    // recorded, never one it computes: a job that registered again under another id still carries the old one). Unix:
+    // the group gets its grace through killTree; Windows: one search for all the markers, which does not block the loop.
+    const sweep: string[] = [];
+    orphans.forEach((job, index) => {
+      const roots = live[index] ?? [];
+      if (process.platform === "win32") {
+        roots.forEach((pid) => ProcessTable.killTree(pid));
+      } else {
+        ProcessTable.killTrees(roots, job.mark); // every group first, then one search that spares their grace
+      }
+      if (job.mark !== undefined && (process.platform === "win32" || roots.length === 0)) {
+        sweep.push(job.mark);
+      }
+    });
+    if (sweep.length > 0) {
+      await ProcessTable.killMarked(sweep);
+    }
     // A job that ended meanwhile has no record; a provisional one has no command left to stop
     const jobs = requested.filter(
       (job) => this.records.get(job.id) === job && (job.phase === "running" || job.phase === "waiting"),
