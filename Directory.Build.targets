@@ -39,7 +39,7 @@
     <!-- Every copy of this SDK installation, version and setting is a folder whose name starts with this; a pointer
          elsewhere is not used -->
     <_GSharpCompilerCopyPrefix Condition="'$(_GSharpCompilerCopyRoot)' != ''">$(_GSharpCompilerCopyRoot)$(NETCoreSdkVersion)-$(_GSharpSdkRootKey)-gc$(GSharpCompilerServerConserveMemory)-</_GSharpCompilerCopyPrefix>
-    <_GSharpCompilerCopyDir Condition="'$(_GSharpCompilerCopyPointer)' != '' and Exists('$(_GSharpCompilerCopyPointer)')">$([System.IO.File]::ReadAllText('$(_GSharpCompilerCopyPointer)').Trim())</_GSharpCompilerCopyDir>
+    <_GSharpCompilerCopyDir Condition="'$(_GSharpCompilerCopyPointer)' != '' and $([System.IO.File]::Exists('$(_GSharpCompilerCopyPointer)'))">$([System.IO.File]::ReadAllText('$(_GSharpCompilerCopyPointer)').Trim())</_GSharpCompilerCopyDir>
     <_GSharpCompilerCopyValid Condition="'$(_GSharpCompilerCopyDir)' != '' and $(_GSharpCompilerCopyDir.StartsWith('$(_GSharpCompilerCopyPrefix)', System.StringComparison.OrdinalIgnoreCase)) and !$(_GSharpCompilerCopyDir.Contains('..')) and Exists('$(_GSharpCompilerCopyDir)Microsoft.Build.Tasks.CodeAnalysis.dll')">true</_GSharpCompilerCopyValid>
     <RoslynTasksAssembly Condition="'$(_GSharpCompilerCopyValid)' == 'true'">$(_GSharpCompilerCopyDir)Microsoft.Build.Tasks.CodeAnalysis.dll</RoslynTasksAssembly>
   </PropertyGroup>
@@ -54,7 +54,7 @@
     Condition="'$(GSharpCompilerCopy)' != 'false' and '$(MSBuildRuntimeType)' == 'Core' and '$(_GSharpCompilerCopyPointer)' != '' and '$(DesignTimeBuild)' != 'true' and '$(_GSharpCompilerCopyValid)' != 'true'">
     <!-- The pointer as it is now: another project of this build may have written it since this one was evaluated -->
     <PropertyGroup>
-      <_GSharpCurrentCopyDir Condition="Exists('$(_GSharpCompilerCopyPointer)')">$([System.IO.File]::ReadAllText('$(_GSharpCompilerCopyPointer)').Trim())</_GSharpCurrentCopyDir>
+      <_GSharpCurrentCopyDir Condition="$([System.IO.File]::Exists('$(_GSharpCompilerCopyPointer)'))">$([System.IO.File]::ReadAllText('$(_GSharpCompilerCopyPointer)').Trim())</_GSharpCurrentCopyDir>
       <_GSharpNeedsCopy Condition="!('$(_GSharpCurrentCopyDir)' != '' and $(_GSharpCurrentCopyDir.StartsWith('$(_GSharpCompilerCopyPrefix)', System.StringComparison.OrdinalIgnoreCase)) and !$(_GSharpCurrentCopyDir.Contains('..')) and Exists('$(_GSharpCurrentCopyDir)Microsoft.Build.Tasks.CodeAnalysis.dll'))">true</_GSharpNeedsCopy>
       <_GSharpSdkCompilerDir>$([System.IO.Path]::GetDirectoryName('$(RoslynTasksAssembly)'))</_GSharpSdkCompilerDir>
       <_GSharpSdkServerConfigPath>$(_GSharpSdkCompilerDir)/bincore/VBCSCompiler.runtimeconfig.json</_GSharpSdkServerConfigPath>
@@ -84,7 +84,7 @@
     </PropertyGroup>
     <!-- Read the pointer again: the copy wins only if no other copy was finished meanwhile -->
     <PropertyGroup Condition="'$(_GSharpCopyDone)' == 'true'">
-      <_GSharpLatestCopyDir Condition="Exists('$(_GSharpCompilerCopyPointer)')">$([System.IO.File]::ReadAllText('$(_GSharpCompilerCopyPointer)').Trim())</_GSharpLatestCopyDir>
+      <_GSharpLatestCopyDir Condition="$([System.IO.File]::Exists('$(_GSharpCompilerCopyPointer)'))">$([System.IO.File]::ReadAllText('$(_GSharpCompilerCopyPointer)').Trim())</_GSharpLatestCopyDir>
       <_GSharpCopyWins Condition="!('$(_GSharpLatestCopyDir)' != '' and $(_GSharpLatestCopyDir.StartsWith('$(_GSharpCompilerCopyPrefix)', System.StringComparison.OrdinalIgnoreCase)) and !$(_GSharpLatestCopyDir.Contains('..')) and Exists('$(_GSharpLatestCopyDir)Microsoft.Build.Tasks.CodeAnalysis.dll'))">true</_GSharpCopyWins>
     </PropertyGroup>
     <!-- The pointer is replaced by a rename, never rewritten in place, so a reader sees no pointer or a whole one -->
