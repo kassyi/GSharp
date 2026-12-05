@@ -116,10 +116,7 @@ public static void WarmupFunctionPointerOutVarKernel() => global::Kassyi.GSharp.
 public static unsafe void LaunchOutVarKernel(global::System.Int32[] output, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SharedMemoryOutKernels.OutVarKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("SharedMemoryOutKernels.OutVarKernel", "it reaches SharedMemory<T>, and the C# execution runs one GPU thread at a time");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SharedMemoryOutKernels.OutVarKernel", "it reaches SharedMemory<T>, and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryOutKernels.__gsharp_hfunc_OutVarKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryOutKernels.s_errorSites);
@@ -181,17 +178,9 @@ if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.In
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchOutVarKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy output, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (output.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("output", output.Length, "The array length must not be negative.");
-}
-if (output.Data == global::System.IntPtr.Zero && output.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "output");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(output, "output");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SharedMemoryOutKernels.OutVarKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("SharedMemoryOutKernels.OutVarKernel", "LaunchOutVarKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutVarKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SharedMemoryOutKernels.OutVarKernel", "LaunchOutVarKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutVarKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryOutKernels.__gsharp_hfunc_OutVarKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryOutKernels.s_errorSites);
@@ -242,10 +231,7 @@ public static void WarmupFunctionPointerOutTypedKernel() => global::Kassyi.GShar
 public static unsafe void LaunchOutTypedKernel(global::System.Int32[] output, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SharedMemoryOutKernels.OutTypedKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("SharedMemoryOutKernels.OutTypedKernel", "it reaches SharedMemory<T>, and the C# execution runs one GPU thread at a time");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SharedMemoryOutKernels.OutTypedKernel", "it reaches SharedMemory<T>, and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryOutKernels.__gsharp_hfunc_OutTypedKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryOutKernels.s_errorSites);
@@ -307,17 +293,9 @@ if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.In
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchOutTypedKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy output, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (output.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("output", output.Length, "The array length must not be negative.");
-}
-if (output.Data == global::System.IntPtr.Zero && output.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "output");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(output, "output");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SharedMemoryOutKernels.OutTypedKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("SharedMemoryOutKernels.OutTypedKernel", "LaunchOutTypedKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutTypedKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SharedMemoryOutKernels.OutTypedKernel", "LaunchOutTypedKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutTypedKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryOutKernels.__gsharp_hfunc_OutTypedKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryOutKernels.s_errorSites);
@@ -368,10 +346,7 @@ public static void WarmupFunctionPointerOutDiscardKernel() => global::Kassyi.GSh
 public static unsafe void LaunchOutDiscardKernel(global::System.Int32[] output, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SharedMemoryOutKernels.OutDiscardKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("SharedMemoryOutKernels.OutDiscardKernel", "it reaches SharedMemory<T>, and the C# execution runs one GPU thread at a time");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SharedMemoryOutKernels.OutDiscardKernel", "it reaches SharedMemory<T>, and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryOutKernels.__gsharp_hfunc_OutDiscardKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryOutKernels.s_errorSites);
@@ -433,17 +408,9 @@ if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.In
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchOutDiscardKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy output, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (output.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("output", output.Length, "The array length must not be negative.");
-}
-if (output.Data == global::System.IntPtr.Zero && output.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "output");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(output, "output");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SharedMemoryOutKernels.OutDiscardKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("SharedMemoryOutKernels.OutDiscardKernel", "LaunchOutDiscardKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutDiscardKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SharedMemoryOutKernels.OutDiscardKernel", "LaunchOutDiscardKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutDiscardKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryOutKernels.__gsharp_hfunc_OutDiscardKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryOutKernels.s_errorSites);

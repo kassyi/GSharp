@@ -5,9 +5,6 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 /// <summary>Generates host-side C# wrapper classes that load and invoke GPU kernels.</summary>
 internal static class WrapperEmitter
 {
-    private const string NegativeLengthMessage = "The array length must not be negative.";
-    private const string InconsistentProxyMessage = "A null array has no elements, so its length must be 0.";
-
     // CS0162 = Lowered state machines emit statements or 'goto case' transitions immediately after unconditional throw or goto
     // CS0164 = Lowered state machines preserve user labels (e.g. sync:) or synthesized branch targets (__gsharp_sg_next_<n>) that no jump targets
     // CS0219 = Lowered state machines declare locals (e.g. int unused = 0) that are assigned but never read
@@ -156,6 +153,11 @@ internal static class WrapperEmitter
         string moduleName)
     {
         WriteErrorSiteTableField(writer, model.ErrorSites);
+        if (!config.IsCuda && model.Kernels.AsStackEnumerable().Any(static kernel => kernel.HasLaunchers))
+        {
+            CpuHostLaunchEmitter.WriteModulePathField(writer, moduleName);
+        }
+
         writer.AppendGeneratedCodeAttributes();
         var aotContexts = GeneratedMemberAccessibility.ToKeyword(model.AotContextsAccessibility);
         writer.AppendLine($"{aotContexts} static partial class {AotHostNames.AotContextsClassName}");
@@ -191,7 +193,7 @@ internal static class WrapperEmitter
             }
             else
             {
-                CpuHostLaunchEmitter.WriteKernelMembers(writer, kernel, accessibilities, moduleName,
+                CpuHostLaunchEmitter.WriteKernelMembers(writer, kernel, accessibilities,
                     config.TargetLimits, config.ManagedBarrierModel);
             }
         }
@@ -389,8 +391,9 @@ internal static class WrapperEmitter
     private static string Literal(string value) => SymbolDisplay.FormatLiteral(value, quote: true);
 
     /// <summary>
-    /// Emits the checks of the <c>GSharpArrayProxy</c> arguments of the <c>Launch{Kernel}Ptr</c> launcher: a proxy with
-    /// a negative length, or with no data and a length other than 0, describes no array and is rejected. Any other
+    /// Emits the checks of the <c>GSharpArrayProxy</c> arguments of the <c>Launch{Kernel}Ptr</c> launcher, one
+    /// <c>GSharpArrayProxy.ThrowIfInvalid</c> call each: a proxy with a negative length, or with no data and a length
+    /// other than 0, describes no array and is rejected. Any other
     /// proxy is passed as it is: <c>Data == 0</c> is a null array, and an empty array has a non-null <c>Data</c>
     /// (<c>GSharpArrayProxy.EmptyArrayData</c>). One proxy variable passed for two <c>ref</c> / <c>out</c> array
     /// parameters of different types is rejected as well (<see cref="ArrayReferenceWriteBack.WritePointerProxyAliasChecks"/>).
@@ -405,29 +408,7 @@ internal static class WrapperEmitter
             }
 
             var proxy = PointerLaunchPlan.GetProxyExpression(shape);
-            writer.Append("if ");
-            using (writer.Parentheses())
-            {
-                writer.Append($"{proxy}.Length < 0");
-            }
-
-            using (writer.Scope())
-            {
-                writer.Append($"throw new {HostTypeNames.ArgumentOutOfRangeException}({Literal(shape.Name)}, ");
-                writer.AppendLine($"{proxy}.Length, \"{NegativeLengthMessage}\");");
-            }
-
-            writer.Append("if ");
-            using (writer.Parentheses())
-            {
-                writer.Append($"{proxy}.Data == {HostTypeNames.IntPtr}.Zero && {proxy}.Length != 0");
-            }
-
-            using (writer.Scope())
-            {
-                writer.Append($"throw new {HostTypeNames.ArgumentException}(\"{InconsistentProxyMessage}\", ");
-                writer.AppendLine($"{Literal(shape.Name)});");
-            }
+            writer.AppendLine($"{HostTypeNames.ArrayProxy}.ThrowIfInvalid({proxy}, {Literal(shape.Name)});");
         }
 
         ArrayReferenceWriteBack.WritePointerProxyAliasChecks(writer, kernel);

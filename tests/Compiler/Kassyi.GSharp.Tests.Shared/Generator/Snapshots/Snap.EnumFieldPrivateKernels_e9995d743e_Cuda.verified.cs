@@ -610,10 +610,7 @@ __gsharp_device_arrays.Free(hStream);
 private static unsafe void LaunchReadPrivateEnumFieldsKernelPtr(global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateKernels.AotContexts.EnumFieldPrivateJob job, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "EnumFieldPrivateKernels.ReadPrivateEnumFieldsKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("EnumFieldPrivateKernels.ReadPrivateEnumFieldsKernel", "LaunchReadPrivateEnumFieldsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadPrivateEnumFieldsKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("EnumFieldPrivateKernels.ReadPrivateEnumFieldsKernel", "LaunchReadPrivateEnumFieldsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadPrivateEnumFieldsKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateKernels.__gsharp_hfunc_ReadPrivateEnumFieldsKernel.Resolve();
@@ -818,10 +815,7 @@ __gsharp_alias_held?.Free();
 public static unsafe void LaunchWritePrivateEnumFieldsKernelPtr(global::System.IntPtr job, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "EnumFieldPrivateKernels.WritePrivateEnumFieldsKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("EnumFieldPrivateKernels.WritePrivateEnumFieldsKernel", "LaunchWritePrivateEnumFieldsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchWritePrivateEnumFieldsKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("EnumFieldPrivateKernels.WritePrivateEnumFieldsKernel", "LaunchWritePrivateEnumFieldsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchWritePrivateEnumFieldsKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateKernels.__gsharp_hfunc_WritePrivateEnumFieldsKernel.Resolve();
@@ -957,17 +951,9 @@ if (__gsharp_d_1 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.In
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 private static unsafe void LaunchReadPrivateEnumBlockKernelPtr(global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateKernels.AotContexts.EnumFieldPrivateBlock block, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy result, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (result.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("result", result.Length, "The array length must not be negative.");
-}
-if (result.Data == global::System.IntPtr.Zero && result.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "result");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(result, "result");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "EnumFieldPrivateKernels.ReadPrivateEnumBlockKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("EnumFieldPrivateKernels.ReadPrivateEnumBlockKernel", "LaunchReadPrivateEnumBlockKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadPrivateEnumBlockKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("EnumFieldPrivateKernels.ReadPrivateEnumBlockKernel", "LaunchReadPrivateEnumBlockKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadPrivateEnumBlockKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateKernels.__gsharp_hfunc_ReadPrivateEnumBlockKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateKernels.s_errorSites);
@@ -1142,23 +1128,10 @@ if (__gsharp_d_1 != global::System.IntPtr.Zero && __gsharp_d_1 != __gsharp_d_0) 
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchReadPrivateEnumArrayKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy blocks, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy result, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (blocks.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("blocks", blocks.Length, "The array length must not be negative.");
-}
-if (blocks.Data == global::System.IntPtr.Zero && blocks.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "blocks");
-}
-if (result.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("result", result.Length, "The array length must not be negative.");
-}
-if (result.Data == global::System.IntPtr.Zero && result.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "result");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(blocks, "blocks");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(result, "result");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "EnumFieldPrivateKernels.ReadPrivateEnumArrayKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("EnumFieldPrivateKernels.ReadPrivateEnumArrayKernel", "LaunchReadPrivateEnumArrayKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadPrivateEnumArrayKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("EnumFieldPrivateKernels.ReadPrivateEnumArrayKernel", "LaunchReadPrivateEnumArrayKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadPrivateEnumArrayKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateKernels.__gsharp_hfunc_ReadPrivateEnumArrayKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateKernels.s_errorSites);
@@ -1274,10 +1247,7 @@ __gsharp_device_arrays.Free(hStream);
 private static unsafe void LaunchReadPrivateEnumExplicitKernelPtr(global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateKernels.AotContexts.EnumFieldPrivateExplicit value, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "EnumFieldPrivateKernels.ReadPrivateEnumExplicitKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("EnumFieldPrivateKernels.ReadPrivateEnumExplicitKernel", "LaunchReadPrivateEnumExplicitKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadPrivateEnumExplicitKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("EnumFieldPrivateKernels.ReadPrivateEnumExplicitKernel", "LaunchReadPrivateEnumExplicitKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadPrivateEnumExplicitKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateKernels.__gsharp_hfunc_ReadPrivateEnumExplicitKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateKernels.s_errorSites);
@@ -1406,10 +1376,7 @@ __gsharp_device_arrays.Free(hStream);
 private static unsafe void LaunchReadPrivateEnumNestedKernelPtr(global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateKernels.AotContexts.EnumFieldPrivateOuter outer, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "EnumFieldPrivateKernels.ReadPrivateEnumNestedKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("EnumFieldPrivateKernels.ReadPrivateEnumNestedKernel", "LaunchReadPrivateEnumNestedKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadPrivateEnumNestedKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("EnumFieldPrivateKernels.ReadPrivateEnumNestedKernel", "LaunchReadPrivateEnumNestedKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadPrivateEnumNestedKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateKernels.__gsharp_hfunc_ReadPrivateEnumNestedKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateKernels.s_errorSites);

@@ -1813,23 +1813,10 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchFieldAndSliceKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffDeepBag bag, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.FieldAndSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.FieldAndSliceKernel", "LaunchFieldAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchFieldAndSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.FieldAndSliceKernel", "LaunchFieldAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchFieldAndSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_FieldAndSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -2173,29 +2160,11 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchElementFieldAndSliceKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy bags, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (bags.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("bags", bags.Length, "The array length must not be negative.");
-}
-if (bags.Data == global::System.IntPtr.Zero && bags.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "bags");
-}
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(bags, "bags");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.ElementFieldAndSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.ElementFieldAndSliceKernel", "LaunchElementFieldAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchElementFieldAndSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.ElementFieldAndSliceKernel", "LaunchElementFieldAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchElementFieldAndSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_ElementFieldAndSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -2497,23 +2466,10 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchRefFieldAndReadOnlySliceKernelPtr(global::System.IntPtr bag, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.RefFieldAndReadOnlySliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.RefFieldAndReadOnlySliceKernel", "LaunchRefFieldAndReadOnlySliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRefFieldAndReadOnlySliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.RefFieldAndReadOnlySliceKernel", "LaunchRefFieldAndReadOnlySliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRefFieldAndReadOnlySliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_RefFieldAndReadOnlySliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -2831,29 +2787,11 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchInFieldAndInSliceKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy bags, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (bags.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("bags", bags.Length, "The array length must not be negative.");
-}
-if (bags.Data == global::System.IntPtr.Zero && bags.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "bags");
-}
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(bags, "bags");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.InFieldAndInSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.InFieldAndInSliceKernel", "LaunchInFieldAndInSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInFieldAndInSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.InFieldAndInSliceKernel", "LaunchInFieldAndInSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInFieldAndInSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_InFieldAndInSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -3159,23 +3097,10 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchConvertedFieldAndSliceKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffPaddedHolder holder, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.ConvertedFieldAndSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.ConvertedFieldAndSliceKernel", "LaunchConvertedFieldAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchConvertedFieldAndSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.ConvertedFieldAndSliceKernel", "LaunchConvertedFieldAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchConvertedFieldAndSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_ConvertedFieldAndSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -3512,23 +3437,10 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchInStructAndSliceKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffDeepBag bag, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.InStructAndSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.InStructAndSliceKernel", "LaunchInStructAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInStructAndSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.InStructAndSliceKernel", "LaunchInStructAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInStructAndSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_InStructAndSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -3778,23 +3690,10 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchNullableStructAndSliceKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.__gsharp_nullable_of_DiffDeepBag bag, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.NullableStructAndSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.NullableStructAndSliceKernel", "LaunchNullableStructAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNullableStructAndSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.NullableStructAndSliceKernel", "LaunchNullableStructAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNullableStructAndSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_NullableStructAndSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -4093,23 +3992,10 @@ __gsharp_aliases?.FreeDevice(hStream);
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchOutStructAndSliceKernelPtr(global::System.IntPtr bag, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.OutStructAndSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.OutStructAndSliceKernel", "LaunchOutStructAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutStructAndSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.OutStructAndSliceKernel", "LaunchOutStructAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutStructAndSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_OutStructAndSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -4462,23 +4348,10 @@ __gsharp_aliases?.FreeDevice(hStream);
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchOutConvertedStructAndSliceKernelPtr(global::System.IntPtr holder, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.OutConvertedStructAndSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.OutConvertedStructAndSliceKernel", "LaunchOutConvertedStructAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutConvertedStructAndSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.OutConvertedStructAndSliceKernel", "LaunchOutConvertedStructAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutConvertedStructAndSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_OutConvertedStructAndSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -4802,29 +4675,11 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchReadOnlySpanElementsAndSliceKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy bags, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (bags.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("bags", bags.Length, "The array length must not be negative.");
-}
-if (bags.Data == global::System.IntPtr.Zero && bags.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "bags");
-}
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(bags, "bags");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.ReadOnlySpanElementsAndSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.ReadOnlySpanElementsAndSliceKernel", "LaunchReadOnlySpanElementsAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadOnlySpanElementsAndSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.ReadOnlySpanElementsAndSliceKernel", "LaunchReadOnlySpanElementsAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadOnlySpanElementsAndSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_ReadOnlySpanElementsAndSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -5150,29 +5005,11 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchImmutableArrayElementsAndSliceKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy bags, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (bags.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("bags", bags.Length, "The array length must not be negative.");
-}
-if (bags.Data == global::System.IntPtr.Zero && bags.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "bags");
-}
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(bags, "bags");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.ImmutableArrayElementsAndSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.ImmutableArrayElementsAndSliceKernel", "LaunchImmutableArrayElementsAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchImmutableArrayElementsAndSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.ImmutableArrayElementsAndSliceKernel", "LaunchImmutableArrayElementsAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchImmutableArrayElementsAndSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_ImmutableArrayElementsAndSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -5498,29 +5335,11 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchReadOnlyMemoryElementsAndSliceKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy bags, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (bags.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("bags", bags.Length, "The array length must not be negative.");
-}
-if (bags.Data == global::System.IntPtr.Zero && bags.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "bags");
-}
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(bags, "bags");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.ReadOnlyMemoryElementsAndSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.ReadOnlyMemoryElementsAndSliceKernel", "LaunchReadOnlyMemoryElementsAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadOnlyMemoryElementsAndSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.ReadOnlyMemoryElementsAndSliceKernel", "LaunchReadOnlyMemoryElementsAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadOnlyMemoryElementsAndSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_ReadOnlyMemoryElementsAndSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -5771,23 +5590,10 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchMemoryFieldAndSliceKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffMemoryBag bag, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.MemoryFieldAndSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.MemoryFieldAndSliceKernel", "LaunchMemoryFieldAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchMemoryFieldAndSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.MemoryFieldAndSliceKernel", "LaunchMemoryFieldAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchMemoryFieldAndSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_MemoryFieldAndSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -6034,23 +5840,10 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchSegmentFieldAndSliceKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffSegmentBag bag, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.SegmentFieldAndSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.SegmentFieldAndSliceKernel", "LaunchSegmentFieldAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSegmentFieldAndSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.SegmentFieldAndSliceKernel", "LaunchSegmentFieldAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSegmentFieldAndSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_SegmentFieldAndSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -6295,23 +6088,10 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchReadOnlyMemoryFieldAndSliceKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffReadOnlyMemoryBag bag, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.ReadOnlyMemoryFieldAndSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.ReadOnlyMemoryFieldAndSliceKernel", "LaunchReadOnlyMemoryFieldAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadOnlyMemoryFieldAndSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.ReadOnlyMemoryFieldAndSliceKernel", "LaunchReadOnlyMemoryFieldAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadOnlyMemoryFieldAndSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_ReadOnlyMemoryFieldAndSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -6599,29 +6379,11 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchImmutableArrayFieldAndReadOnlySliceKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffImmutableArrayBag bag, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy writer, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (writer.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("writer", writer.Length, "The array length must not be negative.");
-}
-if (writer.Data == global::System.IntPtr.Zero && writer.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "writer");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(writer, "writer");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.ImmutableArrayFieldAndReadOnlySliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.ImmutableArrayFieldAndReadOnlySliceKernel", "LaunchImmutableArrayFieldAndReadOnlySliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchImmutableArrayFieldAndReadOnlySliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.ImmutableArrayFieldAndReadOnlySliceKernel", "LaunchImmutableArrayFieldAndReadOnlySliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchImmutableArrayFieldAndReadOnlySliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_ImmutableArrayFieldAndReadOnlySliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -6822,17 +6584,9 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchTwoMemoryFieldsKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffTwoMemoryViews h, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.TwoMemoryFieldsKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.TwoMemoryFieldsKernel", "LaunchTwoMemoryFieldsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchTwoMemoryFieldsKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.TwoMemoryFieldsKernel", "LaunchTwoMemoryFieldsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchTwoMemoryFieldsKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_TwoMemoryFieldsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -6968,10 +6722,7 @@ __gsharp_alias_held?.Free();
 public static unsafe void LaunchStructWithTwoViewsAloneKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffTwoMemoryViews h, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.StructWithTwoViewsAloneKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.StructWithTwoViewsAloneKernel", "LaunchStructWithTwoViewsAloneKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchStructWithTwoViewsAloneKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.StructWithTwoViewsAloneKernel", "LaunchStructWithTwoViewsAloneKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchStructWithTwoViewsAloneKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_StructWithTwoViewsAloneKernel.Resolve();
@@ -7175,17 +6926,9 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchArrayFieldAndMemoryFieldKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffDeepBag bag, global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffMemoryBag view, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.ArrayFieldAndMemoryFieldKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.ArrayFieldAndMemoryFieldKernel", "LaunchArrayFieldAndMemoryFieldKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchArrayFieldAndMemoryFieldKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.ArrayFieldAndMemoryFieldKernel", "LaunchArrayFieldAndMemoryFieldKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchArrayFieldAndMemoryFieldKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_ArrayFieldAndMemoryFieldKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -7424,23 +7167,10 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchMemoryFieldAndMemoryArgumentKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffMemoryBag bag, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy whole, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (whole.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("whole", whole.Length, "The array length must not be negative.");
-}
-if (whole.Data == global::System.IntPtr.Zero && whole.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "whole");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(whole, "whole");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.MemoryFieldAndMemoryArgumentKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.MemoryFieldAndMemoryArgumentKernel", "LaunchMemoryFieldAndMemoryArgumentKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchMemoryFieldAndMemoryArgumentKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.MemoryFieldAndMemoryArgumentKernel", "LaunchMemoryFieldAndMemoryArgumentKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchMemoryFieldAndMemoryArgumentKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_MemoryFieldAndMemoryArgumentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -7687,23 +7417,10 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchMemoryFieldAndWholeArrayKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffMemoryBag bag, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy whole, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (whole.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("whole", whole.Length, "The array length must not be negative.");
-}
-if (whole.Data == global::System.IntPtr.Zero && whole.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "whole");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(whole, "whole");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.MemoryFieldAndWholeArrayKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.MemoryFieldAndWholeArrayKernel", "LaunchMemoryFieldAndWholeArrayKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchMemoryFieldAndWholeArrayKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.MemoryFieldAndWholeArrayKernel", "LaunchMemoryFieldAndWholeArrayKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchMemoryFieldAndWholeArrayKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_MemoryFieldAndWholeArrayKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -8047,29 +7764,11 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchElementMemoryFieldAndSliceKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy bags, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (bags.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("bags", bags.Length, "The array length must not be negative.");
-}
-if (bags.Data == global::System.IntPtr.Zero && bags.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "bags");
-}
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(bags, "bags");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.ElementMemoryFieldAndSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.ElementMemoryFieldAndSliceKernel", "LaunchElementMemoryFieldAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchElementMemoryFieldAndSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.ElementMemoryFieldAndSliceKernel", "LaunchElementMemoryFieldAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchElementMemoryFieldAndSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_ElementMemoryFieldAndSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -8391,29 +8090,11 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchInElementMemoryFieldAndInSliceKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy bags, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (bags.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("bags", bags.Length, "The array length must not be negative.");
-}
-if (bags.Data == global::System.IntPtr.Zero && bags.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "bags");
-}
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(bags, "bags");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.InElementMemoryFieldAndInSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.InElementMemoryFieldAndInSliceKernel", "LaunchInElementMemoryFieldAndInSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInElementMemoryFieldAndInSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.InElementMemoryFieldAndInSliceKernel", "LaunchInElementMemoryFieldAndInSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInElementMemoryFieldAndInSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_InElementMemoryFieldAndInSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -8665,23 +8346,10 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchNullableMemoryFieldAndSliceKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffNullableMemoryBag bag, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.NullableMemoryFieldAndSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.NullableMemoryFieldAndSliceKernel", "LaunchNullableMemoryFieldAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNullableMemoryFieldAndSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.NullableMemoryFieldAndSliceKernel", "LaunchNullableMemoryFieldAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNullableMemoryFieldAndSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_NullableMemoryFieldAndSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -8941,23 +8609,10 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchNestedMemoryFieldAndSliceKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffNestedMemoryBag outer, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.NestedMemoryFieldAndSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.NestedMemoryFieldAndSliceKernel", "LaunchNestedMemoryFieldAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNestedMemoryFieldAndSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.NestedMemoryFieldAndSliceKernel", "LaunchNestedMemoryFieldAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNestedMemoryFieldAndSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_NestedMemoryFieldAndSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -9152,17 +8807,9 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchTwoMemoryFieldsSeparateHalvesKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffTwoMemoryViews h, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.TwoMemoryFieldsSeparateHalvesKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.TwoMemoryFieldsSeparateHalvesKernel", "LaunchTwoMemoryFieldsSeparateHalvesKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchTwoMemoryFieldsSeparateHalvesKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.TwoMemoryFieldsSeparateHalvesKernel", "LaunchTwoMemoryFieldsSeparateHalvesKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchTwoMemoryFieldsSeparateHalvesKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_TwoMemoryFieldsSeparateHalvesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -9404,23 +9051,10 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchThreeViewsChainedKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffTwoMemoryViews h, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy bridge, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (bridge.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("bridge", bridge.Length, "The array length must not be negative.");
-}
-if (bridge.Data == global::System.IntPtr.Zero && bridge.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "bridge");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(bridge, "bridge");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.ThreeViewsChainedKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.ThreeViewsChainedKernel", "LaunchThreeViewsChainedKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchThreeViewsChainedKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.ThreeViewsChainedKernel", "LaunchThreeViewsChainedKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchThreeViewsChainedKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_ThreeViewsChainedKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -9694,23 +9328,10 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchInElementsWithIdenticalMemoryKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy bags, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (bags.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("bags", bags.Length, "The array length must not be negative.");
-}
-if (bags.Data == global::System.IntPtr.Zero && bags.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "bags");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(bags, "bags");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.InElementsWithIdenticalMemoryKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.InElementsWithIdenticalMemoryKernel", "LaunchInElementsWithIdenticalMemoryKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInElementsWithIdenticalMemoryKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.InElementsWithIdenticalMemoryKernel", "LaunchInElementsWithIdenticalMemoryKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInElementsWithIdenticalMemoryKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_InElementsWithIdenticalMemoryKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -10082,29 +9703,11 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchInShortMemoryFieldAndInIntSegmentKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy mems, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy segs, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (mems.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("mems", mems.Length, "The array length must not be negative.");
-}
-if (mems.Data == global::System.IntPtr.Zero && mems.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "mems");
-}
-if (segs.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("segs", segs.Length, "The array length must not be negative.");
-}
-if (segs.Data == global::System.IntPtr.Zero && segs.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "segs");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(mems, "mems");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(segs, "segs");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.InShortMemoryFieldAndInIntSegmentKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.InShortMemoryFieldAndInIntSegmentKernel", "LaunchInShortMemoryFieldAndInIntSegmentKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInShortMemoryFieldAndInIntSegmentKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.InShortMemoryFieldAndInIntSegmentKernel", "LaunchInShortMemoryFieldAndInIntSegmentKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInShortMemoryFieldAndInIntSegmentKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_InShortMemoryFieldAndInIntSegmentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -10426,29 +10029,11 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchInShortMemoryFieldAndInIntArrayCandidateKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy mems, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy whole, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (mems.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("mems", mems.Length, "The array length must not be negative.");
-}
-if (mems.Data == global::System.IntPtr.Zero && mems.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "mems");
-}
-if (whole.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("whole", whole.Length, "The array length must not be negative.");
-}
-if (whole.Data == global::System.IntPtr.Zero && whole.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "whole");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(mems, "mems");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(whole, "whole");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.InShortMemoryFieldAndInIntArrayCandidateKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.InShortMemoryFieldAndInIntArrayCandidateKernel", "LaunchInShortMemoryFieldAndInIntArrayCandidateKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInShortMemoryFieldAndInIntArrayCandidateKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.InShortMemoryFieldAndInIntArrayCandidateKernel", "LaunchInShortMemoryFieldAndInIntArrayCandidateKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInShortMemoryFieldAndInIntArrayCandidateKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_InShortMemoryFieldAndInIntArrayCandidateKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -10826,29 +10411,11 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchInImmutableFieldAndInShortMemoryFieldKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy mems, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy imms, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (mems.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("mems", mems.Length, "The array length must not be negative.");
-}
-if (mems.Data == global::System.IntPtr.Zero && mems.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "mems");
-}
-if (imms.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("imms", imms.Length, "The array length must not be negative.");
-}
-if (imms.Data == global::System.IntPtr.Zero && imms.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "imms");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(mems, "mems");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(imms, "imms");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.InImmutableFieldAndInShortMemoryFieldKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.InImmutableFieldAndInShortMemoryFieldKernel", "LaunchInImmutableFieldAndInShortMemoryFieldKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInImmutableFieldAndInShortMemoryFieldKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.InImmutableFieldAndInShortMemoryFieldKernel", "LaunchInImmutableFieldAndInShortMemoryFieldKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInImmutableFieldAndInShortMemoryFieldKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_InImmutableFieldAndInShortMemoryFieldKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -11183,29 +10750,11 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchInReadOnlyMemoryOfBagsAndInSliceKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy holders, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (holders.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("holders", holders.Length, "The array length must not be negative.");
-}
-if (holders.Data == global::System.IntPtr.Zero && holders.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "holders");
-}
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(holders, "holders");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.InReadOnlyMemoryOfBagsAndInSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.InReadOnlyMemoryOfBagsAndInSliceKernel", "LaunchInReadOnlyMemoryOfBagsAndInSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInReadOnlyMemoryOfBagsAndInSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.InReadOnlyMemoryOfBagsAndInSliceKernel", "LaunchInReadOnlyMemoryOfBagsAndInSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInReadOnlyMemoryOfBagsAndInSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_InReadOnlyMemoryOfBagsAndInSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -11540,29 +11089,11 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchInImmutableArrayOfBagsAndInSliceKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy holders, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (holders.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("holders", holders.Length, "The array length must not be negative.");
-}
-if (holders.Data == global::System.IntPtr.Zero && holders.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "holders");
-}
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(holders, "holders");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.InImmutableArrayOfBagsAndInSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.InImmutableArrayOfBagsAndInSliceKernel", "LaunchInImmutableArrayOfBagsAndInSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInImmutableArrayOfBagsAndInSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.InImmutableArrayOfBagsAndInSliceKernel", "LaunchInImmutableArrayOfBagsAndInSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInImmutableArrayOfBagsAndInSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_InImmutableArrayOfBagsAndInSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -11820,17 +11351,9 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchConvertedMemoryFieldAndSliceKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffPaddedMemoryHolder holder, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.ConvertedMemoryFieldAndSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.ConvertedMemoryFieldAndSliceKernel", "LaunchConvertedMemoryFieldAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchConvertedMemoryFieldAndSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.ConvertedMemoryFieldAndSliceKernel", "LaunchConvertedMemoryFieldAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchConvertedMemoryFieldAndSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_ConvertedMemoryFieldAndSliceKernel.Resolve();
@@ -12100,17 +11623,9 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchConvertedFieldAndRefElementKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffPaddedHolder holder, global::System.IntPtr element, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.ConvertedFieldAndRefElementKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.ConvertedFieldAndRefElementKernel", "LaunchConvertedFieldAndRefElementKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchConvertedFieldAndRefElementKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.ConvertedFieldAndRefElementKernel", "LaunchConvertedFieldAndRefElementKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchConvertedFieldAndRefElementKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_ConvertedFieldAndRefElementKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -12473,29 +11988,11 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchInConvertedFieldAndInSliceKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy holders, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (holders.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("holders", holders.Length, "The array length must not be negative.");
-}
-if (holders.Data == global::System.IntPtr.Zero && holders.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "holders");
-}
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(holders, "holders");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.InConvertedFieldAndInSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.InConvertedFieldAndInSliceKernel", "LaunchInConvertedFieldAndInSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInConvertedFieldAndInSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.InConvertedFieldAndInSliceKernel", "LaunchInConvertedFieldAndInSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInConvertedFieldAndInSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_InConvertedFieldAndInSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -12866,29 +12363,11 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchInConvertedMemoryFieldAndInSliceKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy holders, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (holders.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("holders", holders.Length, "The array length must not be negative.");
-}
-if (holders.Data == global::System.IntPtr.Zero && holders.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "holders");
-}
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(holders, "holders");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.InConvertedMemoryFieldAndInSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.InConvertedMemoryFieldAndInSliceKernel", "LaunchInConvertedMemoryFieldAndInSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInConvertedMemoryFieldAndInSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.InConvertedMemoryFieldAndInSliceKernel", "LaunchInConvertedMemoryFieldAndInSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInConvertedMemoryFieldAndInSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_InConvertedMemoryFieldAndInSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -13136,23 +12615,10 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchVector2MemoryFieldAndSkewedSliceKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffVector2MemoryBag bag, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.Vector2MemoryFieldAndSkewedSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.Vector2MemoryFieldAndSkewedSliceKernel", "LaunchVector2MemoryFieldAndSkewedSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchVector2MemoryFieldAndSkewedSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.Vector2MemoryFieldAndSkewedSliceKernel", "LaunchVector2MemoryFieldAndSkewedSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchVector2MemoryFieldAndSkewedSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_Vector2MemoryFieldAndSkewedSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);
@@ -13396,23 +12862,10 @@ __gsharp_alias_held?.Free();
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchVector2ArrayFieldAndSkewedSliceKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.DiffVector2ArrayBag bag, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy slice, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (slice.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("slice", slice.Length, "The array length must not be negative.");
-}
-if (slice.Data == global::System.IntPtr.Zero && slice.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "slice");
-}
-if (observed.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("observed", observed.Length, "The array length must not be negative.");
-}
-if (observed.Data == global::System.IntPtr.Zero && observed.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "observed");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(observed, "observed");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "MarshalingFieldOverlapDifferentialKernels.Vector2ArrayFieldAndSkewedSliceKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("MarshalingFieldOverlapDifferentialKernels.Vector2ArrayFieldAndSkewedSliceKernel", "LaunchVector2ArrayFieldAndSkewedSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchVector2ArrayFieldAndSkewedSliceKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MarshalingFieldOverlapDifferentialKernels.Vector2ArrayFieldAndSkewedSliceKernel", "LaunchVector2ArrayFieldAndSkewedSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchVector2ArrayFieldAndSkewedSliceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.__gsharp_hfunc_Vector2ArrayFieldAndSkewedSliceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.s_errorSites);

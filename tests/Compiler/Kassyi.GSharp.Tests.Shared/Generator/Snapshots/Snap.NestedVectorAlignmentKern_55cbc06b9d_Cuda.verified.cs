@@ -302,17 +302,9 @@ if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.In
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchWriteExpectedOffsetsKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy offsets, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (offsets.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("offsets", offsets.Length, "The array length must not be negative.");
-}
-if (offsets.Data == global::System.IntPtr.Zero && offsets.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "offsets");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(offsets, "offsets");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "NestedVectorAlignmentKernels.WriteExpectedOffsetsKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("NestedVectorAlignmentKernels.WriteExpectedOffsetsKernel", "LaunchWriteExpectedOffsetsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchWriteExpectedOffsetsKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("NestedVectorAlignmentKernels.WriteExpectedOffsetsKernel", "LaunchWriteExpectedOffsetsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchWriteExpectedOffsetsKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Runtime.NestedVectorAlignmentKernels.__gsharp_hfunc_WriteExpectedOffsetsKernel.Resolve(global::Kassyi.GSharp.Tests.Runtime.NestedVectorAlignmentKernels.s_errorSites);
@@ -479,10 +471,7 @@ if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.In
 public static unsafe void LaunchRoundtripKernelPtr(global::System.IntPtr data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "NestedVectorAlignmentKernels.RoundtripKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("NestedVectorAlignmentKernels.RoundtripKernel", "LaunchRoundtripKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRoundtripKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("NestedVectorAlignmentKernels.RoundtripKernel", "LaunchRoundtripKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRoundtripKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Runtime.NestedVectorAlignmentKernels.__gsharp_hfunc_RoundtripKernel.Resolve();

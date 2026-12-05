@@ -296,35 +296,12 @@ if (__gsharp_d_3 != global::System.IntPtr.Zero && __gsharp_d_3 != __gsharp_d_0 &
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchUsingStaticMathKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy inputs, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy results, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy intInputs, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy intResults, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (inputs.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("inputs", inputs.Length, "The array length must not be negative.");
-}
-if (inputs.Data == global::System.IntPtr.Zero && inputs.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "inputs");
-}
-if (results.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("results", results.Length, "The array length must not be negative.");
-}
-if (results.Data == global::System.IntPtr.Zero && results.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "results");
-}
-if (intInputs.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("intInputs", intInputs.Length, "The array length must not be negative.");
-}
-if (intInputs.Data == global::System.IntPtr.Zero && intInputs.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "intInputs");
-}
-if (intResults.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("intResults", intResults.Length, "The array length must not be negative.");
-}
-if (intResults.Data == global::System.IntPtr.Zero && intResults.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "intResults");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(inputs, "inputs");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(results, "results");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(intInputs, "intInputs");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(intResults, "intResults");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "UsingStaticMathKernels.UsingStaticMathKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("UsingStaticMathKernels.UsingStaticMathKernel", "LaunchUsingStaticMathKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchUsingStaticMathKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UsingStaticMathKernels.UsingStaticMathKernel", "LaunchUsingStaticMathKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchUsingStaticMathKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.UsingStaticMathKernels.__gsharp_hfunc_UsingStaticMathKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.UsingStaticMathKernels.s_errorSites);

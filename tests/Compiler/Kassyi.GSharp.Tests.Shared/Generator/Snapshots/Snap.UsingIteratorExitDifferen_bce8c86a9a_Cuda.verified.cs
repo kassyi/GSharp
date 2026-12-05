@@ -491,23 +491,10 @@ if (__gsharp_d_1 != global::System.IntPtr.Zero && __gsharp_d_1 != __gsharp_d_0) 
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchUsingStatementReturnFromIteratorPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy xs, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy r, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (xs.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("xs", xs.Length, "The array length must not be negative.");
-}
-if (xs.Data == global::System.IntPtr.Zero && xs.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "xs");
-}
-if (r.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("r", r.Length, "The array length must not be negative.");
-}
-if (r.Data == global::System.IntPtr.Zero && r.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "r");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(xs, "xs");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(r, "r");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "UsingIteratorExitDifferentialKernels.UsingStatementReturnFromIterator");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("UsingIteratorExitDifferentialKernels.UsingStatementReturnFromIterator", "LaunchUsingStatementReturnFromIteratorPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchUsingStatementReturnFromIterator");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UsingIteratorExitDifferentialKernels.UsingStatementReturnFromIterator", "LaunchUsingStatementReturnFromIteratorPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchUsingStatementReturnFromIterator");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_hfunc_UsingStatementReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.s_errorSites);
@@ -744,23 +731,10 @@ if (__gsharp_d_1 != global::System.IntPtr.Zero && __gsharp_d_1 != __gsharp_d_0) 
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchUsingDeclarationReturnFromIteratorPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy xs, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy r, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (xs.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("xs", xs.Length, "The array length must not be negative.");
-}
-if (xs.Data == global::System.IntPtr.Zero && xs.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "xs");
-}
-if (r.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("r", r.Length, "The array length must not be negative.");
-}
-if (r.Data == global::System.IntPtr.Zero && r.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "r");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(xs, "xs");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(r, "r");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "UsingIteratorExitDifferentialKernels.UsingDeclarationReturnFromIterator");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("UsingIteratorExitDifferentialKernels.UsingDeclarationReturnFromIterator", "LaunchUsingDeclarationReturnFromIteratorPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchUsingDeclarationReturnFromIterator");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UsingIteratorExitDifferentialKernels.UsingDeclarationReturnFromIterator", "LaunchUsingDeclarationReturnFromIteratorPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchUsingDeclarationReturnFromIterator");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_hfunc_UsingDeclarationReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.s_errorSites);
@@ -927,23 +901,10 @@ if (__gsharp_d_1 != global::System.IntPtr.Zero && __gsharp_d_1 != __gsharp_d_0) 
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchDeviceFunctionReturnFromIteratorPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy xs, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy r, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (xs.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("xs", xs.Length, "The array length must not be negative.");
-}
-if (xs.Data == global::System.IntPtr.Zero && xs.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "xs");
-}
-if (r.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("r", r.Length, "The array length must not be negative.");
-}
-if (r.Data == global::System.IntPtr.Zero && r.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "r");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(xs, "xs");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(r, "r");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "UsingIteratorExitDifferentialKernels.DeviceFunctionReturnFromIterator");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("UsingIteratorExitDifferentialKernels.DeviceFunctionReturnFromIterator", "LaunchDeviceFunctionReturnFromIteratorPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchDeviceFunctionReturnFromIterator");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UsingIteratorExitDifferentialKernels.DeviceFunctionReturnFromIterator", "LaunchDeviceFunctionReturnFromIteratorPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchDeviceFunctionReturnFromIterator");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_hfunc_DeviceFunctionReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.s_errorSites);
@@ -1226,23 +1187,10 @@ if (__gsharp_d_1 != global::System.IntPtr.Zero && __gsharp_d_1 != __gsharp_d_0) 
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchBreakContinueAndGotoOutsideUsingFromIteratorPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy xs, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy r, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (xs.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("xs", xs.Length, "The array length must not be negative.");
-}
-if (xs.Data == global::System.IntPtr.Zero && xs.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "xs");
-}
-if (r.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("r", r.Length, "The array length must not be negative.");
-}
-if (r.Data == global::System.IntPtr.Zero && r.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "r");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(xs, "xs");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(r, "r");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "UsingIteratorExitDifferentialKernels.BreakContinueAndGotoOutsideUsingFromIterator");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("UsingIteratorExitDifferentialKernels.BreakContinueAndGotoOutsideUsingFromIterator", "LaunchBreakContinueAndGotoOutsideUsingFromIteratorPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchBreakContinueAndGotoOutsideUsingFromIterator");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UsingIteratorExitDifferentialKernels.BreakContinueAndGotoOutsideUsingFromIterator", "LaunchBreakContinueAndGotoOutsideUsingFromIteratorPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchBreakContinueAndGotoOutsideUsingFromIterator");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_hfunc_BreakContinueAndGotoOutsideUsingFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.s_errorSites);
@@ -1542,23 +1490,10 @@ if (__gsharp_d_1 != global::System.IntPtr.Zero && __gsharp_d_1 != __gsharp_d_0) 
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchNestedUsingsReturnFromIteratorPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy xs, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy r, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (xs.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("xs", xs.Length, "The array length must not be negative.");
-}
-if (xs.Data == global::System.IntPtr.Zero && xs.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "xs");
-}
-if (r.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("r", r.Length, "The array length must not be negative.");
-}
-if (r.Data == global::System.IntPtr.Zero && r.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "r");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(xs, "xs");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(r, "r");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "UsingIteratorExitDifferentialKernels.NestedUsingsReturnFromIterator");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("UsingIteratorExitDifferentialKernels.NestedUsingsReturnFromIterator", "LaunchNestedUsingsReturnFromIteratorPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNestedUsingsReturnFromIterator");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UsingIteratorExitDifferentialKernels.NestedUsingsReturnFromIterator", "LaunchNestedUsingsReturnFromIteratorPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNestedUsingsReturnFromIterator");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_hfunc_NestedUsingsReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.s_errorSites);
@@ -1848,23 +1783,10 @@ if (__gsharp_d_1 != global::System.IntPtr.Zero && __gsharp_d_1 != __gsharp_d_0) 
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchNormalCompletionWithoutReturnFromIteratorPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy xs, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy r, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (xs.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("xs", xs.Length, "The array length must not be negative.");
-}
-if (xs.Data == global::System.IntPtr.Zero && xs.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "xs");
-}
-if (r.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("r", r.Length, "The array length must not be negative.");
-}
-if (r.Data == global::System.IntPtr.Zero && r.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "r");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(xs, "xs");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(r, "r");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "UsingIteratorExitDifferentialKernels.NormalCompletionWithoutReturnFromIterator");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("UsingIteratorExitDifferentialKernels.NormalCompletionWithoutReturnFromIterator", "LaunchNormalCompletionWithoutReturnFromIteratorPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNormalCompletionWithoutReturnFromIterator");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UsingIteratorExitDifferentialKernels.NormalCompletionWithoutReturnFromIterator", "LaunchNormalCompletionWithoutReturnFromIteratorPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNormalCompletionWithoutReturnFromIterator");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_hfunc_NormalCompletionWithoutReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.s_errorSites);

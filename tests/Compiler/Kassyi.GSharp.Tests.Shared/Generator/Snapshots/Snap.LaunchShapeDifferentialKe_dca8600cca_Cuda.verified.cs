@@ -1201,29 +1201,11 @@ if (__gsharp_d_2 != global::System.IntPtr.Zero && __gsharp_d_2 != __gsharp_d_0 &
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchThreeDimensionalIndexAndSignednessKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy outGid, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy outSignedMath, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy visitCount, global::System.Int32 rows, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (outGid.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("outGid", outGid.Length, "The array length must not be negative.");
-}
-if (outGid.Data == global::System.IntPtr.Zero && outGid.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "outGid");
-}
-if (outSignedMath.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("outSignedMath", outSignedMath.Length, "The array length must not be negative.");
-}
-if (outSignedMath.Data == global::System.IntPtr.Zero && outSignedMath.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "outSignedMath");
-}
-if (visitCount.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("visitCount", visitCount.Length, "The array length must not be negative.");
-}
-if (visitCount.Data == global::System.IntPtr.Zero && visitCount.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "visitCount");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(outGid, "outGid");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(outSignedMath, "outSignedMath");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(visitCount, "visitCount");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "LaunchShapeDifferentialKernels.ThreeDimensionalIndexAndSignednessKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("LaunchShapeDifferentialKernels.ThreeDimensionalIndexAndSignednessKernel", "LaunchThreeDimensionalIndexAndSignednessKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchThreeDimensionalIndexAndSignednessKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LaunchShapeDifferentialKernels.ThreeDimensionalIndexAndSignednessKernel", "LaunchThreeDimensionalIndexAndSignednessKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchThreeDimensionalIndexAndSignednessKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.LaunchShapeDifferentialKernels.__gsharp_hfunc_ThreeDimensionalIndexAndSignednessKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.LaunchShapeDifferentialKernels.s_errorSites);
@@ -1420,10 +1402,7 @@ __gsharp_device_arrays.Free(hStream);
 public static unsafe void LaunchGridStrideLoopMetamorphicKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.LaunchShapeDifferentialKernels.AotContexts.GridStrideLoopInputs inputs, global::Kassyi.GSharp.Tests.Shared.Differential.LaunchShapeDifferentialKernels.AotContexts.GridStrideLoopResults results, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "LaunchShapeDifferentialKernels.GridStrideLoopMetamorphicKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("LaunchShapeDifferentialKernels.GridStrideLoopMetamorphicKernel", "LaunchGridStrideLoopMetamorphicKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchGridStrideLoopMetamorphicKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LaunchShapeDifferentialKernels.GridStrideLoopMetamorphicKernel", "LaunchGridStrideLoopMetamorphicKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchGridStrideLoopMetamorphicKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.LaunchShapeDifferentialKernels.__gsharp_hfunc_GridStrideLoopMetamorphicKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.LaunchShapeDifferentialKernels.s_errorSites);
@@ -1601,23 +1580,10 @@ if (__gsharp_d_1 != global::System.IntPtr.Zero && __gsharp_d_1 != __gsharp_d_0) 
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchSingleThreadMultiDimAndEarlyReturnKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy header, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy perThreadOut, global::System.Int32 rows, global::System.Int32 earlyExitLeader, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (header.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("header", header.Length, "The array length must not be negative.");
-}
-if (header.Data == global::System.IntPtr.Zero && header.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "header");
-}
-if (perThreadOut.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("perThreadOut", perThreadOut.Length, "The array length must not be negative.");
-}
-if (perThreadOut.Data == global::System.IntPtr.Zero && perThreadOut.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "perThreadOut");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(header, "header");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(perThreadOut, "perThreadOut");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "LaunchShapeDifferentialKernels.SingleThreadMultiDimAndEarlyReturnKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("LaunchShapeDifferentialKernels.SingleThreadMultiDimAndEarlyReturnKernel", "LaunchSingleThreadMultiDimAndEarlyReturnKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSingleThreadMultiDimAndEarlyReturnKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LaunchShapeDifferentialKernels.SingleThreadMultiDimAndEarlyReturnKernel", "LaunchSingleThreadMultiDimAndEarlyReturnKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSingleThreadMultiDimAndEarlyReturnKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.LaunchShapeDifferentialKernels.__gsharp_hfunc_SingleThreadMultiDimAndEarlyReturnKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.LaunchShapeDifferentialKernels.s_errorSites);
@@ -1750,10 +1716,7 @@ public static void WarmupFunctionPointerCrossAxisWarpShuffleAndActiveMaskKernel(
 public static unsafe void LaunchCrossAxisWarpShuffleAndActiveMaskKernel(global::Kassyi.GSharp.Tests.Shared.Differential.CrossAxisShuffleInputs inputs, global::Kassyi.GSharp.Tests.Shared.Differential.CrossAxisShuffleResults results, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "LaunchShapeDifferentialKernels.CrossAxisWarpShuffleAndActiveMaskKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("LaunchShapeDifferentialKernels.CrossAxisWarpShuffleAndActiveMaskKernel", "it reaches Warp.ActiveMask(), and the C# execution runs one GPU thread at a time");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LaunchShapeDifferentialKernels.CrossAxisWarpShuffleAndActiveMaskKernel", "it reaches Warp.ActiveMask(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.LaunchShapeDifferentialKernels.__gsharp_hfunc_CrossAxisWarpShuffleAndActiveMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.LaunchShapeDifferentialKernels.s_errorSites);
@@ -1800,10 +1763,7 @@ __gsharp_device_arrays.Free(hStream);
 public static unsafe void LaunchCrossAxisWarpShuffleAndActiveMaskKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.LaunchShapeDifferentialKernels.AotContexts.CrossAxisShuffleInputs inputs, global::Kassyi.GSharp.Tests.Shared.Differential.LaunchShapeDifferentialKernels.AotContexts.CrossAxisShuffleResults results, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "LaunchShapeDifferentialKernels.CrossAxisWarpShuffleAndActiveMaskKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("LaunchShapeDifferentialKernels.CrossAxisWarpShuffleAndActiveMaskKernel", "LaunchCrossAxisWarpShuffleAndActiveMaskKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchCrossAxisWarpShuffleAndActiveMaskKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LaunchShapeDifferentialKernels.CrossAxisWarpShuffleAndActiveMaskKernel", "LaunchCrossAxisWarpShuffleAndActiveMaskKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchCrossAxisWarpShuffleAndActiveMaskKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.LaunchShapeDifferentialKernels.__gsharp_hfunc_CrossAxisWarpShuffleAndActiveMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.LaunchShapeDifferentialKernels.s_errorSites);
@@ -1893,10 +1853,7 @@ public static void WarmupFunctionPointerMultiDimSharedMemoryAndBarrierKernel() =
 public static unsafe void LaunchMultiDimSharedMemoryAndBarrierKernel(global::System.Int32[] src, global::System.Int32[] outPermuted, global::System.Int32[] outBlockSum, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "LaunchShapeDifferentialKernels.MultiDimSharedMemoryAndBarrierKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("LaunchShapeDifferentialKernels.MultiDimSharedMemoryAndBarrierKernel", "it reaches SharedMemory<T>, and the C# execution runs one GPU thread at a time");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LaunchShapeDifferentialKernels.MultiDimSharedMemoryAndBarrierKernel", "it reaches SharedMemory<T>, and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.LaunchShapeDifferentialKernels.__gsharp_hfunc_MultiDimSharedMemoryAndBarrierKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.LaunchShapeDifferentialKernels.s_errorSites);
@@ -2032,29 +1989,11 @@ if (__gsharp_d_2 != global::System.IntPtr.Zero && __gsharp_d_2 != __gsharp_d_0 &
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchMultiDimSharedMemoryAndBarrierKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy src, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy outPermuted, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy outBlockSum, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (src.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("src", src.Length, "The array length must not be negative.");
-}
-if (src.Data == global::System.IntPtr.Zero && src.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "src");
-}
-if (outPermuted.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("outPermuted", outPermuted.Length, "The array length must not be negative.");
-}
-if (outPermuted.Data == global::System.IntPtr.Zero && outPermuted.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "outPermuted");
-}
-if (outBlockSum.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("outBlockSum", outBlockSum.Length, "The array length must not be negative.");
-}
-if (outBlockSum.Data == global::System.IntPtr.Zero && outBlockSum.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "outBlockSum");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(src, "src");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(outPermuted, "outPermuted");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(outBlockSum, "outBlockSum");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "LaunchShapeDifferentialKernels.MultiDimSharedMemoryAndBarrierKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("LaunchShapeDifferentialKernels.MultiDimSharedMemoryAndBarrierKernel", "LaunchMultiDimSharedMemoryAndBarrierKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchMultiDimSharedMemoryAndBarrierKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LaunchShapeDifferentialKernels.MultiDimSharedMemoryAndBarrierKernel", "LaunchMultiDimSharedMemoryAndBarrierKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchMultiDimSharedMemoryAndBarrierKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.LaunchShapeDifferentialKernels.__gsharp_hfunc_MultiDimSharedMemoryAndBarrierKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.LaunchShapeDifferentialKernels.s_errorSites);
@@ -2217,19 +2156,11 @@ return __gsharp_auto_result;
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe global::System.Int32[] LaunchAutoResultThreeDimensionalKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy src, global::System.Int32 salt, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (src.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("src", src.Length, "The array length must not be negative.");
-}
-if (src.Data == global::System.IntPtr.Zero && src.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "src");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(src, "src");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "LaunchShapeDifferentialKernels.AutoResultThreeDimensionalKernel");
 uint __gsharp_total_threads; checked { __gsharp_total_threads = (gridDimX * gridDimY * gridDimZ) * (blockDimX * blockDimY * blockDimZ); }
 global::System.Int32[] __gsharp_auto_result = new global::System.Int32[__gsharp_total_threads];
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("LaunchShapeDifferentialKernels.AutoResultThreeDimensionalKernel", "LaunchAutoResultThreeDimensionalKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchAutoResultThreeDimensionalKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LaunchShapeDifferentialKernels.AutoResultThreeDimensionalKernel", "LaunchAutoResultThreeDimensionalKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchAutoResultThreeDimensionalKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.LaunchShapeDifferentialKernels.__gsharp_hfunc_AutoResultThreeDimensionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.LaunchShapeDifferentialKernels.s_errorSites);

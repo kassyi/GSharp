@@ -246,7 +246,7 @@ public class GeneratorOutputTests
     // loaded Kassyi.GSharp.Kernels_My_Lib (the native library on the CPU, the fatbin on CUDA) when only '.' was replaced
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("Cpu", "{__gsharp_arch_suffix}.dll\"")]
+    [InlineData("Cpu", "\"")]
     [InlineData("Cuda", ".gfatbin\"")]
     public void ArtifactFiles_AssemblyNamesDifferingInPunctuation_LoadTheirOwnArtifacts(string dialect, string suffix)
     {
@@ -291,7 +291,8 @@ public class GeneratorOutputTests
 
         Assert.NotEmpty(dllLine);
         Assert.Contains(
-            $"$\"{artifactStem}{{{GSharpInternalNames.Launcher.ArchSuffix}}}.dll\"",
+            $"private static readonly string {GSharpInternalNames.Launcher.DllPath} = " +
+            $"global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ModulePath(\"{artifactStem}\");",
             dllLine,
             StringComparison.Ordinal);
     }

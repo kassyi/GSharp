@@ -1041,35 +1041,12 @@ if (__gsharp_d_3 != global::System.IntPtr.Zero && __gsharp_d_3 != __gsharp_d_0 &
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchAtomicArithmeticKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy intState, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy uintState, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy ulongState, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy floatState, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (intState.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("intState", intState.Length, "The array length must not be negative.");
-}
-if (intState.Data == global::System.IntPtr.Zero && intState.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "intState");
-}
-if (uintState.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("uintState", uintState.Length, "The array length must not be negative.");
-}
-if (uintState.Data == global::System.IntPtr.Zero && uintState.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "uintState");
-}
-if (ulongState.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("ulongState", ulongState.Length, "The array length must not be negative.");
-}
-if (ulongState.Data == global::System.IntPtr.Zero && ulongState.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "ulongState");
-}
-if (floatState.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("floatState", floatState.Length, "The array length must not be negative.");
-}
-if (floatState.Data == global::System.IntPtr.Zero && floatState.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "floatState");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(intState, "intState");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(uintState, "uintState");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(ulongState, "ulongState");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(floatState, "floatState");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "AtomicIntrinsicsKernels.AtomicArithmeticKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("AtomicIntrinsicsKernels.AtomicArithmeticKernel", "LaunchAtomicArithmeticKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchAtomicArithmeticKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("AtomicIntrinsicsKernels.AtomicArithmeticKernel", "LaunchAtomicArithmeticKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchAtomicArithmeticKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.__gsharp_hfunc_AtomicArithmeticKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.s_errorSites);
@@ -1205,17 +1182,9 @@ if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.In
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchAtomicIncDecWrapKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy state, global::System.UInt32 limit, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (state.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("state", state.Length, "The array length must not be negative.");
-}
-if (state.Data == global::System.IntPtr.Zero && state.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "state");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(state, "state");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "AtomicIntrinsicsKernels.AtomicIncDecWrapKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("AtomicIntrinsicsKernels.AtomicIncDecWrapKernel", "LaunchAtomicIncDecWrapKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchAtomicIncDecWrapKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("AtomicIntrinsicsKernels.AtomicIncDecWrapKernel", "LaunchAtomicIncDecWrapKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchAtomicIncDecWrapKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.__gsharp_hfunc_AtomicIncDecWrapKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.s_errorSites);
@@ -1331,17 +1300,9 @@ if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.In
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchAtomicFloatAddStressKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy globalSum, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (globalSum.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("globalSum", globalSum.Length, "The array length must not be negative.");
-}
-if (globalSum.Data == global::System.IntPtr.Zero && globalSum.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "globalSum");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(globalSum, "globalSum");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "AtomicIntrinsicsKernels.AtomicFloatAddStressKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("AtomicIntrinsicsKernels.AtomicFloatAddStressKernel", "LaunchAtomicFloatAddStressKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchAtomicFloatAddStressKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("AtomicIntrinsicsKernels.AtomicFloatAddStressKernel", "LaunchAtomicFloatAddStressKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchAtomicFloatAddStressKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.__gsharp_hfunc_AtomicFloatAddStressKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.s_errorSites);
@@ -1455,17 +1416,9 @@ if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.In
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchAtomicRefParameterKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy counter, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (counter.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("counter", counter.Length, "The array length must not be negative.");
-}
-if (counter.Data == global::System.IntPtr.Zero && counter.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "counter");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(counter, "counter");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "AtomicIntrinsicsKernels.AtomicRefParameterKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("AtomicIntrinsicsKernels.AtomicRefParameterKernel", "LaunchAtomicRefParameterKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchAtomicRefParameterKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("AtomicIntrinsicsKernels.AtomicRefParameterKernel", "LaunchAtomicRefParameterKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchAtomicRefParameterKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.__gsharp_hfunc_AtomicRefParameterKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.s_errorSites);
@@ -1670,10 +1623,7 @@ __gsharp_device_arrays.Free(hStream);
 public static unsafe void LaunchAtomicOldValueKernelPtr(global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Int32AtomicSlots signed32, global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.UInt32AtomicSlots unsigned32, global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.UInt64AtomicSlots unsigned64, global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.SingleAtomicSlots single, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "AtomicIntrinsicsKernels.AtomicOldValueKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("AtomicIntrinsicsKernels.AtomicOldValueKernel", "LaunchAtomicOldValueKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchAtomicOldValueKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("AtomicIntrinsicsKernels.AtomicOldValueKernel", "LaunchAtomicOldValueKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchAtomicOldValueKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.__gsharp_hfunc_AtomicOldValueKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.s_errorSites);

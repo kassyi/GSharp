@@ -61,12 +61,21 @@ public class TargetArchitectureDiagnosticTests
         var blackwell107 = string.Join("\n", GeneratedSources(source, dialect, "sm_107a"));
         var unknown = string.Join("\n", GeneratedSources(source, dialect, "compute_130,sm_130"));
 
-        const string check = "global::Kassyi.GSharp.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, ";
-        const string defaultCall = check + "101376, \"sm_86\", \"MyKernel.Run\");";
+        // CUDA calls the check in the C# execution branch; the CPU launchers make it inside the launch check, which
+        // takes the dimensions and the limit of the target GPU
+        const string Limits = "global::Kassyi.GSharp.Runtime.LaunchLimits.";
+        var isCuda = dialect == "Cuda";
+        var check = isCuda
+            ? Limits + "CheckTargetSharedMemory(sharedMemBytes, 0, "
+            : Limits + "CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, " +
+              "\"MyKernel.Run\", ";
+        var name = isCuda ? ", \"MyKernel.Run\"" : "";
+        var defaultCall = check + "101376, \"sm_86\"" + name + ");";
         Assert.Contains(defaultCall, byDefault);
-        Assert.Contains(check + "232448, \"sm_90\", \"MyKernel.Run\");", hopper);
-        Assert.Contains(check + "232448, \"sm_107\", \"MyKernel.Run\", 334848);", blackwell107);
+        Assert.Contains(check + "232448, \"sm_90\"" + name + ");", hopper);
+        Assert.Contains(check + "232448, \"sm_107\"" + name + ", 334848);", blackwell107);
         Assert.DoesNotContain("CheckTargetSharedMemory", unknown);
+        Assert.DoesNotContain("CheckCpuLaunch", unknown);
 
         // LaunchRun comes first, then LaunchRunPtr
         var ptrIndex = byDefault.IndexOf("public static unsafe void LaunchRunPtr(", StringComparison.Ordinal);

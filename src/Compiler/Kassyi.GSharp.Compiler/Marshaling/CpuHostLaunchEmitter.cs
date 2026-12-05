@@ -10,8 +10,6 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 internal static class CpuHostLaunchEmitter
 {
     private const string ReferenceEqualsMethod = ArraySharingPlan.ReferenceEqualsMethod;
-    private const string ArchSuffix = GSharpInternalNames.Launcher.ArchSuffix;
-    private const string DllName = GSharpInternalNames.Launcher.DllName;
     private const string DllPath = GSharpInternalNames.Launcher.DllPath;
     private const string FunctionHandle = GSharpInternalNames.Launcher.FunctionHandle;
     private const string PinnedHandle = GSharpInternalNames.Launcher.PinnedHandle;
@@ -25,7 +23,7 @@ internal static class CpuHostLaunchEmitter
     /// launcher (<see cref="TypedPointerLaunchEmitter"/>), as the CUDA dialect emits them.
     /// </summary>
     public static void WriteKernelMembers(SourceWriter writer, in KernelEmission kernel,
-        LauncherAccessibilities accessibilities, string moduleName, in TargetLimits targetLimits,
+        LauncherAccessibilities accessibilities, in TargetLimits targetLimits,
         ManagedBarrierModel managedBarrierModel = ManagedBarrierModel.StateMachine)
     {
         var useStack = managedBarrierModel == ManagedBarrierModel.Stack && kernel.Host.SupportsManagedStack;
@@ -35,8 +33,8 @@ internal static class CpuHostLaunchEmitter
         WrapperEmitter.WriteLayoutCheckedField(writer, kernel.Host.CpuLayoutGuards, kernel.MemberKey);
         var arguments = CpuNativeArgumentPlan.Create(kernel.Host);
         WriteCpuDelegateDeclaration(writer, kernel, arguments);
-        WriteLaunchMethodCpu(writer, kernel, arguments, accessibilities.Launcher, moduleName, targetLimits, useStack);
-        CpuPointerLaunchEmitter.Write(writer, kernel, accessibilities.Pointer, moduleName, targetLimits);
+        WriteLaunchMethodCpu(writer, kernel, arguments, accessibilities.Launcher, targetLimits, useStack);
+        CpuPointerLaunchEmitter.Write(writer, kernel, accessibilities.Pointer, targetLimits);
         if (kernel.IsOverloaded)
         {
             TypedPointerLaunchEmitter.Write(writer, kernel, accessibilities.TypedPointer);
@@ -44,8 +42,7 @@ internal static class CpuHostLaunchEmitter
     }
 
     private static void WriteLaunchMethodCpu(SourceWriter writer, in KernelEmission kernel,
-        in CpuNativeArgumentPlan arguments, Accessibility accessibility, string moduleName,
-        in TargetLimits targetLimits, bool useStack)
+        in CpuNativeArgumentPlan arguments, Accessibility accessibility, in TargetLimits targetLimits, bool useStack)
     {
         using var suppression = writer.WarningSuppressed(ManagedPointerWarning.Id);
         WrapperEmitter.WriteLaunchMethodSignature(writer, kernel, false, accessibility);
@@ -67,7 +64,6 @@ internal static class CpuHostLaunchEmitter
 
             AliasGroupEmitter.WriteCpuHeldRelease(writer, sharing.Aliases);
 
-            WriteDllPath(writer, moduleName);
             ManagedFallbackEmitter.WriteManagedExecutionFallback(writer, kernel.Host, sharing, useStack);
 
             // [WHY] Only the native launcher reads the host bytes as the C++ layout; the managed fallback uses the values
@@ -108,58 +104,33 @@ internal static class CpuHostLaunchEmitter
         writer.AppendLine();
     }
 
-    // string __gsharp_dll_path = <the native library of the module for this architecture>;
-    internal static void WriteDllPath(SourceWriter writer, string moduleName)
+    // private static readonly string __gsharp_dll_path = CpuKernelLoader.ModulePath("<file stem of the module>");
+    // [WHY] The path is the same for every launcher of the module, so the class holds it once; the stem is a plain
+    // string literal, which escapes a quote or backslash
+    internal static void WriteModulePathField(SourceWriter writer, string moduleName)
     {
-        var fileStem = AotModuleNames.GetArtifactFileStem(moduleName);
+        var fileStem = SymbolDisplay.FormatLiteral(AotModuleNames.GetArtifactFileStem(moduleName), quote: true);
         writer.AppendLine(
-            $"string {ArchSuffix} = global::System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture ==" +
-            $" global::System.Runtime.InteropServices.Architecture.Arm64 ? \"_arm64\" : \"_x64\";");
-        // [WHY] The name goes into an interpolated string: a quote or backslash is escaped, a brace doubled
-        writer.Append($"string {DllName} = $\"");
-        AppendInterpolatedStringText(writer, fileStem);
-        writer.AppendLine($"{{{ArchSuffix}}}.dll\";");
-        writer.AppendLine(
-            $"string {DllPath} = global::System.IO.Path.Combine(global::System.AppContext.BaseDirectory, {DllName});");
+            $"private static readonly string {DllPath} = {HostTypeNames.CpuKernelLoader}.ModulePath({fileStem});");
     }
 
-    // <text> as the text of a regular interpolated string: escaped as a string literal, each brace doubled.
-    // [WHY] FormatLiteral escapes a double quote only when it writes the quotes, so the quoted form is written without
-    // its first and last character
-    private static void AppendInterpolatedStringText(SourceWriter writer, string text)
-    {
-        var literal = SymbolDisplay.FormatLiteral(text, quote: true);
-        for (var i = 1; i < literal.Length - 1; i++)
-        {
-            var c = literal[i];
-            writer.Append(c);
-            writer.AppendIf(c == '{', "{").AppendIf(c == '}', "}");
-        }
-    }
-
+    // <delegate> __gsharp_hfunc = CpuKernelLoader.LoadAotKernel<<delegate>>("<export>", __gsharp_dll_path[, s_errorSites]);
     private static void WriteCpuDelegateGetOrCompile(SourceWriter writer, in KernelEmission kernel)
     {
-        var exportName = kernel.Host.LaunchExportName;
-
         var delegateType = KernelHostNames.GetDelegateTypeName(kernel);
         writer.Append($"{delegateType} {FunctionHandle} = ");
-        writer.Append($"global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<{delegateType}>");
-        writer.AppendLine($"(\"{exportName}\", {DllPath});");
-        WriteErrorSiteRegistration(writer, kernel);
+        writer.Append($"{HostTypeNames.CpuKernelLoader}.LoadAotKernel<{delegateType}>");
+        WriteLoadArguments(writer, kernel);
     }
 
-    // if (s_errorSites.Length > 0) { CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites); }
-    internal static void WriteErrorSiteRegistration(SourceWriter writer, in KernelEmission kernel)
+    // ("<export>", __gsharp_dll_path);                  (a kernel without error sites)
+    // ("<export>", __gsharp_dll_path, s_errorSites);    (the load registers the table, as RegisterErrorSites does)
+    // [WHY] Whether the class has error sites is known here, so no launch tests the length of the table
+    internal static void WriteLoadArguments(SourceWriter writer, in KernelEmission kernel)
     {
-        if (!kernel.ErrorSites.IsDefaultOrEmpty)
-        {
-            writer.AppendLine($"if ({KernelHostNames.ErrorSitesFieldName}.Length > 0)");
-            using (writer.Scope())
-            {
-                writer.AppendLine($"{HostTypeNames.CpuKernelLoader}.RegisterErrorSites" +
-                                  $"({DllPath}, {KernelHostNames.ErrorSitesFieldName});");
-            }
-        }
+        writer.Append($"(\"{kernel.Host.LaunchExportName}\", {DllPath}");
+        writer.AppendIf(!kernel.ErrorSites.IsDefaultOrEmpty, $", {KernelHostNames.ErrorSitesFieldName}");
+        writer.AppendLine(");");
     }
 
     // <declarations>; try { <marshaling>; <fixed blocks and call>; <unmarshaling> } finally { <release> }

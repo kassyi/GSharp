@@ -991,29 +991,11 @@ if (__gsharp_d_2 != global::System.IntPtr.Zero && __gsharp_d_2 != __gsharp_d_0 &
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchTrailingZeroCountSignedKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy iVals, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy lVals, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy dst, global::System.Int32 rows, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (iVals.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("iVals", iVals.Length, "The array length must not be negative.");
-}
-if (iVals.Data == global::System.IntPtr.Zero && iVals.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "iVals");
-}
-if (lVals.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("lVals", lVals.Length, "The array length must not be negative.");
-}
-if (lVals.Data == global::System.IntPtr.Zero && lVals.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "lVals");
-}
-if (dst.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("dst", dst.Length, "The array length must not be negative.");
-}
-if (dst.Data == global::System.IntPtr.Zero && dst.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "dst");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(iVals, "iVals");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(lVals, "lVals");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(dst, "dst");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "BitOperationsPowerOfTwoDifferentialKernels.TrailingZeroCountSignedKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("BitOperationsPowerOfTwoDifferentialKernels.TrailingZeroCountSignedKernel", "LaunchTrailingZeroCountSignedKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchTrailingZeroCountSignedKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("BitOperationsPowerOfTwoDifferentialKernels.TrailingZeroCountSignedKernel", "LaunchTrailingZeroCountSignedKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchTrailingZeroCountSignedKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.BitOperationsPowerOfTwoDifferentialKernels.__gsharp_hfunc_TrailingZeroCountSignedKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.BitOperationsPowerOfTwoDifferentialKernels.s_errorSites);
@@ -1183,17 +1165,9 @@ __gsharp_device_arrays.Free(hStream);
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchIsPow2AllOverloadsKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.BitOperationsPowerOfTwoDifferentialKernels.AotContexts.PowerOfTwoCheckOperands operands, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy results, global::System.Int32 rows, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (results.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("results", results.Length, "The array length must not be negative.");
-}
-if (results.Data == global::System.IntPtr.Zero && results.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "results");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(results, "results");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "BitOperationsPowerOfTwoDifferentialKernels.IsPow2AllOverloadsKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("BitOperationsPowerOfTwoDifferentialKernels.IsPow2AllOverloadsKernel", "LaunchIsPow2AllOverloadsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchIsPow2AllOverloadsKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("BitOperationsPowerOfTwoDifferentialKernels.IsPow2AllOverloadsKernel", "LaunchIsPow2AllOverloadsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchIsPow2AllOverloadsKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.BitOperationsPowerOfTwoDifferentialKernels.__gsharp_hfunc_IsPow2AllOverloadsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.BitOperationsPowerOfTwoDifferentialKernels.s_errorSites);
@@ -1335,10 +1309,7 @@ __gsharp_device_arrays.Free(hStream);
 public static unsafe void LaunchRoundUpToPowerOf2UnsignedKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.BitOperationsPowerOfTwoDifferentialKernels.AotContexts.UnsignedPowerOfTwoOperands operands, global::Kassyi.GSharp.Tests.Shared.Differential.BitOperationsPowerOfTwoDifferentialKernels.AotContexts.UnsignedPowerOfTwoResults results, global::System.Int32 rows, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "BitOperationsPowerOfTwoDifferentialKernels.RoundUpToPowerOf2UnsignedKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("BitOperationsPowerOfTwoDifferentialKernels.RoundUpToPowerOf2UnsignedKernel", "LaunchRoundUpToPowerOf2UnsignedKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRoundUpToPowerOf2UnsignedKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("BitOperationsPowerOfTwoDifferentialKernels.RoundUpToPowerOf2UnsignedKernel", "LaunchRoundUpToPowerOf2UnsignedKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRoundUpToPowerOf2UnsignedKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.BitOperationsPowerOfTwoDifferentialKernels.__gsharp_hfunc_RoundUpToPowerOf2UnsignedKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.BitOperationsPowerOfTwoDifferentialKernels.s_errorSites);

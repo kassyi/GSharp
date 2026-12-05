@@ -316,35 +316,12 @@ if (__gsharp_d_3 != global::System.IntPtr.Zero && __gsharp_d_3 != __gsharp_d_0 &
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchChunkAddKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy dA, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy dB, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy dResult, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy carryBuffer, global::System.Int32 numWords, global::System.Int32 chunkSize, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (dA.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("dA", dA.Length, "The array length must not be negative.");
-}
-if (dA.Data == global::System.IntPtr.Zero && dA.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "dA");
-}
-if (dB.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("dB", dB.Length, "The array length must not be negative.");
-}
-if (dB.Data == global::System.IntPtr.Zero && dB.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "dB");
-}
-if (dResult.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("dResult", dResult.Length, "The array length must not be negative.");
-}
-if (dResult.Data == global::System.IntPtr.Zero && dResult.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "dResult");
-}
-if (carryBuffer.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("carryBuffer", carryBuffer.Length, "The array length must not be negative.");
-}
-if (carryBuffer.Data == global::System.IntPtr.Zero && carryBuffer.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "carryBuffer");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(dA, "dA");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(dB, "dB");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(dResult, "dResult");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(carryBuffer, "carryBuffer");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "GpuBigIntKernels.ChunkAddKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("GpuBigIntKernels.ChunkAddKernel", "LaunchChunkAddKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchChunkAddKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GpuBigIntKernels.ChunkAddKernel", "LaunchChunkAddKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchChunkAddKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Stdlib.GpuMath.BigNum.GpuBigIntKernels.__gsharp_hfunc_ChunkAddKernel.Resolve(global::Kassyi.GSharp.Stdlib.GpuMath.BigNum.GpuBigIntKernels.s_errorSites);

@@ -317,8 +317,6 @@ Launcher:
     # parameter of the CUDA kernel, which the kernel stores into the Prelude's LaunchEpoch
     Epoch: __gsharp_epoch
     FunctionHandle: __gsharp_hfunc
-    ArchSuffix: __gsharp_arch_suffix
-    DllName: __gsharp_dll_name
     DllPath: __gsharp_dll_path
     PinnedHandle: __gsharp_handle
     ContextIndex: __gsharp_context_index

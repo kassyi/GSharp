@@ -120,10 +120,7 @@ public static void WarmupFunctionPointerKernel_MacroTest_FillAndSingle() => glob
 public static unsafe void LaunchKernel_MacroTest_FillAndSingle(global::System.UInt32[] outputBuffer, global::System.Int32 length, global::System.UInt32 fillValue, global::System.UInt32 singleValue, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "GpuMacroTestKernels.Kernel_MacroTest_FillAndSingle");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("GpuMacroTestKernels.Kernel_MacroTest_FillAndSingle", "it reaches Gpu.SyncGrid(), and the C# execution runs one GPU thread at a time");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GpuMacroTestKernels.Kernel_MacroTest_FillAndSingle", "it reaches Gpu.SyncGrid(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Stdlib.GpuMath.Tests.Kernels.GpuMacroTestKernels.__gsharp_hfunc_Kernel_MacroTest_FillAndSingle.Resolve(global::Kassyi.GSharp.Stdlib.GpuMath.Tests.Kernels.GpuMacroTestKernels.s_errorSites);
@@ -190,17 +187,9 @@ if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.In
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchKernel_MacroTest_FillAndSinglePtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy outputBuffer, global::System.Int32 length, global::System.UInt32 fillValue, global::System.UInt32 singleValue, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (outputBuffer.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("outputBuffer", outputBuffer.Length, "The array length must not be negative.");
-}
-if (outputBuffer.Data == global::System.IntPtr.Zero && outputBuffer.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "outputBuffer");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(outputBuffer, "outputBuffer");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "GpuMacroTestKernels.Kernel_MacroTest_FillAndSingle");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("GpuMacroTestKernels.Kernel_MacroTest_FillAndSingle", "LaunchKernel_MacroTest_FillAndSinglePtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchKernel_MacroTest_FillAndSingle");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GpuMacroTestKernels.Kernel_MacroTest_FillAndSingle", "LaunchKernel_MacroTest_FillAndSinglePtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchKernel_MacroTest_FillAndSingle");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Stdlib.GpuMath.Tests.Kernels.GpuMacroTestKernels.__gsharp_hfunc_Kernel_MacroTest_FillAndSingle.Resolve(global::Kassyi.GSharp.Stdlib.GpuMath.Tests.Kernels.GpuMacroTestKernels.s_errorSites);

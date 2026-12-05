@@ -83,14 +83,7 @@ public partial class EmissionShapeTests
         foreach (var name in (string[])["values", "extra", "words"])
         {
             AssertCheckBeforeLaunch(launcher, launch,
-                $"if ({name}.Length < 0){{",
-                $"throw new global::System.ArgumentOutOfRangeException(\"{name}\", {name}.Length, " +
-                "\"The array length must not be negative.\");",
-                "}",
-                $"if ({name}.Data == global::System.IntPtr.Zero && {name}.Length != 0){{",
-                "throw new global::System.ArgumentException(" +
-                $"\"A null array has no elements, so its length must be 0.\", \"{name}\");",
-                "}");
+                $"{ArrayProxyType}.ThrowIfInvalid({name}, \"{name}\");");
         }
 
         Assert.DoesNotContain("ArgumentNullException", launcher, StringComparison.Ordinal);
@@ -144,12 +137,15 @@ public partial class EmissionShapeTests
 
         AssertContainsLines(launcher.ToString(),
             $"{EveryKindPointer} __gsharp_hfunc = ({EveryKindPointer})global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr(" +
-            $"\"__gsharp_launch_{Ns}PointerLaunchShapeKernels__EveryKindKernel\", __gsharp_dll_path);");
+            $"\"__gsharp_launch_{Ns}PointerLaunchShapeKernels__EveryKindKernel\", __gsharp_dll_path, s_errorSites);");
         AssertContainsLines(launcher.ToString(),
             "__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, " +
             $"__gsharp_launch_block_count, {Proxy("values")}, {Proxy("extra")}, {Proxy("words")}, " +
             "(global::System.Int32*)total, &pair, count);",
             "global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);");
+        // The load registers the error sites of the class; no launch tests the length of the table
+        Assert.DoesNotContain("RegisterErrorSites", launcher, StringComparison.Ordinal);
+        Assert.DoesNotContain("s_errorSites.Length", launcher, StringComparison.Ordinal);
         Assert.DoesNotContain("LoadAotKernel<", launcher, StringComparison.Ordinal);
         Assert.DoesNotContain("fixed (", launcher, StringComparison.Ordinal);
     }
@@ -189,10 +185,9 @@ public partial class EmissionShapeTests
         var load = launcher.IndexOf("LoadAotKernelPtr", StringComparison.Ordinal);
 
         AssertCheckBeforeLaunch(launcher, load,
-            "if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_dll_path))",
-            "{",
-            "throw new global::System.NotSupportedException(\"LaunchEveryKindKernelPtr runs only on the native CPU path");
-        var cannotRun = launcher.IndexOf("CSharpKernelRunner.CannotRun(", StringComparison.Ordinal);
+            "global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_dll_path, " +
+            "\"LaunchEveryKindKernelPtr\", \"LaunchEveryKindKernel\");");
+        var cannotRun = launcher.IndexOf("CSharpKernelRunner.ThrowIfCSharp(", StringComparison.Ordinal);
         Assert.True(cannotRun >= 0 && cannotRun < load, "The C# execution branch does not throw before the native call.");
         Assert.DoesNotContain("__gsharp_statemachine_", launcher, StringComparison.Ordinal);
     }

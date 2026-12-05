@@ -380,17 +380,9 @@ __gsharp_aliases?.FreeDevice(hStream);
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchComplexSignatureKernelPtr(global::System.IntPtr scalarRef, global::System.IntPtr scalarOut, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy arrayVal, global::System.IntPtr structRef, global::System.UInt32 constantVal, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (arrayVal.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("arrayVal", arrayVal.Length, "The array length must not be negative.");
-}
-if (arrayVal.Data == global::System.IntPtr.Zero && arrayVal.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "arrayVal");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(arrayVal, "arrayVal");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "WrapperOptimizationKernels.ComplexSignatureKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("WrapperOptimizationKernels.ComplexSignatureKernel", "LaunchComplexSignatureKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchComplexSignatureKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("WrapperOptimizationKernels.ComplexSignatureKernel", "LaunchComplexSignatureKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchComplexSignatureKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.WrapperOptimizationKernels.__gsharp_hfunc_ComplexSignatureKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.WrapperOptimizationKernels.s_errorSites);
