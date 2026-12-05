@@ -122,7 +122,7 @@ internal static class CpuHostLaunchEmitter
     internal static string GenerateModuleContextClass(string moduleName)
     {
         var fileStem = SymbolDisplay.FormatLiteral(AotModuleNames.GetArtifactFileStem(moduleName), quote: true);
-        var writer = new SourceWriter();
+        using var writer = new SourceWriter();
         writer.AppendGeneratedFileHeader();
         writer.AppendLine("namespace Kassyi.GSharp.Generated");
         using (writer.Scope())
