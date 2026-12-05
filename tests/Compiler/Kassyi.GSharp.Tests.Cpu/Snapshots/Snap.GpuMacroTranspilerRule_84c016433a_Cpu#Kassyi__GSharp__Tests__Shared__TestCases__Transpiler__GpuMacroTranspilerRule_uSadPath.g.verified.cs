@@ -11,12 +11,12 @@ using global::Kassyi.GSharp.Core;
 using global::Kassyi.GSharp.Runtime.Interop;
 using static global::Kassyi.GSharp.Core.ManagedGpuContext;
 using global::Kassyi.ZeroAlloc.Linq;
+using __gsharp_module = global::Kassyi.GSharp.Generated.GSharpModuleContext_MegaTestCompilationBase;
 #pragma warning disable CS0162, CS0164, CS0219, CS0649, CS1718
 namespace Kassyi.GSharp.Tests.Shared.TestCases.Transpiler
 {
 public partial class GpuMacroTranspilerRule_SadPath
 {
-private static readonly string __gsharp_dll_path = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ModulePath("Kassyi.GSharp.Kernels_MegaTestCompilationBase");
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -61,7 +61,7 @@ public static unsafe void LaunchKernel(uint gridDimX = 1, uint gridDimY = 1, uin
 {
 long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "GpuMacroTranspilerRule_SadPath.Kernel", 101376, "sm_86");
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GpuMacroTranspilerRule_SadPath.Kernel", "it reaches Gpu.InlinePtx, which has no C# implementation");
-if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_dll_path))
+if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
 {
 int __gsharp_context_count = global::Kassyi.GSharp.Runtime.LaunchLimits.GetManagedContextCount(__gsharp_launch_block_count, blockDimX, blockDimY, blockDimZ, "GpuMacroTranspilerRule_SadPath.Kernel");
 int __gsharp_total_blocks = (int)__gsharp_launch_block_count;
@@ -172,9 +172,9 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
 __gsharp_first_failure?.Throw();
 return;
 }
-__gsharp_delegate_Kernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_Kernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__TestCases__Transpiler__GpuMacroTranspilerRule_uSadPath__Kernel", __gsharp_dll_path);
+__gsharp_delegate_Kernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_Kernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__TestCases__Transpiler__GpuMacroTranspilerRule_uSadPath__Kernel", __gsharp_module.NativeLibraryPath);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count);
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
 }
 #pragma warning restore CS8500
 #pragma warning disable CS8500
@@ -184,10 +184,10 @@ public static unsafe void LaunchKernelPtr(uint gridDimX = 1, uint gridDimY = 1, 
 {
 long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "GpuMacroTranspilerRule_SadPath.Kernel", 101376, "sm_86");
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GpuMacroTranspilerRule_SadPath.Kernel", "LaunchKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchKernel");
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_dll_path, "LaunchKernelPtr", "LaunchKernel");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__TestCases__Transpiler__GpuMacroTranspilerRule_uSadPath__Kernel", __gsharp_dll_path);
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchKernelPtr", "LaunchKernel");
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__TestCases__Transpiler__GpuMacroTranspilerRule_uSadPath__Kernel", __gsharp_module.NativeLibraryPath);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count);
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
 }
 #pragma warning restore CS8500
 }

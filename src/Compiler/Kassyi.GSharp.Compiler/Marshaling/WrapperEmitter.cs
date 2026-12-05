@@ -126,6 +126,12 @@ internal static class WrapperEmitter
             using static {ManagedNames.Context};
             using global::Kassyi.ZeroAlloc.Linq;
             """);
+        if (!config.IsCuda && !model.OmitsClassMembers &&
+            model.Kernels.AsStackEnumerable().Any(static kernel => kernel.HasLaunchers))
+        {
+            CpuHostLaunchEmitter.WriteModuleContextAlias(writer, moduleName);
+        }
+
         writer.AppendLine(GeneratedCSharpWarningSuppressions);
 
         writer.AppendLine();
@@ -153,11 +159,6 @@ internal static class WrapperEmitter
         string moduleName)
     {
         WriteErrorSiteTableField(writer, model.ErrorSites);
-        if (!config.IsCuda && model.Kernels.AsStackEnumerable().Any(static kernel => kernel.HasLaunchers))
-        {
-            CpuHostLaunchEmitter.WriteModulePathField(writer, moduleName);
-        }
-
         writer.AppendGeneratedCodeAttributes();
         var aotContexts = GeneratedMemberAccessibility.ToKeyword(model.AotContextsAccessibility);
         writer.AppendLine($"{aotContexts} static partial class {AotHostNames.AotContextsClassName}");

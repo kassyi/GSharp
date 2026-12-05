@@ -28,7 +28,7 @@ public static class CpuKernelLoader
     /// <summary>
     /// The path of the native CPU library of a module for this process architecture: the file
     /// <c>{stem}_x64.dll</c> (<c>{stem}_arm64.dll</c> on Arm64) in <see cref="AppContext.BaseDirectory"/>. For
-    /// generated code only: each generated kernel class reads it once into a static field.
+    /// generated code only: the generated module context class of the assembly reads it once into a static field.
     /// </summary>
     /// <param name="stem">The file name of the module without architecture and extension.</param>
     /// <returns>The path of the native library.</returns>

@@ -137,12 +137,13 @@ public partial class EmissionShapeTests
 
         AssertContainsLines(launcher.ToString(),
             $"{EveryKindPointer} __gsharp_hfunc = ({EveryKindPointer})global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr(" +
-            $"\"__gsharp_launch_{Ns}PointerLaunchShapeKernels__EveryKindKernel\", __gsharp_dll_path, s_errorSites);");
+            $"\"__gsharp_launch_{Ns}PointerLaunchShapeKernels__EveryKindKernel\", " +
+            "__gsharp_module.NativeLibraryPath, s_errorSites);");
         AssertContainsLines(launcher.ToString(),
             "__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, " +
             $"__gsharp_launch_block_count, {Proxy("values")}, {Proxy("extra")}, {Proxy("words")}, " +
             "(global::System.Int32*)total, &pair, count);",
-            "global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);");
+            "global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);");
         // The load registers the error sites of the class; no launch tests the length of the table
         Assert.DoesNotContain("RegisterErrorSites", launcher, StringComparison.Ordinal);
         Assert.DoesNotContain("s_errorSites.Length", launcher, StringComparison.Ordinal);
@@ -185,7 +186,8 @@ public partial class EmissionShapeTests
         var load = launcher.IndexOf("LoadAotKernelPtr", StringComparison.Ordinal);
 
         AssertCheckBeforeLaunch(launcher, load,
-            "global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_dll_path, " +
+            "global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader." +
+            "ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, " +
             "\"LaunchEveryKindKernelPtr\", \"LaunchEveryKindKernel\");");
         var cannotRun = launcher.IndexOf("CSharpKernelRunner.ThrowIfCSharp(", StringComparison.Ordinal);
         Assert.True(cannotRun >= 0 && cannotRun < load, "The C# execution branch does not throw before the native call.");

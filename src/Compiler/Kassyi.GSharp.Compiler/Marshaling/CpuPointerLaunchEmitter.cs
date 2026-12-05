@@ -10,7 +10,7 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 internal static class CpuPointerLaunchEmitter
 {
     private const string FunctionHandle = GSharpInternalNames.Launcher.FunctionHandle;
-    private const string DllPath = GSharpInternalNames.Launcher.DllPath;
+    private const string ModulePath = CpuHostLaunchEmitter.ModulePathExpression;
     private const string CpuKernelLoader = HostTypeNames.CpuKernelLoader;
 
     // <checks of the proxies>; <launch check>; <auto result>; <C# execution: ThrowIfCSharp>;
@@ -39,13 +39,13 @@ internal static class CpuPointerLaunchEmitter
         }
     }
 
-    // CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_dll_path, "<pointer launcher>", "<launcher>");
+    // CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "<pointer launcher>", "<launcher>");
     private static void WriteManagedExecutionCheck(SourceWriter writer, in CpuPointerLaunchPlan plan)
     {
         var pointerLauncher = SymbolDisplay.FormatLiteral(plan.PointerLauncherName, quote: true);
         var launcher = SymbolDisplay.FormatLiteral(plan.LauncherName, quote: true);
         writer.AppendLine(
-            $"{CpuKernelLoader}.ThrowIfManagedForPointer({DllPath}, {pointerLauncher}, {launcher});");
+            $"{CpuKernelLoader}.ThrowIfManagedForPointer({ModulePath}, {pointerLauncher}, {launcher});");
     }
 
     // <function pointer> __gsharp_hfunc =

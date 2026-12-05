@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
+using Kassyi.GSharp.Compiler.Marshaling;
 using Kassyi.GSharp.Tests.Shared.Helpers;
 
 namespace Kassyi.GSharp.Tests.Shared.Generator;
@@ -279,21 +280,15 @@ public class GeneratorOutputTests
         var (result, _, errors) = RunAndCompile(assemblyName, "Cpu");
 
         Assert.True(errors.Count == 0, string.Join(Environment.NewLine, errors));
-        var dllLine = string.Empty;
-        foreach (var line in GetSource(result, "FirstKernels.g.cs").AsSpan().EnumerateLines())
-        {
-            if (line.Contains("Kassyi.GSharp.Kernels_".AsSpan(), StringComparison.Ordinal))
-            {
-                dllLine = line.ToString();
-                break;
-            }
-        }
-
-        Assert.NotEmpty(dllLine);
+        var contextName = AotModuleNames.GetModuleContextName(assemblyName ?? AotModuleNames.UnknownModuleName);
         Assert.Contains(
-            $"private static readonly string {GSharpInternalNames.Launcher.DllPath} = " +
+            $"public static readonly string {AotModuleNames.NativeLibraryPathField} = " +
             $"global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ModulePath(\"{artifactStem}\");",
-            dllLine,
+            GetSource(result, $"{contextName}.g.cs"),
+            StringComparison.Ordinal);
+        Assert.Contains(
+            $"using {GSharpInternalNames.Launcher.ModuleContext} = global::Kassyi.GSharp.Generated.{contextName};",
+            GetSource(result, "FirstKernels.g.cs"),
             StringComparison.Ordinal);
     }
 

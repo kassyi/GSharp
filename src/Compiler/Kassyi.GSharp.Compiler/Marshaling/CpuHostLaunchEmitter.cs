@@ -10,7 +10,13 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 internal static class CpuHostLaunchEmitter
 {
     private const string ReferenceEqualsMethod = ArraySharingPlan.ReferenceEqualsMethod;
-    private const string DllPath = GSharpInternalNames.Launcher.DllPath;
+    /// <summary>
+    /// The expression that names the path of the native library in a launcher: the field of the module context class
+    /// through the using alias that <see cref="WrapperEmitter"/> declares in the file.
+    /// </summary>
+    internal const string ModulePathExpression =
+        GSharpInternalNames.Launcher.ModuleContext + "." + AotModuleNames.NativeLibraryPathField;
+
     private const string FunctionHandle = GSharpInternalNames.Launcher.FunctionHandle;
     private const string PinnedHandle = GSharpInternalNames.Launcher.PinnedHandle;
     private const string GridBlockCount = GSharpInternalNames.Launcher.GridBlockCount;
@@ -104,18 +110,44 @@ internal static class CpuHostLaunchEmitter
         writer.AppendLine();
     }
 
-    // private static readonly string __gsharp_dll_path = CpuKernelLoader.ModulePath("<file stem of the module>");
-    // [WHY] The path is the same for every launcher of the module, so the class holds it once; the stem is a plain
-    // string literal, which escapes a quote or backslash
-    internal static void WriteModulePathField(SourceWriter writer, string moduleName)
+    // namespace Kassyi.GSharp.Generated { internal static class GSharpModuleContext_<module>
+    //     {
+    //         public static readonly string NativeLibraryPath = CpuKernelLoader.ModulePath("<file stem>");
+    //     } }
+    // [WHY] The path is the same for every launcher of the assembly, so one class of its own holds it: a field of the
+    // user's partial class would be initialized after the user's static initializers (the generated tree comes last),
+    // and a launcher that one of them calls would read null. The class is only ever initialized by its own field
+    // initializer, so no order of the user's types affects it. The stem is a plain string literal, which escapes a
+    // quote or backslash
+    internal static string GenerateModuleContextClass(string moduleName)
     {
         var fileStem = SymbolDisplay.FormatLiteral(AotModuleNames.GetArtifactFileStem(moduleName), quote: true);
-        writer.AppendLine(
-            $"private static readonly string {DllPath} = {HostTypeNames.CpuKernelLoader}.ModulePath({fileStem});");
+        var writer = new SourceWriter();
+        writer.AppendGeneratedFileHeader();
+        writer.AppendLine("namespace Kassyi.GSharp.Generated");
+        using (writer.Scope())
+        {
+            writer.AppendGeneratedCodeAttributes();
+            writer.AppendLine($"internal static class {AotModuleNames.GetModuleContextName(moduleName)}");
+            using (writer.Scope())
+            {
+                writer.AppendLine(
+                    $"public static readonly string {AotModuleNames.NativeLibraryPathField} = " +
+                    $"{HostTypeNames.CpuKernelLoader}.ModulePath({fileStem});");
+            }
+        }
+
+        return writer.ToString();
     }
 
+    // using __gsharp_module = global::Kassyi.GSharp.Generated.GSharpModuleContext_<module>;
+    internal static void WriteModuleContextAlias(SourceWriter writer, string moduleName) =>
+        writer.AppendLine(
+            $"using {GSharpInternalNames.Launcher.ModuleContext} = " +
+            $"global::Kassyi.GSharp.Generated.{AotModuleNames.GetModuleContextName(moduleName)};");
+
     // <delegate> __gsharp_hfunc =
-    //     CpuKernelLoader.LoadAotKernel<<delegate>>("<export>", __gsharp_dll_path[, s_errorSites]);
+    //     CpuKernelLoader.LoadAotKernel<<delegate>>("<export>", __gsharp_module.NativeLibraryPath[, s_errorSites]);
     private static void WriteCpuDelegateGetOrCompile(SourceWriter writer, in KernelEmission kernel)
     {
         var delegateType = KernelHostNames.GetDelegateTypeName(kernel);
@@ -124,12 +156,13 @@ internal static class CpuHostLaunchEmitter
         WriteLoadArguments(writer, kernel);
     }
 
-    // ("<export>", __gsharp_dll_path);                  (a kernel without error sites)
-    // ("<export>", __gsharp_dll_path, s_errorSites);    (the load registers the table, as RegisterErrorSites does)
+    // ("<export>", __gsharp_module.NativeLibraryPath);                  (a kernel without error sites)
+    // ("<export>", __gsharp_module.NativeLibraryPath, s_errorSites);    (the load registers the table, as
+    // RegisterErrorSites does)
     // [WHY] Whether the class has error sites is known here, so no launch tests the length of the table
     internal static void WriteLoadArguments(SourceWriter writer, in KernelEmission kernel)
     {
-        writer.Append($"(\"{kernel.Host.LaunchExportName}\", {DllPath}");
+        writer.Append($"(\"{kernel.Host.LaunchExportName}\", {ModulePathExpression}");
         writer.AppendIf(!kernel.ErrorSites.IsDefaultOrEmpty, $", {KernelHostNames.ErrorSitesFieldName}");
         writer.AppendLine(");");
     }
