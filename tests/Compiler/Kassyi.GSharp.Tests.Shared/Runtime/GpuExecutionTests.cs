@@ -228,7 +228,8 @@ public class GpuExecutionTests
         {
             var error = Assert.Throws<CSharpExecutionUnsupportedException>(() =>
                 CSharpKernelRunner.ThrowIfCSharp("Kernels.Reaches", "it reaches a barrier"));
-            Assert.Equal(CSharpKernelRunner.CannotRun("Kernels.Reaches", "it reaches a barrier").Message, error.Message);
+            Assert.Equal(
+                CSharpKernelRunner.CannotRun("Kernels.Reaches", "it reaches a barrier").Message, error.Message);
         }
     }
 
@@ -240,7 +241,8 @@ public class GpuExecutionTests
     {
         using (GpuExecution.Use(execution))
         {
-            Assert.Null(Record.Exception(() => CSharpKernelRunner.ThrowIfCSharp("Kernels.Reaches", "it reaches a barrier")));
+            Assert.Null(Record.Exception(
+                () => CSharpKernelRunner.ThrowIfCSharp("Kernels.Reaches", "it reaches a barrier")));
         }
     }
 }

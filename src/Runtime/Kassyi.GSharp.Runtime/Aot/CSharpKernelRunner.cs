@@ -109,7 +109,9 @@ public static class CSharpKernelRunner
     /// </summary>
     /// <param name="kernel">The kernel, as <c>Type.Method</c>.</param>
     /// <param name="reason">Why the kernel cannot run as C#, as the end of a sentence.</param>
-    /// <exception cref="CSharpExecutionUnsupportedException">The current execution is <see cref="KernelExecution.CSharp"/>.</exception>
+    /// <exception cref="CSharpExecutionUnsupportedException">
+    /// The current execution is <see cref="KernelExecution.CSharp"/>.
+    /// </exception>
     public static void ThrowIfCSharp(string kernel, string reason)
     {
         if (GpuExecution.Current == KernelExecution.CSharp)

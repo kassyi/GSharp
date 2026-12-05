@@ -114,7 +114,8 @@ internal static class CpuHostLaunchEmitter
             $"private static readonly string {DllPath} = {HostTypeNames.CpuKernelLoader}.ModulePath({fileStem});");
     }
 
-    // <delegate> __gsharp_hfunc = CpuKernelLoader.LoadAotKernel<<delegate>>("<export>", __gsharp_dll_path[, s_errorSites]);
+    // <delegate> __gsharp_hfunc =
+    //     CpuKernelLoader.LoadAotKernel<<delegate>>("<export>", __gsharp_dll_path[, s_errorSites]);
     private static void WriteCpuDelegateGetOrCompile(SourceWriter writer, in KernelEmission kernel)
     {
         var delegateType = KernelHostNames.GetDelegateTypeName(kernel);

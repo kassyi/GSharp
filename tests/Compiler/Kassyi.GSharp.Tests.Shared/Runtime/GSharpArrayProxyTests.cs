@@ -158,6 +158,7 @@ public class GSharpArrayProxyTests
         var error = Assert.Throws<ArgumentException>(() => GSharpArrayProxy.ThrowIfInvalid(proxy, "extra"));
         Assert.IsNotType<ArgumentOutOfRangeException>(error);
         Assert.Equal("extra", error.ParamName);
-        Assert.StartsWith("A null array has no elements, so its length must be 0.", error.Message, StringComparison.Ordinal);
+        Assert.StartsWith(
+            "A null array has no elements, so its length must be 0.", error.Message, StringComparison.Ordinal);
     }
 }

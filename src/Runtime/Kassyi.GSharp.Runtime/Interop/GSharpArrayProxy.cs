@@ -47,7 +47,8 @@ public struct GSharpArrayProxy
     {
         if (proxy.Length < 0)
         {
-            throw new ArgumentOutOfRangeException(parameterName, proxy.Length, "The array length must not be negative.");
+            throw new ArgumentOutOfRangeException(
+                parameterName, proxy.Length, "The array length must not be negative.");
         }
 
         if (proxy.Data == IntPtr.Zero && proxy.Length != 0)

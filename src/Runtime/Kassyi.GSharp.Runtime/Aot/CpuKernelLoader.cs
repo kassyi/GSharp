@@ -27,8 +27,8 @@ public static class CpuKernelLoader
 
     /// <summary>
     /// The path of the native CPU library of a module for this process architecture: the file
-    /// <c>{stem}_x64.dll</c> (<c>{stem}_arm64.dll</c> on Arm64) in <see cref="AppContext.BaseDirectory"/>. For generated
-    /// code only: each generated kernel class reads it once into a static field.
+    /// <c>{stem}_x64.dll</c> (<c>{stem}_arm64.dll</c> on Arm64) in <see cref="AppContext.BaseDirectory"/>. For
+    /// generated code only: each generated kernel class reads it once into a static field.
     /// </summary>
     /// <param name="stem">The file name of the module without architecture and extension.</param>
     /// <returns>The path of the native library.</returns>
@@ -55,7 +55,8 @@ public static class CpuKernelLoader
         {
             throw new NotSupportedException(
                 $"{pointerLauncherName} runs only on the native CPU path: the managed CPU path " +
-                "(KernelExecution.Managed, or a build without the native library) does not run pointer launchers yet. " +
+                "(KernelExecution.Managed, or a build without the native library) does not run pointer launchers " +
+                "yet. " +
                 $"Build the native library, or call {launcherName}, which runs on both paths.");
         }
     }
@@ -141,8 +142,8 @@ public static class CpuKernelLoader
     }
 
     /// <summary>
-    /// Loads a native CPU kernel as <see cref="LoadAotKernel{TDelegate}(string, string)"/> does, then registers the error
-    /// site table of its library (<see cref="RegisterErrorSites"/>). For generated code only.
+    /// Loads a native CPU kernel as <see cref="LoadAotKernel{TDelegate}(string, string)"/> does, then registers the
+    /// error site table of its library (<see cref="RegisterErrorSites"/>). For generated code only.
     /// </summary>
     /// <typeparam name="TDelegate">The delegate type matching the native kernel signature.</typeparam>
     /// <param name="kernelName">The name of the exported kernel function.</param>

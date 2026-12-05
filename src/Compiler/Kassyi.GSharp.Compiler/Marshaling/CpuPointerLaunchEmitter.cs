@@ -15,7 +15,8 @@ internal static class CpuPointerLaunchEmitter
 
     // <checks of the proxies>; <launch check>; <auto result>; <C# execution: ThrowIfCSharp>;
     // CpuKernelLoader.ThrowIfManagedForPointer(<dll path>, <pointer launcher>, <launcher>);
-    // <function pointer> __gsharp_hfunc = (<function pointer>)CpuKernelLoader.LoadAotKernelPtr(<export>, <dll path>[, <error sites>]);
+    // <function pointer> __gsharp_hfunc =
+    //     (<function pointer>)CpuKernelLoader.LoadAotKernelPtr(<export>, <dll path>[, <error sites>]);
     // [fixed (<result>* p = <auto result>)] { <nullable proxies>; __gsharp_hfunc(...); <error check> }
     /// <summary>Emits the CPU pointer launcher of <paramref name="kernel"/>.</summary>
     public static void Write(SourceWriter writer, in KernelEmission kernel, Accessibility accessibility,
@@ -47,7 +48,8 @@ internal static class CpuPointerLaunchEmitter
             $"{CpuKernelLoader}.ThrowIfManagedForPointer({DllPath}, {pointerLauncher}, {launcher});");
     }
 
-    // <function pointer> __gsharp_hfunc = (<function pointer>)CpuKernelLoader.LoadAotKernelPtr("<export>", <dll path>[, <error sites>]);
+    // <function pointer> __gsharp_hfunc =
+    //     (<function pointer>)CpuKernelLoader.LoadAotKernelPtr("<export>", <dll path>[, <error sites>]);
     // [WHY] The type is written out rather than var: a user type named var would take the declaration
     private static void WriteFunctionPointer(SourceWriter writer, in KernelEmission kernel,
         in CpuNativeArgumentPlan arguments)

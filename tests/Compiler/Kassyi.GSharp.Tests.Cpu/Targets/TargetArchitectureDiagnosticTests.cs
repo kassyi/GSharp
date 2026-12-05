@@ -67,8 +67,8 @@ public class TargetArchitectureDiagnosticTests
         var isCuda = dialect == "Cuda";
         var check = isCuda
             ? Limits + "CheckTargetSharedMemory(sharedMemBytes, 0, "
-            : Limits + "CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, " +
-              "\"MyKernel.Run\", ";
+            : Limits + "CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, " +
+              "sharedMemBytes, \"MyKernel.Run\", ";
         var name = isCuda ? ", \"MyKernel.Run\"" : "";
         var defaultCall = check + "101376, \"sm_86\"" + name + ");";
         Assert.Contains(defaultCall, byDefault);

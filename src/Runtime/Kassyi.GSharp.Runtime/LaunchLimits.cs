@@ -98,7 +98,7 @@ public static class LaunchLimits
     /// The per-block shared memory limit of the strictest target GPU, in bytes.
     /// </param>
     /// <param name="architecture">The compute capability of that target GPU (such as <c>sm_86</c>).</param>
-    /// <param name="oversizedSharedMemoryPerBlock">The oversized limit for the hint, or 0 when no hint is shown.</param>
+    /// <param name="oversizedSharedMemoryPerBlock">The oversized limit for the hint, or 0 for no hint.</param>
     /// <returns>The number of blocks of the grid (<see cref="CheckLaunch"/>).</returns>
     /// <exception cref="ArgumentOutOfRangeException">
     /// A dimension is out of range, or the shared memory exceeds the limit.
