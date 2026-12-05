@@ -224,4 +224,62 @@ public class LaunchLimitsTests
         Assert.DoesNotContain("AllowOversizedSharedMemory", exception.Message);
         Assert.Contains("CUDA_ERROR_INVALID_VALUE (Kernels.TestKernel).", exception.Message);
     }
+
+    // The CPU launchers make both checks in one call: the block count of CheckLaunch, with the same messages
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void CheckCpuLaunch_WithinTheLimits_ReturnsTheBlockCount()
+    {
+        var blocks = LaunchLimits.CheckCpuLaunch(1u << 20, 4096u, 1u, 64u, 1u, 1u, 101376u, Kernel, 101376, "sm_86");
+
+        Assert.Equal(1L << 32, blocks);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void CheckCpuLaunch_DimensionOutOfRange_ThrowsTheCheckLaunchException()
+    {
+        var expected = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            LaunchLimits.CheckLaunch(1u, 1u, 1u, 0u, 1u, 1u, Kernel));
+        var actual = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            LaunchLimits.CheckCpuLaunch(1u, 1u, 1u, 0u, 1u, 1u, 0u, Kernel, 101376, "sm_86"));
+
+        Assert.Equal("blockDimX", actual.ParamName);
+        Assert.Equal(expected.Message, actual.Message);
+    }
+
+    // The dimensions are checked first, as the two calls ran in this order
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void CheckCpuLaunch_DimensionAndSharedMemoryBothOutOfRange_ThrowsTheDimension()
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            LaunchLimits.CheckCpuLaunch(0u, 1u, 1u, 1u, 1u, 1u, 101377u, Kernel, 101376, "sm_86"));
+
+        Assert.Equal("gridDimX", exception.ParamName);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(0)]
+    [InlineData(334848)]
+    public void CheckCpuLaunch_SharedMemoryAboveTheLimit_ThrowsTheCheckTargetSharedMemoryException(int hint)
+    {
+        var expected = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            LaunchLimits.CheckTargetSharedMemory(232449u, 0, 232448, "sm_107", Kernel, hint));
+        var actual = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            LaunchLimits.CheckCpuLaunch(1u, 1u, 1u, 1u, 1u, 1u, 232449u, Kernel, 232448, "sm_107", hint));
+
+        Assert.Equal("sharedMemBytes", actual.ParamName);
+        Assert.Equal(expected.Message, actual.Message);
+        Assert.Equal(hint > 0, actual.Message.Contains("AllowOversizedSharedMemory", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void CheckCpuLaunch_SharedMemoryAtTheLimit_DoesNotThrow()
+    {
+        Assert.Null(Record.Exception(() =>
+            LaunchLimits.CheckCpuLaunch(1u, 1u, 1u, 1u, 1u, 1u, 101376u, Kernel, 101376, "sm_86")));
+    }
 }
