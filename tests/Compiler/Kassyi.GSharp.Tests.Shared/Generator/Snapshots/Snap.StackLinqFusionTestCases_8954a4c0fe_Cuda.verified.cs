@@ -81,7 +81,9 @@ namespace Kassyi.GSharp.Tests.Shared.TestCases
 {
 public partial class StackLinqFusionTestCases
 {
-private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+private static class __gsharp_sites
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(775518873u, "StackLinqFusionTestCases.cs", 16, 23, "SimpleWhereSelectSum", "Value cannot be null. (Parameter 'source')"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1857405461u, "StackLinqFusionTestCases.cs", 20, 13, "SimpleWhereSelectSum", "G#: a null array is read"),
@@ -92,6 +94,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(225596269u, "StackLinqFusi
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1637891529u, "StackLinqFusionTestCases.cs", 59, 23, "HellPattern", "Value cannot be null. (Parameter 'source')"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(281468141u, "StackLinqFusionTestCases.cs", 71, 13, "HellPattern", "G#: a null array is read"),
 };
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -130,7 +133,7 @@ __gsharp_array_at(__gsharp_id_0_data, 0, 1857405461u)=__gsharp_id_2_sum;
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_SimpleWhereSelectSum = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqFusionTestCases__SimpleWhereSelectSum", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerSimpleWhereSelectSum() => global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_SimpleWhereSelectSum.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.s_errorSites);
+public static void WarmupFunctionPointerSimpleWhereSelectSum() => global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_SimpleWhereSelectSum.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -146,7 +149,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_SimpleWhereSelectSum.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_SimpleWhereSelectSum.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StackLinqFusionTestCases.SimpleWhereSelectSum");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -210,7 +213,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StackLinqFusionTestCases.SimpleWhereSelectSum", "LaunchSimpleWhereSelectSumPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSimpleWhereSelectSum");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_SimpleWhereSelectSum.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_SimpleWhereSelectSum.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StackLinqFusionTestCases.SimpleWhereSelectSum");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -274,7 +277,7 @@ __gsharp_array_at(__gsharp_id_0_data, 0, 1009514089u)=__gsharp_id_2_sum;
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_MultipleWhere = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqFusionTestCases__MultipleWhere", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerMultipleWhere() => global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_MultipleWhere.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.s_errorSites);
+public static void WarmupFunctionPointerMultipleWhere() => global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_MultipleWhere.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -290,7 +293,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_MultipleWhere.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_MultipleWhere.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StackLinqFusionTestCases.MultipleWhere");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -354,7 +357,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StackLinqFusionTestCases.MultipleWhere", "LaunchMultipleWherePtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchMultipleWhere");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_MultipleWhere.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_MultipleWhere.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StackLinqFusionTestCases.MultipleWhere");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -414,7 +417,7 @@ __gsharp_array_at(__gsharp_id_0_data, 0, 225596269u)=__gsharp_id_2_sum;
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_MultipleSelect = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqFusionTestCases__MultipleSelect", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerMultipleSelect() => global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_MultipleSelect.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.s_errorSites);
+public static void WarmupFunctionPointerMultipleSelect() => global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_MultipleSelect.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -430,7 +433,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_MultipleSelect.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_MultipleSelect.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StackLinqFusionTestCases.MultipleSelect");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -494,7 +497,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StackLinqFusionTestCases.MultipleSelect", "LaunchMultipleSelectPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchMultipleSelect");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_MultipleSelect.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_MultipleSelect.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StackLinqFusionTestCases.MultipleSelect");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -587,7 +590,7 @@ __gsharp_array_at(__gsharp_id_0_data, 0, 281468141u)=__gsharp_id_2_sum;
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_HellPattern = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqFusionTestCases__HellPattern", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerHellPattern() => global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_HellPattern.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.s_errorSites);
+public static void WarmupFunctionPointerHellPattern() => global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_HellPattern.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -603,7 +606,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_HellPattern.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_HellPattern.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StackLinqFusionTestCases.HellPattern");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -667,7 +670,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StackLinqFusionTestCases.HellPattern", "LaunchHellPatternPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchHellPattern");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_HellPattern.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_hfunc_HellPattern.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqFusionTestCases.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StackLinqFusionTestCases.HellPattern");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

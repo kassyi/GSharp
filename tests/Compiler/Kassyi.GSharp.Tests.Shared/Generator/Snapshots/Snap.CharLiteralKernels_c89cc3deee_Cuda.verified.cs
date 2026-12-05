@@ -78,7 +78,9 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax
 {
 public partial class CharLiteralKernels
 {
-private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+private static class __gsharp_sites
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1009698052u, "CharLiteralKernels.cs", 14, 9, "CharLiteralKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1983950538u, "CharLiteralKernels.cs", 15, 9, "CharLiteralKernel", "G#: a null array is read"),
@@ -93,6 +95,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(626602468u, "CharLiteralKe
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1609423444u, "CharLiteralKernels.cs", 24, 9, "CharLiteralKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1349202622u, "CharLiteralKernels.cs", 25, 9, "CharLiteralKernel", "G#: a null array is read"),
 };
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -116,7 +119,7 @@ __gsharp_array_at(__gsharp_id_1_text, 1, 1349202622u)=(char16_t)65535;
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_CharLiteralKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__CharLiteralKernels__CharLiteralKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerCharLiteralKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.CharLiteralKernels.__gsharp_hfunc_CharLiteralKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.CharLiteralKernels.s_errorSites);
+public static void WarmupFunctionPointerCharLiteralKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.CharLiteralKernels.__gsharp_hfunc_CharLiteralKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.CharLiteralKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -133,7 +136,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.CharLiteralKernels.__gsharp_hfunc_CharLiteralKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.CharLiteralKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.CharLiteralKernels.__gsharp_hfunc_CharLiteralKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.CharLiteralKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CharLiteralKernels.CharLiteralKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -233,7 +236,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CharLiteralKernels.CharLiteralKernel", "LaunchCharLiteralKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchCharLiteralKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.CharLiteralKernels.__gsharp_hfunc_CharLiteralKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.CharLiteralKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.CharLiteralKernels.__gsharp_hfunc_CharLiteralKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.CharLiteralKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CharLiteralKernels.CharLiteralKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

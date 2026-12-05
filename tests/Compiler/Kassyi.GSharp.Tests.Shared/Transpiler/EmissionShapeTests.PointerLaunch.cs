@@ -138,7 +138,7 @@ public partial class EmissionShapeTests
         AssertContainsLines(launcher.ToString(),
             $"{EveryKindPointer} __gsharp_hfunc = ({EveryKindPointer})global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr(" +
             $"\"__gsharp_launch_{Ns}PointerLaunchShapeKernels__EveryKindKernel\", " +
-            "__gsharp_module.NativeLibraryPath, s_errorSites);");
+            "__gsharp_module.NativeLibraryPath, __gsharp_sites.Table);");
         AssertContainsLines(launcher.ToString(),
             "__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, " +
             $"__gsharp_launch_block_count, {Proxy("values")}, {Proxy("extra")}, {Proxy("words")}, " +
@@ -146,7 +146,7 @@ public partial class EmissionShapeTests
             "global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);");
         // The load registers the error sites of the class; no launch tests the length of the table
         Assert.DoesNotContain("RegisterErrorSites", launcher, StringComparison.Ordinal);
-        Assert.DoesNotContain("s_errorSites.Length", launcher, StringComparison.Ordinal);
+        Assert.DoesNotContain("Table.Length", launcher, StringComparison.Ordinal);
         Assert.DoesNotContain("LoadAotKernel<", launcher, StringComparison.Ordinal);
         Assert.DoesNotContain("fixed (", launcher, StringComparison.Ordinal);
     }

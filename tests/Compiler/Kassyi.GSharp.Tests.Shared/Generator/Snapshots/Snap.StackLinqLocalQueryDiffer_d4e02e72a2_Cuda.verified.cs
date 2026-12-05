@@ -78,7 +78,9 @@ namespace Kassyi.GSharp.Tests.Shared.Differential
 {
 public partial class StackLinqLocalQueryDifferentialKernels
 {
-private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+private static class __gsharp_sites
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1830470506u, "StackLinqLocalQueryDifferentialKernels.cs", 30, 47, "LocalQueryWithLambdaStagesKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(995834138u, "StackLinqLocalQueryDifferentialKernels.cs", 46, 9, "LocalQueryWithLambdaStagesKernel", "G#: a null array is read"),
@@ -89,6 +91,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(737418608u, "StackLinqLoca
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1693076544u, "StackLinqLocalQueryDifferentialKernels.cs", 67, 9, "LocalQueryWithLambdaStagesKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1168391676u, "StackLinqLocalQueryDifferentialKernels.cs", 67, 32, "LocalQueryWithLambdaStagesKernel", "Sequence contains no elements"),
 };
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -152,7 +155,7 @@ __gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_4_o,4), 16930765
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_LocalQueryWithLambdaStagesKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__StackLinqLocalQueryDifferentialKernels__LocalQueryWithLambdaStagesKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerLocalQueryWithLambdaStagesKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.StackLinqLocalQueryDifferentialKernels.__gsharp_hfunc_LocalQueryWithLambdaStagesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.StackLinqLocalQueryDifferentialKernels.s_errorSites);
+public static void WarmupFunctionPointerLocalQueryWithLambdaStagesKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.StackLinqLocalQueryDifferentialKernels.__gsharp_hfunc_LocalQueryWithLambdaStagesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.StackLinqLocalQueryDifferentialKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -169,7 +172,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.StackLinqLocalQueryDifferentialKernels.__gsharp_hfunc_LocalQueryWithLambdaStagesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.StackLinqLocalQueryDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.StackLinqLocalQueryDifferentialKernels.__gsharp_hfunc_LocalQueryWithLambdaStagesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.StackLinqLocalQueryDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StackLinqLocalQueryDifferentialKernels.LocalQueryWithLambdaStagesKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -269,7 +272,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StackLinqLocalQueryDifferentialKernels.LocalQueryWithLambdaStagesKernel", "LaunchLocalQueryWithLambdaStagesKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchLocalQueryWithLambdaStagesKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.StackLinqLocalQueryDifferentialKernels.__gsharp_hfunc_LocalQueryWithLambdaStagesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.StackLinqLocalQueryDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.StackLinqLocalQueryDifferentialKernels.__gsharp_hfunc_LocalQueryWithLambdaStagesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.StackLinqLocalQueryDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StackLinqLocalQueryDifferentialKernels.LocalQueryWithLambdaStagesKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

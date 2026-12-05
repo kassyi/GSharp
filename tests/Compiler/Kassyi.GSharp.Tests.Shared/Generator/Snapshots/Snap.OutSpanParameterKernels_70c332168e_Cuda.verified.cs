@@ -230,10 +230,13 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax
 {
 public partial class OutSpanParameterKernels
 {
-private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+private static class __gsharp_sites
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(781506982u, "OutSpanParameterKernels.cs", 52, 9, "OutSpanKernel", "G#: a null array is read"),
 };
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -251,7 +254,7 @@ return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_OutSpanKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__OutSpanKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerOutSpanKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OutSpanParameterKernels.__gsharp_hfunc_OutSpanKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OutSpanParameterKernels.s_errorSites);
+public static void WarmupFunctionPointerOutSpanKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OutSpanParameterKernels.__gsharp_hfunc_OutSpanKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OutSpanParameterKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -261,7 +264,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("OutSpanParameterKernels.OutSpanKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OutSpanParameterKernels.__gsharp_hfunc_OutSpanKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OutSpanParameterKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OutSpanParameterKernels.__gsharp_hfunc_OutSpanKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OutSpanParameterKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OutSpanParameterKernels.OutSpanKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -401,7 +404,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("OutSpanParameterKernels.OutSpanKernel", "LaunchOutSpanKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutSpanKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OutSpanParameterKernels.__gsharp_hfunc_OutSpanKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OutSpanParameterKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OutSpanParameterKernels.__gsharp_hfunc_OutSpanKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OutSpanParameterKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OutSpanParameterKernels.OutSpanKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

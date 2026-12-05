@@ -238,7 +238,9 @@ namespace Kassyi.GSharp.Tests.Shared.Runtime
 {
 public partial class IntegerDivisionCheckKernels
 {
-private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+private static class __gsharp_sites
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(59077663u, "IntegerDivisionCheckKernels.cs", 19, 9, "QuotientKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1901261575u, "IntegerDivisionCheckKernels.cs", 19, 16, "QuotientKernel", "Attempted to divide by zero."),
@@ -288,6 +290,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1713234705u, "IntegerDivis
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(961188630u, "IntegerDivisionCheckKernels.cs", 90, 51, "StructShapesQuotientKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1452573802u, "IntegerDivisionCheckKernels.cs", 90, 57, "StructShapesQuotientKernel", "G#: a null array is read"),
 };
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -301,7 +304,7 @@ __gsharp_array_at(__gsharp_id_2_o, __gsharp_id_3_i, 59077663u)=__gsharp_div_i32(
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_QuotientKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Runtime__IntegerDivisionCheckKernels__QuotientKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerQuotientKernel() => global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_QuotientKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+public static void WarmupFunctionPointerQuotientKernel() => global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_QuotientKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -319,7 +322,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_QuotientKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_QuotientKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "IntegerDivisionCheckKernels.QuotientKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -459,7 +462,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("IntegerDivisionCheckKernels.QuotientKernel", "LaunchQuotientKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchQuotientKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_QuotientKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_QuotientKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "IntegerDivisionCheckKernels.QuotientKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -508,7 +511,7 @@ __gsharp_array_at(__gsharp_id_2_o, __gsharp_id_3_i, 431016817u)=__gsharp_fn_Kass
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_DeviceFunctionRemainderKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Runtime__IntegerDivisionCheckKernels__DeviceFunctionRemainderKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerDeviceFunctionRemainderKernel() => global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_DeviceFunctionRemainderKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+public static void WarmupFunctionPointerDeviceFunctionRemainderKernel() => global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_DeviceFunctionRemainderKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -526,7 +529,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_DeviceFunctionRemainderKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_DeviceFunctionRemainderKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "IntegerDivisionCheckKernels.DeviceFunctionRemainderKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -666,7 +669,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("IntegerDivisionCheckKernels.DeviceFunctionRemainderKernel", "LaunchDeviceFunctionRemainderKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchDeviceFunctionRemainderKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_DeviceFunctionRemainderKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_DeviceFunctionRemainderKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "IntegerDivisionCheckKernels.DeviceFunctionRemainderKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -715,7 +718,7 @@ __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_2_i, 57053233u)=__gsharp_div_u32(
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_CompoundKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Runtime__IntegerDivisionCheckKernels__CompoundKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerCompoundKernel() => global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_CompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+public static void WarmupFunctionPointerCompoundKernel() => global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_CompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -732,7 +735,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_CompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_CompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "IntegerDivisionCheckKernels.CompoundKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -832,7 +835,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("IntegerDivisionCheckKernels.CompoundKernel", "LaunchCompoundKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchCompoundKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_CompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_CompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "IntegerDivisionCheckKernels.CompoundKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -875,7 +878,7 @@ __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_2_i, 1921788509u)=__gsharp_div_i3
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_SignedCompoundKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Runtime__IntegerDivisionCheckKernels__SignedCompoundKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerSignedCompoundKernel() => global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_SignedCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+public static void WarmupFunctionPointerSignedCompoundKernel() => global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_SignedCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -892,7 +895,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_SignedCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_SignedCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "IntegerDivisionCheckKernels.SignedCompoundKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -992,7 +995,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("IntegerDivisionCheckKernels.SignedCompoundKernel", "LaunchSignedCompoundKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSignedCompoundKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_SignedCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_SignedCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "IntegerDivisionCheckKernels.SignedCompoundKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -1055,7 +1058,7 @@ __gsharp_array_at(__gsharp_id_2_o, 0, 1750578489u)=__gsharp_id_3_h.__gsharp_mb_P
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_PropertyCompoundKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Runtime__IntegerDivisionCheckKernels__PropertyCompoundKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 private static bool __gsharp_layout_checked_PropertyCompoundKernel;
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerPropertyCompoundKernel() => global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_PropertyCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+public static void WarmupFunctionPointerPropertyCompoundKernel() => global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_PropertyCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1078,7 +1081,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_PropertyCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_PropertyCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "IntegerDivisionCheckKernels.PropertyCompoundKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -1218,7 +1221,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("IntegerDivisionCheckKernels.PropertyCompoundKernel", "LaunchPropertyCompoundKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchPropertyCompoundKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_PropertyCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_PropertyCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "IntegerDivisionCheckKernels.PropertyCompoundKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -1282,7 +1285,7 @@ return __gsharp_seq_3 = (int)__gsharp_div_i32(__gsharp_seq_4,__gsharp_seq_5,2017
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ValueWritingCompoundKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Runtime__IntegerDivisionCheckKernels__ValueWritingCompoundKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerValueWritingCompoundKernel() => global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_ValueWritingCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+public static void WarmupFunctionPointerValueWritingCompoundKernel() => global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_ValueWritingCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1300,7 +1303,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_ValueWritingCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_ValueWritingCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "IntegerDivisionCheckKernels.ValueWritingCompoundKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -1440,7 +1443,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("IntegerDivisionCheckKernels.ValueWritingCompoundKernel", "LaunchValueWritingCompoundKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchValueWritingCompoundKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_ValueWritingCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_ValueWritingCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "IntegerDivisionCheckKernels.ValueWritingCompoundKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -1489,7 +1492,7 @@ __gsharp_array_at(__gsharp_id_2_o, __gsharp_id_3_i, 1616528319u)=__gsharp_fn_Kas
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_StructQuotientKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Runtime__IntegerDivisionCheckKernels__StructQuotientKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerStructQuotientKernel() => global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_StructQuotientKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+public static void WarmupFunctionPointerStructQuotientKernel() => global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_StructQuotientKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1507,7 +1510,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_StructQuotientKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_StructQuotientKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "IntegerDivisionCheckKernels.StructQuotientKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -1647,7 +1650,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("IntegerDivisionCheckKernels.StructQuotientKernel", "LaunchStructQuotientKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchStructQuotientKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_StructQuotientKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_StructQuotientKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "IntegerDivisionCheckKernels.StructQuotientKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -1698,7 +1701,7 @@ __gsharp_array_at(__gsharp_id_2_o, 3, 1713234705u)=__gsharp_fn_Kassyi__GSharp__T
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_StructShapesQuotientKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Runtime__IntegerDivisionCheckKernels__StructShapesQuotientKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerStructShapesQuotientKernel() => global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_StructShapesQuotientKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+public static void WarmupFunctionPointerStructShapesQuotientKernel() => global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_StructShapesQuotientKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1716,7 +1719,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_StructShapesQuotientKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_StructShapesQuotientKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "IntegerDivisionCheckKernels.StructShapesQuotientKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -1856,7 +1859,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("IntegerDivisionCheckKernels.StructShapesQuotientKernel", "LaunchStructShapesQuotientKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchStructShapesQuotientKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_StructShapesQuotientKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_hfunc_StructShapesQuotientKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.IntegerDivisionCheckKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "IntegerDivisionCheckKernels.StructShapesQuotientKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

@@ -78,10 +78,13 @@ namespace Kassyi.GSharp.Tests.Shared.Layout
 {
 public partial class FiniteGrowthKernels
 {
-private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+private static class __gsharp_sites
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1840605771u, "FiniteGrowthKernels.cs", 28, 9, "FiniteGrowthKernel", "G#: a null array is read"),
 };
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -138,7 +141,7 @@ __gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 1840605771u)=__gsharp_c
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_FiniteGrowthKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__FiniteGrowthKernels__FiniteGrowthKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerFiniteGrowthKernel() => global::Kassyi.GSharp.Tests.Shared.Layout.FiniteGrowthKernels.__gsharp_hfunc_FiniteGrowthKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.FiniteGrowthKernels.s_errorSites);
+public static void WarmupFunctionPointerFiniteGrowthKernel() => global::Kassyi.GSharp.Tests.Shared.Layout.FiniteGrowthKernels.__gsharp_hfunc_FiniteGrowthKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.FiniteGrowthKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -154,7 +157,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.FiniteGrowthKernels.__gsharp_hfunc_FiniteGrowthKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.FiniteGrowthKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.FiniteGrowthKernels.__gsharp_hfunc_FiniteGrowthKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.FiniteGrowthKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "FiniteGrowthKernels.FiniteGrowthKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -218,7 +221,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("FiniteGrowthKernels.FiniteGrowthKernel", "LaunchFiniteGrowthKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchFiniteGrowthKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.FiniteGrowthKernels.__gsharp_hfunc_FiniteGrowthKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.FiniteGrowthKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.FiniteGrowthKernels.__gsharp_hfunc_FiniteGrowthKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.FiniteGrowthKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "FiniteGrowthKernels.FiniteGrowthKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

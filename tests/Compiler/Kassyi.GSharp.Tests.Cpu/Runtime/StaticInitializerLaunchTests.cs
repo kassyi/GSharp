@@ -29,6 +29,24 @@ public sealed class StaticInitializerLaunchTests
     }
 
     [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void ArrayLauncher_FailingKernelFromAStaticInitializer_ReportsTheSourceLocation()
+    {
+        var failure = Kernels.ErrorSiteFailure;
+
+        Assert.NotNull(failure);
+        Assert.Contains("Index was out of range.", failure.Message, StringComparison.Ordinal);
+        Assert.Contains(
+            $"in {nameof(Kernels.OutOfRangeKernel)} at StaticInitializerLaunchKernels.cu.cs",
+            failure.Message,
+            StringComparison.Ordinal);
+        Assert.Equal(nameof(Kernels.OutOfRangeKernel), failure.Data["GSharp.MemberName"]);
+        Assert.StartsWith(
+            "StaticInitializerLaunchKernels.cu.cs(", failure.Data["GSharp.SourceLocation"]?.ToString(),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void ArrayLauncher_CalledFromAStaticInitializer_WritesTheKernelValues()
     {

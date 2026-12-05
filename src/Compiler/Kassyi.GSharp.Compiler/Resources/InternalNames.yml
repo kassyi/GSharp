@@ -320,6 +320,9 @@ Launcher:
     # The using alias of the module context class (AotModuleNames.GetModuleContextName) in a CPU build, which holds the
     # path of the native library for the whole assembly
     ModuleContext: __gsharp_module
+    # The nested class of a kernel class that holds its error site table: a class of its own, so that its initialization
+    # does not wait for the static initializers of the user's class
+    ErrorSiteHolder: __gsharp_sites
     PinnedHandle: __gsharp_handle
     ContextIndex: __gsharp_context_index
     ThreadAtBlockBarrier: __gsharp_thread_at_block_barrier

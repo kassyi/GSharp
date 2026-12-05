@@ -79,7 +79,9 @@ namespace Kassyi.GSharp.Tests.Shared.Differential
 {
 public partial class NullableFieldOrderDifferentialKernels
 {
-private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+private static class __gsharp_sites
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2041574016u, "NullableFieldOrderDifferentialKernels.cs", 65, 18, "ReadNullableArrayFieldKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1787556380u, "NullableFieldOrderDifferentialKernels.cs", 70, 9, "ReadNullableArrayFieldKernel", "G#: a null array is read"),
@@ -93,6 +95,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(827583362u, "NullableField
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(249778176u, "NullableFieldOrderDifferentialKernels.cs", 87, 9, "ReadNullableStructFieldKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1221100226u, "NullableFieldOrderDifferentialKernels.cs", 95, 9, "ReadNullableStructFieldKernel", "G#: a null array is read"),
 };
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -228,7 +231,7 @@ return __gsharp_seq_0.HasValue?__gsharp_seq_0.Value:__gsharp_type<__gsharp_ty_Ka
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ReadNullableArrayFieldKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__NullableFieldOrderDifferentialKernels__ReadNullableArrayFieldKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 private static bool __gsharp_layout_checked_ReadNullableArrayFieldKernel;
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerReadNullableArrayFieldKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.__gsharp_hfunc_ReadNullableArrayFieldKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.s_errorSites);
+public static void WarmupFunctionPointerReadNullableArrayFieldKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.__gsharp_hfunc_ReadNullableArrayFieldKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -254,7 +257,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.__gsharp_hfunc_ReadNullableArrayFieldKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.__gsharp_hfunc_ReadNullableArrayFieldKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "NullableFieldOrderDifferentialKernels.ReadNullableArrayFieldKernel");
 global::Kassyi.GSharp.Runtime.Interop.DeviceArrayRegions __gsharp_device_arrays = new();
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -328,7 +331,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("NullableFieldOrderDifferentialKernels.ReadNullableArrayFieldKernel", "LaunchReadNullableArrayFieldKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadNullableArrayFieldKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.__gsharp_hfunc_ReadNullableArrayFieldKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.__gsharp_hfunc_ReadNullableArrayFieldKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "NullableFieldOrderDifferentialKernels.ReadNullableArrayFieldKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -433,7 +436,7 @@ __gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_4_o,4), 12211002
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ReadNullableStructFieldKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__NullableFieldOrderDifferentialKernels__ReadNullableStructFieldKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 private static bool __gsharp_layout_checked_ReadNullableStructFieldKernel;
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerReadNullableStructFieldKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.__gsharp_hfunc_ReadNullableStructFieldKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.s_errorSites);
+public static void WarmupFunctionPointerReadNullableStructFieldKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.__gsharp_hfunc_ReadNullableStructFieldKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -466,7 +469,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.__gsharp_hfunc_ReadNullableStructFieldKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.__gsharp_hfunc_ReadNullableStructFieldKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "NullableFieldOrderDifferentialKernels.ReadNullableStructFieldKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -566,7 +569,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("NullableFieldOrderDifferentialKernels.ReadNullableStructFieldKernel", "LaunchReadNullableStructFieldKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadNullableStructFieldKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.__gsharp_hfunc_ReadNullableStructFieldKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.__gsharp_hfunc_ReadNullableStructFieldKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NullableFieldOrderDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "NullableFieldOrderDifferentialKernels.ReadNullableStructFieldKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

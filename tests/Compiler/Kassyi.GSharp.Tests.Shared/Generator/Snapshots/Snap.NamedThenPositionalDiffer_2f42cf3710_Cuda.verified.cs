@@ -179,7 +179,9 @@ namespace Kassyi.GSharp.Tests.Shared.Differential
 {
 public partial class NamedThenPositionalDifferentialKernels
 {
-private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+private static class __gsharp_sites
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(675546369u, "NamedThenPositionalDifferentialKernels.cs", 39, 20, "NamedThenPositionalKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1566242953u, "NamedThenPositionalDifferentialKernels.cs", 40, 17, "NamedThenPositionalKernel", "G#: a null array is read"),
@@ -193,6 +195,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1598724477u, "NamedThenPos
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1307234645u, "NamedThenPositionalDifferentialKernels.cs", 56, 17, "NamedThenPositionalSuspendingCallKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(188360339u, "NamedThenPositionalDifferentialKernels.cs", 57, 9, "NamedThenPositionalSuspendingCallKernel", "G#: a null array is read"),
 };
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -217,7 +220,7 @@ __gsharp_array_at(__gsharp_id_2_r, __gsharp_add_i32(__gsharp_id_6_o,4), 78274260
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_NamedThenPositionalKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__NamedThenPositionalDifferentialKernels__NamedThenPositionalKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerNamedThenPositionalKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.__gsharp_hfunc_NamedThenPositionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.s_errorSites);
+public static void WarmupFunctionPointerNamedThenPositionalKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.__gsharp_hfunc_NamedThenPositionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -235,7 +238,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.__gsharp_hfunc_NamedThenPositionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.__gsharp_hfunc_NamedThenPositionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "NamedThenPositionalDifferentialKernels.NamedThenPositionalKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -375,7 +378,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("NamedThenPositionalDifferentialKernels.NamedThenPositionalKernel", "LaunchNamedThenPositionalKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNamedThenPositionalKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.__gsharp_hfunc_NamedThenPositionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.__gsharp_hfunc_NamedThenPositionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "NamedThenPositionalDifferentialKernels.NamedThenPositionalKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -426,7 +429,7 @@ __gsharp_array_at(__gsharp_id_2_r, __gsharp_id_3_tid, 188360339u)=__gsharp_fn_Ka
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_NamedThenPositionalSuspendingCallKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__NamedThenPositionalDifferentialKernels__NamedThenPositionalSuspendingCallKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerNamedThenPositionalSuspendingCallKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.__gsharp_hfunc_NamedThenPositionalSuspendingCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.s_errorSites);
+public static void WarmupFunctionPointerNamedThenPositionalSuspendingCallKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.__gsharp_hfunc_NamedThenPositionalSuspendingCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -436,7 +439,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("NamedThenPositionalDifferentialKernels.NamedThenPositionalSuspendingCallKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.__gsharp_hfunc_NamedThenPositionalSuspendingCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.__gsharp_hfunc_NamedThenPositionalSuspendingCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "NamedThenPositionalDifferentialKernels.NamedThenPositionalSuspendingCallKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -576,7 +579,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("NamedThenPositionalDifferentialKernels.NamedThenPositionalSuspendingCallKernel", "LaunchNamedThenPositionalSuspendingCallKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNamedThenPositionalSuspendingCallKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.__gsharp_hfunc_NamedThenPositionalSuspendingCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.__gsharp_hfunc_NamedThenPositionalSuspendingCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.NamedThenPositionalDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "NamedThenPositionalDifferentialKernels.NamedThenPositionalSuspendingCallKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

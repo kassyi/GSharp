@@ -124,8 +124,8 @@ public class KernelOverloadTests
         // Members of every kernel class; the class then gets no host members at all
         { "Generator/KernelOverload_ClassMember.cu.cs", "Cpu", 9, 28, 39, "AotContexts" },
         { "Generator/KernelOverload_ClassMember.cu.cs", "Cuda", 9, 28, 39, "AotContexts" },
-        { "Generator/KernelOverload_ErrorSiteField.cu.cs", "Cpu", 9, 28, 40, "s_errorSites" },
-        { "Generator/KernelOverload_ErrorSiteField.cu.cs", "Cuda", 9, 28, 40, "s_errorSites" }
+        { "Generator/KernelOverload_ErrorSiteField.cu.cs", "Cpu", 9, 28, 42, "__gsharp_sites" },
+        { "Generator/KernelOverload_ErrorSiteField.cu.cs", "Cuda", 9, 28, 42, "__gsharp_sites" }
     };
 
     [Theory]

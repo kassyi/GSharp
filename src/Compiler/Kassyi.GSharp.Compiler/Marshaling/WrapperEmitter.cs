@@ -423,21 +423,33 @@ internal static class WrapperEmitter
             return;
         }
 
+        // [WHY] A class of its own, not a field of the user's class: C# runs the static field initializers of a partial
+        // type in syntax tree order and the generated tree comes after the user's, so a static initializer of the
+        // user's that calls a launcher would read a null table. A nested class without a static constructor is
+        // initialized when its field is first read (ECMA-335 II.10.5.3.1, beforefieldinit), by an initializer that
+        // names nothing of the outer class.
         const string ErrorSiteType = "global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite";
-        writer.AppendLine(
-            $"private static readonly {ErrorSiteType}[] {KernelHostNames.ErrorSitesFieldName} = new {ErrorSiteType}[]");
-        writer.AppendLine("{");
-        foreach (var site in errorSites)
+        writer.AppendLine($"private static class {KernelHostNames.ErrorSitesClassName}");
+        using (writer.Scope())
         {
-            var fileLit = Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(site.File, quote: true);
-            var memberLit = Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(site.MemberName, quote: true);
-            var msgLit = Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(site.DefaultMessage, quote: true);
-            var typeArgument = site.ExceptionType.Length == 0
-                ? ""
-                : ", " + Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(site.ExceptionType, quote: true);
-            writer.AppendLine($"new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite({site.SiteId}u, {fileLit}, {site.Line}, {site.Column}, {memberLit}, {msgLit}{typeArgument}),");
+            writer.AppendLine(
+                $"internal static readonly {ErrorSiteType}[] {KernelHostNames.ErrorSitesFieldName} = " +
+                $"new {ErrorSiteType}[]");
+            writer.AppendLine("{");
+            foreach (var site in errorSites)
+            {
+                var fileLit = Literal(site.File);
+                var memberLit = Literal(site.MemberName);
+                var msgLit = Literal(site.DefaultMessage);
+                var typeArgument = site.ExceptionType.Length == 0 ? "" : ", " + Literal(site.ExceptionType);
+                writer.AppendLine(
+                    $"new {ErrorSiteType}({site.SiteId}u, {fileLit}, {site.Line}, {site.Column}, {memberLit}, " +
+                    $"{msgLit}{typeArgument}),");
+            }
+
+            writer.AppendLine("};");
         }
-        writer.AppendLine("};");
+
         writer.AppendLine();
     }
 }

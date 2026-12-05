@@ -78,10 +78,13 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax
 {
 public partial class UnsafeMallocKernels
 {
-private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+private static class __gsharp_sites
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(76749151u, "UnsafeMallocKernels.cs", 26, 9, "MallocRoundTripKernel", "G#: a null array is read"),
 };
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -106,7 +109,7 @@ free(__gsharp_id_2_block);
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_MallocRoundTripKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__UnsafeMallocKernels__MallocRoundTripKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerMallocRoundTripKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.UnsafeMallocKernels.__gsharp_hfunc_MallocRoundTripKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.UnsafeMallocKernels.s_errorSites);
+public static void WarmupFunctionPointerMallocRoundTripKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.UnsafeMallocKernels.__gsharp_hfunc_MallocRoundTripKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.UnsafeMallocKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -122,7 +125,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.UnsafeMallocKernels.__gsharp_hfunc_MallocRoundTripKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.UnsafeMallocKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.UnsafeMallocKernels.__gsharp_hfunc_MallocRoundTripKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.UnsafeMallocKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UnsafeMallocKernels.MallocRoundTripKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -186,7 +189,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UnsafeMallocKernels.MallocRoundTripKernel", "LaunchMallocRoundTripKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchMallocRoundTripKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.UnsafeMallocKernels.__gsharp_hfunc_MallocRoundTripKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.UnsafeMallocKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.UnsafeMallocKernels.__gsharp_hfunc_MallocRoundTripKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.UnsafeMallocKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UnsafeMallocKernels.MallocRoundTripKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

@@ -82,7 +82,9 @@ namespace Kassyi.GSharp.Tests.Shared.Layout
 {
 public partial class StructCycleKernels
 {
-private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+private static class __gsharp_sites
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(151247294u, "StructCycleKernels.cs", 144, 9, "InlineArrayCycleKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(880881163u, "StructCycleKernels.cs", 151, 40, "GetterCycleKernel", "G#: a null array is read"),
@@ -94,6 +96,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1525593670u, "StructCycleK
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1617768578u, "StructCycleKernels.cs", 175, 9, "ThreeWayConstructorCycleKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1262895507u, "StructCycleKernels.cs", 175, 31, "ThreeWayConstructorCycleKernel", "G#: a null array is read"),
 };
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -178,7 +181,7 @@ __gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 151247294u)=__gsharp_ad
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_InlineArrayCycleKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__StructCycleKernels__InlineArrayCycleKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerInlineArrayCycleKernel() => global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_InlineArrayCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.s_errorSites);
+public static void WarmupFunctionPointerInlineArrayCycleKernel() => global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_InlineArrayCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -194,7 +197,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_InlineArrayCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_InlineArrayCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructCycleKernels.InlineArrayCycleKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -258,7 +261,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StructCycleKernels.InlineArrayCycleKernel", "LaunchInlineArrayCycleKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInlineArrayCycleKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_InlineArrayCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_InlineArrayCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructCycleKernels.InlineArrayCycleKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -346,7 +349,7 @@ __gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 1896515910u)=__gsharp_i
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_GetterCycleKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__StructCycleKernels__GetterCycleKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerGetterCycleKernel() => global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_GetterCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.s_errorSites);
+public static void WarmupFunctionPointerGetterCycleKernel() => global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_GetterCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -362,7 +365,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_GetterCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_GetterCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructCycleKernels.GetterCycleKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -426,7 +429,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StructCycleKernels.GetterCycleKernel", "LaunchGetterCycleKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchGetterCycleKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_GetterCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_GetterCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructCycleKernels.GetterCycleKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -525,7 +528,7 @@ __gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 1683616318u)=__gsharp_c
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ConstructorCycleKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__StructCycleKernels__ConstructorCycleKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerConstructorCycleKernel() => global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_ConstructorCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.s_errorSites);
+public static void WarmupFunctionPointerConstructorCycleKernel() => global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_ConstructorCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -541,7 +544,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_ConstructorCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_ConstructorCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructCycleKernels.ConstructorCycleKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -605,7 +608,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StructCycleKernels.ConstructorCycleKernel", "LaunchConstructorCycleKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchConstructorCycleKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_ConstructorCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_ConstructorCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructCycleKernels.ConstructorCycleKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -690,7 +693,7 @@ __gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 1525593670u)=(__gsharp_
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ConversionCycleKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__StructCycleKernels__ConversionCycleKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerConversionCycleKernel() => global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_ConversionCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.s_errorSites);
+public static void WarmupFunctionPointerConversionCycleKernel() => global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_ConversionCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -706,7 +709,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_ConversionCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_ConversionCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructCycleKernels.ConversionCycleKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -770,7 +773,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StructCycleKernels.ConversionCycleKernel", "LaunchConversionCycleKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchConversionCycleKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_ConversionCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_ConversionCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructCycleKernels.ConversionCycleKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -903,7 +906,7 @@ __gsharp_array_at(__gsharp_id_0_data, __gsharp_id_1_tid, 1617768578u)=__gsharp_c
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ThreeWayConstructorCycleKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__StructCycleKernels__ThreeWayConstructorCycleKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerThreeWayConstructorCycleKernel() => global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_ThreeWayConstructorCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.s_errorSites);
+public static void WarmupFunctionPointerThreeWayConstructorCycleKernel() => global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_ThreeWayConstructorCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -919,7 +922,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_ThreeWayConstructorCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_ThreeWayConstructorCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructCycleKernels.ThreeWayConstructorCycleKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -983,7 +986,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StructCycleKernels.ThreeWayConstructorCycleKernel", "LaunchThreeWayConstructorCycleKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchThreeWayConstructorCycleKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_ThreeWayConstructorCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_hfunc_ThreeWayConstructorCycleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.StructCycleKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructCycleKernels.ThreeWayConstructorCycleKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

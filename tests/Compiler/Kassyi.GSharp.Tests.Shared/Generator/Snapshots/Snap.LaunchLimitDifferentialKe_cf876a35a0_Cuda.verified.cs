@@ -78,11 +78,14 @@ namespace Kassyi.GSharp.Tests.Shared.Differential
 {
 public partial class LaunchLimitDifferentialKernels
 {
-private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+private static class __gsharp_sites
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(921681535u, "LaunchLimitDifferentialKernels.cs", 20, 20, "WriteLinearRankKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2119473251u, "LaunchLimitDifferentialKernels.cs", 22, 13, "WriteLinearRankKernel", "G#: a null array is read"),
 };
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -102,7 +105,7 @@ __gsharp_array_at(__gsharp_id_0_output, (int)__gsharp_id_4_rank, 2119473251u)=__
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_WriteLinearRankKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__LaunchLimitDifferentialKernels__WriteLinearRankKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerWriteLinearRankKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.LaunchLimitDifferentialKernels.__gsharp_hfunc_WriteLinearRankKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.LaunchLimitDifferentialKernels.s_errorSites);
+public static void WarmupFunctionPointerWriteLinearRankKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.LaunchLimitDifferentialKernels.__gsharp_hfunc_WriteLinearRankKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.LaunchLimitDifferentialKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -118,7 +121,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.LaunchLimitDifferentialKernels.__gsharp_hfunc_WriteLinearRankKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.LaunchLimitDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.LaunchLimitDifferentialKernels.__gsharp_hfunc_WriteLinearRankKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.LaunchLimitDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "LaunchLimitDifferentialKernels.WriteLinearRankKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -182,7 +185,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LaunchLimitDifferentialKernels.WriteLinearRankKernel", "LaunchWriteLinearRankKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchWriteLinearRankKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.LaunchLimitDifferentialKernels.__gsharp_hfunc_WriteLinearRankKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.LaunchLimitDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.LaunchLimitDifferentialKernels.__gsharp_hfunc_WriteLinearRankKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.LaunchLimitDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "LaunchLimitDifferentialKernels.WriteLinearRankKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

@@ -78,11 +78,14 @@ namespace Kassyi.GSharp.Tests.Shared.Runtime
 {
 public partial class ParallelReductionExecutionKernels
 {
-private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+private static class __gsharp_sites
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(518412535u, "ParallelReductionExecutionKernels.cs", 12, 19, "IntParallelSum", "Value cannot be null. (Parameter 'source')"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(227499212u, "ParallelReductionExecutionKernels.cs", 16, 13, "IntParallelSum", "G#: a null array is read"),
 };
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -110,7 +113,7 @@ __gsharp_array_at(__gsharp_id_1_result, (int)blockIdx.x, 227499212u)=__gsharp_id
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_IntParallelSum = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Runtime__ParallelReductionExecutionKernels__IntParallelSum", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerIntParallelSum() => global::Kassyi.GSharp.Tests.Shared.Runtime.ParallelReductionExecutionKernels.__gsharp_hfunc_IntParallelSum.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.ParallelReductionExecutionKernels.s_errorSites);
+public static void WarmupFunctionPointerIntParallelSum() => global::Kassyi.GSharp.Tests.Shared.Runtime.ParallelReductionExecutionKernels.__gsharp_hfunc_IntParallelSum.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.ParallelReductionExecutionKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -127,7 +130,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.ParallelReductionExecutionKernels.__gsharp_hfunc_IntParallelSum.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.ParallelReductionExecutionKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.ParallelReductionExecutionKernels.__gsharp_hfunc_IntParallelSum.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.ParallelReductionExecutionKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ParallelReductionExecutionKernels.IntParallelSum");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -227,7 +230,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ParallelReductionExecutionKernels.IntParallelSum", "LaunchIntParallelSumPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchIntParallelSum");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.ParallelReductionExecutionKernels.__gsharp_hfunc_IntParallelSum.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.ParallelReductionExecutionKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Runtime.ParallelReductionExecutionKernels.__gsharp_hfunc_IntParallelSum.Resolve(global::Kassyi.GSharp.Tests.Shared.Runtime.ParallelReductionExecutionKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ParallelReductionExecutionKernels.IntParallelSum");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

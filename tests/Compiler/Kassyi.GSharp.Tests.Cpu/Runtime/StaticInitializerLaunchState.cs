@@ -20,6 +20,22 @@ public static partial class StaticInitializerLaunchKernels
 
     public static readonly StaticInitializerLaunchOutcome PointerLauncherOutcome = LaunchWithPointerLauncher();
 
+    public static readonly ArgumentOutOfRangeException? ErrorSiteFailure = LaunchFailingKernel();
+
+    private static ArgumentOutOfRangeException? LaunchFailingKernel()
+    {
+        try
+        {
+            LaunchOutOfRangeKernel([10, 20, 30], 999, new int[1], blockDimX: 1);
+        }
+        catch (ArgumentOutOfRangeException failure)
+        {
+            return failure;
+        }
+
+        return null;
+    }
+
     private static StaticInitializerLaunchOutcome LaunchWithArrayLauncher()
     {
         var values = new int[Count];
