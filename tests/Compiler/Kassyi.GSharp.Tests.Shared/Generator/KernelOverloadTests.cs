@@ -147,6 +147,50 @@ public class KernelOverloadTests
         Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
     }
 
+    // __gsharp_sites, the nested class that holds the error site table, has a double underscore, which GSH0055 rejects
+    // in every identifier, so no name without one is reserved besides AotContexts. The name is still reported by
+    // GSH0059 where the class would collide, and by GSH0055 at the same place
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task KernelNamedLikeTheErrorSiteClass_ReportsGSH0059AndGSH0055(string dialect)
+    {
+        var source = RoslynTestUtility.ReadTestCase("Generator/KernelOverload_ErrorSiteField.cu.cs");
+        var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
+
+        var collision = Assert.Single(diagnostics, d => d.Id == GSharpDiagnostics.IndistinguishableKernelOverloads.Id);
+        var reservedIdentifier = Assert.Single(
+            diagnostics, d => d.Id == GSharpDiagnostics.DoubleUnderscoreIdentifier.Id);
+        Assert.Equal(
+            (9, 28, 9, 42), (collision.StartLine, collision.StartColumn, collision.EndLine, collision.EndColumn));
+        Assert.Equal(
+            (collision.StartLine, collision.StartColumn, collision.EndLine, collision.EndColumn),
+            (reservedIdentifier.StartLine, reservedIdentifier.StartColumn, reservedIdentifier.EndLine,
+                reservedIdentifier.EndColumn));
+        Assert.Contains("'__gsharp_sites'", reservedIdentifier.Message, StringComparison.Ordinal);
+    }
+
+    // The error site table was the field s_errorSites, reserved in every kernel class; it no longer is
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task KernelNamedLikeTheFormerErrorSiteField_ReportsNothing(string dialect)
+    {
+        var source = RoslynTestUtility.ReadTestCase("Generator/KernelOverload_FormerErrorSiteName.cu.cs");
+        var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
+        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.IndistinguishableKernelOverloads.Id));
+
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(source, dialect);
+        Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
+        var wrapper = output.SyntaxTrees
+            .Single(t => t.FilePath.EndsWith("FormerErrorSiteNameKernels.g.cs", StringComparison.Ordinal))
+            .ToString();
+        Assert.Contains("class __gsharp_sites", wrapper, StringComparison.Ordinal);
+        Assert.Contains("Launchs_errorSites(", wrapper, StringComparison.Ordinal);
+    }
+
     [Theory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData("Cpu")]
