@@ -215,6 +215,18 @@ public static partial class StructHeldArrayDifferentialKernels
         twins.Left[0].Items[0] = 7;
     }
 
+    /// <summary>
+    /// Assigns <paramref name="other"/> to the <c>out</c> parameter, then reads the <c>ref</c> one: the caller passes the
+    /// field of <paramref name="holder"/> for both.
+    /// </summary>
+    [GpuKernel]
+    public static void OutAndRefOfOneFieldKernel(out int[] write, ref int[] read, ref HeldArrayPair holder,
+        int[] other, int[] o)
+    {
+        write = other;
+        o[0] = read[0];
+    }
+
     /// <summary>Assigns the <c>ref</c> array parameter to the field.</summary>
     [GpuKernel]
     public static void AssignFieldFromRefParameterKernel(ref HeldArrayPair pair, ref int[] a)

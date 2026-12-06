@@ -529,6 +529,23 @@ public sealed class StructHeldArrayDifferentialTests
     }
 
     [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void OutAndRefOfOneField_CallerPassesTheFieldForBoth_ReadSeesTheWrite()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var holder = new HeldArrayPair { Items = [1], Other = [2] };
+            int[] other = [9];
+            var o = new int[1];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchOutAndRefOfOneFieldKernel(out holder.Items,
+                ref holder.Items, ref holder, other, o, blockDimX: 1));
+            Assert.True(o[0] == 9, $"{path.Name}: read saw {o[0]}");
+            Assert.True(ReferenceEquals(other, holder.Items), $"{path.Name}: holder.Items is not other");
+        }
+    }
+
+    [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
     public void AssignFieldFromRefParameter_RefArrayArgument_FieldHoldsIt()
     {
