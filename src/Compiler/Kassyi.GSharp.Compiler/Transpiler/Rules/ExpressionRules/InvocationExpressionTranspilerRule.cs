@@ -209,18 +209,91 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
 
         var checks = PlanArgumentChecks(callee, node.ArgumentList.Arguments, ref context);
         StructOrdering.RegisterUsedStructIfApplicable(symbol.ReturnType, ref context);
+        if (UnalignedReceiverEmitter.TryPlanCall(node, callee, in receiver, ref context, out var unaligned))
+        {
+            TranspileUnalignedReceiverCall(node, symbol, callee, in unaligned, checks, ref context);
+            return;
+        }
+
         using var sequence = EvaluationOrder.BeginReceiverCall(ref context, in receiver, node.ArgumentList.Arguments,
             symbol);
         CppNameResolver.AppendSymbolName(callee, ref context);
         using (context.Emitter.Writer.Parentheses())
         {
             sequence.AppendReceiver(in receiver, ref context);
-
-            context.Emitter.Writer.AppendIf(symbol.Parameters.Length > 0, ",");
-            TranspileArguments(symbol, node, in sequence, ref context, checks: checks);
-            DynamicSharedMemoryEmitter.AppendTableArgument(node, callee, ref context);
-            IterationMaskEmitter.AppendArgument(node, callee, hasPrecedingOperands: true, ref context);
+            AppendReceiverCallArguments(node, symbol, callee, in sequence, checks, ref context);
         }
+    }
+
+    // ([&]() { auto&& <s> = <aligned struct>; <argument temporaries> auto <c> = __gsharp_unaligned_copy(<s>.<receiver>);
+    // [auto <r> = ]<function>(&<c>, <arguments>); [<s>.<receiver> = <c>;] [return <r>;] }()): the call on an aligned copy
+    // of a receiver at an unaligned offset of a packed struct (UnalignedReceiverEmitter); the copy of a readonly
+    // receiver comes before the argument temporaries
+    private static void TranspileUnalignedReceiverCall(
+        InvocationExpressionSyntax node,
+        IMethodSymbol symbol,
+        IMethodSymbol callee,
+        in UnalignedReceiver plan,
+        ImmutableArray<ArgumentCheck> checks,
+        ref TranspileContext context)
+    {
+        var writer = context.Emitter.Writer;
+        using (writer.ImmediatelyInvokedLambda())
+        {
+            // The defensive copy of a readonly receiver is taken when C# evaluates the receiver, before the arguments
+            var location = UnalignedReceiverEmitter.Bind(ref context, in plan);
+            var copy = plan.CopiesFirst ? UnalignedReceiverEmitter.BeginCall(ref context, in plan, in location) : -1;
+            using var sequence = EvaluationOrder.DeclareArguments(ref context, node.ArgumentList.Arguments, symbol);
+            if (!plan.CopiesFirst)
+            {
+                copy = UnalignedReceiverEmitter.BeginCall(ref context, in plan, in location);
+            }
+
+            var result = -1;
+            if (!symbol.ReturnsVoid)
+            {
+                if (plan.WritesBack)
+                {
+                    result = EvaluationOrder.BeginDeclaration(ref context);
+                }
+                else
+                {
+                    writer.Append("return ");
+                }
+            }
+
+            CppNameResolver.AppendSymbolName(callee, ref context);
+            using (writer.Parentheses())
+            {
+                writer.Append('&');
+                EvaluationOrder.AppendTempName(writer, copy);
+                AppendReceiverCallArguments(node, symbol, callee, in sequence, checks, ref context);
+            }
+
+            writer.AppendLine(";");
+            UnalignedReceiverEmitter.EndCall(ref context, in plan, in location, copy);
+            if (result >= 0)
+            {
+                writer.Append("return ");
+                EvaluationOrder.AppendTempName(writer, result);
+                writer.AppendLine(";");
+            }
+        }
+    }
+
+    // , <arguments>[, <shared memory table>][, <iteration mask>] after the receiver of a receiver call
+    private static void AppendReceiverCallArguments(
+        InvocationExpressionSyntax node,
+        IMethodSymbol symbol,
+        IMethodSymbol callee,
+        in EvaluationOrder.CallSequence sequence,
+        ImmutableArray<ArgumentCheck> checks,
+        ref TranspileContext context)
+    {
+        context.Emitter.Writer.AppendIf(symbol.Parameters.Length > 0, ",");
+        TranspileArguments(symbol, node, in sequence, ref context, checks: checks);
+        DynamicSharedMemoryEmitter.AppendTableArgument(node, callee, ref context);
+        IterationMaskEmitter.AppendArgument(node, callee, hasPrecedingOperands: true, ref context);
     }
 
     // The receiver of an instance (or non-emitted reduced extension) call that stays on the standard invocation path.

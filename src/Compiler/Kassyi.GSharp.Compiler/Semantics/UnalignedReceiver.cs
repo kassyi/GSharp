@@ -1,0 +1,112 @@
+namespace Kassyi.GSharp.Compiler.Semantics;
+
+/// <summary>
+/// A call of a member (a device function, a getter or a setter) on a struct that lies at an offset its alignment does
+/// not divide (<see cref="UnalignedMemberPath"/>): the member's code reads the struct through <c>this</c> with the
+/// struct's own alignment, which is CUDA error 716 at such an address. The call is made on an aligned copy instead: the
+/// aligned struct around the receiver is bound (<see cref="Path"/>), the arguments are evaluated, the receiver is copied
+/// out of it, the member is called on the copy, and the copy is stored back when the call may change it
+/// (<see cref="WritesBack"/>), each step in the C# order (VB's copy-back of a <c>ByRef</c> argument, Roslyn's
+/// <c>BoundByRefArgumentWithCopyBack</c>).
+/// </summary>
+/// <remarks>
+/// C# calls the member on the receiver itself, so the copy gives the same result only when the call writes nothing, or
+/// when nothing the callee can reach besides <c>this</c> is the receiver's memory: <see cref="UnalignedReceiverIsolation"/>
+/// proves that, and a call it cannot prove is left as it was (it still faults on CUDA, but gives no wrong value). A
+/// readonly receiver that C# copies itself (<see cref="CopiesFirst"/>) needs no proof.
+/// </remarks>
+/// <param name="Receiver">The receiver as written.</param>
+/// <param name="Path">The aligned struct around the receiver and the fields from it to the receiver.</param>
+/// <param name="WritesBack">Whether the copy is stored back after the call.</param>
+/// <param name="CopiesFirst">
+/// Whether the copy is taken before the arguments are evaluated: the defensive copy that C# makes of a readonly receiver
+/// when it evaluates the receiver (C# spec §12.8.10.2), which nothing is stored back from.
+/// </param>
+internal readonly record struct UnalignedReceiver(
+    ExpressionSyntax Receiver,
+    UnalignedMemberPath Path,
+    bool WritesBack,
+    bool CopiesFirst)
+{
+    /// <summary>
+    /// Plans the call of <paramref name="callee"/> with <paramref name="arguments"/> on <paramref name="receiver"/>:
+    /// <see langword="false"/> when the receiver is aligned, when the struct around it is <c>this</c> outside a struct
+    /// body (<paramref name="hasSelf"/>), when the callee returns a reference that could point into the copy, or when
+    /// the copy could be seen.
+    /// </summary>
+    /// <param name="receiver">The receiver as written.</param>
+    /// <param name="callee">The method called.</param>
+    /// <param name="arguments">The arguments of the call.</param>
+    /// <param name="isDefensiveCopy">
+    /// The receiver is a readonly variable and the callee is not <c>readonly</c>: C# calls on a copy of it as well.
+    /// </param>
+    /// <param name="writesNothing">The callee writes nothing that the caller can see.</param>
+    /// <param name="mayWriteReceiver">The callee may write its receiver.</param>
+    /// <param name="model">The model of the call.</param>
+    /// <param name="dialect">The dialect, whose layouts decide what is unaligned.</param>
+    /// <param name="hasSelf">Whether <c>this</c> of a struct body can be bound.</param>
+    /// <param name="plan">The plan.</param>
+    public static bool TryPlanCall(ExpressionSyntax receiver, IMethodSymbol callee,
+        SeparatedSyntaxList<ArgumentSyntax> arguments, bool isDefensiveCopy, bool writesNothing, bool mayWriteReceiver,
+        SemanticModel model, ITranspilerDialect dialect, bool hasSelf, out UnalignedReceiver plan)
+    {
+        plan = default;
+        if (callee.RefKind != RefKind.None || callee.ReturnType.IsRefLikeType ||
+            !TryFindPath(receiver, model, dialect, hasSelf, out var path) ||
+            (!isDefensiveCopy && !writesNothing &&
+             !UnalignedReceiverIsolation.IsCallIsolated(receiver, path, callee, arguments, model)))
+        {
+            return false;
+        }
+
+        plan = new UnalignedReceiver(receiver, path, WritesBack: mayWriteReceiver && !isDefensiveCopy, isDefensiveCopy);
+        return true;
+    }
+
+    /// <summary>
+    /// Plans a read of <paramref name="property"/> through its getter on <paramref name="receiver"/>; the copy is stored
+    /// back when the getter may change its receiver and the receiver is a variable that C# does not copy itself
+    /// (<paramref name="isDefensiveCopy"/>).
+    /// </summary>
+    public static bool TryPlanGetter(ExpressionSyntax receiver, IPropertySymbol property, bool isDefensiveCopy,
+        SemanticModel model, ITranspilerDialect dialect, bool hasSelf, out UnalignedReceiver plan)
+    {
+        plan = default;
+        var writesNothing = PropertyAccessorCall.IsConstGetter(property, model.Compilation);
+        if (property.RefKind != RefKind.None || property.Type.IsRefLikeType ||
+            !TryFindPath(receiver, model, dialect, hasSelf, out var path) ||
+            (!isDefensiveCopy && !writesNothing &&
+             !UnalignedReceiverIsolation.IsAccessorIsolated(receiver, path, property, model)))
+        {
+            return false;
+        }
+
+        var writesBack = !writesNothing && !isDefensiveCopy && model.GetSafeOperation(receiver).IsVariable();
+        plan = new UnalignedReceiver(receiver, path, writesBack, isDefensiveCopy);
+        return true;
+    }
+
+    /// <summary>
+    /// Plans a call of the setter of <paramref name="property"/> (an assignment, a compound assignment or a step) on
+    /// <paramref name="receiver"/>; the copy is always stored back.
+    /// </summary>
+    public static bool TryPlanSetter(ExpressionSyntax receiver, IPropertySymbol property, SemanticModel model,
+        ITranspilerDialect dialect, bool hasSelf, out UnalignedReceiver plan)
+    {
+        plan = default;
+        if (property.RefKind != RefKind.None ||
+            !TryFindPath(receiver, model, dialect, hasSelf, out var path) ||
+            !UnalignedReceiverIsolation.IsAccessorIsolated(receiver, path, property, model))
+        {
+            return false;
+        }
+
+        plan = new UnalignedReceiver(receiver, path, WritesBack: true, CopiesFirst: false);
+        return true;
+    }
+
+    // The path to bind: an unaligned receiver whose aligned struct can be named (this only inside a struct body)
+    private static bool TryFindPath(ExpressionSyntax receiver, SemanticModel model, ITranspilerDialect dialect,
+        bool hasSelf, out UnalignedMemberPath path) =>
+        UnalignedMemberPath.TryFind(receiver, model, dialect, out path) && (path.Base is not null || hasSelf);
+}

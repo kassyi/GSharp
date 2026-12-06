@@ -62,7 +62,9 @@ internal static class PropertyAccessorCallEmitter
                 PropertyAccessorCall.GetTargetSymbol(assignment.Left, context.Query.SemanticModel),
                 context.Emitter.Dialect))
         {
-            if (!IsStatementOrInitializerAssignment(assignment))
+            // A receiver at an unaligned offset of a packed struct is copied, which takes a sequence
+            if (!IsStatementOrInitializerAssignment(assignment) ||
+                UnalignedReceiverEmitter.TryPlanSetter(assignment.Left, ref context, out _))
             {
                 PropertyAccessorAssignment.TranspileAssignment(assignment, ref context);
                 return;

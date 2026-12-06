@@ -509,6 +509,8 @@ Prelude:
     TrailingZeroCountFor64: { Value: __gsharp_tzc_64, Prelude: MathAndBitOps.hpp }
     TempAddress: { Value: __gsharp_temp_address, Prelude: StandardTypes.hpp }
     TempMutableAddress: { Value: __gsharp_temp_mutable_address, Prelude: StandardTypes.hpp }
+    # A copy of a struct that may lie at an address its alignment does not divide (UnalignedReceiverEmitter)
+    UnalignedCopy: { Value: __gsharp_unaligned_copy, Prelude: StandardTypes.hpp }
     # The type T as one name: __gsharp_type<long long>{} is the default value of a type that is written with several
     # words or as a pointer, where a plain long long{} or int*{} is not a functional cast (DefaultValue)
     TypedValue: { Value: __gsharp_type, Prelude: StandardTypes.hpp }

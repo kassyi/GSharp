@@ -95,12 +95,15 @@ internal static class EvaluationOrder
     /// and written with the type's alignment (CUDA error 716); the struct that holds it is
     /// (<c>auto&amp;&amp; __gsharp_seq_&lt;n&gt; = &lt;struct&gt;;</c>), and <see cref="AppendLocation"/> selects the field.
     /// C# finds the location once and checks an element or a null before the right side (C# spec §12.21); the fields
-    /// selected afterwards are neither.
+    /// selected afterwards are neither. <paramref name="bindsMemberFunctionSelf"/> binds <c>(*this)</c> for a field of
+    /// <c>this</c> in a member function of a struct (a getter or a setter, which sets no
+    /// <see cref="Emitter.StructSelf"/>) as well.
     /// </summary>
-    public static LocationTemp DeclareLocation(ref TranspileContext context, ExpressionSyntax target)
+    public static LocationTemp DeclareLocation(ref TranspileContext context, ExpressionSyntax target,
+        bool bindsMemberFunctionSelf = false)
     {
         if (!UnalignedMemberPath.TryFind(target, context.Query.SemanticModel, context.Emitter.Dialect, out var path) ||
-            (path.Base is null && context.Emitter.StructSelf.Type is null))
+            (path.Base is null && context.Emitter.StructSelf.Type is null && !bindsMemberFunctionSelf))
         {
             return new LocationTemp(DeclareTemp(ref context, target, reference: true), null);
         }
@@ -246,6 +249,24 @@ internal static class EvaluationOrder
             ? BeginCallCore(ref context, in receiver, arguments, callee, spillAll: false, isCall: true,
                 instanceReceiver: null)
             : BeginCall(ref context, arguments, callee, receiver: null, spillAll: false);
+
+    /// <summary>
+    /// Evaluates every argument of a call of <paramref name="callee"/> into a temporary, in the written order, inside a
+    /// lambda that the caller has opened (<c>&lt;P&gt; __gsharp_seq_&lt;n&gt; = &lt;argument&gt;;</c>), for a call that must
+    /// do something between its arguments and the call itself (<see cref="UnalignedReceiverEmitter"/>). The caller writes
+    /// the call with <see cref="CallSequence.AppendArgument"/>; disposing the sequence writes nothing.
+    /// </summary>
+    public static CallSequence DeclareArguments(ref TranspileContext context,
+        SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol callee)
+    {
+        var temps = RentTemps(arguments.Count);
+        for (var i = 0; i < arguments.Count; i++)
+        {
+            temps[i] = DeclareArgument(ref context, arguments[i], callee.FindParameter(arguments, i), isCall: true);
+        }
+
+        return new CallSequence(context.Emitter.Writer, arguments, temps);
+    }
 
     private static CallSequence BeginCallCore(
         ref TranspileContext context,
@@ -642,6 +663,9 @@ internal static class EvaluationOrder
         // value, which emits the arguments of a call as written.
         private readonly bool _isBraces;
 
+        // The temporaries were declared in a lambda that the caller opened and closes (DeclareArguments)
+        private readonly bool _isInCallersLambda;
+
         public CallSequence(SourceWriter writer, SourceWriterImmediatelyInvokedLambdaScope lambda,
             SeparatedSyntaxList<ArgumentSyntax> arguments, int[] temps, int receiverTemp, bool isCall)
         {
@@ -651,6 +675,16 @@ internal static class EvaluationOrder
             _temps = temps;
             _receiverTemp = receiverTemp;
             _isBraces = !isCall;
+        }
+
+        // The arguments of DeclareArguments: temporaries in the caller's lambda
+        internal CallSequence(SourceWriter writer, SeparatedSyntaxList<ArgumentSyntax> arguments, int[] temps)
+        {
+            _writer = writer;
+            _arguments = arguments;
+            _temps = temps;
+            _receiverTemp = -1;
+            _isInCallersLambda = true;
         }
 
         public CallSequence(SourceWriter writer, SeparatedSyntaxList<ArgumentSyntax> arguments, int[] temps,
@@ -869,8 +903,12 @@ internal static class EvaluationOrder
                 return;
             }
 
-            _writer.AppendLine(";");
-            _lambda.Dispose();
+            if (!_isInCallersLambda)
+            {
+                _writer.AppendLine(";");
+                _lambda.Dispose();
+            }
+
             ArrayPool<int>.Shared.Return(_temps);
         }
     }
