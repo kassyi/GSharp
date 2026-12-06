@@ -223,9 +223,9 @@ sequenceDiagram
 -   **The log of a queued job**: the queue line of `server.log` has the job's cwd, worktree and environment hash
     (`environment-hash.ts`); the scheduler keeps the last environment per command and worktree in memory (at most 500)
     and logs the names that differ from it. Values never leave the client. The grant line has the machine's available
-    memory at that moment (`available <n> MB`, from `process.availableMemory()`, which counts the limit of the scheduler's own cgroup). The
-    samples show how low memory gets while builds overlap (the shared compiler server holds memory that no budget
-    counts), but only at grants: memory that builds take between two grants is not seen.
+    memory at that moment (`available <n> MB`, from `process.availableMemory()`, which counts the limit of the
+    scheduler's own cgroup). The samples show how low memory gets while builds overlap (the shared compiler server
+    holds memory that no budget counts), but only at grants: memory that builds take between two grants is not seen.
 -   **A slot follows the command**: when a client dies while its command runs on, the scheduler keeps the slot and polls
     the processes until the command has exited.
 
