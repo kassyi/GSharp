@@ -4,8 +4,8 @@ using Kassyi.GSharp.Tests.Shared.Syntax;
 namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures;
 
 /// <summary>
-/// CSharp8 Type And Member language features that device code runs as C# defines them, on the managed path and on the native
-/// path of the project: the expected value is computed by the same C# on the host.
+/// C# 8 features about types and members (nullable references, readonly members, unmanaged constructed types, notnull structs), run on the managed path and on the native path of the project.
+/// The expected value of each thread is the result of the same C# on the host.
 /// </summary>
 [Collection(TestCollections.GlobalStateSequential)]
 public class CSharp8TypeAndMemberFeatureTests : LanguageFeatureTestBase

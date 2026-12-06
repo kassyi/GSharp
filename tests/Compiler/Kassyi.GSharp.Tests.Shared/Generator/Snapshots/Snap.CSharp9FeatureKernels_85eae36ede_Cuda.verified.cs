@@ -66,6 +66,8 @@ global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.InitOnlySettersKernels.Warmu
 global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.StaticLambdasKernels.WarmupFunctionPointerInlineKernel();
 global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.StaticLambdasKernels.WarmupFunctionPointerDeviceKernel();
 global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.StaticLambdasKernels.WarmupFunctionPointerBarrierKernel();
+global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.SizeofInExpressionKernels.WarmupFunctionPointerInlineKernel();
+global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.SizeofInExpressionKernels.WarmupFunctionPointerDeviceKernel();
 }}}
 
 
@@ -110,6 +112,8 @@ inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeature
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InitOnlySettersKernels__Dev(int __gsharp_id_0_v);
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__StaticLambdasKernels__Dev(int __gsharp_id_0_v);
+
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__SizeofInExpressionKernels__Dev(int __gsharp_id_0_v);
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__LambdaDiscardParametersKernels__Dev(int __gsharp_id_0_v){
 auto __gsharp_id_1_f = [&](auto __gsharp_id_2__, auto __gsharp_id_3__) {
@@ -375,9 +379,7 @@ System_Nullable<long long> __gsharp_id_3_l = (__gsharp_id_1_c?System_Nullable<lo
 System_Nullable<__gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__TcPoint> __gsharp_id_4_p = (__gsharp_id_1_c?System_Nullable<__gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__TcPoint>():System_Nullable<__gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__TcPoint>(([&]() {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__TcPoint __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_A = __gsharp_id_0_v; __gsharp_tmp.__gsharp_mb_B = 2; return __gsharp_tmp; }
 ())));
-double __gsharp_id_5_d = (__gsharp_id_1_c?1:2.5);
-short __gsharp_id_6_s = (__gsharp_id_1_c?(short)3:(short)4);
-return __gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(([&]() {
+return __gsharp_add_i32(__gsharp_add_i32(([&]() {
 auto __gsharp_coalesce_tmp = __gsharp_id_2_n;
 return __gsharp_coalesce_tmp.HasValue ? __gsharp_coalesce_tmp.Value : (-1);
 }()),__gsharp_mul_i32((int)(([&]() {
@@ -389,7 +391,7 @@ auto __gsharp_seq_0 = __gsharp_id_4_p;
 return (__gsharp_seq_0.HasValue) ? System_Nullable<int>(__gsharp_seq_0.Value.__gsharp_mb_A) : System_Nullable<int>();
 }());
 return __gsharp_coalesce_tmp.HasValue ? __gsharp_coalesce_tmp.Value : 55;
-}()),5)),__gsharp_to_i32(__gsharp_id_5_d*2)),__gsharp_id_6_s);
+}()),5));
 }
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ExtendedPartialMethodsKernels__TwiceDefining(int __gsharp_id_0_v){
@@ -458,6 +460,10 @@ return __gsharp_id_7_x^5;
 return __gsharp_add_i32(__gsharp_add_i32(__gsharp_id_1_f(__gsharp_id_0_v),__gsharp_mul_i32(__gsharp_id_3_g(__gsharp_id_0_v,3),3)),__gsharp_mul_i32(__gsharp_id_6_h(__gsharp_id_0_v),5));
 }
 
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__SizeofInExpressionKernels__Dev(int __gsharp_id_0_v){
+return __gsharp_add_i32(__gsharp_id_0_v,56);
+}
+
 ";
 }
 }
@@ -483,10 +489,10 @@ public partial class ExtendedPartialMethodsKernels
 {
 private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1376170598u, "CSharp9FeatureKernels.cs", 332, 9, "DeviceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(471014673u, "CSharp9FeatureKernels.cs", 332, 20, "DeviceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1227530558u, "CSharp9FeatureKernels.cs", 349, 9, "PartialKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1001695545u, "CSharp9FeatureKernels.cs", 349, 20, "PartialKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(651120554u, "CSharp9FeatureKernels.cs", 328, 9, "DeviceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1406021979u, "CSharp9FeatureKernels.cs", 328, 20, "DeviceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(436576230u, "CSharp9FeatureKernels.cs", 345, 9, "PartialKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1414643097u, "CSharp9FeatureKernels.cs", 345, 20, "PartialKernel", "G#: a null array is read"),
 };
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -496,7 +502,7 @@ public static partial class AotContexts
 public const string DeviceKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ExtendedPartialMethodsKernels__DeviceKernel(GSharpArray<int> __gsharp_id_0_i, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1376170598u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ExtendedPartialMethodsKernels__Dev(__gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 471014673u));
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 651120554u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ExtendedPartialMethodsKernels__Dev(__gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 1406021979u));
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_DeviceKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ExtendedPartialMethodsKernels__DeviceKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -669,7 +675,7 @@ finally
 public const string PartialKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ExtendedPartialMethodsKernels__PartialKernel(GSharpArray<int> __gsharp_id_0_i, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1227530558u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ExtendedPartialMethodsKernels__Dev(__gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 1001695545u));
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 436576230u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ExtendedPartialMethodsKernels__Dev(__gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 1414643097u));
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_PartialKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__ExtendedPartialMethodsKernels__PartialKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -863,12 +869,12 @@ public partial class InitOnlySettersKernels
 {
 private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1929874923u, "CSharp9FeatureKernels.cs", 390, 17, "InlineKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(926681454u, "CSharp9FeatureKernels.cs", 393, 9, "InlineKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(171531578u, "CSharp9FeatureKernels.cs", 400, 9, "DeviceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1578926937u, "CSharp9FeatureKernels.cs", 400, 20, "DeviceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1718298425u, "CSharp9FeatureKernels.cs", 407, 17, "BarrierKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(905420230u, "CSharp9FeatureKernels.cs", 410, 9, "BarrierKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1110252873u, "CSharp9FeatureKernels.cs", 386, 17, "InlineKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(417690262u, "CSharp9FeatureKernels.cs", 389, 9, "InlineKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(585965854u, "CSharp9FeatureKernels.cs", 396, 9, "DeviceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1205878553u, "CSharp9FeatureKernels.cs", 396, 20, "DeviceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(187882761u, "CSharp9FeatureKernels.cs", 403, 17, "BarrierKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(762920246u, "CSharp9FeatureKernels.cs", 406, 9, "BarrierKernel", "G#: a null array is read"),
 };
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -906,14 +912,14 @@ return __gsharp_self;
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InitOnlySettersKernels__InlineKernel(GSharpArray<int> __gsharp_id_0_i, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_t = (int)threadIdx.x;
-int __gsharp_id_3_v = __gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 1929874923u);
+int __gsharp_id_3_v = __gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 1110252873u);
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InitPoint __gsharp_id_4_p = ([&]() {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InitPoint __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_A = __gsharp_id_3_v; __gsharp_tmp.__gsharp_mb_B = 2; __gsharp_tmp.__gsharp_mb_C(3); return __gsharp_tmp; }
 ());
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InitPoint __gsharp_id_5_q = ([&]() {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InitPoint __gsharp_tmp = __gsharp_ctor_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InitPoint(__gsharp_id_3_v); __gsharp_tmp.__gsharp_mb_C(__gsharp_id_3_v); return __gsharp_tmp; }
 ());
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 926681454u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_4_p.__gsharp_mb_A,__gsharp_mul_i32(__gsharp_id_4_p.__gsharp_mb_B,3)),__gsharp_mul_i32(__gsharp_id_4_p.__gsharp_mb_C(),5)),__gsharp_mul_i32(__gsharp_id_5_q.__gsharp_mb_A,7)),__gsharp_mul_i32(__gsharp_id_5_q.__gsharp_mb_B,11)),__gsharp_mul_i32(__gsharp_id_5_q.__gsharp_mb_C(),13));
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 417690262u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_4_p.__gsharp_mb_A,__gsharp_mul_i32(__gsharp_id_4_p.__gsharp_mb_B,3)),__gsharp_mul_i32(__gsharp_id_4_p.__gsharp_mb_C(),5)),__gsharp_mul_i32(__gsharp_id_5_q.__gsharp_mb_A,7)),__gsharp_mul_i32(__gsharp_id_5_q.__gsharp_mb_B,11)),__gsharp_mul_i32(__gsharp_id_5_q.__gsharp_mb_C(),13));
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_InlineKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InitOnlySettersKernels__InlineKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -1086,7 +1092,7 @@ finally
 public const string DeviceKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InitOnlySettersKernels__DeviceKernel(GSharpArray<int> __gsharp_id_0_i, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 171531578u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InitOnlySettersKernels__Dev(__gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 1578926937u));
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 585965854u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InitOnlySettersKernels__Dev(__gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 1205878553u));
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_DeviceKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InitOnlySettersKernels__DeviceKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -1287,12 +1293,12 @@ return __gsharp_self;
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InitOnlySettersKernels__BarrierKernel(GSharpArray<int> __gsharp_id_0_i, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_t = (int)threadIdx.x;
-int __gsharp_id_3_v = __gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 1718298425u);
+int __gsharp_id_3_v = __gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 187882761u);
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InitPoint __gsharp_id_4_p = ([&]() {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InitPoint __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_A = __gsharp_id_3_v; __gsharp_tmp.__gsharp_mb_B = 2; __gsharp_tmp.__gsharp_mb_C(3); return __gsharp_tmp; }
 ());
 __syncthreads();
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 905420230u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_4_p.__gsharp_mb_A,__gsharp_mul_i32(__gsharp_id_4_p.__gsharp_mb_B,3)),__gsharp_mul_i32(__gsharp_id_4_p.__gsharp_mb_C(),5));
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 762920246u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_4_p.__gsharp_mb_A,__gsharp_mul_i32(__gsharp_id_4_p.__gsharp_mb_B,3)),__gsharp_mul_i32(__gsharp_id_4_p.__gsharp_mb_C(),5));
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_BarrierKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__InitOnlySettersKernels__BarrierKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -2248,6 +2254,386 @@ finally
 }
 
 
+// File: Kassyi__GSharp__Tests__Shared__LanguageFeatures__SizeofInExpressionKernels.g.cs
+// <auto-generated/>
+#nullable enable annotations
+using System;
+#pragma warning disable RS1035 // Do not use APIs banned for analyzers
+#pragma warning disable RS1016
+#pragma warning disable RS1034
+using System.Text;
+using System.Runtime.InteropServices;
+using global::Kassyi.GSharp.Core;
+using global::Kassyi.GSharp.Runtime.Interop;
+using static global::Kassyi.GSharp.Core.ManagedGpuContext;
+using global::Kassyi.ZeroAlloc.Linq;
+#pragma warning disable CS0162, CS0164, CS0219, CS0649, CS1718
+namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
+{
+public partial class SizeofInExpressionKernels
+{
+private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+{
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1821119878u, "CSharp9FeatureKernels.cs", 469, 9, "InlineKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1758304057u, "CSharp9FeatureKernels.cs", 469, 16, "InlineKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1840335114u, "CSharp9FeatureKernels.cs", 476, 9, "DeviceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(544052303u, "CSharp9FeatureKernels.cs", 476, 20, "DeviceKernel", "G#: a null array is read"),
+};
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static partial class AotContexts
+{
+}
+public const string InlineKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__SizeofInExpressionKernels__InlineKernel(GSharpArray<int> __gsharp_id_0_i, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
+__gsharp_launch_epoch = __gsharp_epoch;
+int __gsharp_id_2_t = (int)threadIdx.x;
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1821119878u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 1758304057u),56);
+}
+";
+private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_InlineKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__SizeofInExpressionKernels__InlineKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerInlineKernel() => global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.SizeofInExpressionKernels.__gsharp_hfunc_InlineKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.SizeofInExpressionKernels.s_errorSites);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchInlineKernel(global::System.Int32[] i, global::System.Int32[] o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SizeofInExpressionKernels.InlineKernel");
+if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "SizeofInExpressionKernels.InlineKernel");
+global::System.Int32[] __gsharp_csharp_arg_0 = i;
+global::System.Int32[] __gsharp_csharp_arg_1 = o;
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.SizeofInExpressionKernels.InlineKernel(__gsharp_csharp_arg_0, __gsharp_csharp_arg_1));
+return;
+}
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.SizeofInExpressionKernels.__gsharp_hfunc_InlineKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.SizeofInExpressionKernels.s_errorSites);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SizeofInExpressionKernels.InlineKernel");
+global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
+global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[3];
+// Marshal array: i
+int __gsharp_size_0 = checked((i?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(i) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_0 + 1))[0] = (i?.Length ?? 0);
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+if (__gsharp_size_0 > 0)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+fixed (global::System.Int32* __gsharp_p_0 = i)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_0, (global::System.IntPtr)__gsharp_p_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__gsharp_proxy_0[0] = __gsharp_d_0;
+}
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+// Marshal array: o
+int __gsharp_size_1 = checked((o?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __gsharp_proxy_1 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_1[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(o) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_1 + 1))[0] = (o?.Length ?? 0);
+((int*)(__gsharp_proxy_1 + 1))[1] = 0;
+if (__gsharp_size_1 > 0)
+{
+if (global::System.Object.ReferenceEquals(o, i))
+{
+__gsharp_d_1 = __gsharp_d_0;
+}
+else
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+fixed (global::System.Int32* __gsharp_p_1 = o)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_1, (global::System.IntPtr)__gsharp_p_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__gsharp_proxy_1[0] = __gsharp_d_1;
+}
+__gsharp_kernel_params[1] = __gsharp_proxy_1;
+__gsharp_kernel_params[2] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: i
+if (__gsharp_size_0 > 0 && __gsharp_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __gsharp_p_0 = i)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_0, __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+// Copy back array: o
+if (__gsharp_size_1 > 0 && __gsharp_d_1 != global::System.IntPtr.Zero && !global::System.Object.ReferenceEquals(o, i))
+{
+fixed (global::System.Int32* __gsharp_p_1 = o)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_1, __gsharp_d_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+}
+finally
+{
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__gsharp_epoch);
+if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_0, hStream);
+if (__gsharp_d_1 != global::System.IntPtr.Zero && __gsharp_d_1 != __gsharp_d_0) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_1, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchInlineKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy i, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+if (i.Length < 0){
+throw new global::System.ArgumentOutOfRangeException("i", i.Length, "The array length must not be negative.");
+}
+if (i.Data == global::System.IntPtr.Zero && i.Length != 0){
+throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "i");
+}
+if (o.Length < 0){
+throw new global::System.ArgumentOutOfRangeException("o", o.Length, "The array length must not be negative.");
+}
+if (o.Data == global::System.IntPtr.Zero && o.Length != 0){
+throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "o");
+}
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SizeofInExpressionKernels.InlineKernel");
+if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
+{
+throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("SizeofInExpressionKernels.InlineKernel", "LaunchInlineKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInlineKernel");
+}
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.SizeofInExpressionKernels.__gsharp_hfunc_InlineKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.SizeofInExpressionKernels.s_errorSites);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SizeofInExpressionKernels.InlineKernel");
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[3];
+// Marshal device array: i
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = i.Data;
+((int*)(__gsharp_proxy_0 + 1))[0] = i.Length;
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+// Marshal device array: o
+global::System.IntPtr* __gsharp_proxy_1 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_1[0] = o.Data;
+((int*)(__gsharp_proxy_1 + 1))[0] = o.Length;
+((int*)(__gsharp_proxy_1 + 1))[1] = 0;
+__gsharp_kernel_params[1] = __gsharp_proxy_1;
+__gsharp_kernel_params[2] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string DeviceKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__SizeofInExpressionKernels__DeviceKernel(GSharpArray<int> __gsharp_id_0_i, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
+__gsharp_launch_epoch = __gsharp_epoch;
+int __gsharp_id_2_t = (int)threadIdx.x;
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1840335114u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__SizeofInExpressionKernels__Dev(__gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 544052303u));
+}
+";
+private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_DeviceKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__SizeofInExpressionKernels__DeviceKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerDeviceKernel() => global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.SizeofInExpressionKernels.__gsharp_hfunc_DeviceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.SizeofInExpressionKernels.s_errorSites);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchDeviceKernel(global::System.Int32[] i, global::System.Int32[] o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SizeofInExpressionKernels.DeviceKernel");
+if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "SizeofInExpressionKernels.DeviceKernel");
+global::System.Int32[] __gsharp_csharp_arg_0 = i;
+global::System.Int32[] __gsharp_csharp_arg_1 = o;
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.SizeofInExpressionKernels.DeviceKernel(__gsharp_csharp_arg_0, __gsharp_csharp_arg_1));
+return;
+}
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.SizeofInExpressionKernels.__gsharp_hfunc_DeviceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.SizeofInExpressionKernels.s_errorSites);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SizeofInExpressionKernels.DeviceKernel");
+global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
+global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[3];
+// Marshal array: i
+int __gsharp_size_0 = checked((i?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(i) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_0 + 1))[0] = (i?.Length ?? 0);
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+if (__gsharp_size_0 > 0)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+fixed (global::System.Int32* __gsharp_p_0 = i)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_0, (global::System.IntPtr)__gsharp_p_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__gsharp_proxy_0[0] = __gsharp_d_0;
+}
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+// Marshal array: o
+int __gsharp_size_1 = checked((o?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __gsharp_proxy_1 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_1[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(o) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_1 + 1))[0] = (o?.Length ?? 0);
+((int*)(__gsharp_proxy_1 + 1))[1] = 0;
+if (__gsharp_size_1 > 0)
+{
+if (global::System.Object.ReferenceEquals(o, i))
+{
+__gsharp_d_1 = __gsharp_d_0;
+}
+else
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+fixed (global::System.Int32* __gsharp_p_1 = o)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_1, (global::System.IntPtr)__gsharp_p_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__gsharp_proxy_1[0] = __gsharp_d_1;
+}
+__gsharp_kernel_params[1] = __gsharp_proxy_1;
+__gsharp_kernel_params[2] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: i
+if (__gsharp_size_0 > 0 && __gsharp_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __gsharp_p_0 = i)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_0, __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+// Copy back array: o
+if (__gsharp_size_1 > 0 && __gsharp_d_1 != global::System.IntPtr.Zero && !global::System.Object.ReferenceEquals(o, i))
+{
+fixed (global::System.Int32* __gsharp_p_1 = o)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_1, __gsharp_d_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+}
+finally
+{
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__gsharp_epoch);
+if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_0, hStream);
+if (__gsharp_d_1 != global::System.IntPtr.Zero && __gsharp_d_1 != __gsharp_d_0) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_1, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchDeviceKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy i, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+if (i.Length < 0){
+throw new global::System.ArgumentOutOfRangeException("i", i.Length, "The array length must not be negative.");
+}
+if (i.Data == global::System.IntPtr.Zero && i.Length != 0){
+throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "i");
+}
+if (o.Length < 0){
+throw new global::System.ArgumentOutOfRangeException("o", o.Length, "The array length must not be negative.");
+}
+if (o.Data == global::System.IntPtr.Zero && o.Length != 0){
+throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "o");
+}
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SizeofInExpressionKernels.DeviceKernel");
+if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
+{
+throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("SizeofInExpressionKernels.DeviceKernel", "LaunchDeviceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchDeviceKernel");
+}
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.SizeofInExpressionKernels.__gsharp_hfunc_DeviceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.SizeofInExpressionKernels.s_errorSites);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SizeofInExpressionKernels.DeviceKernel");
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[3];
+// Marshal device array: i
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = i.Data;
+((int*)(__gsharp_proxy_0 + 1))[0] = i.Length;
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+// Marshal device array: o
+global::System.IntPtr* __gsharp_proxy_1 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_1[0] = o.Data;
+((int*)(__gsharp_proxy_1 + 1))[0] = o.Length;
+((int*)(__gsharp_proxy_1 + 1))[1] = 0;
+__gsharp_kernel_params[1] = __gsharp_proxy_1;
+__gsharp_kernel_params[2] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+}
+}
+
+
 // File: Kassyi__GSharp__Tests__Shared__LanguageFeatures__StaticLambdasKernels.g.cs
 // <auto-generated/>
 #nullable enable annotations
@@ -2268,12 +2654,12 @@ public partial class StaticLambdasKernels
 {
 private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1919514453u, "CSharp9FeatureKernels.cs", 436, 17, "InlineKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(497410018u, "CSharp9FeatureKernels.cs", 440, 9, "InlineKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(71185130u, "CSharp9FeatureKernels.cs", 447, 9, "DeviceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1148089439u, "CSharp9FeatureKernels.cs", 447, 20, "DeviceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1479676445u, "CSharp9FeatureKernels.cs", 454, 17, "BarrierKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(621714334u, "CSharp9FeatureKernels.cs", 457, 9, "BarrierKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1302736141u, "CSharp9FeatureKernels.cs", 432, 17, "InlineKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(489817402u, "CSharp9FeatureKernels.cs", 436, 9, "InlineKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(483042666u, "CSharp9FeatureKernels.cs", 443, 9, "DeviceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(257989079u, "CSharp9FeatureKernels.cs", 443, 20, "DeviceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1757215317u, "CSharp9FeatureKernels.cs", 450, 17, "BarrierKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1738576950u, "CSharp9FeatureKernels.cs", 453, 9, "BarrierKernel", "G#: a null array is read"),
 };
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -2283,7 +2669,7 @@ public static partial class AotContexts
 public const string InlineKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__StaticLambdasKernels__InlineKernel(GSharpArray<int> __gsharp_id_0_i, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_t = (int)threadIdx.x;
-int __gsharp_id_3_v = __gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 1919514453u);
+int __gsharp_id_3_v = __gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 1302736141u);
 auto __gsharp_id_4_f = [&](auto __gsharp_id_5_x) {
 return __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_5_x,2),1);
 }
@@ -2296,7 +2682,7 @@ auto __gsharp_id_9_h = [&](int __gsharp_id_10_x) {
 return __gsharp_id_10_x^5;
 }
 ;
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 497410018u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_4_f(__gsharp_id_3_v),__gsharp_mul_i32(__gsharp_id_6_g(__gsharp_id_3_v,3),3)),__gsharp_mul_i32(__gsharp_id_9_h(__gsharp_id_3_v),5));
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 489817402u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_4_f(__gsharp_id_3_v),__gsharp_mul_i32(__gsharp_id_6_g(__gsharp_id_3_v,3),3)),__gsharp_mul_i32(__gsharp_id_9_h(__gsharp_id_3_v),5));
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_InlineKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__StaticLambdasKernels__InlineKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -2469,7 +2855,7 @@ finally
 public const string DeviceKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__StaticLambdasKernels__DeviceKernel(GSharpArray<int> __gsharp_id_0_i, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 71185130u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__StaticLambdasKernels__Dev(__gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 1148089439u));
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 483042666u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__StaticLambdasKernels__Dev(__gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 257989079u));
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_DeviceKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__StaticLambdasKernels__DeviceKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -2642,13 +3028,13 @@ finally
 public const string BarrierKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__StaticLambdasKernels__BarrierKernel(GSharpArray<int> __gsharp_id_0_i, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_t = (int)threadIdx.x;
-int __gsharp_id_3_v = __gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 1479676445u);
+int __gsharp_id_3_v = __gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 1757215317u);
 auto __gsharp_id_4_f = [&](auto __gsharp_id_5_x) {
 return __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_5_x,2),1);
 }
 ;
 __syncthreads();
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 621714334u)=__gsharp_id_4_f(__gsharp_id_3_v);
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1738576950u)=__gsharp_id_4_f(__gsharp_id_3_v);
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_BarrierKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__StaticLambdasKernels__BarrierKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -2838,12 +3224,12 @@ public partial class TargetTypedConditionalKernels
 {
 private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(172008207u, "CSharp9FeatureKernels.cs", 277, 17, "InlineKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(910393086u, "CSharp9FeatureKernels.cs", 284, 9, "InlineKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1939027678u, "CSharp9FeatureKernels.cs", 291, 9, "DeviceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1722712245u, "CSharp9FeatureKernels.cs", 291, 20, "DeviceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(397034785u, "CSharp9FeatureKernels.cs", 298, 17, "BarrierKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(850385834u, "CSharp9FeatureKernels.cs", 303, 9, "BarrierKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1722338767u, "CSharp9FeatureKernels.cs", 275, 17, "InlineKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(362188598u, "CSharp9FeatureKernels.cs", 280, 9, "InlineKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(359165798u, "CSharp9FeatureKernels.cs", 287, 9, "DeviceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(236939483u, "CSharp9FeatureKernels.cs", 287, 20, "DeviceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(936597593u, "CSharp9FeatureKernels.cs", 294, 17, "BarrierKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1460315294u, "CSharp9FeatureKernels.cs", 299, 9, "BarrierKernel", "G#: a null array is read"),
 };
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -2866,16 +3252,14 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatur
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__TargetTypedConditionalKernels__InlineKernel(GSharpArray<int> __gsharp_id_0_i, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_t = (int)threadIdx.x;
-int __gsharp_id_3_v = __gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 172008207u);
+int __gsharp_id_3_v = __gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 1722338767u);
 bool __gsharp_id_4_c = (__gsharp_id_3_v&1)==0;
 System_Nullable<int> __gsharp_id_5_n = (__gsharp_id_4_c?System_Nullable<int>(__gsharp_id_3_v):System_Nullable<int>());
 System_Nullable<long long> __gsharp_id_6_l = (__gsharp_id_4_c?System_Nullable<long long>():System_Nullable<long long>(1));
 System_Nullable<__gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__TcPoint> __gsharp_id_7_p = (__gsharp_id_4_c?System_Nullable<__gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__TcPoint>():System_Nullable<__gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__TcPoint>(([&]() {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__TcPoint __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_A = __gsharp_id_3_v; __gsharp_tmp.__gsharp_mb_B = 2; return __gsharp_tmp; }
 ())));
-double __gsharp_id_8_d = (__gsharp_id_4_c?1:2.5);
-short __gsharp_id_9_s = (__gsharp_id_4_c?(short)3:(short)4);
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 910393086u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(([&]() {
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 362188598u)=__gsharp_add_i32(__gsharp_add_i32(([&]() {
 auto __gsharp_coalesce_tmp = __gsharp_id_5_n;
 return __gsharp_coalesce_tmp.HasValue ? __gsharp_coalesce_tmp.Value : (-1);
 }()),__gsharp_mul_i32((int)(([&]() {
@@ -2887,7 +3271,7 @@ auto __gsharp_seq_0 = __gsharp_id_7_p;
 return (__gsharp_seq_0.HasValue) ? System_Nullable<int>(__gsharp_seq_0.Value.__gsharp_mb_A) : System_Nullable<int>();
 }());
 return __gsharp_coalesce_tmp.HasValue ? __gsharp_coalesce_tmp.Value : 55;
-}()),5)),__gsharp_to_i32(__gsharp_id_8_d*2)),__gsharp_id_9_s);
+}()),5));
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_InlineKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__TargetTypedConditionalKernels__InlineKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -3060,7 +3444,7 @@ finally
 public const string DeviceKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__TargetTypedConditionalKernels__DeviceKernel(GSharpArray<int> __gsharp_id_0_i, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1939027678u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__TargetTypedConditionalKernels__Dev(__gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 1722712245u));
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 359165798u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__TargetTypedConditionalKernels__Dev(__gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 236939483u));
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_DeviceKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__TargetTypedConditionalKernels__DeviceKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -3246,14 +3630,14 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatur
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__TargetTypedConditionalKernels__BarrierKernel(GSharpArray<int> __gsharp_id_0_i, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_t = (int)threadIdx.x;
-int __gsharp_id_3_v = __gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 397034785u);
+int __gsharp_id_3_v = __gsharp_array_at(__gsharp_id_0_i, __gsharp_id_2_t, 936597593u);
 bool __gsharp_id_4_c = (__gsharp_id_3_v&1)==0;
 System_Nullable<int> __gsharp_id_5_n = (__gsharp_id_4_c?System_Nullable<int>(__gsharp_id_3_v):System_Nullable<int>());
 System_Nullable<__gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__TcPoint> __gsharp_id_6_p = (__gsharp_id_4_c?System_Nullable<__gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__TcPoint>():System_Nullable<__gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__TcPoint>(([&]() {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__TcPoint __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_A = __gsharp_id_3_v; __gsharp_tmp.__gsharp_mb_B = 2; return __gsharp_tmp; }
 ())));
 __syncthreads();
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 850385834u)=__gsharp_add_i32(([&]() {
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1460315294u)=__gsharp_add_i32(([&]() {
 auto __gsharp_coalesce_tmp = __gsharp_id_5_n;
 return __gsharp_coalesce_tmp.HasValue ? __gsharp_coalesce_tmp.Value : (-1);
 }()),__gsharp_mul_i32(([&]() {

@@ -4,8 +4,8 @@ using Kassyi.GSharp.Tests.Shared.Syntax;
 namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures;
 
 /// <summary>
-/// CSharp8 Resource And Function language features that device code runs as C# defines them, on the managed path and on the native
-/// path of the project: the expected value is computed by the same C# on the host.
+/// C# 8 features about resources and nested functions (using declarations, static local functions, name shadowing, nested stackalloc), run on the managed path and on the native path of the project.
+/// The expected value of each thread is the result of the same C# on the host.
 /// </summary>
 [Collection(TestCollections.GlobalStateSequential)]
 public class CSharp8ResourceAndFunctionFeatureTests : LanguageFeatureTestBase

@@ -13,7 +13,7 @@ public class CSharp8And9FeatureDiagnosticsTests
 
     // The test case is valid C#, so the diagnostics are the compiler's own and not a copy of a C# error
     [Fact]
-    [TestTarget(ExecutionTarget.GpuExecution)]
+    [TestTarget(ExecutionTarget.CpuExecution)]
     [Scenario(TestScenario.HappyPath)]
     public void CSharp8And9Forms_TestCaseSource_IsValidCSharp()
     {
@@ -145,7 +145,9 @@ public class CSharp8And9FeatureDiagnosticsTests
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'IsPatternExpression'").Where(static r => r.StartLine > 250).ToList());
         Assert.Equal(
             [(Analyzer, 275, 22, 275, 26)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "case value that is not an integer, char, bool or enum constant"));
+            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "case value that is not an integer, char, bool or enum constant")
+                .Where(static r => r.StartLine < 400)
+                .ToList());
     }
 
     // A switch expression on a string: GSH0003 at the expression
@@ -214,7 +216,7 @@ public class CSharp8And9FeatureDiagnosticsTests
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'call through a function pointer'"));
     }
 
-    // A default interface member of a struct called through the interface, C# 8: GSH0107 at the call
+    // A default interface member of a struct called through an interface-typed local, C# 8: GSH0107 at the call (dynamic dispatch)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -266,18 +268,78 @@ public class CSharp8And9FeatureDiagnosticsTests
             diagnostics.Ranges(GSharpDiagnostics.StaticMemberAccessNotSupported.Id, "'IntPtr.Size'"));
     }
 
-    // A generic device function with a notnull constraint, and one that applies ?? to a type parameter, C# 8: GSH0123 at the name
+    // A generic device function with a notnull constraint, one that applies ?? to an unconstrained type parameter (C# 8) and a
+    // plain generic identity function as the control: GSH0123 is the diagnostic of every generic device function, whatever the
+    // constraint or the operator (the diagnostic is reported more than once at the name, so the ranges are distinct)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task GenericDeviceFunction_NotNullConstraintAndNullCoalescing_ReportsGsh0123(string dialect)
+    public async Task GenericDeviceFunction_NotNullCoalescingAndPlainControl_ReportsGsh0123ForEach(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 341, 25, 341, 39), (Analyzer, 344, 25, 344, 40)],
-            diagnostics.Ranges(GSharpDiagnostics.GenericDeviceFunctionNotCompiled.Id));
+            [(Analyzer, 341, 25, 341, 39), (Analyzer, 344, 25, 344, 40), (Analyzer, 409, 25, 409, 40)],
+            diagnostics.Ranges(GSharpDiagnostics.GenericDeviceFunctionNotCompiled.Id)
+                .Where(static r => r.StartLine < 412)
+                .Distinct()
+                .ToList());
+    }
+
+    // A default interface member called through a T : IScaled constraint: the generic device function is what is reported
+    // (GSH0123), not the call
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task DefaultInterfaceMember_CallThroughATypeParameterConstraint_ReportsGsh0123(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
+
+        Assert.Equal(
+            [(Analyzer, 412, 27, 412, 66)],
+            diagnostics.Ranges(GSharpDiagnostics.GenericDeviceFunctionNotCompiled.Id)
+                .Where(static r => r.StartLine == 412)
+                .Distinct()
+                .ToList());
+    }
+
+    // A switch statement on a string: GSH0003 at the string label
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task StringSwitchStatement_StringLabel_ReportsGsh0003(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
+
+        Assert.Equal(
+            [(Analyzer, 419, 22, 419, 25)],
+            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "case value that is not an integer, char, bool or enum constant")
+                .Where(static r => r.StartLine > 400)
+                .ToList());
+    }
+
+    // An async iterator (IAsyncEnumerable<int>) and await foreach, C# 8: the async method is GSH0046, the iterator shape
+    // GSH0070 and Task.Yield has no device implementation (GSH0109)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task AsyncStream_AsyncIteratorAndAwaitForeach_ReportsGsh0046Gsh0070AndGsh0109(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
+
+        Assert.Equal(
+            [(Analyzer, 427, 78, 427, 89), (Analyzer, 430, 13, 430, 31), (Analyzer, 434, 34, 434, 52)],
+            diagnostics.Ranges(GSharpDiagnostics.AsyncYieldInKernelProhibited.Id).Where(static r => r.StartLine > 420).ToList());
+        Assert.Equal(
+            [(Analyzer, 427, 78, 427, 89)],
+            diagnostics.Ranges(GSharpDiagnostics.IteratorShapeNotSupported.Id));
+        Assert.Equal(
+            [(Analyzer, 430, 19, 430, 31)],
+            diagnostics.Ranges(GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id, "'Task.Yield()'"));
     }
 
     // A record class, C# 9: new is GSH0001, with is GSH0003 and an array of records as a kernel parameter is GSH0112
@@ -311,7 +373,7 @@ public class CSharp8And9FeatureDiagnosticsTests
 
         Assert.Equal(
             [(Analyzer, 363, 34, 363, 50)],
-            diagnostics.Ranges(GSharpDiagnostics.AsyncYieldInKernelProhibited.Id));
+            diagnostics.Ranges(GSharpDiagnostics.AsyncYieldInKernelProhibited.Id).Where(static r => r.StartLine < 400).ToList());
         Assert.Equal(
             [(Analyzer, 366, 13, 366, 64)],
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'await using'"));

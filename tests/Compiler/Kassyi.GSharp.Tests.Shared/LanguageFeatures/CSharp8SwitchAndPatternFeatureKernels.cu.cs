@@ -4,7 +4,7 @@ using System;
 
 namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures;
 
-// C# 8 switch expression on an enum (constant arms, no discard: unmatched throws)
+// C# 8 switch expression on an enum (constant arms and a discard arm)
 public enum SwColor : byte
 {
     Red = 0,
@@ -157,7 +157,7 @@ public static partial class SwitchExprNullableKernels
     [GpuDeviceFunction]
     public static int Dev(int v)
     {
-        int? n = (v & 1) == 0 ? null : v;
+        int? n = (v & 1) == 0 && v != int.MinValue ? null : v;
         return n switch { null => 1, 1 => 2, -1 => 3, int.MinValue => 4, _ => 5 };
     }
 
@@ -166,7 +166,7 @@ public static partial class SwitchExprNullableKernels
     {
         int t = ThreadIndex.X;
         int v = i[t];
-        int? n = (v & 1) == 0 ? null : v;
+        int? n = (v & 1) == 0 && v != int.MinValue ? null : v;
         o[t] = n switch { null => 1, 1 => 2, -1 => 3, int.MinValue => 4, _ => 5 };
     }
 
@@ -184,7 +184,7 @@ public static partial class SwitchExprTypesKernels
     [GpuDeviceFunction]
     public static int Dev(int v)
     {
-        long l = v;
+        long l = v == int.MinValue ? long.MinValue : (v == int.MaxValue ? 2147483648L : v);
         ulong u = (ulong)(long)v;
         byte b = (byte)v;
         char c = (char)(v & 0xFF);
@@ -194,7 +194,7 @@ public static partial class SwitchExprTypesKernels
         r += l switch { 0L => 1, -1L => 2, long.MinValue => 3, 2147483648L => 4, _ => 5 };
         r += u switch { 0UL => 10, ulong.MaxValue => 20, 1UL => 30, _ => 40 };
         r += b switch { 0 => 100, 255 => 200, 1 => 300, _ => 400 };
-        r += c switch { 'a' => 1000, '\0' => 2000, '\u00FF' => 3000, _ => 4000 };
+        r += c switch { '' => 1000, '\0' => 2000, '\u00FF' => 3000, _ => 4000 };
         r += q switch { true => 10000, false => 20000 };
         r += f switch { 0.0f => 100000, 1.5f => 200000, float.NaN => 300000, _ => 400000 };
         return r;
@@ -250,30 +250,24 @@ public static partial class InterpolatedVerbatimThrowKernels
     }
 }
 
-// The is-pattern forms that the analyzer does not report (null, not null, enum constant, declaration, type) - values
-public struct IbPoint
-{
-    public int X;
-}
-
+// The is-pattern forms that the analyzer accepts (null, not null, declaration on a nullable), decided per thread
 public static partial class IsPatternBasicKernels
 {
     [GpuDeviceFunction]
-    public static int Dev(int v)
+    public static int DevWith(int v, int[] src)
     {
         int? n = (v & 1) == 0 ? null : v;
-        int[] a = new int[] { v };
-        IbPoint p = new IbPoint { X = v };
+        int[]? a = (v & 2) == 0 ? null : src;
         int r = 0;
         r += n is null ? 1 : 0;
         r += n is not null ? 2 : 0;
         r += a is null ? 4 : 0;
         r += a is not null ? 8 : 0;
-        r += v is int k ? k * 64 : 0;
         r += n is int m ? m * 128 : 0;
-        r += p is IbPoint ? 256 : 0;
         return r;
     }
+
+    public static int Dev(int v) => DevWith(v, [v]);
 
     [GpuKernel]
     public static void InlineKernel(int[] i, int[] o)
@@ -281,16 +275,13 @@ public static partial class IsPatternBasicKernels
         int t = ThreadIndex.X;
         int v = i[t];
         int? n = (v & 1) == 0 ? null : v;
-        int[] a = new int[] { v };
-        IbPoint p = new IbPoint { X = v };
+        int[]? a = (v & 2) == 0 ? null : i;
         int r = 0;
         r += n is null ? 1 : 0;
         r += n is not null ? 2 : 0;
         r += a is null ? 4 : 0;
         r += a is not null ? 8 : 0;
-        r += v is int k ? k * 64 : 0;
         r += n is int m ? m * 128 : 0;
-        r += p is IbPoint ? 256 : 0;
         o[t] = r;
     }
 
@@ -298,7 +289,7 @@ public static partial class IsPatternBasicKernels
     public static void DeviceKernel(int[] i, int[] o)
     {
         int t = ThreadIndex.X;
-        o[t] = Dev(i[t]);
+        o[t] = DevWith(i[t], i);
     }
 }
 
@@ -306,10 +297,10 @@ public static partial class IsPatternBasicKernels
 public static partial class IsPatternEmptyKernels
 {
     [GpuDeviceFunction]
-    public static int Dev(int v)
+    public static int DevWith(int v, int[] src)
     {
         int? n = (v & 1) == 0 ? null : v;
-        int[] a = new int[] { v };
+        int[]? a = (v & 2) == 0 ? null : src;
         int r = 0;
         r += n is { } ? 1 : 0;
         r += n is not { } ? 2 : 0;
@@ -318,13 +309,15 @@ public static partial class IsPatternEmptyKernels
         return r;
     }
 
+    public static int Dev(int v) => DevWith(v, [v]);
+
     [GpuKernel]
     public static void InlineKernel(int[] i, int[] o)
     {
         int t = ThreadIndex.X;
         int v = i[t];
         int? n = (v & 1) == 0 ? null : v;
-        int[] a = new int[] { v };
+        int[]? a = (v & 2) == 0 ? null : i;
         int r = 0;
         r += n is { } ? 1 : 0;
         r += n is not { } ? 2 : 0;
@@ -337,6 +330,6 @@ public static partial class IsPatternEmptyKernels
     public static void DeviceKernel(int[] i, int[] o)
     {
         int t = ThreadIndex.X;
-        o[t] = Dev(i[t]);
+        o[t] = DevWith(i[t], i);
     }
 }

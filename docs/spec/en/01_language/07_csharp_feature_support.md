@@ -43,7 +43,7 @@ Not listed yet.
 | :--- | :--- | :--- |
 | Nullable reference types: `T?` annotations, `!`, `?.` and `??` on array locals and parameters | 8 | Supported |
 | `??=` on a `Nullable<T>` local, on an element of a stack array of nullables and on a nullable field | 8 | Supported |
-| `??` on an unconstrained type parameter (`T Or<T>(T? a, T b)`) | 8 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) |
+| `??` on an unconstrained type parameter (`T Or<T>(T a, T b) => a ?? b`) | 8 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) - the diagnostic of every generic device function, also one without `??` |
 | Index from end `a[^k]` read on an array or a span, and as an assignment target (`a[^k] = v`, `+=`, `++`) | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2511) |
 | Implicit index support: `r[^1]` on a user struct with `Length` and an `int` indexer | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2511) |
 | `System.Index` as a value (`Index ix = ^k`, `Index.FromEnd`, `GetOffset`, `a[ix]`) | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2511) |
@@ -54,16 +54,16 @@ Not listed yet.
 | Async streams (an asynchronous iterator method, `await foreach`), `await using`, and an async enumerator provided by an extension method | 8, 9 | Not supported: [GSH0046](../03_bcl_api/diagnostics/GSH0046.md) - a kernel is not a resumable host task |
 | Property pattern (`p is { X: 0, Y: var y }`, `{ }` with a designation on a nullable, `{ Length: 3 }` on an array) in `is`, a switch statement and a switch expression | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2509) |
 | Positional pattern (`p is (0, var y)`) and tuple patterns (`(a, b) switch { (0, 0) => ... }`) | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2509) |
-| `x is null`, `x is not null` on a `Nullable<int>` and on an array; `x is int k`, `n is int m` and `p is S` (type test on a struct) | 7, 8 | Supported |
+| `x is null`, `x is not null` on a `Nullable<int>` and on an array; `n is int m` on a nullable | 7, 8 | Supported |
 | Empty pattern without a designation: `n is { }`, `n is not { }`, `a is { }` | 8 | Supported |
 | Constant pattern written as a name: `c is Color.Green`, `v is Five` (enum member, `const` field) | 7 | Broken: always true on the native CPU and CUDA paths (#2227) |
-| Constant pattern written as a literal or with `not` / `or`, and relational, logical (`and`, `or`, `not`) and parenthesized patterns in `is` | 7, 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
-| Pattern labels in a switch statement (`case var k when ...`, `case < 0`, `case 1 or 2`, `case not 1`); a constant label and an enum label are supported | 8, 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
+| Relational, logical (`and`, `or`, `not`) and parenthesized patterns in `is`, also a literal constant combined with `not` or `or` | 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
+| Relational and logical pattern labels in a switch statement (`case < 0`, `case 1 or 2`, `case not 1`); a constant label and an enum label are supported | 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
 | `p is null` and `p is not null` on a pointer; `case null:` on a pointer | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
 | Switch expression on `int`, `long`, `ulong`, `byte`, `char`, `bool`, `float` and enum constants, with a discard arm, nested or as an argument | 8 | Supported |
 | Switch expression on a `const` field, on a `Nullable<int>` with a `null` arm, with a `throw` arm and with arms of different types | 8, 9 | Supported |
 | Switch expression arm with `when` | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
-| Relational, logical (`or`, `and`, `not`), `var`, declaration and type patterns in a switch expression arm | 8, 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
+| Relational, logical (`or`, `and`, `not`) and type patterns in a switch expression arm | 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
 | `null` constant arm of a switch expression on a pointer | 8 | Broken: native and CUDA builds fail, no diagnostic (#2498) |
 | Switch expression and switch statement on a `string` | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2510) |
 | `@$"..."` and `$@"..."` as a constant exception message | 8 | Supported |
@@ -75,26 +75,29 @@ Not listed yet.
 | Name shadowing: a lambda or local function parameter hides an outer local | 8 | Supported |
 | Unmanaged constructed types: `UPair<int>*` and `stackalloc UPair<int>[2]` | 8 | Supported |
 | `[Obsolete]` on a property accessor of a struct | 8 | Supported |
-| Readonly members (`readonly` method, property and accessor; call through `in`) | 8 | Supported (the instance methods need `[GpuDeviceFunction]` and a `partial` struct, as for every struct method) |
-| Default interface members of a struct called through the interface (`IScale s = new TripleScale(); s.Apply(v)`) | 8 | Not supported yet: [GSH0107](../03_bcl_api/diagnostics/GSH0107.md) (#2533) |
+| Readonly members (`readonly` method, property and accessor; call through `in`; a call of a non-readonly method through `in` works on a copy) | 8 | Supported (the instance methods need `[GpuDeviceFunction]` and a `partial` struct, as for every struct method) |
+| Default interface member of a struct called through an interface-typed local (`IScale s = new TripleScale(); s.Apply(v)`) | 8 | Not supported: [GSH0107](../03_bcl_api/diagnostics/GSH0107.md) - dynamic dispatch through an interface |
+| Default interface member called through a `T : IScale` constraint in a generic device function | 8 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2533) |
 | Non-virtual static interface members called through the interface name (`IP.Twice(x)`, `static readonly` field) | 8 | Not supported yet: [GSH0107](../03_bcl_api/diagnostics/GSH0107.md) (#2528) |
 | `stackalloc` in a nested expression (`c ? stackalloc int[2] {..} : stackalloc int[3] {..}`, as an argument) | 8 | Supported |
 | A span from a nested `stackalloc` held across a barrier | 8 | Not supported yet: [GSH0039](../03_bcl_api/diagnostics/GSH0039.md) (#921) |
 | `where T : notnull` on a generic struct | 8 | Supported |
-| `where T : notnull` on a generic device function | 8 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) |
+| `where T : notnull` on a generic device function | 8 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) - the diagnostic of every generic device function |
 | Override with implicit `class` / `struct` constraints, covariant return types, `[ModuleInitializer]`, `where U : default`, variance-safe static interface members | 8, 9 | Not applicable: class-only or declaration-only forms; a kernel next to them runs |
 | Lambda discard parameters (`(_, _) => 7`) | 9 | Supported |
-| Function pointers (`delegate*<int, int> fp = &Twice; fp(v)`) | 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2534) |
+| Function pointer type and indirect call (`delegate*<int, int> fp = ...; fp(v)`) | 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2534) |
+| Address of a device function (`&Twice`) | 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2534); the IR of the address also breaks an invariant (#2557) |
 | Attributes on local functions, their parameters and return value | 9 | Supported |
 | Extern local function (`[DllImport] static extern int F();`) | 9 | Broken: native and CUDA builds fail, no diagnostic (#2497) |
 | Target-typed `new()` as a local initializer, an argument, a return value, an array element, a conditional branch and a nested initializer | 9 | Supported |
-| Target-typed conditional (`int? n = c ? v : null`, `double d = c ? 1 : 2.5`) | 9 | Supported |
+| Target-typed conditional with a nullable target (`int? n = c ? v : null`, `long? l = c ? null : 1`, `S? p = c ? null : new S { ... }`) | 9 | Supported |
 | `[MemberNotNull]` | 9 | Not probed: the attribute is ambiguous in the test projects, which reference the compiler assembly that declares it |
 | Extension `GetEnumerator` for `foreach` | 9 | Not supported yet: [GSH0007](../03_bcl_api/diagnostics/GSH0007.md) (#902) |
 | `nint` and `nuint`: arithmetic, comparison, shifts, conversions, as a struct field, a stack array element, a parameter, a kernel parameter and a result | 9 | Supported (64-bit on every path) |
 | `Math.Abs`, `Math.Max`, `Math.Min`, `Math.Sign` on `nint` and `nuint` | 9 | Supported |
 | `nint.MaxValue`, `nint.MinValue`, `nuint.MaxValue`, `nint.Zero`, `nint.Size` | 9 | Not supported yet: [GSH0065](../03_bcl_api/diagnostics/GSH0065.md) (#2524) |
-| `sizeof(int)` and `sizeof(long)` as an expression | 1, 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2507) |
+| `sizeof(int)` or `sizeof(long)` as the whole expression | 1, 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2507) |
+| `sizeof(int)` and `sizeof(long)` inside a larger constant expression (`sizeof(int) * 10`) | 1, 9 | Supported |
 | `sizeof(nint)`, `sizeof(S)` and `sizeof` of a constructed unmanaged type | 8, 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2526) |
 | Extended partial methods (`public static partial int F(int)`, also `[GpuKernel]`) | 9 | Supported |
 | Top-level statements in the file that declares a kernel | 9 | Not applicable: a test project has its own entry point; the kernel generates |

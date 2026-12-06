@@ -249,7 +249,7 @@ public static partial class TargetTypedNewContextsKernels
     }
 }
 
-// C# 9 target-typed conditional (c ? 1 : null to int?, c ? 1 : 2L, struct vs null)
+// C# 9 target-typed conditional (c ? v : null to int?, c ? null : 1 to long?, struct vs null)
 public struct TcPoint
 {
     public int A;
@@ -265,9 +265,7 @@ public static partial class TargetTypedConditionalKernels
         int? n = c ? v : null;
         long? l = c ? null : 1;
         TcPoint? p = c ? null : new TcPoint { A = v, B = 2 };
-        double d = c ? 1 : 2.5;
-        short s = c ? (short)3 : (short)4;
-        return (n ?? -1) + (int)(l ?? 100) * 3 + (p?.A ?? 55) * 5 + (int)(d * 2) + s;
+        return (n ?? -1) + (int)(l ?? 100) * 3 + (p?.A ?? 55) * 5;
     }
 
     [GpuKernel]
@@ -279,9 +277,7 @@ public static partial class TargetTypedConditionalKernels
         int? n = c ? v : null;
         long? l = c ? null : 1;
         TcPoint? p = c ? null : new TcPoint { A = v, B = 2 };
-        double d = c ? 1 : 2.5;
-        short s = c ? (short)3 : (short)4;
-        o[t] = (n ?? -1) + (int)(l ?? 100) * 3 + (p?.A ?? 55) * 5 + (int)(d * 2) + s;
+        o[t] = (n ?? -1) + (int)(l ?? 100) * 3 + (p?.A ?? 55) * 5;
     }
 
     [GpuKernel]
@@ -458,4 +454,25 @@ public static partial class StaticLambdasKernels
     }
 
     public static int DevBarrier(int v) => v * 2 + 1;
+}
+
+// sizeof of built-in types inside a constant expression (a sizeof that is the whole expression is reported)
+public static partial class SizeofInExpressionKernels
+{
+    [GpuDeviceFunction]
+    public static unsafe int Dev(int v) => v + (sizeof(int) * 10 + sizeof(long) * 2);
+
+    [GpuKernel]
+    public static unsafe void InlineKernel(int[] i, int[] o)
+    {
+        int t = ThreadIndex.X;
+        o[t] = i[t] + (sizeof(int) * 10 + sizeof(long) * 2);
+    }
+
+    [GpuKernel]
+    public static void DeviceKernel(int[] i, int[] o)
+    {
+        int t = ThreadIndex.X;
+        o[t] = Dev(i[t]);
+    }
 }

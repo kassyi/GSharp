@@ -305,7 +305,7 @@ namespace Kassyi.GSharp.Tests.TestCases
         [GpuDeviceFunction]
         public static unsafe int FunctionPointer(int v)
         {
-            delegate*<int, int> fp = null;
+            delegate*<int, int> fp = null; // the address of a method (&Twice) breaks an IR invariant: #2557
             return fp(v) + 1;
         }
 
@@ -341,7 +341,7 @@ namespace Kassyi.GSharp.Tests.TestCases
         public static T GenericNotNull<T>(T x) where T : notnull => x;
 
         [GpuDeviceFunction]
-        public static T GenericCoalesce<T>(T a, T b) where T : struct => (T?)a ?? b;
+        public static T GenericCoalesce<T>(T a, T b) => a ?? b;
 
         [GpuKernel]
         public static void RecordKernel(int[] i, int[] o)
@@ -404,6 +404,44 @@ namespace Kassyi.GSharp.Tests.TestCases
 
         [GpuDeviceFunction]
         public static unsafe int SizeofBuiltInType() => sizeof(int);
+
+        [GpuDeviceFunction]
+        public static T GenericIdentity<T>(T x) => x;
+
+        [GpuDeviceFunction]
+        public static int DefaultInterfaceMemberThroughConstraint<T>(T s) where T : IScaled => s.Apply(1);
+
+        [GpuDeviceFunction]
+        public static int StringSwitchStatement(string s)
+        {
+            switch (s)
+            {
+                case "a":
+                    return 1;
+                default:
+                    return 2;
+            }
+        }
+
+        [GpuDeviceFunction]
+        public static async System.Collections.Generic.IAsyncEnumerable<int> AsyncStream(int v)
+        {
+            yield return v;
+            await Task.Yield();
+        }
+
+        [GpuKernel]
+        public static async void AwaitForeachKernel(int[] i, int[] o)
+        {
+            int t = ThreadIndex.X;
+            int s = 0;
+            await foreach (int x in AsyncStream(i[t]))
+            {
+                s += x;
+            }
+
+            o[t] = s;
+        }
     }
 
     public struct BarrierResource : IDisposable

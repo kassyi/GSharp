@@ -4,8 +4,8 @@ using Kassyi.GSharp.Tests.Shared.Syntax;
 namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures;
 
 /// <summary>
-/// CSharp9 language features that device code runs as C# defines them, on the managed path and on the native
-/// path of the project: the expected value is computed by the same C# on the host.
+/// C# 9 features (lambda discards, local function attributes, target-typed new and conditional, extended partial methods, init accessors, static lambdas), run on the managed path and on the native path of the project.
+/// The expected value of each thread is the result of the same C# on the host.
 /// </summary>
 [Collection(TestCollections.GlobalStateSequential)]
 public class CSharp9FeatureTests : LanguageFeatureTestBase
@@ -180,6 +180,17 @@ public class CSharp9FeatureTests : LanguageFeatureTestBase
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Syntax)]
     [Scenario(TestScenario.HappyPath)]
+    public void ExtendedPartialMethods_PartialKernel_MatchesHostResult(bool managed) =>
+        Check(
+            managed,
+            ExtendedPartialMethodsKernels.Dev,
+            (i, o) => ExtendedPartialMethodsKernels.LaunchPartialKernel(i, o, blockDimX: Count));
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
     public void ExtendedPartialMethods_DeviceKernel_MatchesHostResult(bool managed) =>
         Check(
             managed,
@@ -251,4 +262,26 @@ public class CSharp9FeatureTests : LanguageFeatureTestBase
             managed,
             StaticLambdasKernels.DevBarrier,
             (i, o) => StaticLambdasKernels.LaunchBarrierKernel(i, o, blockDimX: Count));
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void SizeofInExpression_InlineKernel_MatchesHostResult(bool managed) =>
+        Check(
+            managed,
+            SizeofInExpressionKernels.Dev,
+            (i, o) => SizeofInExpressionKernels.LaunchInlineKernel(i, o, blockDimX: Count));
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void SizeofInExpression_DeviceKernel_MatchesHostResult(bool managed) =>
+        Check(
+            managed,
+            SizeofInExpressionKernels.Dev,
+            (i, o) => SizeofInExpressionKernels.LaunchDeviceKernel(i, o, blockDimX: Count));
 }

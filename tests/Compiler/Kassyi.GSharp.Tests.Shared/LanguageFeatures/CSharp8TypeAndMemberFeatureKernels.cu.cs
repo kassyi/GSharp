@@ -4,7 +4,7 @@ using System;
 
 namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures;
 
-// C# 8 constructed generic struct as an unmanaged type (pointer, stackalloc, sizeof)
+// C# 8 constructed generic struct as an unmanaged type (pointer, stackalloc)
 public struct UPair<T> where T : unmanaged
 {
     public T A;
@@ -50,9 +50,6 @@ public static partial class UnmanagedConstructedTypeKernels
 }
 
 // C# 8 [Obsolete] on a property accessor of a struct used in device code
-#pragma warning disable CS0618
-
-
 public struct ObsAcc
 {
     private int _v;
@@ -77,11 +74,14 @@ public static partial class ObsoleteOnPropertyAccessorKernels
     [GpuDeviceFunction]
     public static int Dev(int v)
     {
+#pragma warning disable CS0618
         ObsAcc s = default;
         s.P = v;
         int a = s.P;
         s.Q = v;
-        return a * 5 + s.Q;
+        int r = a * 5 + s.Q;
+#pragma warning restore CS0618
+        return r;
     }
 
     [GpuKernel]
@@ -96,11 +96,13 @@ public static partial class ObsoleteOnPropertyAccessorKernels
     {
         int t = ThreadIndex.X;
         int v = i[t];
+#pragma warning disable CS0618
         ObsAcc s = default;
         s.P = v;
         int a = s.P;
         s.Q = v;
         o[t] = a * 5 + s.Q;
+#pragma warning restore CS0618
     }
 }
 
@@ -134,13 +136,22 @@ public static partial class ReadOnlyMembersKernels
     [GpuDeviceFunction]
     public static int ReadIn(in RoMember s) => s.Twice() + s.Plus1 * 3 + s.Q * 5;
 
+    // Bump is not readonly, so a call through an in parameter works on a copy and the caller's struct is unchanged
+    [GpuDeviceFunction]
+    public static int Peek(in RoMember s)
+    {
+        s.Bump();
+        return s.Count * 1000 + s.A;
+    }
+
     [GpuDeviceFunction]
     public static int Dev(int v)
     {
         RoMember s = new RoMember { A = v };
         s.Bump();
         s.Q = s.Q + 1;
-        return ReadIn(in s) + s.Count;
+        int peeked = Peek(in s);
+        return ReadIn(in s) + s.Count + peeked;
     }
 
     [GpuKernel]
@@ -151,7 +162,8 @@ public static partial class ReadOnlyMembersKernels
         RoMember s = new RoMember { A = v };
         s.Bump();
         s.Q = s.Q + 1;
-        o[t] = ReadIn(in s) + s.Count;
+        int peeked = Peek(in s);
+        o[t] = ReadIn(in s) + s.Count + peeked;
     }
 
     [GpuKernel]
@@ -170,7 +182,8 @@ public static partial class ReadOnlyMembersKernels
         s.Bump();
         Gpu.SyncThreads();
         s.Q = s.Q + 1;
-        o[t] = ReadIn(in s) + s.Count;
+        int peeked = Peek(in s);
+        o[t] = ReadIn(in s) + s.Count + peeked;
     }
 }
 
