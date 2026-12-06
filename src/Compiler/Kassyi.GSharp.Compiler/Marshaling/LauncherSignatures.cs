@@ -244,11 +244,11 @@ internal static class LauncherSignatures
     }
 
     /// <summary>
-    /// The members that G# generates in every class with kernels: the class <c>AotContexts</c> and the error site
-    /// table.
+    /// The members that G# generates in every class with kernels: the class <c>AotContexts</c> and the class that
+    /// holds the error site table.
     /// </summary>
     public static readonly ImmutableArray<string> ClassMemberNames =
-        ImmutableArray.Create(AotHostNames.AotContextsClassName, KernelHostNames.ErrorSitesFieldName);
+        ImmutableArray.Create(AotHostNames.AotContextsClassName, KernelHostNames.ErrorSitesClassName);
 
     private const int MaxMembers = 5;
 

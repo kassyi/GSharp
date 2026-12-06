@@ -58,7 +58,7 @@ public class ScopeIndependentNameGeneratorTests
         if (dialect == "Cuda")
         {
             Assert.Contains(
-                "throw new global::System.ArgumentOutOfRangeException(\"nameof\", nameof.Length, ",
+                "global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(nameof, \"nameof\");",
                 text,
                 StringComparison.Ordinal);
         }

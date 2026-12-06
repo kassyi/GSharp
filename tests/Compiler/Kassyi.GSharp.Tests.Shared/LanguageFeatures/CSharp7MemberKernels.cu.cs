@@ -93,7 +93,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
     }
 
     // A static and an instance method of one name: a call through the type name discards the instance method (C# 7.3)
-    public struct OverloadChooser
+    public partial struct OverloadChooser
     {
         public int Offset;
 

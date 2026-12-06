@@ -27,6 +27,13 @@ library through the function pointer of [LoadAotKernelPtr](#loadaotkernelptrstri
 path for now: where [ShouldUseManagedExecution](#shouldusemanagedexecutionstring) is `true`, they throw
 `NotSupportedException`.
 
+The generated code also calls `ModulePath(string)`, which holds the path of the native library of the module (read once
+into a static field of the generated module context class of the assembly, which is not one of your types, so a launcher
+called from a static initializer of yours reads the final path), `ThrowIfManagedForPointer(string, string, string)`, which makes the
+managed path check of a `Launch{Kernel}Ptr` launcher, and the overloads of `LoadAotKernel` and `LoadAotKernelPtr` that
+take the error site table and register it after the load (`RegisterErrorSites`). They are hidden from IntelliSense and
+are not for user code.
+
 ## Methods
 
 | Name | Description |

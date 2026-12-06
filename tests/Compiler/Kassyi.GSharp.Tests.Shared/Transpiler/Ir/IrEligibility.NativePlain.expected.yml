@@ -10,7 +10,7 @@
 #   occurrences:  every node the C++ writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 4624
+  Kernel: 4625
   DeviceFunction: 1323
   SuspendingDeviceFunction: 468
   Iterator: 121

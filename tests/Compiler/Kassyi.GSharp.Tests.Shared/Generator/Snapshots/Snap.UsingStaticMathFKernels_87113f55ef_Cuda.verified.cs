@@ -78,7 +78,9 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax
 {
 public partial class UsingStaticMathFKernels
 {
-private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+private static class __gsharp_sites
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1231548716u, "UsingStaticMathFKernels.cs", 16, 9, "UsingStaticMathFKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(280216464u, "UsingStaticMathFKernels.cs", 16, 33, "UsingStaticMathFKernel", "G#: a null array is read"),
@@ -86,6 +88,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(407320440u, "UsingStaticMa
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(514207617u, "UsingStaticMathFKernels.cs", 16, 76, "UsingStaticMathFKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1517388912u, "UsingStaticMathFKernels.cs", 17, 30, "UsingStaticMathFKernel", "G#: a null array is read"),
 };
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -99,7 +102,7 @@ __gsharp_array_at(__gsharp_id_1_results, __gsharp_id_2_tid, 1231548716u)=sqrtf(f
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_UsingStaticMathFKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__UsingStaticMathFKernels__UsingStaticMathFKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerUsingStaticMathFKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.UsingStaticMathFKernels.__gsharp_hfunc_UsingStaticMathFKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.UsingStaticMathFKernels.s_errorSites);
+public static void WarmupFunctionPointerUsingStaticMathFKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.UsingStaticMathFKernels.__gsharp_hfunc_UsingStaticMathFKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.UsingStaticMathFKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -116,7 +119,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.UsingStaticMathFKernels.__gsharp_hfunc_UsingStaticMathFKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.UsingStaticMathFKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.UsingStaticMathFKernels.__gsharp_hfunc_UsingStaticMathFKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.UsingStaticMathFKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UsingStaticMathFKernels.UsingStaticMathFKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -210,26 +213,13 @@ if (__gsharp_d_1 != global::System.IntPtr.Zero && __gsharp_d_1 != __gsharp_d_0) 
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchUsingStaticMathFKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy inputs, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy results, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (inputs.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("inputs", inputs.Length, "The array length must not be negative.");
-}
-if (inputs.Data == global::System.IntPtr.Zero && inputs.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "inputs");
-}
-if (results.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("results", results.Length, "The array length must not be negative.");
-}
-if (results.Data == global::System.IntPtr.Zero && results.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "results");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(inputs, "inputs");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(results, "results");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "UsingStaticMathFKernels.UsingStaticMathFKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("UsingStaticMathFKernels.UsingStaticMathFKernel", "LaunchUsingStaticMathFKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchUsingStaticMathFKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UsingStaticMathFKernels.UsingStaticMathFKernel", "LaunchUsingStaticMathFKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchUsingStaticMathFKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.UsingStaticMathFKernels.__gsharp_hfunc_UsingStaticMathFKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.UsingStaticMathFKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.UsingStaticMathFKernels.__gsharp_hfunc_UsingStaticMathFKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.UsingStaticMathFKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UsingStaticMathFKernels.UsingStaticMathFKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
