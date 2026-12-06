@@ -38,11 +38,15 @@ public static void VectorAdd([In] float[] a, [In] float[] b, [Out] float[] c, in
   struct argument holds (at any depth, also in an element of an array of structs), or a slice of one of them; the
   caller's variable gets that array (sliced as C# slices it), as a C# call gives it. An array that is none of them
   throws `InvalidOperationException` naming the kernel and the parameter. A `ref` struct argument that holds a field of
-  the parameter's type may be passed beside it (`K(ref s, ref s.Items)`): the parameter is then that field, so an
-  assignment through one is what the other reads. A launch on a CUDA stream that is being captured into a graph throws `InvalidOperationException`
+  the parameter's type may be passed beside it (`K(ref s, ref s.Items)`, `K(ref s, out s.Items)`): the parameter is then
+  that field, so an assignment through one is what the other reads. A launch on a CUDA stream that is being captured into a graph throws `InvalidOperationException`
   before it starts, because the launcher synchronizes to read the slot back. A stack array assigned to such a parameter is
   [GSH0091](../diagnostics/GSH0091.md).
   `Launch{Kernel}Ptr` takes such a parameter as `ref GSharpArrayProxy` and gives back the proxy the kernel left.
+  One proxy variable passed there for two such parameters whose types differ (`int[]` and `Span<int>`,
+  `int[]` and `float[]`), which C# cannot pass one variable for, throws `ArgumentException` before the launch.
+  An `in` or `ref readonly` array parameter is taken by value by the launchers, so it holds the array the caller's
+  variable held at the call.
 - **`T[]` fields that the kernel assigns**: A kernel may assign an array field of a `ref` struct argument, or of an
   element of an array of structs, as C# lets it. The caller's field then holds the array the kernel assigned: `null`,
   or one of the launch's arrays (an array argument, or an array that a struct argument holds), found as for a `ref`
@@ -52,10 +56,9 @@ public static void VectorAdd([In] float[] a, [In] float[] b, [Out] float[] c, in
   reports its own error, and the fields it assigned before it failed hold the arrays it assigned. On CUDA every empty
   array has one address, so an empty array assigned to a field is an empty array, not necessarily the one the kernel
   assigned. A field of another array-like type (`Memory<T>`, `ArraySegment<T>`, ...) that the kernel assigns is not
-  written back yet. One proxy variable passed there for two such parameters whose types differ (`int[]` and `Span<int>`,
-  `int[]` and `float[]`), which C# cannot pass one variable for, throws `ArgumentException` before the launch.
-  An `in` or `ref readonly` array parameter is taken by value by the launchers, so it holds the array the caller's
-  variable held at the call.
+  written back yet. A hand-written call of a generated `Unmarshal_` (after `Launch{Kernel}Ptr`) that passes no launch
+  arrays copies no element of a field whose length changed, and throws `InvalidOperationException` for a field that
+  holds another array of another length, since it has nothing to find the array among.
 - **One array passed to several parameters**: In C# two parameters that receive the same array refer to one object, so
   a write through one of them is seen through the other. The launcher keeps this: every `T[]` argument, and every struct
   field or converted element, that holds the same array (compared by reference, whatever the element type: an `int[]`
