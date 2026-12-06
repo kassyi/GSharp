@@ -125,7 +125,9 @@ public class KernelOverloadTests
         { "Generator/KernelOverload_ClassMember.cu.cs", "Cpu", 9, 28, 39, "AotContexts" },
         { "Generator/KernelOverload_ClassMember.cu.cs", "Cuda", 9, 28, 39, "AotContexts" },
         { "Generator/KernelOverload_ErrorSiteField.cu.cs", "Cpu", 9, 28, 42, "__gsharp_sites" },
-        { "Generator/KernelOverload_ErrorSiteField.cu.cs", "Cuda", 9, 28, 42, "__gsharp_sites" }
+        { "Generator/KernelOverload_ErrorSiteField.cu.cs", "Cuda", 9, 28, 42, "__gsharp_sites" },
+        { "Generator/KernelOverload_FunctionHolderField.cu.cs", "Cpu", 9, 28, 46, "__gsharp_functions" },
+        { "Generator/KernelOverload_FunctionHolderField.cu.cs", "Cuda", 9, 28, 46, "__gsharp_functions" }
     };
 
     [Theory]
@@ -169,6 +171,54 @@ public class KernelOverloadTests
             (reservedIdentifier.StartLine, reservedIdentifier.StartColumn, reservedIdentifier.EndLine,
                 reservedIdentifier.EndColumn));
         Assert.Contains("'__gsharp_sites'", reservedIdentifier.Message, StringComparison.Ordinal);
+    }
+
+    // __gsharp_functions, the nested class that holds the CUDA function fields, is reserved like __gsharp_sites: by
+    // GSH0059 where the class would collide, and by GSH0055 at the same place
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task KernelNamedLikeTheFunctionHolderClass_ReportsGSH0059AndGSH0055(string dialect)
+    {
+        var source = RoslynTestUtility.ReadTestCase("Generator/KernelOverload_FunctionHolderField.cu.cs");
+        var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
+
+        var collision = Assert.Single(diagnostics, d => d.Id == GSharpDiagnostics.IndistinguishableKernelOverloads.Id);
+        var reservedIdentifier = Assert.Single(
+            diagnostics, d => d.Id == GSharpDiagnostics.DoubleUnderscoreIdentifier.Id);
+        Assert.Equal(
+            (9, 28, 9, 46), (collision.StartLine, collision.StartColumn, collision.EndLine, collision.EndColumn));
+        Assert.Equal(
+            (collision.StartLine, collision.StartColumn, collision.EndLine, collision.EndColumn),
+            (reservedIdentifier.StartLine, reservedIdentifier.StartColumn, reservedIdentifier.EndLine,
+                reservedIdentifier.EndColumn));
+        Assert.Contains("'__gsharp_functions'", reservedIdentifier.Message, StringComparison.Ordinal);
+
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(source, dialect);
+        // The reported kernel gets no host members, so the generated code stays valid
+        Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
+    }
+
+    // __gsharp_modules is declared in classes with module launchers, not in kernel classes: no GSH0059, but GSH0055
+    // rejects the name in every identifier of GPU code
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task KernelNamedLikeTheModuleHolderClass_ReportsGSH0055(string dialect)
+    {
+        var source = RoslynTestUtility.ReadTestCase("Generator/KernelOverload_ModuleHolderName.cu.cs");
+        var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
+
+        var reservedIdentifier = Assert.Single(
+            diagnostics, d => d.Id == GSharpDiagnostics.DoubleUnderscoreIdentifier.Id);
+        Assert.Equal(
+            (10, 28, 10, 44),
+            (reservedIdentifier.StartLine, reservedIdentifier.StartColumn, reservedIdentifier.EndLine,
+                reservedIdentifier.EndColumn));
+        Assert.Contains("'__gsharp_modules'", reservedIdentifier.Message, StringComparison.Ordinal);
+        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.IndistinguishableKernelOverloads.Id));
     }
 
     // The error site table was the field s_errorSites, reserved in every kernel class; it no longer is
