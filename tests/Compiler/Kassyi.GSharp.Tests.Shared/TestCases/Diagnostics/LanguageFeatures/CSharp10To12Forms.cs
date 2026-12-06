@@ -365,5 +365,16 @@ namespace Kassyi.GSharp.Tests.TestCases
             var f = (params int[] xs) => xs.Length;
             o[t] = f(t, 1);
         }
+
+        [GpuKernel]
+        public static void ListPatternParameterKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            Span<int> view = stackalloc int[3] { t, 7, 3 };
+            int r = 0;
+            if (o is [var first, ..]) r += first;
+            if (view is [_, 7, _]) r += 10;
+            o[t] = r;
+        }
     }
 }

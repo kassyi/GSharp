@@ -59,7 +59,7 @@ public class CSharp10To12FeatureDiagnosticsTests
             diagnostics.Ranges(GSharpDiagnostics.UnmarkedMethodCalledFromGpuCode.Id, "FeatureRecordPoint.GetHashCode"));
     }
 
-    // var (a, b) = p on a record struct is a deconstruction of a value that is not a tuple literal: GSH0003 at the declared names
+    // var (a, b) = p on a record struct is a deconstruction of a value that is not a tuple literal: GSH0003 at the deconstructed value p
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -157,7 +157,7 @@ public class CSharp10To12FeatureDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task GenericMathConstraint_INumberDeviceFunction_ReportsGsh0123Gsh0004AndGsh0060(string dialect)
+    public async Task GenericMathConstraint_INumberDeviceFunction_ReportsGsh0123Gsh0004Gsh0065AndGsh0060(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -201,7 +201,7 @@ public class CSharp10To12FeatureDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task UserOperators_PlainCheckedUnsignedShiftAndRelaxedShift_ReportsGsh0060(string dialect)
+    public async Task UserOperators_PlainCheckedUnsignedShiftAndRelaxedShift_ReportsGsh0060AndGsh0003(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -263,6 +263,19 @@ public class CSharp10To12FeatureDiagnosticsTests
         Assert.Equal(
             [(Analyzer, 314, 34, 314, 40)],
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "TupleExpression"));
+    }
+
+    // an is list pattern on a kernel array parameter and on a Span: GSH0003 at each is expression
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task ListPatternParameter_KernelArrayAndSpanIs_ReportsGsh0003(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
+
+        Assert.Contains((Analyzer, 375, 17, 375, 37), diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "IsPatternExpression"));
+        Assert.Contains((Analyzer, 376, 17, 376, 34), diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "IsPatternExpression"));
     }
 
     // an anonymous type and a with expression on it: GSH0003 at the creation and at the with
@@ -327,7 +340,7 @@ public class CSharp10To12FeatureDiagnosticsTests
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "zero-length array"));
     }
 
-    // IEnumerable<int> e = [t, 2] is an iterator value that may not be passed: GSH0071 where foreach reads it through a call
+    // IEnumerable<int> e = [t, 2] is an iterator value that may not be passed: GSH0071, reported at the declarator of e
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]

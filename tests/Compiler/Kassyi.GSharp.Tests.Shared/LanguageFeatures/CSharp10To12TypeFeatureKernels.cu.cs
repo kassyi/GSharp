@@ -143,6 +143,11 @@ public partial struct StaticFactoryValue : IStaticFactory<StaticFactoryValue>
     public static int Id() => 42;
 }
 
+public struct NativeBox
+{
+    public nint Value;
+}
+
 public struct GlobalUsingPoint
 {
     public int X;
@@ -275,25 +280,13 @@ public static partial class CSharp10To12TypeFeatureKernels
         o[t + 32] = s.X * 100 + s.Y * 10 + s.Z + d.X * 1000 + e.X * 10000;
     }
 
-    // Writes junk to the stack so that an unassigned field would show it
-    [GpuDeviceFunction]
-    public static int DirtyStack(int t)
-    {
-        int[] junk = new int[16];
-        for (int i = 0; i < 16; i++)
-        {
-            junk[i] = 0x7777777 + t + i;
-        }
-
-        return junk[t % 16];
-    }
-
+    // The variable holds non-zero values before the constructor result replaces it, so a field left unassigned shows
     [GpuDeviceFunction]
     public static int AutoDefault(int t)
     {
-        int j = DirtyStack(t);
-        var s = new AutoDefaultStruct(t - 16);
-        return s.A + s.B * 1000 + s.In.A * 100 + s.In.B + (int)s.L + (j == 0 ? 1 : 0);
+        var s = new AutoDefaultStruct(1) { B = 99, In = new AutoDefaultInner { A = 7, B = 8 }, L = 5 };
+        s = new AutoDefaultStruct(t - 16);
+        return s.A + s.B * 1000 + s.In.A * 100 + s.In.B + (int)s.L;
     }
 
     [GpuKernel]
@@ -301,9 +294,9 @@ public static partial class CSharp10To12TypeFeatureKernels
     {
         int t = ThreadIndex.X;
         o[t] = AutoDefault(t);
-        int j = DirtyStack(t);
-        var s = new AutoDefaultStruct(t - 16);
-        o[t + 32] = s.A + s.B * 1000 + s.In.A * 100 + s.In.B + (int)s.L + (j == 0 ? 1 : 0);
+        var s = new AutoDefaultStruct(1) { B = 99, In = new AutoDefaultInner { A = 7, B = 8 }, L = 5 };
+        s = new AutoDefaultStruct(t - 16);
+        o[t + 32] = s.A + s.B * 1000 + s.In.A * 100 + s.In.B + (int)s.L;
     }
 
     [GpuDeviceFunction]
@@ -394,7 +387,10 @@ public static partial class CSharp10To12TypeFeatureKernels
         u <<= 2;
         IntPtr p = (IntPtr)5;
         p += 1;
-        return (int)n * 1000 + (int)u + (int)p;
+        nint big = (nint)t << 33;
+        big += 5;
+        var box = new NativeBox { Value = big };
+        return (int)n * 1000 + (int)u + (int)p + (int)(box.Value >> 33) * 100000 + (int)(box.Value & 0xFF);
     }
 
     [GpuKernel]
@@ -409,6 +405,26 @@ public static partial class CSharp10To12TypeFeatureKernels
         u <<= 2;
         IntPtr p = (IntPtr)5;
         p += 1;
-        o[t + 32] = (int)n * 1000 + (int)u + (int)p;
+        nint big = (nint)t << 33;
+        big += 5;
+        var box = new NativeBox { Value = big };
+        o[t + 32] = (int)n * 1000 + (int)u + (int)p + (int)(box.Value >> 33) * 100000 + (int)(box.Value & 0xFF);
+    }
+
+    // The parameter and the sum are above 2^32, so a native integer lowered to a 32-bit int gives another value
+    [GpuDeviceFunction]
+    public static int NativeParameterValue(int t, nint seed)
+    {
+        nint v = seed + ((nint)t << 33);
+        return (int)(v >> 33) * 1000 + (int)((v >> 10) & 0xFFFF);
+    }
+
+    [GpuKernel]
+    public static void NativeIntegerParameterKernel(int[] o, nint seed)
+    {
+        int t = ThreadIndex.X;
+        o[t] = NativeParameterValue(t, seed);
+        nint v = seed + ((nint)t << 33);
+        o[t + 32] = (int)(v >> 33) * 1000 + (int)((v >> 10) & 0xFFFF);
     }
 }

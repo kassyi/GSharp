@@ -81,7 +81,7 @@ public class CSharp10To12TypeFeatureTests : CSharp10To12FeatureTestBase
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Syntax)]
     [Scenario(TestScenario.HappyPath)]
-    public void AutoDefaultStruct_ConstructorLeavesFieldsUnassigned_ReadsZero(bool managed) =>
+    public void AutoDefaultStruct_ConstructorOverVariableWithValues_ReadsZero(bool managed) =>
         AssertMatchesHost(
             managed,
             output => CSharp10To12TypeFeatureKernels.LaunchAutoDefaultStructKernel(output, blockDimX: ThreadCount),
@@ -114,7 +114,7 @@ public class CSharp10To12TypeFeatureTests : CSharp10To12FeatureTestBase
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Syntax)]
     [Scenario(TestScenario.HappyPath)]
-    public void StaticAbstractMember_CalledThroughConcreteStruct_MatchesHostResult(bool managed) =>
+    public void StaticMethodImplementingStaticAbstract_CalledByTypeName_MatchesHostResult(bool managed) =>
         AssertMatchesHost(
             managed,
             output => CSharp10To12TypeFeatureKernels.LaunchStaticAbstractMemberKernel(output, blockDimX: ThreadCount),
@@ -141,4 +141,23 @@ public class CSharp10To12TypeFeatureTests : CSharp10To12FeatureTestBase
             managed,
             output => CSharp10To12TypeFeatureKernels.LaunchNativeIntegerKernel(output, blockDimX: ThreadCount),
             CSharp10To12TypeFeatureKernels.NativeInteger);
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void NativeInteger_ParameterAndSumAboveFourGigabytes_MatchesHostResult(bool managed)
+    {
+        nint seed = (nint)3_000_000_000L;
+
+        AssertMatchesHost(
+            managed,
+            output => CSharp10To12TypeFeatureKernels.LaunchNativeIntegerParameterKernel(output, seed, blockDimX: ThreadCount),
+            t =>
+            {
+                nint v = seed + ((nint)t << 33);
+                return (int)(v >> 33) * 1000 + (int)((v >> 10) & 0xFFFF);
+            });
+    }
 }

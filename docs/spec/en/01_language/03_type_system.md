@@ -13,9 +13,9 @@ This document specifies the strict mapping rules between C# primitive types and 
 ## 2.1 Primitive Type Mappings
 
 > [!NOTE]
-> `nint`, `nuint` and `IntPtr` work as values: arithmetic, conversions, fields, parameters and kernel parameters give the host result on the managed path, the native CPU path and CUDA. Their static members (`nint.MaxValue`, `nint.Zero`, ...) are reported as GSH0065. The size of a native integer depends on the target pointer size of host and device, so use explicit `long` or `ulong` for an address offset or any value whose width must not change. See [7. C# Language Feature Support in Device Code](07_csharp_feature_support.md).
+> `nint`, `nuint` and `IntPtr` work as values: arithmetic, conversions, fields, parameters and kernel parameters give the host result on the managed path, the native CPU path and CUDA. Their static members (`nint.MaxValue`, ...) are not covered by a test. The size of a native integer depends on the target pointer size of host and device, so use explicit `long` or `ulong` for an address offset or any value whose width must not change. See [7. C# Language Feature Support in Device Code](07_csharp_feature_support.md).
 
-The G# AST transpiler maps .NET `SpecialType` definitions directly to their CUDA C++ counterparts. Any type not explicitly defined in this mapping is currently unsupported and will result in a compilation error.
+The G# AST transpiler maps .NET `SpecialType` definitions directly to their CUDA C++ counterparts. Any type not explicitly defined in this mapping is currently unsupported, except `nint` and `nuint` (see the note above) and will result in a compilation error.
 
 | C# Type | .NET SpecialType | CUDA C++ Type | Size (Bytes) |
 | :--- | :--- | :--- | :--- |

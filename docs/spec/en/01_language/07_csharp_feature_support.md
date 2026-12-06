@@ -71,15 +71,14 @@ The compiler accepts `record struct`, `with`, lambdas with natural types, `requi
 | `[CallerArgumentExpression]` | 10 | Supported |
 | Deconstruction that assigns one variable and declares another (`(a, var b) = ...`) | 10 | Supported |
 | Variable declared by a deconstruction before `Gpu.SyncThreads()` and used after it | 10 | Broken: managed CPU build fails, no diagnostic (#967) |
-| `[AsyncMethodBuilder]` on a device function that the kernel calls without `await` | 10 | Broken: build fails with the stack barrier model, no diagnostic (issue to be filed) |
+| `[AsyncMethodBuilder]` on a device function that the kernel calls without `await` | 10 | Broken: build fails with the stack barrier model, no diagnostic (#2573) |
 | `async` device function returning `Task<int>`, `await` | 10 | Not supported: [GSH0004](../03_bcl_api/diagnostics/GSH0004.md) - a kernel is not a resumable host task |
-| Implicit implementation of a non-public interface member | 10 | Not applicable: C# rejects the form (CS0737) |
 | `#line (l, c)-(l, c) n "file"`, `#line hidden` and `#line default` in a device body | 10 | Supported |
 | Improved definite assignment | 10 | Not applicable: a compile-time analysis with no code change |
 | Raw string literal passed to a `string` parameter of a device function or used as a `const string` | 11 | Supported |
 | Newline inside an interpolation hole of a constant string | 11 | Supported |
-| `static abstract` / `static virtual` interface member called through the concrete struct | 11 | Supported |
-| `static abstract` member or operator called through a type parameter (`T.Make(v)`) | 11 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) |
+| Static method that implements a `static abstract` interface member, called by type name (`S.Make(v)`) | 11 | Supported |
+| `static abstract` or `static virtual` member, or operator, called through a type parameter (`T.Make(v)`) | 11 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) |
 | Generic device function constrained to `INumber<T>` | 11 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) |
 | Generic math members of primitives (`int.Abs`, `int.Clamp`, `uint.PopCount`, `uint.RotateLeft`, ...) | 11 | Not supported yet: [GSH0109](../03_bcl_api/diagnostics/GSH0109.md) (#2523) |
 | List pattern and slice pattern in `is` (on a local array, a `Span<int>`, a kernel array parameter or a `string` parameter) | 11 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2509) |
@@ -98,7 +97,7 @@ The compiler accepts `record struct`, `with`, lambdas with natural types, `requi
 | `scoped` local (`scoped Span<int> s = ...;`) | 11 | Not supported yet: build fails without a diagnostic (#2501) |
 | `file` types | 11 | Supported |
 | Generic attribute (`[Marker<int>(3)]`) | 11 | Supported |
-| `nint`, `nuint` and `IntPtr` arithmetic | 11 | Supported (their static members such as `nint.MaxValue` are [GSH0065](../03_bcl_api/diagnostics/GSH0065.md)) |
+| Numeric `IntPtr` and `UIntPtr` (C# 11); `nint` and `nuint` (C# 9) arithmetic, parameters and fields, also above 2^32 | 11 | Supported |
 | `nameof` of a parameter in an attribute of its method | 11 | Supported |
 | Primary constructor on a struct | 12 | Supported |
 | Primary constructor on a class | 12 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - a class instance is a managed heap object; device code has no heap |
@@ -110,7 +109,7 @@ The compiler accepts `record struct`, `with`, lambdas with natural types, `requi
 | Spread element (`[..a, 9]`) | 12 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2519) |
 | Collection expression for `IEnumerable<int>` | 12 | Not supported: [GSH0071](../03_bcl_api/diagnostics/GSH0071.md) - an array seen as `IEnumerable<int>` is an iterator value that may not be passed, returned or reassigned |
 | Collection expression for `List<int>` or `IReadOnlyList<int>` | 12 | Broken: build fails, no diagnostic (#2503) |
-| Collection expression for a `[CollectionBuilder]` type | 12 | Supported |
+| Collection expression for a `[CollectionBuilder]` type | 12 | Supported (a builder that reaches a barrier: #1900) |
 | Collection expression for a struct with an `Add` method | 12 | Broken: build fails, no diagnostic (#1984) |
 | `[InlineArray]` struct: indexing, struct elements, as a struct field | 12 | Supported |
 | `[InlineArray]` struct converted to `Span<T>` or `ReadOnlySpan<T>` | 12 | Not supported yet: build fails without a diagnostic (#2502) |
