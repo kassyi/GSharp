@@ -31,12 +31,12 @@ Not listed yet.
 
 ## C# 3 to 6
 
-Each form that can run was run in a device function, inline in a kernel, and with a `Gpu.SyncThreads()` between the declaration and the use of its state, on the managed path, the native CPU path and CUDA; each form that the compiler rejects was compiled to see its diagnostic. A local array kept across a barrier is a separate limit; see its row.
+Each form that can run was run in a device function, inline in a kernel, and with a `Gpu.SyncThreads()` between the declaration and the use of its state, on the managed path, the native CPU path and CUDA; each form that the compiler rejects was compiled to see its diagnostic. The `Gpu.SyncThreads()` variant was run for the forms whose state can live across it; the optional `string` parameter was run without one. A local array kept across a barrier is a separate limit; see its row.
 
 | Feature | C# | Status |
 | :--- | :--- | :--- |
 | Implicitly typed local (`var`) with a typed initializer (`int`, `long`, `float`, `uint`, `byte`) | 3 | Supported |
-| `var` initialized with an integer literal without a suffix (`var z = 5;`) | 3 | Not supported yet: [GSH0009](../03_bcl_api/diagnostics/GSH0009.md) (#930) |
+| `var` initialized with a numeric literal that has no decimal point, exponent or `u` / `l` suffix (`var z = 5;`, `var f = 2f;`) | 3 | Not supported yet: [GSH0009](../03_bcl_api/diagnostics/GSH0009.md) (#930) |
 | Implicitly typed array (`new[] { t, -t, 0 }`), also with a best common type (`new[] { 1, 2.5 }`) | 3 | Supported; not across a barrier on the native CPU path (#1554) |
 | Implicitly typed array of arrays (`new[] { new[] { 1 }, new[] { 2 } }`) | 3 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - an array of arrays is a heap graph |
 | `foreach` over a `new[] { ... }` expression | 3 | Not supported yet: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) (#912) |
@@ -85,7 +85,8 @@ Each form that can run was run in a device function, inline in a kernel, and wit
 | Expression-bodied indexer of a struct | 6 | Broken: build fails, no diagnostic (#1033) |
 | Expression-bodied user-defined operator | 6 | Not supported yet: [GSH0060](../03_bcl_api/diagnostics/GSH0060.md) (#900) |
 | Auto-property initializer (`{ get; set; } = 5`, `{ get; } = 7`) and getter-only auto-property assigned in the constructor; `default(T)` runs no initializer | 6 | Supported |
-| Exception filter (`catch (E) when (c)`), `await` in `catch` and `finally` | 6 | Not supported: [GSH0038](../03_bcl_api/diagnostics/GSH0038.md) - CUDA device code has no exception unwinding (in a device function the `try` statement is reported as GSH0003) |
+| Exception filter (`catch (E) when (c)`) and the `try` that holds it | 6 | Not supported: [GSH0038](../03_bcl_api/diagnostics/GSH0038.md) - CUDA device code has no exception unwinding (in a device function the `try` statement is reported as GSH0003) |
+| `await` in `catch` and `finally` | 6 | Not supported: [GSH0046](../03_bcl_api/diagnostics/GSH0046.md) - a kernel is not a resumable host task (the enclosing `try` is GSH0038) |
 | `using static` of a static class (members, constants, device functions) and of an enum type | 6 | Supported |
 | Improved overload resolution | 6 | Not applicable: Roslyn chooses the overload at compile time and G# sees the chosen method |
 
