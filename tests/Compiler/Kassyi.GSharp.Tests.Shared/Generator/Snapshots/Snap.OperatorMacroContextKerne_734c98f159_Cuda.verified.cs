@@ -307,7 +307,7 @@ public static unsafe void Unmarshal_OperatorMacroBinaryOperands(ref global::Kass
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Left, native.Left);
-if (before != global::System.IntPtr.Zero && host.Left != null)
+if (before != global::System.IntPtr.Zero && host.Left != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Left))
 {
 int size = checked(host.Left.Length * sizeof(global::System.UInt32));
 if (size > 0)
@@ -328,7 +328,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Right, native.Right);
-if (before != global::System.IntPtr.Zero && host.Right != null)
+if (before != global::System.IntPtr.Zero && host.Right != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Right))
 {
 int size = checked(host.Right.Length * sizeof(global::System.UInt32));
 if (size > 0)

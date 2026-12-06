@@ -852,7 +852,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Marshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, bodyFail, disposeFail);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Unmarshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("UsingFailureKernels.SingleKernel");
 }
@@ -1292,7 +1300,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Marshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, bodyFail, failA, failB);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Unmarshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("UsingFailureKernels.NestedKernel");
 }
@@ -1647,7 +1663,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Marshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, &options);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Unmarshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("UsingFailureKernels.ReturnKernel");
 }
@@ -2122,7 +2146,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Marshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, &options);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Unmarshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("UsingFailureKernels.LoopKernel");
 }
@@ -2589,7 +2621,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Marshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, &options);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Unmarshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("UsingFailureKernels.DeclaratorsKernel");
 }
@@ -3415,7 +3455,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Marshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, bodyFail, disposeFail);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Unmarshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("UsingFailureKernels.LabeledDeclarationKernel");
 }
@@ -3962,7 +4010,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Marshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, mode, bodyFail, disposeFail);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Unmarshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("UsingFailureKernels.SwitchKernel");
 }
@@ -4454,7 +4510,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Marshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, n, stop, disposeFailAt);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Unmarshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("UsingFailureKernels.NestedLoopKernel");
 }
@@ -4941,7 +5005,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Marshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, mode, disposeFail);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Unmarshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("UsingFailureKernels.GotoKernel");
 }
@@ -5259,7 +5331,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Marshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, index, disposeFail);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Unmarshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("UsingFailureKernels.RefReturnKernel");
 }
@@ -5737,7 +5817,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Marshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, mode, disposeFail);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Core.UsingFailureKernels.AotContexts.Unmarshal_UsingFailureBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("UsingFailureKernels.LambdaKernel");
 }

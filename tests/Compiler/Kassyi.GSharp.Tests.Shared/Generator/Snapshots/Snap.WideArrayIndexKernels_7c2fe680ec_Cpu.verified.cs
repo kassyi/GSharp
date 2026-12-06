@@ -832,7 +832,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Marshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, firstIndex, secondIndex, thirdIndex);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("WideArrayIndexKernels.ExerciseSByteIndexKernel");
 }
@@ -1225,7 +1233,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Marshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, firstIndex, secondIndex, thirdIndex);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("WideArrayIndexKernels.ExerciseByteIndexKernel");
 }
@@ -1618,7 +1634,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Marshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, firstIndex, secondIndex, thirdIndex);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("WideArrayIndexKernels.ExerciseShortIndexKernel");
 }
@@ -2011,7 +2035,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Marshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, firstIndex, secondIndex, thirdIndex);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("WideArrayIndexKernels.ExerciseUShortIndexKernel");
 }
@@ -2404,7 +2436,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Marshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, firstIndex, secondIndex, thirdIndex);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("WideArrayIndexKernels.ExerciseCharIndexKernel");
 }
@@ -2797,7 +2837,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Marshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, firstIndex, secondIndex, thirdIndex);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("WideArrayIndexKernels.ExerciseIntIndexKernel");
 }
@@ -3190,7 +3238,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Marshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, firstIndex, secondIndex, thirdIndex);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("WideArrayIndexKernels.ExerciseUIntIndexKernel");
 }
@@ -3583,7 +3639,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Marshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, firstIndex, secondIndex, thirdIndex);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("WideArrayIndexKernels.ExerciseLongIndexKernel");
 }
@@ -3976,7 +4040,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Marshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, firstIndex, secondIndex, thirdIndex);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Syntax.WideArrayIndexKernels.AotContexts.Unmarshal_WideIndexBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("WideArrayIndexKernels.ExerciseULongIndexKernel");
 }

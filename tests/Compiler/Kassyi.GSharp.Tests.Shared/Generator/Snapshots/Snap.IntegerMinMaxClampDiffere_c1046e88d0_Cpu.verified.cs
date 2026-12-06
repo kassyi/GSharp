@@ -4773,8 +4773,16 @@ global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKe
 fixed (global::System.SByte* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(results))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (results?.Length ?? 0) }, rows);
+try
+{
 __gsharp_host_arrays.Record(results, (global::System.IntPtr)__gsharp_p_1);
 global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKernels.AotContexts.Unmarshal_SByteClampInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("IntegerMinMaxClampDifferentialKernels.ClampSByteKernel");
 }
@@ -5119,8 +5127,16 @@ global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKe
 fixed (global::System.Byte* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(results))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (results?.Length ?? 0) }, rows);
+try
+{
 __gsharp_host_arrays.Record(results, (global::System.IntPtr)__gsharp_p_1);
 global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKernels.AotContexts.Unmarshal_ByteClampInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("IntegerMinMaxClampDifferentialKernels.ClampByteKernel");
 }
@@ -5465,8 +5481,16 @@ global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKe
 fixed (global::System.Int16* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(results))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (results?.Length ?? 0) }, rows);
+try
+{
 __gsharp_host_arrays.Record(results, (global::System.IntPtr)__gsharp_p_1);
 global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKernels.AotContexts.Unmarshal_Int16ClampInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("IntegerMinMaxClampDifferentialKernels.ClampInt16Kernel");
 }
@@ -5811,8 +5835,16 @@ global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKe
 fixed (global::System.UInt16* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(results))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (results?.Length ?? 0) }, rows);
+try
+{
 __gsharp_host_arrays.Record(results, (global::System.IntPtr)__gsharp_p_1);
 global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKernels.AotContexts.Unmarshal_UInt16ClampInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("IntegerMinMaxClampDifferentialKernels.ClampUInt16Kernel");
 }
@@ -6157,8 +6189,16 @@ global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKe
 fixed (global::System.UInt32* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(results))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (results?.Length ?? 0) }, rows);
+try
+{
 __gsharp_host_arrays.Record(results, (global::System.IntPtr)__gsharp_p_1);
 global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKernels.AotContexts.Unmarshal_UInt32ClampInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("IntegerMinMaxClampDifferentialKernels.ClampUInt32Kernel");
 }
@@ -6503,8 +6543,16 @@ global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKe
 fixed (global::System.Int64* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(results))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (results?.Length ?? 0) }, rows);
+try
+{
 __gsharp_host_arrays.Record(results, (global::System.IntPtr)__gsharp_p_1);
 global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKernels.AotContexts.Unmarshal_Int64ClampInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("IntegerMinMaxClampDifferentialKernels.ClampInt64Kernel");
 }
@@ -6849,8 +6897,16 @@ global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKe
 fixed (global::System.UInt64* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(results))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (results?.Length ?? 0) }, rows);
+try
+{
 __gsharp_host_arrays.Record(results, (global::System.IntPtr)__gsharp_p_1);
 global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKernels.AotContexts.Unmarshal_UInt64ClampInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("IntegerMinMaxClampDifferentialKernels.ClampUInt64Kernel");
 }
@@ -7195,8 +7251,16 @@ global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKe
 fixed (global::System.Int64* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(results))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (results?.Length ?? 0) }, rows);
+try
+{
 __gsharp_host_arrays.Record(results, (global::System.IntPtr)__gsharp_p_1);
 global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKernels.AotContexts.Unmarshal_Int64ClampInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("IntegerMinMaxClampDifferentialKernels.ClampIntPtrKernel");
 }
@@ -7541,8 +7605,16 @@ global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKe
 fixed (global::System.UInt64* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(results))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (results?.Length ?? 0) }, rows);
+try
+{
 __gsharp_host_arrays.Record(results, (global::System.IntPtr)__gsharp_p_1);
 global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKernels.AotContexts.Unmarshal_UInt64ClampInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("IntegerMinMaxClampDifferentialKernels.ClampUIntPtrKernel");
 }
@@ -7899,8 +7971,16 @@ global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKe
 fixed (global::System.Int32* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(results))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (results?.Length ?? 0) }, rows);
+try
+{
 __gsharp_host_arrays.Record(results, (global::System.IntPtr)__gsharp_p_1);
 global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKernels.AotContexts.Unmarshal_IntegerSignInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("IntegerMinMaxClampDifferentialKernels.IntegerSignKernel");
 }
@@ -8283,8 +8363,16 @@ global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKe
 fixed (global::System.Int64* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(results))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (results?.Length ?? 0) }, rows);
+try
+{
 __gsharp_host_arrays.Record(results, (global::System.IntPtr)__gsharp_p_1);
 global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKernels.AotContexts.Unmarshal_MixedOperandInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("IntegerMinMaxClampDifferentialKernels.MixedOperandKernel");
 }
@@ -8689,8 +8777,16 @@ global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKe
 fixed (global::System.Int64* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(results))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (results?.Length ?? 0) }, rows);
+try
+{
 __gsharp_host_arrays.Record(results, (global::System.IntPtr)__gsharp_p_1);
 global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKernels.AotContexts.Unmarshal_NarrowResultInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("IntegerMinMaxClampDifferentialKernels.NarrowResultKernel");
 }
@@ -9053,8 +9149,16 @@ global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKe
 fixed (global::System.Int64* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(results))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (results?.Length ?? 0) }, rows);
+try
+{
 __gsharp_host_arrays.Record(results, (global::System.IntPtr)__gsharp_p_1);
 global::Kassyi.GSharp.Tests.Shared.Differential.IntegerMinMaxClampDifferentialKernels.AotContexts.Unmarshal_NarrowArgumentInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("IntegerMinMaxClampDifferentialKernels.NarrowArgumentKernel");
 }

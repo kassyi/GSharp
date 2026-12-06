@@ -823,7 +823,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Marshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, wordShift, bitShift);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Unmarshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("BigIntContextOperationKernels.ShiftLeftKernel");
 }
@@ -1166,7 +1174,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Marshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, wordShift, bitShift);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Unmarshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("BigIntContextOperationKernels.ShiftRightKernel");
 }
@@ -1503,7 +1519,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Marshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Unmarshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("BigIntContextOperationKernels.AndKernel");
 }
@@ -1836,7 +1860,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Marshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Unmarshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("BigIntContextOperationKernels.OrKernel");
 }
@@ -2169,7 +2201,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Marshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Unmarshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("BigIntContextOperationKernels.XorKernel");
 }
@@ -2502,7 +2542,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Marshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Unmarshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("BigIntContextOperationKernels.NotKernel");
 }

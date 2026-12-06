@@ -253,7 +253,7 @@ ref AotContexts.PfHolder.__gsharp_host_mirror host = ref global::System.Runtime.
 host._scale = native._scale;
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host._data, native._data);
-if (before != global::System.IntPtr.Zero && host._data != null)
+if (before != global::System.IntPtr.Zero && host._data != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host._data))
 {
 int size = checked(host._data.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -275,7 +275,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 Unmarshal_PfInner(ref host._inner, ref native._inner, launchArrays, hStream);
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host._items, native._items);
-if (before != global::System.IntPtr.Zero && host._items != null)
+if (before != global::System.IntPtr.Zero && host._items != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host._items))
 {
 int size = checked(host._items.Length * sizeof(AotContexts.PfInner));
 if (size > 0)
@@ -436,7 +436,7 @@ if (!AotContexts.PfInner.__gsharp_host_mirror.FieldOffsetsMatch) global::Kassyi.
 ref AotContexts.PfInner.__gsharp_host_mirror host = ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Syntax.PfInner, AotContexts.PfInner.__gsharp_host_mirror>(ref hostValue);
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host._values, native._values);
-if (before != global::System.IntPtr.Zero && host._values != null)
+if (before != global::System.IntPtr.Zero && host._values != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host._values))
 {
 int size = checked(host._values.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -629,7 +629,7 @@ if (!AotContexts.LibInternalFieldHolder.__gsharp_host_mirror.FieldOffsetsMatch) 
 ref AotContexts.LibInternalFieldHolder.__gsharp_host_mirror host = ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.DeviceLibrary.LibInternalFieldHolder, AotContexts.LibInternalFieldHolder.__gsharp_host_mirror>(ref hostValue);
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Data, native.Data);
-if (before != global::System.IntPtr.Zero && host.Data != null)
+if (before != global::System.IntPtr.Zero && host.Data != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Data))
 {
 int size = checked(host.Data.Length * sizeof(global::System.Int32));
 if (size > 0)

@@ -3415,8 +3415,16 @@ global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotConte
 fixed (global::System.Single* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(results))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (results?.Length ?? 0) });
+try
+{
 __gsharp_host_arrays.Record(results, (global::System.IntPtr)__gsharp_p_1);
 global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.Unmarshal_SingleMaxMinClampInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("MathDifferentialKernels.SingleMaxMinClampMatrixKernel");
 }
@@ -3786,8 +3794,16 @@ global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotConte
 fixed (global::System.Double* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(results))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (results?.Length ?? 0) });
+try
+{
 __gsharp_host_arrays.Record(results, (global::System.IntPtr)__gsharp_p_1);
 global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.Unmarshal_DoubleMaxMinClampInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("MathDifferentialKernels.DoubleMaxMinClampMatrixKernel");
 }
@@ -4169,9 +4185,17 @@ fixed (global::System.Single* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Inte
 fixed (global::System.Double* __gsharp_p_2 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(doubleResults))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (singleResults?.Length ?? 0) }, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_2, Length = (doubleResults?.Length ?? 0) });
+try
+{
 __gsharp_host_arrays.Record(singleResults, (global::System.IntPtr)__gsharp_p_1);
 __gsharp_host_arrays.Record(doubleResults, (global::System.IntPtr)__gsharp_p_2);
 global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.Unmarshal_MixedFloatMaxMinInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("MathDifferentialKernels.MixedFloatMaxMinMatrixKernel");
 }
@@ -4557,8 +4581,16 @@ global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotConte
 fixed (global::System.Int32* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(results))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (results?.Length ?? 0) });
+try
+{
 __gsharp_host_arrays.Record(results, (global::System.IntPtr)__gsharp_p_1);
 global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.Unmarshal_Int32MathInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("MathDifferentialKernels.Int32MathMatrixKernel");
 }
@@ -5310,10 +5342,18 @@ fixed (global::System.Single* __gsharp_p_2 = &global::Kassyi.GSharp.Runtime.Inte
 fixed (global::System.Double* __gsharp_p_3 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(doubleResults))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, &__gsharp_native_1, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_2, Length = (singleResults?.Length ?? 0) }, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_3, Length = (doubleResults?.Length ?? 0) });
+try
+{
 __gsharp_host_arrays.Record(singleResults, (global::System.IntPtr)__gsharp_p_2);
 __gsharp_host_arrays.Record(doubleResults, (global::System.IntPtr)__gsharp_p_3);
 global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.Unmarshal_SingleOperandPair(ref singleOperands, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
 global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.Unmarshal_DoubleOperandPair(ref doubleOperands, ref __gsharp_native_1, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("MathDifferentialKernels.SubnormalIeeeExactMatrixKernel");
 }
@@ -5737,10 +5777,18 @@ fixed (global::System.Single* __gsharp_p_2 = &global::Kassyi.GSharp.Runtime.Inte
 fixed (global::System.Double* __gsharp_p_3 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(doubleResults))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, &__gsharp_native_1, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_2, Length = (singleResults?.Length ?? 0) }, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_3, Length = (doubleResults?.Length ?? 0) });
+try
+{
 __gsharp_host_arrays.Record(singleResults, (global::System.IntPtr)__gsharp_p_2);
 __gsharp_host_arrays.Record(doubleResults, (global::System.IntPtr)__gsharp_p_3);
 global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.Unmarshal_TranscendentalSingleSpecialInputs(ref singleInputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
 global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.Unmarshal_TranscendentalDoubleSpecialInputs(ref doubleInputs, ref __gsharp_native_1, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("MathDifferentialKernels.TranscendentalSpecialValuesKernel");
 }
@@ -6567,8 +6615,16 @@ try
 global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.Marshal_FloatComparisonInputs(ref inputs, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.Marshal_FloatComparisonResults(ref results, ref __gsharp_native_1, __gsharp_allocated_ptrs_1, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, &__gsharp_native_1);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.Unmarshal_FloatComparisonInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
 global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.Unmarshal_FloatComparisonResults(ref results, ref __gsharp_native_1, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("MathDifferentialKernels.FloatComparisonAndLargeTieMatrixKernel");
 }
@@ -6917,9 +6973,17 @@ fixed (global::System.Single* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Inte
 fixed (global::System.Single* __gsharp_p_2 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(contractedResults))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (exactResults?.Length ?? 0) }, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_2, Length = (contractedResults?.Length ?? 0) });
+try
+{
 __gsharp_host_arrays.Record(exactResults, (global::System.IntPtr)__gsharp_p_1);
 __gsharp_host_arrays.Record(contractedResults, (global::System.IntPtr)__gsharp_p_2);
 global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.Unmarshal_MulAddSingleInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("MathDifferentialKernels.MulAddExactAndContractionKernel");
 }
@@ -7297,8 +7361,16 @@ global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotConte
 fixed (global::System.Single* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(results))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (results?.Length ?? 0) });
+try
+{
 __gsharp_host_arrays.Record(results, (global::System.IntPtr)__gsharp_p_1);
 global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.Unmarshal_SingleTranscendentalInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("MathDifferentialKernels.SingleTranscendentalMatrixKernel");
 }
@@ -7704,9 +7776,17 @@ global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotConte
 fixed (global::System.Double* __gsharp_p_2 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(results))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, &__gsharp_native_1, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_2, Length = (results?.Length ?? 0) });
+try
+{
 __gsharp_host_arrays.Record(results, (global::System.IntPtr)__gsharp_p_2);
 global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.Unmarshal_DoubleTranscendentalInputs(ref doubleInputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
 global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.Unmarshal_PromotedSingleTranscendentalInputs(ref promotedSingleInputs, ref __gsharp_native_1, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("MathDifferentialKernels.DoubleAndPromotedSingleTranscendentalMatrixKernel");
 }
@@ -8072,8 +8152,16 @@ global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotConte
 fixed (global::System.Single* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(results))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (results?.Length ?? 0) });
+try
+{
 __gsharp_host_arrays.Record(results, (global::System.IntPtr)__gsharp_p_1);
 global::Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialKernels.AotContexts.Unmarshal_FastMathInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("MathDifferentialKernels.FastMathMatrixKernel");
 }

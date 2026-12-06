@@ -250,7 +250,7 @@ public static unsafe void Unmarshal_ReadOnlySuspensionContext(ref global::Kassyi
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Source, native.Source);
-if (before != global::System.IntPtr.Zero && host.Source != null)
+if (before != global::System.IntPtr.Zero && host.Source != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Source))
 {
 int size = checked(host.Source.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -271,7 +271,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Output, native.Output);
-if (before != global::System.IntPtr.Zero && host.Output != null)
+if (before != global::System.IntPtr.Zero && host.Output != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Output))
 {
 int size = checked(host.Output.Length * sizeof(global::System.Int32));
 if (size > 0)

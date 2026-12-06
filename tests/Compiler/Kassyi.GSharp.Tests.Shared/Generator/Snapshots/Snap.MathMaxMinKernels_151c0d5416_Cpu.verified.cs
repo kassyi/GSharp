@@ -1919,8 +1919,16 @@ try
 global::Kassyi.GSharp.Tests.Shared.Syntax.MathMaxMinKernels.AotContexts.Marshal_MixedOperandInputs(ref inputs, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 global::Kassyi.GSharp.Tests.Shared.Syntax.MathMaxMinKernels.AotContexts.Marshal_MixedOperandResults(ref results, ref __gsharp_native_1, __gsharp_allocated_ptrs_1, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, &__gsharp_native_1);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Syntax.MathMaxMinKernels.AotContexts.Unmarshal_MixedOperandInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
 global::Kassyi.GSharp.Tests.Shared.Syntax.MathMaxMinKernels.AotContexts.Unmarshal_MixedOperandResults(ref results, ref __gsharp_native_1, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("MathMaxMinKernels.MixedOperandMaxKernel");
 }

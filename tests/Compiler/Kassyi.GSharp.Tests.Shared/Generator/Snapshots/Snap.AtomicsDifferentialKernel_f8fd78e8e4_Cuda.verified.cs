@@ -422,7 +422,7 @@ public static unsafe void Unmarshal_SameStepAtomicStates(ref global::Kassyi.GSha
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Int32States, native.Int32States);
-if (before != global::System.IntPtr.Zero && host.Int32States != null)
+if (before != global::System.IntPtr.Zero && host.Int32States != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Int32States))
 {
 int size = checked(host.Int32States.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -443,7 +443,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.UInt32States, native.UInt32States);
-if (before != global::System.IntPtr.Zero && host.UInt32States != null)
+if (before != global::System.IntPtr.Zero && host.UInt32States != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.UInt32States))
 {
 int size = checked(host.UInt32States.Length * sizeof(global::System.UInt32));
 if (size > 0)
@@ -464,7 +464,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.UInt64States, native.UInt64States);
-if (before != global::System.IntPtr.Zero && host.UInt64States != null)
+if (before != global::System.IntPtr.Zero && host.UInt64States != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.UInt64States))
 {
 int size = checked(host.UInt64States.Length * sizeof(global::System.UInt64));
 if (size > 0)
@@ -628,7 +628,7 @@ public static unsafe void Unmarshal_SameStepAtomicOldValues(ref global::Kassyi.G
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Packed32BitOldValues, native.Packed32BitOldValues);
-if (before != global::System.IntPtr.Zero && host.Packed32BitOldValues != null)
+if (before != global::System.IntPtr.Zero && host.Packed32BitOldValues != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Packed32BitOldValues))
 {
 int size = checked(host.Packed32BitOldValues.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -649,7 +649,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.UInt64OldValues, native.UInt64OldValues);
-if (before != global::System.IntPtr.Zero && host.UInt64OldValues != null)
+if (before != global::System.IntPtr.Zero && host.UInt64OldValues != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.UInt64OldValues))
 {
 int size = checked(host.UInt64OldValues.Length * sizeof(global::System.UInt64));
 if (size > 0)
@@ -831,7 +831,7 @@ public static unsafe void Unmarshal_FloatAtomicTargets(ref global::Kassyi.GSharp
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.SummaryAccumulators, native.SummaryAccumulators);
-if (before != global::System.IntPtr.Zero && host.SummaryAccumulators != null)
+if (before != global::System.IntPtr.Zero && host.SummaryAccumulators != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.SummaryAccumulators))
 {
 int size = checked(host.SummaryAccumulators.Length * sizeof(global::System.Single));
 if (size > 0)
@@ -852,7 +852,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.ExchangeSlot, native.ExchangeSlot);
-if (before != global::System.IntPtr.Zero && host.ExchangeSlot != null)
+if (before != global::System.IntPtr.Zero && host.ExchangeSlot != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.ExchangeSlot))
 {
 int size = checked(host.ExchangeSlot.Length * sizeof(global::System.Single));
 if (size > 0)
@@ -873,7 +873,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Packets, native.Packets);
-if (before != global::System.IntPtr.Zero && host.Packets != null)
+if (before != global::System.IntPtr.Zero && host.Packets != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Packets))
 {
 int size = checked(host.Packets.Length * sizeof(AotContexts.DiffAtomicPacket));
 if (size > 0)
@@ -1068,7 +1068,7 @@ public static unsafe void Unmarshal_FloatAtomicOldValues(ref global::Kassyi.GSha
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.AddOldValues, native.AddOldValues);
-if (before != global::System.IntPtr.Zero && host.AddOldValues != null)
+if (before != global::System.IntPtr.Zero && host.AddOldValues != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.AddOldValues))
 {
 int size = checked(host.AddOldValues.Length * sizeof(global::System.Single));
 if (size > 0)
@@ -1089,7 +1089,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.ExchangeOldValues, native.ExchangeOldValues);
-if (before != global::System.IntPtr.Zero && host.ExchangeOldValues != null)
+if (before != global::System.IntPtr.Zero && host.ExchangeOldValues != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.ExchangeOldValues))
 {
 int size = checked(host.ExchangeOldValues.Length * sizeof(global::System.Single));
 if (size > 0)

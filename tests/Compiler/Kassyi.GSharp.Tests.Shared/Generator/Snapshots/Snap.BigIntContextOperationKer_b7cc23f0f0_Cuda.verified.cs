@@ -593,7 +593,7 @@ public static unsafe void Unmarshal_OperandContext(ref global::Kassyi.GSharp.Std
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.LeftOperand, native.LeftOperand);
-if (before != global::System.IntPtr.Zero && host.LeftOperand != null)
+if (before != global::System.IntPtr.Zero && host.LeftOperand != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.LeftOperand))
 {
 int size = checked(host.LeftOperand.Length * sizeof(global::System.UInt32));
 if (size > 0)
@@ -614,7 +614,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.RightOperand, native.RightOperand);
-if (before != global::System.IntPtr.Zero && host.RightOperand != null)
+if (before != global::System.IntPtr.Zero && host.RightOperand != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.RightOperand))
 {
 int size = checked(host.RightOperand.Length * sizeof(global::System.UInt32));
 if (size > 0)
@@ -635,7 +635,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.TargetOperand, native.TargetOperand);
-if (before != global::System.IntPtr.Zero && host.TargetOperand != null)
+if (before != global::System.IntPtr.Zero && host.TargetOperand != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.TargetOperand))
 {
 int size = checked(host.TargetOperand.Length * sizeof(global::System.UInt32));
 if (size > 0)
@@ -656,7 +656,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.ResultBuffer, native.ResultBuffer);
-if (before != global::System.IntPtr.Zero && host.ResultBuffer != null)
+if (before != global::System.IntPtr.Zero && host.ResultBuffer != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.ResultBuffer))
 {
 int size = checked(host.ResultBuffer.Length * sizeof(global::System.UInt32));
 if (size > 0)
@@ -677,7 +677,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Constant, native.Constant);
-if (before != global::System.IntPtr.Zero && host.Constant != null)
+if (before != global::System.IntPtr.Zero && host.Constant != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Constant))
 {
 int size = checked(host.Constant.Length * sizeof(global::System.UInt32));
 if (size > 0)
@@ -698,7 +698,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Constant3, native.Constant3);
-if (before != global::System.IntPtr.Zero && host.Constant3 != null)
+if (before != global::System.IntPtr.Zero && host.Constant3 != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Constant3))
 {
 int size = checked(host.Constant3.Length * sizeof(global::System.UInt32));
 if (size > 0)
@@ -719,7 +719,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.CarryBuffer, native.CarryBuffer);
-if (before != global::System.IntPtr.Zero && host.CarryBuffer != null)
+if (before != global::System.IntPtr.Zero && host.CarryBuffer != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.CarryBuffer))
 {
 int size = checked(host.CarryBuffer.Length * sizeof(global::System.Int64));
 if (size > 0)

@@ -2117,10 +2117,18 @@ global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Ma
 global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Marshal_UInt64AtomicSlots(ref unsigned64, ref __gsharp_native_2, __gsharp_allocated_ptrs_2, hStream);
 global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Marshal_SingleAtomicSlots(ref single, ref __gsharp_native_3, __gsharp_allocated_ptrs_3, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, &__gsharp_native_1, &__gsharp_native_2, &__gsharp_native_3);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Unmarshal_Int32AtomicSlots(ref signed32, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
 global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Unmarshal_UInt32AtomicSlots(ref unsigned32, ref __gsharp_native_1, __gsharp_host_arrays, hStream);
 global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Unmarshal_UInt64AtomicSlots(ref unsigned64, ref __gsharp_native_2, __gsharp_host_arrays, hStream);
 global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Unmarshal_SingleAtomicSlots(ref single, ref __gsharp_native_3, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("AtomicIntrinsicsKernels.AtomicOldValueKernel");
 }

@@ -304,7 +304,7 @@ public static unsafe void Unmarshal_BlackScholesKernels_BlackScholesContext(ref 
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.S, native.S);
-if (before != global::System.IntPtr.Zero && host.S != null)
+if (before != global::System.IntPtr.Zero && host.S != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.S))
 {
 int size = checked(host.S.Length * sizeof(global::System.Single));
 if (size > 0)
@@ -325,7 +325,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.X, native.X);
-if (before != global::System.IntPtr.Zero && host.X != null)
+if (before != global::System.IntPtr.Zero && host.X != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.X))
 {
 int size = checked(host.X.Length * sizeof(global::System.Single));
 if (size > 0)
@@ -346,7 +346,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.T, native.T);
-if (before != global::System.IntPtr.Zero && host.T != null)
+if (before != global::System.IntPtr.Zero && host.T != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.T))
 {
 int size = checked(host.T.Length * sizeof(global::System.Single));
 if (size > 0)
@@ -369,7 +369,7 @@ host.R = native.R;
 host.V = native.V;
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.CallResult, native.CallResult);
-if (before != global::System.IntPtr.Zero && host.CallResult != null)
+if (before != global::System.IntPtr.Zero && host.CallResult != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.CallResult))
 {
 int size = checked(host.CallResult.Length * sizeof(global::System.Single));
 if (size > 0)
@@ -390,7 +390,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.PutResult, native.PutResult);
-if (before != global::System.IntPtr.Zero && host.PutResult != null)
+if (before != global::System.IntPtr.Zero && host.PutResult != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.PutResult))
 {
 int size = checked(host.PutResult.Length * sizeof(global::System.Single));
 if (size > 0)

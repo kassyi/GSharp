@@ -422,7 +422,7 @@ public static unsafe void Unmarshal_LayoutReproBag(ref global::Kassyi.GSharp.Tes
 host.N = native.N;
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Data, native.Data);
-if (before != global::System.IntPtr.Zero && host.Data != null)
+if (before != global::System.IntPtr.Zero && host.Data != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Data))
 {
 int size = checked(host.Data.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -523,7 +523,7 @@ public static unsafe void Unmarshal_LayoutReproElemHolder(ref global::Kassyi.GSh
 host.N = native.N;
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Elems, native.Elems);
-if (before != global::System.IntPtr.Zero && host.Elems != null)
+if (before != global::System.IntPtr.Zero && host.Elems != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Elems))
 {
 int size = checked(host.Elems.Length * sizeof(AotContexts.LayoutReproInnerBag));
 if (size > 0)
@@ -633,7 +633,7 @@ public static unsafe void Unmarshal_LayoutReproInnerBag(ref global::Kassyi.GShar
 host.Tag = native.Tag;
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Items, native.Items);
-if (before != global::System.IntPtr.Zero && host.Items != null)
+if (before != global::System.IntPtr.Zero && host.Items != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Items))
 {
 int size = checked(host.Items.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -757,7 +757,7 @@ public static unsafe void Unmarshal_LayoutReproPair(ref global::Kassyi.GSharp.Te
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.A, native.A);
-if (before != global::System.IntPtr.Zero && host.A != null)
+if (before != global::System.IntPtr.Zero && host.A != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.A))
 {
 int size = checked(host.A.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -778,7 +778,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.B, native.B);
-if (before != global::System.IntPtr.Zero && host.B != null)
+if (before != global::System.IntPtr.Zero && host.B != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.B))
 {
 int size = checked(host.B.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -1119,7 +1119,7 @@ public static unsafe void Unmarshal_LayoutReproWithArr(ref global::Kassyi.GSharp
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Data, native.Data);
-if (before != global::System.IntPtr.Zero && host.Data != null)
+if (before != global::System.IntPtr.Zero && host.Data != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Data))
 {
 int size = checked(host.Data.Length * sizeof(global::System.Int32));
 if (size > 0)

@@ -142,7 +142,7 @@ public static unsafe void Unmarshal_ProtectedNestedLaunchBase_ProtectedPayload(r
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Values, native.Values);
-if (before != global::System.IntPtr.Zero && host.Values != null)
+if (before != global::System.IntPtr.Zero && host.Values != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Values))
 {
 int size = checked(host.Values.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -380,7 +380,7 @@ public static unsafe void Unmarshal_ProtectedNestedLaunchBase_ProtectedPayload(r
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Values, native.Values);
-if (before != global::System.IntPtr.Zero && host.Values != null)
+if (before != global::System.IntPtr.Zero && host.Values != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Values))
 {
 int size = checked(host.Values.Length * sizeof(global::System.Int32));
 if (size > 0)

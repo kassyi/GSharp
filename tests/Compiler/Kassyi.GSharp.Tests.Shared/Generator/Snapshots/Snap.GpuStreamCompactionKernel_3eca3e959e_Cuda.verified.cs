@@ -205,7 +205,7 @@ public static unsafe void Unmarshal_GpuBigIntVectorKernels_ElementCountContext(r
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Base, native.Base);
-if (before != global::System.IntPtr.Zero && host.Base != null)
+if (before != global::System.IntPtr.Zero && host.Base != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Base))
 {
 int size = checked(host.Base.Length * sizeof(global::System.UInt32));
 if (size > 0)

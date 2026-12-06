@@ -325,7 +325,7 @@ public static unsafe void Unmarshal___gsharp_tuple_of_2_Int32_Array_Int32(ref (g
 host.Item1 = native.Item1;
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Item2, native.Item2);
-if (before != global::System.IntPtr.Zero && host.Item2 != null)
+if (before != global::System.IntPtr.Zero && host.Item2 != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Item2))
 {
 int size = checked(host.Item2.Length * sizeof(global::System.Int32));
 if (size > 0)

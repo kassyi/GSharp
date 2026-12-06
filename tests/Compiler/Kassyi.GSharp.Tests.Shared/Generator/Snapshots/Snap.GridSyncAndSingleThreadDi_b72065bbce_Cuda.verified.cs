@@ -386,7 +386,7 @@ public static unsafe void Unmarshal_MultiPhaseReductionWorkspace(ref global::Kas
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.BlockSums, native.BlockSums);
-if (before != global::System.IntPtr.Zero && host.BlockSums != null)
+if (before != global::System.IntPtr.Zero && host.BlockSums != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.BlockSums))
 {
 int size = checked(host.BlockSums.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -407,7 +407,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.GridStats, native.GridStats);
-if (before != global::System.IntPtr.Zero && host.GridStats != null)
+if (before != global::System.IntPtr.Zero && host.GridStats != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.GridStats))
 {
 int size = checked(host.GridStats.Length * sizeof(global::System.Int32));
 if (size > 0)

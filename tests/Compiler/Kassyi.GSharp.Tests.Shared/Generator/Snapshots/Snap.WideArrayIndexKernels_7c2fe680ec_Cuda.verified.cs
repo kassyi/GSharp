@@ -469,7 +469,7 @@ public static unsafe void Unmarshal_WideIndexBuffers(ref global::Kassyi.GSharp.T
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Target, native.Target);
-if (before != global::System.IntPtr.Zero && host.Target != null)
+if (before != global::System.IntPtr.Zero && host.Target != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Target))
 {
 int size = checked(host.Target.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -491,7 +491,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 Unmarshal_WideIndexHolder(ref host.Holder, ref native.Holder, launchArrays, hStream);
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Results, native.Results);
-if (before != global::System.IntPtr.Zero && host.Results != null)
+if (before != global::System.IntPtr.Zero && host.Results != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Results))
 {
 int size = checked(host.Results.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -604,7 +604,7 @@ public static unsafe void Unmarshal_WideIndexHolder(ref global::Kassyi.GSharp.Te
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Data, native.Data);
-if (before != global::System.IntPtr.Zero && host.Data != null)
+if (before != global::System.IntPtr.Zero && host.Data != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Data))
 {
 int size = checked(host.Data.Length * sizeof(global::System.Int32));
 if (size > 0)

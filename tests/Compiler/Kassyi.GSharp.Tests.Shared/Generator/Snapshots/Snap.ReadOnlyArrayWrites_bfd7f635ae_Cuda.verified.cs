@@ -222,7 +222,7 @@ public static unsafe void Unmarshal_ReadOnlyWriteHolder(ref global::Kassyi.GShar
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Fixed, native.Fixed);
-if (before != global::System.IntPtr.Zero && host.Fixed != null)
+if (before != global::System.IntPtr.Zero && host.Fixed != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Fixed))
 {
 int size = checked(host.Fixed.Length * sizeof(global::System.UInt32));
 if (size > 0)
@@ -243,7 +243,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Free, native.Free);
-if (before != global::System.IntPtr.Zero && host.Free != null)
+if (before != global::System.IntPtr.Zero && host.Free != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Free))
 {
 int size = checked(host.Free.Length * sizeof(global::System.UInt32));
 if (size > 0)

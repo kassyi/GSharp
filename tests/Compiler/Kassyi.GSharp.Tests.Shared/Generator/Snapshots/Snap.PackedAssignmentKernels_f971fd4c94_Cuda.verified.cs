@@ -210,7 +210,7 @@ public static unsafe void Unmarshal_PackedSource(ref global::Kassyi.GSharp.Tests
 host.A = native.A;
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Items, native.Items);
-if (before != global::System.IntPtr.Zero && host.Items != null)
+if (before != global::System.IntPtr.Zero && host.Items != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Items))
 {
 int size = checked(host.Items.Length * sizeof(global::System.Int32));
 if (size > 0)

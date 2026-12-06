@@ -330,7 +330,7 @@ public static unsafe void Unmarshal_NullableDiffBag(ref global::Kassyi.GSharp.Te
 host.Tag = native.Tag;
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Data, native.Data);
-if (before != global::System.IntPtr.Zero && host.Data != null)
+if (before != global::System.IntPtr.Zero && host.Data != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Data))
 {
 int size = checked(host.Data.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -530,7 +530,7 @@ public static unsafe void Unmarshal_NullableDiffArrayHolder(ref global::Kassyi.G
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Items, native.Items);
-if (before != global::System.IntPtr.Zero && host.Items != null)
+if (before != global::System.IntPtr.Zero && host.Items != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Items))
 {
 int size = checked(host.Items.Length * sizeof(AotContexts.__gsharp_nullable_of_Vector2));
 if (size > 0)
@@ -556,7 +556,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Inners, native.Inners);
-if (before != global::System.IntPtr.Zero && host.Inners != null)
+if (before != global::System.IntPtr.Zero && host.Inners != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Inners))
 {
 int size = checked(host.Inners.Length * sizeof(AotContexts.__gsharp_nullable_of_NullableDiffInner));
 if (size > 0)

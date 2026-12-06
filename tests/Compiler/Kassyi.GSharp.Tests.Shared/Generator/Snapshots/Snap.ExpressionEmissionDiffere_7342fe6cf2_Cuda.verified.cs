@@ -227,7 +227,7 @@ public static unsafe void Unmarshal_ImplicitConversionInputs(ref global::Kassyi.
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Int32Values, native.Int32Values);
-if (before != global::System.IntPtr.Zero && host.Int32Values != null)
+if (before != global::System.IntPtr.Zero && host.Int32Values != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Int32Values))
 {
 int size = checked(host.Int32Values.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -248,7 +248,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Int64Values, native.Int64Values);
-if (before != global::System.IntPtr.Zero && host.Int64Values != null)
+if (before != global::System.IntPtr.Zero && host.Int64Values != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Int64Values))
 {
 int size = checked(host.Int64Values.Length * sizeof(global::System.Int64));
 if (size > 0)
@@ -392,7 +392,7 @@ public static unsafe void Unmarshal_ImplicitConversionResults(ref global::Kassyi
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.SingleResults, native.SingleResults);
-if (before != global::System.IntPtr.Zero && host.SingleResults != null)
+if (before != global::System.IntPtr.Zero && host.SingleResults != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.SingleResults))
 {
 int size = checked(host.SingleResults.Length * sizeof(global::System.Single));
 if (size > 0)
@@ -413,7 +413,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.DoubleResults, native.DoubleResults);
-if (before != global::System.IntPtr.Zero && host.DoubleResults != null)
+if (before != global::System.IntPtr.Zero && host.DoubleResults != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.DoubleResults))
 {
 int size = checked(host.DoubleResults.Length * sizeof(global::System.Double));
 if (size > 0)

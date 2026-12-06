@@ -228,7 +228,7 @@ public static unsafe void Unmarshal_NullArrayHolder(ref global::Kassyi.GSharp.Te
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Data, native.Data);
-if (before != global::System.IntPtr.Zero && host.Data != null)
+if (before != global::System.IntPtr.Zero && host.Data != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Data))
 {
 int size = checked(host.Data.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -353,7 +353,7 @@ public static unsafe void Unmarshal_NullArrayPair(ref global::Kassyi.GSharp.Test
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.A, native.A);
-if (before != global::System.IntPtr.Zero && host.A != null)
+if (before != global::System.IntPtr.Zero && host.A != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.A))
 {
 int size = checked(host.A.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -374,7 +374,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.B, native.B);
-if (before != global::System.IntPtr.Zero && host.B != null)
+if (before != global::System.IntPtr.Zero && host.B != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.B))
 {
 int size = checked(host.B.Length * sizeof(global::System.Int32));
 if (size > 0)

@@ -388,7 +388,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.Kernels.AotContexts.Marshal_ProtectedNestedLaunchBase_ProtectedPayload(ref payload, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.Kernels.AotContexts.Unmarshal_ProtectedNestedLaunchBase_ProtectedPayload(ref payload, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("Kernels.ScaleKernel");
 }
@@ -805,7 +813,15 @@ try
 {
 global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.AotContexts.Marshal_ProtectedNestedLaunchBase_ProtectedPayload(ref payload, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0);
+try
+{
 global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.AotContexts.Unmarshal_ProtectedNestedLaunchBase_ProtectedPayload(ref payload, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+throw;
+}
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
 __gsharp_host_arrays.ThrowIfUnresolved("ProtectedNestedLaunchBase.DirectScaleKernel");
 }

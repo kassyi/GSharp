@@ -183,7 +183,7 @@ public static unsafe void Unmarshal_GridStrideLoopInputs(ref global::Kassyi.GSha
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Source, native.Source);
-if (before != global::System.IntPtr.Zero && host.Source != null)
+if (before != global::System.IntPtr.Zero && host.Source != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Source))
 {
 int size = checked(host.Source.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -343,7 +343,7 @@ public static unsafe void Unmarshal_GridStrideLoopResults(ref global::Kassyi.GSh
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.MultiPassOutputs, native.MultiPassOutputs);
-if (before != global::System.IntPtr.Zero && host.MultiPassOutputs != null)
+if (before != global::System.IntPtr.Zero && host.MultiPassOutputs != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.MultiPassOutputs))
 {
 int size = checked(host.MultiPassOutputs.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -364,7 +364,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.ShortPassOutputs, native.ShortPassOutputs);
-if (before != global::System.IntPtr.Zero && host.ShortPassOutputs != null)
+if (before != global::System.IntPtr.Zero && host.ShortPassOutputs != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.ShortPassOutputs))
 {
 int size = checked(host.ShortPassOutputs.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -385,7 +385,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.ZeroGuardCounters, native.ZeroGuardCounters);
-if (before != global::System.IntPtr.Zero && host.ZeroGuardCounters != null)
+if (before != global::System.IntPtr.Zero && host.ZeroGuardCounters != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.ZeroGuardCounters))
 {
 int size = checked(host.ZeroGuardCounters.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -582,7 +582,7 @@ public static unsafe void Unmarshal_CrossAxisShuffleInputs(ref global::Kassyi.GS
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Int32Values, native.Int32Values);
-if (before != global::System.IntPtr.Zero && host.Int32Values != null)
+if (before != global::System.IntPtr.Zero && host.Int32Values != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Int32Values))
 {
 int size = checked(host.Int32Values.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -603,7 +603,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.SingleValues, native.SingleValues);
-if (before != global::System.IntPtr.Zero && host.SingleValues != null)
+if (before != global::System.IntPtr.Zero && host.SingleValues != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.SingleValues))
 {
 int size = checked(host.SingleValues.Length * sizeof(global::System.Single));
 if (size > 0)
@@ -624,7 +624,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.UInt32Values, native.UInt32Values);
-if (before != global::System.IntPtr.Zero && host.UInt32Values != null)
+if (before != global::System.IntPtr.Zero && host.UInt32Values != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.UInt32Values))
 {
 int size = checked(host.UInt32Values.Length * sizeof(global::System.UInt32));
 if (size > 0)
@@ -854,7 +854,7 @@ public static unsafe void Unmarshal_CrossAxisShuffleResults(ref global::Kassyi.G
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.ActiveMasks, native.ActiveMasks);
-if (before != global::System.IntPtr.Zero && host.ActiveMasks != null)
+if (before != global::System.IntPtr.Zero && host.ActiveMasks != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.ActiveMasks))
 {
 int size = checked(host.ActiveMasks.Length * sizeof(global::System.UInt32));
 if (size > 0)
@@ -875,7 +875,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.ShuffledInt32Values, native.ShuffledInt32Values);
-if (before != global::System.IntPtr.Zero && host.ShuffledInt32Values != null)
+if (before != global::System.IntPtr.Zero && host.ShuffledInt32Values != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.ShuffledInt32Values))
 {
 int size = checked(host.ShuffledInt32Values.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -896,7 +896,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.ShuffledSingleValues, native.ShuffledSingleValues);
-if (before != global::System.IntPtr.Zero && host.ShuffledSingleValues != null)
+if (before != global::System.IntPtr.Zero && host.ShuffledSingleValues != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.ShuffledSingleValues))
 {
 int size = checked(host.ShuffledSingleValues.Length * sizeof(global::System.Single));
 if (size > 0)
@@ -917,7 +917,7 @@ else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(
 }
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.ShuffledUInt32Values, native.ShuffledUInt32Values);
-if (before != global::System.IntPtr.Zero && host.ShuffledUInt32Values != null)
+if (before != global::System.IntPtr.Zero && host.ShuffledUInt32Values != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.ShuffledUInt32Values))
 {
 int size = checked(host.ShuffledUInt32Values.Length * sizeof(global::System.UInt32));
 if (size > 0)

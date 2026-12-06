@@ -194,7 +194,7 @@ public static unsafe void Unmarshal_DeviceFunctionOuterBag(ref global::Kassyi.GS
 Unmarshal_DeviceFunctionInnerBag(ref host.Inner, ref native.Inner, launchArrays, hStream);
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Other, native.Other);
-if (before != global::System.IntPtr.Zero && host.Other != null)
+if (before != global::System.IntPtr.Zero && host.Other != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Other))
 {
 int size = checked(host.Other.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -287,7 +287,7 @@ public static unsafe void Unmarshal_DeviceFunctionInnerBag(ref global::Kassyi.GS
 {
 {
 global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Data, native.Data);
-if (before != global::System.IntPtr.Zero && host.Data != null)
+if (before != global::System.IntPtr.Zero && host.Data != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Data))
 {
 int size = checked(host.Data.Length * sizeof(global::System.Int32));
 if (size > 0)
