@@ -267,7 +267,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             f |= Fl.C;
             f &= ~Fl.A;
             f ^= Fl.B;
-            int r = (int)f + ((f & Fl.B) != 0 ? 100 : 0) + ((f | Fl.A) == Fl.All ? 1000 : 0) + (int)(~f & Fl.All);
+            int r = (int)f + ((f & Fl.B) != 0 ? 100 : 0) + ((f | Fl.A) == Fl.All ? 1000 : 0) + (int)(~f & Fl.All) + (((Fl)(t & 7) & Fl.A) != 0 && (f & Fl.A) == 0 ? 10000 : 0);
             return r;
         }
 
@@ -280,7 +280,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             f |= Fl.C;
             f &= ~Fl.A;
             f ^= Fl.B;
-            int r = (int)f + ((f & Fl.B) != 0 ? 100 : 0) + ((f | Fl.A) == Fl.All ? 1000 : 0) + (int)(~f & Fl.All);
+            int r = (int)f + ((f & Fl.B) != 0 ? 100 : 0) + ((f | Fl.A) == Fl.All ? 1000 : 0) + (int)(~f & Fl.All) + (((Fl)(t & 7) & Fl.A) != 0 && (f & Fl.A) == 0 ? 10000 : 0);
             o[t] = r;
         }
 
@@ -292,7 +292,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             f |= Fl.C;
             f &= ~Fl.A;
             f ^= Fl.B;
-            int r = (int)f + ((f & Fl.B) != 0 ? 100 : 0) + ((f | Fl.A) == Fl.All ? 1000 : 0) + (int)(~f & Fl.All);
+            int r = (int)f + ((f & Fl.B) != 0 ? 100 : 0) + ((f | Fl.A) == Fl.All ? 1000 : 0) + (int)(~f & Fl.All) + (((Fl)(t & 7) & Fl.A) != 0 && (f & Fl.A) == 0 ? 10000 : 0);
             return r;
         }
 

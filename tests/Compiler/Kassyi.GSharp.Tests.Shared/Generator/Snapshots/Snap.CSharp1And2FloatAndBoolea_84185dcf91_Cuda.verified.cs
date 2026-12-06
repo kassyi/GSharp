@@ -89,7 +89,7 @@ double __gsharp_id_2_x = (__gsharp_sub_i32(__gsharp_id_0_t,16))*0.5;
 double __gsharp_id_3_r = __gsharp_id_2_x*__gsharp_id_2_x-__gsharp_id_2_x;
 __gsharp_id_3_r+=fmod(__gsharp_id_2_x,0.75);
 __gsharp_id_3_r+=1.0/(__gsharp_sub_i32(__gsharp_id_0_t,16));
-__gsharp_id_3_r+=0.0/(__gsharp_sub_i32(__gsharp_id_0_t,16));
+__gsharp_id_3_r+=0.0/(__gsharp_sub_i32(__gsharp_id_0_t,17));
 __gsharp_id_3_r+=__gsharp_id_2_x/4.0+fmod(100.0,(-7.5));
 return __gsharp_id_3_r;
 }
@@ -100,7 +100,7 @@ __syncthreads();
 double __gsharp_id_3_r = __gsharp_id_2_x*__gsharp_id_2_x-__gsharp_id_2_x;
 __gsharp_id_3_r+=fmod(__gsharp_id_2_x,0.75);
 __gsharp_id_3_r+=1.0/(__gsharp_sub_i32(__gsharp_id_0_t,16));
-__gsharp_id_3_r+=0.0/(__gsharp_sub_i32(__gsharp_id_0_t,16));
+__gsharp_id_3_r+=0.0/(__gsharp_sub_i32(__gsharp_id_0_t,17));
 __gsharp_id_3_r+=__gsharp_id_2_x/4.0+fmod(100.0,(-7.5));
 return __gsharp_id_3_r;
 }
@@ -109,7 +109,7 @@ inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeature
 double __gsharp_id_2_x = (__gsharp_id_0_t==5?__gsharp_nan_d:((__gsharp_id_0_t==6?__gsharp_inf_d:__gsharp_id_0_t-16.5)));
 float __gsharp_id_3_f = (__gsharp_id_0_t==7?__gsharp_nan_f:((__gsharp_id_0_t==8?(-__gsharp_inf_f):(__gsharp_sub_i32(__gsharp_id_0_t,16))*0.5f)));
 int __gsharp_id_4_r = ((__gsharp_id_2_x<0?1:0))|((__gsharp_id_2_x==__gsharp_id_2_x?2:0))|((__gsharp_id_2_x!=__gsharp_id_2_x?4:0))|((!(__gsharp_id_2_x>=0)?8:0))|((__gsharp_id_2_x<=100?16:0));
-__gsharp_id_4_r|=((__gsharp_id_3_f<0?32:0))|((__gsharp_id_3_f==__gsharp_id_3_f?64:0))|((__gsharp_id_3_f!=__gsharp_id_3_f?128:0))|((!(__gsharp_id_3_f>0)?256:0))|((__gsharp_id_2_x>__gsharp_id_3_f?512:0));
+__gsharp_id_4_r|=((__gsharp_id_3_f<0?32:0))|((__gsharp_id_3_f==__gsharp_id_3_f?64:0))|((__gsharp_id_3_f!=__gsharp_id_3_f?128:0))|((!(__gsharp_id_3_f>0)?256:0))|((__gsharp_id_2_x>__gsharp_id_3_f?512:0))|((__gsharp_id_2_x>1.7976931348623157e+308?1024:0))|((__gsharp_id_3_f<(-3.4028235e+38f)?2048:0));
 return __gsharp_id_4_r;
 }
 
@@ -118,13 +118,13 @@ double __gsharp_id_2_x = (__gsharp_id_0_t==5?__gsharp_nan_d:((__gsharp_id_0_t==6
 float __gsharp_id_3_f = (__gsharp_id_0_t==7?__gsharp_nan_f:((__gsharp_id_0_t==8?(-__gsharp_inf_f):(__gsharp_sub_i32(__gsharp_id_0_t,16))*0.5f)));
 __syncthreads();
 int __gsharp_id_4_r = ((__gsharp_id_2_x<0?1:0))|((__gsharp_id_2_x==__gsharp_id_2_x?2:0))|((__gsharp_id_2_x!=__gsharp_id_2_x?4:0))|((!(__gsharp_id_2_x>=0)?8:0))|((__gsharp_id_2_x<=100?16:0));
-__gsharp_id_4_r|=((__gsharp_id_3_f<0?32:0))|((__gsharp_id_3_f==__gsharp_id_3_f?64:0))|((__gsharp_id_3_f!=__gsharp_id_3_f?128:0))|((!(__gsharp_id_3_f>0)?256:0))|((__gsharp_id_2_x>__gsharp_id_3_f?512:0));
+__gsharp_id_4_r|=((__gsharp_id_3_f<0?32:0))|((__gsharp_id_3_f==__gsharp_id_3_f?64:0))|((__gsharp_id_3_f!=__gsharp_id_3_f?128:0))|((!(__gsharp_id_3_f>0)?256:0))|((__gsharp_id_2_x>__gsharp_id_3_f?512:0))|((__gsharp_id_2_x>1.7976931348623157e+308?1024:0))|((__gsharp_id_3_f<(-3.4028235e+38f)?2048:0));
 return __gsharp_id_4_r;
 }
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__LogicalShortCircuitKernels__LogicalShortCircuit(int __gsharp_id_0_t, GSharpArray<int> __gsharp_id_1_a){
 int __gsharp_id_2_c = 0;
-bool __gsharp_id_3_b = (__gsharp_id_0_t>5&&(__gsharp_id_2_c=__gsharp_add_i32(__gsharp_id_2_c,1))>0)||(__gsharp_id_0_t<3&&(__gsharp_id_2_c=__gsharp_add_i32(__gsharp_id_2_c,1))>10);
+bool __gsharp_id_3_b = (__gsharp_id_0_t>5&&(__gsharp_id_2_c=__gsharp_add_i32(__gsharp_id_2_c,1))>0)||((__gsharp_id_2_c=__gsharp_add_i32(__gsharp_id_2_c,1))>100);
 bool __gsharp_id_4_b2 = (__gsharp_id_0_t&1)==0|((__gsharp_id_2_c=__gsharp_add_i32(__gsharp_id_2_c,1))>0);
 bool __gsharp_id_5_b3 = (__gsharp_id_0_t>8)&(__gsharp_sub_i32((__gsharp_id_2_c=__gsharp_add_i32(__gsharp_id_2_c,1)),1)>5);
 bool __gsharp_id_6_b4 = (__gsharp_id_0_t>8)^__gsharp_id_4_b2;
@@ -135,7 +135,7 @@ return __gsharp_id_7_r;
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__LogicalShortCircuitKernels__LogicalShortCircuitAfterBarrier(int __gsharp_id_0_t, GSharpArray<int> __gsharp_id_1_a){
 int __gsharp_id_2_c = 0;
 __syncthreads();
-bool __gsharp_id_3_b = (__gsharp_id_0_t>5&&(__gsharp_id_2_c=__gsharp_add_i32(__gsharp_id_2_c,1))>0)||(__gsharp_id_0_t<3&&(__gsharp_id_2_c=__gsharp_add_i32(__gsharp_id_2_c,1))>10);
+bool __gsharp_id_3_b = (__gsharp_id_0_t>5&&(__gsharp_id_2_c=__gsharp_add_i32(__gsharp_id_2_c,1))>0)||((__gsharp_id_2_c=__gsharp_add_i32(__gsharp_id_2_c,1))>100);
 bool __gsharp_id_4_b2 = (__gsharp_id_0_t&1)==0|((__gsharp_id_2_c=__gsharp_add_i32(__gsharp_id_2_c,1))>0);
 bool __gsharp_id_5_b3 = (__gsharp_id_0_t>8)&(__gsharp_sub_i32((__gsharp_id_2_c=__gsharp_add_i32(__gsharp_id_2_c,1)),1)>5);
 bool __gsharp_id_6_b4 = (__gsharp_id_0_t>8)^__gsharp_id_4_b2;
@@ -652,7 +652,7 @@ case 1:
 double r = __gsharp_ctx.x * __gsharp_ctx.x - __gsharp_ctx.x;
 r += __gsharp_ctx.x % 0.75;
 r += 1.0 / (__gsharp_ctx.t - 16);
-r += 0.0 / (__gsharp_ctx.t - 16);
+r += 0.0 / (__gsharp_ctx.t - 17);
 r += __gsharp_ctx.x / 4.0 + 100.0 % -7.5;
 {
 __gsharp_result = r;
@@ -673,7 +673,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
 double r = x * x - x;
 r += x % 0.75;
 r += 1.0 / (t - 16);
-r += 0.0 / (t - 16);
+r += 0.0 / (t - 17);
 r += x / 4.0 + 100.0 % -7.5;
 return r;
 }
@@ -721,7 +721,7 @@ double __gsharp_id_3_x = (__gsharp_sub_i32(__gsharp_id_2_t,16))*0.5;
 double __gsharp_id_4_r = __gsharp_id_3_x*__gsharp_id_3_x-__gsharp_id_3_x;
 __gsharp_id_4_r+=fmod(__gsharp_id_3_x,0.75);
 __gsharp_id_4_r+=1.0/(__gsharp_sub_i32(__gsharp_id_2_t,16));
-__gsharp_id_4_r+=0.0/(__gsharp_sub_i32(__gsharp_id_2_t,16));
+__gsharp_id_4_r+=0.0/(__gsharp_sub_i32(__gsharp_id_2_t,17));
 __gsharp_id_4_r+=__gsharp_id_3_x/4.0+fmod(100.0,(-7.5));
 __gsharp_array_at(__gsharp_id_0_o, __gsharp_id_2_t, 1349929249u)=__gsharp_id_4_r;
 }
@@ -1080,7 +1080,7 @@ return false;
 
 case 1:
 {
-bool b = (__gsharp_ctx.t > 5 && ++__gsharp_ctx.c > 0) || (__gsharp_ctx.t < 3 && ++__gsharp_ctx.c > 10);
+bool b = (__gsharp_ctx.t > 5 && ++__gsharp_ctx.c > 0) || (++__gsharp_ctx.c > 100);
 bool b2 = (__gsharp_ctx.t & 1) == 0 | (++__gsharp_ctx.c > 0);
 bool b3 = (__gsharp_ctx.t > 8) & (__gsharp_ctx.c++ > 5);
 bool b4 = (__gsharp_ctx.t > 8) ^ b2;
@@ -1101,7 +1101,7 @@ public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFea
 {
 int c = 0;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
-bool b = (t > 5 && ++c > 0) || (t < 3 && ++c > 10);
+bool b = (t > 5 && ++c > 0) || (++c > 100);
 bool b2 = (t & 1) == 0 | (++c > 0);
 bool b3 = (t > 8) & (c++ > 5);
 bool b4 = (t > 8) ^ b2;
@@ -1149,7 +1149,7 @@ public const string LogicalShortCircuitKernel_Source = @"extern ""C"" __global__
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_t = (int)threadIdx.x;
 int __gsharp_id_3_c = 0;
-bool __gsharp_id_4_b = (__gsharp_id_2_t>5&&(__gsharp_id_3_c=__gsharp_add_i32(__gsharp_id_3_c,1))>0)||(__gsharp_id_2_t<3&&(__gsharp_id_3_c=__gsharp_add_i32(__gsharp_id_3_c,1))>10);
+bool __gsharp_id_4_b = (__gsharp_id_2_t>5&&(__gsharp_id_3_c=__gsharp_add_i32(__gsharp_id_3_c,1))>0)||((__gsharp_id_3_c=__gsharp_add_i32(__gsharp_id_3_c,1))>100);
 bool __gsharp_id_5_b2 = (__gsharp_id_2_t&1)==0|((__gsharp_id_3_c=__gsharp_add_i32(__gsharp_id_3_c,1))>0);
 bool __gsharp_id_6_b3 = (__gsharp_id_2_t>8)&(__gsharp_sub_i32((__gsharp_id_3_c=__gsharp_add_i32(__gsharp_id_3_c,1)),1)>5);
 bool __gsharp_id_7_b4 = (__gsharp_id_2_t>8)^__gsharp_id_5_b2;
@@ -1929,7 +1929,7 @@ return false;
 case 1:
 {
 int r = (__gsharp_ctx.x < 0 ? 1 : 0) | (__gsharp_ctx.x == __gsharp_ctx.x ? 2 : 0) | (__gsharp_ctx.x != __gsharp_ctx.x ? 4 : 0) | (!(__gsharp_ctx.x >= 0) ? 8 : 0) | (__gsharp_ctx.x <= 100 ? 16 : 0);
-r |= (__gsharp_ctx.f < 0 ? 32 : 0) | (__gsharp_ctx.f == __gsharp_ctx.f ? 64 : 0) | (__gsharp_ctx.f != __gsharp_ctx.f ? 128 : 0) | (!(__gsharp_ctx.f > 0) ? 256 : 0) | (__gsharp_ctx.x > __gsharp_ctx.f ? 512 : 0);
+r |= (__gsharp_ctx.f < 0 ? 32 : 0) | (__gsharp_ctx.f == __gsharp_ctx.f ? 64 : 0) | (__gsharp_ctx.f != __gsharp_ctx.f ? 128 : 0) | (!(__gsharp_ctx.f > 0) ? 256 : 0) | (__gsharp_ctx.x > __gsharp_ctx.f ? 512 : 0) | (__gsharp_ctx.x > double.MaxValue ? 1024 : 0) | (__gsharp_ctx.f < float.MinValue ? 2048 : 0);
 {
 __gsharp_result = r;
 __gsharp_ctx.__gsharp_state = 0;
@@ -1948,7 +1948,7 @@ double x = t == 5 ? double.NaN : (t == 6 ? double.PositiveInfinity : t - 16.5);
 float f = t == 7 ? float.NaN : (t == 8 ? float.NegativeInfinity : (t - 16) * 0.5f);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
 int r = (x < 0 ? 1 : 0) | (x == x ? 2 : 0) | (x != x ? 4 : 0) | (!(x >= 0) ? 8 : 0) | (x <= 100 ? 16 : 0);
-r |= (f < 0 ? 32 : 0) | (f == f ? 64 : 0) | (f != f ? 128 : 0) | (!(f > 0) ? 256 : 0) | (x > f ? 512 : 0);
+r |= (f < 0 ? 32 : 0) | (f == f ? 64 : 0) | (f != f ? 128 : 0) | (!(f > 0) ? 256 : 0) | (x > f ? 512 : 0) | (x > double.MaxValue ? 1024 : 0) | (f < float.MinValue ? 2048 : 0);
 return r;
 }
 
@@ -1994,7 +1994,7 @@ int __gsharp_id_2_t = (int)threadIdx.x;
 double __gsharp_id_3_x = (__gsharp_id_2_t==5?__gsharp_nan_d:((__gsharp_id_2_t==6?__gsharp_inf_d:__gsharp_id_2_t-16.5)));
 float __gsharp_id_4_f = (__gsharp_id_2_t==7?__gsharp_nan_f:((__gsharp_id_2_t==8?(-__gsharp_inf_f):(__gsharp_sub_i32(__gsharp_id_2_t,16))*0.5f)));
 int __gsharp_id_5_r = ((__gsharp_id_3_x<0?1:0))|((__gsharp_id_3_x==__gsharp_id_3_x?2:0))|((__gsharp_id_3_x!=__gsharp_id_3_x?4:0))|((!(__gsharp_id_3_x>=0)?8:0))|((__gsharp_id_3_x<=100?16:0));
-__gsharp_id_5_r|=((__gsharp_id_4_f<0?32:0))|((__gsharp_id_4_f==__gsharp_id_4_f?64:0))|((__gsharp_id_4_f!=__gsharp_id_4_f?128:0))|((!(__gsharp_id_4_f>0)?256:0))|((__gsharp_id_3_x>__gsharp_id_4_f?512:0));
+__gsharp_id_5_r|=((__gsharp_id_4_f<0?32:0))|((__gsharp_id_4_f==__gsharp_id_4_f?64:0))|((__gsharp_id_4_f!=__gsharp_id_4_f?128:0))|((!(__gsharp_id_4_f>0)?256:0))|((__gsharp_id_3_x>__gsharp_id_4_f?512:0))|((__gsharp_id_3_x>1.7976931348623157e+308?1024:0))|((__gsharp_id_4_f<(-3.4028235e+38f)?2048:0));
 __gsharp_array_at(__gsharp_id_0_o, __gsharp_id_2_t, 563882017u)=__gsharp_id_5_r;
 }
 ";

@@ -15,7 +15,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             double r = x * x - x;
             r += x % 0.75;
             r += 1.0 / (t - 16);
-            r += 0.0 / (t - 16);
+            r += 0.0 / (t - 17);
             r += x / 4.0 + 100.0 % -7.5;
             return r;
         }
@@ -29,7 +29,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             double r = x * x - x;
             r += x % 0.75;
             r += 1.0 / (t - 16);
-            r += 0.0 / (t - 16);
+            r += 0.0 / (t - 17);
             r += x / 4.0 + 100.0 % -7.5;
             o[t] = r;
         }
@@ -42,7 +42,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             double r = x * x - x;
             r += x % 0.75;
             r += 1.0 / (t - 16);
-            r += 0.0 / (t - 16);
+            r += 0.0 / (t - 17);
             r += x / 4.0 + 100.0 % -7.5;
             return r;
         }
@@ -66,7 +66,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             float f = t == 7 ? float.NaN : (t == 8 ? float.NegativeInfinity : (t - 16) * 0.5f);
 
             int r = (x < 0 ? 1 : 0) | (x == x ? 2 : 0) | (x != x ? 4 : 0) | (!(x >= 0) ? 8 : 0) | (x <= 100 ? 16 : 0);
-            r |= (f < 0 ? 32 : 0) | (f == f ? 64 : 0) | (f != f ? 128 : 0) | (!(f > 0) ? 256 : 0) | (x > f ? 512 : 0);
+            r |= (f < 0 ? 32 : 0) | (f == f ? 64 : 0) | (f != f ? 128 : 0) | (!(f > 0) ? 256 : 0) | (x > f ? 512 : 0) | (x > double.MaxValue ? 1024 : 0) | (f < float.MinValue ? 2048 : 0);
             return r;
         }
 
@@ -78,7 +78,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             float f = t == 7 ? float.NaN : (t == 8 ? float.NegativeInfinity : (t - 16) * 0.5f);
 
             int r = (x < 0 ? 1 : 0) | (x == x ? 2 : 0) | (x != x ? 4 : 0) | (!(x >= 0) ? 8 : 0) | (x <= 100 ? 16 : 0);
-            r |= (f < 0 ? 32 : 0) | (f == f ? 64 : 0) | (f != f ? 128 : 0) | (!(f > 0) ? 256 : 0) | (x > f ? 512 : 0);
+            r |= (f < 0 ? 32 : 0) | (f == f ? 64 : 0) | (f != f ? 128 : 0) | (!(f > 0) ? 256 : 0) | (x > f ? 512 : 0) | (x > double.MaxValue ? 1024 : 0) | (f < float.MinValue ? 2048 : 0);
             o[t] = r;
         }
 
@@ -89,7 +89,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             float f = t == 7 ? float.NaN : (t == 8 ? float.NegativeInfinity : (t - 16) * 0.5f);
             Gpu.SyncThreads();
             int r = (x < 0 ? 1 : 0) | (x == x ? 2 : 0) | (x != x ? 4 : 0) | (!(x >= 0) ? 8 : 0) | (x <= 100 ? 16 : 0);
-            r |= (f < 0 ? 32 : 0) | (f == f ? 64 : 0) | (f != f ? 128 : 0) | (!(f > 0) ? 256 : 0) | (x > f ? 512 : 0);
+            r |= (f < 0 ? 32 : 0) | (f == f ? 64 : 0) | (f != f ? 128 : 0) | (!(f > 0) ? 256 : 0) | (x > f ? 512 : 0) | (x > double.MaxValue ? 1024 : 0) | (f < float.MinValue ? 2048 : 0);
             return r;
         }
 
@@ -110,7 +110,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         {
             int c = 0;
 
-            bool b = (t > 5 && ++c > 0) || (t < 3 && ++c > 10);
+            bool b = (t > 5 && ++c > 0) || (++c > 100);
             bool b2 = (t & 1) == 0 | (++c > 0);
             bool b3 = (t > 8) & (c++ > 5);
             bool b4 = (t > 8) ^ b2;
@@ -124,7 +124,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             int t = ThreadIndex.X;
             int c = 0;
 
-            bool b = (t > 5 && ++c > 0) || (t < 3 && ++c > 10);
+            bool b = (t > 5 && ++c > 0) || (++c > 100);
             bool b2 = (t & 1) == 0 | (++c > 0);
             bool b3 = (t > 8) & (c++ > 5);
             bool b4 = (t > 8) ^ b2;
@@ -137,7 +137,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         {
             int c = 0;
             Gpu.SyncThreads();
-            bool b = (t > 5 && ++c > 0) || (t < 3 && ++c > 10);
+            bool b = (t > 5 && ++c > 0) || (++c > 100);
             bool b2 = (t & 1) == 0 | (++c > 0);
             bool b3 = (t > 8) & (c++ > 5);
             bool b4 = (t > 8) ^ b2;

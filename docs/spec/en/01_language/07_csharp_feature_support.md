@@ -210,7 +210,8 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | Generic struct with fields and an object initializer, with a constructor, nested and with several type parameters | 2 | Supported |
 | Generic struct that declares a `static` field that device code does not use | 2 | Supported |
 | Reading the `static` field of a generic struct | 2 | Not supported: [GSH0065](../03_bcl_api/diagnostics/GSH0065.md) - host memory |
-| Generic struct with methods, a static method, or constraints | 2 | Not supported yet: [GSH0066](../03_bcl_api/diagnostics/GSH0066.md) (#2513) |
+| Generic struct with instance device functions, or with constraints | 2 | Not supported yet: [GSH0066](../03_bcl_api/diagnostics/GSH0066.md) (#2513) |
+| Static method of a generic struct | 2 | Not supported yet: [GSH0004](../03_bcl_api/diagnostics/GSH0004.md) (#2513) |
 | Generic device method, also with constraints (`struct`, an interface, `new()`) | 2 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) |
 | Generic device method that does not use its type parameter, called as `Const<int>(t)` | 2 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2512) |
 | Iterator device function (`yield return`, `yield break`) used by `foreach`, also nested | 2 | Supported |

@@ -69,6 +69,8 @@ public unsafe class CSharp1And2KernelShapesTests : SpanKernelPathTestBase
         for (int t = 0; t < ThreadCount; t++)
         {
             Assert.Equal(t + 7 - t, output[t]);
+            Assert.Equal(t, arr[t].X);
+            Assert.Equal(7 - t, arr[t].Y);
         }
     }
 

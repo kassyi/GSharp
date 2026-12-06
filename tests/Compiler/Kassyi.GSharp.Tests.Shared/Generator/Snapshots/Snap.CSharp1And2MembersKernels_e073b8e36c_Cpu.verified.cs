@@ -462,7 +462,7 @@ int __gsharp_id_2_f = (int)(__gsharp_id_0_t&7);
 __gsharp_id_2_f|=4;
 __gsharp_id_2_f&=(-2);
 __gsharp_id_2_f^=2;
-int __gsharp_id_3_r = __gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32((int)__gsharp_id_2_f,((__gsharp_id_2_f&2)!=0?100:0)),((__gsharp_id_2_f|1)==7?1000:0)),(int)(~__gsharp_id_2_f&7));
+int __gsharp_id_3_r = __gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32((int)__gsharp_id_2_f,((__gsharp_id_2_f&2)!=0?100:0)),((__gsharp_id_2_f|1)==7?1000:0)),(int)(~__gsharp_id_2_f&7)),(((int)(__gsharp_id_0_t&7)&1)!=0&&(__gsharp_id_2_f&1)==0?10000:0));
 return __gsharp_id_3_r;
 }
 
@@ -496,7 +496,7 @@ __gsharp_switch_1_state_1:
 __gsharp_ctx->__gsharp_id_2_f|=4;
 __gsharp_ctx->__gsharp_id_2_f&=(-2);
 __gsharp_ctx->__gsharp_id_2_f^=2;
-int __gsharp_id_3_r = __gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32((int)__gsharp_ctx->__gsharp_id_2_f,((__gsharp_ctx->__gsharp_id_2_f&2)!=0?100:0)),((__gsharp_ctx->__gsharp_id_2_f|1)==7?1000:0)),(int)(~__gsharp_ctx->__gsharp_id_2_f&7));
+int __gsharp_id_3_r = __gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32((int)__gsharp_ctx->__gsharp_id_2_f,((__gsharp_ctx->__gsharp_id_2_f&2)!=0?100:0)),((__gsharp_ctx->__gsharp_id_2_f|1)==7?1000:0)),(int)(~__gsharp_ctx->__gsharp_id_2_f&7)),(((int)(__gsharp_ctx->__gsharp_id_0_t&7)&1)!=0&&(__gsharp_ctx->__gsharp_id_2_f&1)==0?10000:0));
 *__gsharp_result = __gsharp_id_3_r;
 __gsharp_state = 0;return true;
 __gsharp_state = 0;return true;
@@ -1692,7 +1692,7 @@ case 1:
 __gsharp_ctx.f |= global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.C;
 __gsharp_ctx.f &= ~global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.A;
 __gsharp_ctx.f ^= global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.B;
-int r = (int)__gsharp_ctx.f + ((__gsharp_ctx.f & global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.B) != 0 ? 100 : 0) + ((__gsharp_ctx.f | global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.A) == global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.All ? 1000 : 0) + (int)(~__gsharp_ctx.f & global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.All);
+int r = (int)__gsharp_ctx.f + ((__gsharp_ctx.f & global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.B) != 0 ? 100 : 0) + ((__gsharp_ctx.f | global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.A) == global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.All ? 1000 : 0) + (int)(~__gsharp_ctx.f & global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.All) + (((global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl)(__gsharp_ctx.t & 7) & global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.A) != 0 && (__gsharp_ctx.f & global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.A) == 0 ? 10000 : 0);
 {
 __gsharp_result = r;
 __gsharp_ctx.__gsharp_state = 0;
@@ -1712,7 +1712,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
 f |= global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.C;
 f &= ~global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.A;
 f ^= global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.B;
-int r = (int)f + ((f & global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.B) != 0 ? 100 : 0) + ((f | global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.A) == global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.All ? 1000 : 0) + (int)(~f & global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.All);
+int r = (int)f + ((f & global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.B) != 0 ? 100 : 0) + ((f | global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.A) == global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.All ? 1000 : 0) + (int)(~f & global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.All) + (((global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl)(t & 7) & global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.A) != 0 && (f & global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.A) == 0 ? 10000 : 0);
 return r;
 }
 
@@ -1774,7 +1774,7 @@ int __gsharp_id_3_f = (int)(__gsharp_id_2_t&7);
 __gsharp_id_3_f|=4;
 __gsharp_id_3_f&=(-2);
 __gsharp_id_3_f^=2;
-int __gsharp_id_4_r = __gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32((int)__gsharp_id_3_f,((__gsharp_id_3_f&2)!=0?100:0)),((__gsharp_id_3_f|1)==7?1000:0)),(int)(~__gsharp_id_3_f&7));
+int __gsharp_id_4_r = __gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32((int)__gsharp_id_3_f,((__gsharp_id_3_f&2)!=0?100:0)),((__gsharp_id_3_f|1)==7?1000:0)),(int)(~__gsharp_id_3_f&7)),(((int)(__gsharp_id_2_t&7)&1)!=0&&(__gsharp_id_3_f&1)==0?10000:0));
 __gsharp_array_at(__gsharp_id_0_o, __gsharp_id_2_t, 1292863385u)=__gsharp_id_4_r;
 __gsharp_state=-1;
 return;
@@ -1882,7 +1882,7 @@ global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl f = (global::
 f |= global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.C;
 f &= ~global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.A;
 f ^= global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.B;
-int r = (int)f + ((f & global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.B) != 0 ? 100 : 0) + ((f | global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.A) == global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.All ? 1000 : 0) + (int)(~f & global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.All);
+int r = (int)f + ((f & global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.B) != 0 ? 100 : 0) + ((f | global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.A) == global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.All ? 1000 : 0) + (int)(~f & global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.All) + (((global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl)(t & 7) & global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.A) != 0 && (f & global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.A) == 0 ? 10000 : 0);
 o[t] = r;
 __gsharp_ctx.__gsharp_state = -1;
 return;

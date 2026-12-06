@@ -405,7 +405,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             int[] arr = a;
             int i = 8 + 2 * t;
             arr[i] = i++ + t;
-            r += c % 1000 + arr[8 + 2 * t] * 7;
+            r += c % 100000 + arr[8 + 2 * t] * 7;
             return r;
         }
 
@@ -420,7 +420,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             int[] arr = a;
             int i = 8 + 2 * t;
             arr[i] = i++ + t;
-            r += c % 1000 + arr[8 + 2 * t] * 7;
+            r += c % 100000 + arr[8 + 2 * t] * 7;
             o[t] = r;
         }
 
@@ -434,7 +434,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             int[] arr = a;
             int i = 8 + 2 * t;
             arr[i] = i++ + t;
-            r += c % 1000 + arr[8 + 2 * t] * 7;
+            r += c % 100000 + arr[8 + 2 * t] * 7;
             return r;
         }
 

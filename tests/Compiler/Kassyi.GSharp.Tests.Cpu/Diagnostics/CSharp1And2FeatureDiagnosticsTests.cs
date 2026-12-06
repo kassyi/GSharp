@@ -422,7 +422,7 @@ public class CSharp1And2FeatureDiagnosticsTests
 
         Assert.Equal(
             [(Analyzer, 219, 13, 219, 24), (Analyzer, 227, 13, 227, 32)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, ""delegate combination"));
+            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'delegate combination"));
     }
 
     // A struct with a field-like event: GSH0078 at the local that holds it

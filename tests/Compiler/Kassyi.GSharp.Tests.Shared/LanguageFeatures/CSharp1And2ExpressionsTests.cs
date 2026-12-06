@@ -238,6 +238,7 @@ public class CSharp1And2ExpressionsTests : SpanKernelPathTestBase
         Run(managed, () => CompoundAssignArrayOrderKernels.LaunchCompoundAssignArrayOrderKernel(output, a, blockDimX: CSharp1And2Input.ThreadCount));
 
         Assert.Equal(expected, output);
+        Assert.Equal(ah, a);
     }
 
     [SkippableTheory]
@@ -259,6 +260,7 @@ public class CSharp1And2ExpressionsTests : SpanKernelPathTestBase
         Run(managed, () => CompoundAssignArrayOrderKernels.LaunchCompoundAssignArrayOrderAfterBarrierKernel(output, a, blockDimX: CSharp1And2Input.ThreadCount));
 
         Assert.Equal(expected, output);
+        Assert.Equal(ah, a);
     }
 
     [SkippableTheory]

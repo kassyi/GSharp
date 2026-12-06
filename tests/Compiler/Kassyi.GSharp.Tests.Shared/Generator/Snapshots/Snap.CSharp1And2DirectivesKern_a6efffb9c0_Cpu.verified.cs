@@ -274,9 +274,9 @@ private static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(56298526u, "CSharp1And2DirectivesKernels.cs", 195, 13, "ModuleAttributeKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1825353374u, "CSharp1And2DirectivesKernels.cs", 210, 13, "ModuleAttributeAfterBarrierKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1321729517u, "CSharp1And2DirectivesKernels.cs", 210, 51, "ModuleAttributeAfterBarrierKernel", "G#: a null array is passed to the non-nullable parameter 'a' of ModuleAttributeAfterBarrier. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1883352414u, "CSharp1And2DirectivesKernels.cs", 201, 13, "ModuleAttributeKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1251457454u, "CSharp1And2DirectivesKernels.cs", 216, 13, "ModuleAttributeAfterBarrierKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2000002797u, "CSharp1And2DirectivesKernels.cs", 216, 51, "ModuleAttributeAfterBarrierKernel", "G#: a null array is passed to the non-nullable parameter 'a' of ModuleAttributeAfterBarrier. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
 };
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
@@ -302,7 +302,7 @@ __gsharp_switch_1_state_0:
 {
 int __gsharp_id_2_t = (int)threadIdx.x;
 int __gsharp_id_3_r = __gsharp_id_2_t;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_2_t, 56298526u)=__gsharp_id_3_r;
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_2_t, 1883352414u)=__gsharp_id_3_r;
 __gsharp_state=-1;
 return;
 }
@@ -595,12 +595,12 @@ goto __gsharp_switch_1_state_1;
 case 1:
 __gsharp_switch_1_state_1:
 {
-if(!__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ModuleAttributeKernels__ModuleAttributeAfterBarrier(__gsharp_ctx->__gsharp_id_2_t,__gsharp_array_ref(__gsharp_ctx->__gsharp_id_1_a, 1321729517u),&__gsharp_ctx->__gsharp_call_frame_0,__gsharp_root,&(__gsharp_ctx->__gsharp_call_temp_0)))
+if(!__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ModuleAttributeKernels__ModuleAttributeAfterBarrier(__gsharp_ctx->__gsharp_id_2_t,__gsharp_array_ref(__gsharp_ctx->__gsharp_id_1_a, 2000002797u),&__gsharp_ctx->__gsharp_call_frame_0,__gsharp_root,&(__gsharp_ctx->__gsharp_call_temp_0)))
 {
 __gsharp_state=1;
 return;
 }
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_ctx->__gsharp_id_2_t, 1825353374u)=__gsharp_ctx->__gsharp_call_temp_0;
+__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_ctx->__gsharp_id_2_t, 1251457454u)=__gsharp_ctx->__gsharp_call_temp_0;
 __gsharp_state=-1;
 return;
 }
@@ -968,9 +968,9 @@ private static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1557160408u, "CSharp1And2DirectivesKernels.cs", 158, 13, "PragmaChecksumKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(877903198u, "CSharp1And2DirectivesKernels.cs", 173, 13, "PragmaChecksumAfterBarrierKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1302802949u, "CSharp1And2DirectivesKernels.cs", 173, 50, "PragmaChecksumAfterBarrierKernel", "G#: a null array is passed to the non-nullable parameter 'a' of PragmaChecksumAfterBarrier. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1487495006u, "CSharp1And2DirectivesKernels.cs", 164, 13, "PragmaChecksumKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1251135206u, "CSharp1And2DirectivesKernels.cs", 179, 13, "PragmaChecksumAfterBarrierKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1450604453u, "CSharp1And2DirectivesKernels.cs", 179, 50, "PragmaChecksumAfterBarrierKernel", "G#: a null array is passed to the non-nullable parameter 'a' of PragmaChecksumAfterBarrier. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
 };
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
@@ -996,7 +996,7 @@ __gsharp_switch_1_state_0:
 {
 int __gsharp_id_2_t = (int)threadIdx.x;
 int __gsharp_id_3_r = __gsharp_id_2_t;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_2_t, 1557160408u)=__gsharp_id_3_r;
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_2_t, 1487495006u)=__gsharp_id_3_r;
 __gsharp_state=-1;
 return;
 }
@@ -1289,12 +1289,12 @@ goto __gsharp_switch_1_state_1;
 case 1:
 __gsharp_switch_1_state_1:
 {
-if(!__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__PragmaChecksumKernels__PragmaChecksumAfterBarrier(__gsharp_ctx->__gsharp_id_2_t,__gsharp_array_ref(__gsharp_ctx->__gsharp_id_1_a, 1302802949u),&__gsharp_ctx->__gsharp_call_frame_0,__gsharp_root,&(__gsharp_ctx->__gsharp_call_temp_0)))
+if(!__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__PragmaChecksumKernels__PragmaChecksumAfterBarrier(__gsharp_ctx->__gsharp_id_2_t,__gsharp_array_ref(__gsharp_ctx->__gsharp_id_1_a, 1450604453u),&__gsharp_ctx->__gsharp_call_frame_0,__gsharp_root,&(__gsharp_ctx->__gsharp_call_temp_0)))
 {
 __gsharp_state=1;
 return;
 }
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_ctx->__gsharp_id_2_t, 877903198u)=__gsharp_ctx->__gsharp_call_temp_0;
+__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_ctx->__gsharp_id_2_t, 1251135206u)=__gsharp_ctx->__gsharp_call_temp_0;
 __gsharp_state=-1;
 return;
 }
@@ -1625,7 +1625,9 @@ __gsharp_ctx.r += 1;
 #line hidden
 __gsharp_ctx.r += 2;
 #line default
+#pragma warning disable CS1030
 #warning feature warning
+#pragma warning restore CS1030
 __gsharp_ctx.r += 3;
 {
 __gsharp_result = __gsharp_ctx.r;
@@ -1637,7 +1639,7 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
-#pragma warning restore CS0219
+#pragma warning restore CS0219, CS1030
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__PragmaLineWarningKernels__PragmaLineWarningAfterBarrier(int t, int[] a)
@@ -1653,11 +1655,13 @@ r += 1;
 #line hidden
 r += 2;
 #line default
+#pragma warning disable CS1030
 #warning feature warning
+#pragma warning restore CS1030
 r += 3;
 return r;
 }
-#pragma warning restore CS0219
+#pragma warning restore CS0219, CS1030
 
 }
 }
@@ -1686,9 +1690,9 @@ private static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(917715624u, "CSharp1And2DirectivesKernels.cs", 110, 13, "PragmaLineWarningKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(603001460u, "CSharp1And2DirectivesKernels.cs", 136, 13, "PragmaLineWarningAfterBarrierKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(130093299u, "CSharp1And2DirectivesKernels.cs", 136, 53, "PragmaLineWarningAfterBarrierKernel", "G#: a null array is passed to the non-nullable parameter 'a' of PragmaLineWarningAfterBarrier. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(653866184u, "CSharp1And2DirectivesKernels.cs", 114, 13, "PragmaLineWarningKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1238611150u, "CSharp1And2DirectivesKernels.cs", 142, 13, "PragmaLineWarningAfterBarrierKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(814380585u, "CSharp1And2DirectivesKernels.cs", 142, 53, "PragmaLineWarningAfterBarrierKernel", "G#: a null array is passed to the non-nullable parameter 'a' of PragmaLineWarningAfterBarrier. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
 };
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
@@ -1718,7 +1722,7 @@ int __gsharp_id_4_r = __gsharp_id_2_t;
 __gsharp_id_4_r=__gsharp_add_i32(__gsharp_id_4_r,1);
 __gsharp_id_4_r=__gsharp_add_i32(__gsharp_id_4_r,2);
 __gsharp_id_4_r=__gsharp_add_i32(__gsharp_id_4_r,3);
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_2_t, 917715624u)=__gsharp_id_4_r;
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_2_t, 653866184u)=__gsharp_id_4_r;
 __gsharp_state=-1;
 return;
 }
@@ -1831,7 +1835,9 @@ r += 1;
 #line hidden
 r += 2;
 #line default
+#pragma warning disable CS1030
 #warning feature warning
+#pragma warning restore CS1030
 r += 3;
 o[t] = r;
 __gsharp_ctx.__gsharp_state = -1;
@@ -1840,7 +1846,7 @@ return;
 }
 }
 }
-#pragma warning restore CS0219
+#pragma warning restore CS0219, CS1030
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_PragmaLineWarningKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy a);
@@ -2023,12 +2029,12 @@ goto __gsharp_switch_1_state_1;
 case 1:
 __gsharp_switch_1_state_1:
 {
-if(!__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__PragmaLineWarningKernels__PragmaLineWarningAfterBarrier(__gsharp_ctx->__gsharp_id_2_t,__gsharp_array_ref(__gsharp_ctx->__gsharp_id_1_a, 130093299u),&__gsharp_ctx->__gsharp_call_frame_0,__gsharp_root,&(__gsharp_ctx->__gsharp_call_temp_0)))
+if(!__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__PragmaLineWarningKernels__PragmaLineWarningAfterBarrier(__gsharp_ctx->__gsharp_id_2_t,__gsharp_array_ref(__gsharp_ctx->__gsharp_id_1_a, 814380585u),&__gsharp_ctx->__gsharp_call_frame_0,__gsharp_root,&(__gsharp_ctx->__gsharp_call_temp_0)))
 {
 __gsharp_state=1;
 return;
 }
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_ctx->__gsharp_id_2_t, 603001460u)=__gsharp_ctx->__gsharp_call_temp_0;
+__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_ctx->__gsharp_id_2_t, 1238611150u)=__gsharp_ctx->__gsharp_call_temp_0;
 __gsharp_state=-1;
 return;
 }
