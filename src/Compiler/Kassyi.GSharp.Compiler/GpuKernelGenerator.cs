@@ -821,16 +821,19 @@ public class GpuKernelGenerator : IIncrementalGenerator
         return DeviceImportAssembler.Resolve(deviceImports, isCuda, onStacks, texts);
     }
 
-    // The CUDA module context, which loads the fatbin and warms up every kernel's function pointer
+    // The module context: on CUDA the class that loads the fatbin and warms up every kernel's function pointer, on the
+    // CPU the class that holds the path of the native library
     private static void EmitModuleContext(SourceProductionContext context, EquatableArray<KernelWarmup> warmups,
         HostEmitOptions options, bool hasKernels)
     {
-        if (!hasKernels || !options.Config.IsCuda)
+        if (!hasKernels)
         {
             return;
         }
 
-        var contextSource = CudaHostLaunchEmitter.GenerateModuleContextClass(options.ModuleName, warmups);
+        var contextSource = options.Config.IsCuda
+            ? CudaHostLaunchEmitter.GenerateModuleContextClass(options.ModuleName, warmups)
+            : CpuHostLaunchEmitter.GenerateModuleContextClass(options.ModuleName);
         context.AddSource($"{AotModuleNames.GetModuleContextName(options.ModuleName)}.g.cs",
             SourceText.From(contextSource, Encoding.UTF8));
     }

@@ -27,6 +27,10 @@ export interface ServerJob extends SchedulerJob, JobFacts {
   pid: number;
   commandPid: number;
   spawnedAt: number;
+  /** The marker the running command carries (command-marker.ts), as its client reported it; absent when none was. */
+  mark?: string;
+  /** Cancels (a count: they may overlap) are stopping the command of this detached job: the observer does not end or free it meanwhile. */
+  cancelling?: number;
   cwd: string;
   /** The round-robin key: the root of the job's worktree, resolved once by its client (or its cwd). */
   worktree: string;
