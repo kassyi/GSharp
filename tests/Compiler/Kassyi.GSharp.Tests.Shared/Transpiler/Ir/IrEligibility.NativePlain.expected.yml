@@ -10,8 +10,8 @@
 #   occurrences:  every node the C++ writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 4606
-  DeviceFunction: 1302
+  Kernel: 4629
+  DeviceFunction: 1316
   SuspendingDeviceFunction: 468
   Iterator: 121
 reasons:
@@ -23,7 +23,7 @@ reasons:
   RemovedCall: 3
   Macro: 6
   SharedMemoryLocal: 27
-  UnsupportedForm: 951
+  UnsupportedForm: 965
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 19}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 18}
@@ -61,10 +61,10 @@ split:
   - {key: "SuspendingCall", count: 3}
   - {key: "WarpShuffle", count: 1}
 firstHit:
-  - {key: "NativePlain:IrBinary/-", count: 327}
+  - {key: "NativePlain:IrBinary/-", count: 331}
   - {key: "NativePlain:IrAssignment/-", count: 190}
-  - {key: "NativePlain:IrCompoundAssignment/-", count: 101}
-  - {key: "NativePlain:IrCall/DeviceFunction", count: 40}
+  - {key: "NativePlain:IrCompoundAssignment/-", count: 107}
+  - {key: "NativePlain:IrCall/DeviceFunction", count: 43}
   - {key: "NativePlain:IrIncrement/-", count: 36}
   - {key: "NativePlain:IrStructCreation/-", count: 32}
   - {key: "NativePlain:IrConversion/Transparent", count: 31}
@@ -76,7 +76,7 @@ firstHit:
   - {key: "NativePlain:IrElementReference/NullChecked", count: 15}
   - {key: "NativePlain:IrVariableReference/Ref", count: 14}
   - {key: "NativePlain:IrElementReference/None", count: 13}
-  - {key: "NativePlain:IrSequence/-", count: 11}
+  - {key: "NativePlain:IrSequence/-", count: 12}
   - {key: "NativePlain:IrPropertyReference/ArrayMember", count: 10}
   - {key: "NativePlain:IrCall/DialectIntrinsic", count: 9}
   - {key: "NativePlain:IrConversion/Cast", count: 8}
@@ -93,31 +93,31 @@ firstHit:
   - {key: "NativePlain:IrUnary/-", count: 1}
   - {key: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
 occurrences:
-  - {key: "NativePlain:IrBinary/-", count: 1193}
-  - {key: "NativePlain:IrFieldReference/-", count: 545}
+  - {key: "NativePlain:IrBinary/-", count: 1198}
+  - {key: "NativePlain:IrFieldReference/-", count: 569}
   - {key: "NativePlain:IrAssignment/-", count: 529}
-  - {key: "NativePlain:IrVariableReference/Ref", count: 461}
-  - {key: "NativePlain:IrElementReference/NullChecked", count: 367}
+  - {key: "NativePlain:IrVariableReference/Ref", count: 469}
+  - {key: "NativePlain:IrElementReference/NullChecked", count: 369}
   - {key: "NativePlain:IrConversion/Transparent", count: 323}
-  - {key: "NativePlain:IrCall/DeviceFunction", count: 177}
-  - {key: "NativePlain:IrCompoundAssignment/-", count: 127}
+  - {key: "NativePlain:IrCall/DeviceFunction", count: 181}
+  - {key: "NativePlain:IrCompoundAssignment/-", count: 133}
   - {key: "NativePlain:IrStructCreation/-", count: 99}
   - {key: "NativePlain:IrConditional/-", count: 96}
   - {key: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 81}
   - {key: "NativePlain:IrPropertyReference/Other", count: 74}
+  - {key: "NativePlain:IrVariableReference/This", count: 66}
   - {key: "NativePlain:IrElementReference/None", count: 58}
   - {key: "NativePlain:IrIncrement/-", count: 56}
-  - {key: "NativePlain:IrVariableReference/This", count: 53}
   - {key: "NativePlain:IrConversion/Cast", count: 49}
   - {key: "NativePlain:IrCall/TargetNull", count: 41}
   - {key: "NativePlain:IrInitializedObject/-", count: 36}
   - {key: "NativePlain:IrPropertyReference/ArrayMember", count: 26}
   - {key: "NativePlain:IrUnary/-", count: 24}
   - {key: "NativePlain:IrDefaultValue/Default", count: 23}
+  - {key: "NativePlain:IrPropertyReference/Getter", count: 23}
   - {key: "NativePlain:IrConversion/FloatToInteger", count: 22}
-  - {key: "NativePlain:IrPropertyReference/Getter", count: 21}
   - {key: "NativePlain:IrConversion/Unsupported", count: 20}
-  - {key: "NativePlain:IrSequence/-", count: 19}
+  - {key: "NativePlain:IrSequence/-", count: 20}
   - {key: "NativePlain:IrVariableReference/Type:String", count: 19}
   - {key: "NativePlain:IrConstant/NonDeviceValue", count: 14}
   - {key: "NativePlain:IrCall/DialectIntrinsic", count: 13}
