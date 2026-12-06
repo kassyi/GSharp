@@ -101,7 +101,7 @@ internal static class ArrayReferenceWriteBack
     }
 
     // Unsafe.AreSame(ref <name>, ref <struct>.<path>) ? <field slot> : ...
-    //   : Unsafe.AreSame(ref <name>, ref <earlier>) ? <earlier slot> : ... : <own slot>
+    //   : Unsafe.AreSame(ref <name>, ref <earlier>) ? <the slot the earlier one chose> : ... : <own slot>
     // [WHY] In C# an assignment through either parameter is what the other reads, so both pass one slot; the
     // comparison of the two references is the only cost, and only for parameters of one type. A field of a ref struct
     // parameter that the caller passed for the parameter is that slot in the struct's own copy, which the kernel
@@ -124,8 +124,12 @@ internal static class ArrayReferenceWriteBack
             var earlier = parameters[i];
             if (earlier.IsArrayReference && MayBeSameVariable(earlier, shape))
             {
+                // [WHY] The slot the earlier parameter chose (a struct's field, or a slot before it), not its own one
+                var earlierSlot = SharesSlot(kernel, i)
+                    ? KernelHostNames.GetLocal(LauncherLocal.SharedReferenceSlot, earlier)
+                    : slot(earlier);
                 writer.Append(
-                    $"{HostTypeNames.Unsafe}.AreSame(ref {shape.Identifier}, ref {earlier.Identifier}) ? {slot(earlier)} : ");
+                    $"{HostTypeNames.Unsafe}.AreSame(ref {shape.Identifier}, ref {earlier.Identifier}) ? {earlierSlot} : ");
             }
         }
 

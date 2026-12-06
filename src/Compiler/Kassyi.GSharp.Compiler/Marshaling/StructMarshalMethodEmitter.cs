@@ -220,14 +220,22 @@ internal static class StructMarshalMethodEmitter
         ITypeSymbol elementType, ITranspilerDialect dialect)
     {
         const string GcHandle = HostTypeNames.GCHandle;
-        writer.AppendLine($"if ({host} != null)");
+        const string Handles = StructMarshalingEmitter.CpuArraysParameter;
+        var converted = KernelParameterShape.IsConverted(elementType, dialect);
+        // The lookup's pattern variables stay in a block of the field's own
+        using var fieldScope = converted ? writer.Scope() : default;
+        if (converted)
+        {
+            WriteSharedShadowLookup(writer, host, native);
+        }
+
+        writer.AppendLine(converted ? $"else if ({host} != null)" : $"if ({host} != null)");
         using (writer.Scope())
         {
-            const string Handles = StructMarshalingEmitter.CpuArraysParameter;
             writer.Append($"{HostTypeNames.PointerList} pinnedHandles = {Handles} ?? ");
             writer.AppendLine($"throw new {HostTypeNames.ArgumentNullException}(\"{Handles}\");");
             var pinned = host;
-            if (KernelParameterShape.IsConverted(elementType, dialect))
+            if (converted)
             {
                 WriteShadowArray(writer, "shadow", host, elementType);
                 writer.AppendLine($"for (int i = 0; i < {host}.Length; i++)");
@@ -247,6 +255,23 @@ internal static class StructMarshalMethodEmitter
             // [WHY] A launch that resolves the arrays a kernel assigns (HostArrayRegions) records each one with the
             // address the kernel sees, the shadow's for converted elements
             writer.AppendLine($"({Handles} as {HostTypeNames.HostArrayRegions})?.Record({host}, {native}.Data);");
+            writer.AppendLine($"{native}.Length = {host}.Length;");
+        }
+    }
+
+    // if (<host> != null && allocatedPtrs is HostArrayRegions regions && regions.TryGetData(<host>, IntPtr.Zero, out IntPtr shared))
+    // { <native>.Data = shared; <native>.Length = <host>.Length; }
+    // [WHY] Two fields that hold one array of converted elements are one array in C#, so the kernel must see one shadow
+    // for both, as CUDA gives them one region: the first field's shadow, which the launch's HostArrayRegions recorded
+    private static void WriteSharedShadowLookup(SourceWriter writer, string host, string native)
+    {
+        const string Handles = StructMarshalingEmitter.CpuArraysParameter;
+        writer.AppendLine(
+            $"if ({host} != null && {Handles} is {HostTypeNames.HostArrayRegions} regions && " +
+            $"regions.TryGetData({host}, {HostTypeNames.IntPtr}.Zero, out {HostTypeNames.IntPtr} shared))");
+        using (writer.Scope())
+        {
+            writer.AppendLine($"{native}.Data = shared;");
             writer.AppendLine($"{native}.Length = {host}.Length;");
         }
     }
