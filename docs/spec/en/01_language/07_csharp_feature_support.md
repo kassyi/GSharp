@@ -37,7 +37,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | `#region` / `#endregion` in a body, after a barrier | 1 | Broken: generated C# does not compile (#2492) |
 | `#error` | 1 | Not applicable: the directive stops every build of the file |
 | `extern alias` | 2 | Not probed: the test projects declare no aliased reference |
-| `__arglist`, `__makeref`, `__refvalue`, `__reftype` | 1 | Not probed: undocumented keywords with no device meaning |
+| The undocumented keywords for varargs and typed references | 1 | Not probed: undocumented keywords with no device meaning |
 | Comments, also ones that end in a backslash or hold `//` inside a string or a `char` | 1 | Supported |
 | Identifiers: non-ASCII letters, `\u` escapes, verbatim names (`@class`, `@int`) | 1 | Supported |
 | Names of C++ keywords and macros (`auto`, `register`, `signed`, `template`) and of CUDA types (`float2`, `dim3`, `int4`) for locals, parameters, structs and device functions | 1 | Supported |
