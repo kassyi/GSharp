@@ -78,7 +78,9 @@ namespace Kassyi.GSharp.Tests.Shared.Differential
 {
 public partial class UnrollShadowDifferentialKernels
 {
-private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+private static class __gsharp_sites
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1528712503u, "UnrollShadowDifferentialKernels.cs", 21, 20, "UnrollShadowKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(865985323u, "UnrollShadowDifferentialKernels.cs", 22, 17, "UnrollShadowKernel", "G#: a null array is read"),
@@ -86,6 +88,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2109595992u, "UnrollShadow
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1416160348u, "UnrollShadowDifferentialKernels.cs", 34, 13, "UnrollShadowKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(496967255u, "UnrollShadowDifferentialKernels.cs", 43, 9, "UnrollShadowKernel", "G#: a null array is read"),
 };
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -170,7 +173,7 @@ __gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_4_o,4), 49696725
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_UnrollShadowKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__UnrollShadowDifferentialKernels__UnrollShadowKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerUnrollShadowKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.UnrollShadowDifferentialKernels.__gsharp_hfunc_UnrollShadowKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UnrollShadowDifferentialKernels.s_errorSites);
+public static void WarmupFunctionPointerUnrollShadowKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.UnrollShadowDifferentialKernels.__gsharp_hfunc_UnrollShadowKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UnrollShadowDifferentialKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -187,7 +190,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UnrollShadowDifferentialKernels.__gsharp_hfunc_UnrollShadowKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UnrollShadowDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UnrollShadowDifferentialKernels.__gsharp_hfunc_UnrollShadowKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UnrollShadowDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UnrollShadowDifferentialKernels.UnrollShadowKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -281,26 +284,13 @@ if (__gsharp_d_1 != global::System.IntPtr.Zero && __gsharp_d_1 != __gsharp_d_0) 
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchUnrollShadowKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy xs, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy r, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (xs.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("xs", xs.Length, "The array length must not be negative.");
-}
-if (xs.Data == global::System.IntPtr.Zero && xs.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "xs");
-}
-if (r.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("r", r.Length, "The array length must not be negative.");
-}
-if (r.Data == global::System.IntPtr.Zero && r.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "r");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(xs, "xs");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(r, "r");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "UnrollShadowDifferentialKernels.UnrollShadowKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("UnrollShadowDifferentialKernels.UnrollShadowKernel", "LaunchUnrollShadowKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchUnrollShadowKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UnrollShadowDifferentialKernels.UnrollShadowKernel", "LaunchUnrollShadowKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchUnrollShadowKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UnrollShadowDifferentialKernels.__gsharp_hfunc_UnrollShadowKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UnrollShadowDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UnrollShadowDifferentialKernels.__gsharp_hfunc_UnrollShadowKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UnrollShadowDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UnrollShadowDifferentialKernels.UnrollShadowKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

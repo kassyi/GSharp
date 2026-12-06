@@ -1203,6 +1203,27 @@ function checkOutsideLanguageRefusal(assert: AssertModule): void {
     "just test",
     "a harmless recipe option is dropped with its value",
   );
+  for (const recipe of ["just test --results-directory --dry-run", "just test --results-directory"]) {
+    assert.ok(
+      noFormOf(recipe)?.includes("dropping the arguments of just test"),
+      `a value option with no value, or with one that reads as an option, gives no form: ${recipe}`,
+    );
+  }
+  assert.strictEqual(
+    extractExample(formatOutsideLanguageRefusal(`${DefaultExample} --no-restore`, "bash")),
+    DefaultExample,
+    "a command whose own form equals the generic example text keeps it; only the generic fallback is withheld",
+  );
+  assert.strictEqual(
+    extractExample(
+      formatOutsideLanguageRefusal(
+        'dotnet test --results-directory tests/A tests/Stdlib/Kassyi.GSharp.Stdlib.GpuMath.Tests --no-build --filter "(Name~A|Name~B)"',
+        "bash",
+      ),
+    ),
+    'dotnet test tests/Stdlib/Kassyi.GSharp.Stdlib.GpuMath.Tests --no-build --filter "Name~A|Name~B"',
+    "the value of --results-directory is dropped with it and never taken for the project",
+  );
   assert.ok(
     noFormOf("just test --no-build")?.includes("dropping the arguments of just test (--no-build)"),
     "the recipe builds before it tests, so a dropped --no-build would run other binaries",
