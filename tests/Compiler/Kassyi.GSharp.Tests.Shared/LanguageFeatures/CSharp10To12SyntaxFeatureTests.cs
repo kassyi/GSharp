@@ -207,4 +207,19 @@ public class CSharp10To12SyntaxFeatureTests : CSharp10To12FeatureTestBase
             managed,
             output => CSharp10To12SyntaxFeatureKernels.LaunchRefReadonlyParameterKernel(output, blockDimX: ThreadCount),
             CSharp10To12SyntaxFeatureKernels.RefReadonlyParameters);
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void RefReadonlyParameter_KernelParameterPassedWithIn_MatchesHostResult(bool managed)
+    {
+        int seed = 1000;
+
+        AssertMatchesHost(
+            managed,
+            output => CSharp10To12SyntaxFeatureKernels.LaunchRefReadonlyKernelParameterKernel(output, in seed, blockDimX: ThreadCount),
+            static t => 1000 + t - 16);
+    }
 }
