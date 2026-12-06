@@ -77,7 +77,7 @@ Each form that can run was run in a device function, inline in a kernel, and wit
 | Interpolated string without holes (`$"abc"`) | 6 | Supported |
 | Interpolated string with a hole (`$"v{t}"`) | 6 | Not supported: [GSH0002](../03_bcl_api/diagnostics/GSH0002.md) - each one creates a new string |
 | `?.` and `?[]` on an array, on a kernel array parameter that is null or not, and on a `Nullable<struct>` field or property | 6 | Supported (a local array kept across a barrier: see the row on an `int[]` kept across a barrier) |
-| `int[]` from a collection expression (or `new[]`) kept across a barrier: `?.`, `?[]`, extension receiver, `a?[i] = v` | 6, 12 | Broken: every thread reads one value on the native CPU path, no diagnostic (#2481) |
+| `int[]` from a collection expression (or `new[]`) kept across a barrier: `?.`, `?[]`, extension receiver, `a?[i] = v` (C# 14) | 6, 12, 14 | Broken: every thread reads one value on the native CPU path, no diagnostic (#2481) |
 | `?.` call of an instance method on a `Nullable<struct>` | 6 | Broken: build fails, no diagnostic (#2486) |
 | `?.` method call on `int?` (`x?.GetHashCode()`) | 6 | Not supported yet: [GSH0109](../03_bcl_api/diagnostics/GSH0109.md) (#2522) |
 | `f?.Invoke(x)` on a delegate local | 6 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2521) |
