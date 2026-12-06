@@ -1,8 +1,8 @@
 namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-// The launches of the tableless row, transpose and fused middle passes. Every launch works on the three primes at
-// once: the grid has three rows and the blocks of row Y transform the buffer of prime Y + 1, so a transform takes as
-// many launches as one prime did.
+// The launches of the tableless row, transpose and fused middle passes. A row or fused middle launch works on the three
+// primes at once: the grid has three rows and the blocks of row Y transform the buffer of prime Y + 1. A transpose is
+// one launch per prime.
 internal static partial class Ntt35ConvolutionLauncher
 {
     // The grid rows of a launch: one per prime.
@@ -110,6 +110,8 @@ internal static partial class Ntt35ConvolutionLauncher
             isInverse: true, applyTwiddleAfter: false);
     }
 
+    // One launch per prime: the three 32 x 32 tile transposes of a batched launch took far longer than three launches
+    // of one matrix each.
     private static void LaunchTransposeResidues(
         GpuWorkspace workspace,
         GpuBigUInt[] input,
@@ -117,22 +119,12 @@ internal static partial class Ntt35ConvolutionLauncher
         int width,
         int height)
     {
-        var gridDimX = (uint)((width + 31) / 32);
-        var gridDimY = (uint)((height + 31) / 32);
-        GpuBigIntMulKernels.LaunchMultiplyNttTransposeResiduesKernelPtr(
-            new GpuBigIntMulKernels.AotContexts.NttTransposeResidues
-            {
-                Residue1 = BuildTranspose(input[0], output[0], width, height),
-                Residue2 = BuildTranspose(input[1], output[1], width, height),
-                Residue3 = BuildTranspose(input[2], output[2], width, height)
-            },
-            gridDimX: gridDimX * gridDimY, gridDimY: PrimeRows, blockDimX: 256, blockDimY: 1,
-            sharedMemBytes: 32 * 33 * 4, hStream: workspace.Stream);
+        for (var i = 0; i < input.Length; i++)
+        {
+            KernelAdvancedMathHandler.LaunchTranspose(
+                workspace, input[i].ToProxy(), output[i].ToProxy(), width, height);
+        }
     }
-
-    private static GpuBigIntMulKernels.AotContexts.NttTranspose BuildTranspose(
-        GpuBigUInt input, GpuBigUInt output, int width, int height) =>
-        new() { Input = input.ToProxy(), Output = output.ToProxy(), Width = width, Height = height };
 
     // The first pass of a transform multiplies by powers of the root of the whole transform after its rows
     // (applyTwiddleAfter), every other pass by none.

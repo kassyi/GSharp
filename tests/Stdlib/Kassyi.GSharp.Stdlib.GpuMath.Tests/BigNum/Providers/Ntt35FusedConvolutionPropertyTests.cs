@@ -156,8 +156,7 @@ public class Ntt35FusedConvolutionPropertyTests
             // mutant below turns one prime's blocks, buffer or modulus wrong; the inputs that go red are in brackets.
             // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchTablelessSharedRow `gridDimY: PrimeRows` -> `gridDimY: 1` [281 words and up, 2D rows]
             // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchTablelessNttHost `gridDimY: PrimeRows` -> `gridDimY: 1` [1 to 280 words, one row]
-            // mutant: GpuBigIntMulKernels.cu.cs:MultiplyNttTransposeResiduesKernel `args = ctx.Residue2;` -> `args = ctx.Residue1;` [281 words and up]
-            // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchTransposeResidues `output[1]` -> `output[0]` (two primes share a transpose target) [281 words and up]
+            // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchTransposeResidues `output[i].ToProxy()` -> `output[0].ToProxy()` (the primes share a transpose target) [281 words and up]
             // mutant: Ntt35ConvolutionLauncher.Transform.cs:BuildRowResidues `primes[2]` -> `primes[1]` (prime 3 transformed with prime 2) [all words]
             // mutant: Ntt35TablelessKernels.Residues.cu.cs:MultiplyNttTablelessSharedRowResiduesKernel `BlockIndex.Y == 2` -> `BlockIndex.Y == 3` [all words]
             // mutant: Ntt35TablelessKernels.Residues.cu.cs:MultiplyNttFusedMiddleSquareRowResiduesKernel `BlockIndex.Y == 2` -> `BlockIndex.Y == 3` [all words]

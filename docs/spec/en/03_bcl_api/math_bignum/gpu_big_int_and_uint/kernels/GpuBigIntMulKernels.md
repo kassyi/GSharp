@@ -28,8 +28,6 @@ public static partial class GpuBigIntMulKernels
 | [NttUnpackOperandContext](#nttunpackoperandcontext-struct) | One operand to unpack: its source words and its two NTT destination buffers. |
 | [NttUnpackContext](#nttunpackcontext-struct) | Two operands to unpack and the six-step NTT grid. |
 | [NttUnpackSingleContext](#nttunpacksinglecontext-struct) | One operand to unpack (for a square) and the six-step NTT grid. |
-| [NttTransposeContext](#ntttransposecontext-struct) | One matrix to transpose. |
-| [NttTransposeResiduesContext](#ntttransposeresiduescontext-struct) | The three matrices, one per prime, that one launch transposes. |
 
 ## Methods
 
@@ -39,7 +37,6 @@ public static partial class GpuBigIntMulKernels
 | [MultiplyNttUnpackSingleKernel(NttUnpackSingleContext)](#multiplynttunpacksinglekernelnttunpacksinglecontext) | A GPU kernel (`[GpuKernel]`) that unpacks one operand into dual-modulus NTT buffers, for a square. |
 | [MultiplyNttSharedRowKernel(NumberTheoreticTransform)](#multiplynttsharedrowkernelnumbertheoretictransform) | A GPU kernel (`[GpuKernel]`) that performs shared-memory row-wise NTT transformations. |
 | [MultiplyNttTransposeKernel(uint[], uint[], int, int)](#multiplyntttransposekerneluint-uint-int-int) | A GPU kernel (`[GpuKernel]`) that transposes the NTT matrix using 32x32 shared-memory tiles. |
-| [MultiplyNttTransposeResiduesKernel(NttTransposeResiduesContext)](#multiplyntttransposeresidueskernelntttransposeresiduescontext) | A GPU kernel (`[GpuKernel]`) that transposes the matrices of the three NTT primes in one launch. |
 | [MultiplyNttPointwiseMultiplyKernel(uint[], uint[], uint[], uint[], int)](#multiplynttpointwisemultiplykerneluint-uint-uint-uint-int) | A GPU kernel (`[GpuKernel]`) that performs pointwise modular multiplication in the frequency domain across both NTT moduli. |
 | [MultiplyNttPointwiseSquareKernel(uint[], uint[], int)](#multiplynttpointwisesquarekerneluint-uint-int) | A GPU kernel (`[GpuKernel]`) that squares each element in the frequency domain across both NTT moduli. |
 | [MultiplyNttComputeCrtKernel(uint[], uint[], uint[], uint[], int, int, int)](#multiplynttcomputecrtkerneluint-uint-uint-uint-int-int-int) | A GPU kernel (`[GpuKernel]`) that computes the Chinese Remainder Theorem (CRT) coefficients to recombine dual-modulus NTT results. |
@@ -145,47 +142,6 @@ The width of the input matrix.
 
 `height` _int_<br>
 The height of the input matrix.
-
-## NttTransposeContext Struct
-
-One matrix to transpose: `Input` of `Height` rows by `Width` columns into `Output`.
-
-```csharp
-public struct NttTransposeContext
-{
-    [GpuReadOnly] public uint[] Input;
-    public uint[] Output;
-    public int Width;
-    public int Height;
-}
-```
-
-## NttTransposeResiduesContext Struct
-
-The matrices of the three NTT primes that `MultiplyNttTransposeResiduesKernel` transposes, in the order of the primes.
-
-```csharp
-public struct NttTransposeResiduesContext
-{
-    public NttTransposeContext Residue1;
-    public NttTransposeContext Residue2;
-    public NttTransposeContext Residue3;
-}
-```
-
-## MultiplyNttTransposeResiduesKernel(NttTransposeResiduesContext)
-
-A GPU kernel (`[GpuKernel]`) that transposes the matrices of the three NTT primes in one launch, like `MultiplyNttTransposeKernel` does one. Launch it with a grid of three rows: the blocks of grid row `Y` transpose `Residue{Y + 1}`.
-
-```csharp
-[GpuKernel]
-public static void MultiplyNttTransposeResiduesKernel(NttTransposeResiduesContext ctx);
-```
-
-#### Parameters
-
-`ctx` _NttTransposeResiduesContext_<br>
-The input and output matrix of each prime.
 
 ## MultiplyNttPointwiseMultiplyKernel(uint[], uint[], uint[], uint[], int)
 
