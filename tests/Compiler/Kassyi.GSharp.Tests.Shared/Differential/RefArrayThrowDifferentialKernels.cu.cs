@@ -1,0 +1,214 @@
+#nullable enable
+using System;
+using Kassyi.GSharp.Core;
+
+namespace Kassyi.GSharp.Tests.Shared.Differential;
+
+/// <summary>
+/// Kernels with a <c>ref</c> or <c>out</c> array-like parameter that stop with a run-time error, before or after they
+/// assign it, and kernels that pick one of several empty arguments. In C# the parameter is an alias of the caller's
+/// variable, so what the kernel assigned before it threw is what the caller's variable holds, and an <c>out</c> variable
+/// that the kernel never assigned keeps its value.
+/// </summary>
+public static partial class RefArrayThrowDifferentialKernels
+{
+    /// <summary>Assigns <paramref name="src"/> to the <c>out</c> parameter, then stops.</summary>
+    [GpuKernel]
+    public static void OutThenThrowKernel(int[] src, out int[] dst)
+    {
+        dst = src;
+        throw new InvalidOperationException("assigned, then threw");
+    }
+
+    /// <summary>
+    /// Stops before it assigns the <c>out</c> parameter when <paramref name="fail"/> is not 0, otherwise assigns
+    /// <paramref name="src"/>.
+    /// </summary>
+    [GpuKernel]
+    public static void OutStopBeforeAssignKernel(int[] src, out int[] dst, int fail)
+    {
+        if (fail != 0)
+        {
+            throw new InvalidOperationException("stopped before assigning");
+        }
+
+        dst = src;
+    }
+
+    /// <summary>
+    /// Stops before it assigns the nullable <c>out</c> parameter when <paramref name="fail"/> is not 0, otherwise
+    /// assigns <see langword="null"/> (<paramref name="fail"/> is -1) or a slice of <paramref name="other"/>.
+    /// </summary>
+    [GpuKernel]
+    public static void OutNullableStopBeforeAssignKernel(Memory<int> other, out Memory<int>? m, int fail)
+    {
+        if (fail > 0)
+        {
+            throw new InvalidOperationException("stopped before assigning");
+        }
+
+        // Not a conditional: `cond ? null : memory` converts null to a default Memory<int> through the array conversion,
+        // which gives the nullable a value
+        if (fail < 0)
+        {
+            m = null;
+        }
+        else
+        {
+            m = other.Slice(1, 2);
+        }
+    }
+
+    /// <summary>
+    /// Writes 99 into element 0 of the array that <paramref name="a"/> holds, assigns <paramref name="other"/> to it and
+    /// stops (one thread).
+    /// </summary>
+    [GpuKernel]
+    public static void WriteAssignThenThrowKernel(ref int[] a, int[] other)
+    {
+        a[0] = 99;
+        a = other;
+        throw new InvalidOperationException("written, assigned, then threw");
+    }
+
+    /// <summary>Assigns <see langword="null"/>, then stops.</summary>
+    [GpuKernel]
+    public static void AssignNullThenThrowKernel(ref int[]? a)
+    {
+        a = null;
+        throw new InvalidOperationException("nulled, then threw");
+    }
+
+    /// <summary>Narrows the span to its elements 1 and 2, then stops.</summary>
+    [GpuKernel]
+    public static void SliceThenThrowKernel(ref Span<int> s)
+    {
+        s = s.Slice(1, 2);
+        throw new InvalidOperationException("sliced, then threw");
+    }
+
+    /// <summary>
+    /// <paramref name="mode"/> 0 assigns <see langword="null"/>, 1 elements 1 and 2 of <paramref name="other"/>, then
+    /// stops.
+    /// </summary>
+    [GpuKernel]
+    public static void NullableThenThrowKernel(ref Memory<int>? m, Memory<int> other, int mode)
+    {
+        if (mode == 0)
+        {
+            m = null;
+        }
+        else
+        {
+            m = other.Slice(1, 2);
+        }
+
+        throw new InvalidOperationException("assigned, then threw");
+    }
+
+    /// <summary>
+    /// Every thread assigns <paramref name="other"/>; thread 5 stops. The value is the same in every thread, so the
+    /// result does not depend on the order of the threads.
+    /// </summary>
+    [GpuKernel]
+    public static void EveryThreadAssignsOneThreadStopsKernel(ref int[] a, int[] other)
+    {
+        a = other;
+        if (ThreadIndex.X == 5)
+        {
+            throw new InvalidOperationException("thread 5 stopped");
+        }
+    }
+
+    /// <summary>Assigns <paramref name="first"/> to <paramref name="a"/>, then stops.</summary>
+    [GpuKernel]
+    public static void AssignFirstThenThrowKernel(ref int[] a, ref int[] b, int[] first)
+    {
+        a = first;
+        throw new InvalidOperationException("assigned, then threw");
+    }
+
+    /// <summary>
+    /// Stores the length of <paramref name="source"/> (the same variable as <paramref name="destination"/> when the
+    /// caller passed one), then stops before it assigns <paramref name="destination"/> when
+    /// <paramref name="fail"/> is not 0.
+    /// </summary>
+    [GpuKernel]
+    public static void OutBesideRefStopKernel(out int[] destination, ref int[] source, int[] o, int fail)
+    {
+        o[0] = source.Length;
+        if (fail != 0)
+        {
+            throw new InvalidOperationException("stopped before assigning");
+        }
+
+        destination = source;
+    }
+
+    /// <summary>Assigns an array that a struct argument holds, then stops.</summary>
+    [GpuKernel]
+    public static void AssignHeldThenThrowKernel(ref int[] a, RefArrayHolder holder)
+    {
+        a = holder.Items;
+        throw new InvalidOperationException("held array assigned, then threw");
+    }
+
+    /// <summary>Assigns an array that a struct argument holds to the <c>out</c> parameter, then stops.</summary>
+    [GpuKernel]
+    public static void OutHeldThenThrowKernel(out int[] dst, RefArrayHolder holder)
+    {
+        dst = holder.Items;
+        throw new InvalidOperationException("held array assigned, then threw");
+    }
+
+    /// <summary>The <c>out</c> parameter gets one of three arguments, by a condition every thread shares.</summary>
+    [GpuKernel]
+    public static void ChooseOfThreeKernel(int[] first, int[] second, int[] third, int pick, out int[] dst)
+    {
+        dst = pick == 0 ? first : pick == 1 ? second : third;
+    }
+
+    /// <summary>The <c>out</c> parameter gets one of four arguments, by a condition every thread shares.</summary>
+    [GpuKernel]
+    public static void ChooseOfFourKernel(int[] first, int[] second, int[] third, int[] fourth, int pick,
+        out int[] dst)
+    {
+        dst = pick == 0 ? first : pick == 1 ? second : pick == 2 ? third : fourth;
+    }
+
+    /// <summary>The nullable <c>ref</c> parameter gets one of two arguments or <see langword="null"/>.</summary>
+    [GpuKernel]
+    public static void ChooseNullableKernel(int[] first, int[] second, int pick, ref int[]? dst)
+    {
+        dst = pick == 0 ? first : pick == 1 ? second : null;
+    }
+
+    /// <summary>The <c>out</c> segment gets one of two segments.</summary>
+    [GpuKernel]
+    public static void ChooseSegmentKernel(ArraySegment<int> first, ArraySegment<int> second, int useSecond,
+        out ArraySegment<int> dst)
+    {
+        dst = useSecond != 0 ? second : first;
+    }
+
+    /// <summary>The nullable memory gets one of two memories.</summary>
+    [GpuKernel]
+    public static void ChooseMemoryKernel(Memory<int> first, Memory<int> second, int useSecond, ref Memory<int>? dst)
+    {
+        dst = useSecond != 0 ? second : first;
+    }
+
+    /// <summary>The span gets its own empty tail (a slice of length 0 at the end of the array).</summary>
+    [GpuKernel]
+    public static void SliceTailKernel(ref Span<int> s)
+    {
+        s = s.Slice(s.Length, 0);
+    }
+
+    /// <summary>The segment gets its own empty tail (a slice of length 0 at the end of the array).</summary>
+    [GpuKernel]
+    public static void SegmentTailKernel(ref ArraySegment<int> s)
+    {
+        s = s.Slice(s.Count, 0);
+    }
+}

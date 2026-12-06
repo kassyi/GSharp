@@ -45,6 +45,11 @@ internal static class CudaHostLaunchEmitter
             AutoResultEmitter.WriteAllocation(writer, kernel.Host);
             CSharpExecutionEmitter.WriteBranch(writer,
                 CSharpExecutionPlan.CreateForCuda(kernel.Host, isDevicePtr, targetLimits));
+            if (!isDevicePtr)
+            {
+                // After the C# execution, which assigns the caller's out variables itself
+                WrapperEmitter.WriteOutArraysCleared(writer, kernel.Host);
+            }
 
             writer.AppendLine(
                 $"using ({HostTypeNames.CudaContextScope} {GSharpInternalNames.Launcher.CudaContextScope} = new())");

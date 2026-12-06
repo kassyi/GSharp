@@ -16,6 +16,22 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 /// (<c>ArrayReferenceMatch.NotAnArgument</c>). Every parameter is resolved from the values the launch passed before any
 /// is assigned. The <c>Launch{Kernel}Ptr</c> launchers take a <c>ref GSharpArrayProxy</c> and give the caller the proxy
 /// read back as it is.
+/// <para>
+/// A kernel that fails (a G# run-time error) has assigned what it assigned before: in C# the parameter is an alias of
+/// the caller's variable, so the caller's variable holds it when the exception arrives. The launchers therefore take the
+/// error of the launch without throwing it (<c>Take...Error</c>, held in <c>__gsharp_launch_failure</c>), give the caller what
+/// the slots hold, and throw the error last. The kernel's error wins over everything on that path: a value that is no
+/// argument leaves the caller's variable as it was (a <c>ref</c> array keeps its array, an <c>out</c> array its value
+/// from before the call) instead of throwing <c>NotAnArgument</c>.
+/// </para>
+/// <para>
+/// The slot of an <c>out</c> array starts as <c>GSharpArrayProxy.UnassignedArrayData</c>, which the kernel cannot read
+/// (C# definite assignment) and so replaces when it assigns the parameter, with a null array too. A slot that still holds
+/// it after a failure means that the kernel stopped before the assignment, and the caller's variable keeps its value;
+/// after a launch without error it is a defect of G# (<c>ArrayReferenceMatch.OutNotAssigned</c>). When the caller may
+/// have passed the variable of a <c>ref</c> array as well, the slot holds the caller's array instead, which the kernel
+/// reads through the <c>ref</c> parameter.
+/// </para>
 /// </remarks>
 internal static class ArrayReferenceWriteBack
 {
@@ -23,13 +39,18 @@ internal static class ArrayReferenceWriteBack
     private const string ArrayProxyType = HostTypeNames.ArrayProxy;
     private const string Match = HostTypeNames.ArrayReferenceMatch;
     private const string Offset = GSharpInternalNames.Launcher.ReferenceOffset;
+    private const string Failure = GSharpInternalNames.Launcher.ReferenceFailure;
+    private const string UnassignedData = ArrayProxyType + ".UnassignedArrayData";
 
     /// <summary>The bytes of the slot of <paramref name="shape"/>: a <c>GSharpArray</c>, or a <c>Nullable</c> of one.</summary>
     public static int SlotBytes(in KernelParameterShape shape) => shape.IsNullableValue ? 24 : 16;
 
     /// <summary>Whether <paramref name="kernel"/> has a parameter that goes through a slot.</summary>
-    public static bool HasSlots(in KernelHostModel kernel) =>
-        kernel.Parameters
+    public static bool HasSlots(in KernelHostModel kernel) => HasSlots(kernel.Parameters);
+
+    /// <inheritdoc cref="HasSlots(in KernelHostModel)"/>
+    public static bool HasSlots(EquatableArray<KernelParameterShape> parameters) =>
+        parameters
             .AsStackEnumerable()
             .Any(static shape => shape.IsArrayReference);
 
@@ -63,6 +84,158 @@ internal static class ArrayReferenceWriteBack
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Whether the slot of <paramref name="shape"/> starts as <c>GSharpArrayProxy.UnassignedArrayData</c>: it is an
+    /// <c>out</c> array, which the kernel cannot read before it assigns it.
+    /// </summary>
+    public static bool HasUnassignedSlot(in KernelParameterShape shape) =>
+        shape is { RefKind: RefKind.Out, IsArrayReference: true };
+
+    /// <summary>
+    /// Whether an <c>out</c> array parameter may have been passed the variable of a <c>ref</c> array of its type: the
+    /// kernel reads the caller's array through that parameter until it assigns the <c>out</c> one, so the launcher does
+    /// not clear the variable (<see cref="WriteOutArrayCleared"/>) and does not mark the slot as unassigned then.
+    /// </summary>
+    public static bool MayShareVariableWithRef(in KernelHostModel kernel, in KernelParameterShape outArray) =>
+        MayShareVariableWithRef(kernel.Parameters, outArray);
+
+    /// <inheritdoc cref="MayShareVariableWithRef(in KernelHostModel, in KernelParameterShape)"/>
+    public static bool MayShareVariableWithRef(EquatableArray<KernelParameterShape> parameters,
+        in KernelParameterShape outArray)
+    {
+        foreach (var shape in parameters)
+        {
+            if (shape.RefKind == RefKind.Ref && MayBeSameVariable(shape, outArray))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // !Unsafe.AreSame(ref <out array>, ref <ref array>) && ...   for each ref array the caller may have passed one variable
+    // for; empty when there is none (the variable is always cleared)
+    private static void AppendNotTheVariableOfRefArrays(SourceWriter writer,
+        EquatableArray<KernelParameterShape> parameters, in KernelParameterShape outArray)
+    {
+        var first = true;
+        foreach (var shape in parameters)
+        {
+            if (shape.RefKind == RefKind.Ref && MayBeSameVariable(shape, outArray))
+            {
+                writer.AppendIf(!first, " && ");
+                writer.Append($"!{HostTypeNames.Unsafe}.AreSame(ref {outArray.Identifier}, ref {shape.Identifier})");
+                first = false;
+            }
+        }
+    }
+
+    // [Unsafe.SkipInit(out <name>);] T <prior> = <name>;
+    /// <summary>
+    /// Keeps the value that the caller's variable of <c>out</c> array parameter <paramref name="shape"/> has when the
+    /// launcher is called, which the launcher gives back when the kernel stops before it assigns the parameter. C# leaves
+    /// the variable as it was until the kernel assigns it. The variable is cleared after the C# execution of the kernel
+    /// (<see cref="WriteOutArrayCleared"/>), which assigns through the variable itself.
+    /// </summary>
+    public static void WriteOutArrayPrior(SourceWriter writer, in KernelParameterShape shape)
+    {
+        writer.AppendLine($"{HostTypeNames.Unsafe}.SkipInit(out {shape.Identifier});");
+        writer.AppendLine(
+            $"{shape.TypeName} {KernelHostNames.GetLocal(LauncherLocal.ReferencePrior, shape)} = {shape.Identifier};");
+    }
+
+    // <name> = default;   or   if (!Unsafe.AreSame(ref <name>, ref <ref array>) && ...) <name> = default;
+    /// <summary>
+    /// Clears the variable of <c>out</c> array parameter <paramref name="shape"/> for the native and CUDA launch, which
+    /// read it as the null array that C# gives a parameter that is not assigned yet. Not when the caller passed the same
+    /// variable for a <c>ref</c> array of its type (<see cref="MayShareVariableWithRef(in KernelHostModel, in KernelParameterShape)"/>).
+    /// </summary>
+    public static void WriteOutArrayCleared(SourceWriter writer, in KernelHostModel kernel,
+        in KernelParameterShape shape)
+    {
+        if (!MayShareVariableWithRef(kernel, shape))
+        {
+            writer.AppendLine($"{shape.Identifier} = default;");
+            return;
+        }
+
+        writer.Append("if ");
+        using (writer.Parentheses())
+        {
+            AppendNotTheVariableOfRefArrays(writer, kernel.Parameters, shape);
+        }
+
+        writer.AppendLine($" {shape.Identifier} = default;");
+    }
+
+    // <name> = <prior>;   for each out array
+    /// <summary>
+    /// Gives each <c>out</c> array parameter the value it had when the launcher was called, for the managed run of the
+    /// kernel on the CPU, which assigns the caller's variable itself (<see cref="WriteOutArrayPrior"/>).
+    /// </summary>
+    public static void WriteOutArraysRestored(SourceWriter writer, in KernelHostModel kernel)
+    {
+        foreach (var shape in kernel.Parameters)
+        {
+            writer.AppendLineIf(HasUnassignedSlot(shape),
+                $"{shape.Identifier} = {KernelHostNames.GetLocal(LauncherLocal.ReferencePrior, shape)};");
+        }
+    }
+
+    // if (<not the variable of a ref array>) <proxy>[0] = (IntPtr)GSharpArrayProxy.UnassignedArrayData;
+    /// <summary>
+    /// Marks the CUDA proxy of an <c>out</c> array argument, the one that the slot copies, as unassigned
+    /// (<see cref="HasUnassignedSlot"/>). The launcher cleared the variable (null array, length 0), so only the address changes.
+    /// </summary>
+    public static void WriteCudaUnassignedProxy(SourceWriter writer, EquatableArray<KernelParameterShape> parameters,
+        in KernelParameterShape shape, string proxy)
+    {
+        if (!HasUnassignedSlot(shape))
+        {
+            return;
+        }
+
+        if (MayShareVariableWithRef(parameters, shape))
+        {
+            writer.Append("if ");
+            using (writer.Parentheses())
+            {
+                AppendNotTheVariableOfRefArrays(writer, parameters, shape);
+            }
+
+            writer.Append(" ");
+        }
+
+        writer.AppendLine($"{proxy}[0] = ({IntPtrType}){UnassignedData};");
+    }
+
+    // if (<not the variable of a ref array>) <slot> = new GSharpArrayProxy { Data = (IntPtr)UnassignedArrayData };
+    private static void WriteCpuUnassignedSlots(SourceWriter writer, in KernelHostModel kernel)
+    {
+        foreach (var shape in kernel.Parameters)
+        {
+            if (!HasUnassignedSlot(shape))
+            {
+                continue;
+            }
+
+            if (MayShareVariableWithRef(kernel, shape))
+            {
+                writer.Append("if ");
+                using (writer.Parentheses())
+                {
+                    AppendNotTheVariableOfRefArrays(writer, kernel.Parameters, shape);
+                }
+
+                writer.Append(" ");
+            }
+
+            writer.AppendLine(
+                $"{CpuSlot(shape)} = new {ArrayProxyType} {{ Data = ({IntPtrType}){UnassignedData}, Length = 0 }};");
+        }
     }
 
     // if (Unsafe.AreSame(ref <later>, ref <earlier>)) throw ArrayReferenceMatch.OneProxyForTwoTypes("<kernel>", "<earlier>", "<later>");
@@ -299,7 +472,8 @@ internal static class ArrayReferenceWriteBack
 
     /// <summary>
     /// Gives the caller of a CUDA launcher what the kernel left in each slot: the proxy as it is for
-    /// <c>Launch{Kernel}Ptr</c>, the argument it resolves to for <c>Launch{Kernel}</c>.
+    /// <c>Launch{Kernel}Ptr</c>, the argument it resolves to for <c>Launch{Kernel}</c>. Then throws the error of the
+    /// launch (<see cref="WriteCudaFailure"/>), if there was one.
     /// </summary>
     public static void WriteCudaAssignments(SourceWriter writer, in KernelHostModel kernel, bool isDevicePtr)
     {
@@ -314,11 +488,30 @@ internal static class ArrayReferenceWriteBack
                 }
             }
 
+            WriteThrowFailure(writer, kernel);
             return;
         }
 
         WriteResolutions(writer, kernel, Plan(kernel), new Sources(IsCuda: true, Cpu: default));
     }
+
+    // Exception? __gsharp_launch_failure = <Take...Error>;
+    /// <summary>
+    /// Takes the error of a CUDA launch with slots without throwing it, so that the launcher gives the caller what the
+    /// kernel assigned first: <paramref name="takeCall"/> is a call of <c>LaunchErrorRecords</c> that returns it.
+    /// </summary>
+    public static void WriteCudaFailure(SourceWriter writer, string takeCall) =>
+        writer.AppendLine($"{HostTypeNames.Exception}? {Failure} = {takeCall};");
+
+    /// <summary>
+    /// Takes the error of a native CPU launch with slots without throwing it (<see cref="WriteCudaFailure"/>).
+    /// </summary>
+    public static void WriteCpuFailure(SourceWriter writer, string dllPath) =>
+        writer.AppendLine($"{HostTypeNames.Exception}? {Failure} = {HostTypeNames.CpuKernelLoader}.TakeNativeError({dllPath});");
+
+    // if (__gsharp_launch_failure is not null) throw __gsharp_launch_failure;   (only a launcher with slots takes the error)
+    private static void WriteThrowFailure(SourceWriter writer, in KernelHostModel kernel) =>
+        writer.AppendLineIf(HasSlots(kernel), $"if ({Failure} is not null) throw {Failure};");
 
     // if (__gsharp_slot_<n> != IntPtr.Zero) cuMemFreeAsync(__gsharp_slot_<n>, hStream);
     /// <summary>Frees every slot of a CUDA launch.</summary>
@@ -364,6 +557,12 @@ internal static class ArrayReferenceWriteBack
             }
 
             writer.AppendLine(";");
+        }
+
+        // Only Launch: a Launch{Kernel}Ptr launcher has no out array, its proxy is a ref
+        if (!copyCallerProxy)
+        {
+            WriteCpuUnassignedSlots(writer, kernel);
         }
 
         WriteCpuSlotSharing(writer, kernel);
@@ -417,6 +616,7 @@ internal static class ArrayReferenceWriteBack
                 }
             }
 
+            WriteThrowFailure(writer, kernel);
             return;
         }
 
@@ -441,15 +641,22 @@ internal static class ArrayReferenceWriteBack
             var shape = kernel.Parameters[target.Ordinal];
             writer.AppendLine($"{shape.Identifier} = {KernelHostNames.GetLocal(LauncherLocal.ReferenceValue, shape)};");
         }
+
+        WriteThrowFailure(writer, kernel);
     }
 
     // <type> __gsharp_assigned_<n> = default;
-    // if (<no value>) __gsharp_assigned_<n> = null;                                        (a Nullable)
+    // if (<value>.Data == (IntPtr)UnassignedArrayData)                                      (an out array)
+    //     __gsharp_assigned_<n> = __gsharp_launch_failure is null ? throw ArrayReferenceMatch.OutNotAssigned(..) : <prior>;
+    // else if (<no value>) __gsharp_assigned_<n> = null;                                    (a Nullable)
     // else if (<value>.Data == IntPtr.Zero) __gsharp_assigned_<n> = <null value>;
     // else if (<value>.Data == <own data> && <value>.Length == <own length>) __gsharp_assigned_<n> = <name>;
     // else { int __gsharp_offset;
     //   if ((__gsharp_offset = OffsetIn(<value>, <data>, <length>, sizeof(<element>))) >= 0[ && <whole>]) __gsharp_assigned_<n> = <conversion>;
-    //   ... else throw ArrayReferenceMatch.NotAnArgument("<kernel>", "<name>"); }
+    //   ... else __gsharp_assigned_<n> = __gsharp_launch_failure is null ? throw ArrayReferenceMatch.NotAnArgument("<kernel>", "<name>") : <prior>; }
+    // [WHY] A kernel that failed has assigned what it assigned before, and its error is the one the caller gets: a value
+    // that no argument explains, or an out array that was never assigned, leaves the variable as it was (<prior> is the
+    // value of an out array before the call, the ref array's own variable otherwise)
     private static void WriteResolution(SourceWriter writer, in KernelHostModel kernel, in ArrayReferenceTarget target,
         in Sources sources)
     {
@@ -460,6 +667,17 @@ internal static class ArrayReferenceWriteBack
             : CpuSlotValue(shape);
         writer.AppendLine($"// Write back ref/out array: {shape.Identifier}");
         writer.AppendLine($"{shape.TypeName} {assigned} = default;");
+        var unchanged = HasUnassignedSlot(shape)
+            ? KernelHostNames.GetLocal(LauncherLocal.ReferencePrior, shape)
+            : shape.Identifier;
+        if (HasUnassignedSlot(shape))
+        {
+            writer.AppendLine(
+                $"if ({value}.Data == ({IntPtrType}){UnassignedData}) {assigned} = {Failure} is null ? " +
+                $"throw {Match}.OutNotAssigned({Literal(kernel.MessageName)}, {Literal(shape.Name)}) : {unchanged};");
+            writer.Append("else ");
+        }
+
         if (shape.IsNullableValue)
         {
             writer.AppendLine($"if (!({HasValue(shape, sources)})) {assigned} = null;");
@@ -498,7 +716,8 @@ internal static class ArrayReferenceWriteBack
             }
 
             writer.AppendLine(
-                $"throw {Match}.NotAnArgument({Literal(kernel.MessageName)}, {Literal(shape.Name)});");
+                $"{assigned} = {Failure} is null ? throw {Match}.NotAnArgument({Literal(kernel.MessageName)}, " +
+                $"{Literal(shape.Name)}) : {unchanged};");
         }
     }
 

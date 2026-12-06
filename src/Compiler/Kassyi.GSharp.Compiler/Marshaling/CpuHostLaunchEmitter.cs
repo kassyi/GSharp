@@ -56,6 +56,8 @@ internal static class CpuHostLaunchEmitter
             LaunchLimitEmitter.WriteCpuCheck(writer, kernel.Host, targetLimits);
             AutoResultEmitter.WriteAllocation(writer, kernel.Host);
             CSharpExecutionEmitter.WriteBranch(writer, CSharpExecutionPlan.Create(kernel.Host, isDevicePtr: false));
+            // After the C# execution, which assigns the caller's out variables itself
+            WrapperEmitter.WriteOutArraysCleared(writer, kernel.Host);
             AliasGroupEmitter.WriteCpuInReferenceDeclarations(writer, sharing);
             using (AliasGroupEmitter.WriteCpuHeldTry(writer, sharing.Aliases))
             {
@@ -454,14 +456,21 @@ internal static class CpuHostLaunchEmitter
             {
                 CpuNativeCallEmitter.WriteNullableProxies(writer, kernel, arguments, copyCallerProxy: false);
                 ArrayReferenceWriteBack.WriteCpuSlots(writer, kernel, arguments, copyCallerProxy: false);
-                CpuNativeCallEmitter.WriteCall(writer, kernel, arguments);
+                CpuNativeCallEmitter.WriteCall(writer, kernel, arguments, ArrayReferenceWriteBack.HasSlots(kernel));
                 // Inside the fixed statements: the write-back compares the pinned addresses the call passed
                 ArrayReferenceWriteBack.WriteCpuAssignments(writer, kernel, arguments, isPointerLauncher: false);
             }
         }
         else
         {
-            CpuNativeCallEmitter.WriteCall(writer, kernel, arguments);
+            // [WHY] A slot is passed by address from the fixed block, which every launcher of such a kernel has: its
+            // ref / out array is pinned. Without the block nothing would throw the error that the call takes.
+            if (ArrayReferenceWriteBack.HasSlots(kernel))
+            {
+                throw new InvalidOperationException("A launcher with a ref / out array slot has no fixed block.");
+            }
+
+            CpuNativeCallEmitter.WriteCall(writer, kernel, arguments, takesError: false);
         }
     }
 }

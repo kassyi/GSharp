@@ -6,7 +6,8 @@ namespace Kassyi.GSharp.Runtime.Interop;
 /// Finds the array that a kernel assigned to its <c>ref</c> or <c>out</c> array parameter among the arrays of the
 /// launch. The device cannot create an array for the caller, so the array it read back is one of the launch's arguments,
 /// or a slice of one; the generated launcher compares its address with each of them and gives the caller that argument,
-/// as C# would have assigned it.
+/// as C# would have assigned it. When the kernel failed after it assigned the parameter, the launcher gives the caller
+/// that argument before it throws the kernel's exception, as C#'s alias does.
 /// </summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public static class ArrayReferenceMatch
@@ -67,6 +68,18 @@ public static class ArrayReferenceMatch
     public static InvalidOperationException NotAnArgument(string kernel, string parameter) =>
         new($"G#: kernel '{kernel}' assigned to its ref/out parameter '{parameter}' an array that is not one of the " +
             "launch's arguments; the device cannot create an array for the caller.");
+
+    /// <summary>
+    /// Creates the exception of a launch that ended without error although its kernel left an <c>out</c> array
+    /// parameter unassigned (the slot still holds <see cref="GSharpArrayProxy.UnassignedArrayData"/>). C# requires every
+    /// thread to assign an <c>out</c> parameter before it returns, so this is a defect of G#, not of the kernel.
+    /// </summary>
+    /// <param name="kernel">The kernel as the user wrote it.</param>
+    /// <param name="parameter">The parameter.</param>
+    /// <returns>The exception to throw.</returns>
+    public static InvalidOperationException OutNotAssigned(string kernel, string parameter) =>
+        new($"G#: internal error: kernel '{kernel}' returned without error, but its out parameter '{parameter}' was " +
+            "never assigned. Please report it.");
 
     /// <summary>
     /// Creates the exception of a <c>Launch{Kernel}Ptr</c> call that passed one proxy variable for two <c>ref</c> /

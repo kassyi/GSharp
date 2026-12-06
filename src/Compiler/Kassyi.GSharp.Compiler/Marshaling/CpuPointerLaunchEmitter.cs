@@ -117,7 +117,7 @@ internal static class CpuPointerLaunchEmitter
         {
             CpuNativeCallEmitter.WriteNullableProxies(writer, kernel, arguments, copyCallerProxy: true);
             ArrayReferenceWriteBack.WriteCpuSlots(writer, kernel, arguments, copyCallerProxy: true);
-            CpuNativeCallEmitter.WriteCall(writer, kernel, arguments);
+            CpuNativeCallEmitter.WriteCall(writer, kernel, arguments, ArrayReferenceWriteBack.HasSlots(kernel));
             ArrayReferenceWriteBack.WriteCpuAssignments(writer, kernel, arguments, isPointerLauncher: true);
             return;
         }
@@ -126,7 +126,7 @@ internal static class CpuPointerLaunchEmitter
         {
             CpuNativeCallEmitter.WriteNullableProxies(writer, kernel, arguments, copyCallerProxy: true);
             ArrayReferenceWriteBack.WriteCpuSlots(writer, kernel, arguments, copyCallerProxy: true);
-            CpuNativeCallEmitter.WriteCall(writer, kernel, arguments);
+            CpuNativeCallEmitter.WriteCall(writer, kernel, arguments, ArrayReferenceWriteBack.HasSlots(kernel));
             ArrayReferenceWriteBack.WriteCpuAssignments(writer, kernel, arguments, isPointerLauncher: true);
         }
     }

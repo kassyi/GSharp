@@ -271,6 +271,11 @@ Launcher:
     ReferenceReadBackPrefix: __gsharp_back_
     ReferenceValuePrefix: __gsharp_assigned_
     ReferenceOffset: __gsharp_offset
+    # The value that an out array parameter had before the launch, which the launcher gives back when the kernel failed
+    # before it assigned the parameter (C# leaves the variable as it was), and the exception of a kernel that failed,
+    # which the launcher throws once it has given the caller what the kernel assigned before
+    ReferencePriorPrefix: __gsharp_prior_
+    ReferenceFailure: __gsharp_launch_failure
     # A group of converted elements (HostAliasStaging): the loop over the groups, the host elements and their device
     # layout of one group, the loop over its elements, and the handles that the CPU Marshal_ calls pin
     AliasGroup: __gsharp_alias_group

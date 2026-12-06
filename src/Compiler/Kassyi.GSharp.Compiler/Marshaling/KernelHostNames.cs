@@ -183,6 +183,7 @@ internal static class KernelHostNames
         LauncherLocal.SharedReferenceSlot => GSharpInternalNames.Launcher.ReferenceSlotSharedPrefix,
         LauncherLocal.ReferenceReadBack => GSharpInternalNames.Launcher.ReferenceReadBackPrefix,
         LauncherLocal.ReferenceValue => GSharpInternalNames.Launcher.ReferenceValuePrefix,
+        LauncherLocal.ReferencePrior => GSharpInternalNames.Launcher.ReferencePriorPrefix,
         _ => throw new System.ArgumentOutOfRangeException(nameof(kind), kind, null)
     };
 

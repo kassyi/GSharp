@@ -37,10 +37,15 @@ public static void VectorAdd([In] float[] a, [In] float[] b, [Out] float[] c, in
   the parameter's own value, or one of the launch's array-like arguments of the same element type or a slice of one;
   the caller's variable gets that argument (sliced as C# slices it), as a C# call gives it. An array that is none of
   them throws `InvalidOperationException` naming the kernel and the parameter (an array a struct argument holds is not
-  one of them yet). A launch on a CUDA stream that is being captured into a graph throws `InvalidOperationException`
+  one of them yet). A parameter is an alias of the caller's variable in C#, so a kernel that fails (a run-time error)
+  has assigned what it assigned before: the caller's variable holds it when the exception arrives, on every path, and
+  the exception is the kernel's own (an array that is none of the arguments leaves the variable as it was instead of
+  throwing the exception above). An `out` parameter that the kernel never assigned keeps the value the variable had
+  before the call. Several empty arrays among the arguments stay apart: the caller gets the empty array the kernel
+  assigned. A launch on a CUDA stream that is being captured into a graph throws `InvalidOperationException`
   before it starts, because the launcher synchronizes to read the slot back. A stack array assigned to such a parameter is
   [GSH0091](../diagnostics/GSH0091.md).
-  `Launch{Kernel}Ptr` takes such a parameter as `ref GSharpArrayProxy` and gives back the proxy the kernel left. One proxy variable passed there for two such parameters whose types differ (`int[]` and `Span<int>`,
+  `Launch{Kernel}Ptr` takes such a parameter as `ref GSharpArrayProxy` and gives back the proxy the kernel left, also when the kernel failed. One proxy variable passed there for two such parameters whose types differ (`int[]` and `Span<int>`,
   `int[]` and `float[]`), which C# cannot pass one variable for, throws `ArgumentException` before the launch.
   An `in` or `ref readonly` array parameter is taken by value by the launchers, so it holds the array the caller's
   variable held at the call.

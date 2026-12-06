@@ -323,15 +323,15 @@ internal static class WrapperEmitter
     }
 
     // Unsafe.SkipInit(out <name>);   for each out parameter that is not an array
-    // <name> = default;   instead, for an out struct that holds arrays and that the launcher does not compare, and for an
-    // out array, whose null array the launcher passes in the slot the kernel assigns (ArrayReferenceWriteBack)
-    // Unsafe.SkipInit(out <name>); if (!Unsafe.AreSame(ref <name>, ref <ref array>) && ...) <name> = default;
-    //                     for an out array beside ref arrays of its type, which the caller may have passed its variable
+    // <name> = default;   instead, for an out struct that holds arrays and that the launcher does not compare
+    // Unsafe.SkipInit(out <name>); T <prior> = <name>;   for an out array (ArrayReferenceWriteBack.WriteOutArrayPrior)
     // [WHY] The launcher must assign its out parameters before it returns, and the launch assigns them when it ends.
     // Writing default at the start would clear the caller's variable before the kernel reads it through a ref or in
     // parameter that refers to the same variable, which C# reads as it was. An out struct that holds arrays is also
     // marshaled from the caller's value, which would copy the caller's arrays, so it is cleared unless another
-    // argument may refer to it (a candidate of the aliasing plan, cleared after the comparison when none does)
+    // argument may refer to it (a candidate of the aliasing plan, cleared after the comparison when none does).
+    // An out array keeps its value until the C# execution of the kernel is past (WriteOutArraysCleared): in C# the
+    // kernel assigns the caller's variable itself, and a kernel that stops before it does leaves the variable as it was.
     internal static void WriteOutParametersAssigned(SourceWriter writer, in KernelHostModel kernel,
         in LaunchAliasPlan aliases)
     {
@@ -343,9 +343,9 @@ internal static class WrapperEmitter
                 continue;
             }
 
-            if (p.IsArray && HasRefArrayOfItsVariable(kernel, p))
+            if (ArrayReferenceWriteBack.HasUnassignedSlot(p))
             {
-                WriteOutArrayClearedUnlessShared(writer, kernel, p);
+                ArrayReferenceWriteBack.WriteOutArrayPrior(writer, p);
                 continue;
             }
 
@@ -355,35 +355,26 @@ internal static class WrapperEmitter
         }
     }
 
-    // A ref array parameter that the caller may have passed the variable of the out array for
-    private static bool HasRefArrayOfItsVariable(in KernelHostModel kernel, KernelParameterShape outArray) =>
-        kernel.Parameters
-            .AsStackEnumerable()
-            .Any(outArray, static (shape, o) => shape.RefKind == RefKind.Ref &&
-                ArrayReferenceWriteBack.MayBeSameVariable(shape, o));
-
-    // [WHY] The kernel reads the caller's array through the ref parameter until it assigns the out one, so the variable
-    // keeps it when the two are one; the launchers then pass the two one slot (ArrayReferenceWriteBack.SharesSlot)
-    private static void WriteOutArrayClearedUnlessShared(SourceWriter writer, in KernelHostModel kernel,
-        in KernelParameterShape outArray)
+    // <name> = default;   or, beside a ref array of its type, if (!Unsafe.AreSame(ref <name>, ref <ref array>) && ...) <name> = default;
+    /// <summary>
+    /// Clears the <c>out</c> array parameters of the launcher after its C# execution of the kernel, which assigns them
+    /// through the caller's variables: the native and CUDA launch read each as the null array that C# gives a parameter
+    /// that is not assigned yet (<see cref="WriteOutParametersAssigned"/>).
+    /// </summary>
+    /// <remarks>
+    /// [WHY] Beside a <c>ref</c> array of its type the variable keeps the caller's array when the caller passed one
+    /// variable for both: the kernel reads it through the <c>ref</c> parameter until it assigns the <c>out</c> one, and
+    /// the launchers then pass the two one slot (<see cref="ArrayReferenceWriteBack.SharesSlot"/>).
+    /// </remarks>
+    internal static void WriteOutArraysCleared(SourceWriter writer, in KernelHostModel kernel)
     {
-        writer.AppendLine($"{HostTypeNames.Unsafe}.SkipInit(out {outArray.Identifier});");
-        writer.Append("if ");
-        using (writer.Parentheses())
+        foreach (var p in kernel.Parameters)
         {
-            var first = true;
-            foreach (var shape in kernel.Parameters)
+            if (ArrayReferenceWriteBack.HasUnassignedSlot(p))
             {
-                if (shape.RefKind == RefKind.Ref && ArrayReferenceWriteBack.MayBeSameVariable(shape, outArray))
-                {
-                    writer.AppendIf(!first, " && ");
-                    writer.Append($"!{HostTypeNames.Unsafe}.AreSame(ref {outArray.Identifier}, ref {shape.Identifier})");
-                    first = false;
-                }
+                ArrayReferenceWriteBack.WriteOutArrayCleared(writer, kernel, p);
             }
         }
-
-        writer.AppendLine($" {outArray.Identifier} = default;");
     }
 
     private static string Literal(string value) => SymbolDisplay.FormatLiteral(value, quote: true);
