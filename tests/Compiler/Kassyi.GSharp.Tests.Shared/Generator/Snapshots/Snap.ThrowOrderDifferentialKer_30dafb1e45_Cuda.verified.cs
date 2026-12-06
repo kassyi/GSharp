@@ -4046,7 +4046,7 @@ __gsharp_array_at(__gsharp_id_0_o, __gsharp_add_i32(__gsharp_id_1_k,2), 50062234
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_OutOfRangeElementThenDivisionKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__ThrowOrderDifferentialKernels__OutOfRangeElementThenDivisionKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerOutOfRangeElementThenDivisionKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeElementThenDivisionKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.s_errorSites);
+public static void WarmupFunctionPointerOutOfRangeElementThenDivisionKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeElementThenDivisionKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -4063,7 +4063,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeElementThenDivisionKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeElementThenDivisionKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ThrowOrderDifferentialKernels.OutOfRangeElementThenDivisionKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -4124,20 +4124,12 @@ if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.In
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchOutOfRangeElementThenDivisionKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, global::System.Int32 k, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (o.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("o", o.Length, "The array length must not be negative.");
-}
-if (o.Data == global::System.IntPtr.Zero && o.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "o");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(o, "o");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "ThrowOrderDifferentialKernels.OutOfRangeElementThenDivisionKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("ThrowOrderDifferentialKernels.OutOfRangeElementThenDivisionKernel", "LaunchOutOfRangeElementThenDivisionKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutOfRangeElementThenDivisionKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ThrowOrderDifferentialKernels.OutOfRangeElementThenDivisionKernel", "LaunchOutOfRangeElementThenDivisionKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutOfRangeElementThenDivisionKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeElementThenDivisionKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeElementThenDivisionKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ThrowOrderDifferentialKernels.OutOfRangeElementThenDivisionKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -4175,7 +4167,7 @@ __gsharp_array_at(__gsharp_id_0_o, __gsharp_add_i32(__gsharp_id_1_k,2), 51710843
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_OutOfRangeElementThenAssignedCallKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__ThrowOrderDifferentialKernels__OutOfRangeElementThenAssignedCallKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerOutOfRangeElementThenAssignedCallKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeElementThenAssignedCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.s_errorSites);
+public static void WarmupFunctionPointerOutOfRangeElementThenAssignedCallKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeElementThenAssignedCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -4192,7 +4184,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeElementThenAssignedCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeElementThenAssignedCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ThrowOrderDifferentialKernels.OutOfRangeElementThenAssignedCallKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -4253,20 +4245,12 @@ if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.In
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchOutOfRangeElementThenAssignedCallKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, global::System.Int32 k, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (o.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("o", o.Length, "The array length must not be negative.");
-}
-if (o.Data == global::System.IntPtr.Zero && o.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "o");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(o, "o");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "ThrowOrderDifferentialKernels.OutOfRangeElementThenAssignedCallKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("ThrowOrderDifferentialKernels.OutOfRangeElementThenAssignedCallKernel", "LaunchOutOfRangeElementThenAssignedCallKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutOfRangeElementThenAssignedCallKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ThrowOrderDifferentialKernels.OutOfRangeElementThenAssignedCallKernel", "LaunchOutOfRangeElementThenAssignedCallKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutOfRangeElementThenAssignedCallKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeElementThenAssignedCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeElementThenAssignedCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ThrowOrderDifferentialKernels.OutOfRangeElementThenAssignedCallKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -4309,7 +4293,7 @@ return __gsharp_seq_0 = (int)__gsharp_add_i32(__gsharp_seq_1,__gsharp_seq_2);
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_OutOfRangeElementThenCompoundCallKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__ThrowOrderDifferentialKernels__OutOfRangeElementThenCompoundCallKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerOutOfRangeElementThenCompoundCallKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeElementThenCompoundCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.s_errorSites);
+public static void WarmupFunctionPointerOutOfRangeElementThenCompoundCallKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeElementThenCompoundCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -4326,7 +4310,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeElementThenCompoundCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeElementThenCompoundCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ThrowOrderDifferentialKernels.OutOfRangeElementThenCompoundCallKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -4387,20 +4371,12 @@ if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.In
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchOutOfRangeElementThenCompoundCallKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, global::System.Int32 k, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (o.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("o", o.Length, "The array length must not be negative.");
-}
-if (o.Data == global::System.IntPtr.Zero && o.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "o");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(o, "o");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "ThrowOrderDifferentialKernels.OutOfRangeElementThenCompoundCallKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("ThrowOrderDifferentialKernels.OutOfRangeElementThenCompoundCallKernel", "LaunchOutOfRangeElementThenCompoundCallKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutOfRangeElementThenCompoundCallKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ThrowOrderDifferentialKernels.OutOfRangeElementThenCompoundCallKernel", "LaunchOutOfRangeElementThenCompoundCallKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutOfRangeElementThenCompoundCallKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeElementThenCompoundCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeElementThenCompoundCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ThrowOrderDifferentialKernels.OutOfRangeElementThenCompoundCallKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -4446,7 +4422,7 @@ __gsharp_array_at(__gsharp_id_0_o, 0, 1842546337u)=__gsharp_id_2_x;
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_OutOfRangeDeconstructionThenCallKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__ThrowOrderDifferentialKernels__OutOfRangeDeconstructionThenCallKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerOutOfRangeDeconstructionThenCallKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeDeconstructionThenCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.s_errorSites);
+public static void WarmupFunctionPointerOutOfRangeDeconstructionThenCallKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeDeconstructionThenCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -4463,7 +4439,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeDeconstructionThenCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeDeconstructionThenCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ThrowOrderDifferentialKernels.OutOfRangeDeconstructionThenCallKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -4524,20 +4500,12 @@ if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.In
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchOutOfRangeDeconstructionThenCallKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, global::System.Int32 k, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (o.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("o", o.Length, "The array length must not be negative.");
-}
-if (o.Data == global::System.IntPtr.Zero && o.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "o");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(o, "o");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "ThrowOrderDifferentialKernels.OutOfRangeDeconstructionThenCallKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("ThrowOrderDifferentialKernels.OutOfRangeDeconstructionThenCallKernel", "LaunchOutOfRangeDeconstructionThenCallKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutOfRangeDeconstructionThenCallKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ThrowOrderDifferentialKernels.OutOfRangeDeconstructionThenCallKernel", "LaunchOutOfRangeDeconstructionThenCallKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutOfRangeDeconstructionThenCallKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeDeconstructionThenCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeDeconstructionThenCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ThrowOrderDifferentialKernels.OutOfRangeDeconstructionThenCallKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -4582,7 +4550,7 @@ __gsharp_array_at(__gsharp_id_0_o, 0, 1982870849u)=__gsharp_id_2_x;
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_OutOfRangeDeconstructionThenDivisionKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__ThrowOrderDifferentialKernels__OutOfRangeDeconstructionThenDivisionKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerOutOfRangeDeconstructionThenDivisionKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeDeconstructionThenDivisionKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.s_errorSites);
+public static void WarmupFunctionPointerOutOfRangeDeconstructionThenDivisionKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeDeconstructionThenDivisionKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -4599,7 +4567,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeDeconstructionThenDivisionKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeDeconstructionThenDivisionKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ThrowOrderDifferentialKernels.OutOfRangeDeconstructionThenDivisionKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -4660,20 +4628,12 @@ if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.In
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchOutOfRangeDeconstructionThenDivisionKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, global::System.Int32 k, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (o.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("o", o.Length, "The array length must not be negative.");
-}
-if (o.Data == global::System.IntPtr.Zero && o.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "o");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(o, "o");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "ThrowOrderDifferentialKernels.OutOfRangeDeconstructionThenDivisionKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("ThrowOrderDifferentialKernels.OutOfRangeDeconstructionThenDivisionKernel", "LaunchOutOfRangeDeconstructionThenDivisionKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutOfRangeDeconstructionThenDivisionKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ThrowOrderDifferentialKernels.OutOfRangeDeconstructionThenDivisionKernel", "LaunchOutOfRangeDeconstructionThenDivisionKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutOfRangeDeconstructionThenDivisionKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeDeconstructionThenDivisionKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_hfunc_OutOfRangeDeconstructionThenDivisionKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ThrowOrderDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ThrowOrderDifferentialKernels.OutOfRangeDeconstructionThenDivisionKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
