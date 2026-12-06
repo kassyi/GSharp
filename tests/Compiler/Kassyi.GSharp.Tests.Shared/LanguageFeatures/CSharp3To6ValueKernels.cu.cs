@@ -90,9 +90,9 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
         public static int ImplicitArrays(int t)
         {
             var arr = new[] { t, -t, int.MinValue, 0 };
-            int r = arr[0] + arr[1] + arr[2] + arr.Length;
-            var mixed = new[] { 1, 2.5, (double)t };
-            return r + (int)(mixed[0] + mixed[1] * 10 + mixed[2]);
+            int r = (arr[0] * 3) + arr[1] + arr[2] + arr.Length;
+            var mixed = new[] { 16777217, 2.5, (double)t };
+            return r + (int)((mixed[0] - 16777216) + (mixed[1] * 10) + mixed[2]);
         }
 
         [GpuKernel]
@@ -102,8 +102,8 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
             o[t] = ImplicitArrays(t);
             Gpu.SyncThreads();
             var arr = new[] { t, -t, int.MinValue, 0 };
-            var mixed = new[] { 1, 2.5, (double)t };
-            o[t + 32] = arr[0] + arr[1] + arr[2] + arr.Length + (int)(mixed[0] + mixed[1] * 10 + mixed[2]);
+            var mixed = new[] { 16777217, 2.5, (double)t };
+            o[t + 32] = (arr[0] * 3) + arr[1] + arr[2] + arr.Length + (int)((mixed[0] - 16777216) + (mixed[1] * 10) + mixed[2]);
         }
 
         [GpuDeviceFunction]

@@ -12,6 +12,14 @@ public class CSharp3To6ValueTests : SpanKernelPathTestBase
 {
     private const int ThreadCount = 32;
 
+    // An output slot that a kernel never writes must not look like an expected value
+    private static int[] Sentinel(int length)
+    {
+        var result = new int[length];
+        Array.Fill(result, int.MaxValue);
+        return result;
+    }
+
     private static int[] Slots(int count, Func<int, int, int> value)
     {
         var result = new int[ThreadCount * count];
@@ -33,7 +41,7 @@ public class CSharp3To6ValueTests : SpanKernelPathTestBase
     [Scenario(TestScenario.HappyPath)]
     public void ImplicitLocal_TypedInitializersAcrossBarrier_MatchesHostResult(bool managed)
     {
-        var output = new int[ThreadCount * 2];
+        var output = Sentinel(ThreadCount * 2);
         var expected = Slots(2, (_, t) => CSharp3To6ValueKernels.ImplicitLocals(t));
 
         Run(managed, () => CSharp3To6ValueKernels.LaunchImplicitLocalKernel(output, blockDimX: ThreadCount));
@@ -48,7 +56,7 @@ public class CSharp3To6ValueTests : SpanKernelPathTestBase
     [Scenario(TestScenario.HappyPath)]
     public void ImplicitArray_IntAndBestCommonType_MatchesHostResult(bool managed)
     {
-        var output = new int[ThreadCount * 2];
+        var output = Sentinel(ThreadCount * 2);
         var expected = Slots(2, (_, t) => CSharp3To6ValueKernels.ImplicitArrays(t));
 
         Run(managed, () => CSharp3To6ValueKernels.LaunchImplicitArrayKernel(output, blockDimX: ThreadCount));
@@ -63,7 +71,7 @@ public class CSharp3To6ValueTests : SpanKernelPathTestBase
     [Scenario(TestScenario.HappyPath)]
     public void ObjectInitializer_PropertySetters_RunTheComputedSetter(bool managed)
     {
-        var output = new int[ThreadCount * 2];
+        var output = Sentinel(ThreadCount * 2);
         var expected = Slots(2, (_, t) => CSharp3To6ValueKernels.SetterInitializer(t));
 
         // The setter of B doubles the value: A = t, B = (t + 1) * 2
@@ -81,7 +89,7 @@ public class CSharp3To6ValueTests : SpanKernelPathTestBase
     [Scenario(TestScenario.HappyPath)]
     public void CollectionInitializer_ExtensionAddOnACopy_KeepsTheOriginalSum(bool managed)
     {
-        var output = new int[ThreadCount * 2];
+        var output = Sentinel(ThreadCount * 2);
         var expected = Slots(2, (_, t) => CSharp3To6ValueKernels.ByValueAdd(t));
 
         // C# adds to a copy of the struct, so Sum stays 0
@@ -99,7 +107,7 @@ public class CSharp3To6ValueTests : SpanKernelPathTestBase
     [Scenario(TestScenario.HappyPath)]
     public void Lambda_ExpressionStatementCapturingAndDelegates_MatchHostResult(bool managed)
     {
-        var output = new int[ThreadCount * 6];
+        var output = Sentinel(ThreadCount * 6);
         var expected = Slots(6, (slot, t) => slot switch
         {
             0 => CSharp3To6ValueKernels.ExpressionLambda(t),
@@ -125,7 +133,7 @@ public class CSharp3To6ValueTests : SpanKernelPathTestBase
     [Scenario(TestScenario.HappyPath)]
     public void Lambda_CreatedBeforeABarrierAndCalledAfter_MatchesHostResult(bool managed)
     {
-        var output = new int[ThreadCount * 3];
+        var output = Sentinel(ThreadCount * 3);
         var expected = Slots(3, (slot, t) => slot switch
         {
             0 => t + 101,
@@ -145,7 +153,7 @@ public class CSharp3To6ValueTests : SpanKernelPathTestBase
     [Scenario(TestScenario.HappyPath)]
     public void ExtensionMethod_IntStructAndStructCopy_MatchHostResult(bool managed)
     {
-        var output = new int[ThreadCount * 4];
+        var output = Sentinel(ThreadCount * 4);
         var expected = Slots(4, (slot, t) => slot switch
         {
             0 => CSharp3To6ValueKernels.ExtensionOnInt(t),

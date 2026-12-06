@@ -120,7 +120,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
         public static int GetterOnlyProperty(int t)
         {
             var s = new GetterOnlyPair(t, -t * 1000000000L);
-            return s.A + (int)(s.B / 1000000000L);
+            return (s.A * 3) + (int)(s.B / 1000000000L);
         }
 
         // default(T) runs no initializer of an auto-property
@@ -131,6 +131,14 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
             return d.A * 100 + d.B + t;
         }
 
+        // The constructor runs the initializers of the auto-properties, then adds t
+        [GpuDeviceFunction]
+        public static int InitializersRun(int t)
+        {
+            var n = new InitializedProperties(t);
+            return (n.A * 100) + n.B;
+        }
+
         [GpuKernel]
         public static void AutoPropertyKernel(int[] o)
         {
@@ -138,15 +146,18 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
             o[t] = PrivateSetProperty(t);
             o[t + 32] = GetterOnlyProperty(t);
             o[t + 64] = DefaultSkipsInitializers(t);
+            o[t + 192] = InitializersRun(t);
             var s = new PrivateSetCounter();
             s.A = t;
             s.SetB(t * 5L);
             var g = new GetterOnlyPair(t, -t * 1000000000L);
             InitializedProperties d = default;
+            var n = new InitializedProperties(t);
             Gpu.SyncThreads();
             o[t + 96] = s.A + (int)s.B;
-            o[t + 128] = g.A + (int)(g.B / 1000000000L);
+            o[t + 128] = (g.A * 3) + (int)(g.B / 1000000000L);
             o[t + 160] = d.A * 100 + d.B + t;
+            o[t + 224] = (n.A * 100) + n.B;
         }
 
         // The properties are the fields of the struct in the kernel parameter, read and written back
@@ -159,7 +170,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
             pairs[t] = s;
             var g = fixedPairs[t];
             o[t] = s.A * 100 + s.B;
-            o[t + 32] = g.A + (int)(g.B / 1000000000L);
+            o[t + 32] = (g.A * 3) + (int)(g.B / 1000000000L);
         }
 
         // ---- C# 4: named and optional arguments ----
@@ -216,12 +227,17 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
         public static void OptionalArgumentKernel(int[] o)
         {
             int t = ThreadIndex.X;
-            o[t] = OptionalNegativeInt(t) + OptionalNegativeInt(t, 2);
-            o[t + 32] = OptionalNegativeZero(t) + OptionalNegativeZero(t, 0.0);
-            o[t + 64] = OptionalFloat(t) + OptionalFloat(t, 2.5f);
+            o[t] = OptionalNegativeInt(t);
+            o[t + 32] = OptionalNegativeInt(t, 2);
+            o[t + 64] = OptionalNegativeZero(t);
+            o[t + 96] = OptionalNegativeZero(t, 0.0);
+            o[t + 128] = OptionalFloat(t);
+            o[t + 160] = OptionalFloat(t, 2.5f);
             Gpu.SyncThreads();
-            o[t + 96] = OptionalBoolAndChar(t) + OptionalBoolAndChar(t, false, 'a');
-            o[t + 128] = OptionalNullable(t) + OptionalNullable(t, 4);
+            o[t + 192] = OptionalBoolAndChar(t);
+            o[t + 224] = OptionalBoolAndChar(t, false, 'a');
+            o[t + 256] = OptionalNullable(t);
+            o[t + 288] = OptionalNullable(t, 4);
         }
 
         // Defaults of a kernel are filled in by the launcher
@@ -240,12 +256,22 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
         }
 
         [GpuKernel]
-        public static void VarianceStructKernel(int[] o)
+        public static void VariantInterfaceKernel(int[] o)
         {
             int t = ThreadIndex.X;
             var p = new IntProducer { V = t };
             Gpu.SyncThreads();
             o[t] = p.Get() + ProducerValue(t);
+        }
+
+        [GpuDeviceFunction]
+        public static int StringDefaultValues(int t, string s = "abc", string? z = null) => t + (s.Length * 10) + (z is null ? 1000 : z.Length);
+
+        [GpuKernel]
+        public static void StringDefaultKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = StringDefaultValues(t) + StringDefaultValues(t, "hello", "xy");
         }
 
         // ---- C# 5: caller information ----

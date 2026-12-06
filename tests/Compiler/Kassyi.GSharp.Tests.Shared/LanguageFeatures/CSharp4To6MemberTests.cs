@@ -13,6 +13,14 @@ public class CSharp4To6MemberTests : SpanKernelPathTestBase
     private const int ThreadCount = 32;
     private const int DataLength = 5;
 
+    // An output slot that a kernel never writes must not look like an expected value
+    private static int[] Sentinel(int length)
+    {
+        var result = new int[length];
+        Array.Fill(result, int.MaxValue);
+        return result;
+    }
+
     private static int[] Slots(int count, Func<int, int, int> value)
     {
         var result = new int[ThreadCount * count];
@@ -34,16 +42,18 @@ public class CSharp4To6MemberTests : SpanKernelPathTestBase
     [Scenario(TestScenario.HappyPath)]
     public void AutoProperty_PrivateSetGetterOnlyAndDefault_MatchHostResult(bool managed)
     {
-        var output = new int[ThreadCount * 6];
-        var expected = Slots(6, (slot, t) => (slot % 3) switch
+        var output = Sentinel(ThreadCount * 8);
+        var expected = Slots(8, (slot, t) => slot switch
         {
-            0 => CSharp4To6MemberKernels.PrivateSetProperty(t),
-            1 => CSharp4To6MemberKernels.GetterOnlyProperty(t),
-            _ => CSharp4To6MemberKernels.DefaultSkipsInitializers(t),
+            0 or 3 => CSharp4To6MemberKernels.PrivateSetProperty(t),
+            1 or 4 => CSharp4To6MemberKernels.GetterOnlyProperty(t),
+            2 or 5 => CSharp4To6MemberKernels.DefaultSkipsInitializers(t),
+            _ => CSharp4To6MemberKernels.InitializersRun(t),
         });
 
-        // default(T) runs no initializer, so A and B stay 0
+        // default(T) runs no initializer, so A and B stay 0; the constructor runs them: A = 5 + t, B = 7
         Assert.Equal(5, expected[(2 * ThreadCount) + 5]);
+        Assert.Equal(((5 + 5) * 100) + 7, expected[(6 * ThreadCount) + 5]);
 
         Run(managed, () => CSharp4To6MemberKernels.LaunchAutoPropertyKernel(output, blockDimX: ThreadCount));
 
@@ -60,7 +70,7 @@ public class CSharp4To6MemberTests : SpanKernelPathTestBase
         var pairs = new AutoPropertyPair[ThreadCount];
         var expectedPairs = new AutoPropertyPair[ThreadCount];
         var fixedPairs = new GetterOnlyPair[ThreadCount];
-        var output = new int[ThreadCount * 2];
+        var output = Sentinel(ThreadCount * 2);
         var expected = new int[ThreadCount * 2];
         for (int t = 0; t < ThreadCount; t++)
         {
@@ -68,7 +78,7 @@ public class CSharp4To6MemberTests : SpanKernelPathTestBase
             expectedPairs[t] = new AutoPropertyPair { A = t - 16, B = t - 15 };
             fixedPairs[t] = new GetterOnlyPair(t, -t * 1000000000L);
             expected[t] = ((t - 16) * 100) + (t - 15);
-            expected[t + 32] = fixedPairs[t].A + (int)(fixedPairs[t].B / 1000000000L);
+            expected[t + 32] = (fixedPairs[t].A * 3) + (int)(fixedPairs[t].B / 1000000000L);
         }
 
         Run(managed, () => CSharp4To6MemberKernels.LaunchAutoPropertyArrayKernel(pairs, fixedPairs, output, blockDimX: ThreadCount));
@@ -84,7 +94,7 @@ public class CSharp4To6MemberTests : SpanKernelPathTestBase
     [Scenario(TestScenario.HappyPath)]
     public void NamedArgument_ReorderedOmittedAndWrittenOrder_MatchHostResult(bool managed)
     {
-        var output = new int[ThreadCount * 3];
+        var output = Sentinel(ThreadCount * 3);
         var expected = Slots(3, (slot, t) => slot switch
         {
             0 => CSharp4To6MemberKernels.NamedArguments(t),
@@ -106,18 +116,25 @@ public class CSharp4To6MemberTests : SpanKernelPathTestBase
     [Scenario(TestScenario.Boundary)]
     public void OptionalArgument_NegativeNegativeZeroFloatBoolCharAndNullable_MatchHostResult(bool managed)
     {
-        var output = new int[ThreadCount * 5];
-        var expected = Slots(5, (slot, t) => slot switch
+        // The omitted default and the explicit argument are separate slots, so exchanging them is seen
+        var output = Sentinel(ThreadCount * 10);
+        var expected = Slots(10, (slot, t) => slot switch
         {
-            0 => CSharp4To6MemberKernels.OptionalNegativeInt(t) + CSharp4To6MemberKernels.OptionalNegativeInt(t, 2),
-            1 => CSharp4To6MemberKernels.OptionalNegativeZero(t) + CSharp4To6MemberKernels.OptionalNegativeZero(t, 0.0),
-            2 => CSharp4To6MemberKernels.OptionalFloat(t) + CSharp4To6MemberKernels.OptionalFloat(t, 2.5f),
-            3 => CSharp4To6MemberKernels.OptionalBoolAndChar(t) + CSharp4To6MemberKernels.OptionalBoolAndChar(t, false, 'a'),
-            _ => CSharp4To6MemberKernels.OptionalNullable(t) + CSharp4To6MemberKernels.OptionalNullable(t, 4),
+            0 => CSharp4To6MemberKernels.OptionalNegativeInt(t),
+            1 => CSharp4To6MemberKernels.OptionalNegativeInt(t, 2),
+            2 => CSharp4To6MemberKernels.OptionalNegativeZero(t),
+            3 => CSharp4To6MemberKernels.OptionalNegativeZero(t, 0.0),
+            4 => CSharp4To6MemberKernels.OptionalFloat(t),
+            5 => CSharp4To6MemberKernels.OptionalFloat(t, 2.5f),
+            6 => CSharp4To6MemberKernels.OptionalBoolAndChar(t),
+            7 => CSharp4To6MemberKernels.OptionalBoolAndChar(t, false, 'a'),
+            8 => CSharp4To6MemberKernels.OptionalNullable(t),
+            _ => CSharp4To6MemberKernels.OptionalNullable(t, 4),
         });
 
         // t = 0: the default -0.0 keeps its sign (1 / d is negative, +1000), the explicit 0.0 does not
-        Assert.Equal(1000, expected[ThreadCount]);
+        Assert.Equal(1000, expected[2 * ThreadCount]);
+        Assert.Equal(0, expected[3 * ThreadCount]);
 
         Run(managed, () => CSharp4To6MemberKernels.LaunchOptionalArgumentKernel(output, blockDimX: ThreadCount));
 
@@ -131,8 +148,8 @@ public class CSharp4To6MemberTests : SpanKernelPathTestBase
     [Scenario(TestScenario.HappyPath)]
     public void OptionalKernelParameter_DefaultsAndNamedArguments_MatchHostResult(bool managed)
     {
-        var withDefaults = new int[ThreadCount];
-        var withNamed = new int[ThreadCount];
+        var withDefaults = Sentinel(ThreadCount);
+        var withNamed = Sentinel(ThreadCount);
         var expectedDefaults = new int[ThreadCount];
         var expectedNamed = new int[ThreadCount];
         for (int t = 0; t < ThreadCount; t++)
@@ -153,12 +170,12 @@ public class CSharp4To6MemberTests : SpanKernelPathTestBase
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Syntax)]
     [Scenario(TestScenario.HappyPath)]
-    public void Variance_StructImplementingAVariantInterface_MatchesHostResult(bool managed)
+    public void VariantInterface_StructCallsItsOwnMethod_MatchesHostResult(bool managed)
     {
-        var output = new int[ThreadCount];
+        var output = Sentinel(ThreadCount);
         var expected = Slots(1, (_, t) => 2 * t);
 
-        Run(managed, () => CSharp4To6MemberKernels.LaunchVarianceStructKernel(output, blockDimX: ThreadCount));
+        Run(managed, () => CSharp4To6MemberKernels.LaunchVariantInterfaceKernel(output, blockDimX: ThreadCount));
 
         Assert.Equal(expected, output);
     }
@@ -170,7 +187,7 @@ public class CSharp4To6MemberTests : SpanKernelPathTestBase
     [Scenario(TestScenario.HappyPath)]
     public void CallerInfo_MemberNameAndFilePath_MatchHostResult(bool managed)
     {
-        var output = new int[ThreadCount * 2];
+        var output = Sentinel(ThreadCount * 2);
         var expected = Slots(2, (slot, t) => slot == 0
             ? CSharp4To6MemberKernels.MemberNameOfCaller(t)
             : CSharp4To6MemberKernels.FilePathOfCaller(t));
@@ -187,7 +204,7 @@ public class CSharp4To6MemberTests : SpanKernelPathTestBase
     [Scenario(TestScenario.HappyPath)]
     public void StringConstant_NameofArgumentAndInterpolationWithoutHoles_MatchHostResult(bool managed)
     {
-        var output = new int[ThreadCount * 2];
+        var output = Sentinel(ThreadCount * 2);
         var expected = Slots(2, (slot, t) => slot == 0 ? nameof(CSharp4To6MemberKernels).Length + t : 3 + t);
 
         Run(managed, () => CSharp4To6MemberKernels.LaunchStringConstantKernel(output, blockDimX: ThreadCount));
@@ -202,7 +219,7 @@ public class CSharp4To6MemberTests : SpanKernelPathTestBase
     [Scenario(TestScenario.HappyPath)]
     public void UsingStatic_StaticClassConstantAndEnumMembers_MatchHostResult(bool managed)
     {
-        var output = new int[ThreadCount * 2];
+        var output = Sentinel(ThreadCount * 2);
         var expected = Slots(2, (slot, t) => slot == 0
             ? CSharp4To6MemberKernels.UsingStaticMembers(t)
             : (3 * (t - 16)) + 10 + (int)UsingStaticShade.Dark);
@@ -219,7 +236,7 @@ public class CSharp4To6MemberTests : SpanKernelPathTestBase
     [Scenario(TestScenario.HappyPath)]
     public void ExpressionBodiedMember_MethodVoidPropertyAndStatic_MatchHostResult(bool managed)
     {
-        var output = new int[ThreadCount * 3];
+        var output = Sentinel(ThreadCount * 3);
         var expected = Slots(3, (slot, t) => slot switch
         {
             0 => t + 2 + 3,
@@ -245,10 +262,10 @@ public class CSharp4To6MemberTests : SpanKernelPathTestBase
             data[i] = (i - 2) * 2;
         }
 
-        var nullIndex = new int[ThreadCount];
-        var nonNullIndex = new int[ThreadCount];
-        var nullLength = new int[ThreadCount];
-        var nonNullLength = new int[ThreadCount];
+        var nullIndex = Sentinel(ThreadCount);
+        var nonNullIndex = Sentinel(ThreadCount);
+        var nullLength = Sentinel(ThreadCount);
+        var nonNullLength = Sentinel(ThreadCount);
         var expectedNull = new int[ThreadCount];
         var expectedNonNullIndex = new int[ThreadCount];
         var expectedNullLength = new int[ThreadCount];
@@ -271,5 +288,23 @@ public class CSharp4To6MemberTests : SpanKernelPathTestBase
         Assert.Equal(expectedNonNullIndex.AsSpan(0, data.Length).ToArray(), nonNullIndex.AsSpan(0, data.Length).ToArray());
         Assert.Equal(expectedNullLength, nullLength);
         Assert.Equal(expectedNonNullLength, nonNullLength);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void StringDefault_LiteralAndNullDefaults_MatchHostResult(bool managed)
+    {
+        var output = Sentinel(ThreadCount);
+        var expected = Slots(1, (_, t) => CSharp4To6MemberKernels.StringDefaultValues(t) + CSharp4To6MemberKernels.StringDefaultValues(t, "hello", "xy"));
+
+        // The omitted defaults are "abc" (length 3) and null (+1000)
+        Assert.Equal((0 + 30 + 1000) + (0 + 50 + 2), expected[0]);
+
+        Run(managed, () => CSharp4To6MemberKernels.LaunchStringDefaultKernel(output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
     }
 }

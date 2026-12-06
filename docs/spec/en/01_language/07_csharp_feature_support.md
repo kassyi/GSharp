@@ -31,7 +31,7 @@ Not listed yet.
 
 ## C# 3 to 6
 
-Each row was run in a device function, inline in a kernel, and with a `Gpu.SyncThreads()` between the declaration and the use of its state, on the managed path, the native CPU path and CUDA. An array or a lambda that is kept across a barrier is a separate limit; see its row.
+Each form that can run was run in a device function, inline in a kernel, and with a `Gpu.SyncThreads()` between the declaration and the use of its state, on the managed path, the native CPU path and CUDA; each form that the compiler rejects was compiled to see its diagnostic. A local array kept across a barrier is a separate limit; see its row.
 
 | Feature | C# | Status |
 | :--- | :--- | :--- |
@@ -58,7 +58,7 @@ Each row was run in a device function, inline in a kernel, and with a `Gpu.SyncT
 | `f.Invoke(x)` on a delegate local | 3 | Broken: build fails, no diagnostic (#2485) |
 | `Func<Derived>` converted to `Func<Base>` (variance conversion of class type arguments) | 4 | Broken: native CPU build fails, no diagnostic (#2493) |
 | Lambda converted to an expression tree (`Expression<Func<int, int>>`) | 3 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - an expression tree is a heap graph |
-| Extension method on `int`, on a struct (the method changes its copy), on an array | 3 | Supported (an array kept across a barrier: see the implicitly typed array row) |
+| Extension method on `int`, on a struct (the method changes its copy), on an array | 3 | Supported (an array kept across a barrier: see the row on an `int[]` kept across a barrier) |
 | Generic extension method (`Id<T>(this T x)`) | 3 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) |
 | Query expression (`from .. where .. select ..`) | 3 | Not supported: [GSH0008](../03_bcl_api/diagnostics/GSH0008.md) - `System.Linq` is outside the tenets of G# |
 | Auto-implemented property on a struct (`get; set;`, `private set`), also in a struct that is a kernel parameter | 3 | Supported |
@@ -68,17 +68,16 @@ Each row was run in a device function, inline in a kernel, and with a `Gpu.SyncT
 | Optional parameter with a literal default: negative `int`, `-0.0` (the sign is kept), `float`, `bool`, `char`, `int? = null`; also on a `[GpuKernel]`, with named arguments at the launcher | 4 | Supported |
 | Optional parameter whose default is an enum member, `long.MinValue`, a constant expression (`K * 2`) or `new T()` | 4 | Broken: build fails, no diagnostic (#2487) |
 | Optional parameter of a struct type with `= default` or `= default(T)` | 4 | Broken: internal compiler error GSH0048 (#2487) |
-| Optional `string` parameter with a default value | 4 | Not supported yet: [GSH0002](../03_bcl_api/diagnostics/GSH0002.md) (#2510) |
-| Struct implementing a variant generic interface (`IProducer<out T>`) | 4 | Supported |
+| Optional `string` parameter of a device function with a literal or `null` default | 4 | Supported |
+| Struct that implements a generic interface declared with `out T`; its method is called directly on the struct | 4 | Supported |
 | COM interop forms (omitted `ref`, indexed properties, embedded interop types) | 4 | Not applicable: a COM call cannot be made from device code |
 | `async` kernel, `async` device function, `await` | 5 | Not supported: [GSH0046](../03_bcl_api/diagnostics/GSH0046.md) - a kernel is not a resumable host task (in a device function the parts are reported as GSH0004, GSH0003, GSH0109 and GSH0065) |
 | `[CallerLineNumber]`, `[CallerMemberName]`, `[CallerFilePath]` parameters | 5 | Supported |
 | `nameof(...)`, also passed as a string argument to a device function | 6 | Supported |
 | Interpolated string without holes (`$"abc"`) | 6 | Supported |
 | Interpolated string with a hole (`$"v{t}"`) | 6 | Not supported: [GSH0002](../03_bcl_api/diagnostics/GSH0002.md) - each one creates a new string |
-| `?.` and `?[]` on an array, on a kernel array parameter that is null or not, and on a `Nullable<struct>` field or property | 6 | Supported (a local array kept across a barrier: see the implicitly typed array row) |
-| `a?[i] = v` and `a?[i] += v` on a local array | 6 | Supported (an array kept across a barrier: see the next row) |
-| `int[]` from a collection expression (or `new[]`) kept across a barrier: `?.`, `?[]`, extension receiver | 6, 12 | Broken: every thread reads one value on the native CPU path, no diagnostic (#2481) |
+| `?.` and `?[]` on an array, on a kernel array parameter that is null or not, and on a `Nullable<struct>` field or property | 6 | Supported (a local array kept across a barrier: see the row on an `int[]` kept across a barrier) |
+| `int[]` from a collection expression (or `new[]`) kept across a barrier: `?.`, `?[]`, extension receiver, `a?[i] = v` | 6, 12 | Broken: every thread reads one value on the native CPU path, no diagnostic (#2481) |
 | `?.` call of an instance method on a `Nullable<struct>` | 6 | Broken: build fails, no diagnostic (#2486) |
 | `?.` method call on `int?` (`x?.GetHashCode()`) | 6 | Not supported yet: [GSH0109](../03_bcl_api/diagnostics/GSH0109.md) (#2522) |
 | `f?.Invoke(x)` on a delegate local | 6 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2521) |
