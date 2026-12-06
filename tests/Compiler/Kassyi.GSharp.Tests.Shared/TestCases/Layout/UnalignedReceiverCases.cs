@@ -1,0 +1,125 @@
+using System;
+using System.Diagnostics.CodeAnalysis;
+using System.Runtime.InteropServices;
+
+namespace Kassyi.GSharp.Tests.Shared.TestCases.Layout;
+
+// The receivers and arguments that UnalignedReceiver plans: each statement of Calls is one call, named by the comment
+// above it
+public struct UnalignedCaseInner
+{
+    public int X;
+
+    public int Twice => X * 2;
+
+    public int Counted
+    {
+        get
+        {
+            X += 1;
+            return X;
+        }
+    }
+
+    public int Scaled
+    {
+        get => X * 3;
+        set => X = value / 3;
+    }
+
+    public int[] Items
+    {
+        get => [];
+        set => X = value.Length;
+    }
+
+    public void Bump() => X += 1;
+
+    public void TakeArray(int[] values) => X += values[0];
+
+    public void TakeSpan(Span<int> values) => X += values[0];
+
+    public void TakeIn(in UnalignedCaseInner other) => X += other.X;
+
+    public void TakeRef(ref int value) => X += value++;
+
+    [UnscopedRef]
+    public ref int Field() => ref X;
+}
+
+public struct UnalignedCaseHolder
+{
+    public int[] Items;
+    public int Count;
+
+    public void Bump() => Count += 1;
+
+    public int Length => Items.Length;
+}
+
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public struct UnalignedCasePacked
+{
+    public byte A;
+    public UnalignedCaseInner Inner;
+    public UnalignedCaseHolder Holder;
+}
+
+[StructLayout(LayoutKind.Sequential, Pack = 4)]
+public struct UnalignedCaseAligned
+{
+    public byte A;
+    public UnalignedCaseInner Inner;
+}
+
+public static class UnalignedReceiverCalls
+{
+    public static void Calls(UnalignedCasePacked[] d, UnalignedCaseAligned[] a, int[] values, Span<int> span,
+        ref UnalignedCasePacked byRef)
+    {
+        var local = d[0];
+        var other = d[1].Inner;
+        var count = 3;
+
+        // ElementBump
+        d[0].Inner.Bump();
+        // AlignedBump
+        a[0].Inner.Bump();
+        // ElementArray
+        d[0].Inner.TakeArray(values);
+        // LocalArray
+        local.Inner.TakeArray(values);
+        // LocalSpan
+        local.Inner.TakeSpan(span);
+        // ElementInLocal
+        d[0].Inner.TakeIn(in other);
+        // ElementInElement
+        d[0].Inner.TakeIn(in d[1].Inner);
+        // LocalRefSameLocal
+        local.Inner.TakeRef(ref local.Inner.X);
+        // LocalRefOtherLocal
+        local.Inner.TakeRef(ref count);
+        // ElementRefLocal
+        d[0].Inner.TakeRef(ref count);
+        // ReferenceRefElement
+        byRef.Inner.TakeRef(ref d[0].Inner.X);
+        // ElementRefReturn
+        _ = d[0].Inner.Field();
+        // ElementHolderBump
+        d[0].Holder.Bump();
+        // LocalHolderBump
+        local.Holder.Bump();
+        // ElementConstGetter
+        _ = d[0].Inner.Twice;
+        // ElementHolderConstGetter
+        _ = d[0].Holder.Length;
+        // ElementMutatingGetter
+        _ = d[0].Inner.Counted;
+        // ElementSetter
+        d[0].Inner.Scaled = 30;
+        // ElementArraySetter
+        d[0].Inner.Items = values;
+        // LocalArraySetter
+        local.Inner.Items = values;
+    }
+}

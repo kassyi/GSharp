@@ -1,0 +1,372 @@
+using System.Runtime.InteropServices;
+using Kassyi.GSharp.Core;
+
+namespace Kassyi.GSharp.Tests.Shared.Layout;
+
+// A 4-byte aligned struct whose members are called on it while it lies at an offset that its alignment does not divide
+public partial struct UnalignedInner
+{
+    public int X;
+    public int Y;
+
+    // A getter that writes nothing: a const member function
+    public int Twice => X * 2;
+
+    public int Scaled
+    {
+        get => X * 3;
+        set => X = value / 3;
+    }
+
+    // A getter that changes its receiver
+    public int Counted
+    {
+        get
+        {
+            Y += 1;
+            return X;
+        }
+    }
+
+    public UnalignedPair Pair => new UnalignedPair { A = X, B = Y };
+
+    [GpuDeviceFunction]
+    public void Bump()
+    {
+        X += 1;
+    }
+
+    [GpuDeviceFunction]
+    public int Plus(int k) => X + k;
+
+    [GpuDeviceFunction]
+    public int BumpGet()
+    {
+        X += 1;
+        return X;
+    }
+
+    [GpuDeviceFunction]
+    public readonly int ReadSum() => X + Y;
+
+    // An in parameter that reaches a local of the caller, never the receiver's array
+    [GpuDeviceFunction]
+    public void Absorb(in UnalignedInner other)
+    {
+        X += other.X;
+    }
+
+    // An array, which reaches the receiver only when the receiver is not a local
+    [GpuDeviceFunction]
+    public int AddFirst(int[] values)
+    {
+        X += values[0];
+        return X;
+    }
+
+    // An array that may hold the receiver itself: C# sees the receiver's own change through it
+    [GpuDeviceFunction]
+    public int BumpAndReadThrough(UnalignedOuter[] data)
+    {
+        X += 1;
+        return data[0].Inner.X;
+    }
+}
+
+public struct UnalignedPair
+{
+    public int A;
+    public int B;
+
+    public int Sum => A + B;
+}
+
+// UnalignedInner at offset 1
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public partial struct UnalignedOuter
+{
+    public byte A;
+    public UnalignedInner Inner;
+
+    // Calls on its own unaligned member, by the bare name and through this
+    [GpuDeviceFunction]
+    public void BumpOwn()
+    {
+        Inner.Bump();
+        this.Inner.Bump();
+    }
+
+    public int OwnTwice => Inner.Twice;
+}
+
+// A packed struct inside a packed struct: UnalignedInner at offset 1 of UnalignedMiddle, which is at offset 1
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public struct UnalignedMiddle
+{
+    public byte B;
+    public UnalignedInner Inner;
+}
+
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public struct UnalignedNested
+{
+    public byte A;
+    public UnalignedMiddle Middle;
+}
+
+// An aligned struct whose member is aligned in it, at offset 1 of a packed struct: the member is unaligned as a whole
+public struct UnalignedHolder
+{
+    public int K;
+    public UnalignedInner Inner;
+}
+
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public struct UnalignedDeep
+{
+    public byte A;
+    public UnalignedHolder Holder;
+}
+
+// UnalignedInner at offset 2, which a 4-byte alignment does not divide either
+[StructLayout(LayoutKind.Sequential, Pack = 2)]
+public struct UnalignedPackTwo
+{
+    public short S;
+    public UnalignedInner Inner;
+}
+
+// UnalignedInner at offset 4 of a Pack = 4 struct: aligned, called on the struct itself as before
+[StructLayout(LayoutKind.Sequential, Pack = 4)]
+public struct AlignedInPacked
+{
+    public byte A;
+    public UnalignedInner Inner;
+}
+
+public readonly partial struct UnalignedFrozen
+{
+    public readonly int X;
+
+    public UnalignedFrozen(int x)
+    {
+        X = x;
+    }
+
+    public int Twice => X * 2;
+
+    [GpuDeviceFunction]
+    public int Plus(int k) => X + k;
+}
+
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public struct UnalignedFrozenHolder
+{
+    public byte A;
+    public UnalignedFrozen Frozen;
+}
+
+public static class UnalignedInnerExtensions
+{
+    [GpuDeviceFunction]
+    public static void BumpByRef(ref this UnalignedInner inner) => inner.X += 1;
+
+    [GpuDeviceFunction]
+    public static int ReadByIn(in this UnalignedInner inner) => inner.X + 100;
+}
+
+public static partial class UnalignedReceiverKernels
+{
+    [GpuKernel]
+    public static void GetterKernel(UnalignedOuter[] d, int[] r)
+    {
+        r[0] = d[0].Inner.Twice;
+    }
+
+    [GpuKernel]
+    public static void MethodKernel(UnalignedOuter[] d, int[] r)
+    {
+        r[0] = d[0].Inner.Plus(4);
+    }
+
+    [GpuKernel]
+    public static void SetterKernel(UnalignedOuter[] d, int[] r)
+    {
+        d[0].Inner.Scaled = 30;
+        r[0] = d[0].Inner.X;
+    }
+
+    [GpuKernel]
+    public static void MutatingMethodKernel(UnalignedOuter[] d, int[] r)
+    {
+        d[0].Inner.Bump();
+        r[0] = d[0].Inner.X;
+    }
+
+    // The argument writes the receiver before the call: the callee sees the written value
+    [GpuKernel]
+    public static void ArgumentWritesReceiverKernel(UnalignedOuter[] d, int[] r)
+    {
+        r[0] = d[0].Inner.Plus(d[0].Inner.X = 5);
+    }
+
+    // The change of the call is seen by the rest of the expression
+    [GpuKernel]
+    public static void ChangeSeenAfterCallKernel(UnalignedOuter[] d, int[] r)
+    {
+        r[0] = d[0].Inner.BumpGet() * 10 + d[0].Inner.X;
+    }
+
+    // The element is found once
+    [GpuKernel]
+    public static void ReceiverFoundOnceKernel(UnalignedOuter[] d, int[] r)
+    {
+        int k = 1;
+        d[k++].Inner.Bump();
+        d[k++].Inner.Scaled = 30;
+        r[0] = k;
+    }
+
+    [GpuKernel]
+    public static void PerThreadKernel(UnalignedOuter[] d)
+    {
+        int tid = ThreadIndex.X;
+        d[tid].Inner.Bump();
+        d[tid].Inner.Y = d[tid].Inner.Plus(tid);
+    }
+
+    [GpuKernel]
+    public static void LocalReceiverKernel(UnalignedOuter[] d, int[] r)
+    {
+        var outer = d[0];
+        outer.Inner.Bump();
+        r[0] = outer.Inner.Twice;
+        d[0] = outer;
+    }
+
+    [GpuDeviceFunction]
+    public static void BumpThroughRef(ref UnalignedOuter outer) => outer.Inner.Bump();
+
+    // C# calls the mutating method on a copy of a readonly receiver: the in parameter does not change
+    [GpuDeviceFunction]
+    public static int BumpThroughIn(in UnalignedOuter outer)
+    {
+        outer.Inner.Bump();
+        return outer.Inner.X;
+    }
+
+    // A getter that writes nothing reads the in parameter itself; one that writes its receiver reads a copy
+    [GpuDeviceFunction]
+    public static int ReadThroughIn(in UnalignedOuter outer) => outer.Inner.Twice + outer.Inner.Counted;
+
+    [GpuKernel]
+    public static void ReferenceReceiverKernel(UnalignedOuter[] d, int[] r)
+    {
+        BumpThroughRef(ref d[0]);
+        ref var outer = ref d[0];
+        outer.Inner.Bump();
+        r[0] = BumpThroughIn(in d[0]);
+        r[1] = ReadThroughIn(in d[0]);
+    }
+
+    [GpuKernel]
+    public static void OwnMemberKernel(UnalignedOuter[] d, int[] r)
+    {
+        d[0].BumpOwn();
+        r[0] = d[0].OwnTwice;
+    }
+
+    [GpuKernel]
+    public static void NestedPackedKernel(UnalignedNested[] d, int[] r)
+    {
+        d[0].Middle.Inner.Bump();
+        r[0] = d[0].Middle.Inner.Twice;
+    }
+
+    [GpuKernel]
+    public static void AlignedInsideUnalignedKernel(UnalignedDeep[] d, int[] r)
+    {
+        d[0].Holder.Inner.Bump();
+        r[0] = d[0].Holder.Inner.Plus(d[0].Holder.K);
+    }
+
+    [GpuKernel]
+    public static void PropertyChainKernel(UnalignedOuter[] d, int[] r)
+    {
+        r[0] = d[0].Inner.Pair.Sum;
+    }
+
+    [GpuKernel]
+    public static void CompoundPropertyKernel(UnalignedOuter[] d, int[] r)
+    {
+        d[0].Inner.Scaled += 3;
+        r[0] = ++d[0].Inner.Scaled;
+        r[1] = d[0].Inner.Scaled++;
+        r[2] = d[0].Inner.Scaled = 60;
+        r[3] = d[0].Inner.X;
+    }
+
+    [GpuKernel]
+    public static void DeconstructionSetterKernel(UnalignedOuter[] d, int[] r)
+    {
+        int x;
+        (d[0].Inner.Scaled, x) = (30, 1);
+        r[0] = d[0].Inner.X + x;
+    }
+
+    [GpuKernel]
+    public static void ExtensionReceiverKernel(UnalignedOuter[] d, int[] r)
+    {
+        d[0].Inner.BumpByRef();
+        r[0] = d[0].Inner.ReadByIn();
+    }
+
+    [GpuKernel]
+    public static void MutatingGetterKernel(UnalignedOuter[] d, int[] r)
+    {
+        r[0] = d[0].Inner.Counted;
+        r[1] = d[0].Inner.Y;
+    }
+
+    [GpuKernel]
+    public static void ReadOnlyMemberKernel(UnalignedFrozenHolder[] h, UnalignedOuter[] d, int[] r)
+    {
+        r[0] = h[0].Frozen.Plus(1) + h[0].Frozen.Twice;
+        r[1] = d[0].Inner.ReadSum();
+    }
+
+    [GpuKernel]
+    public static void PackTwoKernel(UnalignedPackTwo[] d, int[] r)
+    {
+        d[0].Inner.Bump();
+        r[0] = d[0].Inner.Plus(0);
+    }
+
+    [GpuKernel]
+    public static void AlignedControlKernel(AlignedInPacked[] d, int[] r)
+    {
+        d[0].Inner.Bump();
+        r[0] = d[0].Inner.Plus(0);
+    }
+
+    [GpuKernel]
+    public static void SeparateMemoryArgumentKernel(UnalignedOuter[] d, int[] r)
+    {
+        // An in argument that names a local cannot be the array element
+        var other = d[1].Inner;
+        d[0].Inner.Absorb(in other);
+
+        // An array cannot point at a local
+        var outer = d[0];
+        r[0] = outer.Inner.AddFirst(r);
+        d[0] = outer;
+    }
+
+    // The callee may reach the receiver through its argument: not copied, so it still faults on CUDA (the CPU paths
+    // read the receiver's own change through the array, as C# does)
+    [GpuKernel]
+    public static void MayAliasArgumentKernel(UnalignedOuter[] d, int[] r)
+    {
+        r[0] = d[0].Inner.BumpAndReadThrough(d);
+    }
+}

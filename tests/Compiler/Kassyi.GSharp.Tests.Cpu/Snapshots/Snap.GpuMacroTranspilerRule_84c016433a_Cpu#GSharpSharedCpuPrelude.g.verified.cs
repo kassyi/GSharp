@@ -121,6 +121,14 @@ template <class T> __device__ __host__ inline const T* __gsharp_temp_address(con
 // Only prvalues reach this helper (planned by ReceiverPlanner); the temporary lives until the end of the full
 // expression, unlike __gsharp_temp_address which binds a const reference that must not be written.
 template <class T> __device__ __host__ inline T* __gsharp_temp_mutable_address(T&& v) { return &v; }
+// A copy of a struct that may lie at an address its alignment does not divide (a struct member of a packed struct).
+// nvcc reads a copy-constructed one with the struct's alignment when the source is const (CUDA error 716); memcpy reads
+// it with the alignment the source really has, which a struct member of a packed struct passes on to the reference.
+template <class T> __device__ __host__ inline T __gsharp_unaligned_copy(const T& source) {
+T copy;
+memcpy(&copy, &source, sizeof(T));
+return copy;
+}
 
 // T as a single name, so that __gsharp_type<unsigned char>() and __gsharp_type<int*>() are valid functional casts
 template <class T> using __gsharp_type = T;

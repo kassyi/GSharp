@@ -1,0 +1,156 @@
+#nullable enable
+using System.Linq;
+using Kassyi.GSharp.Compiler.Analysis;
+using Kassyi.GSharp.Compiler.Semantics;
+using Kassyi.GSharp.Tests.Shared.Helpers;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Xunit;
+using static Kassyi.GSharp.Tests.Shared.Layout.TypeLayoutTestHelper;
+
+namespace Kassyi.GSharp.Tests.Shared.Layout;
+
+/// <summary>
+/// <see cref="UnalignedReceiver"/>: which calls on a struct at an unaligned offset of a packed struct are made on an
+/// aligned copy, and whether the copy is stored back. A call that writes something is copied only when the callee can
+/// reach the receiver's memory by no other way (<see cref="UnalignedReceiverIsolation"/>).
+/// </summary>
+[Category(TestCategory.Compiler)]
+[TestTarget(ExecutionTarget.CpuExecution)]
+public class UnalignedReceiverPlanTests
+{
+    // The statement of Calls that follows the comment "// <name>"
+    private static (SemanticModel Model, ExpressionStatementSyntax Statement) Find(string name)
+    {
+        var (_, tree, model) = RoslynTestUtility.GetTestCaseContext("Layout/UnalignedReceiverCases.cs");
+        var statement = tree.GetRoot().DescendantNodes()
+            .OfType<MethodDeclarationSyntax>()
+            .Single(static method => method.Identifier.ValueText == "Calls")
+            .DescendantNodes()
+            .OfType<ExpressionStatementSyntax>()
+            .Single(statement => statement.GetLeadingTrivia().ToString().Trim() == "// " + name);
+        return (model, statement);
+    }
+
+    // The plan of the call of a method, as the transpiler asks for it for a variable passed by address
+    private static (bool Planned, UnalignedReceiver Plan) PlanCall(string name)
+    {
+        var (model, statement) = Find(name);
+        var invocation = statement.DescendantNodes().OfType<InvocationExpressionSyntax>().First();
+        var receiver = ((MemberAccessExpressionSyntax)invocation.Expression).Expression;
+        var callee = (IMethodSymbol)(model.GetSymbolInfo(invocation).Symbol ?? throw new System.InvalidOperationException(name));
+        var effect = DeviceFunctionEffects.Classify(callee, model.Compilation);
+        var planned = UnalignedReceiver.TryPlanCall(receiver, callee, invocation.ArgumentList.Arguments,
+            isDefensiveCopy: false, writesNothing: effect == DeviceFunctionEffect.None,
+            mayWriteReceiver: !callee.IsReadOnly && effect != DeviceFunctionEffect.None, model, s_cudaDialect,
+            hasSelf: false, out var plan);
+        return (planned, plan);
+    }
+
+    private static (bool Planned, UnalignedReceiver Plan) PlanGetter(string name)
+    {
+        var (model, statement) = Find(name);
+        var access = statement.DescendantNodes().OfType<MemberAccessExpressionSyntax>().First();
+        var property = (IPropertySymbol)(model.GetSymbolInfo(access).Symbol ?? throw new System.InvalidOperationException(name));
+        var planned = UnalignedReceiver.TryPlanGetter(access.Expression, property, isDefensiveCopy: false, model,
+            s_cudaDialect, hasSelf: false, out var plan);
+        return (planned, plan);
+    }
+
+    private static (bool Planned, UnalignedReceiver Plan) PlanSetter(string name)
+    {
+        var (model, statement) = Find(name);
+        var target = (MemberAccessExpressionSyntax)((AssignmentExpressionSyntax)statement.Expression).Left;
+        var property = (IPropertySymbol)(model.GetSymbolInfo(target).Symbol ?? throw new System.InvalidOperationException(name));
+        var planned = UnalignedReceiver.TryPlanSetter(target.Expression, property, model, s_cudaDialect,
+            hasSelf: false, out var plan);
+        return (planned, plan);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void TryPlanCall_MutatingMethodOnElement_CopiesAndWritesBack()
+    {
+        // mutant: TryPlanCall ignores TryFindPath (an aligned receiver is planned too)
+        // mutant: WritesBack is false (the call's change is lost)
+        var (planned, plan) = PlanCall("ElementBump");
+
+        Assert.True(planned);
+        Assert.True(plan.WritesBack);
+        Assert.False(plan.CopiesFirst);
+        Assert.IsType<ElementAccessExpressionSyntax>(plan.Path.Base);
+        Assert.Equal(["Inner"], plan.Path.Members.Select(static member => member.Name));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void TryPlanCall_AlignedInPackFour_IsNotPlanned()
+    {
+        var (planned, _) = PlanCall("AlignedBump");
+
+        Assert.False(planned);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("ElementArray", false)] // an array may hold the element's memory (any type: Unsafe.As, MemoryMarshal.Cast)
+    [InlineData("LocalArray", true)] // an array never points at a local
+    [InlineData("LocalSpan", false)] // a span may be made over a local
+    [InlineData("ElementInLocal", true)] // a local is not the array element
+    [InlineData("ElementInElement", false)] // another element of an array may be the same memory
+    [InlineData("LocalRefSameLocal", false)] // the same local
+    [InlineData("LocalRefOtherLocal", true)] // another local
+    [InlineData("ElementRefLocal", true)] // a local is not the array element
+    [InlineData("ReferenceRefElement", false)] // a ref parameter may point into the array
+    [InlineData("ElementHolderBump", false)] // the receiver's own array field may hold the element's memory
+    [InlineData("LocalHolderBump", true)] // but never a local's
+    public void TryPlanCall_ArgumentsThatMayReachTheReceiver_AreNotCopied(string name, bool expected)
+    {
+        // mutant: AreDisjoint answers true for (Local, Local) whatever the symbols (LocalRefSameLocal)
+        // mutant: IsUnreachable answers true for Reach.Arrays whatever the storage (ElementArray, ElementHolderBump)
+        // mutant: ReachOf returns Reach.Arrays for a span (LocalSpan)
+        // mutant: the ref argument check is dropped (ElementInElement, ReferenceRefElement)
+        var (planned, _) = PlanCall(name);
+
+        Assert.Equal(expected, planned);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void TryPlanCall_ReturnsAReferenceIntoTheReceiver_IsNotPlanned()
+    {
+        // The returned reference would point into the copy, which the lambda around the call outlives
+        var (planned, _) = PlanCall("ElementRefReturn");
+
+        Assert.False(planned);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("ElementConstGetter", false)] // writes nothing: nothing to store back
+    [InlineData("ElementHolderConstGetter", false)] // writes nothing: the array field cannot tell the copy apart
+    [InlineData("ElementMutatingGetter", true)] // changes its receiver
+    public void TryPlanGetter_OnElement_WritesBackWhenTheGetterChangesItsReceiver(string name, bool writesBack)
+    {
+        // mutant: TryPlanGetter checks the isolation of a getter that writes nothing (ElementHolderConstGetter)
+        // mutant: writesBack ignores IsConstGetter (ElementConstGetter)
+        var (planned, plan) = PlanGetter(name);
+
+        Assert.True(planned);
+        Assert.Equal(writesBack, plan.WritesBack);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("ElementSetter", true)]
+    [InlineData("ElementArraySetter", false)] // the array value may hold the element's memory
+    [InlineData("LocalArraySetter", true)]
+    public void TryPlanSetter_ValueThatMayReachTheReceiver_IsNotCopied(string name, bool expected)
+    {
+        // mutant: IsAccessorIsolated ignores the property type (ElementArraySetter)
+        var (planned, plan) = PlanSetter(name);
+
+        Assert.Equal(expected, planned);
+        Assert.Equal(expected, plan.WritesBack);
+    }
+}

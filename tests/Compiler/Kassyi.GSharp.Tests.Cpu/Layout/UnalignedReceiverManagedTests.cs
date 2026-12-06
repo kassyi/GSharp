@@ -1,0 +1,36 @@
+using Kassyi.GSharp.Tests.Shared.Helpers;
+using Xunit;
+
+namespace Kassyi.GSharp.Tests.Shared.Layout;
+
+/// <summary>
+/// The scenarios of <see cref="UnalignedReceiverTests"/> on the managed fallback, which runs the C# body: the third
+/// path, next to the native CPU and CUDA ones, that must give the same values. The call whose callee may reach its
+/// receiver through an argument runs here and on the native path as C# defines it (CUDA still faults on it).
+/// </summary>
+[TestTarget(ExecutionTarget.CpuExecution)]
+[Category(TestCategory.Compiler)]
+[Collection(TestCollections.GlobalStateSequential)]
+public class UnalignedReceiverManagedTests
+{
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [MemberData(nameof(UnalignedReceiverScenarios.Names), MemberType = typeof(UnalignedReceiverScenarios))]
+    public void UnalignedReceiver_ManagedExecution_GivesTheCSharpValues(string scenario) =>
+        UnalignedReceiverScenarios.Run(scenario, ManagedKernelRun.Run);
+
+    // The callee bumps its receiver and reads it back through the array: C# sees 22
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void MayAliasArgument_NativeAndManaged_ReadTheReceiversOwnChange()
+    {
+        foreach (var run in new System.Action<System.Action>[] { UnalignedReceiverScenarios.RunDirect, ManagedKernelRun.Run })
+        {
+            var d = UnalignedReceiverScenarios.NewOuters();
+            var r = new int[1];
+            run(() => UnalignedReceiverKernels.LaunchMayAliasArgumentKernel(d, r, blockDimX: 1));
+            Assert.Equal(22, r[0]);
+            Assert.Equal(22, d[0].Inner.X);
+        }
+    }
+}
