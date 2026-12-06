@@ -79,13 +79,16 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax
 {
 public partial class FloatingPointLiteralKernels
 {
-private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+private static class __gsharp_sites
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(153784262u, "FloatingPointLiteralKernels.cs", 12, 9, "FloatLiteralKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(713563361u, "FloatingPointLiteralKernels.cs", 12, 21, "FloatLiteralKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(202640700u, "FloatingPointLiteralKernels.cs", 20, 9, "DoubleLiteralKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(96605977u, "FloatingPointLiteralKernels.cs", 20, 21, "DoubleLiteralKernel", "G#: a null array is read"),
 };
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -99,7 +102,7 @@ __gsharp_array_at(__gsharp_id_0_values, __gsharp_id_1_i, 153784262u)=__gsharp_ar
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_FloatLiteralKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__FloatingPointLiteralKernels__FloatLiteralKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerFloatLiteralKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.__gsharp_hfunc_FloatLiteralKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.s_errorSites);
+public static void WarmupFunctionPointerFloatLiteralKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.__gsharp_hfunc_FloatLiteralKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -115,7 +118,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.__gsharp_hfunc_FloatLiteralKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.__gsharp_hfunc_FloatLiteralKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "FloatingPointLiteralKernels.FloatLiteralKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -174,20 +177,12 @@ if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.In
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchFloatLiteralKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy values, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (values.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("values", values.Length, "The array length must not be negative.");
-}
-if (values.Data == global::System.IntPtr.Zero && values.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "values");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(values, "values");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "FloatingPointLiteralKernels.FloatLiteralKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("FloatingPointLiteralKernels.FloatLiteralKernel", "LaunchFloatLiteralKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchFloatLiteralKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("FloatingPointLiteralKernels.FloatLiteralKernel", "LaunchFloatLiteralKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchFloatLiteralKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.__gsharp_hfunc_FloatLiteralKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.__gsharp_hfunc_FloatLiteralKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "FloatingPointLiteralKernels.FloatLiteralKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -224,7 +219,7 @@ __gsharp_array_at(__gsharp_id_0_values, __gsharp_id_1_i, 202640700u)=__gsharp_ar
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_DoubleLiteralKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__FloatingPointLiteralKernels__DoubleLiteralKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerDoubleLiteralKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.__gsharp_hfunc_DoubleLiteralKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.s_errorSites);
+public static void WarmupFunctionPointerDoubleLiteralKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.__gsharp_hfunc_DoubleLiteralKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -240,7 +235,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.__gsharp_hfunc_DoubleLiteralKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.__gsharp_hfunc_DoubleLiteralKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "FloatingPointLiteralKernels.DoubleLiteralKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -299,20 +294,12 @@ if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.In
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchDoubleLiteralKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy values, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (values.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("values", values.Length, "The array length must not be negative.");
-}
-if (values.Data == global::System.IntPtr.Zero && values.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "values");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(values, "values");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "FloatingPointLiteralKernels.DoubleLiteralKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("FloatingPointLiteralKernels.DoubleLiteralKernel", "LaunchDoubleLiteralKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchDoubleLiteralKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("FloatingPointLiteralKernels.DoubleLiteralKernel", "LaunchDoubleLiteralKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchDoubleLiteralKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.__gsharp_hfunc_DoubleLiteralKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.__gsharp_hfunc_DoubleLiteralKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.FloatingPointLiteralKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "FloatingPointLiteralKernels.DoubleLiteralKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

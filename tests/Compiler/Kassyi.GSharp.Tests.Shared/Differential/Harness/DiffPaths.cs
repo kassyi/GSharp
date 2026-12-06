@@ -131,7 +131,7 @@ public static partial class DiffPaths
     /// <summary>
     /// Returns the path of the native kernel library that the generated launchers of <paramref name="assembly"/> load:
     /// <c>Kassyi.GSharp.Kernels_{assembly}_{arch}.dll</c> next to the test assembly (the same name as
-    /// <c>CpuHostLaunchEmitter.WriteDllPath</c> emits).
+    /// <c>CpuKernelLoader.ModulePath</c> returns).
     /// </summary>
     /// <param name="assembly">The assembly that declares the kernels.</param>
     public static string NativeLibraryPath(Assembly assembly)

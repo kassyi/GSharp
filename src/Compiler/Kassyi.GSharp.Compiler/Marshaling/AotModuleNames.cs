@@ -30,6 +30,13 @@ internal static class AotModuleNames
         ArtifactFilePrefix + GSharpNameEncoding.EscapeName(moduleName);
 
     /// <summary>
+    /// The static field of the module context class of a CPU build that holds the path of the native library of the
+    /// assembly. The class is not part of the user's types, so that its initialization never waits for the static
+    /// initializers of the user's classes: a launcher called from one of them reads the final path.
+    /// </summary>
+    public const string NativeLibraryPathField = "NativeLibraryPath";
+
+    /// <summary>
     /// The name of the module context class of a module: <c>GSharpModuleContext_</c> and the module name escaped as the
     /// emitted C++ names are (<see cref="GSharpNameEncoding.GetModuleContextName"/>): ASCII letters and digits stay,
     /// <c>_</c> becomes <c>_u</c> and any other character <c>_x</c> and six hex digits of its code point
