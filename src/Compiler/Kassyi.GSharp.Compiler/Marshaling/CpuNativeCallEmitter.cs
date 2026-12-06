@@ -8,11 +8,11 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 internal static class CpuNativeCallEmitter
 {
     private const string FunctionHandle = GSharpInternalNames.Launcher.FunctionHandle;
-    private const string DllPath = GSharpInternalNames.Launcher.DllPath;
+    private const string ModulePath = CpuHostLaunchEmitter.ModulePathExpression;
     private const string GridBlockCount = GSharpInternalNames.Launcher.GridBlockCount;
 
     // __gsharp_hfunc(<launch dimensions>, __gsharp_launch_block_count, <arguments>[, p___gsharp_auto_result]);
-    // CpuKernelLoader.ThrowIfNativeError(__gsharp_dll_path);
+    // CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
     // The call of the delegate of Launch{Kernel} and of the function pointer of Launch{Kernel}Ptr
     internal static void WriteCall(SourceWriter writer, in KernelHostModel kernel,
         in CpuNativeArgumentPlan arguments)
@@ -43,7 +43,7 @@ internal static class CpuNativeCallEmitter
         }
 
         writer.AppendLine(";");
-        writer.AppendLine($"{HostTypeNames.CpuKernelLoader}.ThrowIfNativeError({DllPath});");
+        writer.AppendLine($"{HostTypeNames.CpuKernelLoader}.ThrowIfNativeError({ModulePath});");
     }
 
     // The argument in the form that CpuNativeArgumentPlan chose
