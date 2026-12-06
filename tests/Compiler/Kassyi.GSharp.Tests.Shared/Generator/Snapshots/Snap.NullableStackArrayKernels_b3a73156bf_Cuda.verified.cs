@@ -108,6 +108,12 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2043583447u, "NullableStac
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(312371704u, "NullableStackArrayKernels.cs", 54, 30, "ParameterArgumentKernel", "G#: a null array is passed to the non-nullable parameter 'values' of SumArray. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
 };
 }
+internal static partial class __gsharp_functions
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_StackArrayArgumentKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__NullableStackArrayKernels__StackArrayArgumentKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_StackArrayWithParameterKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__NullableStackArrayKernels__StackArrayWithParameterKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ParameterArgumentKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__NullableStackArrayKernels__ParameterArgumentKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -120,9 +126,8 @@ __gsharp_id_1_a[3]=4;
 __gsharp_array_at(__gsharp_id_0_output, 0, 12177267u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__NullableStackArrayKernels__SumArray(__gsharp_id_1_a);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_StackArrayArgumentKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__NullableStackArrayKernels__StackArrayArgumentKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerStackArrayArgumentKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_hfunc_StackArrayArgumentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerStackArrayArgumentKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_functions.__gsharp_hfunc_StackArrayArgumentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -138,7 +143,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_hfunc_StackArrayArgumentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_functions.__gsharp_hfunc_StackArrayArgumentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "NullableStackArrayKernels.StackArrayArgumentKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -202,7 +207,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("NullableStackArrayKernels.StackArrayArgumentKernel", "LaunchStackArrayArgumentKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchStackArrayArgumentKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_hfunc_StackArrayArgumentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_functions.__gsharp_hfunc_StackArrayArgumentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "NullableStackArrayKernels.StackArrayArgumentKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -238,9 +243,8 @@ __gsharp_id_2_b[0]=9;
 __gsharp_array_at(__gsharp_id_1_output, 0, 1929480247u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__NullableStackArrayKernels__First(__gsharp_id_2_b,__gsharp_array_ref(__gsharp_id_0_input, 1625469020u));
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_StackArrayWithParameterKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__NullableStackArrayKernels__StackArrayWithParameterKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerStackArrayWithParameterKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_hfunc_StackArrayWithParameterKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerStackArrayWithParameterKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_functions.__gsharp_hfunc_StackArrayWithParameterKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -257,7 +261,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_hfunc_StackArrayWithParameterKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_functions.__gsharp_hfunc_StackArrayWithParameterKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "NullableStackArrayKernels.StackArrayWithParameterKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -357,7 +361,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("NullableStackArrayKernels.StackArrayWithParameterKernel", "LaunchStackArrayWithParameterKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchStackArrayWithParameterKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_hfunc_StackArrayWithParameterKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_functions.__gsharp_hfunc_StackArrayWithParameterKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "NullableStackArrayKernels.StackArrayWithParameterKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -397,9 +401,8 @@ __gsharp_launch_epoch = __gsharp_epoch;
 __gsharp_array_at(__gsharp_id_1_output, 0, 2043583447u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__NullableStackArrayKernels__SumArray(__gsharp_array_ref(__gsharp_id_0_input, 312371704u));
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ParameterArgumentKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__NullableStackArrayKernels__ParameterArgumentKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerParameterArgumentKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_hfunc_ParameterArgumentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerParameterArgumentKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_functions.__gsharp_hfunc_ParameterArgumentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -416,7 +419,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_hfunc_ParameterArgumentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_functions.__gsharp_hfunc_ParameterArgumentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "NullableStackArrayKernels.ParameterArgumentKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -516,7 +519,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("NullableStackArrayKernels.ParameterArgumentKernel", "LaunchParameterArgumentKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchParameterArgumentKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_hfunc_ParameterArgumentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_functions.__gsharp_hfunc_ParameterArgumentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.NullableStackArrayKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "NullableStackArrayKernels.ParameterArgumentKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

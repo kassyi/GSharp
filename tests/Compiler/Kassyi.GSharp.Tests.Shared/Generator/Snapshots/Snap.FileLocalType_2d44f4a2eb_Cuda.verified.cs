@@ -23,6 +23,10 @@ internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Tab
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1773565868u, "FileLocalType_Directives.cs", 41, 13, "Run", "G#: a null array is read"),
 };
 }
+internal static partial class __gsharp_functions
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_Run = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_FileLocalDirectives__CustomNameofKernels__Run", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -34,9 +38,8 @@ __syncthreads();
 __gsharp_array_at(__gsharp_id_0_data, (int)threadIdx.x, 1773565868u)=__gsharp_fn_FileLocalDirectives__CustomNameofKernels__nameof(__gsharp_fn_FileLocalDirectives__LocalMath_f0__Twice(1));
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_Run = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_FileLocalDirectives__CustomNameofKernels__Run", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerRun() => global::FileLocalDirectives.CustomNameofKernels.__gsharp_hfunc_Run.Resolve(global::FileLocalDirectives.CustomNameofKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerRun() => global::FileLocalDirectives.CustomNameofKernels.__gsharp_functions.__gsharp_hfunc_Run.Resolve(global::FileLocalDirectives.CustomNameofKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -46,7 +49,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CustomNameofKernels.Run", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::FileLocalDirectives.CustomNameofKernels.__gsharp_hfunc_Run.Resolve(global::FileLocalDirectives.CustomNameofKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::FileLocalDirectives.CustomNameofKernels.__gsharp_functions.__gsharp_hfunc_Run.Resolve(global::FileLocalDirectives.CustomNameofKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CustomNameofKernels.Run");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -110,7 +113,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CustomNameofKernels.Run", "LaunchRunPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRun");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::FileLocalDirectives.CustomNameofKernels.__gsharp_hfunc_Run.Resolve(global::FileLocalDirectives.CustomNameofKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::FileLocalDirectives.CustomNameofKernels.__gsharp_functions.__gsharp_hfunc_Run.Resolve(global::FileLocalDirectives.CustomNameofKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CustomNameofKernels.Run");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -168,6 +171,10 @@ internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Tab
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1717263164u, "FileLocalType_Directives.cs", 27, 13, "Run", "G#: a null array is read"),
 };
 }
+internal static partial class __gsharp_functions
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_Run = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_FileLocalDirectives__DirectiveKernels__Run", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -191,9 +198,8 @@ __syncthreads();
 __gsharp_array_at(__gsharp_id_0_data, (int)threadIdx.x, 1717263164u)=__gsharp_add_i32(__gsharp_fn_FileLocalDirectives__LocalMath_f0__Twice(__gsharp_id_1_v.__gsharp_mb_A),10);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_Run = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_FileLocalDirectives__DirectiveKernels__Run", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerRun() => global::FileLocalDirectives.DirectiveKernels.__gsharp_hfunc_Run.Resolve(global::FileLocalDirectives.DirectiveKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerRun() => global::FileLocalDirectives.DirectiveKernels.__gsharp_functions.__gsharp_hfunc_Run.Resolve(global::FileLocalDirectives.DirectiveKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -203,7 +209,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("DirectiveKernels.Run", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::FileLocalDirectives.DirectiveKernels.__gsharp_hfunc_Run.Resolve(global::FileLocalDirectives.DirectiveKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::FileLocalDirectives.DirectiveKernels.__gsharp_functions.__gsharp_hfunc_Run.Resolve(global::FileLocalDirectives.DirectiveKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "DirectiveKernels.Run");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -267,7 +273,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("DirectiveKernels.Run", "LaunchRunPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRun");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::FileLocalDirectives.DirectiveKernels.__gsharp_hfunc_Run.Resolve(global::FileLocalDirectives.DirectiveKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::FileLocalDirectives.DirectiveKernels.__gsharp_functions.__gsharp_hfunc_Run.Resolve(global::FileLocalDirectives.DirectiveKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "DirectiveKernels.Run");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

@@ -86,6 +86,10 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(748840000u, "SharedMemoryK
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(646789872u, "SharedMemoryKernels.cs", 28, 13, "ReverseArrayWithSharedMemoryKernel", "G#: a null array is read"),
 };
 }
+internal static partial class __gsharp_functions
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ReverseArrayWithSharedMemoryKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryKernels__ReverseArrayWithSharedMemoryKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -107,9 +111,8 @@ __gsharp_array_at(__gsharp_id_1_output, __gsharp_id_3_tid, 646789872u)=__gsharp_
 }
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ReverseArrayWithSharedMemoryKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryKernels__ReverseArrayWithSharedMemoryKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerReverseArrayWithSharedMemoryKernel() => global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryKernels.__gsharp_hfunc_ReverseArrayWithSharedMemoryKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerReverseArrayWithSharedMemoryKernel() => global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryKernels.__gsharp_functions.__gsharp_hfunc_ReverseArrayWithSharedMemoryKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -119,7 +122,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SharedMemoryKernels.ReverseArrayWithSharedMemoryKernel", "it reaches SharedMemory<T>, and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryKernels.__gsharp_hfunc_ReverseArrayWithSharedMemoryKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryKernels.__gsharp_functions.__gsharp_hfunc_ReverseArrayWithSharedMemoryKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SharedMemoryKernels.ReverseArrayWithSharedMemoryKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -221,7 +224,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SharedMemoryKernels.ReverseArrayWithSharedMemoryKernel", "LaunchReverseArrayWithSharedMemoryKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReverseArrayWithSharedMemoryKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryKernels.__gsharp_hfunc_ReverseArrayWithSharedMemoryKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryKernels.__gsharp_functions.__gsharp_hfunc_ReverseArrayWithSharedMemoryKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.SharedMemoryKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SharedMemoryKernels.ReverseArrayWithSharedMemoryKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

@@ -98,6 +98,10 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1178120115u, "BitOpsTestKe
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1974563263u, "BitOpsTestKernels.cs", 26, 13, "BitOpsKernel", "G#: a null array is read"),
 };
 }
+internal static partial class __gsharp_functions
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_BitOpsKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__BitOpsTestKernels__BitOpsKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -121,9 +125,8 @@ __gsharp_array_at(__gsharp_id_1_u64Data, 5, 1178120115u)=__gsharp_rotl64(__gshar
 __gsharp_array_at(__gsharp_id_1_u64Data, 6, 1974563263u)=__gsharp_rotr64(__gsharp_id_3_u64Val,7);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_BitOpsKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__BitOpsTestKernels__BitOpsKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerBitOpsKernel() => global::Kassyi.GSharp.Tests.BitOpsTestKernels.__gsharp_hfunc_BitOpsKernel.Resolve(global::Kassyi.GSharp.Tests.BitOpsTestKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerBitOpsKernel() => global::Kassyi.GSharp.Tests.BitOpsTestKernels.__gsharp_functions.__gsharp_hfunc_BitOpsKernel.Resolve(global::Kassyi.GSharp.Tests.BitOpsTestKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -140,7 +143,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.BitOpsTestKernels.__gsharp_hfunc_BitOpsKernel.Resolve(global::Kassyi.GSharp.Tests.BitOpsTestKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.BitOpsTestKernels.__gsharp_functions.__gsharp_hfunc_BitOpsKernel.Resolve(global::Kassyi.GSharp.Tests.BitOpsTestKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "BitOpsTestKernels.BitOpsKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -240,7 +243,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("BitOpsTestKernels.BitOpsKernel", "LaunchBitOpsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchBitOpsKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.BitOpsTestKernels.__gsharp_hfunc_BitOpsKernel.Resolve(global::Kassyi.GSharp.Tests.BitOpsTestKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.BitOpsTestKernels.__gsharp_functions.__gsharp_hfunc_BitOpsKernel.Resolve(global::Kassyi.GSharp.Tests.BitOpsTestKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "BitOpsTestKernels.BitOpsKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

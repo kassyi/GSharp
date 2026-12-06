@@ -134,10 +134,34 @@ internal static class KernelHostNames
         $"{kernel.Host.ClassQualifiedName}.{GetPointerLaunchName(kernel)}";
 
     /// <summary>
-    /// The static field that resolves the CUDA function of a kernel per context, <c>__gsharp_hfunc_{key}</c>.
+    /// The nested class that the wrapper class declares for the CUDA function fields of its launchers
+    /// (<see cref="GetFunctionPointerFieldName"/>). The fields are not members of the user's class, for the reason that
+    /// the error site table is not (<see cref="ErrorSitesClassName"/>): a static initializer of the user's class that
+    /// calls a launcher would read them before the generated part of the class has initialized them. The class is
+    /// <c>partial</c>, so that a second generated part of the class cannot declare it twice.
+    /// </summary>
+    public const string FunctionsClassName = GSharpInternalNames.Launcher.FunctionHolder;
+
+    /// <summary>
+    /// The nested class that a class with <c>[CudaImport]</c> or YAML module launchers declares for the fields that hold
+    /// the bytes of its modules (<see cref="AotModuleNames.GetModuleFieldName"/>), for the same reason as
+    /// <see cref="FunctionsClassName"/>. Both kinds of launcher can declare it in the same class, so it is
+    /// <c>partial</c>.
+    /// </summary>
+    public const string ModulesClassName = GSharpInternalNames.Launcher.ModuleHolder;
+
+    /// <summary>
+    /// The static field that resolves the CUDA function of a kernel per context, <c>__gsharp_hfunc_{key}</c>, a field
+    /// of <see cref="FunctionsClassName"/>.
     /// </summary>
     public static string GetFunctionPointerFieldName(string memberKey) =>
         GSharpInternalNames.Launcher.FunctionPointerFieldPrefix + memberKey;
+
+    /// <summary>
+    /// The field of <paramref name="fieldName"/> in <see cref="FunctionsClassName"/>, as a launcher of the wrapper
+    /// class names it after the class name: <c>__gsharp_functions.__gsharp_hfunc_{key}</c>.
+    /// </summary>
+    public static string GetFunctionExpression(string fieldName) => FunctionsClassName + "." + fieldName;
 
     /// <summary>The static field tracking whether a kernel's layout guards have passed, <c>__gsharp_layout_checked_{key}</c>.</summary>
     public static string GetLayoutCheckedFieldName(string memberKey) =>

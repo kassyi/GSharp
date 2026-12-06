@@ -174,20 +174,23 @@ public class CudaImportGenerator : IIncrementalGenerator
         }
     }
 
-    // One field per module and class (named by the module, AotModuleNames.GetModuleFieldName), unless a
-    // YAML binding of the class declares it, then the methods
+    // One field per module and class (named by the module, AotModuleNames.GetModuleFieldName) in the nested class
+    // __gsharp_modules, unless a YAML binding of the class declares it, then the methods
     private static void WriteMembers(SourceWriter writer, CudaImportClassModel classGroup,
         EquatableArray<YamlModuleClass> yamlModuleClasses)
     {
         var fields = new HashSet<string>(StringComparer.Ordinal);
+        var modules = ImmutableArray.CreateBuilder<(string FieldName, string ModuleName)>();
         foreach (var method in classGroup.Methods)
         {
             var field = AotModuleNames.GetModuleFieldName(method.ModuleName);
             if (fields.Add(field) && !IsDeclaredByYaml(yamlModuleClasses, classGroup.TopLevelTypeName, field))
             {
-                ModuleKernelLaunchEmitter.EmitModuleCacheField(writer, field, method.ModuleName);
+                modules.Add((field, method.ModuleName));
             }
         }
+
+        ModuleKernelLaunchEmitter.EmitModuleHolder(writer, modules.ToImmutable());
 
         for (var i = 0; i < classGroup.Methods.Length; i++)
         {

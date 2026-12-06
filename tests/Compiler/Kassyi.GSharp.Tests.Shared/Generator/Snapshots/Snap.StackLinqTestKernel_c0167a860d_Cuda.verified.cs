@@ -98,6 +98,14 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1995239331u, "StackLinqTes
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1299316303u, "StackLinqTestKernel.cs", 69, 13, "RunLinqIndexedAndSelectorSum", "G#: a null array is read"),
 };
 }
+internal static partial class __gsharp_functions
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_RunLinq = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinq", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_RunLinqAny = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqAny", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_RunLinqSum = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqSum", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_RunLinqFirst = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqFirst", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_RunLinqIndexedAndSelectorSum = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqIndexedAndSelectorSum", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -134,9 +142,8 @@ __gsharp_array_at(__gsharp_id_0_data, 0, 1411466591u)=__gsharp_id_2_count;
 }
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_RunLinq = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinq", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerRunLinq() => global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_hfunc_RunLinq.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
+public static void WarmupFunctionPointerRunLinq() => global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_functions.__gsharp_hfunc_RunLinq.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -152,7 +159,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_hfunc_RunLinq.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_functions.__gsharp_hfunc_RunLinq.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StackLinqTestKernel.RunLinq");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -216,7 +223,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StackLinqTestKernel.RunLinq", "LaunchRunLinqPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRunLinq");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_hfunc_RunLinq.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_functions.__gsharp_hfunc_RunLinq.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StackLinqTestKernel.RunLinq");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -270,9 +277,8 @@ __gsharp_array_at(__gsharp_id_0_data, 0, 589825123u)=(__gsharp_id_2_hasEven?1:0)
 }
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_RunLinqAny = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqAny", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerRunLinqAny() => global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_hfunc_RunLinqAny.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
+public static void WarmupFunctionPointerRunLinqAny() => global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_functions.__gsharp_hfunc_RunLinqAny.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -288,7 +294,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_hfunc_RunLinqAny.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_functions.__gsharp_hfunc_RunLinqAny.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StackLinqTestKernel.RunLinqAny");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -352,7 +358,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StackLinqTestKernel.RunLinqAny", "LaunchRunLinqAnyPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRunLinqAny");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_hfunc_RunLinqAny.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_functions.__gsharp_hfunc_RunLinqAny.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StackLinqTestKernel.RunLinqAny");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -406,9 +412,8 @@ __gsharp_array_at(__gsharp_id_0_data, 0, 612402383u)=__gsharp_id_2_sum;
 }
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_RunLinqSum = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqSum", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerRunLinqSum() => global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_hfunc_RunLinqSum.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
+public static void WarmupFunctionPointerRunLinqSum() => global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_functions.__gsharp_hfunc_RunLinqSum.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -424,7 +429,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_hfunc_RunLinqSum.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_functions.__gsharp_hfunc_RunLinqSum.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StackLinqTestKernel.RunLinqSum");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -488,7 +493,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StackLinqTestKernel.RunLinqSum", "LaunchRunLinqSumPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRunLinqSum");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_hfunc_RunLinqSum.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_functions.__gsharp_hfunc_RunLinqSum.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StackLinqTestKernel.RunLinqSum");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -542,9 +547,8 @@ __gsharp_array_at(__gsharp_id_0_data, 0, 1582384235u)=__gsharp_id_2_first;
 }
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_RunLinqFirst = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqFirst", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerRunLinqFirst() => global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_hfunc_RunLinqFirst.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
+public static void WarmupFunctionPointerRunLinqFirst() => global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_functions.__gsharp_hfunc_RunLinqFirst.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -560,7 +564,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_hfunc_RunLinqFirst.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_functions.__gsharp_hfunc_RunLinqFirst.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StackLinqTestKernel.RunLinqFirst");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -624,7 +628,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StackLinqTestKernel.RunLinqFirst", "LaunchRunLinqFirstPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRunLinqFirst");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_hfunc_RunLinqFirst.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_functions.__gsharp_hfunc_RunLinqFirst.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StackLinqTestKernel.RunLinqFirst");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -672,9 +676,8 @@ __gsharp_array_at(__gsharp_id_0_data, 0, 1299316303u)=__gsharp_id_2_sum;
 }
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_RunLinqIndexedAndSelectorSum = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqIndexedAndSelectorSum", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerRunLinqIndexedAndSelectorSum() => global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_hfunc_RunLinqIndexedAndSelectorSum.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
+public static void WarmupFunctionPointerRunLinqIndexedAndSelectorSum() => global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_functions.__gsharp_hfunc_RunLinqIndexedAndSelectorSum.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -690,7 +693,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_hfunc_RunLinqIndexedAndSelectorSum.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_functions.__gsharp_hfunc_RunLinqIndexedAndSelectorSum.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StackLinqTestKernel.RunLinqIndexedAndSelectorSum");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -754,7 +757,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StackLinqTestKernel.RunLinqIndexedAndSelectorSum", "LaunchRunLinqIndexedAndSelectorSumPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRunLinqIndexedAndSelectorSum");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_hfunc_RunLinqIndexedAndSelectorSum.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_functions.__gsharp_hfunc_RunLinqIndexedAndSelectorSum.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.StackLinqTestKernel.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StackLinqTestKernel.RunLinqIndexedAndSelectorSum");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

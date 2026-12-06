@@ -86,7 +86,7 @@ internal static class NativeBindingEmitter
         WriteClassDeclaration(writer, def.ClassName);
         using (writer.Scope())
         {
-            ModuleKernelLaunchEmitter.EmitModuleCacheField(writer, moduleField, moduleName);
+            ModuleKernelLaunchEmitter.EmitModuleHolder(writer, ImmutableArray.Create((moduleField, moduleName)));
 
             foreach (var m in def.Methods)
             {

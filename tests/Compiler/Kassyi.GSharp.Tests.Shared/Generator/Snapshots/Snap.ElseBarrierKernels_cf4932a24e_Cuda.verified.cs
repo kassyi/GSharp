@@ -87,6 +87,10 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(772300579u, "ElseBarrierKe
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(859788617u, "ElseBarrierKernels.cs", 16, 9, "ReverseWithElseBarrierKernel", "G#: a null array is read"),
 };
 }
+internal static partial class __gsharp_functions
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ReverseWithElseBarrierKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ElseBarrierKernels__ReverseWithElseBarrierKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -108,9 +112,8 @@ __syncthreads();
 __gsharp_array_at(__gsharp_id_1_output, __gsharp_id_3_tid, 859788617u)=__gsharp_id_4_shared[__gsharp_sub_i32(__gsharp_sub_i32(__gsharp_id_2_length,1),__gsharp_id_3_tid)];
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ReverseWithElseBarrierKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ElseBarrierKernels__ReverseWithElseBarrierKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerReverseWithElseBarrierKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.ElseBarrierKernels.__gsharp_hfunc_ReverseWithElseBarrierKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ElseBarrierKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerReverseWithElseBarrierKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.ElseBarrierKernels.__gsharp_functions.__gsharp_hfunc_ReverseWithElseBarrierKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ElseBarrierKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -120,7 +123,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ElseBarrierKernels.ReverseWithElseBarrierKernel", "it reaches SharedMemory<T>, and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ElseBarrierKernels.__gsharp_hfunc_ReverseWithElseBarrierKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ElseBarrierKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ElseBarrierKernels.__gsharp_functions.__gsharp_hfunc_ReverseWithElseBarrierKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ElseBarrierKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ElseBarrierKernels.ReverseWithElseBarrierKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -222,7 +225,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ElseBarrierKernels.ReverseWithElseBarrierKernel", "LaunchReverseWithElseBarrierKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReverseWithElseBarrierKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ElseBarrierKernels.__gsharp_hfunc_ReverseWithElseBarrierKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ElseBarrierKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ElseBarrierKernels.__gsharp_functions.__gsharp_hfunc_ReverseWithElseBarrierKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ElseBarrierKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ElseBarrierKernels.ReverseWithElseBarrierKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

@@ -105,6 +105,11 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1075879374u, "TargetTypedN
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1317535476u, "TargetTypedNewKernels.cs", 46, 9, "NestedInitializerKernel", "G#: a null array is read"),
 };
 }
+internal static partial class __gsharp_functions
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_HappyPathKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__TargetTypedNewKernels__HappyPathKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_NestedInitializerKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__TargetTypedNewKernels__NestedInitializerKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -131,9 +136,8 @@ __gsharp_id_3_c2.__gsharp_mb_Value=__gsharp_add_i32(__gsharp_id_1_tid,200);
 __gsharp_array_at(__gsharp_id_0_output, __gsharp_id_1_tid, 1075879374u)=__gsharp_add_i32(__gsharp_id_2_c1.__gsharp_mb_Value,__gsharp_id_3_c2.__gsharp_mb_Value);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_HappyPathKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__TargetTypedNewKernels__HappyPathKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerHappyPathKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_hfunc_HappyPathKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerHappyPathKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_functions.__gsharp_hfunc_HappyPathKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -149,7 +153,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_hfunc_HappyPathKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_functions.__gsharp_hfunc_HappyPathKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "TargetTypedNewKernels.HappyPathKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -213,7 +217,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("TargetTypedNewKernels.HappyPathKernel", "LaunchHappyPathKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchHappyPathKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_hfunc_HappyPathKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_functions.__gsharp_hfunc_HappyPathKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "TargetTypedNewKernels.HappyPathKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -276,9 +280,8 @@ __gsharp_id_2_p.__gsharp_mb_Child.__gsharp_mb_Value=__gsharp_mul_i32(__gsharp_id
 __gsharp_array_at(__gsharp_id_0_output, __gsharp_id_1_tid, 1317535476u)=__gsharp_add_i32(__gsharp_id_2_p.__gsharp_mb_Id,__gsharp_id_2_p.__gsharp_mb_Child.__gsharp_mb_Value);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_NestedInitializerKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__TargetTypedNewKernels__NestedInitializerKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerNestedInitializerKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_hfunc_NestedInitializerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerNestedInitializerKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_functions.__gsharp_hfunc_NestedInitializerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -294,7 +297,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_hfunc_NestedInitializerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_functions.__gsharp_hfunc_NestedInitializerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "TargetTypedNewKernels.NestedInitializerKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -358,7 +361,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("TargetTypedNewKernels.NestedInitializerKernel", "LaunchNestedInitializerKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNestedInitializerKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_hfunc_NestedInitializerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_functions.__gsharp_hfunc_NestedInitializerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.TargetTypedNewKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "TargetTypedNewKernels.NestedInitializerKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

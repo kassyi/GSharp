@@ -93,6 +93,11 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(842636013u, "RefReadOnlyCo
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1548664241u, "RefReadOnlyConstantKernels.cs", 33, 9, "ConstantFieldToRefReadOnlyKernel", "G#: a null array is read"),
 };
 }
+internal static partial class __gsharp_functions
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ConstantLocalToRefReadOnlyKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__RefReadOnlyConstantKernels__ConstantLocalToRefReadOnlyKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ConstantFieldToRefReadOnlyKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__RefReadOnlyConstantKernels__ConstantFieldToRefReadOnlyKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -104,9 +109,8 @@ int __gsharp_id_2_tid = (int)threadIdx.x;
 __gsharp_array_at(__gsharp_id_0_r, __gsharp_id_2_tid, 842636013u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__RefReadOnlyConstantKernels__ReadOnlyId(__gsharp_temp_address<int>(3));
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ConstantLocalToRefReadOnlyKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__RefReadOnlyConstantKernels__ConstantLocalToRefReadOnlyKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerConstantLocalToRefReadOnlyKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_hfunc_ConstantLocalToRefReadOnlyKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerConstantLocalToRefReadOnlyKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_functions.__gsharp_hfunc_ConstantLocalToRefReadOnlyKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -122,7 +126,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_hfunc_ConstantLocalToRefReadOnlyKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_functions.__gsharp_hfunc_ConstantLocalToRefReadOnlyKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "RefReadOnlyConstantKernels.ConstantLocalToRefReadOnlyKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -186,7 +190,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("RefReadOnlyConstantKernels.ConstantLocalToRefReadOnlyKernel", "LaunchConstantLocalToRefReadOnlyKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchConstantLocalToRefReadOnlyKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_hfunc_ConstantLocalToRefReadOnlyKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_functions.__gsharp_hfunc_ConstantLocalToRefReadOnlyKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "RefReadOnlyConstantKernels.ConstantLocalToRefReadOnlyKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -221,9 +225,8 @@ int __gsharp_id_1_tid = (int)threadIdx.x;
 __gsharp_array_at(__gsharp_id_0_r, __gsharp_id_1_tid, 1548664241u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__RefReadOnlyConstantKernels__ReadOnlyId(__gsharp_temp_address<int>(4));
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ConstantFieldToRefReadOnlyKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__RefReadOnlyConstantKernels__ConstantFieldToRefReadOnlyKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerConstantFieldToRefReadOnlyKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_hfunc_ConstantFieldToRefReadOnlyKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerConstantFieldToRefReadOnlyKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_functions.__gsharp_hfunc_ConstantFieldToRefReadOnlyKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -239,7 +242,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_hfunc_ConstantFieldToRefReadOnlyKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_functions.__gsharp_hfunc_ConstantFieldToRefReadOnlyKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "RefReadOnlyConstantKernels.ConstantFieldToRefReadOnlyKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -303,7 +306,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("RefReadOnlyConstantKernels.ConstantFieldToRefReadOnlyKernel", "LaunchConstantFieldToRefReadOnlyKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchConstantFieldToRefReadOnlyKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_hfunc_ConstantFieldToRefReadOnlyKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_functions.__gsharp_hfunc_ConstantFieldToRefReadOnlyKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.RefReadOnlyConstantKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "RefReadOnlyConstantKernels.ConstantFieldToRefReadOnlyKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

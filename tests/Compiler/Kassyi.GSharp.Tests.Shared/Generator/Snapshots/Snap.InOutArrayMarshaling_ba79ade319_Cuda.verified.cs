@@ -85,6 +85,10 @@ internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Tab
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(297549480u, "InOutArrayMarshaling.cs", 14, 13, "InOutKernel", "G#: a null array is read"),
 };
 }
+internal static partial class __gsharp_functions
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_InOutKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__TestCases__GEN_u57_uInOutArrayMarshaling__InOutKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -99,9 +103,8 @@ __gsharp_array_at(__gsharp_id_0_data, __gsharp_id_2_idx, 297549480u)*=2.0f;
 }
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_InOutKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__TestCases__GEN_u57_uInOutArrayMarshaling__InOutKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerInOutKernel() => global::Kassyi.GSharp.Tests.TestCases.GEN_57_InOutArrayMarshaling.__gsharp_hfunc_InOutKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.GEN_57_InOutArrayMarshaling.__gsharp_sites.Table);
+public static void WarmupFunctionPointerInOutKernel() => global::Kassyi.GSharp.Tests.TestCases.GEN_57_InOutArrayMarshaling.__gsharp_functions.__gsharp_hfunc_InOutKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.GEN_57_InOutArrayMarshaling.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -118,7 +121,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.TestCases.GEN_57_InOutArrayMarshaling.__gsharp_hfunc_InOutKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.GEN_57_InOutArrayMarshaling.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.TestCases.GEN_57_InOutArrayMarshaling.__gsharp_functions.__gsharp_hfunc_InOutKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.GEN_57_InOutArrayMarshaling.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "GEN_57_InOutArrayMarshaling.InOutKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -184,7 +187,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GEN_57_InOutArrayMarshaling.InOutKernel", "LaunchInOutKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInOutKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.TestCases.GEN_57_InOutArrayMarshaling.__gsharp_hfunc_InOutKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.GEN_57_InOutArrayMarshaling.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.TestCases.GEN_57_InOutArrayMarshaling.__gsharp_functions.__gsharp_hfunc_InOutKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.GEN_57_InOutArrayMarshaling.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "GEN_57_InOutArrayMarshaling.InOutKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

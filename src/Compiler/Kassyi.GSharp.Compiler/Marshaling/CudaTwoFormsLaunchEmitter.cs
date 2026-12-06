@@ -13,7 +13,8 @@ internal static class CudaTwoFormsLaunchEmitter
         kernel.TwoFormsPlan.HasTwoForms;
 
     /// <summary>
-    /// Emits the CudaKernelFunction fields for both the by-value and by-address forms.
+    /// Emits the CudaKernelFunction fields for both the by-value and by-address forms; the caller writes them inside
+    /// <see cref="KernelHostNames.FunctionsClassName"/>, hence <c>internal</c>.
     /// </summary>
     public static void WriteFunctionFields(SourceWriter writer, in KernelEmission kernel, string moduleName)
     {
@@ -21,7 +22,7 @@ internal static class CudaTwoFormsLaunchEmitter
         var field = KernelHostNames.GetFunctionPointerFieldName(kernel.MemberKey);
         var moduleContextName = AotModuleNames.GetModuleContextName(moduleName);
 
-        writer.Append($"private static readonly {FunctionType} {field} = new {FunctionType}");
+        writer.Append($"internal static readonly {FunctionType} {field} = new {FunctionType}");
         using (writer.Parentheses())
         {
             writer.Append($"\"{kernel.Host.KernelName}\", ");
@@ -82,7 +83,8 @@ internal static class CudaTwoFormsLaunchEmitter
         {
             var className = kernel.Host.ClassQualifiedName;
             var byAddressField = KernelHostNames.GetFunctionPointerFieldName(kernel.MemberKey) + kernel.Host.TwoFormsPlan.ByAddressFieldSuffix;
-            writer.Append($"{GSharpInternalNames.Launcher.FunctionHandle} = {className}.{byAddressField}.Resolve");
+            writer.Append($"{GSharpInternalNames.Launcher.FunctionHandle} = ");
+            writer.Append($"{className}.{KernelHostNames.GetFunctionExpression(byAddressField)}.Resolve");
             using (writer.Parentheses())
             {
                 if (!kernel.ErrorSites.IsDefaultOrEmpty)

@@ -154,11 +154,25 @@ internal static class WrapperEmitter
         return writer.ToString();
     }
 
-    // The error site table, AotContexts and the host members of each kernel
+    /// <summary>
+    /// Whether the class gets the launchers of <paramref name="kernel"/>: not when the analyzer reports the overload
+    /// or reserved launch parameter name (GSH0059 / GSH0106; the wrappers would not compile) or the field type that the
+    /// launcher cannot name (GSH0108; the launcher then only throws).
+    /// </summary>
+    internal static bool GetsLauncher(in KernelEmission kernel) =>
+        !kernel.IsIndistinguishable && !kernel.Host.HasReservedLaunchParameterName &&
+        kernel.Host.LauncherUnavailableReason is null;
+
+    // The error site table, the function fields (CUDA), AotContexts and the host members of each kernel
     private static void WriteClassMembers(SourceWriter writer, in KernelClassModel model, GeneratorConfig config,
         string moduleName)
     {
         WriteErrorSiteTableField(writer, model.ErrorSites);
+        if (config.IsCuda)
+        {
+            CudaHostLaunchEmitter.WriteFunctionHolder(writer, model.Kernels, moduleName);
+        }
+
         writer.AppendGeneratedCodeAttributes();
         var aotContexts = GeneratedMemberAccessibility.ToKeyword(model.AotContextsAccessibility);
         writer.AppendLine($"{aotContexts} static partial class {AotHostNames.AotContextsClassName}");
@@ -189,8 +203,8 @@ internal static class WrapperEmitter
 
             if (config.IsCuda)
             {
-                CudaHostLaunchEmitter.WriteKernelMembers(writer, kernel, accessibilities, moduleName,
-                    config.IsCheckedBuild, config.TargetLimits);
+                CudaHostLaunchEmitter.WriteKernelMembers(writer, kernel, accessibilities, config.IsCheckedBuild,
+                    config.TargetLimits);
             }
             else
             {

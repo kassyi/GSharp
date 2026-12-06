@@ -173,12 +173,12 @@ public sealed class MarshalingTwoFormsDifferentialTests
     [Scenario(TestScenario.HappyPath)]
     public void TwoForms_FormSelection_ObservedViaResolveCount()
     {
-        var beforeUnaliased = MarshalingTwoFormsDifferentialKernels.__gsharp_hfunc_InAndRefSeparateVariablesKernel__gsharp_by_address.ResolveCount;
+        var beforeUnaliased = MarshalingTwoFormsDifferentialKernels.__gsharp_functions.__gsharp_hfunc_InAndRefSeparateVariablesKernel__gsharp_by_address.ResolveCount;
         var first = 5;
         var second = 5;
         var observed = new int[1];
         MarshalingTwoFormsDifferentialKernels.LaunchInAndRefSeparateVariablesKernel(first, ref second, observed);
-        var afterUnaliased = MarshalingTwoFormsDifferentialKernels.__gsharp_hfunc_InAndRefSeparateVariablesKernel__gsharp_by_address.ResolveCount;
+        var afterUnaliased = MarshalingTwoFormsDifferentialKernels.__gsharp_functions.__gsharp_hfunc_InAndRefSeparateVariablesKernel__gsharp_by_address.ResolveCount;
 
         // Unaliased launch must NOT resolve the by-address kernel function (by-value form was launched)
         Assert.Equal(beforeUnaliased, afterUnaliased);
@@ -186,7 +186,7 @@ public sealed class MarshalingTwoFormsDifferentialTests
         // Aliased launch must resolve the by-address kernel function
         var variable = 5;
         MarshalingTwoFormsDifferentialKernels.LaunchInAndRefSeparateVariablesKernel(variable, ref variable, observed);
-        var afterAliased = MarshalingTwoFormsDifferentialKernels.__gsharp_hfunc_InAndRefSeparateVariablesKernel__gsharp_by_address.ResolveCount;
+        var afterAliased = MarshalingTwoFormsDifferentialKernels.__gsharp_functions.__gsharp_hfunc_InAndRefSeparateVariablesKernel__gsharp_by_address.ResolveCount;
         Assert.Equal(beforeUnaliased + 1, afterAliased);
     }
 #endif

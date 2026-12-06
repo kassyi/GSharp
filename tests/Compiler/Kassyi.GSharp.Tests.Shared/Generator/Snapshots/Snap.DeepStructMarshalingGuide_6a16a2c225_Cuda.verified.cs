@@ -131,6 +131,11 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2140738910u, "DeepStructMa
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2129085790u, "DeepStructMarshalingGuideKernels.cs", 58, 47, "FermatMegaKernel", "G#: a null array is read"),
 };
 }
+internal static partial class __gsharp_functions
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_FermatMegaKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__DeepStructMarshalingGuideKernels__FermatMegaKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ModernKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__DeepStructMarshalingGuideKernels__ModernKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -985,9 +990,8 @@ __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__DeepStructMarshalingGuideKern
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__DeepStructMarshalingGuideKernels__ExecuteDualNtt(__gsharp_id_0_ctx.__gsharp_mb_Ntt,0,true,4);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_FermatMegaKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__DeepStructMarshalingGuideKernels__FermatMegaKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerFermatMegaKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.DeepStructMarshalingGuideKernels.__gsharp_hfunc_FermatMegaKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.DeepStructMarshalingGuideKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerFermatMegaKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.DeepStructMarshalingGuideKernels.__gsharp_functions.__gsharp_hfunc_FermatMegaKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.DeepStructMarshalingGuideKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1003,7 +1007,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.DeepStructMarshalingGuideKernels.__gsharp_hfunc_FermatMegaKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.DeepStructMarshalingGuideKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.DeepStructMarshalingGuideKernels.__gsharp_functions.__gsharp_hfunc_FermatMegaKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.DeepStructMarshalingGuideKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "DeepStructMarshalingGuideKernels.FermatMegaKernel");
 global::Kassyi.GSharp.Runtime.Interop.DeviceArrayRegions __gsharp_device_arrays = new();
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -1045,7 +1049,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("DeepStructMarshalingGuideKernels.FermatMegaKernel", "LaunchFermatMegaKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchFermatMegaKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.DeepStructMarshalingGuideKernels.__gsharp_hfunc_FermatMegaKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.DeepStructMarshalingGuideKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.DeepStructMarshalingGuideKernels.__gsharp_functions.__gsharp_hfunc_FermatMegaKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.DeepStructMarshalingGuideKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "DeepStructMarshalingGuideKernels.FermatMegaKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -1100,9 +1104,8 @@ __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__DeepStructMarshalingGuideKern
 }
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ModernKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__DeepStructMarshalingGuideKernels__ModernKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerModernKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.DeepStructMarshalingGuideKernels.__gsharp_hfunc_ModernKernel.Resolve();
+public static void WarmupFunctionPointerModernKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.DeepStructMarshalingGuideKernels.__gsharp_functions.__gsharp_hfunc_ModernKernel.Resolve();
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1118,7 +1121,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.DeepStructMarshalingGuideKernels.__gsharp_hfunc_ModernKernel.Resolve();
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.DeepStructMarshalingGuideKernels.__gsharp_functions.__gsharp_hfunc_ModernKernel.Resolve();
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "DeepStructMarshalingGuideKernels.ModernKernel");
 global::Kassyi.GSharp.Runtime.Interop.DeviceArrayRegions __gsharp_device_arrays = new();
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -1160,7 +1163,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("DeepStructMarshalingGuideKernels.ModernKernel", "LaunchModernKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchModernKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.DeepStructMarshalingGuideKernels.__gsharp_hfunc_ModernKernel.Resolve();
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.DeepStructMarshalingGuideKernels.__gsharp_functions.__gsharp_hfunc_ModernKernel.Resolve();
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "DeepStructMarshalingGuideKernels.ModernKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

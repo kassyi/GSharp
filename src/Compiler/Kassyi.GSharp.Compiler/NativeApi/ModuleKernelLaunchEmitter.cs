@@ -37,14 +37,43 @@ internal static class ModuleKernelLaunchEmitter
     public static string GetNativeContextTypeName(int index) =>
         GSharpInternalNames.Launcher.NativeContextTypePrefix + index.ToString(CultureInfo.InvariantCulture);
 
-    // private static readonly global::System.Lazy<byte[]> <field> = new(() => global::System.IO.File.ReadAllBytes(
-    // global::System.IO.Path.Combine(global::System.AppContext.BaseDirectory, "<module>")));
-    public static void EmitModuleCacheField(SourceWriter writer, string fieldName, string moduleName)
+    /// <summary>
+    /// Emits the nested class that holds the fields of the modules (<see cref="EmitModuleCacheField"/>), and nothing
+    /// when there is no module.
+    /// </summary>
+    // [WHY] A class of its own, not fields of the user's class: C# runs the static field initializers of a partial type
+    // in syntax tree order and the generated tree comes after the user's, so a static initializer of the user's that
+    // calls a launcher would read a null field. A nested class without a static constructor is initialized when its
+    // field is first read (ECMA-335 II.10.5.3.1, beforefieldinit). A [CudaImport] part and a YAML part can both
+    // declare fields in the same class, so it is partial, with the same modifiers in every part.
+    // internal static partial class __gsharp_modules { <fields> }
+    public static void EmitModuleHolder(SourceWriter writer,
+        ImmutableArray<(string FieldName, string ModuleName)> modules)
     {
-        writer.Append($"private static readonly {HostTypeNames.Lazy}<byte[]> {fieldName} = new(() => ");
+        if (modules.IsDefaultOrEmpty)
+        {
+            return;
+        }
+
+        writer.AppendLine($"internal static partial class {KernelHostNames.ModulesClassName}");
+        using (writer.Scope())
+        {
+            foreach (var (fieldName, moduleName) in modules)
+            {
+                EmitModuleCacheField(writer, fieldName, moduleName);
+            }
+        }
+
+        writer.AppendLine();
+    }
+
+    // internal static readonly global::System.Lazy<byte[]> <field> = new(() => global::System.IO.File.ReadAllBytes(
+    // global::System.IO.Path.Combine(global::System.AppContext.BaseDirectory, "<module>")));
+    private static void EmitModuleCacheField(SourceWriter writer, string fieldName, string moduleName)
+    {
+        writer.Append($"internal static readonly {HostTypeNames.Lazy}<byte[]> {fieldName} = new(() => ");
         writer.Append($"{HostTypeNames.File}.ReadAllBytes({HostTypeNames.Path}.Combine({HostTypeNames.AppContext}");
         writer.AppendLine($".BaseDirectory, {Literal(moduleName)})));");
-        writer.AppendLine();
     }
 
     public static void EmitNativeContextStruct(SourceWriter writer, string typeName, ModuleKernelLaunchPlan plan)
@@ -98,7 +127,7 @@ internal static class ModuleKernelLaunchEmitter
     }
 
     // using CudaContextScope __gsharp_cuda_context_scope = new();
-    // IntPtr __gsharp_hfunc = GpuKernelLoader.LoadAotKernel(<module>.Value, "<entry point>");
+    // IntPtr __gsharp_hfunc = GpuKernelLoader.LoadAotKernel(__gsharp_modules.<module>.Value, "<entry point>");
     // [DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, <sharedMemBytes>, "<launcher>");]
     private static void EmitFunctionLoad(SourceWriter writer, string moduleField, string entryPoint,
         string launcherName, ModuleLaunchConfiguration launch)
@@ -108,7 +137,7 @@ internal static class ModuleKernelLaunchEmitter
             $"using {HostTypeNames.CudaContextScope} {CudaContextScope} = new();");
         var entryPointLiteral = Literal(entryPoint);
         writer.AppendLine($"{HostTypeNames.IntPtr} {FunctionHandle} = {HostTypeNames.GpuKernelLoader}.LoadAotKernel(" +
-            $"{moduleField}.Value, {entryPointLiteral});");
+            $"{KernelHostNames.ModulesClassName}.{moduleField}.Value, {entryPointLiteral});");
 
         // [WHY] sharedMemBytes above 48 KB needs the function's opt-in, and a request the device cannot hold is
         // rejected with the launcher's name instead of the driver's bare CUDA_ERROR_INVALID_VALUE, as in
