@@ -190,7 +190,7 @@ internal static class ExtensionBlockCalls
         }
 
         var type = semanticModel.GetTypeSymbol(original);
-        var sameType = type is not null && type.IsEqualTo(parameter.Type) && HasNaturalType(original, semanticModel);
+        var sameType = type is not null && type.IsEqualTo(parameter.Type);
         if (parameter.RefKind is RefKind.In or RefKind.RefReadOnlyParameter)
         {
             return sameType && IsVariable(original, semanticModel)
@@ -204,20 +204,6 @@ internal static class ExtensionBlockCalls
         }
 
         return sameType ? argument : Cast(argument, parameter);
-    }
-
-    // An expression that has a type of its own, not one that only its target gives (null, default, a lambda, a method group)
-    private static bool HasNaturalType(ExpressionSyntax expression, SemanticModel semanticModel)
-    {
-        while (expression is ParenthesizedExpressionSyntax parenthesized)
-        {
-            expression = parenthesized.Expression;
-        }
-
-        return expression is not (LiteralExpressionSyntax { RawKind: (int)SyntaxKind.NullLiteralExpression
-                   or (int)SyntaxKind.DefaultLiteralExpression } or AnonymousFunctionExpressionSyntax
-                   or ConditionalExpressionSyntax or SwitchExpressionSyntax) &&
-               semanticModel.GetSymbol(expression) is not IMethodSymbol;
     }
 
     private static ArgumentSyntax Cast(ArgumentSyntax argument, IParameterSymbol parameter) =>
