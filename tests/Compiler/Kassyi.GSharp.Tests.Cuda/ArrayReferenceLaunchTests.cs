@@ -1,6 +1,8 @@
+using System.Runtime.CompilerServices;
 using Kassyi.GSharp.Runtime;
 using Kassyi.GSharp.Runtime.Aot;
 using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.GSharp.Tests.Shared.Differential;
 
 namespace Kassyi.GSharp.Tests.Cuda;
 
@@ -23,9 +25,14 @@ public sealed class ArrayReferenceLaunchTests
         "being captured into a CUDA Graph: its ref/out parameter 'dst' is read back after the launch. End the " +
         "capture first.";
 
-    // Two warps: the first fails, the second spends the delay
+    // Two warps: the threads of the first fail, the others pass
     private const int BlockSize = 64;
     private const int WarpSize = 32;
+
+    private const string AssignThenFailName = "ArrayReferenceLaunchKernels.AssignThenFailKernel";
+
+    // The source location of the switch expression of AssignThenFailKernel, which its error names
+    private const string AssignThenFailSwitchSite = "AssignThenFailKernel at ArrayReferenceLaunchKernels.cu.cs(33,21)";
 
     // [WHY] The kernel waits at the grid barrier, so a launch on a capturing stream takes a capture epoch, whose abort
     // word a kernel node in front of the launch clears; the rejection must come before that node is captured, and
@@ -74,60 +81,110 @@ public sealed class ArrayReferenceLaunchTests
         Assert.Equal(original.Length, proxy.Length);
     }
 
-    // [WHY] While every record is owned, the launch records into the shared record, which a synchronization on another
-    // thread consumes. The launcher must still see that its launch failed and throw, instead of giving the caller the
-    // array that the failed launch assigned.
+    // [WHY] While every record is owned, the launch records into the shared record, which the synchronization of any
+    // launch consumes. The launcher must still see that its launch failed and throw, instead of giving the caller the
+    // array reference that the failed launch assigned.
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
-    public async Task AssignThenFailPtr_SharedRecordConsumedElsewhere_ThrowsAndKeepsTheProxy()
+    public void AssignThenFailPtr_SharedRecordConsumedElsewhere_ThrowsAndKeepsTheProxy()
     {
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
-        GSharpArrayProxy original = default;
-        GSharpArrayProxy after = default;
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        using var stream = new CudaStream();
+        using var keys = new GpuBuffer<int>(BlockSize);
+        using var src = new GpuBuffer<int>(4);
+        using var dst = new GpuBuffer<int>(2);
+        using var result = new GpuBuffer<int>(BlockSize);
+        keys.CopyToDevice(FailingKeys());
+        var proxy = dst.ToProxy();
+        var original = proxy;
 
-        var (thrown, consumed) = await LaunchWhileAnotherThreadConsumesAsync(cycles =>
-        {
-            using var scope = new GpuKernelLoader.CudaContextScope();
-            using var stream = new CudaStream();
-            using var keys = new GpuBuffer<int>(BlockSize);
-            using var src = new GpuBuffer<int>(4);
-            using var dst = new GpuBuffer<int>(2);
-            using var result = new GpuBuffer<int>(BlockSize);
-            keys.CopyToDevice(FailingKeys());
-            var proxy = dst.ToProxy();
-            original = proxy;
-            var error = Record.Exception(() => ArrayReferenceLaunchKernels.LaunchAssignThenFailKernelPtr(
-                keys.ToProxy(), cycles, src.ToProxy(), ref proxy, result.ToProxy(), blockDimX: BlockSize,
-                hStream: stream.Handle));
-            after = proxy;
-            return error;
-        });
+        var (thrown, consumed, epoch) = LaunchWhileRecordIsTaken(() =>
+            ArrayReferenceLaunchKernels.LaunchAssignThenFailKernelPtr(keys.ToProxy(), src.ToProxy(), ref proxy,
+                result.ToProxy(), blockDimX: BlockSize, hStream: stream.Handle));
 
-        AssertFailureTakenElsewhere(thrown, consumed);
-        Assert.Equal(original.Data, after.Data);
-        Assert.Equal(original.Length, after.Length);
+        AssertFailureTakenElsewhere(thrown, consumed, epoch);
+        Assert.Equal(original.Data, proxy.Data);
+        Assert.Equal(original.Length, proxy.Length);
     }
 
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
-    public async Task AssignThenFail_SharedRecordConsumedElsewhere_ThrowsAndKeepsTheArray()
+    public void AssignThenFail_SharedRecordConsumedElsewhere_ThrowsAndKeepsTheArray()
     {
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
         int[] src = [1, 2, 3, 4];
         int[] dst = [5, 6];
         var original = dst;
-        var result = new int[BlockSize];
 
-        var (thrown, consumed) = await LaunchWhileAnotherThreadConsumesAsync(cycles => Record.Exception(() =>
-            ArrayReferenceLaunchKernels.LaunchAssignThenFailKernel(FailingKeys(), cycles, src, ref dst, result,
-                blockDimX: BlockSize)));
+        var (thrown, consumed, epoch) = LaunchWhileRecordIsTaken(() =>
+            ArrayReferenceLaunchKernels.LaunchAssignThenFailKernel(FailingKeys(), src, ref dst, new int[BlockSize],
+                blockDimX: BlockSize));
 
-        AssertFailureTakenElsewhere(thrown, consumed);
+        AssertFailureTakenElsewhere(thrown, consumed, epoch);
         Assert.Same(original, dst);
     }
 
-    // The threads of the first warp fail, the others pass. [WHY] A whole warp: a failing thread in a warp whose other
-    // threads spin may record its error only when they leave the loop, at the end of the launch
+    // [WHY] A launch of the shared range clears its abort word before it runs: a word that an earlier failed launch of
+    // the same epoch left (the counter wraps around after 2^31 epochs, and live graphs share the words) must not make
+    // a healthy launch throw
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public Task AssignThenFail_WordLeftByFailedLaunchOfTheSameEpoch_HealthyLaunchHandsBackTheArray()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        return Task.Run(() =>
+        {
+            using var held = LaunchErrorRecords.HoldEveryRecordForTest();
+            int[] dst = [5, 6];
+            var original = dst;
+            // The counter wraps from int.MaxValue to int.MinValue: both launches take the epoch 0x80000000
+            LaunchErrorRecords.SetLastSharedEpochForTest(int.MaxValue);
+            Assert.Throws<SwitchExpressionException>(() => ArrayReferenceLaunchKernels.LaunchAssignThenFailKernel(
+                FailingKeys(), [1, 2, 3, 4], ref dst, new int[BlockSize], blockDimX: BlockSize));
+            Assert.Same(original, dst);
+
+            LaunchErrorRecords.SetLastSharedEpochForTest(int.MaxValue);
+            int[] src = [7, 8, 9];
+            ArrayReferenceLaunchKernels.LaunchAssignThenFailKernel(new int[BlockSize], src, ref dst,
+                new int[BlockSize], blockDimX: BlockSize);
+            Assert.Same(src, dst);
+        }).WaitAsync(TimeSpan.FromSeconds(60));
+    }
+
+    // [WHY] The launcher reads the abort word of its own launch, so it throws only the record of its own epoch: the
+    // error that another launch of the shared range left stays for that launch's synchronization
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public Task AssignThenFail_SharedRecordHoldsAnotherLaunchsError_HealthyLaunchLeavesIt()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        Skip.If(DiffPaths.IsCudaCheckedBuild, "The checked build's Ptr launcher reads its own record.");
+        return Task.Run(() =>
+        {
+            using var scope = new GpuKernelLoader.CudaContextScope();
+            using var stream = new CudaStream();
+            using var other = new GpuBuffer<int>(BlockSize);
+            int[] dst = [5, 6];
+            int[] src = [7, 8, 9];
+            using (LaunchErrorRecords.HoldEveryRecordForTest())
+            {
+                // A Ptr launch of the release build leaves its record to a later synchronization
+                LaunchEpochKernels.LaunchFillUnlessFailKernelPtr(1, other.ToProxy(), blockDimX: BlockSize,
+                    hStream: stream.Handle);
+                CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream.Handle));
+                ArrayReferenceLaunchKernels.LaunchAssignThenFailKernel(new int[BlockSize], src, ref dst,
+                    new int[BlockSize], blockDimX: BlockSize);
+            }
+
+            Assert.Same(src, dst);
+            Assert.True(DeviceErrorSlot.TryConsumeSlot(out var left), "the other launch's error was taken");
+            Assert.Equal((uint)GSharpErrorCode.SwitchExpression, left.Code & GSharpErrorMapper.ErrorCodeMask);
+            Assert.Equal(1u, left.ThreadLinear & 0x3FFu);
+        }).WaitAsync(TimeSpan.FromSeconds(60));
+    }
+
+    // The threads of the first warp fail, the others pass
     private static int[] FailingKeys()
     {
         var keys = new int[BlockSize];
@@ -135,85 +192,59 @@ public sealed class ArrayReferenceLaunchTests
         return keys;
     }
 
-    private static void AssertFailureTakenElsewhere(Exception? thrown, GSharpDeviceErrorSlot? consumed)
+    private static void AssertFailureTakenElsewhere(Exception? thrown, GSharpDeviceErrorSlot? consumed, uint epoch)
     {
-        // The consumer took the launch's record: the case reached the window it is about
-        Assert.True(consumed.HasValue,
-            $"no other thread consumed the record of the launch; the launcher threw {thrown}");
-        Assert.Equal(0u, consumed.Value.BlockX);
-        Assert.Equal(0x80000000u, consumed.Value.Epoch & 0x80000000u);
+        // The consumption took the record of this launch (its epoch, of the shared range): the switch expression of
+        // AssignThenFailKernel failed. The case reached the window it is about.
+        Assert.True(consumed.HasValue, $"nothing consumed the record of the launch; the launcher threw {thrown}");
+        Assert.Equal(0x80000000u, epoch & 0x80000000u);
+        Assert.Equal(epoch, consumed.Value.Epoch);
+        var slot = consumed.Value;
+        var recorded = Assert.IsType<SwitchExpressionException>(
+            GSharpErrorMapper.CreateExceptionFromSlot(in slot, innerException: null));
+        Assert.Contains(AssignThenFailSwitchSite, recorded.Message);
         var error = Assert.IsType<InvalidOperationException>(thrown);
-        Assert.Equal(LaunchErrorRecords.FailedLaunchRecordTakenMessage, error.Message);
+        Assert.Equal(LaunchErrorRecords.FailedLaunchRecordTakenMessage(AssignThenFailName), error.Message);
     }
 
-    // Runs launch on a thread whose launches find every record held, so that the launch records into the shared record,
-    // while another thread consumes the first record any launch leaves. The threads that do not fail spend 100 ms, so
-    // the consumer takes the record long before the launch ends and its launcher reads it.
-    private static async Task<(Exception? Thrown, GSharpDeviceErrorSlot? Consumed)>
-        LaunchWhileAnotherThreadConsumesAsync(Func<long, Exception?> launch)
+    // Runs launch with every record held, so that it records into the shared record, and consumes that record as the
+    // synchronization of another launch would (DeviceErrorSlot.TryConsumeSlot) right before the launcher reads it.
+    // [WHY] At that point, not on another thread: the order of the consumption and the launcher's read is then fixed,
+    // and nothing runs past the end of the test.
+    private static (Exception? Thrown, GSharpDeviceErrorSlot? Consumed, uint Epoch) LaunchWhileRecordIsTaken(
+        Action launch)
     {
-        long cycles = 100L * GpuClock.RateKilohertz();
-        using var stop = new CancellationTokenSource();
-        var consumer = ConsumeFirstRecordAsync(stop.Token);
-        Exception? thrown;
-        try
+        GSharpDeviceErrorSlot? consumed = null;
+        var epoch = 0u;
+        using var held = LaunchErrorRecords.HoldEveryRecordForTest();
+        using var taken = LaunchErrorRecords.BeforeSharedRecordReadForTest(launchEpoch =>
         {
-            thrown = await Task.Run(() =>
+            epoch = launchEpoch;
+            if (DeviceErrorSlot.TryConsumeSlot(out var slot))
             {
-                using var held = LaunchErrorRecords.HoldEveryRecordForTest();
-                return launch(cycles);
-            }).WaitAsync(TimeSpan.FromSeconds(60));
-        }
-        finally
-        {
-            await stop.CancelAsync();
-        }
-
-        var consumed = await consumer.WaitAsync(TimeSpan.FromSeconds(10));
-        return (thrown, consumed);
-    }
-
-    // Consumes the first device error record that any launch leaves, on another thread, until stop is requested
-    private static Task<GSharpDeviceErrorSlot?> ConsumeFirstRecordAsync(CancellationToken stop) =>
-        Task.Run<GSharpDeviceErrorSlot?>(() =>
-        {
-            while (!stop.IsCancellationRequested)
-            {
-                if (DeviceErrorSlot.TryConsumeSlot(out var slot))
-                {
-                    return slot;
-                }
-
-                Thread.Sleep(1);
+                consumed = slot;
             }
-
-            return null;
         });
+        var thrown = Record.Exception(launch);
+        return (thrown, consumed, epoch);
+    }
 
     // Runs launch while the stream is being captured, and counts the nodes of the graph the capture made
     private static (Exception? Thrown, nuint Nodes) CaptureAndCountNodes(CudaStream stream, Action launch)
     {
         CudaException.ThrowIfError(CudaDriverApi.cuStreamBeginCapture(stream.Handle, CUstreamCaptureMode.ThreadLocal));
-        Exception? thrown;
-        IntPtr graph;
-        try
-        {
-            thrown = Record.Exception(launch);
-        }
-        finally
-        {
-            CudaException.ThrowIfError(CudaDriverApi.cuStreamEndCapture(stream.Handle, out graph));
-        }
-
-        try
-        {
-            nuint nodes = 0;
-            CudaException.ThrowIfError(CudaDriverApi.cuGraphGetNodes(graph, IntPtr.Zero, ref nodes));
-            return (thrown, nodes);
-        }
-        finally
-        {
-            CudaDriverApi.cuGraphDestroy(graph);
-        }
+        var thrown = Record.Exception(launch);
+        var ended = CudaDriverApi.cuStreamEndCapture(stream.Handle, out var graph);
+        nuint nodes = 0;
+        // [WHY] The graph is destroyed before any result is checked; a capture that the launch invalidated ends with
+        // an error and no graph
+        var counted = graph == IntPtr.Zero
+            ? CUresult.CudaSuccess
+            : CudaDriverApi.cuGraphGetNodes(graph, IntPtr.Zero, ref nodes);
+        var destroyed = graph == IntPtr.Zero ? CUresult.CudaSuccess : CudaDriverApi.cuGraphDestroy(graph);
+        CudaException.ThrowIfError(ended);
+        CudaException.ThrowIfError(counted);
+        CudaException.ThrowIfError(destroyed);
+        return (thrown, nodes);
     }
 }

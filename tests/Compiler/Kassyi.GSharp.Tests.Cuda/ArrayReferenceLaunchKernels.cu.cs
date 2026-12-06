@@ -20,19 +20,17 @@ public static partial class ArrayReferenceLaunchKernels
     }
 
 #pragma warning disable CS8509 // The switch expression below leaves FailKey unmatched on purpose
-    // Assigns src to dst, then a thread whose key is FailKey fails; every other thread spends <cycles> clock cycles of
-    // the multiprocessor before it writes its value, so that the launch ends long after the failure was recorded
+    // Thread 0 assigns src to dst; then a thread whose key is FailKey fails, and every other thread writes its value
     [GpuKernel]
-    public static void AssignThenFailKernel(int[] keys, long cycles, int[] src, ref int[] dst, int[] result)
+    public static void AssignThenFailKernel(int[] keys, int[] src, ref int[] dst, int[] result)
     {
         int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
-        dst = src;
-        int value = keys[tid] switch { 0 => tid, 1 => -tid };
-        ulong start = Gpu.Clock64();
-        while ((long)(Gpu.Clock64() - start) < cycles)
+        if (tid == 0)
         {
+            dst = src;
         }
 
+        int value = keys[tid] switch { 0 => tid, 1 => -tid };
         result[tid] = value;
     }
 #pragma warning restore CS8509

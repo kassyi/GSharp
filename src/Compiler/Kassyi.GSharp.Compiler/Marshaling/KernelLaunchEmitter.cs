@@ -131,8 +131,7 @@ internal static class KernelLaunchEmitter
         // [WHY] The slots are read after the elements went back, and resolved after the launch's error is thrown: a
         // kernel that failed reports its own error, not an array it did not finish assigning
         ArrayReferenceWriteBack.WriteCudaReadBack(writer, kernel.Host);
-        WritePostLaunchRead(writer, DecidePostLaunchRead(isDevicePtr, isCheckedBuild, kernel.Host),
-            UsesAbortWord(kernel.Host));
+        WritePostLaunchRead(writer, DecidePostLaunchRead(isDevicePtr, isCheckedBuild, kernel.Host), kernel.Host);
         ArrayReferenceWriteBack.WriteCudaAssignments(writer, kernel.Host, isDevicePtr);
     }
 
@@ -170,36 +169,44 @@ internal static class KernelLaunchEmitter
     // must not hand back the assignment of a failed launch whose record another synchronization took
     private static bool UsesAbortWord(in KernelHostModel kernel) => ArrayReferenceWriteBack.HasSlots(kernel);
 
-    private static void WritePostLaunchRead(SourceWriter writer, PostLaunchRead read, bool usesAbortWord)
+    private static void WritePostLaunchRead(SourceWriter writer, PostLaunchRead read, in KernelHostModel kernel)
     {
         const string SynchronizeLine =
             $"{CudaExceptionType}.ThrowIfError({CudaDriverApiType}.cuStreamSynchronize(hStream));";
-        const string ReadRecordLine = $"{LaunchErrorRecordsType}.ThrowIfLaunchError({LaunchEpoch});";
-        const string ReadRecordAndWordLine =
-            $"{LaunchErrorRecordsType}.ThrowIfLaunchError({LaunchEpoch}, hStream, {FunctionHandle});";
-        const string CheckedLine =
-            $"{LaunchErrorRecordsType}.SynchronizeAndThrowIfLaunchError(hStream, {LaunchEpoch});";
-        const string CheckedAndWordLine =
-            $"{LaunchErrorRecordsType}.SynchronizeAndThrowIfLaunchError(hStream, {LaunchEpoch}, {FunctionHandle});";
-        var readRecordLine = usesAbortWord ? ReadRecordAndWordLine : ReadRecordLine;
-        var checkedLine = usesAbortWord ? CheckedAndWordLine : CheckedLine;
+        const string ReadRecord = $"{LaunchErrorRecordsType}.ThrowIfLaunchError({LaunchEpoch}";
+        const string Checked = $"{LaunchErrorRecordsType}.SynchronizeAndThrowIfLaunchError(hStream, {LaunchEpoch}";
         switch (read)
         {
             case PostLaunchRead.None:
                 break;
             case PostLaunchRead.ReadRecord:
-                writer.AppendLine(readRecordLine);
+                WriteRecordRead(writer, ReadRecord, passesStream: true, kernel);
                 break;
             case PostLaunchRead.SynchronizeAndReadRecord:
                 writer.AppendLine(SynchronizeLine);
-                writer.AppendLine(readRecordLine);
+                WriteRecordRead(writer, ReadRecord, passesStream: true, kernel);
                 break;
             case PostLaunchRead.CheckedSynchronizeAndRead:
-                writer.AppendLine(checkedLine);
+                WriteRecordRead(writer, Checked, passesStream: false, kernel);
                 break;
             default:
                 throw new InvalidOperationException("The post-launch read has no emission.");
         }
+    }
+
+    // <call>);   or, for a launcher that reads the abort word, <call>[, hStream], __gsharp_hfunc, "<kernel>");
+    // (the checked build's call already passes the stream first)
+    private static void WriteRecordRead(SourceWriter writer, string call, bool passesStream,
+        in KernelHostModel kernel)
+    {
+        writer.Append(call);
+        if (UsesAbortWord(kernel))
+        {
+            writer.AppendIf(passesStream, ", hStream");
+            writer.Append($", {FunctionHandle}, {SymbolDisplay.FormatLiteral(kernel.MessageName, quote: true)}");
+        }
+
+        writer.AppendLine(");");
     }
 
     // Whether the copy-back of the managed-array launcher synchronizes the stream in every launch: a ref / out scalar,

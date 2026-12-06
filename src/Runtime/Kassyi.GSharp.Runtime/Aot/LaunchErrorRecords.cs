@@ -29,13 +29,14 @@ using Kassyi.GSharp.Runtime.Interop;
 /// launch that no launcher reads (a <c>Ptr</c> launch outside the checked build) is thrown by the next synchronization,
 /// or by the launch that takes its record <see cref="Records"/> epochs later. The checked build's launchers neither
 /// synchronize nor read a record while their stream is being captured
-/// (<see cref="SynchronizeAndThrowIfLaunchError(IntPtr, uint)"/>): the synchronization after the graph launch throws the
-/// error of a replay.
+/// (<see cref="SynchronizeAndThrowIfLaunchError(IntPtr, uint)"/>): the synchronization after the graph launch throws
+/// the error of a replay.
 /// </para>
 /// <para>
 /// A launcher that hands back what the kernel assigned (a <c>ref</c> or <c>out</c> array parameter) also learns of a
 /// failure whose record another synchronization took: when its launch recorded into the shared record, it reads the
-/// launch's abort word, which no synchronization clears (<see cref="ThrowIfLaunchError(uint, IntPtr, IntPtr)"/>).
+/// launch's abort word, which no synchronization clears
+/// (<see cref="ThrowIfLaunchError(uint, IntPtr, IntPtr, string)"/>).
 /// </para>
 /// <para>
 /// Generated launchers call these members; code that launches a kernel itself does not need them.
@@ -56,16 +57,16 @@ public static unsafe class LaunchErrorRecords
     // The kernel of each module that clears the abort word of a captured launch (Prelude.cu)
     private const string ClearCaptureAbortName = "__gsharp_clear_capture_abort";
 
-    // The abort words of the epochs with bit 31 set (Prelude.cu, __gsharp_capture_abort and
-    // __GSHARP_CAPTURE_ABORT_WORDS)
+    // The abort words of the epochs with bit 31 set (Prelude.cu, __gsharp_capture_abort), indexed by
+    // epoch % (the number of words), which the host reads from the size of the global
     private const string CaptureAbortName = "__gsharp_capture_abort";
-    private const uint CaptureAbortWords = 4096u;
 
     // The message of ThrowIfLaunchError when the abort word says the launch failed and its record is gone
-    internal const string FailedLaunchRecordTakenMessage =
-        "G#: a thread of the kernel launch failed on the device, and a synchronization of another launch took the " +
-        "error record before the launcher read it (no per-launch record was free, so the launch recorded into the " +
-        "shared one). The launcher does not hand back what the failed launch assigned.";
+    internal static string FailedLaunchRecordTakenMessage(string kernel) =>
+        $"G#: a thread of kernel '{kernel}' failed on the device, and its error record was taken by another " +
+        "synchronization before the launcher read it (no per-launch record was free, so the launch recorded into " +
+        "the shared one, where the error of another launch may also have kept it out). The launcher does not hand " +
+        "back the array reference the failed launch assigned.";
 
     private static IntPtr s_host;
     private static ulong s_device;
@@ -124,8 +125,8 @@ public static unsafe class LaunchErrorRecords
     /// </summary>
     /// <param name="stream">The stream the kernel is launched on.</param>
     /// <param name="launcherConsumes">
-    /// Whether the launcher reads the record of the launch itself (<see cref="ThrowIfLaunchError(uint)"/>); it then owns
-    /// the epoch until it does, or until <see cref="ReleaseLaunchEpoch"/>.
+    /// Whether the launcher reads the record of the launch itself (<see cref="ThrowIfLaunchError(uint)"/>); it then
+    /// owns the epoch until it does, or until <see cref="ReleaseLaunchEpoch"/>.
     /// </param>
     /// <returns>
     /// A new nonzero epoch, or 0 when the stream is being captured into a CUDA graph.
@@ -283,6 +284,24 @@ public static unsafe class LaunchErrorRecords
         public void Dispose() => t_holdEveryRecordForTest = false;
     }
 
+    // Tests: BeforeSharedRecordReadForTest
+    [ThreadStatic]
+    private static Action<uint>? t_beforeSharedRecordReadForTest;
+
+    // Tests: a launcher of the calling thread that reads the abort word of a launch of the shared range first runs
+    // <action> with the launch's epoch, so that a test can consume the record there as another synchronization would,
+    // until the result is disposed
+    internal static IDisposable BeforeSharedRecordReadForTest(Action<uint> action)
+    {
+        t_beforeSharedRecordReadForTest = action;
+        return new SharedRecordReadRestored();
+    }
+
+    private sealed class SharedRecordReadRestored : IDisposable
+    {
+        public void Dispose() => t_beforeSharedRecordReadForTest = null;
+    }
+
     /// <summary>
     /// Throws the device error that the launch with <paramref name="launchEpoch"/> recorded, if any, once the launch
     /// has completed, and ends the launcher's ownership of the epoch; the records of other launches stay for their own
@@ -333,45 +352,70 @@ public static unsafe class LaunchErrorRecords
     /// <paramref name="function"/>.
     /// </param>
     /// <param name="stream">The stream of the launch, which has completed.</param>
-    /// <param name="function">The function of the kernel.</param>
+    /// <param name="function">
+    /// The function of the kernel, or <see cref="IntPtr.Zero"/> to read only the record, as
+    /// <see cref="ThrowIfLaunchError(uint)"/> does.
+    /// </param>
+    /// <param name="kernel">The kernel as the user wrote it, for the message.</param>
     /// <exception cref="InvalidOperationException">
-    /// A thread of the launch failed, and a synchronization of another launch took the error record.
+    /// A thread of the launch failed, and its error record was taken by another synchronization.
     /// </exception>
-    public static void ThrowIfLaunchError(uint launchEpoch, IntPtr stream, IntPtr function)
+    public static void ThrowIfLaunchError(uint launchEpoch, IntPtr stream, IntPtr function, string kernel)
     {
-        ThrowIfLaunchError(launchEpoch);
-        ThrowIfSharedEpochFailed(launchEpoch, stream, function);
+        if ((launchEpoch & CaptureEpochBit) == 0u || function == IntPtr.Zero)
+        {
+            ThrowIfLaunchError(launchEpoch);
+            return;
+        }
+
+        t_beforeSharedRecordReadForTest?.Invoke(launchEpoch);
+
+        // [WHY] Only the record of this epoch: the abort word below tells whether this launch failed, so the error of
+        // another launch of the shared range stays for its own launcher or synchronization. ThrowIfLaunchError(uint)
+        // throws any record instead, because without the word it is the only sign that the launch failed when the
+        // device kept another launch's error there (Prelude.cu, __gsharp_record_error)
+        if (DeviceErrorSlot.TryConsumeRecord(DeviceErrorSlot.SharedRecord, DeviceErrorSlot.RecordFilter.Of(launchEpoch),
+                out var slot))
+        {
+            throw GSharpErrorMapper.CreateExceptionFromSlot(in slot, innerException: null);
+        }
+
+        if (ReadAbortWord(launchEpoch, stream, function) == launchEpoch)
+        {
+            throw new InvalidOperationException(FailedLaunchRecordTakenMessage(kernel));
+        }
     }
 
     // [WHY] An epoch with bit 31 records into the shared record, which the synchronization of any launch consumes
     // (DeviceErrorSlot.ThrowIfDeviceError), also before this launcher reads it; a device thread that finds the shared
-    // record held by another such launch keeps that error and records none. The abort word of the epoch is written by
-    // every failing thread, and no synchronization clears it: NextLaunchEpoch cleared it on the stream before the
-    // launch (TakeSharedEpoch with the function), so it holds the epoch only when this launch failed. An owned epoch
-    // needs no word: no synchronization takes an owned record.
-    private static void ThrowIfSharedEpochFailed(uint epoch, IntPtr stream, IntPtr function)
+    // record held by another such launch keeps that error and records none. Every failing thread writes the epoch
+    // into the launch's abort word (Prelude.cu, __gsharp_signal_abort), and no synchronization clears it:
+    // NextLaunchEpoch cleared it on the stream before the launch (TakeSharedEpoch with the function), so it holds the
+    // epoch only when this launch failed. The number of words is the size of the module's global, so the index is the
+    // device's (__gsharp_launch_abort_word).
+    private static uint ReadAbortWord(uint epoch, IntPtr stream, IntPtr function)
     {
-        if ((epoch & CaptureEpochBit) == 0u || function == IntPtr.Zero)
+        CudaException.ThrowIfError(CudaDriverApi.cuFuncGetModule(out var module, function));
+        CudaException.ThrowIfError(
+            CudaDriverApi.cuModuleGetGlobal_v2(out var words, out var bytes, module, CaptureAbortName)
+        );
+        var count = (uint)(bytes / sizeof(uint));
+        if (count == 0u)
         {
-            return;
+            throw new InvalidOperationException($"The CUDA module of the kernel has an empty {CaptureAbortName}.");
         }
 
-        CudaException.ThrowIfError(CudaDriverApi.cuFuncGetModule(out var module, function));
-        CudaException.ThrowIfError(CudaDriverApi.cuModuleGetGlobal_v2(out var words, out _, module, CaptureAbortName));
         uint word = 0u;
         CudaException.ThrowIfError(CudaDriverApi.cuMemcpyDtoHAsync_v2((IntPtr)(&word),
-            words + (int)(epoch % CaptureAbortWords * sizeof(uint)), sizeof(uint), stream));
+            words + (int)(epoch % count * sizeof(uint)), sizeof(uint), stream));
         CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
-        if (word == epoch)
-        {
-            throw new InvalidOperationException(FailedLaunchRecordTakenMessage);
-        }
+        return word;
     }
 
     /// <summary>
     /// Waits for the launch with <paramref name="launchEpoch"/> on <paramref name="stream"/> and throws the device
     /// error it recorded, like <see cref="SynchronizeAndThrowIfLaunchError(IntPtr, uint)"/>, and also when another
-    /// synchronization took the launch's record first (<see cref="ThrowIfLaunchError(uint, IntPtr, IntPtr)"/>).
+    /// synchronization took the launch's record first (<see cref="ThrowIfLaunchError(uint, IntPtr, IntPtr, string)"/>).
     /// </summary>
     /// <param name="stream">The stream of the launch.</param>
     /// <param name="launchEpoch">
@@ -382,7 +426,9 @@ public static unsafe class LaunchErrorRecords
     /// The function of the kernel, or <see cref="IntPtr.Zero"/> to read only the record, as
     /// <see cref="SynchronizeAndThrowIfLaunchError(IntPtr, uint)"/> does.
     /// </param>
-    public static void SynchronizeAndThrowIfLaunchError(IntPtr stream, uint launchEpoch, IntPtr function)
+    /// <param name="kernel">The kernel as the user wrote it, for the message.</param>
+    public static void SynchronizeAndThrowIfLaunchError(IntPtr stream, uint launchEpoch, IntPtr function,
+        string kernel)
     {
         // [WHY] An owned epoch was taken while the stream was not capturing (NextLaunchEpoch), so only an epoch the
         // launcher does not own needs the query: a captured launch, or one that found no free record
@@ -392,7 +438,7 @@ public static unsafe class LaunchErrorRecords
         }
 
         CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
-        ThrowIfLaunchError(launchEpoch, stream, function);
+        ThrowIfLaunchError(launchEpoch, stream, function, kernel);
     }
 
     private static bool IsCapturing(IntPtr stream)
@@ -412,7 +458,7 @@ public static unsafe class LaunchErrorRecords
     /// The epoch that <see cref="NextLaunchEpoch(IntPtr, bool, IntPtr)"/> returned for the launch.
     /// </param>
     public static void SynchronizeAndThrowIfLaunchError(IntPtr stream, uint launchEpoch) =>
-        SynchronizeAndThrowIfLaunchError(stream, launchEpoch, IntPtr.Zero);
+        SynchronizeAndThrowIfLaunchError(stream, launchEpoch, IntPtr.Zero, "");
 
     /// <summary>
     /// Ends the launcher's ownership of <paramref name="launchEpoch"/> without reading its record, when the launch ends
