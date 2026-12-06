@@ -13,7 +13,7 @@ This document specifies the strict mapping rules between C# primitive types and 
 ## 2.1 Primitive Type Mappings
 
 > [!NOTE]
-> `nint` and `nuint` are unsupported due to the ambiguity of target pointer sizes between host and device architectures. Use explicit `long` or `ulong` for 64-bit address offsets.
+> `nint` and `nuint` are supported as 64-bit integers on every path (arithmetic, conversions, struct fields, stack-array elements, parameters, kernel parameters and results). Their static members (`nint.MaxValue`, `nint.Zero`, `nint.Size`) are [GSH0065](../03_bcl_api/diagnostics/GSH0065.md) (#2524).
 
 The G# AST transpiler maps .NET `SpecialType` definitions directly to their CUDA C++ counterparts. Any type not explicitly defined in this mapping is currently unsupported and will result in a compilation error.
 
