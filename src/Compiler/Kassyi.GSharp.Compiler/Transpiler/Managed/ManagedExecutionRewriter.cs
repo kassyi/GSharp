@@ -383,6 +383,11 @@ internal sealed partial class ManagedExecutionRewriter(
             return routed;
         }
 
+        if (ExtensionBlockCalls.TryRewriteMethodGroup(node, semanticModel) is { } blockGroup)
+        {
+            return blockGroup;
+        }
+
         if (!ContextLocalRewriter.IsContextPointerAccess(visited) ||
             visited is not MemberAccessExpressionSyntax memberAccess)
         {

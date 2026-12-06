@@ -482,6 +482,36 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
             d.GetMessage(System.Globalization.CultureInfo.InvariantCulture).Contains("'.Twice", StringComparison.Ordinal));
     }
 
+    // A form that no written call can bind exactly (an argument for an in parameter that is not a variable, next to a
+    // class overload that takes it by value) is reported, not written as a call of the other method
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task Analyzers_InArgumentThatIsNotAVariableNextToAByValueOverload_ReportsGSH0003OnlyForThatCall(
+        string dialect)
+    {
+        var run = await KernelDiagnostics.RunCompilationAsync(CreateCompilation("ExtensionBlockInArgumentNet"), dialect);
+
+        var reported = Assert.Single(run.Analyzer, static d => d.Id == "GSH0003");
+        Assert.Contains("extension block member", reported.GetMessage(System.Globalization.CultureInfo.InvariantCulture),
+            StringComparison.Ordinal);
+        Assert.Equal(26, reported.Location.GetLineSpan().StartLinePosition.Line + 1);
+    }
+
+    // A method group of a block member is written through its class, cast to the delegate type
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Generator_MethodGroupOfExtensionBlockMember_IsWrittenThroughItsClassAndCastToTheDelegate()
+    {
+        var (result, output, _) = Run("ExtensionBlockMethodGroup", "Cpu");
+
+        Assert.Null(result.Exception);
+        Assert.Contains("(global::System.Func<int, int>)global::ExtensionBlockGroupCase.Ext.Twice",
+            GetSource(result, "ExtensionBlockGroupCase__Kern.g.cs"), StringComparison.Ordinal);
+        Assert.True(GetErrors(output).Length == 0, GetErrors(output));
+    }
+
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void GetTypePath_ExtensionBlock_IsThePathOfTheClassAroundIt()

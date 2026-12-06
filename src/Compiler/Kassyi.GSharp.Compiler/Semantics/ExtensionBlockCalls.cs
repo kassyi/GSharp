@@ -1,0 +1,260 @@
+namespace Kassyi.GSharp.Compiler.Semantics;
+
+/// <summary>
+/// Writes a call of a static member of an extension block as the call of the static method of the class around the
+/// block that C# compiles the member to, so that the written call binds exactly that method.
+/// </summary>
+/// <remarks>
+/// C# finds a block member through the namespace or the <c>using static</c> of the user's file, which a generated file
+/// does not have, and the static call of the class also sees the class's own methods and the methods of its other
+/// blocks. So the call is written with every parameter passed explicitly and exactly typed: each argument is cast to
+/// its parameter's type (a typeless one too), an argument for an <c>in</c> parameter keeps <c>in</c>, and each omitted
+/// optional parameter gets the value that C# used. <see cref="BindsToImplementation"/> checks the written call against
+/// the compilation, so that a form that this cannot make exact is reported instead of silently calling another method.
+/// </remarks>
+internal static class ExtensionBlockCalls
+{
+    /// <summary>Whether <paramref name="node"/> calls a static member of an extension block (<c>int.Twice(x)</c>).</summary>
+    public static bool IsBlockCall(InvocationExpressionSyntax node, SemanticModel semanticModel,
+        [NotNullWhen(true)] out IMethodSymbol? method)
+    {
+        method = null;
+        if (node.Expression is not MemberAccessExpressionSyntax ||
+            semanticModel.GetSymbol(node) is not IMethodSymbol { IsStatic: true, ContainingType: { } block } called ||
+            !ExtensionBlocks.IsExtensionBlock(block))
+        {
+            return false;
+        }
+
+        method = called;
+        return true;
+    }
+
+    /// <summary>
+    /// <c>global::&lt;class&gt;.&lt;name&gt;[&lt;type arguments&gt;](&lt;arguments&gt;)</c> for the call of
+    /// <paramref name="method"/> written by <paramref name="node"/>.
+    /// </summary>
+    /// <param name="node">The call, a node that <paramref name="semanticModel"/> binds.</param>
+    /// <param name="method">The member that the call binds to.</param>
+    /// <param name="arguments">
+    /// The arguments to write, in the order of <paramref name="node"/>'s: the written ones, or the ones that a rewriter
+    /// made of them.
+    /// </param>
+    /// <param name="name">The name as the call wrote it (its identifier token is kept, escapes included).</param>
+    public static InvocationExpressionSyntax BuildCall(InvocationExpressionSyntax node, IMethodSymbol method,
+        SeparatedSyntaxList<ArgumentSyntax> arguments, SimpleNameSyntax name, SemanticModel semanticModel)
+    {
+        var typeArguments = method.ContainingType.TypeArguments.AddRange(method.TypeArguments);
+        if (typeArguments.IsEmpty)
+        {
+            name = name.WithoutTrivia();
+        }
+        else
+        {
+            var written = new List<TypeSyntax>(typeArguments.Length);
+            typeArguments
+                .AsStackEnumerable()
+                .Select(static type => type.ToCsharpTypeSyntax())
+                .AddTo(written);
+            name = SyntaxFactory.GenericName(
+                name.Identifier.WithoutTrivia(),
+                SyntaxFactory.TypeArgumentList(SyntaxFactory.SeparatedList(written)));
+        }
+
+        return SyntaxFactory.InvocationExpression(
+            SyntaxFactory.MemberAccessExpression(
+                SyntaxKind.SimpleMemberAccessExpression,
+                SyntaxFactory.ParseExpression(
+                    ExtensionBlocks.GetHostType(method.ContainingType).GetFullyQualifiedCsharpName()),
+                name),
+            SyntaxFactory.ArgumentList(BindArguments(node.ArgumentList.Arguments, arguments, method, semanticModel))
+        ).WithTriviaFrom(node);
+    }
+
+    /// <summary>
+    /// A method group of a static member of an extension block (<c>int.Twice</c> as a delegate), written through the
+    /// class around the block and cast to the delegate type that it converts to, which selects the member by its
+    /// parameters; <see langword="null"/> for any other node.
+    /// </summary>
+    public static ExpressionSyntax? TryRewriteMethodGroup(MemberAccessExpressionSyntax node, SemanticModel semanticModel)
+    {
+        if (node.Parent is InvocationExpressionSyntax invocation && invocation.Expression == node ||
+            semanticModel.GetSymbol(node) is not IMethodSymbol { IsStatic: true, ContainingType: { } block } method ||
+            !ExtensionBlocks.IsExtensionBlock(block))
+        {
+            return null;
+        }
+
+        var typeArguments = block.TypeArguments.AddRange(method.TypeArguments);
+        SimpleNameSyntax name = node.Name;
+        if (!typeArguments.IsEmpty)
+        {
+            var written = new List<TypeSyntax>(typeArguments.Length);
+            typeArguments
+                .AsStackEnumerable()
+                .Select(static type => type.ToCsharpTypeSyntax())
+                .AddTo(written);
+            name = SyntaxFactory.GenericName(
+                node.Name.Identifier.WithoutTrivia(),
+                SyntaxFactory.TypeArgumentList(SyntaxFactory.SeparatedList(written)));
+        }
+        else
+        {
+            name = name.WithoutTrivia();
+        }
+
+        ExpressionSyntax group = SyntaxFactory.MemberAccessExpression(
+            SyntaxKind.SimpleMemberAccessExpression,
+            SyntaxFactory.ParseExpression(ExtensionBlocks.GetHostType(block).GetFullyQualifiedCsharpName()),
+            name);
+        if (semanticModel.GetConvertedTypeSymbol(node) is { TypeKind: TypeKind.Delegate } delegateType)
+        {
+            // (<delegate type>)<group>
+            group = SyntaxFactory.CastExpression(delegateType.ToCsharpTypeSyntax(), group);
+        }
+
+        return group.WithTriviaFrom(node);
+    }
+
+    /// <summary>
+    /// Whether the call that <see cref="BuildCall"/> writes for <paramref name="node"/>, bound where the user wrote
+    /// it, resolves to the method that C# compiles <paramref name="method"/> to. A form that cannot be written exactly
+    /// (an <c>in</c> argument that is not a variable, a parameter default that has no literal) does not.
+    /// </summary>
+    public static bool BindsToImplementation(InvocationExpressionSyntax node, IMethodSymbol method,
+        SemanticModel semanticModel)
+    {
+        if (node.ArgumentList.Arguments.AsStackEnumerable().Any(static a => a.Expression is DeclarationExpressionSyntax))
+        {
+            // An out variable is declared by the argument: the written call cannot be bound apart from its statement
+            return true;
+        }
+
+        var name = ((MemberAccessExpressionSyntax)node.Expression).Name;
+        var call = BuildCall(node, method, node.ArgumentList.Arguments, name, semanticModel);
+        var info = semanticModel.GetSpeculativeSymbolInfo(node.SpanStart, call, SpeculativeBindingOption.BindAsExpression);
+        return info.Symbol is IMethodSymbol bound &&
+               SymbolEqualityComparer.Default.Equals(
+                   bound.OriginalDefinition, ExtensionBlocks.GetImplementation(method).OriginalDefinition);
+    }
+
+    // Every parameter passed, each exactly typed. <written> are the arguments to write; <original> the call's own, which
+    // the semantic model gives the types of
+    private static SeparatedSyntaxList<ArgumentSyntax> BindArguments(SeparatedSyntaxList<ArgumentSyntax> original,
+        SeparatedSyntaxList<ArgumentSyntax> written, IMethodSymbol method, SemanticModel semanticModel)
+    {
+        var result = written;
+        var matched = new bool[method.Parameters.Length];
+        if (written.Count == original.Count)
+        {
+            for (var i = 0; i < written.Count; i++)
+            {
+                var parameter = method.FindParameter(original, i);
+                if (parameter is null)
+                {
+                    continue;
+                }
+
+                matched[parameter.Ordinal] = true;
+                result = result.Replace(written[i],
+                    BindArgument(written[i], original[i].Expression, parameter, semanticModel));
+            }
+        }
+
+        var hasNamed = original.AsStackEnumerable().Any(static a => a.NameColon is not null);
+        foreach (var parameter in method.Parameters)
+        {
+            if (matched[parameter.Ordinal] || !parameter.IsOptional || IsCallerInfo(parameter))
+            {
+                continue;
+            }
+
+            // <value>, or <name>: <value> once the call has a named argument (the omitted ones may not be the last)
+            var argument = SyntaxFactory.Argument(CreateDefaultValue(parameter));
+            result = result.Add(hasNamed
+                ? argument.WithNameColon(SyntaxFactory.NameColon(parameter.Name.ToCSharpIdentifier()))
+                : argument);
+        }
+
+        return result;
+    }
+
+    // (<parameter type>)(<argument>) unless the argument already has the parameter's type; an explicit ref, out or in is
+    // kept; an argument for an in parameter that is a variable of the type gets in
+    private static ArgumentSyntax BindArgument(ArgumentSyntax argument, ExpressionSyntax original,
+        IParameterSymbol parameter, SemanticModel semanticModel)
+    {
+        if (parameter.IsParams || !argument.RefKindKeyword.IsKind(SyntaxKind.None))
+        {
+            return argument;
+        }
+
+        var type = semanticModel.GetTypeSymbol(original);
+        var sameType = type is not null && type.IsEqualTo(parameter.Type) && HasNaturalType(original, semanticModel);
+        if (parameter.RefKind is RefKind.In or RefKind.RefReadOnlyParameter)
+        {
+            return sameType && IsVariable(original, semanticModel)
+                ? argument.WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.InKeyword))
+                : sameType ? argument : Cast(argument, parameter);
+        }
+
+        if (parameter.RefKind != RefKind.None)
+        {
+            return argument;
+        }
+
+        return sameType ? argument : Cast(argument, parameter);
+    }
+
+    // An expression that has a type of its own, not one that only its target gives (null, default, a lambda, a method group)
+    private static bool HasNaturalType(ExpressionSyntax expression, SemanticModel semanticModel)
+    {
+        while (expression is ParenthesizedExpressionSyntax parenthesized)
+        {
+            expression = parenthesized.Expression;
+        }
+
+        return expression is not (LiteralExpressionSyntax { RawKind: (int)SyntaxKind.NullLiteralExpression
+                   or (int)SyntaxKind.DefaultLiteralExpression } or AnonymousFunctionExpressionSyntax
+                   or ConditionalExpressionSyntax or SwitchExpressionSyntax) &&
+               semanticModel.GetSymbol(expression) is not IMethodSymbol;
+    }
+
+    private static ArgumentSyntax Cast(ArgumentSyntax argument, IParameterSymbol parameter) =>
+        argument.WithExpression(SyntaxFactory.CastExpression(
+            parameter.Type.ToCsharpTypeSyntax(),
+            SyntaxFactory.ParenthesizedExpression(argument.Expression.WithoutTrivia())));
+
+    private static bool IsVariable(ExpressionSyntax expression, SemanticModel semanticModel)
+    {
+        while (expression is ParenthesizedExpressionSyntax parenthesized)
+        {
+            expression = parenthesized.Expression;
+        }
+
+        return expression is ElementAccessExpressionSyntax ||
+               semanticModel.GetSymbol(expression) is ILocalSymbol { IsConst: false } or IParameterSymbol
+                   or IFieldSymbol { IsConst: false };
+    }
+
+    private static bool IsCallerInfo(IParameterSymbol parameter) =>
+        parameter.GetAttributes()
+            .AsStackEnumerable()
+            .Any(static a => a.AttributeClass is { Name: "CallerFilePathAttribute" or "CallerLineNumberAttribute"
+                or "CallerMemberNameAttribute" or "CallerArgumentExpressionAttribute" });
+
+    // The value that C# passes for an omitted optional parameter: (<type>)(<constant>), or default(<type>) when it has
+    // none, is null, or is [Optional] alone
+    private static ExpressionSyntax CreateDefaultValue(IParameterSymbol parameter)
+    {
+        var type = parameter.Type.ToCsharpTypeSyntax();
+        if (parameter.HasExplicitDefaultValue && parameter.ExplicitDefaultValue is { } value)
+        {
+            var text = SymbolDisplay.FormatPrimitive(value, quoteStrings: true, useHexadecimalNumbers: false);
+            return SyntaxFactory.CastExpression(type,
+                SyntaxFactory.ParenthesizedExpression(SyntaxFactory.ParseExpression(text)));
+        }
+
+        return SyntaxFactory.DefaultExpression(type);
+    }
+}

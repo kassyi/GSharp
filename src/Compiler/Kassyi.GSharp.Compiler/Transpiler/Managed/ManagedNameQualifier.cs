@@ -94,87 +94,28 @@ internal static class ManagedNameQualifier
         ).WithTriviaFrom(node);
     }
 
-    // A call of a static member of an extension block (int.Twice(a)), which C# finds only through the namespace or the
-    // using static of the user's file, as the static method of the class that holds the block:
-    // global::<class>.<name>(<arguments>). The static form also sees the methods of the class and of its other blocks, so
-    // each argument that has a type other than its parameter's is cast to it: the identity of the parameter list selects
-    // the member that C# bound. A block with type parameters passes its type arguments after the name.
+    // A call of a static member of an extension block (int.Twice(a)) as the exact call of the static method of its class
+    // (ExtensionBlockCalls); a member that the rewriter routes to a generated form (the stack form of a function that
+    // reaches a warp collective) keeps that callee, whose parameters are the member's own
     private static ExpressionSyntax? TryRewriteBlockCall(InvocationExpressionSyntax node,
         CSharpSyntaxVisitor<SyntaxNode?> visitor, SemanticModel semanticModel)
     {
-        if (node.Expression is not MemberAccessExpressionSyntax access ||
-            semanticModel.GetSymbol(node) is not IMethodSymbol { IsStatic: true, ContainingType: { } block } method ||
-            !ExtensionBlocks.IsExtensionBlock(block) ||
-            semanticModel.GetOriginalNode(node) is not InvocationExpressionSyntax)
+        if (!ExtensionBlockCalls.IsBlockCall(node, semanticModel, out var method) ||
+            semanticModel.GetOriginalNode(node) is not InvocationExpressionSyntax ||
+            node.Expression is not MemberAccessExpressionSyntax access)
         {
             return null;
         }
 
         var visited = visitor.Visit(node.ArgumentList) as ArgumentListSyntax ?? node.ArgumentList;
-
-        // A member that the rewriter routes to a generated form (the stack form of a function that reaches a warp
-        // collective) is visited as that form's name, whose parameters are the member's own
         if (visitor.Visit(node.Expression) is MemberAccessExpressionSyntax routed &&
             routed.Name.Identifier.ValueText != access.Name.Identifier.ValueText)
         {
             return SyntaxFactory.InvocationExpression(routed, visited).WithTriviaFrom(node);
         }
 
-        var originalArguments = node.ArgumentList.Arguments;
-        var arguments = visited.Arguments;
-        if (arguments.Count == originalArguments.Count)
-        {
-            for (var i = 0; i < arguments.Count; i++)
-            {
-                arguments = arguments.Replace(arguments[i], CastToParameter(arguments[i], originalArguments[i],
-                    method.FindParameter(originalArguments, i), semanticModel));
-            }
-        }
-
-        var typeArguments = block.TypeArguments.AddRange(method.TypeArguments);
-        SimpleNameSyntax name = visitor.Visit(access.Name) as SimpleNameSyntax ?? access.Name;
-        if (typeArguments.IsEmpty)
-        {
-            name = name.WithoutTrivia();
-        }
-        else
-        {
-            var written = new List<TypeSyntax>(typeArguments.Length);
-            typeArguments
-                .AsStackEnumerable()
-                .Select(static type => type.ToCsharpTypeSyntax())
-                .AddTo(written);
-            name = SyntaxFactory.GenericName(
-                SyntaxFactory.Identifier(name.Identifier.ValueText),
-                SyntaxFactory.TypeArgumentList(SyntaxFactory.SeparatedList(written)));
-        }
-
-        // global::<class>.<name>(<arguments>)
-        return SyntaxFactory.InvocationExpression(
-            SyntaxFactory.MemberAccessExpression(
-                SyntaxKind.SimpleMemberAccessExpression,
-                SyntaxFactory.ParseExpression(ExtensionBlocks.GetHostType(block).GetFullyQualifiedCsharpName()),
-                name),
-            visited.WithArguments(arguments)
-        ).WithTriviaFrom(node);
-    }
-
-    // (<parameter type>)(<argument>) for an argument of another type than its parameter; a ref, out or in argument, a
-    // params parameter and an expression with no type of its own (null, default, a lambda) stay as written
-    private static ArgumentSyntax CastToParameter(ArgumentSyntax argument, ArgumentSyntax original,
-        IParameterSymbol? parameter, SemanticModel semanticModel)
-    {
-        if (parameter is not { IsParams: false, RefKind: RefKind.None } ||
-            !argument.RefKindKeyword.IsKind(SyntaxKind.None) ||
-            semanticModel.GetTypeSymbol(original.Expression) is not { } type ||
-            type.IsEqualTo(parameter.Type))
-        {
-            return argument;
-        }
-
-        return argument.WithExpression(SyntaxFactory.CastExpression(
-            parameter.Type.ToCsharpTypeSyntax(),
-            SyntaxFactory.ParenthesizedExpression(argument.Expression.WithoutTrivia())));
+        var name = visitor.Visit(access.Name) as SimpleNameSyntax ?? access.Name;
+        return ExtensionBlockCalls.BuildCall(node, method, visited.Arguments, name, semanticModel);
     }
 
     // An extension method call in its reduced form: x.Ext(a) (receiver x), or ?.Ext(a) on the receiver of a
@@ -402,6 +343,9 @@ internal static class ManagedNameQualifier
 
         public override SyntaxNode? VisitGenericName(GenericNameSyntax node) =>
             QualifyName(node, base.VisitGenericName(node), semanticModel);
+
+        public override SyntaxNode? VisitMemberAccessExpression(MemberAccessExpressionSyntax node) =>
+            ExtensionBlockCalls.TryRewriteMethodGroup(node, semanticModel) ?? base.VisitMemberAccessExpression(node);
 
         public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node) =>
             TryRewriteInvocation(node, this, semanticModel) ?? base.VisitInvocationExpression(node);
