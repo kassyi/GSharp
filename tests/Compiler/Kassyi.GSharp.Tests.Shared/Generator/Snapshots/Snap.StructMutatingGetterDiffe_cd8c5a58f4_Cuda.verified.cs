@@ -176,7 +176,9 @@ namespace Kassyi.GSharp.Tests.Shared.Differential
 {
 public partial class StructMutatingGetterDifferentialKernels
 {
-private static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] s_errorSites = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+private static class __gsharp_sites
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1161756614u, "StructMutatingGetterDifferentialKernels.cs", 141, 20, "MutatingGetterKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(895958125u, "StructMutatingGetterDifferentialKernels.cs", 146, 17, "MutatingGetterKernel", "G#: a null array is read"),
@@ -204,6 +206,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2102825460u, "StructMutati
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1476612916u, "StructMutatingGetterDifferentialKernels.cs", 192, 9, "MutatingGetterKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(462587878u, "StructMutatingGetterDifferentialKernels.cs", 93, 9, "Dispose", "G#: a null array is read"),
 };
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -411,7 +414,7 @@ __gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_4_o,22), 1476612
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_MutatingGetterKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__MutatingGetterKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerMutatingGetterKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.StructMutatingGetterDifferentialKernels.__gsharp_hfunc_MutatingGetterKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.StructMutatingGetterDifferentialKernels.s_errorSites);
+public static void WarmupFunctionPointerMutatingGetterKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.StructMutatingGetterDifferentialKernels.__gsharp_hfunc_MutatingGetterKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.StructMutatingGetterDifferentialKernels.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -428,7 +431,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.StructMutatingGetterDifferentialKernels.__gsharp_hfunc_MutatingGetterKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.StructMutatingGetterDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.StructMutatingGetterDifferentialKernels.__gsharp_hfunc_MutatingGetterKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.StructMutatingGetterDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructMutatingGetterDifferentialKernels.MutatingGetterKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -522,26 +525,13 @@ if (__gsharp_d_1 != global::System.IntPtr.Zero && __gsharp_d_1 != __gsharp_d_0) 
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchMutatingGetterKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy inputs, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy r, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (inputs.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("inputs", inputs.Length, "The array length must not be negative.");
-}
-if (inputs.Data == global::System.IntPtr.Zero && inputs.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "inputs");
-}
-if (r.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("r", r.Length, "The array length must not be negative.");
-}
-if (r.Data == global::System.IntPtr.Zero && r.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "r");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(inputs, "inputs");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(r, "r");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "StructMutatingGetterDifferentialKernels.MutatingGetterKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("StructMutatingGetterDifferentialKernels.MutatingGetterKernel", "LaunchMutatingGetterKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchMutatingGetterKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StructMutatingGetterDifferentialKernels.MutatingGetterKernel", "LaunchMutatingGetterKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchMutatingGetterKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.StructMutatingGetterDifferentialKernels.__gsharp_hfunc_MutatingGetterKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.StructMutatingGetterDifferentialKernels.s_errorSites);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.StructMutatingGetterDifferentialKernels.__gsharp_hfunc_MutatingGetterKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.StructMutatingGetterDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructMutatingGetterDifferentialKernels.MutatingGetterKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

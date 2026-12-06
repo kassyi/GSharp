@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
+using Kassyi.GSharp.Compiler.Marshaling;
 using Kassyi.GSharp.Tests.Shared.Helpers;
 
 namespace Kassyi.GSharp.Tests.Shared.Generator;
@@ -246,7 +247,7 @@ public class GeneratorOutputTests
     // loaded Kassyi.GSharp.Kernels_My_Lib (the native library on the CPU, the fatbin on CUDA) when only '.' was replaced
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("Cpu", "{__gsharp_arch_suffix}.dll\"")]
+    [InlineData("Cpu", "\"")]
     [InlineData("Cuda", ".gfatbin\"")]
     public void ArtifactFiles_AssemblyNamesDifferingInPunctuation_LoadTheirOwnArtifacts(string dialect, string suffix)
     {
@@ -279,20 +280,15 @@ public class GeneratorOutputTests
         var (result, _, errors) = RunAndCompile(assemblyName, "Cpu");
 
         Assert.True(errors.Count == 0, string.Join(Environment.NewLine, errors));
-        var dllLine = string.Empty;
-        foreach (var line in GetSource(result, "FirstKernels.g.cs").AsSpan().EnumerateLines())
-        {
-            if (line.Contains("Kassyi.GSharp.Kernels_".AsSpan(), StringComparison.Ordinal))
-            {
-                dllLine = line.ToString();
-                break;
-            }
-        }
-
-        Assert.NotEmpty(dllLine);
+        var contextName = AotModuleNames.GetModuleContextName(assemblyName ?? AotModuleNames.UnknownModuleName);
         Assert.Contains(
-            $"$\"{artifactStem}{{{GSharpInternalNames.Launcher.ArchSuffix}}}.dll\"",
-            dllLine,
+            $"public static readonly string {AotModuleNames.NativeLibraryPathField} = " +
+            $"global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ModulePath(\"{artifactStem}\");",
+            GetSource(result, $"{contextName}.g.cs"),
+            StringComparison.Ordinal);
+        Assert.Contains(
+            $"using {GSharpInternalNames.Launcher.ModuleContext} = global::Kassyi.GSharp.Generated.{contextName};",
+            GetSource(result, "FirstKernels.g.cs"),
             StringComparison.Ordinal);
     }
 
