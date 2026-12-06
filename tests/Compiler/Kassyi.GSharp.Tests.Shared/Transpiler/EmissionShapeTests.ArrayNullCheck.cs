@@ -158,7 +158,7 @@ public partial class EmissionShapeTests
         var launcher = LauncherFrom(generated, start);
 
         Assert.Contains(
-            "if (values.Data == global::System.IntPtr.Zero && values.Length != 0)",
+            "global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(values, \"values\");",
             launcher,
             StringComparison.Ordinal);
         Assert.DoesNotContain("ArgumentNullException", launcher, StringComparison.Ordinal);
