@@ -5,7 +5,8 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 /// <summary>
 /// Emits the check of the launch dimensions against the limits of every GPU (<c>LaunchLimits.CheckLaunch</c>) at
 /// the start of a launch method, after the array arguments are checked, on CUDA and on both CPU paths, and the target
-/// GPU shared memory check (<c>LaunchLimits.CheckTargetSharedMemory</c>) on the CPU paths (#799).
+/// GPU shared memory check (<c>LaunchLimits.CheckTargetSharedMemory</c>) on the CPU paths (#799), which the CPU
+/// launchers make in the one call <c>LaunchLimits.CheckCpuLaunch</c>.
 /// </summary>
 internal static class LaunchLimitEmitter
 {
@@ -15,19 +16,29 @@ internal static class LaunchLimitEmitter
     private const string BlockDimensions = "blockDimX, blockDimY, blockDimZ";
 
     /// <summary>
-    /// CPU: emits <c>long __gsharp_launch_block_count = LaunchLimits.CheckLaunch(...);</c> and, when
-    /// <paramref name="limits"/> knows the target GPUs, <c>LaunchLimits.CheckTargetSharedMemory(...);</c>, before the
-    /// managed and native paths branch; both run the grid from this count, which never wraps (#805, #799).
+    /// CPU: emits <c>long __gsharp_launch_block_count = LaunchLimits.CheckCpuLaunch(...);</c> when
+    /// <paramref name="limits"/> knows the target GPUs (the dimension check and the target GPU shared memory check in
+    /// one call), or <c>LaunchLimits.CheckLaunch(...)</c> alone, before the managed and native paths branch; both run
+    /// the grid from this count, which never wraps (#805, #799).
     /// </summary>
     public static void WriteCpuCheck(SourceWriter writer, in KernelHostModel kernel, in TargetLimits limits)
     {
-        writer.AppendLine(
-            $"long {GridBlockCount} = {LaunchLimitsType}.CheckLaunch({Dimensions}, {GetNameLiteral(kernel)});");
-        if (limits.PlanSharedMemoryCheck(kernel.AllowsOversizedSharedMemory) is { } plan)
+        if (limits.PlanSharedMemoryCheck(kernel.AllowsOversizedSharedMemory) is not { } plan)
         {
-            WriteTargetSharedMemoryCheck(writer, plan.MaxBytes, plan.Architecture, kernel.MessageName,
-                plan.HintMaxBytes);
+            writer.AppendLine(
+                $"long {GridBlockCount} = {LaunchLimitsType}.CheckLaunch({Dimensions}, {GetNameLiteral(kernel)});");
+            return;
         }
+
+        var archLiteral = SymbolDisplay.FormatLiteral(plan.Architecture, quote: true);
+        writer.Append($"long {GridBlockCount} = {LaunchLimitsType}.CheckCpuLaunch");
+        using (writer.Parentheses())
+        {
+            writer.Append($"{Dimensions}, sharedMemBytes, {GetNameLiteral(kernel)}, {plan.MaxBytes}, {archLiteral}");
+            writer.AppendIf(plan.HintMaxBytes > 0, $", {plan.HintMaxBytes}");
+        }
+
+        writer.AppendLine(";");
     }
 
     /// <summary>

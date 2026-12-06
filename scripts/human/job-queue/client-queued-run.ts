@@ -12,11 +12,13 @@ import {
   ReasonNoticeMs,
   BaseProtocolVersion,
   TimedOutExitCode,
+  TurnMarkVariable,
   TurnVariable,
   UsageExitCode,
 } from "./constants.ts";
 import { describeOutlook, describeWaitFor } from "./client-commands.ts";
 import { OlderSchedulerHint, delay } from "./client-connect.ts";
+import { isMarker, newMarker } from "./command-marker.ts";
 import { commandEnd, type RunHost } from "./client-run-host.ts";
 import type { RunOptions } from "./client.ts";
 import { environmentHash, VolatileEnv, type EnvironmentHash } from "./environment-hash.ts";
@@ -95,6 +97,8 @@ export class QueuedRun {
   private state: "waiting" | "running" | "done" = "waiting";
   private child: ChildProcess | null = null;
   private jobId = 0;
+  /** The marker that the command carries in its environment (command-marker.ts), set when the job is granted. */
+  private mark: string | undefined;
   private spawnedAt = 0;
   private socket: net.Socket | null = null;
   /** The root of the worktree the job runs in, the scheduler's round-robin key; resolved at the first registration. */
@@ -284,7 +288,7 @@ export class QueuedRun {
         running.once("close", () => this.finish(code));
         return;
       }
-      this.host.stop(this.child, false);
+      this.host.stop(this.child, false, this.mark);
       this.finish(code);
     };
   }
@@ -299,6 +303,7 @@ export class QueuedRun {
         type: "started",
         commandPid: child.pid,
         spawnedAt: this.spawnedAt,
+        ...(this.mark !== undefined ? { mark: this.mark } : {}),
       });
     }
   }
@@ -385,6 +390,11 @@ export class QueuedRun {
     this.jobId = numberField(granted, "id", this.jobId);
     const jobId = this.jobId;
     const remoteName = remoteField(granted);
+    // New for every run of a command, and kept: the command carries it, the scheduler records the string reported below
+    // (never one it computes), and the stop looks for it. Inside the lock of a --gpu turn the command carries the turn's
+    // marker, so that a stop of the turn finds it. A remote command runs on the worker: nothing to look for.
+    const turnMark = this.inGpuLock ? process.env[TurnMarkVariable] : undefined;
+    this.mark = remoteName !== undefined ? undefined : isMarker(turnMark) ? turnMark : newMarker(options.port, jobId);
     if (options.remote === true && remoteName === undefined) {
       this.starting = false;
       prefix("--remote requested, but the scheduler granted a local slot without a remote worker; refusing");
@@ -400,7 +410,7 @@ export class QueuedRun {
       const mode: ShareMode = this.share === "shared" && shareField(granted) === "shared" ? "shared" : "exclusive";
       const waited = Math.round((Date.now() - this.queuedAt) / 1000);
       prefix(`the GPU turn of ${formatJobId(jobId)} came after ${waited}s; taking the GPU lock (${mode})`);
-      const result = await this.host.runUnderGpuLock(placement.weight, jobId, mode, (c) => this.started(c));
+      const result = await this.host.runUnderGpuLock(placement.weight, jobId, mode, (c) => this.started(c), this.mark);
       const end = commandEnd(result, this.cancelRequested);
       this.finish(end.exitCode, end.completed, end.cancelled);
       return;
@@ -430,6 +440,7 @@ export class QueuedRun {
         plugins: this.plugins,
         context: this.plugins !== undefined ? this.contextOf(this.plugins) : undefined,
         remoteName,
+        marker: this.mark,
       },
       (c) => this.started(c),
       controller.signal,
@@ -649,7 +660,7 @@ export class QueuedRun {
     const running = this.child;
     if (running !== null && running.exitCode === null && running.signalCode === null) {
       setTimeout(() => this.finish(CancelledExitCode, false, true), 10000).unref(); // a command that does not stop
-      this.host.stop(running, this.gpuTurn);
+      this.host.stop(running, this.gpuTurn, this.mark);
     } else if (this.abortController !== null) {
       setTimeout(() => this.finish(CancelledExitCode, false, true), 10000).unref();
     }
@@ -955,6 +966,7 @@ export class QueuedRun {
       pid: process.pid,
       commandPid: running !== null && running.pid !== undefined ? running.pid : 0,
       spawnedAt: this.spawnedAt,
+      ...(this.state === "running" && this.mark !== undefined ? { mark: this.mark } : {}),
       cwd,
       worktree,
       ...(Object.keys(places).length > 0 ? { places } : {}),

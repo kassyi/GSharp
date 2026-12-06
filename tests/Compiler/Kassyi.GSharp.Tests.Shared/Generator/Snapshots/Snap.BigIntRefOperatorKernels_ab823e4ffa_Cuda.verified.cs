@@ -274,10 +274,7 @@ public static void WarmupFunctionPointerShiftKernel() => global::Kassyi.GSharp.T
 public static unsafe void LaunchShiftKernel(global::System.UInt32[] input, global::System.UInt32[] shiftedLeft, global::System.UInt32[] shiftedRight, global::System.Int32 numberOfWords, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "BigIntRefOperatorKernels.ShiftKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("BigIntRefOperatorKernels.ShiftKernel", "it reaches an operator macro ([GpuOperatorMacro]), which only the generated code expands");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("BigIntRefOperatorKernels.ShiftKernel", "it reaches an operator macro ([GpuOperatorMacro]), which only the generated code expands");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntRefOperatorKernels.__gsharp_hfunc_ShiftKernel.Resolve();
@@ -415,29 +412,11 @@ if (__gsharp_d_2 != global::System.IntPtr.Zero && __gsharp_d_2 != __gsharp_d_0 &
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchShiftKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy input, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy shiftedLeft, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy shiftedRight, global::System.Int32 numberOfWords, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (input.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("input", input.Length, "The array length must not be negative.");
-}
-if (input.Data == global::System.IntPtr.Zero && input.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "input");
-}
-if (shiftedLeft.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("shiftedLeft", shiftedLeft.Length, "The array length must not be negative.");
-}
-if (shiftedLeft.Data == global::System.IntPtr.Zero && shiftedLeft.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "shiftedLeft");
-}
-if (shiftedRight.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("shiftedRight", shiftedRight.Length, "The array length must not be negative.");
-}
-if (shiftedRight.Data == global::System.IntPtr.Zero && shiftedRight.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "shiftedRight");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(input, "input");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(shiftedLeft, "shiftedLeft");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(shiftedRight, "shiftedRight");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "BigIntRefOperatorKernels.ShiftKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("BigIntRefOperatorKernels.ShiftKernel", "LaunchShiftKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchShiftKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("BigIntRefOperatorKernels.ShiftKernel", "LaunchShiftKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchShiftKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntRefOperatorKernels.__gsharp_hfunc_ShiftKernel.Resolve();
@@ -556,10 +535,7 @@ public static void WarmupFunctionPointerInPlaceShiftKernel() => global::Kassyi.G
 public static unsafe void LaunchInPlaceShiftKernel(global::System.UInt32[] shiftedLeft, global::System.UInt32[] shiftedRight, global::System.Int32 numberOfWords, global::System.Int32 shiftBits, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "BigIntRefOperatorKernels.InPlaceShiftKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("BigIntRefOperatorKernels.InPlaceShiftKernel", "it reaches an operator macro ([GpuOperatorMacro]), which only the generated code expands");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("BigIntRefOperatorKernels.InPlaceShiftKernel", "it reaches an operator macro ([GpuOperatorMacro]), which only the generated code expands");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntRefOperatorKernels.__gsharp_hfunc_InPlaceShiftKernel.Resolve();
@@ -660,23 +636,10 @@ if (__gsharp_d_1 != global::System.IntPtr.Zero && __gsharp_d_1 != __gsharp_d_0) 
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchInPlaceShiftKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy shiftedLeft, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy shiftedRight, global::System.Int32 numberOfWords, global::System.Int32 shiftBits, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-if (shiftedLeft.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("shiftedLeft", shiftedLeft.Length, "The array length must not be negative.");
-}
-if (shiftedLeft.Data == global::System.IntPtr.Zero && shiftedLeft.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "shiftedLeft");
-}
-if (shiftedRight.Length < 0){
-throw new global::System.ArgumentOutOfRangeException("shiftedRight", shiftedRight.Length, "The array length must not be negative.");
-}
-if (shiftedRight.Data == global::System.IntPtr.Zero && shiftedRight.Length != 0){
-throw new global::System.ArgumentException("A null array has no elements, so its length must be 0.", "shiftedRight");
-}
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(shiftedLeft, "shiftedLeft");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(shiftedRight, "shiftedRight");
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "BigIntRefOperatorKernels.InPlaceShiftKernel");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("BigIntRefOperatorKernels.InPlaceShiftKernel", "LaunchInPlaceShiftKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInPlaceShiftKernel");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("BigIntRefOperatorKernels.InPlaceShiftKernel", "LaunchInPlaceShiftKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInPlaceShiftKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntRefOperatorKernels.__gsharp_hfunc_InPlaceShiftKernel.Resolve();

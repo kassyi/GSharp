@@ -87,7 +87,7 @@ internal static class CudaTwoFormsLaunchEmitter
             {
                 if (!kernel.ErrorSites.IsDefaultOrEmpty)
                 {
-                    writer.Append($"{className}.{KernelHostNames.ErrorSitesFieldName}");
+                    writer.Append($"{className}.{KernelHostNames.ErrorSitesExpression}");
                 }
             }
             writer.AppendLine(";");
