@@ -160,7 +160,7 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
     /// <remarks>
     /// An empty array has no region: every empty array is <see cref="GSharpArrayProxy.EmptyArrayData"/> on the device.
     /// </remarks>
-    public bool TryGetData(object array, out IntPtr data)
+    public bool TryGetData(object array, IntPtr preferred, out IntPtr data)
     {
         if (TryGetRegion(array, out data))
         {

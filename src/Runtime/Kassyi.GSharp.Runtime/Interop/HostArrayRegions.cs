@@ -18,6 +18,8 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
 {
     private (object Array, IntPtr Data)[] _entries = [];
     private int _count;
+    // The first address of each array, and whether it has more (a converted array held by two fields has two shadows)
+    private Dictionary<object, (IntPtr First, bool Several)>? _byArray;
     private string? _unresolvedField;
 
     /// <summary>
@@ -39,22 +41,34 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
         }
 
         _entries[_count++] = (array, data);
+        _byArray ??= new Dictionary<object, (IntPtr, bool)>(ReferenceEqualityComparer.Instance);
+        ref var known = ref CollectionsMarshal.GetValueRefOrAddDefault(_byArray, array, out var exists);
+        known = exists ? (known.First, known.First != data || known.Several) : (data, false);
     }
 
     /// <inheritdoc />
-    public bool TryGetData(object array, out IntPtr data)
+    public bool TryGetData(object array, IntPtr preferred, out IntPtr data)
     {
-        for (var i = 0; i < _count; i++)
+        if (_byArray is null || !_byArray.TryGetValue(array, out var known))
         {
-            if (ReferenceEquals(_entries[i].Array, array))
+            data = IntPtr.Zero;
+            return false;
+        }
+
+        data = known.First;
+        if (known.Several && data != preferred)
+        {
+            for (var i = 0; i < _count; i++)
             {
-                data = _entries[i].Data;
-                return true;
+                if (ReferenceEquals(_entries[i].Array, array) && _entries[i].Data == preferred)
+                {
+                    data = preferred;
+                    break;
+                }
             }
         }
 
-        data = IntPtr.Zero;
-        return false;
+        return true;
     }
 
     /// <inheritdoc />

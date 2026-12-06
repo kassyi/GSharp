@@ -74,6 +74,28 @@ internal static class HeldArrayWriteBack
         writer.AppendLineIf(regions is not null && AnyHoldsArrays(kernel),
             $"{regions}.ThrowIfUnresolved({SymbolDisplay.FormatLiteral(kernel.MessageName, quote: true)});");
 
+    /// object? __gsharp_original_<k> = <name>;   for each T[] argument the CPU launcher replaces with a copy
+    /// <summary>
+    /// Keeps, before the CPU launcher replaces an <c>[In]</c> <c>T[]</c> argument with a copy for the kernel, the
+    /// caller's array, which <see cref="WriteCpuArgumentRecords"/> records for the copy.
+    /// </summary>
+    public static void WriteCpuOriginals(SourceWriter writer, in KernelHostModel kernel, in ArraySharingPlan sharing)
+    {
+        if (!UsesHostArrays(kernel))
+        {
+            return;
+        }
+
+        foreach (var shape in kernel.Parameters)
+        {
+            writer.AppendLineIf(IsCopied(sharing, shape),
+                $"object? {KernelHostNames.GetLocal(LauncherLocal.OriginalArray, shape)} = {shape.Identifier};");
+        }
+    }
+
+    private static bool IsCopied(in ArraySharingPlan sharing, in KernelParameterShape shape) =>
+        shape.IsArray && shape.Container == ArrayContainerKind.Array && sharing.NeedsKernelCopy(shape.Ordinal);
+
     /// <summary>The CPU launcher's <c>HostArrayRegions</c> of <paramref name="kernel"/>, or <c>null</c> without one.</summary>
     public static string CpuRegions(in KernelHostModel kernel) => UsesHostArrays(kernel) ? HostArrays : "null";
 
@@ -106,8 +128,12 @@ internal static class HeldArrayWriteBack
     // [WHY] Inside the fixed statements, right after the call: the address the kernel saw is the pinned one, which a
     // later lookup could not compute again once the array is unpinned
     /// <summary>Records each <c>T[]</c> argument of a CPU launch in its <c>HostArrayRegions</c>.</summary>
+    /// <remarks>
+    /// An argument the launcher replaced with a copy for the kernel (<c>[In]</c>) is recorded under the caller's array
+    /// (<see cref="WriteCpuOriginals"/>), which is the array C# assigns and the CUDA table holds.
+    /// </remarks>
     public static void WriteCpuArgumentRecords(SourceWriter writer, in KernelHostModel kernel,
-        in CpuNativeArgumentPlan arguments)
+        in CpuNativeArgumentPlan arguments, in ArraySharingPlan sharing)
     {
         if (!UsesHostArrays(kernel))
         {
@@ -121,7 +147,10 @@ internal static class HeldArrayWriteBack
                 continue;
             }
 
-            writer.Append($"{HostArrays}.Record({shape.ValueExpression}, ");
+            var array = IsCopied(sharing, shape)
+                ? KernelHostNames.GetLocal(LauncherLocal.OriginalArray, shape)
+                : shape.ValueExpression;
+            writer.Append($"{HostArrays}.Record({array}, ");
             CpuNativeCallEmitter.WriteArrayProxyData(writer, shape, arguments.Arguments[shape.Ordinal].Group);
             writer.AppendLine(");");
         }

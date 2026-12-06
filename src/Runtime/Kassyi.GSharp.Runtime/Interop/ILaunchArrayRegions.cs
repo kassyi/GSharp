@@ -15,11 +15,16 @@ namespace Kassyi.GSharp.Runtime.Interop;
 [EditorBrowsable(EditorBrowsableState.Never)]
 public interface ILaunchArrayRegions
 {
-    /// <summary>Gets the address the kernel saw for the first element of <paramref name="array"/>.</summary>
+    /// <summary>
+    /// Gets the address the kernel saw for the first element of <paramref name="array"/>: <paramref name="preferred"/>
+    /// when the launch passed the array at that address (the CPU gives each field that holds one converted array a
+    /// shadow of its own), otherwise the first address the launch recorded for it.
+    /// </summary>
     /// <param name="array">The host array, compared by reference.</param>
+    /// <param name="preferred">The address a field holds after the launch.</param>
     /// <param name="data">The address, or <see cref="IntPtr.Zero"/>.</param>
     /// <returns>Whether the launch passed <paramref name="array"/>.</returns>
-    bool TryGetData(object array, out IntPtr data);
+    bool TryGetData(object array, IntPtr preferred, out IntPtr data);
 
     /// <summary>
     /// Finds the <typeparamref name="T"/> array of the launch whose elements <paramref name="value"/> lies within.

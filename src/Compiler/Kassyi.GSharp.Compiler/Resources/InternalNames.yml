@@ -258,6 +258,9 @@ Launcher:
     HostArrays: __gsharp_host_arrays
     # The array that the write-back of a ref / out array parameter finds among the arrays that struct arguments hold
     HeldArray: __gsharp_held_array
+    # The caller's array of an argument that the CPU launcher replaces with a copy for the kernel ([In]), which the
+    # launch's HostArrayRegions records for the copy
+    OriginalArrayPrefix: __gsharp_original_
     # The arguments of a launch that overlap (HostAliasGroups, #857): the groups, the pinned address, byte length and
     # element size of each compared argument, and the pinned pointer of each, followed by the parameter ordinal; on the
     # CPU, the copy that the [In] members of a group share and the element index of a member in it

@@ -384,13 +384,15 @@ internal static class ArrayReferenceWriteBack
             writer.AppendLine(";");
         }
 
-        WriteCpuSlotSharing(writer, kernel, copyCallerProxy);
+        WriteCpuSlotSharing(writer, kernel, arguments, copyCallerProxy);
     }
 
     // <slot type>* __gsharp_slot_at_<n> = Unsafe.AreSame(ref <name>, ref <earlier>) ? &<earlier slot> : &<own slot>;
     // The native call passes it for a parameter that SharesSlot, and the slot is read back through it
-    private static void WriteCpuSlotSharing(SourceWriter writer, in KernelHostModel kernel, bool isPointerLauncher)
+    private static void WriteCpuSlotSharing(SourceWriter writer, in KernelHostModel kernel,
+        in CpuNativeArgumentPlan arguments, bool isPointerLauncher)
     {
+        var plan = arguments;
         for (var i = 0; i < kernel.Parameters.Length; i++)
         {
             if (!SharesSlot(kernel, i))
@@ -402,7 +404,7 @@ internal static class ArrayReferenceWriteBack
             var type = shape.IsNullableValue ? $"global::System.Nullable<{ArrayProxyType}>" : ArrayProxyType;
             writer.Append($"{type}* {KernelHostNames.GetLocal(LauncherLocal.SharedReferenceSlot, shape)} = ");
             WriteSlotChoice(writer, kernel, i, static slotShape => "&" + CpuSlot(slotShape),
-                isPointerLauncher ? null : CpuFieldSlot);
+                isPointerLauncher ? null : (holder, path) => CpuFieldSlot(holder, path, plan.Arguments[holder.Ordinal].Group));
             writer.AppendLine(";");
         }
     }
@@ -418,8 +420,16 @@ internal static class ArrayReferenceWriteBack
     }
 
     // &__gsharp_native_<s>.<path>: the field in the native shadow struct that the CPU kernel reads and writes
-    private static string CpuFieldSlot(KernelParameterShape holder, string path) =>
-        $"&{KernelHostNames.GetLocal(LauncherLocal.Native, holder)}.{path}";
+    // (<member test> ? &((<shadow>*)<group buffer>)-><path> : &__gsharp_native_<s>.<path>)
+    // [WHY] A struct argument in a group of overlapping arguments is passed to the kernel as its place in the group's
+    // buffer (CpuNativeCallEmitter), so its field is there, not in the unused native local
+    private static string CpuFieldSlot(KernelParameterShape holder, string path, (string Member, string Pointer)? group)
+    {
+        var native = $"&{KernelHostNames.GetLocal(LauncherLocal.Native, holder)}.{path}";
+        return group is { } member
+            ? $"({member.Member} ? &(({holder.AotStructPath}*){member.Pointer})->{path} : {native})"
+            : native;
+    }
 
     // <slot> = *__gsharp_slot_at_<n>;   for each slot that SharesSlot, after the native call
     private static void WriteCpuSharedSlotReads(SourceWriter writer, in KernelHostModel kernel)

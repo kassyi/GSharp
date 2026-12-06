@@ -38,8 +38,19 @@ public static class HeldArrayResolution
             return native.Length == ((Array)array).Length ? native.Data : IntPtr.Zero;
         }
 
-        return regions.TryGetData(array, out var data) ? data : native.Data;
+        return regions.TryGetData(array, native.Data, out var data) ? data : native.Data;
     }
+
+    /// <summary>
+    /// Claims the copy of <paramref name="array"/>'s elements back to the host for one field: on CUDA the launch copies
+    /// each region back once, whichever holder (argument or field) comes first, so that a second field that holds the
+    /// same array does not copy and unmarshal its elements again; the CPU kernel wrote the host memory itself.
+    /// </summary>
+    /// <param name="regions">The arrays of the launch, or <see langword="null"/>.</param>
+    /// <param name="array">The array the field held before the launch.</param>
+    /// <returns>Whether the caller copies the elements back.</returns>
+    public static bool ClaimCopyBack(ILaunchArrayRegions? regions, object array) =>
+        regions is not DeviceArrayRegions device || device.TryClaimCopyBack(array);
 
     /// <summary>Whether the field that held <paramref name="array"/> holds another array afterwards.</summary>
     /// <param name="regions">The arrays of the launch, or <see langword="null"/>.</param>

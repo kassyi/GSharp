@@ -238,8 +238,13 @@ internal static class StructUnmarshalMethodEmitter
         {
             writer.AppendLine(
                 $"{HostTypeNames.IntPtr} before = {HostTypeNames.HeldArrayResolution}.DataBefore({LaunchArrays}, {host}, {native});");
+            // [WHY] Claimed once per array on CUDA: another holder copies the same region back otherwise, and a second
+            // walk of one converted array would copy into arrays its elements took from the first walk
+            var claim = dialect.IsCuda
+                ? $" && {HostTypeNames.HeldArrayResolution}.ClaimCopyBack({LaunchArrays}, {host})"
+                : "";
             WriteElementsBack(writer, host, "before", $"before != {HostTypeNames.IntPtr}.Zero && ", elementType,
-                dialect);
+                dialect, claim);
             WriteAssignedArray(writer, host, native, elementType, dialect, field);
         }
     }
@@ -283,7 +288,7 @@ internal static class StructUnmarshalMethodEmitter
     // CPU:  the kernel wrote the pinned host array itself; only the shadow of converted elements is read back:
     //       if (<condition><host> != null) { <shadow>* shadow = (<shadow>*)<data>; for (...) Unmarshal_<E>(...); }
     private static void WriteElementsBack(SourceWriter writer, string host, string data, string condition,
-        ITypeSymbol elementType, ITranspilerDialect dialect)
+        ITypeSymbol elementType, ITranspilerDialect dialect, string claim = "")
     {
         if (!dialect.IsCuda)
         {
@@ -310,7 +315,7 @@ internal static class StructUnmarshalMethodEmitter
             return;
         }
 
-        writer.AppendLine($"if ({condition}{host} != null)");
+        writer.AppendLine($"if ({condition}{host} != null{claim})");
         using (writer.Scope())
         {
             StructBlockCopyEmitter.WriteArrayElementSize(writer, host, elementType);

@@ -177,6 +177,7 @@ internal static class KernelHostNames
         LauncherLocal.OutValue => GSharpInternalNames.Launcher.OutValuePrefix,
         LauncherLocal.AliasPinned => GSharpInternalNames.Launcher.AliasPinPrefix,
         LauncherLocal.AliasCopy => GSharpInternalNames.Launcher.AliasCopyPrefix,
+        LauncherLocal.OriginalArray => GSharpInternalNames.Launcher.OriginalArrayPrefix,
         LauncherLocal.AliasStart => GSharpInternalNames.Launcher.AliasStartPrefix,
         LauncherLocal.AliasReference => GSharpInternalNames.Launcher.AliasReferencePrefix,
         LauncherLocal.ReferenceSlot => GSharpInternalNames.Launcher.ReferenceSlotPrefix,

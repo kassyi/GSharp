@@ -57,6 +57,7 @@ internal static class CpuHostLaunchEmitter
             AutoResultEmitter.WriteAllocation(writer, kernel.Host);
             CSharpExecutionEmitter.WriteBranch(writer, CSharpExecutionPlan.Create(kernel.Host, isDevicePtr: false));
             AliasGroupEmitter.WriteCpuInReferenceDeclarations(writer, sharing);
+            HeldArrayWriteBack.WriteCpuOriginals(writer, kernel.Host, sharing);
             using (AliasGroupEmitter.WriteCpuHeldTry(writer, sharing.Aliases))
             {
                 using (AliasGroupEmitter.WriteCpuGroups(writer, sharing))
@@ -511,7 +512,7 @@ internal static class CpuHostLaunchEmitter
         writer.AppendLine("try");
         using (writer.Scope())
         {
-            HeldArrayWriteBack.WriteCpuArgumentRecords(writer, kernel, arguments);
+            HeldArrayWriteBack.WriteCpuArgumentRecords(writer, kernel, arguments, sharing);
             WriteUnmarshalBlock(writer, kernel, sharing);
         }
 

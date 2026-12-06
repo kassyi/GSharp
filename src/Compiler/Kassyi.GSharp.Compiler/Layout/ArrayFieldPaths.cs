@@ -6,7 +6,8 @@ namespace Kassyi.GSharp.Compiler.Layout;
 /// field and the parameter, so the device must see one place for both.
 /// </summary>
 /// <remarks>
-/// Only instance fields declared as fields count (a property is no variable), walked through fields of user struct
+/// Only mutable instance fields declared as fields count (a property or a readonly field is no variable a caller can
+/// pass by ref), walked through fields of user struct
 /// types, not through arrays, <c>Nullable&lt;T&gt;</c> (its value is a copy) or inline arrays. A field must be
 /// accessible from the kernel's assembly, where the launcher names it. The paths are spelled as C# member accesses
 /// (<c>Inner.Items</c>), which name the same field in the host struct and in its native shadow struct.
@@ -42,7 +43,8 @@ internal static class ArrayFieldPaths
 
         foreach (var member in StructAbiMembers.Get(structType))
         {
-            if (member is not { Kind: StructAbiMemberKind.Field, Symbol: IFieldSymbol field } ||
+            // A readonly field is no variable a caller can pass by ref, and neither is a field below one
+            if (member is not { Kind: StructAbiMemberKind.Field, Symbol: IFieldSymbol { IsReadOnly: false } field } ||
                 !IsAccessible(field, assembly))
             {
                 continue;

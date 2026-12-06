@@ -40,12 +40,16 @@ internal static class ArrayReferenceParameters
 
     /// <summary>
     /// The fields of the <c>ref</c> struct parameters of the kernel that the caller may pass for
-    /// <paramref name="parameter"/>, a <c>ref</c> <c>T[]</c> parameter (<c>Launch(ref s, ref s.Items)</c>): each
+    /// <paramref name="parameter"/>, a <c>ref</c> or <c>out</c> <c>T[]</c> parameter (<c>Launch(ref s, ref s.Items)</c>,
+    /// <c>Launch(ref s, out s.Items)</c>): each
     /// struct parameter's ordinal and the path of the field (<see cref="ArrayFieldPaths"/>).
     /// </summary>
     public static ImmutableArray<(int Ordinal, string Path)> GetStructFields(IParameterSymbol parameter)
     {
-        if (parameter is not { RefKind: RefKind.Ref, Type: IArrayTypeSymbol, ContainingSymbol: IMethodSymbol method } ||
+        if (parameter is not
+            {
+                RefKind: RefKind.Ref or RefKind.Out, Type: IArrayTypeSymbol, ContainingSymbol: IMethodSymbol method
+            } ||
             !method.HasAttribute(KnownAttributes.GpuKernel))
         {
             return [];
@@ -57,7 +61,7 @@ internal static class ArrayReferenceParameters
             // A struct whose fields the kernel never writes shows the parameter's own value, so only one the body
             // writes (a field, the struct, or a ref to either) needs the field as the parameter's slot
             if (other.RefKind != RefKind.Ref || other.Ordinal == parameter.Ordinal ||
-                (!BodyWrites(parameter) && !BodyWritesInto(other)))
+                (parameter.RefKind == RefKind.Ref && !BodyWrites(parameter) && !BodyWritesInto(other)))
             {
                 continue;
             }
