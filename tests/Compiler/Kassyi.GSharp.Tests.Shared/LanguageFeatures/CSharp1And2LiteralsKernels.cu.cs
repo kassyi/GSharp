@@ -62,7 +62,8 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         [GpuDeviceFunction]
         public static int LiteralsChar(int t, int[] a)
         {
-            int r = 'a' + '\n' + '\\' + '\'' + '\x41' + '\u00e9' + '\0' + '\uFFFF' + '"' + '?' + '\t' + '\r';
+            int k = t + 1;
+            int r = k * 'a' + k * '\n' + k * '\\' + k * '\'' + k * '\x41' + k * '\u00e9' + k * '\0' + k * '\uFFFF' + k * '"' + k * '?' + k * '\t' + k * '\r';
 
             r += t;
             return r;
@@ -72,7 +73,8 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         public static void LiteralsCharKernel(int[] o, int[] a)
         {
             int t = ThreadIndex.X;
-            int r = 'a' + '\n' + '\\' + '\'' + '\x41' + '\u00e9' + '\0' + '\uFFFF' + '"' + '?' + '\t' + '\r';
+            int k = t + 1;
+            int r = k * 'a' + k * '\n' + k * '\\' + k * '\'' + k * '\x41' + k * '\u00e9' + k * '\0' + k * '\uFFFF' + k * '"' + k * '?' + k * '\t' + k * '\r';
 
             r += t;
             o[t] = r;
@@ -81,7 +83,8 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         [GpuDeviceFunction]
         public static int LiteralsCharAfterBarrier(int t, int[] a)
         {
-            int r = 'a' + '\n' + '\\' + '\'' + '\x41' + '\u00e9' + '\0' + '\uFFFF' + '"' + '?' + '\t' + '\r';
+            int k = t + 1;
+            int r = k * 'a' + k * '\n' + k * '\\' + k * '\'' + k * '\x41' + k * '\u00e9' + k * '\0' + k * '\uFFFF' + k * '"' + k * '?' + k * '\t' + k * '\r';
             Gpu.SyncThreads();
             r += t;
             return r;
@@ -102,7 +105,8 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         [GpuDeviceFunction]
         public static double LiteralsFloat(int t, int[] a)
         {
-            double r = 1.5f + .5 + 1e3 + 1E-3 + 1d + 2f + 0.1f + 1.0e+2f + 16777217f + 0.1 + 1e-310;
+            double k = t + 1;
+            double r = k * 1.5f + k * .5 + k * 1e3 + k * 1E-3 + k * 1d + k * 2f + k * 0.1f + k * 1.0e+2f + k * 16777217f + k * 0.1 + k * 1e-310;
 
             r += t;
             return r;
@@ -112,7 +116,8 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         public static void LiteralsFloatKernel(double[] o, int[] a)
         {
             int t = ThreadIndex.X;
-            double r = 1.5f + .5 + 1e3 + 1E-3 + 1d + 2f + 0.1f + 1.0e+2f + 16777217f + 0.1 + 1e-310;
+            double k = t + 1;
+            double r = k * 1.5f + k * .5 + k * 1e3 + k * 1E-3 + k * 1d + k * 2f + k * 0.1f + k * 1.0e+2f + k * 16777217f + k * 0.1 + k * 1e-310;
 
             r += t;
             o[t] = r;
@@ -121,7 +126,8 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         [GpuDeviceFunction]
         public static double LiteralsFloatAfterBarrier(int t, int[] a)
         {
-            double r = 1.5f + .5 + 1e3 + 1E-3 + 1d + 2f + 0.1f + 1.0e+2f + 16777217f + 0.1 + 1e-310;
+            double k = t + 1;
+            double r = k * 1.5f + k * .5 + k * 1e3 + k * 1E-3 + k * 1d + k * 2f + k * 0.1f + k * 1.0e+2f + k * 16777217f + k * 0.1 + k * 1e-310;
             Gpu.SyncThreads();
             r += t;
             return r;
@@ -142,16 +148,17 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         [GpuDeviceFunction]
         public static long LiteralsInteger(int t, int[] a)
         {
-            long r = 0xFFFFFFFF;
-            r += 2147483648;
-            r += -2147483648;
-            r += 0x7FFFFFFFFFFFFFFF;
-            r += -9223372036854775808L;
+            long k = t + 1;
+            long r = k * 0xFFFFFFFF;
+            r += k * 2147483648;
+            r += k * -2147483648;
+            r += k * 0x7FFFFFFFFFFFFFFF;
+            r += k * -9223372036854775808L;
             ulong one = 1UL;
-            r += (long)(one << 63);
+            r += k * (long)(one << 63);
             ulong allOnes = 0xFFFFFFFFFFFFFFFFUL;
-            r += (long)allOnes;
-            r += 0Xff + 0x1u + 1U + 1L + 1l + (long)1UL + (long)1ul + (long)1Lu;
+            r += k * (long)allOnes;
+            r += k * (0Xff + 0x1u + 1U + 1L + 1l + (long)1UL + (long)1ul + (long)1Lu);
 
             r += t;
             return r;
@@ -161,16 +168,17 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         public static void LiteralsIntegerKernel(long[] o, int[] a)
         {
             int t = ThreadIndex.X;
-            long r = 0xFFFFFFFF;
-            r += 2147483648;
-            r += -2147483648;
-            r += 0x7FFFFFFFFFFFFFFF;
-            r += -9223372036854775808L;
+            long k = t + 1;
+            long r = k * 0xFFFFFFFF;
+            r += k * 2147483648;
+            r += k * -2147483648;
+            r += k * 0x7FFFFFFFFFFFFFFF;
+            r += k * -9223372036854775808L;
             ulong one = 1UL;
-            r += (long)(one << 63);
+            r += k * (long)(one << 63);
             ulong allOnes = 0xFFFFFFFFFFFFFFFFUL;
-            r += (long)allOnes;
-            r += 0Xff + 0x1u + 1U + 1L + 1l + (long)1UL + (long)1ul + (long)1Lu;
+            r += k * (long)allOnes;
+            r += k * (0Xff + 0x1u + 1U + 1L + 1l + (long)1UL + (long)1ul + (long)1Lu);
 
             r += t;
             o[t] = r;
@@ -179,16 +187,17 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         [GpuDeviceFunction]
         public static long LiteralsIntegerAfterBarrier(int t, int[] a)
         {
-            long r = 0xFFFFFFFF;
-            r += 2147483648;
-            r += -2147483648;
-            r += 0x7FFFFFFFFFFFFFFF;
-            r += -9223372036854775808L;
+            long k = t + 1;
+            long r = k * 0xFFFFFFFF;
+            r += k * 2147483648;
+            r += k * -2147483648;
+            r += k * 0x7FFFFFFFFFFFFFFF;
+            r += k * -9223372036854775808L;
             ulong one = 1UL;
-            r += (long)(one << 63);
+            r += k * (long)(one << 63);
             ulong allOnes = 0xFFFFFFFFFFFFFFFFUL;
-            r += (long)allOnes;
-            r += 0Xff + 0x1u + 1U + 1L + 1l + (long)1UL + (long)1ul + (long)1Lu;
+            r += k * (long)allOnes;
+            r += k * (0Xff + 0x1u + 1U + 1L + 1l + (long)1UL + (long)1ul + (long)1Lu);
             Gpu.SyncThreads();
             r += t;
             return r;
@@ -246,12 +255,12 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         }
     }
 
-    // SizeofDefaultTypeof
-    public static partial class SizeofDefaultTypeofKernels
+    // SizeofAndDefault
+    public static partial class SizeofAndDefaultKernels
     {
 
         [GpuDeviceFunction]
-        public static int SizeofDefaultTypeof(int t, int[] a)
+        public static int SizeofAndDefault(int t, int[] a)
         {
 
             int r = sizeof(int) + sizeof(long) * 10 + sizeof(char) * 100 + sizeof(bool) * 1000 + sizeof(double) * 10000 + sizeof(byte) + t;
@@ -260,7 +269,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         }
 
         [GpuKernel]
-        public static void SizeofDefaultTypeofKernel(int[] o, int[] a)
+        public static void SizeofAndDefaultKernel(int[] o, int[] a)
         {
             int t = ThreadIndex.X;
 
@@ -270,7 +279,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         }
 
         [GpuDeviceFunction]
-        public static int SizeofDefaultTypeofAfterBarrier(int t, int[] a)
+        public static int SizeofAndDefaultAfterBarrier(int t, int[] a)
         {
             Gpu.SyncThreads();
             int r = sizeof(int) + sizeof(long) * 10 + sizeof(char) * 100 + sizeof(bool) * 1000 + sizeof(double) * 10000 + sizeof(byte) + t;
@@ -279,10 +288,10 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         }
 
         [GpuKernel]
-        public static void SizeofDefaultTypeofAfterBarrierKernel(int[] o, int[] a)
+        public static void SizeofAndDefaultAfterBarrierKernel(int[] o, int[] a)
         {
             int t = ThreadIndex.X;
-            o[t] = SizeofDefaultTypeofAfterBarrier(t, a);
+            o[t] = SizeofAndDefaultAfterBarrier(t, a);
         }
     }
 }

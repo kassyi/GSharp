@@ -85,7 +85,9 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
     #line hidden
             r += 2;
     #line default
+    #pragma warning disable CS1030
     #warning feature warning
+    #pragma warning restore CS1030
             r += 3;
             return r;
         }
@@ -105,7 +107,9 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
     #line hidden
             r += 2;
     #line default
+    #pragma warning disable CS1030
     #warning feature warning
+    #pragma warning restore CS1030
             r += 3;
             o[t] = r;
         }
@@ -124,7 +128,9 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
     #line hidden
             r += 2;
     #line default
+    #pragma warning disable CS1030
     #warning feature warning
+    #pragma warning restore CS1030
             r += 3;
             return r;
         }

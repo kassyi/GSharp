@@ -12,7 +12,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         {
             int p = 0;
 
-            int r = (p = 3) + p;
+            int r = (p = t + 3) + p;
             r += p * 100;
             return r;
         }
@@ -23,7 +23,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             int t = ThreadIndex.X;
             int p = 0;
 
-            int r = (p = 3) + p;
+            int r = (p = t + 3) + p;
             r += p * 100;
             o[t] = r;
         }
@@ -33,7 +33,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         {
             int p = 0;
             Gpu.SyncThreads();
-            int r = (p = 3) + p;
+            int r = (p = t + 3) + p;
             r += p * 100;
             return r;
         }
@@ -513,7 +513,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         {
             int x = t;
 
-            int r = x is int ? 1 : 0;
+            int r = (x is int ? 1 : 0) + x;
             r += (x is long) ? 100 : 0;
             return r;
         }
@@ -524,7 +524,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             int t = ThreadIndex.X;
             int x = t;
 
-            int r = x is int ? 1 : 0;
+            int r = (x is int ? 1 : 0) + x;
             r += (x is long) ? 100 : 0;
             o[t] = r;
         }

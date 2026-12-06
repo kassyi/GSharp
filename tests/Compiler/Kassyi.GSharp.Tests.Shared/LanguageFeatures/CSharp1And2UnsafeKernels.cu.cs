@@ -53,12 +53,12 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
 
     public unsafe partial struct Buf3 { public fixed int V[4]; }
 
-    // FixedSizeBufferFixedStmt
-    public static unsafe partial class FixedSizeBufferFixedStmtKernels
+    // FixedSizeBufferPointer
+    public static unsafe partial class FixedSizeBufferPointerKernels
     {
 
         [GpuDeviceFunction]
-        public static int FixedSizeBufferFixedStmt(int t, int[] a)
+        public static int FixedSizeBufferPointer(int t, int[] a)
         {
             Buf3 b = new Buf3();
             int r = 0;
@@ -70,7 +70,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         }
 
         [GpuKernel]
-        public static void FixedSizeBufferFixedStmtKernel(int[] o, int[] a)
+        public static void FixedSizeBufferPointerKernel(int[] o, int[] a)
         {
             int t = ThreadIndex.X;
             Buf3 b = new Buf3();
@@ -83,7 +83,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         }
 
         [GpuDeviceFunction]
-        public static int FixedSizeBufferFixedStmtAfterBarrier(int t, int[] a)
+        public static int FixedSizeBufferPointerAfterBarrier(int t, int[] a)
         {
             Buf3 b = new Buf3();
             int r = 0;
@@ -95,10 +95,10 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         }
 
         [GpuKernel]
-        public static void FixedSizeBufferFixedStmtAfterBarrierKernel(int[] o, int[] a)
+        public static void FixedSizeBufferPointerAfterBarrierKernel(int[] o, int[] a)
         {
             int t = ThreadIndex.X;
-            o[t] = FixedSizeBufferFixedStmtAfterBarrier(t, a);
+            o[t] = FixedSizeBufferPointerAfterBarrier(t, a);
         }
     }
 

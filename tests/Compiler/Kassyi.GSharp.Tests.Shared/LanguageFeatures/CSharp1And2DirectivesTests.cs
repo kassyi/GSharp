@@ -5,6 +5,8 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2;
 
 /// <summary>
 /// Preprocessor directives and a module attribute in the file of a kernel, run on the managed path and the native path of the project; the expected values are computed by the same C# on the host.
+/// The tests of <c>#pragma checksum</c> and of the module attribute are build checks: the kernel value does not depend on
+/// them, so they show that the file builds and runs, not that the directive is translated.
 /// </summary>
 [Collection(TestCollections.GlobalStateSequential)]
 public class CSharp1And2DirectivesTests : SpanKernelPathTestBase

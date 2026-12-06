@@ -131,5 +131,182 @@ namespace Kassyi.GSharp.Tests.TestCases
         {
             yield return o[0];
         }
+
+        [GpuDeviceFunction]
+        public static int GenericStructStaticField() => GenericHolder<int>.Count;
+
+        [GpuDeviceFunction]
+        public static int JaggedArray()
+        {
+            int[][] rows = new int[2][];
+            rows[0] = new int[3];
+            return rows[0].Length;
+        }
+
+        [GpuDeviceFunction]
+        public static int EnumName(int t)
+        {
+            Direction d = (Direction)t;
+            return d.ToString().Length;
+        }
+
+        [GpuDeviceFunction]
+        public static IEnumerable<int> YieldInTryFinally(int n)
+        {
+            try
+            {
+                yield return n;
+            }
+            finally
+            {
+                n++;
+            }
+        }
+
+        [GpuDeviceFunction]
+        public static int TryCatch(int t)
+        {
+            try
+            {
+                return t;
+            }
+            catch (InvalidOperationException)
+            {
+                return -1;
+            }
+        }
+
+        [GpuDeviceFunction]
+        public static int StructObjectOverrides(Overriding o)
+        {
+            return o.ToString().Length + (o.Equals(o) ? 1 : 0) + o.GetHashCode();
+        }
+
+        [GpuDeviceFunction]
+        public static Func<int, int> MakeAdder(int k) => x => x + k;
+
+        [GpuDeviceFunction]
+        public static int TypeComparison() => typeof(int) == typeof(long) ? 1 : 0;
+
+        [GpuDeviceFunction]
+        public static int Boxing(int t)
+        {
+            object boxed = t;
+            return boxed is int ? 1 : 0;
+        }
+
+        [GpuDeviceFunction]
+        public static int StringConcatenation(int t)
+        {
+            string s = "a" + t;
+            return s.Length;
+        }
+
+        [GpuDeviceFunction]
+        public static decimal DecimalValue(int t) => 1m + t;
+
+        [GpuDeviceFunction]
+        public static int ClassInstance()
+        {
+            Holder h = new Holder();
+            return h.Value;
+        }
+
+        [GpuDeviceFunction]
+        public static int MulticastDelegate(int t)
+        {
+            Func<int, int> f = Square;
+            f += Square;
+            return f(t);
+        }
+
+        [GpuDeviceFunction]
+        public static int StructEvent()
+        {
+            var h = new EventHolder();
+            h.Raised += Nothing;
+            return 0;
+        }
+
+        [GpuDeviceFunction]
+        public static void Nothing()
+        {
+        }
+
+        [GpuDeviceFunction]
+        public static int ExternalCall() => GetCurrentProcessId();
+
+        [GpuDeviceFunction]
+        public static int MutableStaticField() => s_counter;
+
+        [GpuDeviceFunction]
+        public static int InterfaceCallOnStruct(Adder a)
+        {
+            IAdd i = a;
+            return i.Add(1);
+        }
+
+        [GpuDeviceFunction]
+        public static int AbstractDispatch(int t) => new Derived().Twice(t);
+
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        private static extern int GetCurrentProcessId();
+
+        private static int s_counter;
+    }
+
+    public partial struct GenericHolder<T>
+    {
+        public static int Count;
+
+        public T Value;
+    }
+
+    public enum Direction
+    {
+        Up,
+        Down,
+    }
+
+    public struct Overriding
+    {
+        public int V;
+
+        public override string ToString() => "v";
+
+        public override bool Equals(object? obj) => obj is Overriding o && o.V == V;
+
+        public override int GetHashCode() => V;
+    }
+
+    public class Holder
+    {
+        public int Value;
+    }
+
+    public struct EventHolder
+    {
+        public event Action? Raised;
+    }
+
+    public interface IAdd
+    {
+        int Add(int x);
+    }
+
+    public struct Adder : IAdd
+    {
+        public int Add(int x) => x + 1;
+    }
+
+    public abstract class Base
+    {
+        public abstract int Twice(int x);
+    }
+
+    public partial class Derived : Base
+    {
+        [GpuDeviceFunction]
+        public override int Twice(int x) => x * 2;
     }
 }

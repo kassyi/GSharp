@@ -33,8 +33,9 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 
 | Feature | C# | Status |
 | :--- | :--- | :--- |
-| `#define`, `#undef`, `#if`, `#elif`, `#else`, `#endif`, `#pragma warning`, `#pragma checksum`, `#line`, `#warning` in the file of a kernel | 1 | Supported |
-| `#region` / `#endregion` in a body, after a barrier | 1 | Broken: generated C# does not compile (#2492) |
+| `#define`, `#undef`, `#if`, `#elif`, `#else`, `#endif`, `#line`, `#warning`, `#region` / `#endregion` in the file of a kernel | 1 | Supported |
+| `#pragma warning` and `#pragma checksum` in the file of a kernel | 2 | Supported |
+| `#region` / `#endregion` in a body that has a barrier | 1 | Broken: generated C# does not compile (#2492) |
 | `#error` | 1 | Not applicable: the directive stops every build of the file |
 | `extern alias` | 2 | Not probed: the test projects declare no aliased reference |
 | The undocumented keywords for varargs and typed references | 1 | Not probed: undocumented keywords with no device meaning |
@@ -99,7 +100,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | Shifts of `int`, `long`, `ulong` with a count outside the width, or negative | 1 | Supported (the count is masked) |
 | `byte`, `short`, `ushort`, `sbyte`, `char` promotion; `uint - int` | 1 | Supported |
 | Unary `+ - ! ~`, `-int.MinValue` | 1 | Supported |
-| `double` arithmetic, `%`, infinity and NaN results; relational and equality operators with NaN and infinity | 1 | Supported |
+| `double` arithmetic, `%`, infinity and NaN results; relational and equality operators with NaN and infinity | 1 | Supported; CUDA fuses a multiply and an add into one operation (also in `double`), so a result built from an inexact product can differ from the CPU paths (#725) |
 | `float` arithmetic with special values | 1 | Supported; CUDA fuses a multiply and an add into one operation, so a result built from an overflowing product can differ from the CPU paths (#725) |
 | Explicit numeric conversions, in range and wrapping | 1 | Supported |
 | `float` / `double` to integer outside the target range, and NaN (unchecked) | 1 | Supported |
@@ -206,13 +207,16 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | Lifted numeric conversions between `int?`, `long?`, `double?`; `??` chains | 2 | Supported |
 | Lifted operators on `int?` and `bool?`: `+ - * / %`, comparisons, `== !=` with a value, `&`, `\|`, `^`, `!`, unary `-` and `~`, `++`, `+=` | 2 | Broken: the native and CUDA builds fail, no diagnostic (#984) |
 | `int?.Value` on `null`, `(int)n` of a `null` | 2 | Broken: native CPU and CUDA do not throw (#718) |
-| Generic struct with fields and an object initializer, with a constructor, nested and with several type parameters, with a `static` field | 2 | Supported |
+| Generic struct with fields and an object initializer, with a constructor, nested and with several type parameters | 2 | Supported |
+| Generic struct that declares a `static` field that device code does not use | 2 | Supported |
+| Reading the `static` field of a generic struct | 2 | Not supported: [GSH0065](../03_bcl_api/diagnostics/GSH0065.md) - host memory |
 | Generic struct with methods, a static method, or constraints | 2 | Not supported yet: [GSH0066](../03_bcl_api/diagnostics/GSH0066.md) (#2513) |
 | Generic device method, also with constraints (`struct`, an interface, `new()`) | 2 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) |
 | Generic device method that does not use its type parameter, called as `Const<int>(t)` | 2 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2512) |
 | Iterator device function (`yield return`, `yield break`) used by `foreach`, also nested | 2 | Supported |
 | `Gpu.SyncThreads()` in the body of a `foreach` over a device iterator | 2 | Broken: generated C# does not compile (#2197) |
-| Iterator that returns `IEnumerator<int>`, an iterator that is an instance method of a struct, a generic iterator, a device function that returns an array as `IEnumerable<int>` | 2 | Not supported yet: [GSH0070](../03_bcl_api/diagnostics/GSH0070.md) (#918) |
+| Iterator that returns `IEnumerator<int>`, an iterator that is an instance method of a struct, a generic iterator | 2 | Not supported yet: [GSH0070](../03_bcl_api/diagnostics/GSH0070.md) (#918) |
+| A device function that returns an array as `IEnumerable<int>` (it is not an iterator) | 2 | Not supported yet: [GSH0004](../03_bcl_api/diagnostics/GSH0004.md) (#918) |
 | `foreach` over a struct with a `GetEnumerator` pattern; `GetEnumerator`, `MoveNext`, `Current` called by hand | 1, 2 | Not supported yet: [GSH0007](../03_bcl_api/diagnostics/GSH0007.md), [GSH0019](../03_bcl_api/diagnostics/GSH0019.md) (#902) |
 | `yield return` inside `try` / `finally` | 2 | Not supported: [GSH0038](../03_bcl_api/diagnostics/GSH0038.md) - CUDA device code has no exception unwinding |
 

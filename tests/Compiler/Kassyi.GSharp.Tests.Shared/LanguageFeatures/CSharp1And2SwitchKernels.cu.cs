@@ -194,6 +194,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
                 {
                     case 0: r += 1; continue;
                     case 1: r += 10; goto done;
+                    case 7: throw new System.InvalidOperationException("never");
                     default: r += 100; break;
                 }
                 r += 1000;
@@ -216,6 +217,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
                 {
                     case 0: r += 1; continue;
                     case 1: r += 10; goto done;
+                    case 7: throw new System.InvalidOperationException("never");
                     default: r += 100; break;
                 }
                 r += 1000;
@@ -237,6 +239,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
                 {
                     case 0: r += 1; continue;
                     case 1: r += 10; goto done;
+                    case 7: throw new System.InvalidOperationException("never");
                     default: r += 100; break;
                 }
                 r += 1000;

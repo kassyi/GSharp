@@ -224,18 +224,18 @@ public class CSharp1And2LiteralsTests : SpanKernelPathTestBase
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Syntax)]
     [Scenario(TestScenario.HappyPath)]
-    public void SizeofDefaultTypeof_InKernelBody_MatchesHostResult(bool managed)
+    public void SizeofAndDefault_InKernelBody_MatchesHostResult(bool managed)
     {
         var a = CSharp1And2Input.Create();
         var ah = CSharp1And2Input.Create();
         var expected = new int[CSharp1And2Input.ThreadCount];
         for (int t = 0; t < expected.Length; t++)
         {
-            expected[t] = SizeofDefaultTypeofKernels.SizeofDefaultTypeof(t, ah);
+            expected[t] = SizeofAndDefaultKernels.SizeofAndDefault(t, ah);
         }
         var output = new int[CSharp1And2Input.ThreadCount];
 
-        Run(managed, () => SizeofDefaultTypeofKernels.LaunchSizeofDefaultTypeofKernel(output, a, blockDimX: CSharp1And2Input.ThreadCount));
+        Run(managed, () => SizeofAndDefaultKernels.LaunchSizeofAndDefaultKernel(output, a, blockDimX: CSharp1And2Input.ThreadCount));
 
         Assert.Equal(expected, output);
     }
@@ -245,18 +245,18 @@ public class CSharp1And2LiteralsTests : SpanKernelPathTestBase
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Syntax)]
     [Scenario(TestScenario.HappyPath)]
-    public void SizeofDefaultTypeof_AfterBarrierInDeviceFunction_MatchesHostResult(bool managed)
+    public void SizeofAndDefault_AfterBarrierInDeviceFunction_MatchesHostResult(bool managed)
     {
         var a = CSharp1And2Input.Create();
         var ah = CSharp1And2Input.Create();
         var expected = new int[CSharp1And2Input.ThreadCount];
         for (int t = 0; t < expected.Length; t++)
         {
-            expected[t] = SizeofDefaultTypeofKernels.SizeofDefaultTypeof(t, ah);
+            expected[t] = SizeofAndDefaultKernels.SizeofAndDefault(t, ah);
         }
         var output = new int[CSharp1And2Input.ThreadCount];
 
-        Run(managed, () => SizeofDefaultTypeofKernels.LaunchSizeofDefaultTypeofAfterBarrierKernel(output, a, blockDimX: CSharp1And2Input.ThreadCount));
+        Run(managed, () => SizeofAndDefaultKernels.LaunchSizeofAndDefaultAfterBarrierKernel(output, a, blockDimX: CSharp1And2Input.ThreadCount));
 
         Assert.Equal(expected, output);
     }
