@@ -191,6 +191,22 @@ public class HeldArrayResolutionTests
         Assert.True(HeldArrayResolution.IsReassigned(regions, null, new GSharpArrayProxy(First, 3)));
     }
 
+    // Two fields that hold one converted array pass the kernel a shadow each: each field's write-back reads its own
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void DataBefore_ArrayRecordedTwice_IsTheAddressTheFieldHolds()
+    {
+        int[] shared = [1, 2];
+        var regions = new HostArrayRegions();
+        regions.Record(shared, First);
+        regions.Record(shared, Second);
+
+        Assert.Equal((IntPtr)Second, HeldArrayResolution.DataBefore(regions, shared, new GSharpArrayProxy(Second, 2)));
+        Assert.Equal((IntPtr)First, HeldArrayResolution.DataBefore(regions, shared, new GSharpArrayProxy(First, 2)));
+        // Another array in the field: the first address the launch recorded
+        Assert.Equal((IntPtr)First, HeldArrayResolution.DataBefore(regions, shared, new GSharpArrayProxy(0x90000, 1)));
+    }
+
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void DataBefore_EmptyArrayOnCuda_IsTheEmptyArrayAddress()

@@ -471,6 +471,63 @@ public sealed class StructHeldArrayDifferentialTests
         }
     }
 
+    // One variable for both struct parameters puts them in a group of overlapping arguments; its field is the slot of
+    // items in the group's memory
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignFieldOfGroupReadItems_OneVariableForBothStructsAndItsField_ItemsReadsTheAssignment()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var pair = new HeldArrayPair { Items = [1], Other = [2] };
+            int[] other = [9];
+            var o = new int[2];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignFieldOfGroupReadItemsKernel(ref pair,
+                ref pair, ref pair.Items, other, o, blockDimX: 1));
+            Assert.Equal([9, 9], o);
+            Assert.True(ReferenceEquals(other, pair.Items), $"{path.Name}: pair.Items is not other");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignThroughSecondTwin_OneArrayInTwoFields_ElementFieldHoldsTheArgument()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            HeldArrayPair[] shared = [new() { Items = [1], Other = [2] }];
+            var twins = new HeldPairTwins { Left = shared, Right = shared };
+            int[] other = [9];
+            path.Run(() =>
+                StructHeldArrayDifferentialKernels.LaunchAssignThroughSecondTwinKernel(ref twins, other, blockDimX: 1));
+            Assert.True(ReferenceEquals(other, shared[0].Items), $"{path.Name}: shared[0].Items is not other");
+            Assert.True(ReferenceEquals(shared, twins.Left) && ReferenceEquals(shared, twins.Right),
+                $"{path.Name}: a field lost the shared array");
+        }
+    }
+
+    // The kernel's writes to an [In] argument never reach the caller, also through a field that took it. The native and
+    // CUDA launchers only: the managed fallback hands the kernel's C# a copy of the [In] array, which the field then
+    // holds (a separate gap of the managed fallback)
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignInArgumentThroughTwin_InArrayWrittenThroughAField_FieldHoldsItAndItKeepsItsElements()
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            HeldArrayPair[] shared = [new() { Items = [1], Other = [2] }];
+            var twins = new HeldPairTwins { Left = shared, Right = shared };
+            int[] source = [4, 4];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignInArgumentThroughTwinKernel(ref twins,
+                source, blockDimX: 1));
+            Assert.True(ReferenceEquals(source, shared[0].Items), $"{path.Name}: shared[0].Items is not source");
+            Assert.Equal([4, 4], source);
+        }
+    }
+
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
     public void AssignFieldFromRefParameter_RefArrayArgument_FieldHoldsIt()

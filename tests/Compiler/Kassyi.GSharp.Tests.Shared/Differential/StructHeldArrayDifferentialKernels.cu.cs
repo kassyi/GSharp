@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Runtime.InteropServices;
 using Kassyi.GSharp.Core;
 
 namespace Kassyi.GSharp.Tests.Shared.Differential;
@@ -182,6 +183,38 @@ public static partial class StructHeldArrayDifferentialKernels
         view[1].Items = view[1].Other;
     }
 
+    /// <summary>
+    /// Assigns <paramref name="other"/> to the field of the first struct, then reads <paramref name="items"/>: the caller
+    /// passes one variable for both structs (a group of overlapping arguments) and its field for
+    /// <paramref name="items"/>.
+    /// </summary>
+    [GpuKernel]
+    public static void AssignFieldOfGroupReadItemsKernel(ref HeldArrayPair first, ref HeldArrayPair second,
+        ref int[] items, int[] other, int[] o)
+    {
+        first.Items = other;
+        o[0] = items[0];
+        o[1] = second.Items[0];
+    }
+
+    /// <summary>Assigns <paramref name="other"/> to a field of an element through the second of two fields.</summary>
+    [GpuKernel]
+    public static void AssignThroughSecondTwinKernel(ref HeldPairTwins twins, int[] other)
+    {
+        twins.Right[0].Items = other;
+    }
+
+    /// <summary>
+    /// Assigns the <c>[In]</c> argument to a field of an element of the first of two fields that hold one array, then
+    /// writes through it.
+    /// </summary>
+    [GpuKernel]
+    public static void AssignInArgumentThroughTwinKernel(ref HeldPairTwins twins, [In] int[] source)
+    {
+        twins.Left[0].Items = source;
+        twins.Left[0].Items[0] = 7;
+    }
+
     /// <summary>Assigns the <c>ref</c> array parameter to the field.</summary>
     [GpuKernel]
     public static void AssignFieldFromRefParameterKernel(ref HeldArrayPair pair, ref int[] a)
@@ -226,4 +259,11 @@ public struct HeldArrayOuter
 public struct HeldPairList
 {
     public HeldArrayPair[] Pairs;
+}
+
+/// <summary>A struct with two fields of one array-of-structs type, which the caller may set to one array.</summary>
+public struct HeldPairTwins
+{
+    public HeldArrayPair[] Left;
+    public HeldArrayPair[] Right;
 }
