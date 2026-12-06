@@ -30,27 +30,28 @@ public class OversizedSharedMemoryLimitTests
         string architectures)
     {
         var trees = RunGenerator(dialect, architectures);
+        var shape = CheckShape.For(dialect);
 
-        var checks = FindInvocations(trees, "CheckTargetSharedMemory");
+        var checks = FindInvocations(trees, shape.Method);
         Assert.NotEmpty(checks);
 
-        var markedChecks = checks.Where(static inv => IsKernelInvocation(inv, 4, "Marked")).ToList();
+        var markedChecks = checks.Where(inv => IsKernelInvocation(inv, shape.Name, "Marked")).ToList();
         Assert.NotEmpty(markedChecks);
-        Assert.All(markedChecks, static check =>
+        Assert.All(markedChecks, check =>
         {
-            Assert.Equal(5, check.ArgumentList.Arguments.Count);
-            Assert.Equal(334848, GetIntLiteral(check.ArgumentList.Arguments[2]));
-            Assert.Equal("sm_107", GetStringLiteral(check.ArgumentList.Arguments[3]));
+            Assert.Equal(shape.PlainCount, check.ArgumentList.Arguments.Count);
+            Assert.Equal(334848, GetIntLiteral(check.ArgumentList.Arguments[shape.Max]));
+            Assert.Equal("sm_107", GetStringLiteral(check.ArgumentList.Arguments[shape.Architecture]));
         });
 
-        var unmarkedChecks = checks.Where(static inv => IsKernelInvocation(inv, 4, "Unmarked")).ToList();
+        var unmarkedChecks = checks.Where(inv => IsKernelInvocation(inv, shape.Name, "Unmarked")).ToList();
         Assert.NotEmpty(unmarkedChecks);
-        Assert.All(unmarkedChecks, static check =>
+        Assert.All(unmarkedChecks, check =>
         {
-            Assert.Equal(6, check.ArgumentList.Arguments.Count);
-            Assert.Equal(232448, GetIntLiteral(check.ArgumentList.Arguments[2]));
-            Assert.Equal("sm_107", GetStringLiteral(check.ArgumentList.Arguments[3]));
-            Assert.Equal(334848, GetIntLiteral(check.ArgumentList.Arguments[5]));
+            Assert.Equal(shape.PlainCount + 1, check.ArgumentList.Arguments.Count);
+            Assert.Equal(232448, GetIntLiteral(check.ArgumentList.Arguments[shape.Max]));
+            Assert.Equal("sm_107", GetStringLiteral(check.ArgumentList.Arguments[shape.Architecture]));
+            Assert.Equal(334848, GetIntLiteral(check.ArgumentList.Arguments[shape.Hint]));
         });
 
         if (dialect == "Cuda")
@@ -84,27 +85,39 @@ public class OversizedSharedMemoryLimitTests
     public void Generator_DefaultArchitectures_EmitsSameCheckWithoutHintForMarkedAndUnmarked()
     {
         var trees = RunGenerator("Cpu", architectures: null);
+        var shape = CheckShape.For("Cpu");
 
-        var checks = FindInvocations(trees, "CheckTargetSharedMemory");
+        var checks = FindInvocations(trees, shape.Method);
         Assert.NotEmpty(checks);
 
-        var markedChecks = checks.Where(static inv => IsKernelInvocation(inv, 4, "Marked")).ToList();
+        var markedChecks = checks.Where(inv => IsKernelInvocation(inv, shape.Name, "Marked")).ToList();
         Assert.NotEmpty(markedChecks);
-        Assert.All(markedChecks, static check =>
+        Assert.All(markedChecks, check =>
         {
-            Assert.Equal(5, check.ArgumentList.Arguments.Count);
-            Assert.Equal(101376, GetIntLiteral(check.ArgumentList.Arguments[2]));
-            Assert.Equal("sm_86", GetStringLiteral(check.ArgumentList.Arguments[3]));
+            Assert.Equal(shape.PlainCount, check.ArgumentList.Arguments.Count);
+            Assert.Equal(101376, GetIntLiteral(check.ArgumentList.Arguments[shape.Max]));
+            Assert.Equal("sm_86", GetStringLiteral(check.ArgumentList.Arguments[shape.Architecture]));
         });
 
-        var unmarkedChecks = checks.Where(static inv => IsKernelInvocation(inv, 4, "Unmarked")).ToList();
+        var unmarkedChecks = checks.Where(inv => IsKernelInvocation(inv, shape.Name, "Unmarked")).ToList();
         Assert.NotEmpty(unmarkedChecks);
-        Assert.All(unmarkedChecks, static check =>
+        Assert.All(unmarkedChecks, check =>
         {
-            Assert.Equal(5, check.ArgumentList.Arguments.Count);
-            Assert.Equal(101376, GetIntLiteral(check.ArgumentList.Arguments[2]));
-            Assert.Equal("sm_86", GetStringLiteral(check.ArgumentList.Arguments[3]));
+            Assert.Equal(shape.PlainCount, check.ArgumentList.Arguments.Count);
+            Assert.Equal(101376, GetIntLiteral(check.ArgumentList.Arguments[shape.Max]));
+            Assert.Equal("sm_86", GetStringLiteral(check.ArgumentList.Arguments[shape.Architecture]));
         });
+    }
+
+    // The shared memory check of the launchers and where its arguments are: the CPU launchers make it inside
+    // LaunchLimits.CheckCpuLaunch (the six launch dimensions and sharedMemBytes come first), CUDA calls
+    // LaunchLimits.CheckTargetSharedMemory in the C# execution branch
+    private readonly record struct CheckShape(
+        string Method, int Name, int Max, int Architecture, int Hint, int PlainCount)
+    {
+        public static CheckShape For(string dialect) => dialect == "Cpu"
+            ? new CheckShape("CheckCpuLaunch", Name: 7, Max: 8, Architecture: 9, Hint: 10, PlainCount: 10)
+            : new CheckShape("CheckTargetSharedMemory", Name: 4, Max: 2, Architecture: 3, Hint: 5, PlainCount: 5);
     }
 
     private static IEnumerable<SyntaxTree> RunGenerator(string dialect, string? architectures)
