@@ -7,7 +7,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
 /// auto&amp;&amp; __gsharp_seq_0 = &lt;aligned struct&gt;;   // Bind
 /// &lt;the arguments or the value, into temporaries&gt;
 /// auto __gsharp_seq_2 = __gsharp_unaligned_copy(__gsharp_seq_0.Inner);    // BeginCall: the snapshot
-/// auto __gsharp_seq_3 = __gsharp_seq_2;                                   // the copy, which the receiver now writes
+/// auto __gsharp_seq_3 = __gsharp_unaligned_copy(__gsharp_seq_2);          // the copy, which the receiver now writes
 /// auto __gsharp_seq_4 = __gsharp_unaligned_store_back((void*)&amp;__gsharp_seq_0.Inner, __gsharp_seq_2, __gsharp_seq_3);
 /// &lt;the call on __gsharp_seq_3&gt;;
 /// __gsharp_seq_4.__gsharp_store();                                        // EndCall
@@ -99,7 +99,16 @@ internal static class UnalignedReceiverEmitter
         var guard = -1;
         if (plan.WritesBack)
         {
-            copy = EvaluationOrder.DeclareCopy(ref context, snapshot);
+            // memcpy again rather than a copy construction, which leaves the padding bytes undetermined: the store back
+            // compares every byte of the copy with the snapshot
+            copy = EvaluationOrder.BeginDeclaration(ref context);
+            writer.Append(GSharpInternalNames.Prelude.UnalignedCopy);
+            using (writer.Parentheses())
+            {
+                EvaluationOrder.AppendTempName(writer, snapshot);
+            }
+
+            writer.AppendLine(";");
             guard = EvaluationOrder.BeginDeclaration(ref context);
             writer.Append(GSharpInternalNames.Prelude.UnalignedStoreBack);
             using (writer.Parentheses())
