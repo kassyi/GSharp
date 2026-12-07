@@ -161,8 +161,12 @@ internal static class ArrayReferenceWriteBack
         }
     }
 
-    // The caller's array of an argument as the launch passed it (WriteArgumentsBefore)
-    private static string ValueBefore(in KernelParameterShape argument) =>
+    /// <summary>
+    /// The caller's array of <paramref name="argument"/> as the launch passed it (<see cref="WriteArgumentsBefore"/>).
+    /// The copy back of its elements and its claim (<c>ClaimCopyBack</c>) name this array: the write-back of a ref
+    /// struct whose field the argument is may already have assigned the field the array the kernel stored there.
+    /// </summary>
+    internal static string ValueBefore(in KernelParameterShape argument) =>
         argument.IsArrayReference && argument.StructFieldAliases.Length > 0
             ? KernelHostNames.GetLocal(LauncherLocal.ArgumentBefore, argument)
             : argument.ValueExpression;

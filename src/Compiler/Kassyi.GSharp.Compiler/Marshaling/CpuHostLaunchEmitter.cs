@@ -203,10 +203,20 @@ internal static class CpuHostLaunchEmitter
                 HeldArrayWriteBack.Regions(kernel, isCuda: false));
 
             // [WHY] The same order as the CUDA launcher: an [Out] array that shares a shadow comes after the holders
-            // that convert their elements into it (#721)
+            // that convert their elements into it (#721). A converted T[] that a struct field may hold comes first and
+            // is recorded at once, so that the field shares its shadow (HeldArrayWriteBack.WriteCpuEarlyRecord)
             for (var i = 0; i < parameters.Length; i++)
             {
-                if (!sharing.IsMarshaledLast(i))
+                if (!sharing.IsMarshaledLast(i) && HeldArrayWriteBack.IsCpuRecordedEarly(kernel, sharing, i))
+                {
+                    WriteConvertedMarshal(writer, sharing, i);
+                    HeldArrayWriteBack.WriteCpuEarlyRecord(writer, parameters[i], sharing);
+                }
+            }
+
+            for (var i = 0; i < parameters.Length; i++)
+            {
+                if (!sharing.IsMarshaledLast(i) && !HeldArrayWriteBack.IsCpuRecordedEarly(kernel, sharing, i))
                 {
                     WriteConvertedMarshal(writer, sharing, i);
                 }
@@ -419,7 +429,7 @@ internal static class CpuHostLaunchEmitter
                 // second walk would read elements whose array fields the first one already assigned; a field holds a T[]
                 var claims = regions is not (null or "null") && shape.Container == ArrayContainerKind.Array;
                 writer.AppendLineIf(claims,
-                    $"if ({HostTypeNames.HeldArrayResolution}.ClaimCopyBack({regions}, {shape.Identifier}))");
+                    $"if ({HostTypeNames.HeldArrayResolution}.ClaimCopyBack({regions}, {ArrayReferenceWriteBack.ValueBefore(shape)}))");
                 using (claims ? writer.Scope() : default)
                 {
                     ConvertedArrayEmitter.WriteElementUnmarshalLoop(writer, shape, shape.Cpu, regions);

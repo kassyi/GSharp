@@ -224,6 +224,20 @@ public class HeldArrayResolutionTests
         Assert.False(HeldArrayResolution.ClaimCopyBack(regions, unrecorded));
     }
 
+    // A claim made before the array is recorded stays made after it is
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ClaimCopyBack_ArrayRecordedAfterItsClaim_GrantsNoSecondClaim()
+    {
+        int[] array = [1, 2];
+        var regions = new HostArrayRegions();
+
+        Assert.True(HeldArrayResolution.ClaimCopyBack(regions, array));
+        regions.Record(array, First);
+        regions.Record(array, First + 8);
+        Assert.False(HeldArrayResolution.ClaimCopyBack(regions, array));
+    }
+
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void DataBefore_EmptyArrayOnCuda_IsTheEmptyArrayAddress()

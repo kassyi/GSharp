@@ -10,6 +10,7 @@ internal static class NullableShadowEmitter
     private const string Host = "host";
     private const string Native = "native";
     private const string Value = "value";
+    private const string Cleared = "cleared";
     private const string LaunchArrays = StructMarshalingEmitter.LaunchArraysParameter;
 
     // "ILaunchArrayRegions? launchArrays, IntPtr hStream = default", or "IntPtr hStream = default"
@@ -138,7 +139,7 @@ internal static class NullableShadowEmitter
     }
 
     // public static unsafe void Unmarshal_<key>(ref <T?> host, ref <shadow> native, [ILaunchArrayRegions? launchArrays, ]IntPtr hStream = default)
-    // { if (native.HasValue == 0) { host = null; return; }
+    // { if (native.HasValue == 0) { [<the value's arrays come back>] host = null; return; }
     //   <T> value = host.GetValueOrDefault(); <read>; host = value; }
     // [WHY] The value starts from the host's, so the arrays that its fields hold stay the same objects and Unmarshal_
     // of the value copies the device's writes back into them
@@ -158,6 +159,7 @@ internal static class NullableShadowEmitter
             writer.AppendLine($"if ({Native}.HasValue == 0)");
             using (writer.Scope())
             {
+                WriteClearedValueArrays(writer, plan, resolves);
                 writer.AppendLine($"{Host} = null;");
                 writer.AppendLine("return;");
             }
@@ -168,6 +170,27 @@ internal static class NullableShadowEmitter
         }
 
         writer.AppendLine();
+    }
+
+    // if (host.HasValue) { <T> cleared = host.GetValueOrDefault(); UnmarshalArrays_<T>(in cleared, ref native.Value, launchArrays, hStream); }
+    // [WHY] The kernel may write the elements of an array the value holds and then set the Nullable to null: the arrays
+    // are still the caller's, so their elements come back before the value goes. The launch's arrays find the data each
+    // array had at the launch (HeldArrayResolution.DataBefore), as the cleared native value may no longer name it
+    private static void WriteClearedValueArrays(SourceWriter writer, NullableShadowPlan plan, bool resolves)
+    {
+        if (!resolves || plan.ValueForm != NullableValueForm.Shadow ||
+            plan.ValueUnmarshalArraysMethodName is not { } valueArrays)
+        {
+            return;
+        }
+
+        writer.AppendLine($"if ({Host}.HasValue)");
+        using (writer.Scope())
+        {
+            // [WHY] A name of its own: C# rejects a nested local named as the value the method declares after it
+            writer.AppendLine($"{plan.ValueTypeName} {Cleared} = {Host}.GetValueOrDefault();");
+            writer.AppendLine($"{valueArrays}(in {Cleared}, ref {Native}.Value, {StructMarshalingEmitter.UnmarshalTail(resolves)});");
+        }
     }
 
     // public static unsafe void UnmarshalArrays_<key>(in <T?> host, ref <shadow> native, [ILaunchArrayRegions? launchArrays, ]IntPtr hStream = default)

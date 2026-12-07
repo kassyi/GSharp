@@ -951,7 +951,7 @@ internal static class KernelLaunchEmitter
         using (writer.Scope())
         {
             var element = ConvertedArrayEmitter.GetElementTypeName(shape);
-            writer.AppendLine($"fixed ({element}* {pinned} = {shape.SpanExpression})");
+            writer.AppendLine($"fixed ({element}* {pinned} = {SpanBefore(shape)})");
             using (writer.Scope())
             {
                 WriteSynchronizedCopy(writer, CopyDirection.DeviceToHost, $"({IntPtrType}){pinned}", device, size);
@@ -983,11 +983,18 @@ internal static class KernelLaunchEmitter
                 WriteSynchronizedCopy(writer, CopyDirection.DeviceToHost, $"({IntPtrType}){pinned}", device, size);
             }
 
-            ConvertedArrayEmitter.WriteShadowAndHostSpans(writer, shape, shape.Cuda);
+            ConvertedArrayEmitter.WriteShadowAndHostSpans(writer, shape, shape.Cuda, SpanBefore(shape));
             ConvertedArrayEmitter.WriteElementUnmarshalLoop(writer, shape, shape.Cuda,
                 plan.ResolvesHeldArrays ? DeviceArraysFor(shape) : null);
         }
     }
+
+    // [WHY] A ref array that is a field of a ref struct argument already names what the struct's write-back assigned:
+    // the device region is the one of the array the launch passed (ArrayReferenceWriteBack.ValueBefore)
+    private static string SpanBefore(in KernelParameterShape shape) =>
+        shape.IsArrayReference && shape.StructFieldAliases.Length > 0
+            ? ArrayReferenceWriteBack.ValueBefore(shape)
+            : shape.SpanExpression;
 
     // Table:    " && [<name> is not null && ]deviceArrays.TryClaimCopyBack(<name>)"
     // Pairwise: " && !ReferenceEquals(<name>, <earlier holder that copies back>)" for each
@@ -1004,7 +1011,9 @@ internal static class KernelLaunchEmitter
 
         if (plan.UsesTable)
         {
-            writer.Append($" && {NotNullPrefix(shape)}{DeviceArrays}.TryClaimCopyBack({shape.Identifier})");
+            var array = ArrayReferenceWriteBack.ValueBefore(shape);
+            var notNull = shape.IsNullableReference ? $"{array} is not null && " : "";
+            writer.Append($" && {notNull}{DeviceArrays}.TryClaimCopyBack({array})");
             return;
         }
 
@@ -1012,7 +1021,8 @@ internal static class KernelLaunchEmitter
         {
             if (plan.IsEarlierCopyBack(paramIndex, k))
             {
-                writer.Append($" && !{ReferenceEqualsMethod}({shape.Identifier}, {plan.Parameters[k].Identifier})");
+                writer.Append(
+                    $" && !{ReferenceEqualsMethod}({ArrayReferenceWriteBack.ValueBefore(shape)}, {ArrayReferenceWriteBack.ValueBefore(plan.Parameters[k])})");
             }
         }
     }

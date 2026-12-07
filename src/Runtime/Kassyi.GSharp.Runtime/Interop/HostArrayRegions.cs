@@ -43,12 +43,15 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
             return;
         }
 
+        // [WHY] A claim made before the array had an entry stays made: this entry is then the array's first one, which
+        // later claims answer from, and takes it over
+        var claimed = _unrecordedClaims?.Remove(array) == true;
         if (_count == _entries.Length)
         {
             Array.Resize(ref _entries, Math.Max(4, _count * 2));
         }
 
-        _entries[_count++] = new Entry(array, data);
+        _entries[_count++] = new Entry(array, data) { Claimed = claimed };
     }
 
     /// <summary>

@@ -116,6 +116,42 @@ internal static class HeldArrayWriteBack
     public static void WriteCpuDeclaration(SourceWriter writer, in KernelHostModel kernel) =>
         writer.AppendLineIf(UsesHostArrays(kernel), $"{HostTypeNames.HostArrayRegions} {HostArrays} = new();");
 
+    /// <summary>
+    /// CPU: whether the converted <c>T[]</c> parameter is converted before the converted structs and its shadow recorded
+    /// at once (<see cref="WriteCpuEarlyRecord"/>): an array of the launch that copies its elements in.
+    /// </summary>
+    public static bool IsCpuRecordedEarly(in KernelHostModel kernel, in ArraySharingPlan sharing, int index) =>
+        UsesHostArrays(kernel) &&
+        sharing.Parameters[index] is { IsCpuConvertedArray: true, Container: ArrayContainerKind.Array } &&
+        sharing.CopiesIn(index) &&
+        AliasGroupEmitter.CpuBufferPointer(sharing.Aliases, index) is null;
+
+    // if (<name> is not null)
+    // { GCHandle __gsharp_handle = GCHandle.Alloc(__gsharp_shadow_<ord>, GCHandleType.Pinned);
+    //   __gsharp_host_arrays.Add(GCHandle.ToIntPtr(__gsharp_handle));
+    //   __gsharp_host_arrays.Record(<name>, __gsharp_handle.AddrOfPinnedObject()); }
+    /// <summary>
+    /// CPU: pins the shadow of a converted <c>T[]</c> argument and records it before the converted structs are
+    /// marshaled, so that a struct field holding the same array takes this shadow (the struct's
+    /// <c>Marshal_</c> looks it up) instead of converting a second one: the kernel's writes through the field and
+    /// through the argument then reach one shadow, which the first copy back that claims the array reads.
+    /// </summary>
+    public static void WriteCpuEarlyRecord(SourceWriter writer, in KernelParameterShape shape, in ArraySharingPlan sharing)
+    {
+        const string Handle = GSharpInternalNames.Launcher.PinnedHandle;
+        var array = IsCopied(sharing, shape)
+            ? KernelHostNames.GetLocal(LauncherLocal.OriginalArray, shape)
+            : shape.ValueExpression;
+        writer.AppendLine($"if ({array} is not null)");
+        using (writer.Scope())
+        {
+            writer.AppendLine(
+                $"{HostTypeNames.GCHandle} {Handle} = {HostTypeNames.GCHandle}.Alloc({KernelHostNames.GetLocal(LauncherLocal.Shadow, shape)}, {HostTypeNames.GCHandleType}.Pinned);");
+            writer.AppendLine($"{HostArrays}.Add({HostTypeNames.GCHandle}.ToIntPtr({Handle}));");
+            writer.AppendLine($"{HostArrays}.Record({array}, {Handle}.AddrOfPinnedObject());");
+        }
+    }
+
     // __gsharp_host_arrays.Record(<name>, <the data address the native call passed>);   for each T[] argument
     // [WHY] Inside the fixed statements, right after the call: the address the kernel saw is the pinned one, which a
     // later lookup could not compute again once the array is unpinned

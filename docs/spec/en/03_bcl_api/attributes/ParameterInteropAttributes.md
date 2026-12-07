@@ -61,8 +61,13 @@ public static void VectorAdd([In] float[] a, [In] float[] b, [Out] float[] c, in
   (not a `ReadOnlySpan<T>`, `ReadOnlyMemory<T>` or `ImmutableArray<T>`, whose elements the kernel cannot write); a
   struct that holds such an array; or a `ref` / `out` array parameter of the element type a struct argument holds. A
   struct passed by value or `in` is the kernel's copy, and a kernel's result never needs it: a launchable result type
-  is unmanaged and holds no array. Any other launch is unchanged. A hand-written call of a generated `Unmarshal_` (after
-  `Launch{Kernel}Ptr`) that passes no launch arrays resolves nothing: the field keeps the array it held, or becomes
+  is unmanaged and holds no array. Any other launch is unchanged. Every struct keeps
+  `Unmarshal_<S>(ref host, ref native, IntPtr hStream = default)`; a struct of a kernel class with such a kernel also has
+  `Unmarshal_<S>(ref host, ref native, ILaunchArrayRegions? launchArrays, IntPtr hStream = default)`, which the
+  launchers call with the launch's arrays. A hand-written call of a generated `Unmarshal_` (after `Launch{Kernel}Ptr`)
+  uses the first form, since only the launcher has those arrays; the second form with `null` does the same, except that
+  a field whose array length changed throws `InvalidOperationException`, having nothing to find the array among. Such
+  a call resolves nothing: the field keeps the array it held, or becomes
   `null` when the kernel assigned `null`, and on CUDA (and for converted elements on the CPU) receives the elements at
   the field's address after the launch. It is right only when the kernel did not assign the field; use
   `Launch{Kernel}` when the kernel may assign such a field.

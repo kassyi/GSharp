@@ -784,6 +784,104 @@ public sealed class StructHeldArrayDifferentialTests
         }
     }
 
+    // The ref parameter aliases the field the kernel assigns: the assigned array gets the element the kernel wrote
+    // through it, and the former array keeps its elements
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignBagItemsThroughAlias_CallerPassesTheField_FieldHoldsTheSourceWithItsWrite()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            HeldLeaf[] former = [new() { Tag = 3, Extra = [3] }];
+            var holder = new HeldBag { Items = former };
+            HeldLeaf[] source = [new() { Tag = 1, Extra = [1] }];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignBagItemsThroughAliasKernel(ref holder,
+                ref holder.Items, source, blockDimX: 1));
+            Assert.True(ReferenceEquals(source, holder.Items), $"{path.Name}: holder.Items is not source");
+            Assert.True(source[0].Tag == 9, $"{path.Name}: source[0].Tag is {source[0].Tag}");
+            Assert.True(former[0].Tag == 3, $"{path.Name}: former[0].Tag is {former[0].Tag}");
+        }
+    }
+
+    // A write through the alias before the assignment reaches the former array, and a write through the assigned
+    // array after it reaches that array
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void WriteItemsThenAssignField_CallerPassesTheField_EachArrayGetsItsOwnWrite()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] former = [1];
+            int[] source = [2];
+            var holder = new HeldArrayPair { Items = former, Other = [3] };
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchWriteItemsThenAssignFieldKernel(ref holder,
+                ref holder.Items, source, blockDimX: 1));
+            Assert.True(ReferenceEquals(source, holder.Items), $"{path.Name}: holder.Items is not source");
+            Assert.True(former[0] == 9, $"{path.Name}: former[0] is {former[0]}");
+            Assert.True(source[0] == 7, $"{path.Name}: source[0] is {source[0]}");
+        }
+    }
+
+    // One array of converted elements in the struct's field and as an argument: the write through either reaches it
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WriteTag_OneArrayInTheFieldAndAsArgument_CallerSeesTheWrite(bool throughField)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            HeldLeaf[] shared = [new() { Tag = 1, Extra = [1] }];
+            var bag = new HeldBag { Items = shared };
+            path.Run(() =>
+            {
+                if (throughField)
+                {
+                    StructHeldArrayDifferentialKernels.LaunchWriteFieldTagKernel(bag, shared, blockDimX: 1);
+                }
+                else
+                {
+                    StructHeldArrayDifferentialKernels.LaunchWriteArgumentTagKernel(bag, shared, blockDimX: 1);
+                }
+            });
+            Assert.True(shared[0].Tag == 7, $"{path.Name}: shared[0].Tag is {shared[0].Tag}");
+        }
+    }
+
+    // The kernel writes an element of the held array, then clears the Nullable: the write reaches the caller's array
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ClearNullablePair_ElementWrittenFirst_ArrayKeepsTheWrite()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] items = [1, 1];
+            HeldArrayPair? pair = new HeldArrayPair { Items = items, Other = [2] };
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchClearNullablePairKernel(ref pair, blockDimX: 1));
+            Assert.False(pair.HasValue, $"{path.Name}: pair still has a value");
+            Assert.True(items[0] == 5, $"{path.Name}: items[0] is {items[0]}");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ClearNullableBag_ConvertedElementWrittenFirst_ArrayKeepsTheWrite()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            HeldLeaf[] leaves = [new() { Tag = 1, Extra = [1] }];
+            HeldBag? bag = new HeldBag { Items = leaves };
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchClearNullableBagKernel(ref bag, blockDimX: 1));
+            Assert.False(bag.HasValue, $"{path.Name}: bag still has a value");
+            Assert.True(leaves[0].Tag == 5, $"{path.Name}: leaves[0].Tag is {leaves[0].Tag}");
+        }
+    }
+
     // Converted elements: the former array keeps its elements, which go back from its own shadow, and the write
     // through the field reaches the array the kernel assigned
     [SkippableFact]

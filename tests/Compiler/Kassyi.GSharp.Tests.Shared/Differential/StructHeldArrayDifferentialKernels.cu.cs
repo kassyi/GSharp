@@ -360,6 +360,59 @@ public static partial class StructHeldArrayDifferentialKernels
         o[0] = bag.Items.Length;
     }
 
+    /// <summary>
+    /// Assigns <paramref name="source"/> to the field, which <paramref name="items"/> is when the caller passes
+    /// <c>ref holder.Items</c>, then writes an element of <paramref name="source"/>.
+    /// </summary>
+    [GpuKernel]
+    public static void AssignBagItemsThroughAliasKernel(ref HeldBag holder, ref HeldLeaf[] items, HeldLeaf[] source)
+    {
+        holder.Items = source;
+        source[0].Tag = 9;
+    }
+
+    /// <summary>
+    /// Writes through <paramref name="items"/>, the field when the caller passes <c>ref holder.Items</c>, assigns
+    /// <paramref name="source"/> to the field, then writes through <paramref name="source"/>.
+    /// </summary>
+    [GpuKernel]
+    public static void WriteItemsThenAssignFieldKernel(ref HeldArrayPair holder, ref int[] items, int[] source)
+    {
+        items[0] = 9;
+        holder.Items = source;
+        source[0] = 7;
+    }
+
+    /// <summary>Writes an element of <paramref name="leaves"/>, which the caller may also put in the struct's field.</summary>
+    [GpuKernel]
+    public static void WriteArgumentTagKernel(HeldBag bag, HeldLeaf[] leaves)
+    {
+        leaves[0].Tag = 7;
+    }
+
+    /// <summary>Writes an element through the struct's field, which the caller may also pass as <paramref name="leaves"/>.</summary>
+    [GpuKernel]
+    public static void WriteFieldTagKernel(HeldBag bag, HeldLeaf[] leaves)
+    {
+        bag.Items[0].Tag = 7;
+    }
+
+    /// <summary>Writes an element of the array the value holds, then sets the <c>Nullable</c> struct to null.</summary>
+    [GpuKernel]
+    public static void ClearNullablePairKernel(ref HeldArrayPair? pair)
+    {
+        pair.GetValueOrDefault().Items[0] = 5;
+        pair = null;
+    }
+
+    /// <summary>Writes an element of the converted array the value holds, then sets the <c>Nullable</c> struct to null.</summary>
+    [GpuKernel]
+    public static void ClearNullableBagKernel(ref HeldBag? bag)
+    {
+        bag.GetValueOrDefault().Items[0].Tag = 5;
+        bag = null;
+    }
+
     /// <summary>Assigns <paramref name="value"/> to <paramref name="target"/>.</summary>
     [GpuDeviceFunction]
     private static void Store(ref int[] target, int[] value)
