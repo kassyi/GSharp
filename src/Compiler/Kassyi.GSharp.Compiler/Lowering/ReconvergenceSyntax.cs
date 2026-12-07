@@ -180,23 +180,27 @@ internal static class ReconvergenceSyntax
         return false;
     }
 
-    internal static bool EnclosingSwitchIs(SyntaxNode node, SwitchStatementSyntax switchStatement)
+    internal static bool EnclosingSwitchIs(SyntaxNode node, SwitchStatementSyntax switchStatement) =>
+        EnclosingSwitch(node) == switchStatement;
+
+    // The nearest switch statement around node in the same function (the switch of a goto case or goto default)
+    internal static SwitchStatementSyntax? EnclosingSwitch(SyntaxNode node)
     {
         for (var current = node.Parent; current != null; current = current.Parent)
         {
-            if (current is SwitchStatementSyntax s)
+            if (current is SwitchStatementSyntax switchStatement)
             {
-                return s == switchStatement;
+                return switchStatement;
             }
 
             if (current is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax
                 or MemberDeclarationSyntax)
             {
-                return false;
+                return null;
             }
         }
 
-        return false;
+        return null;
     }
 
     private static bool HasInterveningStatement(SyntaxNode node, SwitchSectionSyntax section)
