@@ -90,6 +90,18 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax
 public partial class EvaluationOrderSplitKernels
 {
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderSplitKernels__Bump(int[] a, int lane)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref a[lane], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderSplitKernels__Bump) += 7;
+return 1;
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderSplitKernels__Bump = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EvaluationOrderSplitKernels.cs", 50, 9, "Bump", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderSplitKernels__Bump = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderSplitKernels__Bump);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __gsharp_frame_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderSplitKernels__ReadAfterBarrier {
 internal int __gsharp_state;
 internal uint __gsharp_warp_path;
@@ -119,7 +131,7 @@ return false;
 case 1:
 {
 {
-__gsharp_result = __gsharp_ctx.a[__gsharp_ctx.index];
+__gsharp_result = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.a[__gsharp_ctx.index], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderSplitKernels__ReadAfterBarrier);
 __gsharp_ctx.__gsharp_state = 0;
 return true;
 }
@@ -128,13 +140,23 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderSplitKernels__ReadAfterBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EvaluationOrderSplitKernels.cs", 58, 16, "ReadAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderSplitKernels__ReadAfterBarrier = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderSplitKernels__ReadAfterBarrier);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderSplitKernels__ReadAfterBarrier(int[] a, int index)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
-return a[index];
+return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[index], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderSplitKernels__ReadAfterBarrier);
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderSplitKernels__ReadAfterBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EvaluationOrderSplitKernels.cs", 58, 16, "ReadAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderSplitKernels__ReadAfterBarrier = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderSplitKernels__ReadAfterBarrier);
 
 }
 }

@@ -42,13 +42,25 @@ public class ManagedVersionAnalysisTests
     [Scenario(TestScenario.SadPath)]
     [InlineData("Plain")]
     [InlineData("CallsPlain")]
-    [InlineData("Add")]
     [InlineData("IntSumPlain")]
     [InlineData("UserInlinePtx")]
     public void Needs_ReachesNoOperatorMacro_IsFalse(string name)
     {
         Assert.False(ManagedVersionAnalysis.Needs(GetMethod("Functions", name), s_compilation));
         Assert.False(ManagedVersionAnalysis.HasManagedVersion(GetMethod("Functions", name), s_compilation));
+    }
+
+    // The operator macro target writes through its ref parameter: the user's method gives the same result, so the function
+    // needs no rewrite (Needs), but its copy reports the access to the race entries, which is why it has a managed version
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void HasManagedVersion_FunctionThatOnlyAccessesMemory_ReportsOnly()
+    {
+        var add = GetMethod("Functions", "Add");
+
+        Assert.False(ManagedVersionAnalysis.Needs(add, s_compilation));
+        Assert.True(ManagedVersionAnalysis.NeedsRaceReports(add, s_compilation));
+        Assert.True(ManagedVersionAnalysis.HasManagedVersion(add, s_compilation));
     }
 
     // Only the queried function is cached: a member of a cycle that a walk visits second must not be recorded as false
@@ -121,7 +133,7 @@ public class ManagedVersionAnalysisTests
     {
         var source = GenerateManagedVersion("Functions", "Direct");
 
-        Assert.Contains("global::ManagedVersionCases.Functions.Add(ref ctx, ref z, x, x);", source);
+        Assert.Contains($"global::ManagedVersionCases.Functions.{ManagedName("Functions", "Add")}(ref ctx, ref z, x, x);", source);
         Assert.DoesNotContain("z = x + x;", source);
     }
 

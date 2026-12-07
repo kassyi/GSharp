@@ -20,6 +20,12 @@
 - issue: 718
   title: "[Bug]: Array and span bounds, integer division by zero, Nullable.Value, Math.Clamp and Math.Abs(MinValue) are not checked as in C#"
   entries:
+    # The native and CUDA release paths do not check the bounds of an array element: the division by zero of the value comes
+    # first, where C# throws IndexOutOfRangeException at the target of the deconstruction (the managed path matches the oracle;
+    # the cases that would write out of range do not run on these paths)
+    - case: ThrowOrderDifferentialKernels.OutOfRangeDeconstructionThenDivisionKernel
+      paths: [Native, Cuda]
+      columns: [$exception]
     # Span, Slice, ArraySegment, Memory and InlineArray bounds and the bounds-check elimination guards on native
     - case: BoundsAndMemoryDifferentialKernels.SpanCanaryIndexBoundsKernel
       paths: [Native]
@@ -172,15 +178,4 @@
       columns: [$exception]
     - case: BoundsAndMemoryDifferentialKernels.BoundsCheckEliminationUpperOnlyKernel
       paths: [Cuda]
-      columns: [$exception]
-
-- issue: 904
-  title: "[Bug]: GSH0063 warns about SharedMemory<T> declarations on one line instead of giving them distinct keys on the managed path"
-  entries:
-    # Dynamic SharedMemory<T>(count) inside a non-suspending [GpuDeviceFunction] is not rewritten on the managed path
-    - case: PendingBugsDifferentialKernels.HelperDynamicSharedMemoryZeroBytesKernel
-      paths: [Managed]
-      columns: [$exception]
-    - case: PendingBugsDifferentialKernels.HelperDynamicSharedMemoryGrowthAfterLaterDeclKernel
-      paths: [Managed]
       columns: [$exception]

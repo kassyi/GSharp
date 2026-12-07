@@ -135,8 +135,8 @@ public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__Opera
 global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextValue a = left;
 global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextValue b = right;
 global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextValue c = result;
-global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextOps.AddWithOffset(ref state, (uint[])c, (uint[])a, (uint[])b);
-global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextOps.AddWithOffset(ref state, (uint[])c, (uint[])c, (uint[])b);
+global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextOps.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__AddWithOffset(ref state, (uint[])c, (uint[])a, (uint[])b);
+global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextOps.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__AddWithOffset(ref state, (uint[])c, (uint[])c, (uint[])b);
 }
 
 }
@@ -464,14 +464,19 @@ uint[] right = operands.Right;
 global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextValue a = left;
 global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextValue b = right;
 global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextValue c = result;
-global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextOps.AddWithOffset(ref bigCtx, (uint[])c, (uint[])a, (uint[])b);
-calls[0] = bigCtx.Calls;
+global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextOps.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__AddWithOffset(ref bigCtx, (uint[])c, (uint[])a, (uint[])b);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref calls[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextKernels__ParameterContextKernel) = bigCtx.Calls;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextKernels__ParameterContextKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroContextKernels.cs", 73, 9, "ParameterContextKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextKernels__ParameterContextKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextKernels__ParameterContextKernel);
 
 private static bool __gsharp_layout_checked_ParameterContextKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
@@ -802,7 +807,7 @@ case 0:
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextValue a = operand;
 global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextValue c = result;
-global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextOps.ShiftWithOffset(bigCtx, (uint[])c, (uint[])a, 3);
+global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextOps.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__ShiftWithOffset(bigCtx, (uint[])c, (uint[])a, 3);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -1117,13 +1122,18 @@ case 0:
 uint[] left = operands.Left;
 uint[] right = operands.Right;
 global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextKernels__AddTwice(ref bigCtx, left, right, result);
-calls[0] = bigCtx.Calls;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref calls[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextKernels__RefParameterContextKernel) = bigCtx.Calls;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextKernels__RefParameterContextKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroContextKernels.cs", 107, 9, "RefParameterContextKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextKernels__RefParameterContextKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextKernels__RefParameterContextKernel);
 
 private static bool __gsharp_layout_checked_RefParameterContextKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
@@ -1520,7 +1530,7 @@ case 0:
 __gsharp_ctx.left = __gsharp_ctx.operands.Left;
 __gsharp_ctx.right = __gsharp_ctx.operands.Right;
 __gsharp_ctx.local = default;
-__gsharp_ctx.local.Offset = __gsharp_ctx.offset[0];
+__gsharp_ctx.local.Offset = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.offset[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextKernels__HoistedContextKernel);
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __gsharp_ctx.__gsharp_state = 1;
 return;
@@ -1531,7 +1541,7 @@ case 1:
 a = __gsharp_ctx.left;
 b = __gsharp_ctx.right;
 c = __gsharp_ctx.result;
-global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextOps.AddWithOffset(ref __gsharp_ctx.local, (uint[])c, (uint[])a, (uint[])b);
+global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextOps.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__AddWithOffset(ref __gsharp_ctx.local, (uint[])c, (uint[])a, (uint[])b);
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __gsharp_ctx.__gsharp_state = 2;
 return;
@@ -1539,13 +1549,19 @@ return;
 
 case 2:
 {
-__gsharp_ctx.calls[0] = __gsharp_ctx.local.Calls;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.calls[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextKernels__HoistedContextKernel + 1) = __gsharp_ctx.local.Calls;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextKernels__HoistedContextKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroContextKernels.cs", 121, 24, "HoistedContextKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroContextKernels.cs", 130, 9, "HoistedContextKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextKernels__HoistedContextKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextKernels__HoistedContextKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_HoistedContextKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy offset, global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextKernels.AotContexts.OperatorMacroBinaryOperands* operands, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy result, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy calls);
@@ -1704,5 +1720,50 @@ __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sh
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
 }
 #pragma warning restore CS8500
+}
+}
+
+
+// File: Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps.DeviceStateMachines.g.cs
+// <auto-generated/>
+#nullable enable annotations
+using System;
+using global::Kassyi.GSharp.Core;
+using static global::Kassyi.GSharp.Core.ManagedGpuContext;
+using global::Kassyi.ZeroAlloc.Linq;
+#pragma warning disable CS0162, CS0164, CS0219, CS0649, CS1718
+namespace Kassyi.GSharp.Tests.Shared.Syntax
+{
+public partial class OperatorMacroContextOps
+{
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__AddWithOffset(ref global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextState ctx, uint[] result, uint[] left, uint[] right)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(result, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in left[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__AddWithOffset + 1) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in right[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__AddWithOffset + 2) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ctx.Offset, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__AddWithOffset + 3), __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__AddWithOffset);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref ctx.Calls, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__AddWithOffset + 4) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ctx.Calls, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__AddWithOffset + 5) + 1u;
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__AddWithOffset = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroContextKernels.cs", 26, 9, "AddWithOffset", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroContextKernels.cs", 26, 21, "AddWithOffset", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroContextKernels.cs", 26, 31, "AddWithOffset", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroContextKernels.cs", 26, 42, "AddWithOffset", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroContextKernels.cs", 27, 9, "AddWithOffset", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroContextKernels.cs", 27, 21, "AddWithOffset", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__AddWithOffset = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__AddWithOffset);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static void __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__ShiftWithOffset(global::Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextState ctx, uint[] result, uint[] operand, int shift)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(result, 0, (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in operand[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__ShiftWithOffset + 1) << shift) + ctx.Offset, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__ShiftWithOffset);
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__ShiftWithOffset = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroContextKernels.cs", 34, 9, "ShiftWithOffset", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("OperatorMacroContextKernels.cs", 34, 22, "ShiftWithOffset", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__ShiftWithOffset = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__OperatorMacroContextOps__ShiftWithOffset);
+
 }
 }
