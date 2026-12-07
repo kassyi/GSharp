@@ -218,4 +218,31 @@ public class GpuExecutionTests
     {
         _ = new SharedMemory<int>(4);
     }
+
+    // A launcher of a kernel that cannot run as C# calls ThrowIfCSharp before it does any work
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void ThrowIfCSharp_CSharpScope_ThrowsTheCannotRunException()
+    {
+        using (GpuExecution.Use(KernelExecution.CSharp))
+        {
+            var error = Assert.Throws<CSharpExecutionUnsupportedException>(() =>
+                CSharpKernelRunner.ThrowIfCSharp("Kernels.Reaches", "it reaches a barrier"));
+            Assert.Equal(
+                CSharpKernelRunner.CannotRun("Kernels.Reaches", "it reaches a barrier").Message, error.Message);
+        }
+    }
+
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData(KernelExecution.Default)]
+    [InlineData(KernelExecution.Managed)]
+    public void ThrowIfCSharp_OtherExecutions_DoesNotThrow(KernelExecution execution)
+    {
+        using (GpuExecution.Use(execution))
+        {
+            Assert.Null(Record.Exception(
+                () => CSharpKernelRunner.ThrowIfCSharp("Kernels.Reaches", "it reaches a barrier")));
+        }
+    }
 }

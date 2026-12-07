@@ -122,7 +122,7 @@ public partial class EmissionShapeTests
     {
         var launcher = PointerLauncher(Generate(RefArrayShapes, "Cpu"), name).ToString();
 
-        var take = $"global::System.Exception? {Failure} = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.TakeNativeError(__gsharp_dll_path);";
+        var take = $"global::System.Exception? {Failure} = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.TakeNativeError(__gsharp_module.NativeLibraryPath);";
         var rethrow = $"if ({Failure} is not null) throw {Failure};";
         Assert.Contains(take, launcher, StringComparison.Ordinal);
         Assert.Contains(rethrow, launcher, StringComparison.Ordinal);

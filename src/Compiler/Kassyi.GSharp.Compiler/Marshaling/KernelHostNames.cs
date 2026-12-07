@@ -102,8 +102,18 @@ internal static class KernelHostNames
     /// <summary>The name of the <c>IntPtr</c> launch wrapper of the kernel keyed <paramref name="memberKey"/>.</summary>
     public static string GetPointerLaunchName(string memberKey) => LaunchPrefix + memberKey + PointerSuffix;
 
-    /// <summary>The error site table that the wrapper class declares when its kernels have error sites.</summary>
-    public const string ErrorSitesFieldName = "s_errorSites";
+    /// <summary>
+    /// The nested class that the wrapper class declares when its kernels have error sites; it holds the error site
+    /// table in <see cref="ErrorSitesFieldName"/>. The table is not a field of the user's class: a static initializer
+    /// of that class that calls a launcher would read it before the generated part of the class has initialized it.
+    /// </summary>
+    public const string ErrorSitesClassName = GSharpInternalNames.Launcher.ErrorSiteHolder;
+
+    /// <summary>The field of <see cref="ErrorSitesClassName"/> that holds the error site table.</summary>
+    public const string ErrorSitesFieldName = "Table";
+
+    /// <summary>The table, as a launcher of the wrapper class names it.</summary>
+    public const string ErrorSitesExpression = ErrorSitesClassName + "." + ErrorSitesFieldName;
 
     /// <summary>
     /// The constant that holds the generated source of a kernel with <c>GSharpEmitSource</c>, <c>{key}_Source</c>.

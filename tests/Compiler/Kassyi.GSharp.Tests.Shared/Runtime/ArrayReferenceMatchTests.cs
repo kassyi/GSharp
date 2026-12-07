@@ -81,6 +81,16 @@ public sealed class ArrayReferenceMatchTests
         Assert.Equal(-1, ArrayReferenceMatch.OffsetIn(tail, ArrayBase, 3, 4));
     }
 
+    // A slot that holds a negative length (a slot that no thread wrote completely) lies within no argument
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void OffsetIn_NegativeLength_MatchesNoArgument()
+    {
+        var torn = new GSharpArrayProxy { Data = ArrayBase + 4, Length = -2 };
+
+        Assert.Equal(-1, ArrayReferenceMatch.OffsetIn(torn, ArrayBase, 8, 4));
+    }
+
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void OutNotAssigned_NamesTheKernelAndTheParameter()

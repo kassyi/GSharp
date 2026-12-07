@@ -23,7 +23,9 @@ public static class ArrayReferenceMatch
     /// <returns>The offset of <paramref name="value"/>'s first element, or -1.</returns>
     public static int OffsetIn(GSharpArrayProxy value, IntPtr argumentData, int argumentLength, int elementSize)
     {
-        if (value.Data == IntPtr.Zero || argumentData == IntPtr.Zero || elementSize <= 0)
+        // [WHY] A length below 0 is no array: the slice that the launcher would make of it throws, which would replace the
+        // error of a kernel that failed while it wrote the slot
+        if (value.Data == IntPtr.Zero || argumentData == IntPtr.Zero || elementSize <= 0 || value.Length < 0)
         {
             return -1;
         }

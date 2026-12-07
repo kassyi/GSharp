@@ -385,37 +385,147 @@ public sealed class RefArrayThrowDifferentialTests
         }
     }
 
-    // The array comes from a struct argument, which the launchers do not resolve yet: the exception is still the
-    // kernel's own, not the one about an array that is not an argument
+    // The array comes from a struct argument, which the native and CUDA launchers do not resolve yet: the exception is
+    // still the kernel's own, not the one about an array that is not an argument, and the variable is left as it was
+    // (the managed path runs the kernel's C#, so the caller's variable holds the held array there)
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
-    public void AssignHeldThenThrow_RefArray_ThrowsTheKernelsException()
+    public void AssignHeldThenThrow_RefArray_ThrowsTheKernelsExceptionAndKeepsOrTakesTheArray()
     {
         foreach (var path in Paths())
         {
             path.Preflight?.Invoke();
-            int[] a = [1, 2, 3];
+            int[] original = [1, 2, 3];
+            var a = original;
             var holder = new RefArrayHolder { Items = [4, 5] };
             var thrown = Record.Exception(() => path.Run(() =>
                 RefArrayThrowDifferentialKernels.LaunchAssignHeldThenThrowKernel(ref a, holder, blockDimX: 1)));
             Assert.True(thrown is not null && thrown.Message.Contains("held array assigned, then threw", StringComparison.Ordinal),
                 $"{path.Name}: threw {Describe(thrown)}");
+            var expected = path.Path == DiffPath.Managed ? holder.Items : original;
+            Assert.True(ReferenceEquals(expected, a), $"{path.Name}: a is not the expected array");
         }
     }
 
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
-    public void OutHeldThenThrow_OutArray_ThrowsTheKernelsException()
+    public void OutHeldThenThrow_OutArray_ThrowsTheKernelsExceptionAndKeepsOrTakesTheArray()
     {
         foreach (var path in Paths())
         {
             path.Preflight?.Invoke();
             var holder = new RefArrayHolder { Items = [4, 5] };
-            int[]? dst = null;
+            int[]? preloaded = [1, 2];
+            var dst = preloaded;
             var thrown = Record.Exception(() => path.Run(() =>
                 RefArrayThrowDifferentialKernels.LaunchOutHeldThenThrowKernel(out dst, holder, blockDimX: 1)));
             Assert.True(thrown is not null && thrown.Message.Contains("held array assigned, then threw", StringComparison.Ordinal),
                 $"{path.Name}: threw {Describe(thrown)}");
+            var expected = path.Path == DiffPath.Managed ? holder.Items : preloaded;
+            Assert.True(ReferenceEquals(expected, dst), $"{path.Name}: dst is not the expected array");
+        }
+    }
+
+    // One array object passed for two parameters is one array on the device as well, empty or not: a launch with a slot
+    // must not give the two parameters two addresses
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0, true)]
+    [InlineData(0, false)]
+    [InlineData(3, true)]
+    [InlineData(3, false)]
+    public void SameArray_OneObjectForTwoParameters_DeviceComparesThemEqualOnlyForOneObject(int length, bool same)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] first = new int[length];
+            int[] second = new int[length];
+            var o = new int[1];
+            var a = first;
+            path.Run(() => RefArrayThrowDifferentialKernels.LaunchSameArrayKernel(ref a, same ? first : second, o,
+                blockDimX: 1));
+            Assert.True(o[0] == (same ? 1 : 0), $"{path.Name}: the kernel compared them as {o[0]}");
+        }
+    }
+
+    // A nullable out parameter that gets no value, in every form of the kernel: null, whether or not the launch failed
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void OutNullableForms_NoValueOrAValue_CallerGetsWhatTheKernelAssigned(int mode)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] own = [1, 2, 3];
+            int[] otherArray = [5, 6, 7, 8];
+            Memory<int>? m = own;
+            var thrown = Record.Exception(() => path.Run(() =>
+                RefArrayThrowDifferentialKernels.LaunchOutNullableFormsKernel(otherArray.AsMemory(), out m, mode,
+                    blockDimX: 1)));
+            Assert.True(thrown is null, $"{path.Name}: threw {Describe(thrown)}");
+            if (mode < 2)
+            {
+                Assert.True(m is null, $"{path.Name}: m has a value");
+                continue;
+            }
+
+            Assert.True(m is { } value && MemoryMarshal.TryGetArray<int>(value, out var segment) &&
+                ReferenceEquals(segment.Array, otherArray) && segment.Offset == 0 && segment.Count == 4,
+                $"{path.Name}: m is not the other memory");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void OutNullableThroughFunction_DeviceFunctionAssignsNull_CallerGetsNull()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            Memory<int>? m = new int[] { 1, 2, 3 };
+            var thrown = Record.Exception(() => path.Run(() =>
+                RefArrayThrowDifferentialKernels.LaunchOutNullableThroughFunctionKernel(out m, blockDimX: 1)));
+            Assert.True(thrown is null, $"{path.Name}: threw {Describe(thrown)}");
+            Assert.True(m is null, $"{path.Name}: m has a value");
+        }
+    }
+
+    // A launch with a zero dimension is rejected before anything runs, so an out array is never read as unassigned
+    // after a launch that ended without error; the variable keeps its value
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void OutPick_ZeroLaunchDimension_ThrowsArgumentOutOfRangeAndKeepsTheVariable(int zeroed)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] src = [5, 6];
+            int[]? preloaded = [1, 2];
+            var dst = preloaded;
+            var thrown = Record.Exception(() => path.Run(() =>
+            {
+                if (zeroed == 0)
+                {
+                    RefArrayArgumentDifferentialKernels.LaunchPickKernel(src, out dst, gridDimX: 0, blockDimX: 1);
+                }
+                else if (zeroed == 1)
+                {
+                    RefArrayArgumentDifferentialKernels.LaunchPickKernel(src, out dst, blockDimX: 0);
+                }
+                else
+                {
+                    RefArrayArgumentDifferentialKernels.LaunchPickKernel(src, out dst, gridDimZ: 0, blockDimX: 1);
+                }
+            }));
+            Assert.IsType<ArgumentOutOfRangeException>(thrown);
+            Assert.True(ReferenceEquals(preloaded, dst), $"{path.Name}: dst changed");
         }
     }
 
@@ -500,6 +610,53 @@ public sealed class RefArrayThrowDifferentialTests
             {
                 RefArrayThrowDifferentialKernels.LaunchChooseOfThreeKernel(arguments[0], arguments[1], arguments[2],
                     pick, out var picked, blockDimX: 1);
+                chosen = picked;
+            });
+            Assert.True(ReferenceEquals(arguments[pick], chosen), $"{path.Name}: chosen is not argument {pick}");
+        }
+    }
+
+    // A null argument stays null beside another null one: the empty-array address is not given to a null array
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Choose_TwoNullArrays_CallerGetsNull(int useSecond)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[]? chosen = [9];
+            path.Run(() =>
+            {
+                RefArrayArgumentDifferentialKernels.LaunchChooseKernel(null!, null!, useSecond, out var picked,
+                    blockDimX: 1);
+                chosen = picked;
+            });
+            Assert.True(chosen is null, $"{path.Name}: chosen is not null");
+        }
+    }
+
+    // The same empty array for three parameters and another for the fourth: the device sees one array and one other
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void ChooseOfFour_SameEmptyArrayForSeveralParameters_CallerGetsTheChosenOne(int pick)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] shared = new int[0];
+            int[] other = new int[0];
+            int[][] arguments = [shared, other, shared, shared];
+            int[]? chosen = null;
+            path.Run(() =>
+            {
+                RefArrayThrowDifferentialKernels.LaunchChooseOfFourKernel(arguments[0], arguments[1], arguments[2],
+                    arguments[3], pick, out var picked, blockDimX: 1);
                 chosen = picked;
             });
             Assert.True(ReferenceEquals(arguments[pick], chosen), $"{path.Name}: chosen is not argument {pick}");

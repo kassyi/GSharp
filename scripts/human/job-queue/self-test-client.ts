@@ -13,7 +13,14 @@ import { runBuildStep } from "./client-build-step.ts";
 import { isSelfConnection, SchedulerLauncher } from "./client-connect.ts";
 import { QueuedRun } from "./client-queued-run.ts";
 import { commandEnd, type RunHost } from "./client-run-host.ts";
-import { CancelledExitCode, JobVariable, ProtocolVersion, StateDirectoryVariable } from "./constants.ts";
+import {
+  CancelledExitCode,
+  JobVariable,
+  MarkVariable,
+  ProtocolVersion,
+  StateDirectoryVariable,
+  TurnMarkVariable,
+} from "./constants.ts";
 import { onMessages, type Incoming } from "./protocol.ts";
 import type { ShareMode } from "./resources.ts";
 import { getSelfTestWaitMs, withActiveWait } from "./self-test-support.ts";
@@ -439,14 +446,16 @@ function checkLauncherBusyLog(assert: AssertModule): void {
     let spawned = 0;
     let unreffed = false;
     let closedFd = -1;
+    let schedulerEnv: NodeJS.ProcessEnv | undefined;
     const launcher = new SchedulerLauncher(endpoint, {
       startThroughWmi: () => false,
       openLog: () => 42,
       closeLog: (fd) => {
         closedFd = fd;
       },
-      spawnChild: (() => {
+      spawnChild: ((_file: string, _args: string[], options: { env?: NodeJS.ProcessEnv }) => {
         spawned++;
+        schedulerEnv = options.env === undefined ? undefined : { ...options.env }; // a copy: the test restores process.env afterwards
         return {
           unref: () => {
             unreffed = true;
@@ -454,10 +463,31 @@ function checkLauncherBusyLog(assert: AssertModule): void {
         };
       }) as unknown as typeof spawn,
     });
-    launcher.start();
+    // A client inside a job carries that job's markers; the scheduler it starts must not, or a cancel of the job stops it
+    const prevMark = process.env[MarkVariable];
+    const prevTurnMark = process.env[TurnMarkVariable];
+    process.env[MarkVariable] = "1:2:ab";
+    process.env[TurnMarkVariable] = "1:3:cd";
+    try {
+      launcher.start();
+    } finally {
+      for (const [name, value] of [
+        [MarkVariable, prevMark],
+        [TurnMarkVariable, prevTurnMark],
+      ] as const) {
+        if (value === undefined) {
+          delete process.env[name];
+        } else {
+          process.env[name] = value;
+        }
+      }
+    }
     assert.strictEqual(spawned, 1, "happy path spawns child once");
     assert.strictEqual(unreffed, true, "happy path unrefs child");
     assert.strictEqual(closedFd, 42, "happy path closes opened log fd");
+    assert.ok(schedulerEnv !== undefined, "the scheduler gets an explicit environment");
+    assert.strictEqual(schedulerEnv?.[MarkVariable], undefined, "the scheduler carries no command marker");
+    assert.strictEqual(schedulerEnv?.[TurnMarkVariable], undefined, "the scheduler carries no turn marker");
   } finally {
     if (prevStateDir === undefined) {
       delete process.env[StateDirectoryVariable];

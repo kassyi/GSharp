@@ -10,9 +10,13 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 internal static class CpuHostLaunchEmitter
 {
     private const string ReferenceEqualsMethod = ArraySharingPlan.ReferenceEqualsMethod;
-    private const string ArchSuffix = GSharpInternalNames.Launcher.ArchSuffix;
-    private const string DllName = GSharpInternalNames.Launcher.DllName;
-    private const string DllPath = GSharpInternalNames.Launcher.DllPath;
+    /// <summary>
+    /// The expression that names the path of the native library in a launcher: the field of the module context class
+    /// through the using alias that <see cref="WrapperEmitter"/> declares in the file.
+    /// </summary>
+    internal const string ModulePathExpression =
+        GSharpInternalNames.Launcher.ModuleContext + "." + AotModuleNames.NativeLibraryPathField;
+
     private const string FunctionHandle = GSharpInternalNames.Launcher.FunctionHandle;
     private const string PinnedHandle = GSharpInternalNames.Launcher.PinnedHandle;
     private const string GridBlockCount = GSharpInternalNames.Launcher.GridBlockCount;
@@ -25,7 +29,7 @@ internal static class CpuHostLaunchEmitter
     /// launcher (<see cref="TypedPointerLaunchEmitter"/>), as the CUDA dialect emits them.
     /// </summary>
     public static void WriteKernelMembers(SourceWriter writer, in KernelEmission kernel,
-        LauncherAccessibilities accessibilities, string moduleName, in TargetLimits targetLimits,
+        LauncherAccessibilities accessibilities, in TargetLimits targetLimits,
         ManagedBarrierModel managedBarrierModel = ManagedBarrierModel.StateMachine)
     {
         var useStack = managedBarrierModel == ManagedBarrierModel.Stack && kernel.Host.SupportsManagedStack;
@@ -35,8 +39,8 @@ internal static class CpuHostLaunchEmitter
         WrapperEmitter.WriteLayoutCheckedField(writer, kernel.Host.CpuLayoutGuards, kernel.MemberKey);
         var arguments = CpuNativeArgumentPlan.Create(kernel.Host);
         WriteCpuDelegateDeclaration(writer, kernel, arguments);
-        WriteLaunchMethodCpu(writer, kernel, arguments, accessibilities.Launcher, moduleName, targetLimits, useStack);
-        CpuPointerLaunchEmitter.Write(writer, kernel, accessibilities.Pointer, moduleName, targetLimits);
+        WriteLaunchMethodCpu(writer, kernel, arguments, accessibilities.Launcher, targetLimits, useStack);
+        CpuPointerLaunchEmitter.Write(writer, kernel, accessibilities.Pointer, targetLimits);
         if (kernel.IsOverloaded)
         {
             TypedPointerLaunchEmitter.Write(writer, kernel, accessibilities.TypedPointer);
@@ -44,8 +48,7 @@ internal static class CpuHostLaunchEmitter
     }
 
     private static void WriteLaunchMethodCpu(SourceWriter writer, in KernelEmission kernel,
-        in CpuNativeArgumentPlan arguments, Accessibility accessibility, string moduleName,
-        in TargetLimits targetLimits, bool useStack)
+        in CpuNativeArgumentPlan arguments, Accessibility accessibility, in TargetLimits targetLimits, bool useStack)
     {
         using var suppression = writer.WarningSuppressed(ManagedPointerWarning.Id);
         WrapperEmitter.WriteLaunchMethodSignature(writer, kernel, false, accessibility);
@@ -69,7 +72,6 @@ internal static class CpuHostLaunchEmitter
 
             AliasGroupEmitter.WriteCpuHeldRelease(writer, sharing.Aliases);
 
-            WriteDllPath(writer, moduleName);
             ManagedFallbackEmitter.WriteManagedExecutionFallback(writer, kernel.Host, sharing, useStack);
 
             // [WHY] Only the native launcher reads the host bytes as the C++ layout; the managed fallback uses the values
@@ -110,58 +112,62 @@ internal static class CpuHostLaunchEmitter
         writer.AppendLine();
     }
 
-    // string __gsharp_dll_path = <the native library of the module for this architecture>;
-    internal static void WriteDllPath(SourceWriter writer, string moduleName)
+    // namespace Kassyi.GSharp.Generated { internal static class GSharpModuleContext_<module>
+    //     {
+    //         public static readonly string NativeLibraryPath = CpuKernelLoader.ModulePath("<file stem>");
+    //     } }
+    // [WHY] The path is the same for every launcher of the assembly, so one class of its own holds it: a field of the
+    // user's partial class would be initialized after the user's static initializers (the generated tree comes last),
+    // and a launcher that one of them calls would read null. The class is only ever initialized by its own field
+    // initializer, so no order of the user's types affects it. The stem is a plain string literal, which escapes a
+    // quote or backslash
+    internal static string GenerateModuleContextClass(string moduleName)
     {
-        var fileStem = AotModuleNames.GetArtifactFileStem(moduleName);
-        writer.AppendLine(
-            $"string {ArchSuffix} = global::System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture ==" +
-            $" global::System.Runtime.InteropServices.Architecture.Arm64 ? \"_arm64\" : \"_x64\";");
-        // [WHY] The name goes into an interpolated string: a quote or backslash is escaped, a brace doubled
-        writer.Append($"string {DllName} = $\"");
-        AppendInterpolatedStringText(writer, fileStem);
-        writer.AppendLine($"{{{ArchSuffix}}}.dll\";");
-        writer.AppendLine(
-            $"string {DllPath} = global::System.IO.Path.Combine(global::System.AppContext.BaseDirectory, {DllName});");
-    }
-
-    // <text> as the text of a regular interpolated string: escaped as a string literal, each brace doubled.
-    // [WHY] FormatLiteral escapes a double quote only when it writes the quotes, so the quoted form is written without
-    // its first and last character
-    private static void AppendInterpolatedStringText(SourceWriter writer, string text)
-    {
-        var literal = SymbolDisplay.FormatLiteral(text, quote: true);
-        for (var i = 1; i < literal.Length - 1; i++)
+        var fileStem = SymbolDisplay.FormatLiteral(AotModuleNames.GetArtifactFileStem(moduleName), quote: true);
+        using var writer = new SourceWriter();
+        writer.AppendGeneratedFileHeader();
+        writer.AppendLine("namespace Kassyi.GSharp.Generated");
+        using (writer.Scope())
         {
-            var c = literal[i];
-            writer.Append(c);
-            writer.AppendIf(c == '{', "{").AppendIf(c == '}', "}");
-        }
-    }
-
-    private static void WriteCpuDelegateGetOrCompile(SourceWriter writer, in KernelEmission kernel)
-    {
-        var exportName = kernel.Host.LaunchExportName;
-
-        var delegateType = KernelHostNames.GetDelegateTypeName(kernel);
-        writer.Append($"{delegateType} {FunctionHandle} = ");
-        writer.Append($"global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<{delegateType}>");
-        writer.AppendLine($"(\"{exportName}\", {DllPath});");
-        WriteErrorSiteRegistration(writer, kernel);
-    }
-
-    // if (s_errorSites.Length > 0) { CpuKernelLoader.RegisterErrorSites(__gsharp_dll_path, s_errorSites); }
-    internal static void WriteErrorSiteRegistration(SourceWriter writer, in KernelEmission kernel)
-    {
-        if (!kernel.ErrorSites.IsDefaultOrEmpty)
-        {
-            writer.AppendLine($"if ({KernelHostNames.ErrorSitesFieldName}.Length > 0)");
+            writer.AppendGeneratedCodeAttributes();
+            writer.AppendLine($"internal static class {AotModuleNames.GetModuleContextName(moduleName)}");
             using (writer.Scope())
             {
-                writer.AppendLine($"{HostTypeNames.CpuKernelLoader}.RegisterErrorSites" +
-                                  $"({DllPath}, {KernelHostNames.ErrorSitesFieldName});");
+                writer.AppendLine(
+                    $"public static readonly string {AotModuleNames.NativeLibraryPathField} = " +
+                    $"{HostTypeNames.CpuKernelLoader}.ModulePath({fileStem});");
             }
         }
+
+        return writer.ToString();
+    }
+
+    // using __gsharp_module = global::Kassyi.GSharp.Generated.GSharpModuleContext_<module>;
+    internal static void WriteModuleContextAlias(SourceWriter writer, string moduleName) =>
+        writer.AppendLine(
+            $"using {GSharpInternalNames.Launcher.ModuleContext} = " +
+            $"global::Kassyi.GSharp.Generated.{AotModuleNames.GetModuleContextName(moduleName)};");
+
+    // <delegate> __gsharp_hfunc =
+    //     CpuKernelLoader.LoadAotKernel<<delegate>>(
+    //         "<export>", __gsharp_module.NativeLibraryPath[, __gsharp_sites.Table]);
+    private static void WriteCpuDelegateGetOrCompile(SourceWriter writer, in KernelEmission kernel)
+    {
+        var delegateType = KernelHostNames.GetDelegateTypeName(kernel);
+        writer.Append($"{delegateType} {FunctionHandle} = ");
+        writer.Append($"{HostTypeNames.CpuKernelLoader}.LoadAotKernel<{delegateType}>");
+        WriteLoadArguments(writer, kernel);
+    }
+
+    // ("<export>", __gsharp_module.NativeLibraryPath);                      (a kernel without error sites)
+    // ("<export>", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);    (the load registers the table, as
+    // RegisterErrorSites does)
+    // [WHY] Whether the class has error sites is known here, so no launch tests the length of the table
+    internal static void WriteLoadArguments(SourceWriter writer, in KernelEmission kernel)
+    {
+        writer.Append($"(\"{kernel.Host.LaunchExportName}\", {ModulePathExpression}");
+        writer.AppendIf(!kernel.ErrorSites.IsDefaultOrEmpty, $", {KernelHostNames.ErrorSitesExpression}");
+        writer.AppendLine(");");
     }
 
     // <declarations>; try { <marshaling>; <fixed blocks and call>; <unmarshaling> } finally { <release> }

@@ -10,16 +10,17 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 internal static class CpuPointerLaunchEmitter
 {
     private const string FunctionHandle = GSharpInternalNames.Launcher.FunctionHandle;
-    private const string DllPath = GSharpInternalNames.Launcher.DllPath;
+    private const string ModulePath = CpuHostLaunchEmitter.ModulePathExpression;
     private const string CpuKernelLoader = HostTypeNames.CpuKernelLoader;
 
-    // <checks of the proxies>; <launch check>; <auto result>; <C# execution: CannotRun>; <dll path>;
-    // if (ShouldUseManagedExecution(<dll path>)) { throw new NotSupportedException(<message>); }
-    // <function pointer> __gsharp_hfunc = (<function pointer>)CpuKernelLoader.LoadAotKernelPtr(<export>, <dll path>);
-    // <error sites>; [fixed (<result>* p = <auto result>)] { <nullable proxies>; __gsharp_hfunc(...); <error check> }
+    // <checks of the proxies>; <launch check>; <auto result>; <C# execution: ThrowIfCSharp>;
+    // CpuKernelLoader.ThrowIfManagedForPointer(<dll path>, <pointer launcher>, <launcher>);
+    // <function pointer> __gsharp_hfunc =
+    //     (<function pointer>)CpuKernelLoader.LoadAotKernelPtr(<export>, <dll path>[, <error sites>]);
+    // [fixed (<result>* p = <auto result>)] { <nullable proxies>; __gsharp_hfunc(...); <error check> }
     /// <summary>Emits the CPU pointer launcher of <paramref name="kernel"/>.</summary>
     public static void Write(SourceWriter writer, in KernelEmission kernel, Accessibility accessibility,
-        string moduleName, in TargetLimits targetLimits)
+        in TargetLimits targetLimits)
     {
         var plan = CpuPointerLaunchPlan.Create(kernel.Host);
         using var suppression = writer.WarningSuppressed(ManagedPointerWarning.Id);
@@ -30,30 +31,27 @@ internal static class CpuPointerLaunchEmitter
             LaunchLimitEmitter.WriteCpuCheck(writer, kernel.Host, targetLimits);
             AutoResultEmitter.WriteAllocation(writer, kernel.Host);
             CSharpExecutionEmitter.WriteBranch(writer, CSharpExecutionPlan.Create(kernel.Host, isDevicePtr: true));
-            CpuHostLaunchEmitter.WriteDllPath(writer, moduleName);
-            WriteManagedExecutionBranch(writer, plan.ManagedExecutionMessage);
-            WriteFunctionPointer(writer, kernel.Host, plan.Arguments);
-            CpuHostLaunchEmitter.WriteErrorSiteRegistration(writer, kernel);
+            WriteManagedExecutionCheck(writer, plan);
+            WriteFunctionPointer(writer, kernel, plan.Arguments);
             // [WHY] No alias groups (LaunchAliasPlan): the native kernel reads and writes the caller's memory through
             // the caller's addresses, with no copy or shadow of its own, so overlapping arguments already overlap there
             WriteResultAndCall(writer, kernel.Host, plan.Arguments);
         }
     }
 
-    // if (CpuKernelLoader.ShouldUseManagedExecution(__gsharp_dll_path)) { throw new NotSupportedException(<message>); }
-    private static void WriteManagedExecutionBranch(SourceWriter writer, string message)
+    // CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "<pointer launcher>", "<launcher>");
+    private static void WriteManagedExecutionCheck(SourceWriter writer, in CpuPointerLaunchPlan plan)
     {
-        writer.AppendLine($"if ({CpuKernelLoader}.ShouldUseManagedExecution({DllPath}))");
-        using (writer.Scope())
-        {
-            var literal = SymbolDisplay.FormatLiteral(message, quote: true);
-            writer.AppendLine($"throw new {HostTypeNames.NotSupportedException}({literal});");
-        }
+        var pointerLauncher = SymbolDisplay.FormatLiteral(plan.PointerLauncherName, quote: true);
+        var launcher = SymbolDisplay.FormatLiteral(plan.LauncherName, quote: true);
+        writer.AppendLine(
+            $"{CpuKernelLoader}.ThrowIfManagedForPointer({ModulePath}, {pointerLauncher}, {launcher});");
     }
 
-    // <function pointer> __gsharp_hfunc = (<function pointer>)CpuKernelLoader.LoadAotKernelPtr("<export>", <dll path>);
+    // <function pointer> __gsharp_hfunc =
+    //     (<function pointer>)CpuKernelLoader.LoadAotKernelPtr("<export>", <dll path>[, <error sites>]);
     // [WHY] The type is written out rather than var: a user type named var would take the declaration
-    private static void WriteFunctionPointer(SourceWriter writer, in KernelHostModel kernel,
+    private static void WriteFunctionPointer(SourceWriter writer, in KernelEmission kernel,
         in CpuNativeArgumentPlan arguments)
     {
         WriteFunctionPointerType(writer, arguments);
@@ -64,7 +62,7 @@ internal static class CpuPointerLaunchEmitter
         }
 
         writer.Append($"{CpuKernelLoader}.LoadAotKernelPtr");
-        writer.AppendLine($"(\"{kernel.LaunchExportName}\", {DllPath});");
+        CpuHostLaunchEmitter.WriteLoadArguments(writer, kernel);
     }
 
     // delegate* unmanaged[Cdecl]<<launch dimensions>, <arguments>[, <result>], void>

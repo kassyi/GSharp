@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 namespace Kassyi.GSharp.Runtime.Aot;
 
 /// <summary>
@@ -22,6 +24,42 @@ public static class CpuKernelLoader
     /// <returns><see langword="true"/> if managed execution should be used; otherwise, <see langword="false"/>.</returns>
     public static bool ShouldUseManagedExecution(string dllPath) =>
         GpuExecution.Current == KernelExecution.Managed || !File.Exists(dllPath);
+
+    /// <summary>
+    /// The path of the native CPU library of a module for this process architecture: the file
+    /// <c>{stem}_x64.dll</c> (<c>{stem}_arm64.dll</c> on Arm64) in <see cref="AppContext.BaseDirectory"/>. For
+    /// generated code only: the generated module context class of the assembly reads it once into a static field.
+    /// </summary>
+    /// <param name="stem">The file name of the module without architecture and extension.</param>
+    /// <returns>The path of the native library.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static string ModulePath(string stem)
+    {
+        var architecture = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "_arm64" : "_x64";
+        return Path.Combine(AppContext.BaseDirectory, $"{stem}{architecture}.dll");
+    }
+
+    /// <summary>
+    /// Throws <see cref="NotSupportedException"/> when the managed CPU path is in use
+    /// (<see cref="ShouldUseManagedExecution"/>), which does not run a <c>Launch{Kernel}Ptr</c> launcher yet. For
+    /// generated code only: the pointer launcher calls it before it loads the native library.
+    /// </summary>
+    /// <param name="dllPath">The path to the native DLL.</param>
+    /// <param name="pointerLauncherName">The pointer launcher that the caller called, for the message.</param>
+    /// <param name="launcherName">The launcher that runs on both paths, for the message.</param>
+    /// <exception cref="NotSupportedException">The managed CPU path is in use.</exception>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static void ThrowIfManagedForPointer(string dllPath, string pointerLauncherName, string launcherName)
+    {
+        if (ShouldUseManagedExecution(dllPath))
+        {
+            throw new NotSupportedException(
+                $"{pointerLauncherName} runs only on the native CPU path: the managed CPU path " +
+                "(KernelExecution.Managed, or a build without the native library) does not run pointer launchers " +
+                "yet. " +
+                $"Build the native library, or call {launcherName}, which runs on both paths.");
+        }
+    }
 
     /// <summary>
     /// Unloads all cached CPU modules and clears the in-memory cache to reclaim memory.
@@ -101,6 +139,41 @@ public static class CpuKernelLoader
         var fnPtr = LoadAotKernelPtr(kernelName, fullPath);
         var typedDelegate = Marshal.GetDelegateForFunctionPointer<TDelegate>(fnPtr);
         return (TDelegate)s_delegateCache.GetOrAdd(delegateKey, typedDelegate);
+    }
+
+    /// <summary>
+    /// Loads a native CPU kernel as <see cref="LoadAotKernel{TDelegate}(string, string)"/> does, then registers the
+    /// error site table of its library (<see cref="RegisterErrorSites"/>). For generated code only.
+    /// </summary>
+    /// <typeparam name="TDelegate">The delegate type matching the native kernel signature.</typeparam>
+    /// <param name="kernelName">The name of the exported kernel function.</param>
+    /// <param name="dllPath">The file path to the native dynamic library.</param>
+    /// <param name="errorSites">The 1-based error site table.</param>
+    /// <returns>A strongly-typed delegate of type <typeparamref name="TDelegate"/>.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static TDelegate LoadAotKernel<TDelegate>(string kernelName, string dllPath,
+        ReadOnlySpan<GSharpErrorSite> errorSites)
+        where TDelegate : Delegate
+    {
+        var kernel = LoadAotKernel<TDelegate>(kernelName, dllPath);
+        RegisterErrorSites(dllPath, errorSites);
+        return kernel;
+    }
+
+    /// <summary>
+    /// Loads a native CPU kernel as <see cref="LoadAotKernelPtr(string, string)"/> does, then registers the error site
+    /// table of its library (<see cref="RegisterErrorSites"/>). For generated code only.
+    /// </summary>
+    /// <param name="kernelName">The name of the exported kernel function.</param>
+    /// <param name="dllPath">The file path to the native dynamic library.</param>
+    /// <param name="errorSites">The 1-based error site table.</param>
+    /// <returns>A native function pointer to the exported kernel.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static IntPtr LoadAotKernelPtr(string kernelName, string dllPath, ReadOnlySpan<GSharpErrorSite> errorSites)
+    {
+        var kernel = LoadAotKernelPtr(kernelName, dllPath);
+        RegisterErrorSites(dllPath, errorSites);
+        return kernel;
     }
 
     /// <summary>

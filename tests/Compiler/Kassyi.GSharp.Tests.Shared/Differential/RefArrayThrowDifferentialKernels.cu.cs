@@ -211,4 +211,53 @@ public static partial class RefArrayThrowDifferentialKernels
     {
         s = s.Slice(s.Count, 0);
     }
+
+    /// <summary>
+    /// Stores whether <paramref name="a"/> and <paramref name="b"/> are one array (<c>==</c> in o[0]); <paramref name="a"/> is a slot parameter because the kernel may assign it (never taken for the sizes the
+    /// tests pass).
+    /// </summary>
+    [GpuKernel]
+    public static void SameArrayKernel(ref int[] a, int[] b, int[] o)
+    {
+        o[0] = a == b ? 1 : 0;
+        if (o.Length > 100)
+        {
+            a = null!;
+        }
+    }
+
+    /// <summary>
+    /// Assigns no value to the nullable <c>out</c> parameter in the forms other than a literal <see langword="null"/>:
+    /// <paramref name="mode"/> 0 <c>default</c>, 1 a conditional that produces <see langword="null"/>, 2 a conditional
+    /// that produces <paramref name="other"/>.
+    /// </summary>
+    [GpuKernel]
+    public static void OutNullableFormsKernel(Memory<int> other, out Memory<int>? m, int mode)
+    {
+        if (mode == 0)
+        {
+            m = default;
+        }
+        else if (mode == 1)
+        {
+            m = mode == 1 ? null : (Memory<int>?)other;
+        }
+        else
+        {
+            m = mode == 2 ? (Memory<int>?)other : null;
+        }
+    }
+
+    /// <summary>Gives the nullable <c>out</c> parameter no value through the <c>out</c> argument of a device function.</summary>
+    [GpuKernel]
+    public static void OutNullableThroughFunctionKernel(out Memory<int>? m)
+    {
+        ClearNullable(out m);
+    }
+
+    [GpuDeviceFunction]
+    private static void ClearNullable(out Memory<int>? m)
+    {
+        m = null;
+    }
 }

@@ -5,6 +5,7 @@ import * as fs from "node:fs";
 import * as net from "node:net";
 import * as path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
+import { unmarkedEnvironment } from "./command-marker.ts";
 import { EntryScript, LogRotateBytes, type Policy } from "./constants.ts";
 import { errorCode, errorMessage } from "./history.ts";
 import {
@@ -266,6 +267,8 @@ export class SchedulerLauncher {
     try {
       const child = this.spawnChild(process.execPath, args, {
         cwd: stateDirectory,
+        // A scheduler started from inside a job must not carry that job's marker: a cancel of the job would stop it
+        env: unmarkedEnvironment(),
         detached: true,
         stdio: ["ignore", logFd, logFd],
         windowsHide: true,

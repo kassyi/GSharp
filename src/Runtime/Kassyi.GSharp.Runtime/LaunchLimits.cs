@@ -82,6 +82,38 @@ public static class LaunchLimits
     }
 
     /// <summary>
+    /// The launch check of the CPU paths: <see cref="CheckLaunch"/>, then
+    /// <see cref="CheckTargetSharedMemory(uint, int, int, string, string, int)"/> with no static shared memory. For
+    /// generated code only.
+    /// </summary>
+    /// <param name="gridDimX">The number of blocks in x.</param>
+    /// <param name="gridDimY">The number of blocks in y.</param>
+    /// <param name="gridDimZ">The number of blocks in z.</param>
+    /// <param name="blockDimX">The number of threads per block in x.</param>
+    /// <param name="blockDimY">The number of threads per block in y.</param>
+    /// <param name="blockDimZ">The number of threads per block in z.</param>
+    /// <param name="sharedMemBytes">The dynamic shared memory requested by the launch, in bytes.</param>
+    /// <param name="kernelName">The kernel as <c>Type.Method</c>, for the exception message.</param>
+    /// <param name="maxSharedMemoryPerBlock">
+    /// The per-block shared memory limit of the strictest target GPU, in bytes.
+    /// </param>
+    /// <param name="architecture">The compute capability of that target GPU (such as <c>sm_86</c>).</param>
+    /// <param name="oversizedSharedMemoryPerBlock">The oversized limit for the hint, or 0 for no hint.</param>
+    /// <returns>The number of blocks of the grid (<see cref="CheckLaunch"/>).</returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// A dimension is out of range, or the shared memory exceeds the limit.
+    /// </exception>
+    public static long CheckCpuLaunch(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY,
+        uint blockDimZ, uint sharedMemBytes, string kernelName, int maxSharedMemoryPerBlock, string architecture,
+        int oversizedSharedMemoryPerBlock = 0)
+    {
+        var blocks = CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, kernelName);
+        CheckTargetSharedMemory(sharedMemBytes, 0, maxSharedMemoryPerBlock, architecture, kernelName,
+            oversizedSharedMemoryPerBlock);
+        return blocks;
+    }
+
+    /// <summary>
     /// Checks the shared memory of a launch against the smallest per-block shared memory limit (with opt-in) of the
     /// target GPUs from <c>GSharpTargetArchitectures</c>. For generated code only.
     /// </summary>
