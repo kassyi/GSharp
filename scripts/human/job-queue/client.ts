@@ -124,7 +124,7 @@ export async function run(options: RunOptions, plugins: PluginHost): Promise<voi
   const gpu = { name: "gpu", forcedExclusive: options.gpuExclusive === true };
   if (context !== undefined) {
     if (options.gpuExclusive === true && options.exclusiveReason === undefined && !inGpuLock) {
-      const refused = plugins.forcedExclusiveRefusal(options.command, context);
+      const refused = plugins.forcedExclusiveRefusal(options.command, context, options.after);
       if (refused !== undefined) {
         usageError(refused);
       }

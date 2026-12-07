@@ -314,15 +314,18 @@ export class PluginHost {
   /**
    * The refusal of `--gpu-exclusive` without a reason for a command that a plain --gpu run would share or would judge
    * (classify says "shared", or has no opinion while a plugin has a checkShare); undefined when the plugins would
-   * make the run exclusive anyway (outside the share language, an exclusive category, ...). The command is read as
-   * the GPU turn reads it, after the build is split off.
+   * make the run exclusive anyway (outside the share language, an exclusive category, --after, ...). The command is
+   * read as the GPU turn reads it, after the build is split off.
    */
-  forcedExclusiveRefusal(command: string, context: BaseClientContext): string | undefined {
+  forcedExclusiveRefusal(command: string, context: BaseClientContext, after = 0): string | undefined {
     const plain = { name: "gpu", forcedExclusive: false };
-    const test = this.splitBeforeTurn(command, plain, context)?.after ?? command;
+    const split = this.splitBeforeTurn(command, plain, context);
+    const test = split?.after ?? command;
     const share = this.classify(test, plain, context).share;
-    const judged =
-      share === "shared" || (share === undefined && this.plugins.some((p) => typeof p.checkShare === "function"));
+    // With --after (and no build split that waits for it) a plain run is exclusive without checkShare: nothing to judge
+    const asked =
+      split === undefined && after > 0 ? false : this.plugins.some((p) => typeof p.checkShare === "function");
+    const judged = share === "shared" || (share === undefined && asked);
     return judged
       ? "The queue decides the share of this command: queue it with --gpu. A run that needs the GPU alone on " +
           "purpose (a timing measurement, a profiler) adds --exclusive-reason <word>, for example " +

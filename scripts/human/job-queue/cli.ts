@@ -304,6 +304,10 @@ export function parseArgs(argv: string[]): Options {
         if (!/^[a-z0-9_-]{1,40}$/.test(word)) {
           usageError("--exclusive-reason needs one word of 1 to 40 characters from a-z, 0-9, _ and -.");
         }
+        if (word.includes("shared")) {
+          // The queue drops an exclusive reason that contains "shared", so the word would be lost without a trace
+          usageError('--exclusive-reason cannot contain "shared"; choose another word.');
+        }
         options.exclusiveReason = word;
         break;
       }
