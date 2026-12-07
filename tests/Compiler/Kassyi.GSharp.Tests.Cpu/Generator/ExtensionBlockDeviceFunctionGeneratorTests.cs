@@ -55,6 +55,64 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         return matches[0].SourceText.ToString();
     }
 
+    // The managed copy reports each array element that a kernel reads to the race entries: data[1] is written
+    // __gsharp_race_load(in data[1], <site>). The tests of the call writer check the call as the writer wrote it, around
+    // that wrapper, so it is taken off again here
+    private static string WithoutRaceLoads(string source)
+    {
+        const string Prefix = "global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ";
+        var text = source;
+        int start;
+        while ((start = text.IndexOf(Prefix, StringComparison.Ordinal)) >= 0)
+        {
+            var open = start + Prefix.Length;
+            var depth = 1;
+            var comma = -1;
+            var end = open;
+            for (; end < text.Length && depth > 0; end++)
+            {
+                switch (text[end])
+                {
+                    case '(' or '[':
+                        depth++;
+                        break;
+                    case ')' or ']':
+                        depth--;
+                        break;
+                    case ',' when depth == 1 && comma < 0:
+                        comma = end;
+                        break;
+                }
+            }
+
+            Assert.True(depth == 0 && comma > 0, "A race load that ends: " + text);
+            text = string.Concat(text.AsSpan(0, start), text.AsSpan(open, comma - open), text.AsSpan(end));
+        }
+
+        return text;
+    }
+
+    // Each call of a block member in the user's code as ExtensionBlockCalls writes it (the call as the generator gives the
+    // arguments to it), one per line; the generated managed copy may route the call to a generated callee instead
+    private static string BuildBlockCalls(string testCase)
+    {
+        var compilation = CreateCompilation(testCase);
+        var tree = compilation.SyntaxTrees.Single();
+        var model = compilation.GetSemanticModel(tree);
+        var written = new List<string>();
+        foreach (var call in tree.GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>())
+        {
+            if (ExtensionBlockCalls.IsBlockCall(call, model, out var method))
+            {
+                var name = ((MemberAccessExpressionSyntax)call.Expression).Name;
+                written.Add(ExtensionBlockCalls.BuildCall(call, method, call.ArgumentList.Arguments, name, model)
+                    .NormalizeWhitespace().ToString());
+            }
+        }
+
+        return string.Join("\n", written);
+    }
+
     private static string GetErrors(Compilation output) => string.Join(Environment.NewLine,
         output.GetDiagnostics()
             .Where(static d => d.Severity == DiagnosticSeverity.Error)
@@ -120,7 +178,7 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
     {
         var (result, _, _) = Run("ExtensionBlockDeviceFunctions", "Cpu");
 
-        var kernel = GetSource(result, "ExtensionBlockCase__Kern.g.cs");
+        var kernel = WithoutRaceLoads(GetSource(result, "ExtensionBlockCase__Kern.g.cs"));
 
         Assert.Contains("global::ExtensionBlockCase.Ext.Twice(data[1])", kernel, StringComparison.Ordinal);
         Assert.Contains("global::ExtensionBlockCase.Ext.Twice((short)data[1])", kernel, StringComparison.Ordinal);
@@ -135,7 +193,7 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
     {
         var (result, _, _) = Run("ExtensionBlockDeviceFunctions", "Cpu");
 
-        var kernel = GetSource(result, "ExtensionBlockCase__Kern.g.cs");
+        var kernel = WithoutRaceLoads(GetSource(result, "ExtensionBlockCase__Kern.g.cs"));
 
         Assert.Contains("global::ExtensionBlockCase.Ext.Rescale((long)(data[1]))", kernel, StringComparison.Ordinal);
     }
@@ -241,7 +299,7 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
 
         Assert.Null(result.Exception);
         Assert.Contains("global::ExtensionBlockCase.Ext.Twice(data[1])",
-            GetSource(result, "ExtensionBlockImportCase__ImportKernels.g.cs"), StringComparison.Ordinal);
+            WithoutRaceLoads(GetSource(result, "ExtensionBlockImportCase__ImportKernels.g.cs")), StringComparison.Ordinal);
         Assert.True(GetErrors(output).Length == 0, GetErrors(output));
     }
 
@@ -510,7 +568,7 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         Assert.Null(result.Exception);
         Assert.DoesNotContain(diagnostics, static d => d.Id == "GSH0048");
         Assert.Contains("global::ExtensionBlockArgumentsCase.Ext.Add3(data[1], (long)(data[2]))",
-            GetSource(result, "ExtensionBlockArgumentsCase__Kern.g.cs"), StringComparison.Ordinal);
+            WithoutRaceLoads(GetSource(result, "ExtensionBlockArgumentsCase__Kern.g.cs")), StringComparison.Ordinal);
         Assert.True(GetErrors(output).Length == 0, GetErrors(output));
     }
 
@@ -522,7 +580,7 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         var (result, _, _) = Run("ExtensionBlockCallArguments", "Cpu");
 
         Assert.Contains("global::ExtensionBlockArgumentsCase.Ext.Skip(data[1], y: (int)(5), line: ",
-            GetSource(result, "ExtensionBlockArgumentsCase__Kern.g.cs"), StringComparison.Ordinal);
+            WithoutRaceLoads(GetSource(result, "ExtensionBlockArgumentsCase__Kern.g.cs")), StringComparison.Ordinal);
     }
 
     // Each default is the exact C# literal of its value: NaN and the infinities by name, the sign of a zero, a character
@@ -566,12 +624,23 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
     {
         var (result, output, _) = Run("ExtensionBlockInVariables", "Cpu");
         var kernel = GetSource(result, "ExtensionBlockInCase__Kern.g.cs");
+        var written = BuildBlockCalls("ExtensionBlockInVariables");
 
-        Assert.Contains("Ext.Pick(in data[i])", kernel, StringComparison.Ordinal);
-        Assert.Contains("Ext.Pick(in p.X)", kernel, StringComparison.Ordinal);
-        Assert.Contains("Ext.Pick(in h.Inner.X)", kernel, StringComparison.Ordinal);
-        Assert.Contains("Ext.Pick(global::ExtensionBlockInCase.Kern.GetPoint().X)", kernel, StringComparison.Ordinal);
-        Assert.Contains("Ext.Pick(h.Prop.X)", kernel, StringComparison.Ordinal);
+        // The call as the writer gives it
+        Assert.Contains("Ext.Pick(in data[i])", written, StringComparison.Ordinal);
+        Assert.Contains("Ext.Pick(in p.X)", written, StringComparison.Ordinal);
+        Assert.Contains("Ext.Pick(in h.Inner.X)", written, StringComparison.Ordinal);
+        Assert.Contains("Ext.Pick(GetPoint().X)", written, StringComparison.Ordinal);
+        Assert.Contains("Ext.Pick(h.Prop.X)", written, StringComparison.Ordinal);
+        // Pick reads its in parameter, which the managed path reports to the race entries: its managed version has a name
+        // of its own, so the managed copy calls it with the arguments as they are, by reference where they are variables
+        Assert.DoesNotContain("int.Pick(", kernel, StringComparison.Ordinal);
+        const string Managed = "Ext.__gsharp_managed_ExtensionBlockInCase__Ext__Pick(";
+        Assert.Contains(Managed + "data[i])", kernel, StringComparison.Ordinal);
+        Assert.Contains(Managed + "p.X)", kernel, StringComparison.Ordinal);
+        Assert.Contains(Managed + "global::ExtensionBlockInCase.Kern.GetPoint().X)", kernel, StringComparison.Ordinal);
+        Assert.Contains(Managed + "h.Prop.X)", kernel, StringComparison.Ordinal);
+        Assert.Contains(Managed + "h.Inner.X)", kernel, StringComparison.Ordinal);
         Assert.True(GetErrors(output).Length == 0, GetErrors(output));
     }
 
@@ -587,15 +656,24 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         var (result, output, _) = RunCompilation(compilation, "Cpu");
         var kernel = GetSource(result, "ExtensionBlockOutCase__Kern.g.cs");
 
+        var written = BuildBlockCalls("ExtensionBlockOutVariables");
+
         Assert.Empty(run.Analyzer.Where(static d => d.Id == "GSH0003"));
-        Assert.Contains("Ext.Split(out long x) + x", kernel, StringComparison.Ordinal);
-        Assert.Contains("Ext.Split(out long _);", kernel, StringComparison.Ordinal);
-        Assert.Contains("Ext.Split(out long y) + y", kernel, StringComparison.Ordinal);
+        // The call as the writer gives it: the declared type of the block's parameter
+        Assert.Contains("Ext.Split(out long x)", written, StringComparison.Ordinal);
+        Assert.Contains("Ext.Split(out long _)", written, StringComparison.Ordinal);
+        Assert.Contains("Ext.Split(out long y)", written, StringComparison.Ordinal);
         // A variable that another argument declares keeps its own form; the one of the block's call is typed
-        Assert.Contains("Kern.Helper(out var h), out long z)", kernel, StringComparison.Ordinal);
-        Assert.Contains("Kern.Helper(out var g), out long _)", kernel, StringComparison.Ordinal);
-        Assert.Contains("Kern.Helper(out var k) + k, out long m)", kernel, StringComparison.Ordinal);
-        Assert.Contains("Ext.Chain(out long c, (long)(9)) + c", kernel, StringComparison.Ordinal);
+        Assert.Contains("Helper(out var h), out long z)", written, StringComparison.Ordinal);
+        Assert.Contains("Helper(out var g), out long _)", written, StringComparison.Ordinal);
+        Assert.Contains("Helper(out var k) + k, out long m)", written, StringComparison.Ordinal);
+        Assert.Contains("Ext.Chain(out long c, (long)(9))", written, StringComparison.Ordinal);
+        // Every member writes its out parameter, which the managed path reports to the race entries: the managed copy calls
+        // the managed version, whose name is its own (one per overload), so the declaration binds it as it is
+        const string Managed = "Ext.__gsharp_managed_ExtensionBlockOutCase__Ext__";
+        Assert.Contains(Managed + "Split_o0(out var x) + x", kernel, StringComparison.Ordinal);
+        Assert.Contains(Managed + "Split_o0(out _)", kernel, StringComparison.Ordinal);
+        Assert.Contains(Managed + "Chain_o0(out var c, 9) + c", kernel, StringComparison.Ordinal);
         Assert.True(GetErrors(output).Length == 0, GetErrors(output));
     }
 
@@ -695,11 +773,25 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         Assert.DoesNotContain(run.Analyzer, static d => d.Id == "GSH0003" &&
             d.GetMessage(System.Globalization.CultureInfo.InvariantCulture)
                 .Contains("extension block member", StringComparison.Ordinal));
-        Assert.Contains("Ext.PickI(in f[1])", sources, StringComparison.Ordinal);
-        Assert.Contains("Ext.PickI(in *p)", sources, StringComparison.Ordinal);
-        Assert.Contains("Ext.PickI(in p[0])", sources, StringComparison.Ordinal);
-        Assert.Contains("Ext.PickI(in fx.B[1])", sources, StringComparison.Ordinal);
-        Assert.Contains("Ext.PickI(in __gsharp_ctx.v)", sources, StringComparison.Ordinal);
+        // The call as the writer gives it
+        var written = BuildBlockCalls("ExtensionBlockInForms");
+        Assert.Contains("Ext.PickI(in f[1])", written, StringComparison.Ordinal);
+        Assert.Contains("Ext.PickI(in *p)", written, StringComparison.Ordinal);
+        Assert.Contains("Ext.PickI(in p[0])", written, StringComparison.Ordinal);
+        Assert.Contains("Ext.PickI(in fx.B[1])", written, StringComparison.Ordinal);
+        Assert.Contains("Ext.PickI(in v)", written, StringComparison.Ordinal);
+        Assert.Contains("Ext.PickI(in p.X)", written, StringComparison.Ordinal);
+        Assert.Contains("Ext.PickH(in this)", written, StringComparison.Ordinal);
+        // PickI and PickH read their in parameter, which the managed path reports to the race entries: the managed copy
+        // calls their managed versions, which have names of their own, with the arguments as they are (the local that the
+        // state machine keeps is a field of its context)
+        const string Managed = "Ext.__gsharp_managed_ExtensionBlockInFormsCase__Ext__";
+        Assert.Contains(Managed + "PickI_o0(f[1])", sources, StringComparison.Ordinal);
+        Assert.Contains(Managed + "PickI_o0(*p)", sources, StringComparison.Ordinal);
+        Assert.Contains(Managed + "PickI_o0(p[0])", sources, StringComparison.Ordinal);
+        Assert.Contains(Managed + "PickI_o0(fx.B[1])", sources, StringComparison.Ordinal);
+        Assert.Contains(Managed + "PickI_o0(__gsharp_ctx.v)", sources, StringComparison.Ordinal);
+        Assert.Contains(Managed + "PickH_o0(this)", sources, StringComparison.Ordinal);
         Assert.True(GetErrors(output).Length == 0, GetErrors(output));
     }
 
