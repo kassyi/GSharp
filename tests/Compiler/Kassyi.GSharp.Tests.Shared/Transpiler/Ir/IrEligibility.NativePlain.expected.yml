@@ -10,8 +10,8 @@
 #   occurrences:  every node the C++ writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 4727
-  DeviceFunction: 1415
+  Kernel: 4728
+  DeviceFunction: 1416
   SuspendingDeviceFunction: 468
   Iterator: 121
 reasons:
@@ -23,7 +23,7 @@ reasons:
   RemovedCall: 3
   Macro: 6
   SharedMemoryLocal: 27
-  UnsupportedForm: 1010
+  UnsupportedForm: 1011
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 21}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 19}
@@ -67,7 +67,7 @@ split:
   - {key: "WarpShuffle", count: 1}
 firstHit:
   - {key: "NativePlain:IrBinary/-", count: 345}
-  - {key: "NativePlain:IrAssignment/-", count: 193}
+  - {key: "NativePlain:IrAssignment/-", count: 194}
   - {key: "NativePlain:IrCompoundAssignment/-", count: 112}
   - {key: "NativePlain:IrCall/DeviceFunction", count: 46}
   - {key: "NativePlain:IrConversion/Transparent", count: 37}
@@ -100,8 +100,8 @@ firstHit:
   - {key: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
 occurrences:
   - {key: "NativePlain:IrBinary/-", count: 1286}
-  - {key: "NativePlain:IrFieldReference/-", count: 632}
-  - {key: "NativePlain:IrAssignment/-", count: 553}
+  - {key: "NativePlain:IrFieldReference/-", count: 633}
+  - {key: "NativePlain:IrAssignment/-", count: 554}
   - {key: "NativePlain:IrVariableReference/Ref", count: 484}
   - {key: "NativePlain:IrElementReference/NullChecked", count: 370}
   - {key: "NativePlain:IrConversion/Transparent", count: 343}
@@ -111,7 +111,7 @@ occurrences:
   - {key: "NativePlain:IrConditional/-", count: 97}
   - {key: "NativePlain:IrPropertyReference/Other", count: 84}
   - {key: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 81}
-  - {key: "NativePlain:IrVariableReference/This", count: 78}
+  - {key: "NativePlain:IrVariableReference/This", count: 79}
   - {key: "NativePlain:IrElementReference/None", count: 69}
   - {key: "NativePlain:IrIncrement/-", count: 58}
   - {key: "NativePlain:IrConversion/Cast", count: 53}
