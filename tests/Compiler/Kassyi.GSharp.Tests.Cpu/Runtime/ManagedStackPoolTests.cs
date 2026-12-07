@@ -21,7 +21,6 @@ namespace Kassyi.GSharp.Tests.Cpu.Runtime;
 public partial class ManagedStackPoolTests
 {
     private const string BarrierPlace = "Probe.cs(1,1)";
-    private const string GridPlace = "Probe.cs(2,1)";
 
     private static readonly TimeSpan s_joinTimeout = TimeSpan.FromSeconds(60);
 

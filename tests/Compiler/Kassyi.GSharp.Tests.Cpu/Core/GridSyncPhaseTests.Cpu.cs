@@ -224,5 +224,21 @@ public partial class GridSyncPhaseTests
 
         Assert.Equal([1, 1, 1, 0, 1, 1, 1, 0], a);
     }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ManagedStack_EveryBlockSplit_NamesTheLowestBlock()
+    {
+        var a = new int[16];
+
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            Run(true, () => BarrierSplitKernels.LaunchBothBlocksSplitKernel(a, gridDimX: 4, blockDimX: 4)));
+
+        Assert.Equal(
+            SplitMessage("BothBlocksSplitKernel", "(0,0,0)", "(0,0,0)", "(127,33)", "(1,0,0)", "(128,9)"),
+            exception.Message
+        );
+        Assert.All(a, static value => Assert.Equal(0, value));
+    }
 #endif
 }

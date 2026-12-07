@@ -118,4 +118,14 @@ public static partial class BarrierSplitKernels
         Gpu.SyncThreads();
         a[gid] = 20;
     }
+
+    // Every block is split, so each of them could be reported: the report names the lowest block
+    [GpuKernel(Cooperative = true)]
+    public static void BothBlocksSplitKernel(int[] a)
+    {
+        int gid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (ThreadIndex.X == 0) Gpu.SyncThreads();
+        Gpu.SyncGrid();
+        a[gid] = 1;
+    }
 }

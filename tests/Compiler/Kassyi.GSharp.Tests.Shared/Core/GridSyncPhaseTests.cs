@@ -131,7 +131,6 @@ public partial class GridSyncPhaseTests : TranspilerTestBase
         }
     }
 
-    // The managed path exists only on the CPU dialects
     // Each block is uniform (block 0 waits at a block barrier before the grid sync, the others do not): valid on the GPU,
     // so every path completes
     [SkippableTheory]
@@ -157,11 +156,47 @@ public partial class GridSyncPhaseTests : TranspilerTestBase
     {
         var a = new int[8];
 
-        Run(forceManaged, () => BarrierSplitKernels.LaunchBarrierAfterGridSyncWithFinishedLaneKernel(a, gridDimX: 2, blockDimX: 4));
+        // A stale grid-sync mark of the finished lane would make the scheduler wait for it forever: the managed launch
+        // runs on its own thread and the test fails when it does not end
+        void Launch() => Run(forceManaged, () => BarrierSplitKernels.LaunchBarrierAfterGridSyncWithFinishedLaneKernel(a, gridDimX: 2, blockDimX: 4));
+        if (forceManaged)
+        {
+            RunWithin(TimeSpan.FromSeconds(60), Launch);
+        }
+        else
+        {
+            Launch();
+        }
 
         Assert.Equal([20, 20, 20, 10, 20, 20, 20, 10], a);
     }
 
+    private static void RunWithin(TimeSpan limit, Action action)
+    {
+        Exception? error = null;
+        var thread = new System.Threading.Thread(() =>
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception ex)
+            {
+                error = ex;
+            }
+        })
+        {
+            IsBackground = true
+        };
+        thread.Start();
+        Assert.True(thread.Join(limit), "The launch did not end within the limit");
+        if (error is not null)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error).Throw();
+        }
+    }
+
+    // The managed path exists only on the CPU dialects
     private void Run(bool forceManaged, Action launch)
     {
         Skip.If(forceManaged && IsCudaDialect, "The managed execution path exists only on the CPU dialects.");

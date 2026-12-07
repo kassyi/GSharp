@@ -1,6 +1,8 @@
 #nullable enable
 using System;
 using System.Globalization;
+using System.Runtime.ExceptionServices;
+using System.Threading;
 using Kassyi.GSharp.Core;
 using Kassyi.GSharp.Runtime;
 using Kassyi.GSharp.Runtime.Aot;
@@ -261,6 +263,31 @@ public class ManagedStackCooperativeTests
         return written;
     }
 
+    private static void RunWithin(TimeSpan limit, Action action)
+    {
+        Exception? error = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception ex)
+            {
+                error = ex;
+            }
+        })
+        {
+            IsBackground = true
+        };
+        thread.Start();
+        Assert.True(thread.Join(limit), "The launch did not end within the limit");
+        if (error is not null)
+        {
+            ExceptionDispatchInfo.Capture(error).Throw();
+        }
+    }
+
     private static int[] RunMixed(string kernel, uint gridX, uint blockX, Func<bool> waitsAtBarrier, int[]? written = null)
     {
         written ??= new int[gridX * blockX];
@@ -420,7 +447,10 @@ public class ManagedStackCooperativeTests
     [Scenario(TestScenario.Boundary)]
     public void CooperativeLaunch_BlockBarrierAfterGridSyncWithFinishedThread_CompletesWithoutAStaleGridSyncMark()
     {
-        var written = RunCooperative("Test.AfterGridSync", 2, 1, 4, 1, (tid, a) =>
+        // A stale grid-sync mark of the finished thread would make the scheduler wait for it forever: the launch runs on
+        // its own thread and the test fails when it does not end
+        int[]? written = null;
+        RunWithin(TimeSpan.FromSeconds(60), () => written = RunCooperative("Test.AfterGridSync", 2, 1, 4, 1, (tid, a) =>
         {
             a[tid] = 10;
             ManagedGpuContext.__gsharp_stack_grid_barrier(GridPlace);
@@ -431,8 +461,9 @@ public class ManagedStackCooperativeTests
 
             ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
             a[tid] = 20;
-        });
+        }));
 
+        Assert.NotNull(written);
         Assert.Equal([20, 20, 20, 10, 20, 20, 20, 10], written);
     }
 
