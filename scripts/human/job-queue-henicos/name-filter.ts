@@ -120,6 +120,8 @@ export const runListJob: ListRunner = (listCommand, context) =>
       answered = true;
       clearTimeout(timer);
       process.removeListener("exit", killOnExit);
+      // A process that outlived the command and still holds its output must not keep this client alive
+      child.stdout.destroy();
       resolve({ exitCode, ended, output: Buffer.concat(chunks).toString("utf8") });
     };
     child.on("error", () => end(null, "spawn-error"));

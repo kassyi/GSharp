@@ -312,11 +312,12 @@ since: MSBuild copies a build from `obj` to `bin` and keeps the compile time, so
 that lands during the list; a custom assembly name is not in that snapshot either) is exclusive;
 otherwise the SHA-256 of each is the fingerprint, and the `stillValid` of the answer hashes them again, so a rebuild
 while the turn waited sends it back as exclusive. The list runner and the files are parameters of `nameFilterShare`, so
-the self-test never starts a real `dotnet test` and stays offline. The list run has 170 s, and they count the run alone (no wait for a slot). It answers 500 ms after the command has
-exited, so a build server or node that inherited its output does not hold the answer back; its environment sets
-`MSBUILDDISABLENODEREUSE=1` and `DOTNET_CLI_USE_MSBUILD_SERVER=0`. Its process tree is killed (`ProcessTable.killTree`)
-on a time out and when the client process exits (normally, by Ctrl+C or by a signal the client handles), and a command whose every test step is a `--list-tests` takes the normal memory budget, not
-the stress one. For a command `nameFilterCheck` reads, the henicos `classify` has no opinion on the share, so only
+the self-test never starts a real `dotnet test` and stays offline. The client runs the list command itself, without a
+slot of the queue, and gives it 170 s. It answers 500 ms after the command has exited, so a build server or node that
+inherited its output does not hold the answer back; its environment sets `MSBUILDDISABLENODEREUSE=1` and
+`DOTNET_CLI_USE_MSBUILD_SERVER=0`. Its process tree is killed (`ProcessTable.killTree`) on a time out and when the
+client process exits (normally, or by a signal the client handles). A command whose every test step is a
+`--list-tests` takes the normal memory budget, not the stress one. For a command `nameFilterCheck` reads, the henicos `classify` has no opinion on the share, so only
 `checkShare` judges it.
 
 ## Job records
