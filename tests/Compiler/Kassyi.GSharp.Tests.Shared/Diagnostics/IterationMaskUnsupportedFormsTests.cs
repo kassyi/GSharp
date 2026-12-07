@@ -58,7 +58,7 @@ public class IterationMaskUnsupportedFormsTests
     }
 
     // A loop in a getter that reads the mask has no plan of its own (a struct member is not planned): the form is
-    // rejected, on every dialect, instead of reading the lanes of other iterations (#2449). Line 23: the call
+    // rejected, on every dialect, instead of reading the lanes of other iterations (#2449). Line 24: the call
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -71,7 +71,7 @@ public class IterationMaskUnsupportedFormsTests
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
 
         Assert.Equal(
-            ["(23,24): GSH0062"],
+            ["(24,24): GSH0062"],
             KernelDiagnostics.FindStatedFailures(run).Select(static f => f.Failure).ToArray());
     }
 }
