@@ -54,29 +54,33 @@ template <class T> __device__ __host__ inline T* __gsharp_temp_mutable_address(T
 // nvcc reads a copy-constructed one with the struct's alignment when the source is const (CUDA error 716); memcpy reads
 // it with the alignment the source really has, which a struct member of a packed struct passes on to the reference.
 // The bytes go to an aligned buffer first: a struct with a const member ([GpuReadOnly]) has no default constructor, so
-// the T is copy-constructed from the buffer (aligned reads), and the buffer is copied over it again so that its padding
-// bytes are the source's too (the store back compares every byte).
+// the T is copy-constructed from the buffer (aligned reads). Its padding bytes are not determined; a copy that is stored
+// back is __gsharp_unaligned_store_guard instead.
 template <class T> __device__ __host__ inline T __gsharp_unaligned_copy(const T& source) {
 alignas(T) unsigned char bytes[sizeof(T)];
 memcpy(bytes, &source, sizeof(T));
-T copy(*reinterpret_cast<const T*>(bytes));
-memcpy((void*)&copy, bytes, sizeof(T));
-return copy;
+return T(*reinterpret_cast<const T*>(bytes));
 }
-// Stores back the bytes of value that differ from snapshot (the copy as it was taken) into target: the bytes the call
+// A copy of such a struct that is stored back: the bytes of target as they were (before) and the copy the call writes
+// (after, reached through __gsharp_value()), both filled by memcpy and never by a copy of a T, which may leave the padding
+// bytes undetermined. The store writes into target the bytes of after that differ from before: the bytes the call
 // changed, and no other. C# writes only the fields a call assigns, so a field that another thread writes meanwhile is
 // left to it. The store runs at the latest when the guard is destroyed, so a failed check that throws on a CPU path
-// (__gsharp_step_abort) still leaves the changes made before it, as C# does.
+// (__gsharp_step_abort) still leaves the changes made before it, as C# does. A copy of the guard copies the arrays byte
+// by byte, so it holds the same bytes.
 template <class T> struct __gsharp_unaligned_store_guard {
 unsigned char* target;
-const T* snapshot;
-const T* value;
+alignas(T) unsigned char before[sizeof(T)];
+alignas(T) unsigned char after[sizeof(T)];
+__device__ __host__ inline __gsharp_unaligned_store_guard(void* location) : target(static_cast<unsigned char*>(location)) {
+memcpy(before, location, sizeof(T));
+memcpy(after, before, sizeof(T));
+}
+__device__ __host__ inline T& __gsharp_value() { return *reinterpret_cast<T*>(after); }
 __device__ __host__ inline void __gsharp_store() {
 if (target == nullptr) {
 return;
 }
-const unsigned char* before = reinterpret_cast<const unsigned char*>(snapshot);
-const unsigned char* after = reinterpret_cast<const unsigned char*>(value);
 for (unsigned int i = 0; i < sizeof(T); ++i) {
 if (after[i] != before[i]) {
 target[i] = after[i];
@@ -87,10 +91,10 @@ target = nullptr;
 __device__ __host__ inline ~__gsharp_unaligned_store_guard() { __gsharp_store(); }
 };
 
+// T is taken from the location itself, which is not read as a T
 template <class T>
-__device__ __host__ inline __gsharp_unaligned_store_guard<T> __gsharp_unaligned_store_back(void* target, const T& snapshot,
-const T& value) {
-return __gsharp_unaligned_store_guard<T>{static_cast<unsigned char*>(target), &snapshot, &value};
+__device__ __host__ inline __gsharp_unaligned_store_guard<T> __gsharp_unaligned_store_back(void* target, const T&) {
+return __gsharp_unaligned_store_guard<T>(target);
 }
 
 // T as a single name, so that __gsharp_type<unsigned char>() and __gsharp_type<int*>() are valid functional casts

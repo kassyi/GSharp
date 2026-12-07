@@ -234,11 +234,10 @@ __gsharp_switch_1_state_0:
 {
 ([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 982900834u);
-auto __gsharp_seq_1 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
-auto __gsharp_seq_2 = __gsharp_unaligned_copy(__gsharp_seq_1);
-auto __gsharp_seq_3 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_0.__gsharp_mb_Inner,__gsharp_seq_1,__gsharp_seq_2);
+auto __gsharp_seq_1 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_0.__gsharp_mb_Inner,__gsharp_seq_0.__gsharp_mb_Inner);
+auto&& __gsharp_seq_2 = __gsharp_seq_1.__gsharp_value();
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__RaceInner__SlowBump(&__gsharp_seq_2);
-__gsharp_seq_3.__gsharp_store();
+__gsharp_seq_1.__gsharp_store();
 }());
 break;
 }
@@ -246,13 +245,12 @@ case 1:
 __gsharp_switch_1_state_1:
 {
 ([&]() {
-auto&& __gsharp_seq_4 = __gsharp_array_at(__gsharp_id_0_d, 0, 107435314u);
-int __gsharp_seq_5 = 30;
-auto __gsharp_seq_6 = __gsharp_unaligned_copy(__gsharp_seq_4.__gsharp_mb_Inner);
-auto __gsharp_seq_7 = __gsharp_unaligned_copy(__gsharp_seq_6);
-auto __gsharp_seq_8 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_4.__gsharp_mb_Inner,__gsharp_seq_6,__gsharp_seq_7);
-__gsharp_seq_7.__gsharp_mb_SlowScaled(__gsharp_seq_5);
-__gsharp_seq_8.__gsharp_store();
+auto&& __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_0_d, 0, 107435314u);
+int __gsharp_seq_4 = 30;
+auto __gsharp_seq_5 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_3.__gsharp_mb_Inner,__gsharp_seq_3.__gsharp_mb_Inner);
+auto&& __gsharp_seq_6 = __gsharp_seq_5.__gsharp_value();
+__gsharp_seq_6.__gsharp_mb_SlowScaled(__gsharp_seq_4);
+__gsharp_seq_5.__gsharp_store();
 }());
 break;
 }
@@ -260,13 +258,12 @@ default:
 __gsharp_switch_1_state_default:
 {
 __gsharp_array_at(__gsharp_id_1_r, 0, 1714872890u)=([&]() {
-auto&& __gsharp_seq_9 = __gsharp_array_at(__gsharp_id_0_d, 0, 878474812u);
-auto __gsharp_seq_10 = __gsharp_unaligned_copy(__gsharp_seq_9.__gsharp_mb_Inner);
-auto __gsharp_seq_11 = __gsharp_unaligned_copy(__gsharp_seq_10);
-auto __gsharp_seq_12 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_9.__gsharp_mb_Inner,__gsharp_seq_10,__gsharp_seq_11);
-auto __gsharp_seq_13 = __gsharp_seq_11.__gsharp_mb_SlowCounted();
-__gsharp_seq_12.__gsharp_store();
-return __gsharp_seq_13;
+auto&& __gsharp_seq_7 = __gsharp_array_at(__gsharp_id_0_d, 0, 878474812u);
+auto __gsharp_seq_8 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_7.__gsharp_mb_Inner,__gsharp_seq_7.__gsharp_mb_Inner);
+auto&& __gsharp_seq_9 = __gsharp_seq_8.__gsharp_value();
+auto __gsharp_seq_10 = __gsharp_seq_9.__gsharp_mb_SlowCounted();
+__gsharp_seq_8.__gsharp_store();
+return __gsharp_seq_10;
 }());
 break;
 }
@@ -285,13 +282,12 @@ __gsharp_array_at(__gsharp_id_0_d, 0, 1551244934u).__gsharp_mb_Inner.__gsharp_mb
 else
 {
 ([&]() {
-auto&& __gsharp_seq_14 = __gsharp_array_at(__gsharp_id_0_d, 0, 1442425206u);
-int __gsharp_seq_15 = 5;
-auto __gsharp_seq_16 = __gsharp_unaligned_copy(__gsharp_seq_14.__gsharp_mb_Inner);
-auto __gsharp_seq_17 = __gsharp_unaligned_copy(__gsharp_seq_16);
-auto __gsharp_seq_18 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_14.__gsharp_mb_Inner,__gsharp_seq_16,__gsharp_seq_17);
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__RaceInner__SetY(&__gsharp_seq_17,__gsharp_seq_15);
-__gsharp_seq_18.__gsharp_store();
+auto&& __gsharp_seq_11 = __gsharp_array_at(__gsharp_id_0_d, 0, 1442425206u);
+int __gsharp_seq_12 = 5;
+auto __gsharp_seq_13 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_11.__gsharp_mb_Inner,__gsharp_seq_11.__gsharp_mb_Inner);
+auto&& __gsharp_seq_14 = __gsharp_seq_13.__gsharp_value();
+__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__RaceInner__SetY(&__gsharp_seq_14,__gsharp_seq_12);
+__gsharp_seq_13.__gsharp_store();
 }());
 }
 __gsharp_array_at(__gsharp_id_2_t, 2, 132067136u)=(long long)__gsharp_clock64();
