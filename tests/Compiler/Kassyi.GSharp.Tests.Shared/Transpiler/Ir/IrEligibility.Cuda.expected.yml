@@ -14,8 +14,8 @@
 #   nativeOnly:   the methods that take the IR route of NativePlain and not of Cuda, and why not (what Cuda
 #                 does with them): the reason, or NotInPopulation and the emission kind
 kinds:
-  Kernel: 5022
-  DeviceFunction: 1694
+  Kernel: 5057
+  DeviceFunction: 1695
   SuspendingDeviceFunction: 563
   Iterator: 126
 reasons:
@@ -27,7 +27,7 @@ reasons:
   RemovedCall: 3
   Macro: 13
   SharedMemoryLocal: 24
-  UnsupportedForm: 1661
+  UnsupportedForm: 1662
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 50}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 25}
@@ -80,7 +80,7 @@ opaque:
 split:
 firstHit:
   - {key: "Cuda:IrBinary/-", count: 462}
-  - {key: "Cuda:IrAssignment/-", count: 282}
+  - {key: "Cuda:IrAssignment/-", count: 283}
   - {key: "Cuda:IrCall/DialectIntrinsic", count: 194}
   - {key: "Cuda:IrCompoundAssignment/-", count: 124}
   - {key: "Cuda:IrStructCreation/-", count: 111}
@@ -116,9 +116,9 @@ firstHit:
 occurrences:
   - {key: "Cuda:IrBinary/-", count: 2658}
   - {key: "Cuda:IrFieldReference/-", count: 1017}
-  - {key: "Cuda:IrAssignment/-", count: 858}
+  - {key: "Cuda:IrAssignment/-", count: 859}
   - {key: "Cuda:IrConversion/Transparent", count: 658}
-  - {key: "Cuda:IrVariableReference/Ref", count: 590}
+  - {key: "Cuda:IrVariableReference/Ref", count: 591}
   - {key: "Cuda:IrElementReference/NullChecked", count: 513}
   - {key: "Cuda:IrCall/DialectIntrinsic", count: 450}
   - {key: "Cuda:IrCall/DeviceFunction", count: 431}
