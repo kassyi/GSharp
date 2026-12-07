@@ -433,7 +433,86 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 
 ## C# 10 to 12
 
-Not listed yet.
+The compiler accepts `record struct`, `with`, lambdas with natural types, `required` members and the other forms below as C# defines them. A form that is listed as not supported yet is reported by the compiler and tracked by the issue named in the row.
+
+| Feature | C# | Status |
+| :--- | :--- | :--- |
+| Positional `record struct`: construction, `with`, property read and `+=` | 10 | Supported |
+| `readonly record struct`: construction and `with` | 10 | Supported |
+| Non-positional `record struct` with an `init` property and an object initializer | 10 | Supported |
+| Positional parameter matched by a field that the record declares | 10 | Supported |
+| `record struct` that declares `ToString` or `PrintMembers` (not called from device code) | 10 | Supported |
+| `record struct` `==`, `!=`, `Equals` and `GetHashCode` (also on a `readonly record struct`) | 10 | Not supported yet: [GSH0060](../03_bcl_api/diagnostics/GSH0060.md), [GSH0107](../03_bcl_api/diagnostics/GSH0107.md) (#900) |
+| `record struct` deconstruction (`var (a, b) = p;`, `p.Deconstruct(out ...)`) | 10 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298) |
+| `record class` | 10 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - a class instance is a managed heap object; device code has no heap |
+| `with` on a plain, readonly or nested struct | 10 | Supported |
+| `with` on an anonymous type | 10 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2516) |
+| `global using`, `global using static` and `global using` alias | 10 | Supported |
+| File-scoped namespace | 10 | Supported |
+| Parameterless struct constructor | 10 | Supported |
+| Field initializers in a struct | 10 | Supported |
+| Lambda natural type (`var f = (int x) => x * 2;`) | 10 | Supported |
+| Method group natural type and conversion (`var f = Twice;`, `Func<int, int> g = Twice;`) | 10 | Supported |
+| Attributes on a lambda, on its parameters and on its return value | 10 | Supported |
+| Explicit return type of a lambda (`long (int x) => ...`) | 10 | Supported |
+| Extended property pattern (`o is { In.A: > 3 }`) in `is`, in a `switch` statement and in a `switch` expression | 10 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2509) |
+| Constant interpolated string (`const string K = $"{A}cde";`) | 10 | Supported |
+| Custom interpolated string handler | 10 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2529) |
+| `[CallerArgumentExpression]` | 10 | Supported |
+| Deconstruction that assigns one variable and declares another (`(a, var b) = ...`) | 10 | Supported |
+| Variable declared by a deconstruction before `Gpu.SyncThreads()` and used after it | 10 | Broken: managed CPU build fails, no diagnostic (#967) |
+| `[AsyncMethodBuilder]` on a device function that the kernel calls without `await` | 10 | Broken: build fails with the stack barrier model, no diagnostic (#2573) |
+| `async` device function returning `Task<int>`, `await` | 10 | Not supported: [GSH0004](../03_bcl_api/diagnostics/GSH0004.md) - a kernel is not a resumable host task |
+| `#line (l, c)-(l, c) n "file"`, `#line hidden` and `#line default` in a device body | 10 | Supported |
+| Improved definite assignment | 10 | Not applicable: a compile-time analysis with no code change |
+| Raw string literal passed to a `string` parameter of a device function or used as a `const string` | 11 | Supported |
+| Newline inside an interpolation hole of a constant string | 11 | Supported |
+| Static method that implements a `static abstract` interface member, called by type name (`S.Make(v)`) | 11 | Supported |
+| `static abstract` or `static virtual` member, or operator, called through a type parameter (`T.Make(v)`) | 11 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) |
+| Generic device function constrained to `INumber<T>` | 11 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) |
+| Generic math members of primitives (`int.Abs`, `int.Clamp`, `uint.PopCount`, `uint.RotateLeft`, ...) | 11 | Not supported yet: [GSH0109](../03_bcl_api/diagnostics/GSH0109.md) (#2523) |
+| List pattern and slice pattern in `is` (on a local array, a `Span<int>`, a kernel array parameter or a `string` parameter) | 11 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2509) |
+| List pattern in a `switch` expression or a `switch` statement | 11 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2509) |
+| `required` members (property and field) with an object initializer | 11 | Supported |
+| Constant string pattern on a `ReadOnlySpan<char>` (`s is "abc"`, `case "abc"`) | 11 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2510) |
+| Auto-default struct (a constructor that leaves fields unassigned) | 11 | Supported |
+| `operator checked +` and the other checked user-defined operators | 11 | Not supported yet: [GSH0060](../03_bcl_api/diagnostics/GSH0060.md) (#900) |
+| `checked(a + b)` and `checked { }` | 1, 11 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#723) |
+| UTF-8 string literal (`"abc"u8`) | 11 | Broken: build fails, no diagnostic (#2499) |
+| `>>>` and `>>>=` on integer types | 11 | Supported |
+| User-defined `operator >>>` and `operator <<(S, S)` with a struct count | 11 | Not supported yet: [GSH0060](../03_bcl_api/diagnostics/GSH0060.md) (#900) |
+| Ref field of a ref struct (also `ref readonly`) | 11 | Broken: build fails, no diagnostic (#2500) |
+| Ref struct with a ref field held across `Gpu.SyncThreads()` | 11 | Not supported yet: [GSH0039](../03_bcl_api/diagnostics/GSH0039.md) (#921) |
+| `scoped` parameter (`scoped Span<int>`, `scoped ref int`) | 11 | Supported |
+| `scoped` local (`scoped Span<int> s = ...;`) | 11 | Broken: build fails, no diagnostic (#2501) |
+| `file` types | 11 | Supported |
+| Generic attribute (`[Marker<int>(3)]`) | 11 | Supported |
+| Numeric `IntPtr` and `UIntPtr` (C# 11); `nint` and `nuint` (C# 9) arithmetic, parameters and fields, also above 2^32 | 11 | Supported |
+| `nameof` of a parameter in an attribute of its method | 11 | Supported |
+| Primary constructor on a struct | 12 | Supported |
+| Primary constructor on a class | 12 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - a class instance is a managed heap object; device code has no heap |
+| Collection expression for an array local (`int[] a = [t, 1];`) | 12 | Supported (kept across a barrier: see the next row) |
+| `int[]` from a collection expression, kept across a barrier | 12 | Broken: every thread reads one value on the native CPU path, no diagnostic (#2481) |
+| Collection expression for a `Span<int>`, a `ReadOnlySpan<int>` or an argument | 12 | Supported |
+| Empty collection expression `[]` for a `Span<int>` or a `ReadOnlySpan<int>` | 12 | Supported |
+| Empty collection expression `[]` for an array | 12 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - a zero-length array cannot be told apart from a null array |
+| Spread element (`[..a, 9]`) | 12 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2519) |
+| Collection expression for `IEnumerable<int>` | 12 | Not supported: [GSH0071](../03_bcl_api/diagnostics/GSH0071.md) - an array seen as `IEnumerable<int>` is an iterator value that may not be passed, returned or reassigned |
+| Collection expression for `List<int>` or `IReadOnlyList<int>` | 12 | Broken: build fails, no diagnostic (#2503) |
+| Collection expression for a `[CollectionBuilder]` type | 12 | Supported (a builder that reaches a barrier: #1900) |
+| Collection expression for a struct with an `Add` method | 12 | Broken: build fails, no diagnostic (#1984) |
+| `[InlineArray]` struct: indexing, struct elements, as a struct field | 12 | Supported |
+| `[InlineArray]` struct converted to `Span<T>` or `ReadOnlySpan<T>` | 12 | Broken: build fails, no diagnostic (#2502) |
+| `[InlineArray]` struct indexed from the end (`b[^1]`) or by a range | 12 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2511) |
+| Default parameter values on a lambda | 12 | Supported |
+| `params` array on a lambda | 12 | Not supported: [GSH0034](../03_bcl_api/diagnostics/GSH0034.md) - a `params` call creates a heap array |
+| `using` alias for a builtin, array, struct or nullable type | 12 | Supported |
+| `using` alias for a pointer type (`using unsafe P = int*;`) | 12 | Supported |
+| `using` alias for a tuple type | 12 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298) |
+| Instance member through the type name in `nameof` (`nameof(S.Items.Length)`) | 12 | Supported |
+| `ref readonly` parameter of a device function (called with `ref` and `in`) and of a kernel | 12 | Supported |
+| `[Experimental]` on a device function or a struct used in device code | 12 | Broken: generated C# of the CPU dialect fails to compile (#2506) |
+| Interceptors (`[InterceptsLocation]`) | 12 | Broken: the CPU paths run the original method (#1727) |
 
 ## C# 13 to 15
 
