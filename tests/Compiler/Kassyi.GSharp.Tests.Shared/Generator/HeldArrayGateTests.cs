@@ -84,6 +84,19 @@ public class HeldArrayGateTests
         Assert.Contains("ThrowIfUnresolved", byRef, StringComparison.Ordinal);
     }
 
+    // The CPU launcher pins a converted T[] argument's shadow before the structs are marshaled only when another
+    // parameter's type can hold a T[] of its element type
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("LeavesBesideBags", true)]
+    [InlineData("TwoLeafArrays", false)]
+    public void EarlyRecord_OtherParameterTypes_PinsOnlyAnArrayAnotherCanHold(string kernelClass, bool recordsEarly)
+    {
+        var launcher = LauncherBody(Wrapper("Cpu", kernelClass), "LaunchRun(");
+
+        Assert.Equal(recordsEarly, launcher.Contains("GCHandle.Alloc(__gsharp_shadow_", StringComparison.Ordinal));
+    }
+
     // The text of the generated class, after checking that the whole output compiles
     private static string Wrapper(string dialect, string kernelClass)
     {

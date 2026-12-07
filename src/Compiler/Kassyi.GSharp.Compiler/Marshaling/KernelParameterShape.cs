@@ -136,6 +136,12 @@ internal readonly record struct KernelParameterShape
     /// </summary>
     public EquatableArray<StructFieldAlias> StructFieldAliases { get; init; }
 
+    /// <summary>
+    /// Whether this <c>T[]</c> of structs may be held by another parameter of the kernel, in a struct field at any depth
+    /// or in the elements of an array-like parameter or field (<see cref="HeldArrayGate.IsHeldByAnother"/>).
+    /// </summary>
+    public bool IsHeldByAnotherParameter { get; init; }
+
     /// <summary>How the parameter crosses to the CUDA device.</summary>
     public ParameterTransfer Cuda { get; init; }
 
@@ -352,7 +358,9 @@ internal readonly record struct KernelParameterShape
                 Kind = ArrayReferenceParameters.IsWritten(parameter)
                     ? KernelParameterKind.ArrayReference
                     : KernelParameterKind.Array,
-                StructFieldAliases = GetStructFieldAliases(parameter)
+                StructFieldAliases = GetStructFieldAliases(parameter),
+                IsHeldByAnotherParameter = marshaledType is IArrayTypeSymbol && elementType.IsValueType &&
+                                           HeldArrayGate.IsHeldByAnother(parameter, elementType)
             }, marshaledType, elementType, kernelClass);
         }
 

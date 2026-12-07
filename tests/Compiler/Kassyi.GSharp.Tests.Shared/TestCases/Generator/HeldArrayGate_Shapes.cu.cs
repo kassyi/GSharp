@@ -133,4 +133,20 @@ namespace HeldArrayGateTest
         [SkipSnapshotConsistency("Generator case")]
         public static void RunByRef(ref Pair p, int[] o) { p.Items = o; }
     }
+
+    // A Bag can hold the Leaf[] argument: the CPU launcher pins and records its shadow before the bags are marshaled
+    public static partial class LeavesBesideBags
+    {
+        [GpuKernel]
+        [SkipSnapshotConsistency("Generator case")]
+        public static void Run(Bag[] bags, Leaf[] leaves) { leaves[0].Tag = 7; }
+    }
+
+    // A Leaf holds an int[], never a Leaf[]: neither argument can hold the other, so neither is recorded early
+    public static partial class TwoLeafArrays
+    {
+        [GpuKernel]
+        [SkipSnapshotConsistency("Generator case")]
+        public static void Run(Leaf[] a, Leaf[] b) { a[0].Tag = b[0].Tag; }
+    }
 }

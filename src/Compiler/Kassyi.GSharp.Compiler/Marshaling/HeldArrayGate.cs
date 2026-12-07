@@ -46,6 +46,15 @@ internal static class HeldArrayGate
         return false;
     }
 
+    /// <summary>
+    /// Whether a parameter of the kernel other than <paramref name="arrayParameter"/> may hold a <c>T[]</c> of
+    /// <paramref name="element"/>, in a struct field at any depth or in the elements of an array-like parameter or field:
+    /// the arguments whose marshaling may meet the array <paramref name="arrayParameter"/> passes.
+    /// </summary>
+    public static bool IsHeldByAnother(IParameterSymbol arrayParameter, ITypeSymbol element) =>
+        arrayParameter.ContainingSymbol is IMethodSymbol kernel &&
+        AnotherHolds(kernel, arrayParameter, element, new Walk());
+
     // An array-like type whose elements are structs that hold a T[] at any depth of struct fields, and that the kernel
     // can write (not ReadOnlySpan, ReadOnlyMemory or ImmutableArray)
     private static bool IsArrayOfHolders(ITypeSymbol type, Walk walk) =>

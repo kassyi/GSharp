@@ -118,10 +118,16 @@ internal static class HeldArrayWriteBack
 
     /// <summary>
     /// CPU: whether the shadow of the converted <c>T[]</c> parameter is rented and recorded before any element or struct
-    /// is marshaled (<see cref="WriteCpuEarlyRecord"/>): an array of the launch that copies its elements in, beside
-    /// another parameter that may hold arrays (a converted struct, or a converted array whose elements hold arrays),
-    /// whose shadow sources (<see cref="ArraySharingPlan.IsShadowSource"/>) are rented early as well.
+    /// is marshaled (<see cref="WriteCpuEarlyRecord"/>): an array of the launch that copies its elements in, which
+    /// another parameter may hold (<see cref="KernelParameterShape.IsHeldByAnotherParameter"/>), and whose shadow sources
+    /// (<see cref="ArraySharingPlan.IsShadowSource"/>) are rented early as well.
     /// </summary>
+    /// <remarks>
+    /// The early loop rents in parameter order, and every shadow source of an early parameter comes before it: a source
+    /// is an earlier holder (<see cref="ArraySharingPlan.IsEarlierHolder"/>), which is a lower ordinal unless exactly
+    /// one of the two is marshaled last, and an early parameter and its early sources are never marshaled last. So the
+    /// shadow a parameter looks up is already rented.
+    /// </remarks>
     public static bool IsCpuRecordedEarly(in KernelHostModel kernel, in ArraySharingPlan sharing, int index)
     {
         if (!CanRecordEarly(kernel, sharing, index))
@@ -145,14 +151,7 @@ internal static class HeldArrayWriteBack
         sharing.Parameters[index] is { IsCpuConvertedArray: true, Container: ArrayContainerKind.Array } &&
         sharing.CopiesIn(index) &&
         !sharing.IsMarshaledLast(index) &&
-        kernel.Parameters
-            .AsStackEnumerable()
-            .Any(index, static (shape, self) => shape.Ordinal != self && HoldsArrays(shape));
-
-    // A parameter whose Marshal_ may meet an array of the launch in a field: a converted struct (a Nullable of one
-    // included), or a converted array whose elements hold arrays
-    private static bool HoldsArrays(in KernelParameterShape shape) =>
-        shape.IsCpuConvertedStruct || shape is { IsCpuConvertedArray: true, Cpu.ConvertedElementHasArrayFields: true };
+        sharing.Parameters[index].IsHeldByAnotherParameter;
 
     // if (<name> is not null)
     // { GCHandle __gsharp_handle = GCHandle.Alloc(__gsharp_shadow_<ord>, GCHandleType.Pinned);
