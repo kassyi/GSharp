@@ -985,9 +985,12 @@ public sealed class StructHeldArrayDifferentialTests
         }
     }
 
-    // One array of converted elements in the value of a ref Nullable struct and as an argument
-    // The two array arguments share one shadow (the second takes the first's) and the Nullable value's field takes it as
-    // well: the shared shadow is looked up inside the early record, beside the group membership test
+    // One array of converted elements in the value of a ref Nullable struct and as two arguments: the two array
+    // arguments share one shadow (the second takes the first's) and the Nullable value's field takes it as well; the
+    // shared shadow is looked up inside the early record, beside the group membership test. With the current claim
+    // order, which 1 and 2 (a write through an argument) fail without the early record, and which 2 also when the
+    // second argument does not take the first one's shadow. Which 0 (through the field) passes either way under this
+    // order; it stays because a claim order in which the field's copy-back loses would make it the failing case
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(0)]
@@ -1006,6 +1009,7 @@ public sealed class StructHeldArrayDifferentialTests
         }
     }
 
+    // One array of converted elements in the value of a ref Nullable struct and as an argument
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(false)]
