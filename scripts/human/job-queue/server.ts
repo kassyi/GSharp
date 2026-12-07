@@ -327,7 +327,10 @@ export class JobServer {
       const gpu = `${job.gpu ? " gpu" : ""}${job.gpuTurn ? " gpu-turn" : ""}${share}`;
       const remote = job.remote !== undefined ? ` remote=${job.remote}` : "";
       const flags = `${gpu}${remote}${job.backfilled ? " backfilled" : ""}`;
-      this.log(`grant ${formatJobId(job.id)} weight ${job.weight}${flags} pid ${job.pid}: ${job.command}`);
+      // The machine's available memory at the grant: the compiler server that builds share holds memory no budget
+      // counts, and the log shows how low it gets while builds overlap
+      const available = `available ${Math.round(process.availableMemory() / 1048576)} MB`;
+      this.log(`grant ${formatJobId(job.id)} weight ${job.weight}${flags} pid ${job.pid} ${available}: ${job.command}`);
       this.tell(job, this.grantMessage(job));
     }
     this.notifyWaiting();
