@@ -141,26 +141,22 @@ public class MemoryWatchdogCollectionTests
     [Scenario(TestScenario.SadPath)]
     public void BreachMessage_ReportsThePeakAtTheBreach_NotWhatTheSnapshotAdded()
     {
-        MemoryWatchdog? watchdog = null;
-        watchdog = new MemoryWatchdog(
+        var watchdog = new MemoryWatchdog(
             "Fixture",
             100 * Megabyte,
             Metric,
             () => _peak,
             static () => 0,
-            () =>
-            {
-                // The snapshot tool raises the private memory of the process while it works; the sampler sees it
-                _peak = 700 * Megabyte;
-                watchdog?.Sample();
-                return "Heap snapshot: probe.gcdump.";
-            },
+            static () => "Heap snapshot: probe.gcdump.",
             TimeSpan.FromSeconds(30)
         );
         watchdog.TestStarting("A.Breaks");
 
         _peak = 130 * Megabyte;
         watchdog.Sample();
+
+        // The snapshot tool raises the private memory of the process while it works, before the test reports
+        _peak = 700 * Megabyte;
         string? failure = watchdog.TestFinished("A.Breaks");
 
         Assert.NotNull(failure);
