@@ -339,13 +339,13 @@ case 0:
 {
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
-job.Data[0] = (int)job.Mode;
-job.Data[1] = (int)job.ByteMode;
-job.Data[2] = job.LongMode == global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldLongMode.High ? 1 : 0;
-job.Data[3] = (int)job.Property;
-job.Data[4] = (int)job.Nested.Mode;
-job.Data[5] = (int)job.SByteMode;
-job.Data[6] = job.ULongMode == global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldULongMode.Top ? 1 : 0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref job.Data[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__ReadEnumFieldsKernel) = (int)job.Mode;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref job.Data[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__ReadEnumFieldsKernel + 1) = (int)job.ByteMode;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref job.Data[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__ReadEnumFieldsKernel + 2) = job.LongMode == global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldLongMode.High ? 1 : 0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref job.Data[3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__ReadEnumFieldsKernel + 3) = (int)job.Property;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref job.Data[4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__ReadEnumFieldsKernel + 4) = (int)job.Nested.Mode;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref job.Data[5], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__ReadEnumFieldsKernel + 5) = (int)job.SByteMode;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref job.Data[6], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__ReadEnumFieldsKernel + 6) = job.ULongMode == global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldULongMode.Top ? 1 : 0;
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -354,6 +354,17 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__ReadEnumFieldsKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EnumFieldMarshalingKernels.cs", 64, 13, "ReadEnumFieldsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EnumFieldMarshalingKernels.cs", 65, 13, "ReadEnumFieldsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EnumFieldMarshalingKernels.cs", 66, 13, "ReadEnumFieldsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EnumFieldMarshalingKernels.cs", 67, 13, "ReadEnumFieldsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EnumFieldMarshalingKernels.cs", 68, 13, "ReadEnumFieldsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EnumFieldMarshalingKernels.cs", 69, 13, "ReadEnumFieldsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EnumFieldMarshalingKernels.cs", 70, 13, "ReadEnumFieldsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__ReadEnumFieldsKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__ReadEnumFieldsKernel);
 
 private static bool __gsharp_layout_checked_ReadEnumFieldsKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
@@ -684,13 +695,13 @@ case 0:
 {
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
-job.Mode = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMode.C;
-job.ByteMode = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldByteMode.Y;
-job.LongMode = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldLongMode.High;
-job.Property = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMode.B;
-job.Nested.Mode = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMode.C;
-job.SByteMode = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldSByteMode.Negative;
-job.ULongMode = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldULongMode.Top;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref job.Mode, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__WriteEnumFieldsKernel) = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMode.C;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref job.ByteMode, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__WriteEnumFieldsKernel + 1) = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldByteMode.Y;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref job.LongMode, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__WriteEnumFieldsKernel + 2) = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldLongMode.High;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref job, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__WriteEnumFieldsKernel + 3).Property = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMode.B;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref job.Nested.Mode, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__WriteEnumFieldsKernel + 4) = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMode.C;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref job.SByteMode, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__WriteEnumFieldsKernel + 5) = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldSByteMode.Negative;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref job.ULongMode, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__WriteEnumFieldsKernel + 6) = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldULongMode.Top;
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -699,6 +710,17 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__WriteEnumFieldsKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EnumFieldMarshalingKernels.cs", 79, 13, "WriteEnumFieldsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EnumFieldMarshalingKernels.cs", 80, 13, "WriteEnumFieldsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EnumFieldMarshalingKernels.cs", 81, 13, "WriteEnumFieldsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EnumFieldMarshalingKernels.cs", 82, 13, "WriteEnumFieldsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EnumFieldMarshalingKernels.cs", 83, 13, "WriteEnumFieldsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EnumFieldMarshalingKernels.cs", 84, 13, "WriteEnumFieldsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("EnumFieldMarshalingKernels.cs", 85, 13, "WriteEnumFieldsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__WriteEnumFieldsKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__WriteEnumFieldsKernel);
 
 private static bool __gsharp_layout_checked_WriteEnumFieldsKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]

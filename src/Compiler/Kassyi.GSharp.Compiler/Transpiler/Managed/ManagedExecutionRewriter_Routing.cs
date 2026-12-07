@@ -105,6 +105,9 @@ internal sealed partial class ManagedExecutionRewriter
         if (node.IsKind(SyntaxKind.SimpleMemberAccessExpression) &&
             (node.Parent is not InvocationExpressionSyntax parentInvocation || parentInvocation.Expression != node) &&
             semanticModel.GetSymbol(node) is IMethodSymbol symbol &&
+            // An extension on a ref or in receiver has no delegate (CS1113): the group is invoked in parentheses,
+            // (x.F)(a), which stays the user's call
+            symbol.ReducedFrom is { Parameters: [{ RefKind: RefKind.None }, ..] } &&
             ManagedRouting.GetBoundExtension(symbol, semanticModel.Compilation, bodyKind) is var (extension, extPrefix))
         {
             ThrowIfStackWarpGroup(node.Name, symbol);

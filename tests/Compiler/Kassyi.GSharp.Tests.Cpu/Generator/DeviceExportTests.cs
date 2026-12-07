@@ -854,7 +854,9 @@ public class DeviceExportTests
                 .GetBool("ManagedVersion");
         Assert.True(HasManagedVersion("Twice"));
         Assert.True(HasManagedVersion("AddTwice"));
-        Assert.False(HasManagedVersion("Add"));
+        // Add writes through its ref parameter: its copy reports the write to the race entry, though the user's method
+        // computes the same; Plain touches no memory and keeps running as the user's method
+        Assert.True(HasManagedVersion("Add"));
         Assert.False(HasManagedVersion("Plain"));
         Assert.All(records, static r => Assert.False(r.GetBool("ManagedStateMachine"), r.Id));
 

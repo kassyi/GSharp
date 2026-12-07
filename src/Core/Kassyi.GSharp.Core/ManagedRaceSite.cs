@@ -1,0 +1,21 @@
+using System.ComponentModel;
+
+namespace Kassyi.GSharp.Core;
+
+/// <summary>
+/// The place in the user's source of one access that the managed path reports to the race entry
+/// (<see cref="ManagedGpuContext.__gsharp_race_read"/> and its siblings), so that the report can name it. For generated
+/// code and the Core implementation only.
+/// </summary>
+/// <param name="File">The source file name.</param>
+/// <param name="Line">The 1-based line.</param>
+/// <param name="Column">The 1-based column.</param>
+/// <param name="Member">The kernel or device function that holds the access, as the user wrote its name.</param>
+/// <param name="Kind">What the access does.</param>
+[EditorBrowsable(EditorBrowsableState.Never)]
+public readonly record struct ManagedRaceSite(
+    string File,
+    int Line,
+    int Column,
+    string Member,
+    ManagedRaceAccessKind Kind);
