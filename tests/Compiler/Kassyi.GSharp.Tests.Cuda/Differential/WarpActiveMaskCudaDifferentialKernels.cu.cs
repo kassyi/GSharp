@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using Kassyi.GSharp.Core;
+using Kassyi.ZeroAlloc.Linq;
 
 namespace Kassyi.GSharp.Tests.Cuda.Differential;
 
@@ -118,5 +119,54 @@ public static partial class WarpActiveMaskCudaDifferentialKernels
         {
             row?[t + 32 * i] = Warp.ActiveMask();
         }
+    }
+
+    // The loop of BreakBlockInConstantLoopKernel in a static local function (its managed build fails to compile, so
+    // this kernel is only built for CUDA). Slots: 0..3 per iteration, 4 the break block, 5 after
+    [GpuKernel]
+    public static void BreakBlockInConstantLoopInStaticLocalFunctionKernel(uint[] result)
+    {
+        Run(result, ThreadIndex.X);
+
+        static void Run(uint[] r, int t)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                r[t + 32 * i] = Warp.ActiveMask();
+                if (i == (t & 3))
+                {
+                    r[t + 128] = Warp.ActiveMask();
+                    break;
+                }
+            }
+
+            r[t + 160] = Warp.ActiveMask();
+        }
+    }
+
+    // The same loop in the block-bodied lambda of a StackLinq query over one element per lane
+    [GpuKernel]
+    public static void BreakBlockInConstantLoopInStackLinqLambdaKernel(uint[] result, int[] input)
+    {
+        int t = ThreadIndex.X;
+        var slice = input.AsSpan().Slice(t, 1);
+        int sum = slice.AsStackEnumerable()
+            .Select(x =>
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    result[t + 32 * i] = Warp.ActiveMask();
+                    if (i == (t & 3))
+                    {
+                        result[t + 128] = Warp.ActiveMask();
+                        break;
+                    }
+                }
+
+                result[t + 160] = Warp.ActiveMask();
+                return x;
+            })
+            .Sum();
+        result[t + 192] = (uint)sum;
     }
 }

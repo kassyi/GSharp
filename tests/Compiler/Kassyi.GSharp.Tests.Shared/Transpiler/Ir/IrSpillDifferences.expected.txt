@@ -207,6 +207,10 @@
     ir:     spill(t + 1) spill(Inc(ref t)) split(SuspendWith(Inc(ref t), 0))
     syntax: spill(Inc(ref t)) split(SuspendWith(Inc(ref t), 0))
 #991 a part of a target location that the split may change
+  NestedIterationKernels.cu.cs NestedIterationKernels.LocalFunctionLoopsKernel: result[t + 128 + 32 * q] = Warp.ActiveMask();
+    ir:     spill(result) spill(t + 128 + 32 * q) split(Warp.ActiveMask())
+    syntax: split(Warp.ActiveMask())
+#991 a part of a target location that the split may change
   ReconvergenceJumpNestedFunctionKernels.cu.cs ReconvergenceJumpNestedFunctionKernels.LambdaMiddleGotoKernel: result[tid] = Warp.ActiveMask() ^ run(tid);
     ir:     spill(result) spill(tid) split(Warp.ActiveMask())
     syntax: split(Warp.ActiveMask())

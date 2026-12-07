@@ -14,7 +14,11 @@ internal static class LambdaTranspilerHelper
         context.Emitter.CallableDepth++;
         try
         {
-            if (block != null)
+            if (block != null && NestedIterationPlan.TryPlan(block, ref context, out var nested))
+            {
+                EmitWithPlan(ref context, block, nested);
+            }
+            else if (block != null)
             {
                 context.Visitor.VisitStatementOrBlock(block);
             }
@@ -33,6 +37,40 @@ internal static class LambdaTranspilerHelper
         finally
         {
             context.Emitter.CallableDepth--;
+        }
+    }
+
+    // The body is written with its own plan: a loop in it is keyed by its own counters, and the counters are declared in a
+    // block around it. The plan and the counter numbering of the method come back when the body ends.
+    private static void EmitWithPlan(ref TranspileContext context, BlockSyntax block, ActiveMaskIterationPlan nested)
+    {
+        var previousIterations = context.Emitter.ActiveMaskIterations;
+        var previousNextCounter = context.Emitter.NextIterationCounter;
+        context.Emitter.ActiveMaskIterations = nested;
+        if (nested.CounterCount > 0)
+        {
+            context.Emitter.NextIterationCounter = nested.FirstCounter + nested.CounterCount;
+        }
+
+        try
+        {
+            if (nested.CounterCount > 0)
+            {
+                using (context.Emitter.Writer.Scope())
+                {
+                    ActiveMaskIterationEmitter.EmitDeclarations(nested, ref context);
+                    context.Visitor.VisitStatementOrBlock(block);
+                }
+            }
+            else
+            {
+                context.Visitor.VisitStatementOrBlock(block);
+            }
+        }
+        finally
+        {
+            context.Emitter.ActiveMaskIterations = previousIterations;
+            context.Emitter.NextIterationCounter = previousNextCounter;
         }
     }
 }

@@ -1601,18 +1601,10 @@ public class WarpActiveMaskDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void ActiveMask_BreakBlockInConstantLoop_RunsWithinClassicBounds()
     {
-        var classic = PerLane(32, static _ => true, 0xFFFFFFFFu)
-            .Concat(PerLane(32, static t => (t & 3) >= 1, 0xEEEEEEEEu))
-            .Concat(PerLane(32, static t => (t & 3) >= 2, 0xCCCCCCCCu))
-            .Concat(PerLane(32, static t => (t & 3) == 3, 0x88888888u))
-            .Concat(Enumerable.Range(0, 32).Select(static t => 0x11111111u << (t & 3)))
-            .Concat(PerLane(32, static _ => true, 0xFFFFFFFFu))
-            .ToArray();
-
         RunWithinClassicBounds(192,
             static output => WarpActiveMaskDifferentialKernels.LaunchBreakBlockInConstantLoopKernel(
                 output, blockDimX: 32),
-            classic,
+            WarpActiveMaskClassicMasks.BreakBlockInConstantLoop(),
             static i => i & 31,
             classicBoundsFrom: 128,
             classicBoundsTo: 160);
@@ -2758,6 +2750,175 @@ public class WarpActiveMaskDifferentialTests
             classicBoundsFrom: 0,
             classicBoundsTo: 224);
     }
+
+    // A loop written in a local function or a lambda keeps the lanes of its own iterations apart (#2449), as the loop of
+    // the kernel body does. The CPU paths give a local function or a lambda that reads the mask every lane, so only CUDA
+    // is compared, with the classic masks of the same loop in the kernel body
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_GotoLoopThroughConstantForLoopInLocalFunction_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(256,
+            static output => WarpActiveMaskDifferentialKernels.LaunchGotoLoopThroughConstantForLoopDifferentIterationsInLocalFunctionKernel(
+                output, blockDimX: 32),
+            GotoLoopThroughConstantForLoopMasks(),
+            static i => i & 31,
+            classicBoundsFrom: 96,
+            classicBoundsTo: 192,
+            paths: CudaPathOnly());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_GotoLoopThroughConstantForLoopInLambda_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(256,
+            static output => WarpActiveMaskDifferentialKernels.LaunchGotoLoopThroughConstantForLoopDifferentIterationsInLambdaKernel(
+                output, blockDimX: 32),
+            GotoLoopThroughConstantForLoopMasks(),
+            static i => i & 31,
+            classicBoundsFrom: 96,
+            classicBoundsTo: 192,
+            paths: CudaPathOnly());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_GotoLoopThroughConstantForLoopInLocalFunctionOfDeviceFunction_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(256,
+            static output => WarpActiveMaskDifferentialKernels.LaunchGotoLoopThroughConstantForLoopDifferentIterationsInLocalFunctionOfDeviceFunctionKernel(
+                output, blockDimX: 32),
+            GotoLoopThroughConstantForLoopMasks(),
+            static i => i & 31,
+            classicBoundsFrom: 96,
+            classicBoundsTo: 192,
+            paths: CudaPathOnly());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_BreakBlockInConstantLoopInLocalFunction_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(192,
+            static output => WarpActiveMaskDifferentialKernels.LaunchBreakBlockInConstantLoopInLocalFunctionKernel(
+                output, blockDimX: 32),
+            WarpActiveMaskClassicMasks.BreakBlockInConstantLoop(),
+            static i => i & 31,
+            classicBoundsFrom: 128,
+            classicBoundsTo: 160,
+            paths: CudaPathOnly());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_BreakBlockInConstantLoopInLambda_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(192,
+            static output => WarpActiveMaskDifferentialKernels.LaunchBreakBlockInConstantLoopInLambdaKernel(
+                output, blockDimX: 32),
+            WarpActiveMaskClassicMasks.BreakBlockInConstantLoop(),
+            static i => i & 31,
+            classicBoundsFrom: 128,
+            classicBoundsTo: 160,
+            paths: CudaPathOnly());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_BreakBlockInConstantLoopInNestedLocalFunction_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(192,
+            static output => WarpActiveMaskDifferentialKernels.LaunchBreakBlockInConstantLoopInNestedLocalFunctionKernel(
+                output, blockDimX: 32),
+            WarpActiveMaskClassicMasks.BreakBlockInConstantLoop(),
+            static i => i & 31,
+            classicBoundsFrom: 128,
+            classicBoundsTo: 160,
+            paths: CudaPathOnly());
+
+    // The value that the test below expects, from a kernel that splits the lanes by parity in its own body (every path)
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_BreakBlockInConstantLoopInParityBranches_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(192,
+            static output => WarpActiveMaskDifferentialKernels.LaunchBreakBlockInConstantLoopInParityBranchesKernel(
+                output, blockDimX: 32),
+            ParityMaskedBreakBlockInConstantLoop(),
+            static i => i & 31,
+            classicBoundsFrom: 128,
+            classicBoundsTo: 160);
+
+    private static uint[] ParityMaskedBreakBlockInConstantLoop() =>
+        WarpActiveMaskClassicMasks.BreakBlockInConstantLoop()
+            .Select(static (mask, i) => mask & ((i & 1) == 0 ? 0x55555555u : 0xAAAAAAAAu))
+            .ToArray();
+
+    // The even lanes run the loop in the outer call and the odd lanes in the call they make, so the two groups never run
+    // it together: the classic value of a lane holds only the lanes of its parity
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_BreakBlockInConstantLoopInMutuallyRecursiveLocalFunctions_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(192,
+            static output => WarpActiveMaskDifferentialKernels.LaunchBreakBlockInConstantLoopInMutuallyRecursiveLocalFunctionsKernel(
+                output, blockDimX: 32),
+            ParityMaskedBreakBlockInConstantLoop(),
+            static i => i & 31,
+            classicBoundsFrom: 128,
+            classicBoundsTo: 160,
+            paths: CudaPathOnly());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_BreakBlockInConstantLoopBoundWrittenAfterLambda_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(192,
+            static output => WarpActiveMaskDifferentialKernels.LaunchBreakBlockInConstantLoopBoundWrittenAfterLambdaKernel(
+                output, blockDimX: 32),
+            WarpActiveMaskClassicMasks.BreakBlockInConstantLoop(),
+            static i => i & 31,
+            classicBoundsFrom: 128,
+            classicBoundsTo: 160,
+            paths: CudaPathOnly());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_GotoLoopThroughConstantForLoopLoopInLocalFunctionCalledInLoop_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(256,
+            static output => WarpActiveMaskDifferentialKernels.LaunchGotoLoopThroughConstantForLoopDifferentIterationsLoopInLocalFunctionCalledInLoopKernel(
+                output, blockDimX: 32),
+            ExpectedForLoopInCallee(),
+            static i => i & 31,
+            classicBoundsFrom: 0,
+            classicBoundsTo: 224,
+            paths: CudaPathOnly());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_GotoLoopThroughConstantForLoopLoopInLambdaCalledInLoop_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(256,
+            static output => WarpActiveMaskDifferentialKernels.LaunchGotoLoopThroughConstantForLoopDifferentIterationsLoopInLambdaCalledInLoopKernel(
+                output, blockDimX: 32),
+            ExpectedForLoopInCallee(),
+            static i => i & 31,
+            classicBoundsFrom: 0,
+            classicBoundsTo: 224,
+            paths: CudaPathOnly());
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ActiveMask_UniformLoopInLocalFunction_ReturnsEveryLane() =>
+        RunWithinClassicBounds(128,
+            static output => WarpActiveMaskDifferentialKernels.LaunchUniformLoopInLocalFunctionKernel(
+                output, blockDimX: 32),
+            PerLane(128, static _ => true, 0xFFFFFFFFu),
+            static i => i & 31,
+            paths: CudaPathOnly());
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ActiveMask_LocalFunctionWithoutLoop_ReturnsTheLanesOfTheCall() =>
+        RunWithinClassicBounds(32,
+            static output => WarpActiveMaskDifferentialKernels.LaunchMaskInLocalFunctionWithoutLoopKernel(
+                output, blockDimX: 32),
+            PerLane(32, static t => (t & 3) == 1, 0x22222222u),
+            static i => i & 31,
+            paths: CudaPathOnly());
+
+    // What GotoLoopThroughBranchingLoopInCallee expects, for the callee that is a local function or a lambda
+    private static uint[] ExpectedForLoopInCallee() =>
+        GotoLoopThroughConstantForLoopMasks()
+            .Select(static (mask, i) => i >= 224 || (i & 1) == 0 ? mask : mask & 0xAAAAAAAAu)
+            .ToArray();
 
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]

@@ -8,7 +8,8 @@ internal static class ActiveMaskLoopUniformity
     internal static bool IsUniformLoop(
         LoopCandidate loop,
         UniformityAnalysis? uniformity,
-        SemanticModel semanticModel)
+        SemanticModel semanticModel,
+        bool unobservedIsVariant = false)
     {
         if (uniformity == null)
         {
@@ -16,7 +17,7 @@ internal static class ActiveMaskLoopUniformity
         }
 
         if (loop.StructuredLoop is CommonForEachStatementSyntax topForEach &&
-            uniformity.IsThreadVariant(topForEach.Expression))
+            IsVariant(uniformity, topForEach.Expression, unobservedIsVariant))
         {
             return false;
         }
@@ -24,7 +25,7 @@ internal static class ActiveMaskLoopUniformity
         foreach (var extentRoot in loop.GetExtentRoots())
         {
             if (extentRoot is StatementSyntax rootStatement &&
-                ContainsNonUniformityInExtent(rootStatement, uniformity, semanticModel))
+                ContainsNonUniformityInExtent(rootStatement, uniformity, semanticModel, unobservedIsVariant))
             {
                 return false;
             }
@@ -36,14 +37,14 @@ internal static class ActiveMaskLoopUniformity
                       extentRoot == GetLoopCondition(extentRoot.Parent)) ||
                      (extentRoot.Parent is SwitchStatementSyntax switchParent &&
                       extentRoot == switchParent.Expression)) &&
-                    uniformity.IsThreadVariant(rootExpression))
+                    IsVariant(uniformity, rootExpression, unobservedIsVariant))
                 {
                     return false;
                 }
 
-                if (IsConditionOrSourceThreadVariant(rootExpression, uniformity) ||
+                if (IsConditionOrSourceThreadVariant(rootExpression, uniformity, unobservedIsVariant) ||
                     IsMethodWithBodyCall(rootExpression, semanticModel) ||
-                    ContainsNonUniformityInNode(rootExpression, uniformity, semanticModel))
+                    ContainsNonUniformityInNode(rootExpression, uniformity, semanticModel, unobservedIsVariant))
                 {
                     return false;
                 }
@@ -64,21 +65,23 @@ internal static class ActiveMaskLoopUniformity
     internal static bool ContainsNonUniformityInExtent(
         StatementSyntax rootStatement,
         UniformityAnalysis uniformity,
-        SemanticModel semanticModel)
+        SemanticModel semanticModel,
+        bool unobservedIsVariant = false)
     {
-        if (IsConditionOrSourceThreadVariant(rootStatement, uniformity) ||
+        if (IsConditionOrSourceThreadVariant(rootStatement, uniformity, unobservedIsVariant) ||
             IsMethodWithBodyCall(rootStatement, semanticModel))
         {
             return true;
         }
 
-        return ContainsNonUniformityInNode(rootStatement, uniformity, semanticModel);
+        return ContainsNonUniformityInNode(rootStatement, uniformity, semanticModel, unobservedIsVariant);
     }
 
     internal static bool ContainsNonUniformityInNode(
         SyntaxNode root,
         UniformityAnalysis uniformity,
-        SemanticModel semanticModel)
+        SemanticModel semanticModel,
+        bool unobservedIsVariant = false)
     {
         foreach (var node in RemovedCalls.DescendantNodesThatRun(
                      root,
@@ -86,7 +89,7 @@ internal static class ActiveMaskLoopUniformity
                      static (n, model) => ActiveMaskIterationPlanner.IsNestedCallable(n) ||
                                           (n is InvocationExpressionSyntax inv && NameofOperator.Is(inv, model))))
         {
-            if (IsConditionOrSourceThreadVariant(node, uniformity) ||
+            if (IsConditionOrSourceThreadVariant(node, uniformity, unobservedIsVariant) ||
                 IsMethodWithBodyCall(node, semanticModel))
             {
                 return true;
@@ -96,29 +99,36 @@ internal static class ActiveMaskLoopUniformity
         return false;
     }
 
-    internal static bool IsConditionOrSourceThreadVariant(SyntaxNode node, UniformityAnalysis uniformity) =>
+    // A nested body asks with unobservedIsVariant: a node the analysis never saw then counts as thread-variant
+    private static bool IsVariant(UniformityAnalysis uniformity, SyntaxNode expression, bool unobservedIsVariant) =>
+        unobservedIsVariant ? uniformity.IsThreadVariantOrUnobserved(expression) : uniformity.IsThreadVariant(expression);
+
+    internal static bool IsConditionOrSourceThreadVariant(
+        SyntaxNode node,
+        UniformityAnalysis uniformity,
+        bool unobservedIsVariant = false) =>
         node switch
         {
-            IfStatementSyntax ifStatement => uniformity.IsThreadVariant(ifStatement.Condition),
-            WhileStatementSyntax whileStatement => uniformity.IsThreadVariant(whileStatement.Condition),
-            DoStatementSyntax doStatement => uniformity.IsThreadVariant(doStatement.Condition),
-            ForStatementSyntax { Condition: { } condition } => uniformity.IsThreadVariant(condition),
-            CommonForEachStatementSyntax forEach => uniformity.IsThreadVariant(forEach.Expression),
-            SwitchStatementSyntax switchStatement => uniformity.IsThreadVariant(switchStatement.Expression),
-            SwitchExpressionSyntax switchExpression => uniformity.IsThreadVariant(switchExpression.GoverningExpression),
-            ConditionalExpressionSyntax conditional => uniformity.IsThreadVariant(conditional.Condition),
-            ConditionalAccessExpressionSyntax conditionalAccess => uniformity.IsThreadVariant(conditionalAccess.Expression),
+            IfStatementSyntax ifStatement => IsVariant(uniformity, ifStatement.Condition, unobservedIsVariant),
+            WhileStatementSyntax whileStatement => IsVariant(uniformity, whileStatement.Condition, unobservedIsVariant),
+            DoStatementSyntax doStatement => IsVariant(uniformity, doStatement.Condition, unobservedIsVariant),
+            ForStatementSyntax { Condition: { } condition } => IsVariant(uniformity, condition, unobservedIsVariant),
+            CommonForEachStatementSyntax forEach => IsVariant(uniformity, forEach.Expression, unobservedIsVariant),
+            SwitchStatementSyntax switchStatement => IsVariant(uniformity, switchStatement.Expression, unobservedIsVariant),
+            SwitchExpressionSyntax switchExpression => IsVariant(uniformity, switchExpression.GoverningExpression, unobservedIsVariant),
+            ConditionalExpressionSyntax conditional => IsVariant(uniformity, conditional.Condition, unobservedIsVariant),
+            ConditionalAccessExpressionSyntax conditionalAccess => IsVariant(uniformity, conditionalAccess.Expression, unobservedIsVariant),
             BinaryExpressionSyntax binary when binary.IsKind(
                 SyntaxKind.LogicalAndExpression,
                 SyntaxKind.LogicalOrExpression,
-                SyntaxKind.CoalesceExpression) => uniformity.IsThreadVariant(binary.Left),
+                SyntaxKind.CoalesceExpression) => IsVariant(uniformity, binary.Left, unobservedIsVariant),
             AssignmentExpressionSyntax assignment when assignment.IsKind(SyntaxKind.CoalesceAssignmentExpression) =>
-                uniformity.IsThreadVariant(assignment.Left),
-            IsPatternExpressionSyntax isPattern => uniformity.IsThreadVariant(isPattern.Expression),
+                IsVariant(uniformity, assignment.Left, unobservedIsVariant),
+            IsPatternExpressionSyntax isPattern => IsVariant(uniformity, isPattern.Expression, unobservedIsVariant),
             CasePatternSwitchLabelSyntax { WhenClause: { } whenClause } =>
-                uniformity.IsThreadVariant(whenClause.Condition),
+                IsVariant(uniformity, whenClause.Condition, unobservedIsVariant),
             SwitchExpressionArmSyntax { WhenClause: { } whenClause } =>
-                uniformity.IsThreadVariant(whenClause.Condition),
+                IsVariant(uniformity, whenClause.Condition, unobservedIsVariant),
             _ => false
         };
 

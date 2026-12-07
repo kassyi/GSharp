@@ -145,4 +145,35 @@ public class WarpActiveMaskCudaDifferentialTests
             Assert.Equal(isEven ? 0x55555555u : 0xFFFFFFFFu, output[lane + 32]);
         }
     }
+
+    // A loop in a static local function keeps the lanes of its own iterations apart (#2449)
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_BreakBlockInConstantLoopInStaticLocalFunction_RunsWithinClassicBounds()
+    {
+        CudaCapability.EnsureGpuAvailable();
+
+        var output = new uint[192];
+        WarpActiveMaskCudaDifferentialKernels.LaunchBreakBlockInConstantLoopInStaticLocalFunctionKernel(
+            output, blockDimX: 32);
+
+        WarpActiveMaskClassicMasks.AssertWithinClassicBounds(
+            output, WarpActiveMaskClassicMasks.BreakBlockInConstantLoop(), static i => i & 31, 128, 160);
+    }
+
+    // A loop in the lambda of a StackLinq query keeps the lanes of its own iterations apart (#2449)
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_BreakBlockInConstantLoopInStackLinqLambda_RunsWithinClassicBounds()
+    {
+        CudaCapability.EnsureGpuAvailable();
+
+        var output = new uint[224];
+        var input = new int[32];
+        WarpActiveMaskCudaDifferentialKernels.LaunchBreakBlockInConstantLoopInStackLinqLambdaKernel(
+            output, input, blockDimX: 32);
+
+        WarpActiveMaskClassicMasks.AssertWithinClassicBounds(
+            output[..192], WarpActiveMaskClassicMasks.BreakBlockInConstantLoop(), static i => i & 31, 128, 160);
+    }
 }

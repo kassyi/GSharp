@@ -5,18 +5,7 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 /// </summary>
 internal sealed class ActiveMaskIterationPlan
 {
-    public static readonly ActiveMaskIterationPlan Empty = new(
-        ImmutableArray<KeyedLoop>.Empty,
-        0,
-        -1,
-        new Dictionary<InvocationExpressionSyntax, ImmutableArray<IterationKey>>(),
-        new Dictionary<TextSpan, ImmutableArray<IterationKey>>(),
-        new Dictionary<StatementSyntax, ImmutableArray<int>>(),
-        new Dictionary<LabeledStatementSyntax, ImmutableArray<int>>(),
-        new Dictionary<SwitchStatementSyntax, ImmutableArray<int>>(),
-        new Dictionary<StatementSyntax, int>(),
-        new Dictionary<LabeledStatementSyntax, ImmutableArray<int>>(),
-        new Dictionary<SwitchSectionSyntax, int>());
+    public static readonly ActiveMaskIterationPlan Empty = EmptyAt(0);
 
     private readonly int _treeOrdinal;
     private readonly Dictionary<InvocationExpressionSyntax, ImmutableArray<IterationKey>> _callKeys;
@@ -28,8 +17,27 @@ internal sealed class ActiveMaskIterationPlan
     private readonly Dictionary<LabeledStatementSyntax, ImmutableArray<int>> _labelCounters;
     private readonly Dictionary<SwitchSectionSyntax, int> _switchSectionCounters;
 
+    /// <summary>
+    /// A plan with no keyed loop whose counters would start at <paramref name="firstCounter"/>: a nested body that
+    /// declares none leaves the numbering of the method where it was.
+    /// </summary>
+    public static ActiveMaskIterationPlan EmptyAt(int firstCounter) => new(
+        ImmutableArray<KeyedLoop>.Empty,
+        firstCounter,
+        0,
+        -1,
+        new Dictionary<InvocationExpressionSyntax, ImmutableArray<IterationKey>>(),
+        new Dictionary<TextSpan, ImmutableArray<IterationKey>>(),
+        new Dictionary<StatementSyntax, ImmutableArray<int>>(),
+        new Dictionary<LabeledStatementSyntax, ImmutableArray<int>>(),
+        new Dictionary<SwitchStatementSyntax, ImmutableArray<int>>(),
+        new Dictionary<StatementSyntax, int>(),
+        new Dictionary<LabeledStatementSyntax, ImmutableArray<int>>(),
+        new Dictionary<SwitchSectionSyntax, int>());
+
     internal ActiveMaskIterationPlan(
         ImmutableArray<KeyedLoop> keyedLoops,
+        int firstCounter,
         int counterCount,
         int treeOrdinal,
         Dictionary<InvocationExpressionSyntax, ImmutableArray<IterationKey>> callKeys,
@@ -42,6 +50,7 @@ internal sealed class ActiveMaskIterationPlan
         Dictionary<SwitchSectionSyntax, int> switchSectionCounters)
     {
         KeyedLoops = keyedLoops;
+        FirstCounter = firstCounter;
         CounterCount = counterCount;
         _treeOrdinal = treeOrdinal;
         _callKeys = callKeys;
@@ -57,7 +66,10 @@ internal sealed class ActiveMaskIterationPlan
     /// <summary>All keyed loops of the method, ordered from outermost to innermost.</summary>
     public ImmutableArray<KeyedLoop> KeyedLoops { get; }
 
-    /// <summary>Number of 64-bit <c>Counter</c> locals to declare at the start of the method body.</summary>
+    /// <summary>The number of the first counter this plan declares; a nested body continues the numbering of its method.</summary>
+    public int FirstCounter { get; }
+
+    /// <summary>Number of 64-bit <c>Counter</c> locals this plan declares, from <see cref="FirstCounter"/> on.</summary>
     public int CounterCount { get; }
 
     /// <summary>

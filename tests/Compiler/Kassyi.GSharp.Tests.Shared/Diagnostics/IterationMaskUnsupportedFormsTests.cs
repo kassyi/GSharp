@@ -56,4 +56,22 @@ public class IterationMaskUnsupportedFormsTests
             d => d.Id == GSharpDiagnostics.UnsupportedSyntax.Id &&
                  d.Location.GetLineSpan().StartLinePosition.Line + 1 == 29);
     }
+
+    // A loop in a getter that reads the mask has no plan of its own (a struct member is not planned): the form is
+    // rejected, on every dialect, instead of reading the lanes of other iterations (#2449). Line 23: the call
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LoopInStructPropertyThatReadsTheMask_IsRejected(string dialect)
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(
+            RoslynTestUtility.ReadTestCase("Diagnostics/IterationMaskStructPropertyLoop.cu.cs"));
+
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
+
+        Assert.Equal(
+            ["(23,24): GSH0062"],
+            KernelDiagnostics.FindStatedFailures(run).Select(static f => f.Failure).ToArray());
+    }
 }

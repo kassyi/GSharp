@@ -99,6 +99,31 @@ internal sealed class UniformitySolver(UniformityState state)
         }
     }
 
+    /// <summary>
+    /// Whether the analysis observed <paramref name="expression"/> or one of its descendants. A node it never saw reads
+    /// as <see cref="ThreadVariance.Uniform"/> from <see cref="GetObservedVariance"/>, which is not an answer.
+    /// </summary>
+    public bool WasObserved(SyntaxNode expression)
+    {
+        if (state.Observed == null)
+        {
+            Observe();
+        }
+
+        if (state.Observed == null)
+        {
+            return false;
+        }
+
+        if (expression is ParenthesizedExpressionSyntax parenthesized)
+        {
+            expression = parenthesized.UnwrapParentheses();
+        }
+
+        return state.Observed.ContainsKey(expression) ||
+               expression.DescendantNodes().AsStackEnumerable().Any(state.Observed, static (node, observed) => observed.ContainsKey(node));
+    }
+
     /// <summary>The observed variance of <paramref name="expression"/>, unwrapping parentheses.</summary>
     public ThreadVariance GetObservedVariance(SyntaxNode expression)
     {

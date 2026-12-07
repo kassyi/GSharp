@@ -8,7 +8,7 @@ internal static class ActiveMaskIterationEmitter
 {
     public static void EmitDeclarations(ActiveMaskIterationPlan plan, ref TranspileContext context)
     {
-        for (var i = 0; i < plan.CounterCount; i++)
+        for (var i = plan.FirstCounter; i < plan.FirstCounter + plan.CounterCount; i++)
         {
             context.Emitter.Writer.AppendLine(
                 $"unsigned long long {GSharpInternalNames.Lowering.IterationCounterPrefix}{i} = 0ull;");

@@ -22,10 +22,33 @@ internal static class ActiveMaskIterationPlanner
             return ActiveMaskIterationPlan.Empty;
         }
 
+        return Plan(
+            body,
+            new ActiveMaskPlanScope(declaration, isDeviceFunction),
+            semanticModel,
+            dialect,
+            firstCounter: 0,
+            isNested: false);
+    }
+
+    /// <summary>
+    /// Plans <paramref name="body"/>, the body of a method (<paramref name="isNested"/> false) or of a local function or
+    /// lambda written in it. A nested body gets a plan of its own, with counters numbered from
+    /// <paramref name="firstCounter"/>, and takes the uniformity of the method from <paramref name="scope"/> only where
+    /// that analysis answers for it.
+    /// </summary>
+    internal static ActiveMaskIterationPlan Plan(
+        BlockSyntax body,
+        ActiveMaskPlanScope scope,
+        SemanticModel semanticModel,
+        ITranspilerDialect dialect,
+        int firstCounter,
+        bool isNested)
+    {
         var activeMaskCalls = CollectMaskCalls(body, semanticModel, dialect);
         if (activeMaskCalls.Length == 0)
         {
-            return ActiveMaskIterationPlan.Empty;
+            return ActiveMaskIterationPlan.EmptyAt(firstCounter);
         }
 
         var callSet = new HashSet<InvocationExpressionSyntax>(activeMaskCalls);
@@ -45,7 +68,7 @@ internal static class ActiveMaskIterationPlanner
         var loops = CollectLoops(body, cyclePlan, HoldsSplitPoint, semanticModel);
         if (loops.Length == 0)
         {
-            return ActiveMaskIterationPlan.Empty;
+            return ActiveMaskIterationPlan.EmptyAt(firstCounter);
         }
 
         var heldLoopsPerCall =
@@ -65,10 +88,12 @@ internal static class ActiveMaskIterationPlanner
 
         if (!anyHeldLoop)
         {
-            return ActiveMaskIterationPlan.Empty;
+            return ActiveMaskIterationPlan.EmptyAt(firstCounter);
         }
 
-        var uniformity = TryGetUniformity(declaration, semanticModel, isDeviceFunction);
+        var uniformity = !isNested || scope.IsUniformityTrusted(body, semanticModel)
+            ? scope.GetUniformity(semanticModel)
+            : null;
         var targetedLabels = CollectTargetedLabels(body, semanticModel);
         var keyedByLoop = new Dictionary<LoopCandidate, IterationKey>();
         var keyedLoopsBuilder = ImmutableArray.CreateBuilder<KeyedLoop>();
@@ -83,7 +108,7 @@ internal static class ActiveMaskIterationPlanner
         foreach (var loop in loops)
         {
             if (!IsHeldByAnyCall(loop, heldLoopsPerCall) ||
-                ActiveMaskLoopUniformity.IsUniformLoop(loop, uniformity, semanticModel))
+                ActiveMaskLoopUniformity.IsUniformLoop(loop, uniformity, semanticModel, unobservedIsVariant: isNested))
             {
                 continue;
             }
@@ -102,7 +127,7 @@ internal static class ActiveMaskIterationPlanner
             }
             else
             {
-                var counterIndex = counterCount++;
+                var counterIndex = firstCounter + counterCount++;
                 keyedByLoop[loop] = IterationKey.ForCounter(counterIndex);
                 StatementSyntax? resetStatement = null;
                 LabeledStatementSyntax? incrementLabel = null;
@@ -186,7 +211,7 @@ internal static class ActiveMaskIterationPlanner
 
         if (keyedLoopsBuilder.Count == 0)
         {
-            return ActiveMaskIterationPlan.Empty;
+            return ActiveMaskIterationPlan.EmptyAt(firstCounter);
         }
 
         var callKeys = new Dictionary<InvocationExpressionSyntax, ImmutableArray<IterationKey>>();
@@ -212,10 +237,11 @@ internal static class ActiveMaskIterationPlanner
 
         var treeOrdinal = SemanticModelExtensions.GetSyntaxTreeOrdinal(
             semanticModel.Compilation,
-            declaration.SyntaxTree);
+            body.SyntaxTree);
 
         return new ActiveMaskIterationPlan(
             keyedLoopsBuilder.ToImmutable(),
+            firstCounter,
             counterCount,
             treeOrdinal,
             callKeys,
@@ -306,16 +332,6 @@ internal static class ActiveMaskIterationPlanner
 
     internal static bool IsNestedCallable(SyntaxNode node) =>
         node is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax;
-
-    private static UniformityAnalysis? TryGetUniformity(
-        MethodDeclarationSyntax declaration,
-        SemanticModel semanticModel,
-        bool isDeviceFunction)
-    {
-        var flowGraph = new MethodFlowGraph(semanticModel, declaration);
-        var masks = isDeviceFunction ? new ArgumentMasks(ulong.MaxValue, 0) : default;
-        return flowGraph.TryGetUniformity(masks, out var uniformity) ? uniformity : null;
-    }
 
     private static bool IsHeldByAnyCall(
         LoopCandidate loop,

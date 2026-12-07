@@ -176,6 +176,20 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
         Assert.Equal(IrBodyIneligibility.RemovedCall, removedShuffle.Reason);
     }
 
+    // The iteration plan of a local function body (#2449) is made where the transpiler writes a body; the IR route writes
+    // none, so a device function with a local function that reads Warp.ActiveMask() must stay off it on CUDA
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Eligibility_CudaDeviceFunctionWithMaskReadingLocalFunction_TakesNoIrRoute()
+    {
+        var entry = Assert.Single(
+            s_cudaEntries.Value,
+            static entry => entry.Method.Method == "WarpActiveMaskDifferentialKernels.RunGotoLoopInLocalFunction");
+
+        Assert.True(entry.InPopulation);
+        Assert.NotEqual(IrBodyIneligibility.None, entry.Reason);
+    }
+
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void Eligibility_Corpus_ReachesTheWriterRows()

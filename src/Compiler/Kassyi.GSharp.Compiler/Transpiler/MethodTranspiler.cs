@@ -597,17 +597,27 @@ public static class MethodTranspiler
                 else if (plan.Declaration.Body != null)
                 {
                     var previousIterations = context.Emitter.ActiveMaskIterations;
+                    var previousScope = context.Emitter.ActiveMaskScope;
+                    var previousNextCounter = context.Emitter.NextIterationCounter;
+                    var previousNestedPlans = context.Emitter.NestedIterationPlans;
                     try
                     {
                         if (context.Emitter.Dialect.IsCuda && plan.Symbol != null)
                         {
-                            var iterationPlan = ActiveMaskIterationPlanner.Plan(
+                            var scope = new ActiveMaskPlanScope(
                                 plan.Declaration,
+                                isDeviceFunction: plan.Kind != MethodEmissionKind.Kernel);
+                            var iterationPlan = ActiveMaskIterationPlanner.Plan(
+                                plan.Declaration.Body,
+                                scope,
                                 context.Query.SemanticModel,
-                                plan.Symbol,
-                                isDeviceFunction: plan.Kind != MethodEmissionKind.Kernel,
-                                context.Emitter.Dialect);
+                                context.Emitter.Dialect,
+                                firstCounter: 0,
+                                isNested: false);
                             context.Emitter.ActiveMaskIterations = iterationPlan;
+                            context.Emitter.ActiveMaskScope = scope;
+                            context.Emitter.NextIterationCounter = iterationPlan.FirstCounter + iterationPlan.CounterCount;
+                            context.Emitter.NestedIterationPlans = null;
                             ActiveMaskIterationEmitter.EmitDeclarations(iterationPlan, ref context);
                         }
 
@@ -616,6 +626,9 @@ public static class MethodTranspiler
                     finally
                     {
                         context.Emitter.ActiveMaskIterations = previousIterations;
+                        context.Emitter.ActiveMaskScope = previousScope;
+                        context.Emitter.NextIterationCounter = previousNextCounter;
+                        context.Emitter.NestedIterationPlans = previousNestedPlans;
                     }
                 }
                 else if (plan.Declaration.ExpressionBody != null)

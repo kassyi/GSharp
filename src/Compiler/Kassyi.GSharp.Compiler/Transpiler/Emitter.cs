@@ -184,6 +184,18 @@ public struct Emitter(
     internal ActiveMaskIterationPlan? ActiveMaskIterations;
 
     /// <summary>
+    /// The method whose iteration plans are being built, while its body is emitted on CUDA; <see langword="null"/>
+    /// elsewhere. The local functions and lambdas written in it plan their own bodies from it.
+    /// </summary>
+    internal ActiveMaskPlanScope? ActiveMaskScope;
+
+    /// <summary>The number of the next iteration counter of the method: a nested body continues from here.</summary>
+    internal int NextIterationCounter;
+
+    /// <summary>The plans of nested bodies already made, by body: a body that is emitted again reuses its plan.</summary>
+    internal Dictionary<BlockSyntax, ActiveMaskIterationPlan>? NestedIterationPlans;
+
+    /// <summary>
     /// Whether the code being emitted can name <c>__gsharp_iteration_mask</c>: it is in a CUDA device function or local
     /// function that takes the hidden iteration mask (<see cref="IterationMaskParameters"/>), or in a lambda inside one.
     /// A kernel and a struct member have no such mask: every lane is theirs.

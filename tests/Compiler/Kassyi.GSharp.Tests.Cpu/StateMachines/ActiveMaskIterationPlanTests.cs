@@ -1530,4 +1530,199 @@ public class ActiveMaskIterationPlanTests
 
         Assert.False(IterationMaskParameters.Takes(callee, new StandardCppDialect(), compilation));
     }
+
+    // The plan of the first local function or lambda body written in TestKernel, made as the transpiler makes it
+    private static (ActiveMaskIterationPlan Plan, ImmutableArray<InvocationExpressionSyntax> Calls, ActiveMaskPlanScope Scope)
+        PlanNested(
+            string kernelBody,
+            int firstCounter = 0,
+            string methodSignature = "public static void TestKernel(uint[] result, int n)",
+            bool isDeviceFunction = false)
+    {
+        var source = $$"""
+            using Kassyi.GSharp.Core;
+
+            namespace TestNs;
+
+            public static class TestKernels
+            {
+                {{(isDeviceFunction ? "[GpuDeviceFunction]" : "[GpuKernel]")}}
+                {{methodSignature}}
+                {
+                    {{kernelBody}}
+                }
+            }
+            """;
+
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        var tree = compilation.SyntaxTrees.Last();
+        var model = compilation.GetSemanticModel(tree);
+        var methodDecl = tree.GetRoot().DescendantNodes()
+            .OfType<MethodDeclarationSyntax>()
+            .Single(static m => m.Identifier.Text == "TestKernel");
+        var body = tree.GetRoot().DescendantNodes()
+            .OfType<BlockSyntax>()
+            .First(static b => b.Parent is LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax);
+        var scope = new ActiveMaskPlanScope(methodDecl, isDeviceFunction);
+        var plan = ActiveMaskIterationPlanner.Plan(body, scope, model, new GSharpCudaDialect(), firstCounter, isNested: true);
+        var calls = body.DescendantNodes()
+            .OfType<InvocationExpressionSyntax>()
+            .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
+            {
+                Name.Identifier.ValueText: "ActiveMask",
+                Expression: IdentifierNameSyntax { Identifier.ValueText: "Warp" }
+            })
+            .ToImmutableArray();
+        return (plan, calls, scope);
+    }
+
+    private const string GotoLoopBody = """
+        int p = -1;
+        L1:
+        p++;
+        result[t + 32 * p] = Warp.ActiveMask();
+        for (int i = 0; i < 2; i++)
+        {
+            if (p < 1 && (t & 3) == i + 1)
+            {
+                goto L1;
+            }
+
+            result[t + 32 * (2 + 2 * p + i)] = Warp.ActiveMask();
+        }
+
+        result[t + 192] = Warp.ActiveMask();
+        """;
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void PlanNested_GotoLoopInLocalFunction_NumbersCountersFromTheGivenStart()
+    {
+        var (plan, calls, _) = PlanNested(
+            "int t = ThreadIndex.X; void Run() {" + GotoLoopBody + "} Run();",
+            firstCounter: 3);
+
+        Assert.Equal(3, plan.FirstCounter);
+        Assert.Equal(1, plan.CounterCount);
+        Assert.Equal(2, plan.KeyedLoops.Length);
+        Assert.True(plan.TryGetKeys(calls[1], out var keys));
+        Assert.Equal(2, keys.Length);
+        Assert.Equal(IterationKeyKind.Counter, keys[0].Kind);
+        Assert.Equal(3, keys[0].CounterIndex);
+        Assert.Equal(IterationKeyKind.LoopVariable, keys[1].Kind);
+        Assert.Equal("i", keys[1].LoopVariable?.Name);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_GotoLoopInLocalFunction_LeavesTheMethodPlanWithoutKeys()
+    {
+        var (plan, _, _, calls) = PlanKernel("int t = ThreadIndex.X; void Run() {" + GotoLoopBody + "} Run();");
+
+        Assert.Empty(plan.KeyedLoops);
+        Assert.Equal(0, plan.CounterCount);
+        Assert.Empty(calls.Where(call => plan.TryGetKeys(call, out _)));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void PlanNested_UniformLoopInLocalFunction_HasNoKeyedLoop()
+    {
+        var (plan, calls, _) = PlanNested("""
+            int t = ThreadIndex.X;
+            void Run()
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    result[t + 32 * i] = Warp.ActiveMask();
+                }
+            }
+
+            Run();
+            """);
+
+        Assert.Empty(plan.KeyedLoops);
+        Assert.False(plan.TryGetKeys(Assert.Single(calls), out _));
+    }
+
+    private const string BoundWrittenAfterLambda = """
+        int t = ThreadIndex.X;
+        int n = 4;
+        System.Action run = () =>
+        {
+            for (int i = 0; i < n; i++)
+            {
+                result[t + 32 * i] = Warp.ActiveMask();
+            }
+        };
+        """;
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void PlanNested_BoundWrittenAfterTheLambdaIsMade_KeysTheLoop()
+    {
+        var (plan, calls, _) = PlanNested(BoundWrittenAfterLambda + "n = 4 + (t >> 5); run();");
+
+        var keyedLoop = Assert.Single(plan.KeyedLoops);
+        Assert.Equal(IterationKeyKind.Counter, keyedLoop.Kind);
+        Assert.True(plan.TryGetKeys(Assert.Single(calls), out _));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void PlanNested_BoundOnlyInitializedBeforeTheLambda_LeavesTheLoopUnkeyed()
+    {
+        var (plan, calls, _) = PlanNested(BoundWrittenAfterLambda + "run();");
+
+        Assert.Empty(plan.KeyedLoops);
+        Assert.False(plan.TryGetKeys(Assert.Single(calls), out _));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void PlanNested_BoundIsAParameterOfADeviceFunction_KeysTheLoop()
+    {
+        var (plan, calls, _) = PlanNested(
+            """
+            int t = ThreadIndex.X;
+            void Run()
+            {
+                for (int i = 0; i < bound; i++)
+                {
+                    result[t + 32 * i] = Warp.ActiveMask();
+                }
+            }
+
+            Run();
+            """,
+            methodSignature: "public static void TestKernel(uint[] result, int bound)",
+            isDeviceFunction: true);
+
+        Assert.Single(plan.KeyedLoops);
+        Assert.True(plan.TryGetKeys(Assert.Single(calls), out _));
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("System.Action<int> run = m => { for (int i = 0; i < m; i++) { result[t + 32 * i] = Warp.ActiveMask(); } }; run(t & 3);")]
+    [InlineData("void Run(int m) { for (int i = 0; i < m; i++) { result[t + 32 * i] = Warp.ActiveMask(); } } Run(4); Run(t & 3);")]
+    public void PlanNested_BoundIsAParameterGivenAThreadDependentArgument_KeysTheLoop(string forms)
+    {
+        var (plan, calls, _) = PlanNested("int t = ThreadIndex.X; " + forms);
+
+        Assert.Single(plan.KeyedLoops);
+        Assert.True(plan.TryGetKeys(Assert.Single(calls), out _));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void PlanNested_BodyWithoutMaskCalls_KeepsTheStartOfTheNumbering()
+    {
+        var (plan, _, _) = PlanNested(
+            "int t = ThreadIndex.X; void Run() { for (int i = 0; i < 4; i++) { result[t + 32 * i] = 1u; } } Run();",
+            firstCounter: 5);
+
+        Assert.Equal(5, plan.FirstCounter);
+        Assert.Equal(0, plan.CounterCount);
+    }
 }

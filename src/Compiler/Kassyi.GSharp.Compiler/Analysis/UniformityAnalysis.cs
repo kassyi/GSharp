@@ -272,6 +272,14 @@ internal sealed class UniformityAnalysis
     /// <summary>Whether <paramref name="expression"/> may evaluate to different values in different threads of a block.</summary>
     public bool IsThreadVariant(SyntaxNode expression) => GetVariance(expression) == ThreadVariance.Block;
 
+    /// <summary>
+    /// Whether <paramref name="expression"/> may evaluate to different values in different threads of a block, or the
+    /// analysis never saw it. The unseen node is taken as variant: a caller that must not miss a variant condition pays
+    /// only with an extra key.
+    /// </summary>
+    public bool IsThreadVariantOrUnobserved(SyntaxNode expression) =>
+        IsThreadVariant(expression) || !_state.Solver.WasObserved(expression);
+
     /// <inheritdoc cref="BarrierClassifier.GetBarrierDivergence"/>
     public BarrierDivergence GetBarrierDivergence(SyntaxNode barrier, SyncScope scope) =>
         _state.Barriers.GetBarrierDivergence(barrier, scope);

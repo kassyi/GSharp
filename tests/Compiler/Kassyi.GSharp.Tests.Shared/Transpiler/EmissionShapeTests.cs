@@ -355,6 +355,51 @@ public partial class EmissionShapeTests
             StringComparison.Ordinal);
     }
 
+    // The loops of a local function are keyed by counters of their own, numbered on from the counters of the kernel and
+    // declared in the local function; the counter of a sibling starts at the same number, and a loop of the kernel after
+    // them keeps its own counter and the kernel's mask (#2449)
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void IterationMask_LoopsInLocalFunctions_ContinueTheCountersOfTheKernel()
+    {
+        var kernel = KernelSource(Generate("NestedIterationKernels", "Cuda"), "LocalFunctionLoopsKernel");
+
+        Assert.Equal(2, CountOccurrences(kernel, "unsigned long long __gsharp_iteration_1 = 0ull;"));
+        Assert.DoesNotContain("__gsharp_iteration_2", kernel, StringComparison.Ordinal);
+        Assert.Equal(2, CountOccurrences(kernel, "++__gsharp_iteration_1;"));
+        Assert.Equal(2, CountOccurrences(
+            kernel, "(__match_any_sync(__activemask(),__gsharp_iteration_1)&__gsharp_iteration_mask)"));
+        Assert.Contains(
+            "unsigned int __gsharp_seq_8 = __match_any_sync(__activemask(),__gsharp_iteration_0);",
+            kernel,
+            StringComparison.Ordinal);
+        Assert.Equal(1, CountOccurrences(kernel, "++__gsharp_iteration_0;"));
+    }
+
+    // A lambda of a kernel without a loop keys its loop from counter 0; the lanes of the lambda are those of the kernel,
+    // so its call carries no hidden mask
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void IterationMask_LoopInLambda_IsKeyedWithoutAHiddenMask()
+    {
+        var kernel = KernelSource(Generate("NestedIterationKernels", "Cuda"), "LambdaLoopKernel");
+
+        Assert.Contains("unsigned long long __gsharp_iteration_0 = 0ull;", kernel, StringComparison.Ordinal);
+        Assert.Contains("__match_any_sync(__activemask(),__gsharp_iteration_0)", kernel, StringComparison.Ordinal);
+        Assert.DoesNotContain("__gsharp_iteration_mask", kernel, StringComparison.Ordinal);
+    }
+
+    // A local function without a loop declares no counter and reads the mask of its caller as before
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void IterationMask_LocalFunctionWithoutLoop_DeclaresNoCounter()
+    {
+        var kernel = KernelSource(Generate("NestedIterationKernels", "Cuda"), "LocalFunctionWithoutLoopKernel");
+
+        Assert.DoesNotContain("__gsharp_iteration_0", kernel, StringComparison.Ordinal);
+        Assert.Contains("return (__activemask()&__gsharp_iteration_mask);", kernel, StringComparison.Ordinal);
+    }
+
     // A method group of a helper that takes the table cannot become a delegate (GSH0003 on the method name)
     [Fact]
     [Scenario(TestScenario.SadPath)]
