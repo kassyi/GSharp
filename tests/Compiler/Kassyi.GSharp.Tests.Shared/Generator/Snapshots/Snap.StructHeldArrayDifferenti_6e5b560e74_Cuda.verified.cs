@@ -79,6 +79,7 @@ global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKerne
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.WarmupFunctionPointerAssignFieldBySuppressedRefKernel();
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.WarmupFunctionPointerAssignByValueFieldBesideRefKernel();
 global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.WarmupFunctionPointerReplaceBagItemsByValueKernel();
+global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.WarmupFunctionPointerReplaceConvertedItemsByValueKernel();
 }}}
 
 
@@ -192,6 +193,9 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1558769971u, "StructHeldAr
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(704446586u, "StructHeldArrayDifferentialKernels.cs", 347, 9, "ReplaceBagItemsByValueKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(23672842u, "StructHeldArrayDifferentialKernels.cs", 348, 9, "ReplaceBagItemsByValueKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(63116616u, "StructHeldArrayDifferentialKernels.cs", 348, 16, "ReplaceBagItemsByValueKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(308099574u, "StructHeldArrayDifferentialKernels.cs", 359, 9, "ReplaceConvertedItemsByValueKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1287102346u, "StructHeldArrayDifferentialKernels.cs", 360, 9, "ReplaceConvertedItemsByValueKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1861149172u, "StructHeldArrayDifferentialKernels.cs", 360, 16, "ReplaceConvertedItemsByValueKernel", "G#: a null array is read"),
 };
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
@@ -2045,6 +2049,132 @@ if (host.Items != null)
 {
 held.Add(host.Items, 4, 0, false);
 }
+}
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 16)]
+public unsafe partial struct ConvertedBag
+{
+public const string DebugName_Items = "global::Kassyi.GSharp.Tests.Shared.Differential.ConvertedLeaf[]";
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy Items;
+}
+public static unsafe void Marshal_ConvertedBag(ref global::Kassyi.GSharp.Tests.Shared.Differential.ConvertedBag host, ref AotContexts.ConvertedBag native, global::Kassyi.GSharp.Runtime.Interop.DeviceArrayRegions? deviceArrays, global::System.IntPtr hStream = default)
+{
+native = default;
+if (host.Items != null)
+{
+int size = checked(host.Items.Length * sizeof(AotContexts.ConvertedLeaf));
+if (size > 0)
+{
+if (deviceArrays != null && deviceArrays.TryGetRegion(host.Items, out global::System.IntPtr region))
+{
+native.Items.Data = region;
+}
+else
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out native.Items.Data, (global::System.IntPtr)size, hStream));
+deviceArrays?.Add(host.Items, native.Items.Data);
+AotContexts.ConvertedLeaf[] tempArray = new AotContexts.ConvertedLeaf[host.Items.Length];
+for (int i = 0; i < host.Items.Length; i++)
+{
+Marshal_ConvertedLeaf(ref host.Items[i], ref tempArray[i], deviceArrays, hStream);
+}
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(tempArray, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(native.Items.Data, handle.AddrOfPinnedObject(), (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+}
+}
+else
+{
+native.Items.Data = global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+}
+native.Items.Length = host.Items.Length;
+}
+}
+public static unsafe void Unmarshal_ConvertedBag(ref global::Kassyi.GSharp.Tests.Shared.Differential.ConvertedBag host, ref AotContexts.ConvertedBag native, global::System.IntPtr hStream = default)
+{
+if (native.Items.Data == global::System.IntPtr.Zero)
+{
+host.Items = default;
+}
+else if (host.Items != null)
+{
+int size = checked(host.Items.Length * sizeof(AotContexts.ConvertedLeaf));
+if (size > 0)
+{
+AotContexts.ConvertedLeaf[] tempArray = new AotContexts.ConvertedLeaf[host.Items.Length];
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(tempArray, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), native.Items.Data, (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+for (int i = 0; i < host.Items.Length; i++)
+{
+Unmarshal_ConvertedLeaf(ref host.Items[i], ref tempArray[i], hStream);
+}
+}
+}
+}
+public static unsafe void UnmarshalArrays_ConvertedBag(in global::Kassyi.GSharp.Tests.Shared.Differential.ConvertedBag host, ref AotContexts.ConvertedBag native, global::System.IntPtr hStream = default)
+{
+if (native.Items.Data != global::System.IntPtr.Zero && host.Items != null)
+{
+int size = checked(host.Items.Length * sizeof(AotContexts.ConvertedLeaf));
+if (size > 0)
+{
+AotContexts.ConvertedLeaf[] tempArray = new AotContexts.ConvertedLeaf[host.Items.Length];
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(tempArray, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), native.Items.Data, (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+for (int i = 0; i < host.Items.Length; i++)
+{
+Unmarshal_ConvertedLeaf(ref host.Items[i], ref tempArray[i], hStream);
+}
+}
+}
+}
+public static void AliasHeldArrays_ConvertedBag(ref global::Kassyi.GSharp.Tests.Shared.Differential.ConvertedBag host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
+{
+if (host.Items != null)
+{
+held.Add(host.Items, 4, 0, true);
+}
+}
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 8)]
+public unsafe partial struct ConvertedLeaf
+{
+public const string DebugName_Small = "global::System.Byte";
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public global::System.Byte Small;
+public const string DebugName_Tag = "global::System.Int32";
+[global::System.Runtime.InteropServices.FieldOffset(4)]
+public global::System.Int32 Tag;
+}
+public static unsafe void Marshal_ConvertedLeaf(ref global::Kassyi.GSharp.Tests.Shared.Differential.ConvertedLeaf host, ref AotContexts.ConvertedLeaf native, global::Kassyi.GSharp.Runtime.Interop.DeviceArrayRegions? deviceArrays, global::System.IntPtr hStream = default)
+{
+native = default;
+native.Small = host.Small;
+native.Tag = host.Tag;
+}
+public static unsafe void Unmarshal_ConvertedLeaf(ref global::Kassyi.GSharp.Tests.Shared.Differential.ConvertedLeaf host, ref AotContexts.ConvertedLeaf native, global::System.IntPtr hStream = default)
+{
+host.Small = native.Small;
+host.Tag = native.Tag;
 }
 #pragma warning restore CS8500
 }
@@ -12965,6 +13095,219 @@ using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsha
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.__gsharp_hfunc_ReplaceBagItemsByValueKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructHeldArrayDifferentialKernels.ReplaceBagItemsByValueKernel");
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[4];
+// Marshal device struct: bag
+__gsharp_kernel_params[0] = &bag;
+// Marshal device array: other
+global::System.IntPtr* __gsharp_proxy_1 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_1[0] = other.Data;
+((int*)(__gsharp_proxy_1 + 1))[0] = other.Length;
+((int*)(__gsharp_proxy_1 + 1))[1] = 0;
+__gsharp_kernel_params[1] = __gsharp_proxy_1;
+// Marshal device array: o
+global::System.IntPtr* __gsharp_proxy_2 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_2[0] = o.Data;
+((int*)(__gsharp_proxy_2 + 1))[0] = o.Length;
+((int*)(__gsharp_proxy_2 + 1))[1] = 0;
+__gsharp_kernel_params[2] = __gsharp_proxy_2;
+__gsharp_kernel_params[3] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string ReplaceConvertedItemsByValueKernel_Source = @"#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ConvertedLeaf__
+#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ConvertedLeaf__
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ConvertedLeaf
+{
+unsigned char __gsharp_mb_Small;
+int __gsharp_mb_Tag;
+}
+;
+static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ConvertedLeaf)==8,""Kassyi.GSharp.Tests.Shared.Differential.ConvertedLeaf: size"");
+static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ConvertedLeaf)==4,""Kassyi.GSharp.Tests.Shared.Differential.ConvertedLeaf: alignment"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ConvertedLeaf,__gsharp_mb_Small)==0,""Kassyi.GSharp.Tests.Shared.Differential.ConvertedLeaf.Small: offset"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ConvertedLeaf,__gsharp_mb_Tag)==4,""Kassyi.GSharp.Tests.Shared.Differential.ConvertedLeaf.Tag: offset"");
+#endif
+#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ConvertedBag__
+#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ConvertedBag__
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ConvertedBag
+{
+GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ConvertedLeaf> __gsharp_mb_Items;
+}
+;
+static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ConvertedBag)==16,""Kassyi.GSharp.Tests.Shared.Differential.ConvertedBag: size"");
+static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ConvertedBag)==8,""Kassyi.GSharp.Tests.Shared.Differential.ConvertedBag: alignment"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ConvertedBag,__gsharp_mb_Items)==0,""Kassyi.GSharp.Tests.Shared.Differential.ConvertedBag.Items: offset"");
+#endif
+extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__ReplaceConvertedItemsByValueKernel(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ConvertedBag __gsharp_id_0_bag, GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ConvertedLeaf> __gsharp_id_1_other, GSharpArray<int> __gsharp_id_2_o, unsigned int __gsharp_epoch){
+__gsharp_launch_epoch = __gsharp_epoch;
+__gsharp_id_0_bag.__gsharp_mb_Items=__gsharp_id_1_other;
+__gsharp_array_at(__gsharp_id_0_bag.__gsharp_mb_Items, 0, 308099574u).__gsharp_mb_Tag=5;
+__gsharp_array_at(__gsharp_id_2_o, 0, 1287102346u)=__gsharp_array_ref(__gsharp_id_0_bag.__gsharp_mb_Items, 1861149172u).length;
+}
+";
+private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ReplaceConvertedItemsByValueKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__ReplaceConvertedItemsByValueKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerReplaceConvertedItemsByValueKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.__gsharp_hfunc_ReplaceConvertedItemsByValueKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.__gsharp_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchReplaceConvertedItemsByValueKernel(global::Kassyi.GSharp.Tests.Shared.Differential.ConvertedBag bag, global::Kassyi.GSharp.Tests.Shared.Differential.ConvertedLeaf[] other, global::System.Int32[] o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "StructHeldArrayDifferentialKernels.ReplaceConvertedItemsByValueKernel");
+if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "StructHeldArrayDifferentialKernels.ReplaceConvertedItemsByValueKernel");
+global::Kassyi.GSharp.Tests.Shared.Differential.ConvertedBag __gsharp_csharp_arg_0 = bag;
+global::Kassyi.GSharp.Tests.Shared.Differential.ConvertedLeaf[] __gsharp_csharp_arg_1 = other;
+global::System.Int32[] __gsharp_csharp_arg_2 = o;
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.ReplaceConvertedItemsByValueKernel(__gsharp_csharp_arg_0, __gsharp_csharp_arg_1, __gsharp_csharp_arg_2));
+return;
+}
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.__gsharp_hfunc_ReplaceConvertedItemsByValueKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructHeldArrayDifferentialKernels.ReplaceConvertedItemsByValueKernel");
+global::Kassyi.GSharp.Runtime.Interop.DeviceArrayRegions __gsharp_device_arrays = new();
+byte[]? __gsharp_shadow_1 = null;
+global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
+global::System.IntPtr __gsharp_d_2 = global::System.IntPtr.Zero;
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[4];
+global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.ConvertedBag __gsharp_native_0 = default;
+global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.Marshal_ConvertedBag(ref bag, ref __gsharp_native_0, __gsharp_device_arrays, hStream);
+// Marshal scalar struct: bag
+__gsharp_kernel_params[0] = &__gsharp_native_0;
+// Marshal array element by element: other
+int __gsharp_size_1 = checked((other?.Length ?? 0) * sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.ConvertedLeaf));
+global::System.IntPtr* __gsharp_proxy_1 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_1[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(other) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_1 + 1))[0] = (other?.Length ?? 0);
+((int*)(__gsharp_proxy_1 + 1))[1] = 0;
+if (__gsharp_size_1 > 0)
+{
+if (!__gsharp_device_arrays.TryGetRegion(other, out __gsharp_d_1))
+{
+__gsharp_shadow_1 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__gsharp_size_1);
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+__gsharp_device_arrays.Add(other, __gsharp_d_1);
+global::System.Span<global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.ConvertedLeaf> __gsharp_native_1 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.ConvertedLeaf>(__gsharp_shadow_1.AsSpan(0, __gsharp_size_1));
+global::System.Span<global::Kassyi.GSharp.Tests.Shared.Differential.ConvertedLeaf> __gsharp_host_1 = other;
+for (int __gsharp_index_1 = 0; __gsharp_index_1 < __gsharp_native_1.Length; __gsharp_index_1++)
+{
+global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.Marshal_ConvertedLeaf(ref __gsharp_host_1[__gsharp_index_1], ref __gsharp_native_1[__gsharp_index_1], null, hStream);
+}
+fixed (byte* __gsharp_p_1 = __gsharp_shadow_1)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_1, (global::System.IntPtr)__gsharp_p_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+else
+{
+__gsharp_shadow_1 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__gsharp_size_1);
+}
+__gsharp_proxy_1[0] = __gsharp_d_1;
+}
+__gsharp_kernel_params[1] = __gsharp_proxy_1;
+// Marshal array: o
+int __gsharp_size_2 = checked((o?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __gsharp_proxy_2 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_2[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(o) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_2 + 1))[0] = (o?.Length ?? 0);
+((int*)(__gsharp_proxy_2 + 1))[1] = 0;
+if (__gsharp_size_2 > 0)
+{
+if (!__gsharp_device_arrays.TryGetRegion(o, out __gsharp_d_2))
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_2, (global::System.IntPtr)__gsharp_size_2, hStream));
+__gsharp_device_arrays.Add(o, __gsharp_d_2);
+fixed (global::System.Int32* __gsharp_p_2 = o)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_2, (global::System.IntPtr)__gsharp_p_2, (global::System.IntPtr)__gsharp_size_2, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__gsharp_proxy_2[0] = __gsharp_d_2;
+}
+__gsharp_kernel_params[2] = __gsharp_proxy_2;
+__gsharp_kernel_params[3] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.Unmarshal_ConvertedBag(ref bag, ref __gsharp_native_0, hStream);
+// Copy back array element by element: other
+if (__gsharp_size_1 > 0 && __gsharp_d_1 != global::System.IntPtr.Zero && __gsharp_shadow_1 != null && __gsharp_device_arrays.TryClaimCopyBack(other))
+{
+fixed (byte* __gsharp_p_1 = __gsharp_shadow_1)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_1, __gsharp_d_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+global::System.Span<global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.ConvertedLeaf> __gsharp_native_1 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.ConvertedLeaf>(__gsharp_shadow_1.AsSpan(0, __gsharp_size_1));
+global::System.Span<global::Kassyi.GSharp.Tests.Shared.Differential.ConvertedLeaf> __gsharp_host_1 = other;
+for (int __gsharp_index_1 = 0; __gsharp_index_1 < __gsharp_native_1.Length; __gsharp_index_1++)
+{
+global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.Unmarshal_ConvertedLeaf(ref __gsharp_host_1[__gsharp_index_1], ref __gsharp_native_1[__gsharp_index_1], hStream);
+}
+}
+// Copy back array: o
+if (__gsharp_size_2 > 0 && __gsharp_d_2 != global::System.IntPtr.Zero && __gsharp_device_arrays.TryClaimCopyBack(o))
+{
+fixed (global::System.Int32* __gsharp_p_2 = o)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_2, __gsharp_d_2, (global::System.IntPtr)__gsharp_size_2, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+}
+finally
+{
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__gsharp_epoch);
+if (__gsharp_shadow_1 != null) global::System.Buffers.ArrayPool<byte>.Shared.Return(__gsharp_shadow_1);
+__gsharp_device_arrays.Free(hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchReplaceConvertedItemsByValueKernelPtr(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.ConvertedBag bag, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy other, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(other, "other");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(o, "o");
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "StructHeldArrayDifferentialKernels.ReplaceConvertedItemsByValueKernel");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StructHeldArrayDifferentialKernels.ReplaceConvertedItemsByValueKernel", "LaunchReplaceConvertedItemsByValueKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReplaceConvertedItemsByValueKernel");
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.__gsharp_hfunc_ReplaceConvertedItemsByValueKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructHeldArrayDifferentialKernels.ReplaceConvertedItemsByValueKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
 {
