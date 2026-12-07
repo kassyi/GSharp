@@ -594,4 +594,133 @@ public sealed class StructHeldArrayDifferentialTests
             Assert.True(ReferenceEquals(other, pair.Items), $"{path.Name}: pair.Items is not other");
         }
     }
+
+    // C# leaves the caller's variable alone until the kernel assigns the out parameter, so the field still holds its
+    // array when the kernel reads it
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void OutOnlyOfField_CallerPassesTheField_KernelReadsTheFormerArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var holder = new HeldArrayPair { Items = [1], Other = [2] };
+            int[] other = [9];
+            var o = new int[1];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchOutOnlyOfFieldKernel(ref holder, out holder.Items,
+                other, o, blockDimX: 1));
+            Assert.True(o[0] == 1, $"{path.Name}: the kernel read {o[0]}");
+            Assert.True(ReferenceEquals(other, holder.Items), $"{path.Name}: holder.Items is not other");
+        }
+    }
+
+    // The field's write-back changes the caller's variable of items before result is resolved; result is the array
+    // items held when the kernel read it
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ResultFromFieldThenAssign_FieldReassignedAfterTheRead_ResultIsTheFormerArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] former = [1];
+            int[] other = [2];
+            int[] result = [3];
+            var holder = new HeldArrayPair { Items = former, Other = other };
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchResultFromFieldThenAssignKernel(ref holder,
+                ref holder.Items, ref result, blockDimX: 1));
+            Assert.True(ReferenceEquals(former, result), $"{path.Name}: result is not the former array");
+            Assert.True(ReferenceEquals(other, holder.Items), $"{path.Name}: holder.Items is not other");
+        }
+    }
+
+    // The second of two fields that hold one array of converted elements walks the same elements again; the [In]
+    // array the first walk put into an element keeps its elements. The managed fallback copies [In] arrays the struct
+    // holds (a separate gap of the managed fallback)
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignInLeavesThroughTwin_InConvertedArrayWrittenThroughAField_ItKeepsItsElements()
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            HeldBag[] shared = [new() { Items = [new() { Tag = 5, Extra = [0] }] }];
+            var twins = new HeldBagTwins { Left = shared, Right = shared };
+            HeldLeaf[] source = [new() { Tag = 1, Extra = [0] }];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignInLeavesThroughTwinKernel(ref twins, source,
+                blockDimX: 1));
+            Assert.True(ReferenceEquals(source, shared[0].Items), $"{path.Name}: shared[0].Items is not source");
+            Assert.True(source[0].Tag == 1, $"{path.Name}: source[0].Tag is {source[0].Tag}");
+        }
+    }
+
+    // The launcher walks the argument's elements and the struct's field walks the same ones; the [In] array the first
+    // walk put into an element keeps its elements (native paths, as above)
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignInLeavesThroughArgumentAndField_InConvertedArrayWrittenThroughAField_ItKeepsItsElements()
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            HeldBag[] bags = [new() { Items = [new() { Tag = 5, Extra = [0] }] }];
+            var holder = new HeldBagHolder { Bags = bags };
+            HeldLeaf[] source = [new() { Tag = 1, Extra = [0] }];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignInLeavesThroughArgumentAndFieldKernel(
+                ref holder, bags, source, blockDimX: 1));
+            Assert.True(ReferenceEquals(source, bags[0].Items), $"{path.Name}: bags[0].Items is not source");
+            Assert.True(source[0].Tag == 1, $"{path.Name}: source[0].Tag is {source[0].Tag}");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReadAndWriteOfOneField_StructNeverWritten_ReadSeesTheWrite()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var holder = new HeldArrayPair { Items = [1], Other = [2] };
+            int[] replacement = [9];
+            var o = new int[1];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchReadAndWriteOfOneFieldKernel(ref holder.Items,
+                ref holder.Items, ref holder, replacement, o, blockDimX: 1));
+            Assert.True(o[0] == 9, $"{path.Name}: read saw {o[0]}");
+            Assert.True(ReferenceEquals(replacement, holder.Items), $"{path.Name}: holder.Items is not replacement");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignFieldByMethod_CallerPassesTheField_ReadSeesTheAssignment()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var holder = new HeldMethodPair { Items = [1] };
+            int[] other = [9];
+            var o = new int[1];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignFieldByMethodKernel(ref holder,
+                ref holder.Items, other, o, blockDimX: 1));
+            Assert.True(o[0] == 9, $"{path.Name}: read saw {o[0]}");
+            Assert.True(ReferenceEquals(other, holder.Items), $"{path.Name}: holder.Items is not other");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignFieldBySuppressedRef_CallerPassesTheField_ReadSeesTheAssignment()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var holder = new HeldArrayPair { Items = [1], Other = [2] };
+            int[] other = [9];
+            var o = new int[1];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignFieldBySuppressedRefKernel(ref holder,
+                ref holder.Items, other, o, blockDimX: 1));
+            Assert.True(o[0] == 9, $"{path.Name}: read saw {o[0]}");
+            Assert.True(ReferenceEquals(other, holder.Items), $"{path.Name}: holder.Items is not other");
+        }
+    }
 }

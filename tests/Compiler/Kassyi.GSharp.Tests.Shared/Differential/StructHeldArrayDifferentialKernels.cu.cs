@@ -251,6 +251,85 @@ public static partial class StructHeldArrayDifferentialKernels
             throw new InvalidOperationException("assigned, then stopped");
         }
     }
+    /// <summary>
+    /// Reads the field of <paramref name="holder"/>, then assigns <paramref name="other"/> to the <c>out</c> parameter:
+    /// the caller passes the field for it.
+    /// </summary>
+    [GpuKernel]
+    public static void OutOnlyOfFieldKernel(ref HeldArrayPair holder, out int[] write, int[] other, int[] o)
+    {
+        o[0] = holder.Items[0];
+        write = other;
+    }
+
+    /// <summary>
+    /// Assigns <paramref name="items"/> to <paramref name="result"/>, then another array to the field: the caller passes
+    /// the field for <paramref name="items"/>.
+    /// </summary>
+    [GpuKernel]
+    public static void ResultFromFieldThenAssignKernel(ref HeldArrayPair holder, ref int[] items, ref int[] result)
+    {
+        result = items;
+        holder.Items = holder.Other;
+    }
+
+    /// <summary>
+    /// Assigns the <c>[In]</c> array of converted elements to a field of an element of the first of two fields that hold
+    /// one array, then writes an element through it.
+    /// </summary>
+    [GpuKernel]
+    public static void AssignInLeavesThroughTwinKernel(ref HeldBagTwins twins, [In] HeldLeaf[] source)
+    {
+        twins.Left[0].Items = source;
+        twins.Left[0].Items[0].Tag = 7;
+    }
+
+    /// <summary>
+    /// Assigns the <c>[In]</c> array of converted elements to a field of an element of an array that both a field of
+    /// <paramref name="holder"/> and the argument <paramref name="bags"/> are, then writes an element through it.
+    /// </summary>
+    [GpuKernel]
+    public static void AssignInLeavesThroughArgumentAndFieldKernel(ref HeldBagHolder holder, HeldBag[] bags,
+        [In] HeldLeaf[] source)
+    {
+        holder.Bags[0].Items = source;
+        holder.Bags[0].Items[0].Tag = 7;
+    }
+
+    /// <summary>
+    /// Assigns <paramref name="replacement"/> through one <c>ref</c> parameter and reads the other: the caller passes the
+    /// field of <paramref name="holder"/>, which the kernel never writes itself, for both.
+    /// </summary>
+    [GpuKernel]
+    public static void ReadAndWriteOfOneFieldKernel(ref int[] read, ref int[] write, ref HeldArrayPair holder,
+        int[] replacement, int[] o)
+    {
+        write = replacement;
+        o[0] = read[0];
+    }
+
+    /// <summary>Assigns the field through a method of the struct, then reads <paramref name="read"/>.</summary>
+    [GpuKernel]
+    public static void AssignFieldByMethodKernel(ref HeldMethodPair holder, ref int[] read, int[] other, int[] o)
+    {
+        holder.Replace(other);
+        o[0] = read[0];
+    }
+
+    /// <summary>Assigns the field through a <c>ref</c> argument with <c>!</c>, then reads <paramref name="read"/>.</summary>
+    [GpuKernel]
+    public static void AssignFieldBySuppressedRefKernel(ref HeldArrayPair holder, ref int[] read, int[] other, int[] o)
+    {
+        Store(ref holder.Items!, other);
+        o[0] = read[0];
+    }
+
+    /// <summary>Assigns <paramref name="value"/> to <paramref name="target"/>.</summary>
+    [GpuDeviceFunction]
+    private static void Store(ref int[] target, int[] value)
+    {
+        target = value;
+    }
 }
 
 /// <summary>A struct argument that holds two arrays.</summary>
@@ -278,4 +357,43 @@ public struct HeldPairTwins
 {
     public HeldArrayPair[] Left;
     public HeldArrayPair[] Right;
+}
+
+/// <summary>A converted element: a value and an array.</summary>
+public struct HeldLeaf
+{
+    public int Tag;
+    public int[] Extra;
+}
+
+/// <summary>A struct that holds an array of converted elements.</summary>
+public struct HeldBag
+{
+    public HeldLeaf[] Items;
+}
+
+/// <summary>A struct with two fields of one array type of <see cref="HeldBag"/>, which the caller may set to one array.</summary>
+public struct HeldBagTwins
+{
+    public HeldBag[] Left;
+    public HeldBag[] Right;
+}
+
+/// <summary>A struct that holds an array of <see cref="HeldBag"/>.</summary>
+public struct HeldBagHolder
+{
+    public HeldBag[] Bags;
+}
+
+/// <summary>A struct whose method assigns its array field.</summary>
+public partial struct HeldMethodPair
+{
+    public int[] Items;
+
+    /// <summary>Assigns <paramref name="replacement"/> to <see cref="Items"/>.</summary>
+    [GpuDeviceFunction]
+    public void Replace(int[] replacement)
+    {
+        Items = replacement;
+    }
 }
