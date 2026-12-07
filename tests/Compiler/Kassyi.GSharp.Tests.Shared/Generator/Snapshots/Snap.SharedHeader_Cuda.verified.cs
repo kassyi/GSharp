@@ -53,9 +53,14 @@ template <class T> __device__ __host__ inline T* __gsharp_temp_mutable_address(T
 // A copy of a struct that may lie at an address its alignment does not divide (a struct member of a packed struct).
 // nvcc reads a copy-constructed one with the struct's alignment when the source is const (CUDA error 716); memcpy reads
 // it with the alignment the source really has, which a struct member of a packed struct passes on to the reference.
+// The bytes go to an aligned buffer first: a struct with a const member ([GpuReadOnly]) has no default constructor, so
+// the T is copy-constructed from the buffer (aligned reads), and the buffer is copied over it again so that its padding
+// bytes are the source's too (the store back compares every byte).
 template <class T> __device__ __host__ inline T __gsharp_unaligned_copy(const T& source) {
-T copy;
-memcpy(&copy, &source, sizeof(T));
+alignas(T) unsigned char bytes[sizeof(T)];
+memcpy(bytes, &source, sizeof(T));
+T copy(*reinterpret_cast<const T*>(bytes));
+memcpy((void*)&copy, bytes, sizeof(T));
 return copy;
 }
 // Stores back the bytes of value that differ from snapshot (the copy as it was taken) into target: the bytes the call
