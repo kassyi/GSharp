@@ -18,17 +18,30 @@ internal static class DeviceIntrinsicEffects
 #pragma warning restore HNT0003
 
     /// <summary>
-    /// Whether <paramref name="method"/> is a Core <c>Gpu</c> intrinsic that keeps the address of a variable it is given by
-    /// reference past its return, or turns it into a number: <c>ConvertToSharedMemory</c>, <c>CopyAsync</c> (the hardware
-    /// writes the destination and reads the source later) and the <c>MBarrier</c> operations (the barrier object lives at
-    /// that address).
+    /// Whether <paramref name="method"/> is a Core <c>Gpu</c> reduction (<c>ReductionAdd</c>): an atomic without a result,
+    /// which <see cref="IsMemoryIntrinsic"/> does not match by name.
+    /// </summary>
+#pragma warning disable HNT0003 // The Gpu type is checked with its namespace
+    internal static bool IsReductionIntrinsic(IMethodSymbol method) =>
+        method.ContainingType is { Name: TypeConstants.GpuType, ContainingType: null } gpu &&
+        gpu.ContainingNamespace.IsCoreNamespace() &&
+        method.Name.StartsWith("Reduction", StringComparison.Ordinal);
+#pragma warning restore HNT0003
+
+    /// <summary>
+    /// Whether <paramref name="method"/> is a Core <c>Gpu</c> intrinsic that needs the address of the variable it is given
+    /// by reference itself, not the address of a copy: <c>ConvertToSharedMemory</c> (turns it into a number),
+    /// <c>CopyAsync</c> (the hardware writes the destination and reads the source later), <c>LoadCachedGlobal</c> and
+    /// <c>StoreCachedGlobal</c> (the address must be in global memory) and every <c>MBarrier</c> operation (the barrier
+    /// object lives at that address).
     /// </summary>
 #pragma warning disable HNT0003 // The Gpu type is checked with its namespace
     internal static bool IsAddressIntrinsic(IMethodSymbol method) =>
         method.ContainingType is { Name: TypeConstants.GpuType, ContainingType: null } gpu &&
         gpu.ContainingNamespace.IsCoreNamespace() &&
-        method.Name is "ConvertToSharedMemory" or TypeConstants.GpuMacros.CopyAsync or "MBarrierInit" or "MBarrierArrive"
-            or "MBarrierWait";
+        (method.Name.StartsWith("MBarrier", StringComparison.Ordinal) ||
+         method.Name is "ConvertToSharedMemory" or TypeConstants.GpuMacros.CopyAsync or "LoadCachedGlobal"
+             or "StoreCachedGlobal");
 #pragma warning restore HNT0003
 
     // The math of System (Math, MathF, the methods of the primitive types), System.Numerics, FastMath, Gpu.NotNull

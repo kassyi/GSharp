@@ -105,16 +105,16 @@ internal readonly record struct UnalignedReceiver(
 
     /// <summary>
     /// Plans a call of the setter of <paramref name="property"/> (an assignment, a compound assignment or a step) on
-    /// <paramref name="receiver"/>; the copy is always stored back.
+    /// <paramref name="receiver"/>; the copy is always stored back. <paramref name="readsFirst"/> is true for a compound
+    /// assignment and a step, which call the getter on the copy too.
     /// </summary>
-    public static bool TryPlanSetter(ExpressionSyntax receiver, IPropertySymbol property, SemanticModel model,
-        ITranspilerDialect dialect, bool hasSelf, out UnalignedReceiver plan)
+    public static bool TryPlanSetter(ExpressionSyntax receiver, IPropertySymbol property, bool readsFirst,
+        SemanticModel model, ITranspilerDialect dialect, bool hasSelf, out UnalignedReceiver plan)
     {
         plan = default;
         if (property.RefKind != RefKind.None || EscapesTheCopy(property.Type) ||
             !TryFindPath(receiver, model, dialect, hasSelf, out var path) ||
-            // [WHY] The plan also serves a compound assignment and a step, which call the getter on the copy too
-            MayKeepAnAddress(property.SetMethod, model) || MayKeepAnAddress(property.GetMethod, model) ||
+            MayKeepAnAddress(property.SetMethod, model) || (readsFirst && MayKeepAnAddress(property.GetMethod, model)) ||
             !UnalignedReceiverIsolation.IsAccessorIsolated(receiver, path, property, model))
         {
             return false;

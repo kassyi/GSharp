@@ -123,7 +123,8 @@ internal static class PropertyAccessorAssignment
             : null;
         // A receiver at an unaligned offset of a packed struct: each accessor is called on a copy of it
         UnalignedReceiver? unaligned = storedProperty is null &&
-                                       UnalignedReceiverEmitter.TryPlanSetter(target, ref context, out var plan)
+                                       UnalignedReceiverEmitter.TryPlanSetter(target, form != Form.Assignment, ref context,
+                                           out var plan)
             ? plan
             : null;
         return new Plan(form, target, unaligned is null ? receiver : null, model.GetTypeSymbol(target),

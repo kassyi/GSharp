@@ -85,7 +85,7 @@ internal static class SuspensionAnalysis
     );
 
     // Every intrinsic through which a thread exchanges data with another: the barriers, warp operations and fences, and
-    // the atomics (Gpu.Atomic*, Interlocked), the members of Volatile and Thread, asynchronous copies and inline PTX. The
+    // the atomics (Gpu.Atomic*, Gpu.Reduction*, Interlocked), the members of Volatile and Thread, asynchronous copies and inline PTX. The
     // export record does not say whether a device function of another assembly reaches one, and the target of a
     // delegate or function pointer is not known, so such a call is taken as reaching one
     private static readonly BarrierQuery s_communicating = new(
@@ -93,6 +93,7 @@ internal static class SuspensionAnalysis
         static intrinsic => intrinsic.Kind != SyncIntrinsicKind.None,
         static (_, _) => true,
         static method => DeviceIntrinsicEffects.IsMemoryIntrinsic(method) ||
+                         DeviceIntrinsicEffects.IsReductionIntrinsic(method) ||
                          SyncIntrinsicClassifier.IsThreadingMember(method) || CallsUnknownTarget(method)
     );
 

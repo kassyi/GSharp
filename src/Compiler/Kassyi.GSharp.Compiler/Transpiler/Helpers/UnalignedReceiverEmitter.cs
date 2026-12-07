@@ -6,7 +6,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
 /// <code>
 /// auto&amp;&amp; __gsharp_seq_0 = &lt;aligned struct&gt;;   // Bind
 /// &lt;the arguments or the value, into temporaries&gt;
-/// auto __gsharp_seq_2 = __gsharp_unaligned_store_back((void*)&amp;__gsharp_seq_0.Inner, __gsharp_seq_0.Inner); // BeginCall
+/// auto __gsharp_seq_2 = __gsharp_unaligned_store_back(&amp;__gsharp_seq_0.Inner);  // BeginCall
 /// auto&amp;&amp; __gsharp_seq_3 = __gsharp_seq_2.__gsharp_value();             // the copy, which the receiver now writes
 /// &lt;the call on __gsharp_seq_3&gt;;
 /// __gsharp_seq_2.__gsharp_store();                                        // EndCall
@@ -47,16 +47,17 @@ internal static class UnalignedReceiverEmitter
             context.Emitter.Dialect, HasSelf(ref context), out plan);
 
     /// <summary>
-    /// Plans a setter call (or the getter and setter calls of a compound assignment or step) of the property that
-    /// <paramref name="target"/> names, on its receiver.
+    /// Plans a setter call (or, when <paramref name="readsFirst"/>, the getter and setter calls of a compound assignment
+    /// or step) of the property that <paramref name="target"/> names, on its receiver.
     /// </summary>
-    public static bool TryPlanSetter(ExpressionSyntax target, ref TranspileContext context, out UnalignedReceiver plan)
+    public static bool TryPlanSetter(ExpressionSyntax target, bool readsFirst, ref TranspileContext context,
+        out UnalignedReceiver plan)
     {
         plan = default;
         return target.UnwrapParentheses() is MemberAccessExpressionSyntax { Expression: var receiver } &&
                PropertyAccessorCall.GetTargetProperty(target, context.Query.SemanticModel) is { } property &&
-               UnalignedReceiver.TryPlanSetter(receiver, property, context.Query.SemanticModel, context.Emitter.Dialect,
-                   HasSelf(ref context), out plan);
+               UnalignedReceiver.TryPlanSetter(receiver, property, readsFirst, context.Query.SemanticModel,
+                   context.Emitter.Dialect, HasSelf(ref context), out plan);
     }
 
     /// <summary>Binds the aligned struct around the receiver: <c>auto&amp;&amp; __gsharp_seq_&lt;n&gt; = &lt;struct&gt;;</c>.</summary>
@@ -107,9 +108,7 @@ internal static class UnalignedReceiverEmitter
         writer.Append(GSharpInternalNames.Prelude.UnalignedStoreBack);
         using (writer.Parentheses())
         {
-            writer.Append("(void*)&");
-            EvaluationOrder.AppendLocation(ref context, in location);
-            writer.Append(',');
+            writer.Append('&');
             EvaluationOrder.AppendLocation(ref context, in location);
         }
 
