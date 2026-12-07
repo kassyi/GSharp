@@ -73,8 +73,9 @@ public static class ProcessMemory
     /// <returns>The memory in bytes.</returns>
     /// <remarks>
     /// The watchdog decides from this value when a garbage collection is worth its cost: collecting only helps while
-    /// the process still holds the garbage. Linux and the other systems have no separate peak counter, so this is
-    /// <see cref="ReadBytes"/>.
+    /// the process still holds the garbage. On Linux, where <see cref="ReadBytes"/> already reads the current private
+    /// resident memory, this is <see cref="ReadBytes"/>; on the other systems, where <see cref="ReadBytes"/> is the peak
+    /// working set, this is the current working set.
     /// </remarks>
     /// <exception cref="IOException"><c>/proc/self/status</c> could not be read (Linux).</exception>
     public static long ReadCurrentBytes()
@@ -86,9 +87,17 @@ public static class ProcessMemory
             {
                 return (long)counters.PagefileUsage.ToUInt64();
             }
+
+            return ReadBytes();
         }
 
-        return ReadBytes();
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+        {
+            return ReadBytes();
+        }
+
+        using var process = Process.GetCurrentProcess();
+        return process.WorkingSet64;
     }
 
     /// <summary>
