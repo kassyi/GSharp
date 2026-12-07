@@ -673,6 +673,9 @@ function checkExclusiveReasonCli(assert: AssertModule): void {
   const port = String(20000 + Math.floor(Math.random() * 10000));
   const env: NodeJS.ProcessEnv = { ...unmarkedEnvironment(), [StateDirectoryVariable]: stateDir };
   delete env[JobVariable];
+  // The refusal needs the plugins loaded and the categories form classified as shared, whatever the parent sets
+  delete env.JOB_QUEUE_PLUGINS;
+  delete env.GSHARP_CUDA_TRAP_TESTS;
   const client = (args: string[]): { status: number | null; stderr: string } =>
     spawnSync(process.execPath, [EntryScript, args[0] as string, "--port", port, ...args.slice(1)], {
       encoding: "utf8",

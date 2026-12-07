@@ -4,12 +4,12 @@
 // the caller's shell, outside the slots and without the GPU); the run shares only when the runner says that there are
 // none.
 
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { unmarkedEnvironment } from "../job-queue/command-marker.ts";
-import { ShellVariable } from "../job-queue/constants.ts";
+import { ShellVariable, type ShellName } from "../job-queue/constants.ts";
 import { CommandShell } from "../job-queue/shell.ts";
 import { ProcessTable } from "../job-queue/system.ts";
 import { errorMessage, type ClientContext, type ShareAnswer, type ShareMode } from "../job-queue/plugin-api.ts";
@@ -87,31 +87,34 @@ export function listVerdict(result: ListResult): { share: ShareMode; listed: num
  */
 export const runListJob: ListRunner = (listCommand, context) =>
   new Promise((resolve) => {
-    const { file, args, verbatim } = CommandShell.invocation(context.shell, listCommand);
-    const child = spawn(file, args, {
-      cwd: context.cwd,
-      env: {
-        ...unmarkedEnvironment(context.env),
-        [ShellVariable]: context.shell,
-        DOTNET_CLI_UI_LANGUAGE: "en",
-        // no build server or node that outlives the list and holds its output
-        MSBUILDDISABLENODEREUSE: "1",
-        DOTNET_CLI_USE_MSBUILD_SERVER: "0",
-      },
-      stdio: ["ignore", "pipe", "ignore"],
-      windowsVerbatimArguments: verbatim,
-      detached: process.platform !== "win32", // its own process group, for killTree
-    });
     const chunks: Buffer[] = [];
-    child.stdout.on("data", (chunk: Buffer) => chunks.push(chunk));
+    let child: ChildProcess | undefined;
     let timedOut = false;
     let answered = false;
-    // The client may end (normally, Ctrl+C, a signal it handles) while the list runs: stop the list's tree with it
-    const killOnExit = (): void => ProcessTable.killTree(child.pid);
+    // The client may end (normally, Ctrl+C, a signal it handles) while the list runs: stop the list's tree with it. An
+    // exit listener runs no timer, so on Unix the group gets SIGKILL at once instead of killTree's SIGTERM and grace.
+    const killOnExit = (): void => {
+      const pid = child?.pid;
+      if (pid === undefined) {
+        return;
+      }
+      if (process.platform === "win32") {
+        ProcessTable.killTree(pid);
+        return;
+      }
+      try {
+        process.kill(-pid, "SIGKILL");
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ESRCH") {
+          process.stderr.write(`could not stop the test list's process group ${pid}: ${errorMessage(error)}
+`);
+        }
+      }
+    };
     process.once("exit", killOnExit);
     const timer = setTimeout(() => {
       timedOut = true;
-      ProcessTable.killTree(child.pid);
+      ProcessTable.killTree(child?.pid);
     }, ListTimeoutMs);
     const end = (exitCode: number | null, ended: ListEnd): void => {
       if (answered) {
@@ -121,12 +124,50 @@ export const runListJob: ListRunner = (listCommand, context) =>
       clearTimeout(timer);
       process.removeListener("exit", killOnExit);
       // A process that outlived the command and still holds its output must not keep this client alive
-      child.stdout.destroy();
+      child?.stdout?.destroy();
       resolve({ exitCode, ended, output: Buffer.concat(chunks).toString("utf8") });
     };
-    child.on("error", () => end(null, "spawn-error"));
-    child.on("exit", (code) => setTimeout(() => end(code, timedOut ? "timeout" : "exit"), ListDrainMs));
-    child.on("close", (code) => end(code, timedOut ? "timeout" : "exit"));
+    const start = (shell: ShellName): void => {
+      const { file, args, verbatim } = CommandShell.invocation(shell, listCommand);
+      const started = spawn(file, args, {
+        cwd: context.cwd,
+        env: {
+          ...unmarkedEnvironment(context.env),
+          [ShellVariable]: context.shell,
+          DOTNET_CLI_UI_LANGUAGE: "en",
+          // no build server or node that outlives the list and holds its output
+          MSBUILDDISABLENODEREUSE: "1",
+          DOTNET_CLI_USE_MSBUILD_SERVER: "0",
+        },
+        stdio: ["ignore", "pipe", "ignore"],
+        windowsVerbatimArguments: verbatim,
+        detached: process.platform !== "win32", // its own process group, for killTree
+      });
+      child = started;
+      let replaced = false;
+      started.stdout.on("data", (chunk: Buffer) => chunks.push(chunk));
+      started.on("error", (error: NodeJS.ErrnoException) => {
+        if (error.code === "ENOENT" && shell === "pwsh" && !answered) {
+          // Windows PowerShell when PowerShell 7 is not installed, as CommandShell.run does. The failed child still
+          // emits 'close'; that close must not answer while the replacement runs.
+          replaced = true;
+          start("powershell");
+          return;
+        }
+        end(null, "spawn-error");
+      });
+      started.on("exit", (code) => {
+        if (!replaced) {
+          setTimeout(() => end(code, timedOut ? "timeout" : "exit"), ListDrainMs);
+        }
+      });
+      started.on("close", (code) => {
+        if (!replaced) {
+          end(code, timedOut ? "timeout" : "exit");
+        }
+      });
+    };
+    start(context.shell);
   });
 
 /** The files of the test assemblies, as far as the fingerprint reads them; a self-test replaces it to stay offline. */

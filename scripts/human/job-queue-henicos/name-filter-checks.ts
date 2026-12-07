@@ -437,6 +437,33 @@ export async function checkNameFilter(assert: AssertModule): Promise<void> {
   const holding = await runListJob(`node -e "${holder}"`, { ...contextWith(insideJob), shell });
   assert.deepStrictEqual([holding.ended, holding.exitCode], ["exit", 0], "a list whose child holds the output");
   assert.ok(Date.now() - started < 10_000, `answered in ${Date.now() - started} ms, not when the output closed`);
+
+  // Windows without PowerShell 7: a PATH that holds only Windows PowerShell makes pwsh fail to start, and the list runs
+  // in powershell instead, as CommandShell.run does
+  if (process.platform === "win32") {
+    const windowsPowerShell = path.join(
+      process.env.SystemRoot ?? "C:\\Windows",
+      "System32",
+      "WindowsPowerShell",
+      "v1.0",
+    );
+    const onlyWindowsPowerShell: NodeJS.ProcessEnv = { ...insideJob };
+    for (const key of Object.keys(onlyWindowsPowerShell)) {
+      if (key.toLowerCase() === "path") {
+        delete onlyWindowsPowerShell[key];
+      }
+    }
+    onlyWindowsPowerShell.PATH = windowsPowerShell;
+    const fallback = await runListJob("Write-Output fallback", {
+      ...contextWith(onlyWindowsPowerShell),
+      shell: "pwsh",
+    });
+    assert.deepStrictEqual(
+      [fallback.ended, fallback.exitCode, fallback.output.trim()],
+      ["exit", 0, "fallback"],
+      "without pwsh the list runs in Windows PowerShell",
+    );
+  }
 }
 
 /** The assemblies of the project tests/X that the fake files hold, for two target frameworks. */
