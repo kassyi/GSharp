@@ -26,6 +26,36 @@ internal static class ManagedCallForms
         IsUserMethod(method) && !method.ContainingType.IsSharedMemoryType();
 
     /// <summary>
+    /// The named arguments <c>&lt;parameter&gt;: &lt;value&gt;</c> that the managed copy passes for the caller-info
+    /// parameters of <paramref name="method"/> that <paramref name="call"/> omits, in parameter order; empty for a method
+    /// that <see cref="AddsCallerInfo"/> rejects. The rewriter appends them to the call it writes, and the check of a block
+    /// call binds the call with these arguments too, so that both bind the same method.
+    /// </summary>
+    public static List<ArgumentSyntax> CreateCallerInfoArguments(IMethodSymbol method, SyntaxNode call,
+        SemanticModel semanticModel)
+    {
+        var arguments = new List<ArgumentSyntax>();
+        if (!AddsCallerInfo(method))
+        {
+            return arguments;
+        }
+
+        foreach (var parameter in method.Parameters)
+        {
+            if (CallerInfoArgument.GetValue(parameter, call, semanticModel) is { } value)
+            {
+                // <parameter name>: <value>
+                arguments.Add(SyntaxFactory.Argument(
+                    SyntaxFactory.NameColon(parameter.Name.ToCSharpIdentifier()),
+                    default,
+                    CallerInfoArgument.CreateLiteral(value)));
+            }
+        }
+
+        return arguments;
+    }
+
+    /// <summary>
     /// Whether an argument passed to a parameter with <paramref name="parameterRefKind"/> needs a variable test
     /// (<c>value.IsVariable()</c>) when no ref kind keyword is written at the call site.
     /// </summary>

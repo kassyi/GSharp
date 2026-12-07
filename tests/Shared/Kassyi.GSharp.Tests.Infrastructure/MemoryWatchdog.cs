@@ -13,6 +13,14 @@ namespace Kassyi.GSharp.Tests.Infrastructure;
 /// a current value (Linux, see <see cref="ProcessMemory"/>), the peak is the maximum of the samples, and growth that
 /// is released again between two samples is not seen. Growth outside any test (fixture construction, disposal) is
 /// reported by <see cref="WholeRunFailure"/>.
+/// <para>
+/// Garbage the tests leave behind is not a leak, and the peak never falls, so the watchdog collects it before it
+/// counts: the sampler calls <see cref="CollectGarbageIfNeeded"/>. The breach is still judged on the peak, which
+/// holds what the process really committed, as the memory the shared machine had to give. Garbage that grows past the
+/// budget between two collections is therefore a breach, while memory that tests keep alive stays after every
+/// collection and is caught as before. The message reports the peak at the moment of the breach, not what a memory
+/// snapshot added afterwards.
+/// </para>
 /// </remarks>
 /// <param name="assemblyName">The test assembly name, shown in failure messages.</param>
 /// <param name="budgetBytes">The budget in bytes; <c>0</c> when the assembly has no budget.</param>
@@ -23,6 +31,11 @@ namespace Kassyi.GSharp.Tests.Infrastructure;
 /// <param name="collectSnapshot">Writes a memory snapshot and describes it in one sentence; started once, on the first
 /// breach.</param>
 /// <param name="snapshotWait">How long a failing test waits for the snapshot before reporting without it.</param>
+/// <param name="readCurrentBytes">Reads the memory the process holds now, in the unit of
+/// <paramref name="readPeakBytes"/>; with <paramref name="collectGarbage"/>, it decides when to collect.</param>
+/// <param name="collectGarbage">Runs a blocking compacting collection of the whole managed heap.</param>
+/// <param name="readClockMilliseconds">Reads a monotonic clock in milliseconds, for the interval between
+/// collections; <see cref="Environment.TickCount64"/> by default.</param>
 public sealed class MemoryWatchdog(
     string assemblyName,
     long budgetBytes,
@@ -30,8 +43,28 @@ public sealed class MemoryWatchdog(
     Func<long> readPeakBytes,
     Func<long> readGcHeapBytes,
     Func<string>? collectSnapshot = null,
-    TimeSpan snapshotWait = default)
+    TimeSpan snapshotWait = default,
+    Func<long>? readCurrentBytes = null,
+    Action? collectGarbage = null,
+    Func<long>? readClockMilliseconds = null)
 {
+    /// <summary>
+    /// The share of the budget, in percent, above which the current memory makes the sampler collect garbage.
+    /// </summary>
+    public const int CollectThresholdPercent = 80;
+
+    /// <summary>
+    /// The least time between two collections of the sampler, in milliseconds.
+    /// </summary>
+    public const long CollectIntervalMilliseconds = 10_000;
+
+    /// <summary>
+    /// The share of the budget, in percent, that the current memory must grow by after a collection before the next
+    /// one: a collection does not shrink the commit, so without it the sampler would collect every interval once the
+    /// process is above the threshold.
+    /// </summary>
+    public const int CollectRegrowthPercent = 5;
+
     private const long BytesPerMegabyte = 1024 * 1024;
     private const string DefaultProfile = "default";
     private const string StressProfile = "stress";
@@ -47,6 +80,15 @@ public sealed class MemoryWatchdog(
     private string _runningAtBreach = string.Empty;
     private long _peakBytes;
     private long _gcPeakBytes;
+    private long _breachPeakBytes;
+    private long _breachGcPeakBytes;
+    private long? _lastCollectMilliseconds;
+    private long? _minCurrentSinceCollection;
+    private bool _judging = true;
+    private readonly HashSet<string> _startedAfterEnd = new(StringComparer.Ordinal);
+    private readonly List<CollectionRecord> _collections = [];
+    private long _breachBudgetBytes;
+    private string _breachProfile = DefaultProfile;
     private long _gcHeapBytes;
     private long _testsStarted;
     private string? _error;
@@ -121,6 +163,163 @@ public sealed class MemoryWatchdog(
             Widen(largeBudgetBytes);
         }
     }
+
+    /// <summary>
+    /// Takes a sample, checks the whole run (<see cref="WholeRunFailure"/>), and then stops recording breaches: the
+    /// final check calls it before it takes the end-of-run memory snapshot, whose tool raises the private memory of
+    /// the process after the budget was checked.
+    /// </summary>
+    /// <remarks>
+    /// Nothing is lost by it when the final check runs last and alone: it is a test of a collection that
+    /// <see cref="MemoryBudgetCollectionOrderer"/> puts after every other one (<c>DisableParallelization</c> in
+    /// <c>MemoryBudgetHooks.cs</c>), and what comes after is the snapshot. The call checks the "alone": when another
+    /// test is still between <see cref="TestStarting"/> and <see cref="TestFinished"/>, it reports a failure. A breach
+    /// recorded earlier stays.
+    /// </remarks>
+    /// <returns>The failure message of <see cref="WholeRunFailure"/>.</returns>
+    /// <param name="finalTestName">The name of the final check itself, as it is reported to
+    /// <see cref="TestStarting"/>; it is the one test allowed to be in flight.</param>
+    public string? EndOfRunFailure(string finalTestName)
+    {
+        string? failure = WholeRunFailure();
+        string? others;
+        lock (_gate)
+        {
+            _judging = false;
+
+            // The caller is registered by the tracking hook of the assembly (TestStarting before its body, and
+            // TestFinished removes the entry when its count reaches 0); any other entry means the run is not over and
+            // its growth goes unjudged. A second copy of the caller's name is another test with that name
+            var names = new List<string>();
+            foreach (KeyValuePair<string, int> running in _running)
+            {
+                int remaining = running.Key == finalTestName ? running.Value - 1 : running.Value;
+                if (remaining > 0)
+                {
+                    names.Add(running.Key);
+                }
+            }
+
+            names.Sort(StringComparer.Ordinal);
+            others = names.Count > 0
+                ? $"The final memory check of {assemblyName} ran while other tests were still running: "
+                    + $"{string.Join(", ", names)}."
+                : null;
+        }
+
+        return failure is null ? others : others is null ? failure : failure + " " + others;
+    }
+
+    /// <summary>
+    /// Gets the collections the sampler ran, in order, with the memory before and after each.
+    /// </summary>
+    public IReadOnlyList<CollectionRecord> Collections
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _collections.ToArray();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Collects the garbage of the managed heap when the process holds more than <see cref="CollectThresholdPercent"/>
+    /// percent of the budget now, the last collection is at least <see cref="CollectIntervalMilliseconds"/> ago, and
+    /// the memory has grown by <see cref="CollectRegrowthPercent"/> percent of the budget since the lowest value any
+    /// sample took after it. Close to the budget the growth asked for is half of what is left below it, so the next
+    /// collection stays reachable, and a commit that does not grow is not collected again.
+    /// </summary>
+    /// <remarks>
+    /// A collection that fails is recorded as an error of the watchdog (<see cref="WholeRunFailure"/> reports it) and
+    /// the sampling goes on. While it runs, every managed thread is suspended and the sampler takes no sample, so on
+    /// Linux, where the peak is the largest sample, native allocations of that window are not seen.
+    /// </remarks>
+    /// <returns><see langword="true"/> when it collected.</returns>
+    public bool CollectGarbageIfNeeded()
+    {
+        if (collectGarbage is null || readCurrentBytes is null)
+        {
+            return false;
+        }
+
+        long current = readCurrentBytes();
+        long now = ClockMilliseconds();
+        lock (_gate)
+        {
+            // Every sample lowers the floor, also one taken inside the interval or below the threshold: a decommit
+            // there is a fall of the commit that later growth is measured from
+            if (_minCurrentSinceCollection is { } floor && current < floor)
+            {
+                _minCurrentSinceCollection = current;
+            }
+
+            if (_budgetBytes <= 0 || current * 100 <= _budgetBytes * CollectThresholdPercent)
+            {
+                return false;
+            }
+
+            if (_lastCollectMilliseconds is { } last && now - last < CollectIntervalMilliseconds)
+            {
+                return false;
+            }
+
+            // The collection did not shrink the commit, so only memory that grew since it can hold new garbage; a
+            // commit that did not grow cannot breach the budget, whatever a collection frees
+            if (_minCurrentSinceCollection is { } lowest && current < lowest + RequiredGrowth(lowest))
+            {
+                return false;
+            }
+
+            // Claimed before the collection, which takes seconds: a second caller does not start another one
+            _lastCollectMilliseconds = now;
+        }
+
+        try
+        {
+            collectGarbage();
+        }
+        catch (Exception ex)
+        {
+            // Recorded, not swallowed: the whole-run check fails with it, and the budget sampling goes on
+            RecordError($"The garbage collection of the sampler failed: {ex.Message}");
+            return false;
+        }
+
+        long finished = ClockMilliseconds();
+        long? afterBytes = null;
+        try
+        {
+            afterBytes = readCurrentBytes();
+        }
+        catch (Exception ex)
+        {
+            // The collection ran; only its result is unknown, so the floor assumes no shrink and the report says
+            // that the value is unknown
+            RecordError($"Reading the memory after a garbage collection of the sampler failed: {ex.Message}");
+        }
+
+        lock (_gate)
+        {
+            _lastCollectMilliseconds = finished;
+            _minCurrentSinceCollection = afterBytes ?? current;
+            _collections.Add(new CollectionRecord(current, afterBytes));
+        }
+
+        return true;
+    }
+
+    // The growth of the commit that allows the next collection, from the lowest commit since the last one: the margin,
+    // and half of what is left below the budget when that is less, so that it is still reachable close to the budget
+    private long RequiredGrowth(long lowest)
+    {
+        long margin = _budgetBytes * CollectRegrowthPercent / 100;
+        long room = _budgetBytes - lowest;
+        return room > 0 ? Math.Min(margin, room / 2) : margin;
+    }
+
+    private long ClockMilliseconds() => readClockMilliseconds?.Invoke() ?? Environment.TickCount64;
 
     // The peak never falls, so a smaller budget would fail tests for growth the previous budget allowed
     private void Widen(long budgetBytes)
@@ -200,11 +399,15 @@ public sealed class MemoryWatchdog(
             _peakBytes = Math.Max(_peakBytes, peak);
             _gcPeakBytes = Math.Max(_gcPeakBytes, gcHeap);
             _gcHeapBytes = gcHeap;
-            if (_unreported is not null || _budgetBytes <= 0 || _peakBytes <= _budgetBytes)
+            if (!_judging || _unreported is not null || _budgetBytes <= 0 || _peakBytes <= _budgetBytes)
             {
                 return;
             }
 
+            _breachPeakBytes = _peakBytes;
+            _breachBudgetBytes = _budgetBytes;
+            _breachProfile = _profile;
+            _breachGcPeakBytes = _gcPeakBytes;
             var names = new List<string>(_running.Keys);
             names.Sort(StringComparer.Ordinal);
             _unreported = new HashSet<string>(names, StringComparer.Ordinal);
@@ -241,6 +444,12 @@ public sealed class MemoryWatchdog(
         lock (_gate)
         {
             _testsStarted++;
+            if (!_judging)
+            {
+                // Judging stopped at the end-of-run check: this test's growth is not judged, which must not pass silently
+                _startedAfterEnd.Add(testName);
+            }
+
             _peakAtStart[testName] = _peakBytes;
             _running[testName] = _running.TryGetValue(testName, out int count) ? count + 1 : 1;
         }
@@ -277,6 +486,12 @@ public sealed class MemoryWatchdog(
             }
 
             message = _unreported?.Remove(testName) == true ? BreachMessage() : null;
+            if (_startedAfterEnd.Remove(testName))
+            {
+                string late = $"The test {testName} started after the final memory check of {assemblyName}, which "
+                    + "stopped judging: the final check must run after every other test (see MemoryBudgetCollectionOrderer).";
+                message = message is null ? late : message + " " + late;
+            }
         }
 
         return message is null ? null : message + DescribeSnapshot();
@@ -339,12 +554,26 @@ public sealed class MemoryWatchdog(
         try
         {
             return snapshot.Wait(snapshotWait)
-                ? " " + snapshot.Result
-                : $" The memory snapshot did not finish in {snapshotWait.TotalSeconds:0} s.";
+                ? " " + snapshot.Result + DescribeSnapshotGrowth()
+                : $" The memory snapshot did not finish in {snapshotWait.TotalSeconds:0} s.{DescribeSnapshotGrowth()}";
         }
         catch (AggregateException ex)
         {
             return $" The memory snapshot failed: {ex.InnerException?.Message ?? ex.Message}";
+        }
+    }
+
+    // The snapshot tool raises the private memory of the process by hundreds of MB: keep that apart from the peak the
+    // breach was seen at, which the message states first
+    private string DescribeSnapshotGrowth()
+    {
+        lock (_gate)
+        {
+            long growth = _peakBytes - _breachPeakBytes;
+            return growth > 0
+                ? $" The peak is {Megabytes(_peakBytes)} MB by now, {Megabytes(growth)} MB above the peak of the "
+                    + "breach (the snapshot and the tests running since)."
+                : string.Empty;
         }
     }
 
@@ -360,6 +589,11 @@ public sealed class MemoryWatchdog(
             return $"{peakMetricName} {Megabytes(_peakBytes)} MB, GC heap peak {Megabytes(_gcPeakBytes)} MB, {budget}.";
         }
     }
+
+    // The peaks as they were when the breach was seen; a snapshot taken for the report raises them afterwards
+    private string DescribeAtBreach() =>
+        $"{peakMetricName} {Megabytes(_breachPeakBytes)} MB at the breach, GC heap peak "
+        + $"{Megabytes(_breachGcPeakBytes)} MB, budget {Megabytes(_breachBudgetBytes)} MB ({_breachProfile} profile).";
 
     private void RecordGrowth(PeakGrowth growth)
     {
@@ -392,7 +626,7 @@ public sealed class MemoryWatchdog(
     }
 
     private string BreachMessage() =>
-        $"The test host of {assemblyName} exceeded its memory budget: {Describe()} "
+        $"The test host of {assemblyName} exceeded its memory budget: {DescribeAtBreach()} "
         + $"Tests running when the breach was seen: {_runningAtBreach}. "
         + $"Largest growth of the peak during a test: {DescribeTopGrowth()}. "
         + $"Budgets are in {MemoryBudgetFile.RelativePath} (see .agents/rules/test-execution.md).";
@@ -418,6 +652,14 @@ public sealed class MemoryWatchdog(
     private static string Megabytes(long bytes) =>
         (bytes / BytesPerMegabyte).ToString(CultureInfo.InvariantCulture);
 }
+
+/// <summary>
+/// One collection of the sampler.
+/// </summary>
+/// <param name="BeforeBytes">The memory the process held when the collection started, in bytes.</param>
+/// <param name="AfterBytes">The memory the process held when it ended, in bytes; <see langword="null"/> when reading
+/// it failed.</param>
+public readonly record struct CollectionRecord(long BeforeBytes, long? AfterBytes);
 
 /// <summary>
 /// The rise of the memory peak during one test.

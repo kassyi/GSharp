@@ -41,6 +41,9 @@
 - {file: "Differential/DefaultValueDifferentialKernels.cu.cs", method: "DefaultValueDifferentialKernels.ZeroStructBesideAValueKernel", reason: "known, an initializer writes the new value", count: 2}
 - {file: "Differential/ExpressionEmissionDifferentialKernels.cu.cs", method: "ExpressionEmissionDifferentialKernels.ImplicitArgumentConversionKernel", reason: "known, a field of a struct temporary reads no memory", count: 2}
 - {file: "Differential/ExpressionEmissionDifferentialKernels.cu.cs", method: "ExpressionEmissionDifferentialKernels.ImplicitArgumentConversionKernel", reason: "known, an initializer writes the new value", count: 1}
+- {file: "Differential/ExtensionBlockDeviceFunctionDifferentialKernels.cu.cs", method: "ExtensionBlockDeviceFunctionDifferentialKernels.ExtensionBlockBindingKernel", reason: "known, a discard is written by no one", count: 1}
+- {file: "Differential/ExtensionBlockDeviceFunctionDifferentialKernels.cu.cs", method: "ExtensionBlockDeviceFunctions.MakePoint", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/ExtensionBlockDeviceFunctionDifferentialKernels.cu.cs", method: "ExtensionBlockHolder.ThroughThis", reason: "known, the location of this reads nothing", count: 1}
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "DiffFieldKeywordConstructorStep..ctor", reason: "known, the location of this reads nothing", count: 1}
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "DiffFieldKeywordOrder.get_X", reason: "known, the location of this reads nothing", count: 1}
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "FieldKeywordPropertyDifferentialKernels.FieldKeywordComputedReader", reason: "known, an initializer writes the new value", count: 1}
@@ -370,6 +373,18 @@
 - {file: "TestCases/Diagnostics/ImplicitCallForms.cu.cs", method: "ImplicitCallFormKernels.InstancePinnableKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "IterationMaskUnsupportedKernels.OperatorMacroKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "IterationMaskUnsupportedKernels.OperatorMacroKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.EmptyCollectionKernel", reason: "known, the IR does not prove an array non-null yet", count: 1}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.ExtendedPropertyPatternKernel", reason: "known, an initializer writes the new value", count: 3}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.ReadonlyRecordStructEqualityKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.RecordStructEqualityKernel", reason: "known, an operator macro is taken as writing memory", count: 2}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.RefStructAcrossBarrierKernel", reason: "known, an initializer writes the new value", count: 1}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.SumTo", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.UserOperatorsKernel", reason: "known, an initializer writes the new value", count: 2}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.UserOperatorsKernel", reason: "known, an operator macro is taken as writing memory", count: 4}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "FeatureNumber.op_Addition", reason: "known, an initializer writes the new value", count: 1}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "FeatureNumber.op_CheckedAddition", reason: "known, an initializer writes the new value", count: 1}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "FeatureNumber.op_LeftShift", reason: "known, an initializer writes the new value", count: 1}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "FeatureNumber.op_UnsignedRightShift", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp13To15Forms.cs", method: "CSharp13To15Forms.PartialEventKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp13To15Forms.cs", method: "CSharp13To15Forms.PartialEventSubscribeKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp13To15Forms.cs", method: "CSharp13To15Forms.PartialEventWithFieldKernel", reason: "known, an initializer writes the new value", count: 1}
@@ -502,6 +517,9 @@
 - {file: "TestCases/Generators/ConditionalCallDefines.cs", method: "CallOps.Sum", reason: "known, an operator macro is taken as writing memory", count: 1}
 - {file: "TestCases/Generators/DeviceExportManagedVersionLibrary.cs", method: "Ops.Twice", reason: "known, an operator macro is taken as writing memory", count: 1}
 - {file: "TestCases/Generators/DeviceExportStructs.cs", method: "SortedPair..ctor", reason: "known, a by-value extension receiver is not written", count: 1}
+- {file: "TestCases/Generators/ExtensionBlockInForms.cs", method: "Holder.Go", reason: "known, the location of this reads nothing", count: 1}
+- {file: "TestCases/Generators/ExtensionBlockInVariables.cs", method: "Kern.GetPoint", reason: "known, an initializer writes the new value", count: 1}
+- {file: "TestCases/Generators/ExtensionBlockOutVariables.cs", method: "Kern.K", reason: "known, a discard is written by no one", count: 2}
 - {file: "TestCases/Generators/GpuKernel_MacroContextName.cu.cs", method: "MacroCtxKernels.MacroCtxKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 3}
 - {file: "TestCases/Generators/GpuKernel_MacroContextName.cu.cs", method: "MacroCtxKernels.MacroCtxKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
 - {file: "TestCases/Generators/GpuKernel_StackLinqUnfused.cu.cs", method: "StackLinqUnfusedKernels.ElementAtKernel", reason: "known, a by-value extension receiver is not written", count: 1}

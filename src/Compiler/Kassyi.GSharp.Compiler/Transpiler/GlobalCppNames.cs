@@ -156,7 +156,8 @@ internal static class GlobalCppNames
             return method;
         }
 
-        var definition = (method.ReducedFrom ?? method).OriginalDefinition;
+        // A member of an extension block is named as the static method of its class that C# compiles it to
+        var definition = ExtensionBlocks.GetImplementation((method.ReducedFrom ?? method).OriginalDefinition);
         return definition.PartialDefinitionPart ?? definition;
     }
 
@@ -297,6 +298,12 @@ internal static class GlobalCppNames
         for (ISymbol? symbol = type; symbol is not null and not INamespaceSymbol { IsGlobalNamespace: true };
              symbol = symbol.ContainingSymbol)
         {
+            if (ExtensionBlocks.IsExtensionBlock(symbol as INamedTypeSymbol))
+            {
+                // An extension block has no name: its members belong to the class around it
+                continue;
+            }
+
             if (symbol is INamedTypeSymbol named)
             {
                 var definition = named.OriginalDefinition;

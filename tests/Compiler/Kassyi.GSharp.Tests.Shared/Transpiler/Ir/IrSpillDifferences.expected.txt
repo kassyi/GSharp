@@ -59,10 +59,6 @@
     ir:     check(cells[i]) split(Suspend())
     syntax: split(Suspend())
 #991 a location C# checks before the split
-  ManagedRaceRangeCases.cs RangeKernels.WaitingAssignmentKernel: s[t] = Warp.ShuffleXorSync(0xFFFFFFFFu, a[t], 1);
-    ir:     check(s[t]) spill(a[t]) split(Warp.ShuffleXorSync(0xFFFFFFFFu, a[t], 1))
-    syntax: spill(a[t]) split(Warp.ShuffleXorSync(0xFFFFFFFFu, a[t], 1))
-#991 a location C# checks before the split
   MemoryUniformityKernels.cu.cs MemoryUniformityKernels.RefWriteThenSyncKernel: IncrementAndSync(ref buffer[0]);
     ir:     check(buffer[0]) split(IncrementAndSync(ref buffer[0]))
     syntax: split(IncrementAndSync(ref buffer[0]))

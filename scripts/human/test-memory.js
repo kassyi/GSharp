@@ -187,6 +187,10 @@ function printSummary(outDir, assembly) {
             out.push(`  +${growth.padStart(5)}  ${gc.padStart(5)}  ${name}`);
         }
     }
+    // readLines gives an empty list for a missing file: output of runs from before the collections file reads as none
+    const collections = readLines(path.join(outDir, `${assembly}.collections.tsv`));
+    out.push('', `Garbage collections of the sampler: ${collections.length}` + (collections.length > 0
+        ? ` (commit MB before -> after: ${collections.map((l) => l.replaceAll('\t?', '\tunknown').replaceAll('\t', ' -> ')).join(', ')})` : ''));
     const maxima = counterMaxima(path.join(outDir, 'counters.csv'));
     if (maxima.size > 0) {
         out.push('', 'dotnet-counters maxima:');
