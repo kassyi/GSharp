@@ -473,6 +473,28 @@ public static partial class StructHeldArrayDifferentialKernels
         bag.GetValueOrDefault().Items[0].Tag = 7;
     }
 
+    /// <summary>
+    /// Writes an element through the <c>Nullable</c> struct's value (<paramref name="which"/> 0), the first array (1) or
+    /// the second (2), when all three may hold one array.
+    /// </summary>
+    [GpuKernel]
+    public static void WriteTagBesideNullableAndTwoArraysKernel(ref HeldBag? bag, HeldLeaf[] first, HeldLeaf[] second,
+        int which)
+    {
+        if (which == 0)
+        {
+            bag.GetValueOrDefault().Items[0].Tag = 7;
+        }
+        else if (which == 1)
+        {
+            first[0].Tag = 7;
+        }
+        else
+        {
+            second[0].Tag = 7;
+        }
+    }
+
     /// <summary>Assigns <paramref name="value"/> to <paramref name="target"/>.</summary>
     [GpuDeviceFunction]
     private static void Store(ref int[] target, int[] value)

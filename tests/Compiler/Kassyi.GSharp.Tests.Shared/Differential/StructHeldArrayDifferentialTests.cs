@@ -986,6 +986,26 @@ public sealed class StructHeldArrayDifferentialTests
     }
 
     // One array of converted elements in the value of a ref Nullable struct and as an argument
+    // The two array arguments share one shadow (the second takes the first's) and the Nullable value's field takes it as
+    // well: the shared shadow is looked up inside the early record, beside the group membership test
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void WriteTag_OneArrayInANullableAndAsTwoArguments_CallerSeesTheWrite(int which)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            HeldLeaf[] shared = [new() { Tag = 1, Extra = [1] }];
+            HeldBag? bag = new HeldBag { Items = shared };
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchWriteTagBesideNullableAndTwoArraysKernel(ref bag,
+                shared, shared, which, blockDimX: 1));
+            Assert.True(shared[0].Tag == 7, $"{path.Name}: shared[0].Tag is {shared[0].Tag}");
+        }
+    }
+
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(false)]
