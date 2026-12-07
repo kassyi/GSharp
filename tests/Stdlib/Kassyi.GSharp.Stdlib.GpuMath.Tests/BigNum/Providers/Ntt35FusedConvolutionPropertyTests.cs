@@ -156,6 +156,7 @@ public class Ntt35FusedConvolutionPropertyTests
             // mutant below turns one prime's blocks, buffer or modulus wrong; the inputs that go red are in brackets.
             // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchTablelessSharedRow `gridDimY: PrimeRows` -> `gridDimY: 1` [281 words and up, 2D rows]
             // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchTablelessNttHost `gridDimY: PrimeRows` -> `gridDimY: 1` [1 to 280 words, one row]
+            // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchFusedSquareNttHost `gridDimX: 1, gridDimY: PrimeRows` -> `gridDimX: 1, gridDimY: 1` [1 to 280 words, one row]
             // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchTransposeResidues `output[i].ToProxy()` -> `output[0].ToProxy()` (the primes share a transpose target) [281 words and up]
             // mutant: Ntt35ConvolutionLauncher.Transform.cs:BuildRowResidues `RowRoot3 = primes[2]` -> `RowRoot3 = primes[1]` (prime 3 uses prime 2's root) [all words]
             // mutant: Ntt35TablelessKernels.Residues.cu.cs:MultiplyNttTablelessSharedRowResiduesKernel `BlockIndex.Y == 2` -> `BlockIndex.Y == 3` [all words]
