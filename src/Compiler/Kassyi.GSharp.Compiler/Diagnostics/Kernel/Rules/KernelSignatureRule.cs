@@ -55,7 +55,7 @@ internal sealed class KernelSignatureRule : ISyntaxValidationRule<MethodDeclarat
             context.ReportDiagnostic(
                 GSharpDiagnostics.InstanceDeviceFunctionNotSupported,
                 node.Identifier.GetLocation(),
-                method.ContainingType.Name,
+                ExtensionBlocks.GetHostTypeName(method),
                 method.Name,
                 reason);
         }
@@ -112,7 +112,7 @@ internal sealed class KernelSignatureRule : ISyntaxValidationRule<MethodDeclarat
                 GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation,
                 parameterSyntax,
                 parameter.Name,
-                $"device function '{method.ContainingType.Name}.{method.Name}'",
+                $"device function '{ExtensionBlocks.GetHostTypeName(method)}.{method.Name}'",
                 IteratorTypeResolver.FormatType(parameter.Type));
         }
     }

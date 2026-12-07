@@ -82,6 +82,8 @@ export interface ResourceRequest {
   readonly name: string;
   /** True when --gpu-exclusive was requested; overrides plugin share answers. */
   readonly forcedExclusive: boolean;
+  /** The word of --exclusive-reason, with forcedExclusive: the share reason becomes `forced-exclusive:<word>`. */
+  readonly exclusiveReason?: string;
 }
 
 /** Result of classify; each field uses the first non-undefined value across plugins. */

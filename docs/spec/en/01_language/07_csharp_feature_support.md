@@ -551,10 +551,12 @@ The compiler builds against Roslyn 5.9 and parses the syntax of C# 13 to 15. Fea
 | Partial event in a struct, accessors without a delegate field, declared and not subscribed | 14 | Supported |
 | `+=` / `-=` on a partial event with accessors | 14 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - read as delegate combination (#2548) |
 | Partial event in a struct whose implementing part keeps a delegate field | 14 | Not supported: [GSH0078](../03_bcl_api/diagnostics/GSH0078.md) - the field is a delegate, a reference type with no device layout |
-| Extension block: instance and static methods | 14 | Broken: the generator throws and no launcher is made (#885) |
+| Extension block: static method with `[GpuDeviceFunction]` | 14 | Supported on every path: C# compiles it to a static method of the class around the block, and G# names and calls it as that method. A block with type parameters works when the member does not name them; naming one is [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) |
+| Extension block: instance method with `[GpuDeviceFunction]` | 14 | Reported: [GSH0066](../03_bcl_api/diagnostics/GSH0066.md) (the receiver of the block has no place in the device function forms) (#885) |
+| Extension block: `[GpuKernel]` | 14 | Reported: [GSH0111](../03_bcl_api/diagnostics/GSH0111.md) |
 | Extension block: operator | 14 | Broken: internal compiler error (#885) |
-| Extension block: static property | 14 | Broken: wrong diagnostic with an empty name (#885) |
-| Extension block: instance property | 14 | Broken: build fails, no diagnostic (#885) |
+| Extension block: static property | 14 | Reported: [GSH0065](../03_bcl_api/diagnostics/GSH0065.md), naming the class around the block, as for every static property (#885) |
+| Extension block: instance property | 14 | An accessor with `[GpuDeviceFunction]` is reported: [GSH0066](../03_bcl_api/diagnostics/GSH0066.md). Without the attribute: broken, the build fails with no diagnostic (#885) |
 | Extension indexer in an extension block | 15 | Broken: build fails, no diagnostic (#885) |
 | Null-conditional assignment on an array (`a?[i] = v`, `a?[i] += v`) | 14 | Supported |
 | Null-conditional assignment to a field through a `Nullable<struct>` (`s?.X = v`) | 14 | Not applicable: C# rejects it (CS0131) |
