@@ -35,9 +35,12 @@ internal readonly record struct KernelEmission(
     public string GetSource(bool isCuda) => isCuda ? CudaSource : CppSource;
 
     /// <summary>
-    /// Whether the kernel has a CUDA warmup method for the module context to call: it has launchers (GSH0059, GSH0106
-    /// and GSH0108 leave them out).
+    /// Whether the kernel has launchers (GSH0059, GSH0106 and GSH0108 leave them out), so that its class needs the
+    /// members they use.
     /// </summary>
-    public bool HasWarmup => !IsIndistinguishable && !Host.HasReservedLaunchParameterName &&
-                             Host.LauncherUnavailableReason is null;
+    public bool HasLaunchers => !IsIndistinguishable && !Host.HasReservedLaunchParameterName &&
+                                Host.LauncherUnavailableReason is null;
+
+    /// <summary>Whether the kernel has a CUDA warmup method for the module context to call: it has launchers.</summary>
+    public bool HasWarmup => HasLaunchers;
 }

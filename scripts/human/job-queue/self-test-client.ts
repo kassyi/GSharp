@@ -13,10 +13,18 @@ import { runBuildStep } from "./client-build-step.ts";
 import { isSelfConnection, SchedulerLauncher } from "./client-connect.ts";
 import { QueuedRun } from "./client-queued-run.ts";
 import { commandEnd, type RunHost } from "./client-run-host.ts";
-import { CancelledExitCode, JobVariable, ProtocolVersion, StateDirectoryVariable } from "./constants.ts";
+import {
+  CancelledExitCode,
+  JobVariable,
+  MarkVariable,
+  ProtocolVersion,
+  StateDirectoryVariable,
+  TurnMarkVariable,
+} from "./constants.ts";
 import { onMessages, type Incoming } from "./protocol.ts";
 import type { ShareMode } from "./resources.ts";
 import { getSelfTestWaitMs, withActiveWait } from "./self-test-support.ts";
+import { schedulerFiles } from "./system.ts";
 import type { ShellResult } from "./shell.ts";
 
 type AssertModule = typeof Assert;
@@ -439,14 +447,16 @@ function checkLauncherBusyLog(assert: AssertModule): void {
     let spawned = 0;
     let unreffed = false;
     let closedFd = -1;
+    let schedulerEnv: NodeJS.ProcessEnv | undefined;
     const launcher = new SchedulerLauncher(endpoint, {
       startThroughWmi: () => false,
       openLog: () => 42,
       closeLog: (fd) => {
         closedFd = fd;
       },
-      spawnChild: (() => {
+      spawnChild: ((_file: string, _args: string[], options: { env?: NodeJS.ProcessEnv }) => {
         spawned++;
+        schedulerEnv = options.env === undefined ? undefined : { ...options.env }; // a copy: the test restores process.env afterwards
         return {
           unref: () => {
             unreffed = true;
@@ -454,10 +464,31 @@ function checkLauncherBusyLog(assert: AssertModule): void {
         };
       }) as unknown as typeof spawn,
     });
-    launcher.start();
+    // A client inside a job carries that job's markers; the scheduler it starts must not, or a cancel of the job stops it
+    const prevMark = process.env[MarkVariable];
+    const prevTurnMark = process.env[TurnMarkVariable];
+    process.env[MarkVariable] = "1:2:ab";
+    process.env[TurnMarkVariable] = "1:3:cd";
+    try {
+      launcher.start();
+    } finally {
+      for (const [name, value] of [
+        [MarkVariable, prevMark],
+        [TurnMarkVariable, prevTurnMark],
+      ] as const) {
+        if (value === undefined) {
+          delete process.env[name];
+        } else {
+          process.env[name] = value;
+        }
+      }
+    }
     assert.strictEqual(spawned, 1, "happy path spawns child once");
     assert.strictEqual(unreffed, true, "happy path unrefs child");
     assert.strictEqual(closedFd, 42, "happy path closes opened log fd");
+    assert.ok(schedulerEnv !== undefined, "the scheduler gets an explicit environment");
+    assert.strictEqual(schedulerEnv?.[MarkVariable], undefined, "the scheduler carries no command marker");
+    assert.strictEqual(schedulerEnv?.[TurnMarkVariable], undefined, "the scheduler carries no turn marker");
   } finally {
     if (prevStateDir === undefined) {
       delete process.env[StateDirectoryVariable];
@@ -468,7 +499,122 @@ function checkLauncherBusyLog(assert: AssertModule): void {
   }
 }
 
+/**
+ * The shared scheduler starts from the main checkout's script and config, whichever worktree's client starts it; a
+ * private state directory, a config of its own, or a main checkout without the script keep the client's files. The
+ * launcher passes what schedulerFiles answers.
+ */
+function checkSchedulerFiles(assert: AssertModule): void {
+  const root = process.platform === "win32" ? "X:\\__dummy__" : "/__dummy__";
+  const main = path.join(root, "main");
+  const own = path.join(root, "main", "tmp", "worktree", "lane");
+  const script = (base: string): string => path.join(base, "scripts", "human", "job-queue.js");
+  const config = (base: string): string => path.join(base, "job-queue.config.json");
+  const all = (): boolean => true;
+  const base = { ownRoot: own, mainRoot: main, privateState: false, exists: all };
+  assert.deepStrictEqual(
+    schedulerFiles({ ...base, configPath: config(own) }),
+    { script: script(main), configPath: config(main) },
+    "a worktree's client starts the shared scheduler from the main checkout, with its config",
+  );
+  assert.deepStrictEqual(
+    schedulerFiles({ ...base, configPath: "" }),
+    { script: script(main), configPath: config(main) },
+    "no config named: the main checkout's",
+  );
+  assert.deepStrictEqual(
+    schedulerFiles({ ...base, configPath: "", exists: (file) => file !== config(main) }),
+    { script: script(main), configPath: "" },
+    "a main checkout without a config: none passed",
+  );
+  const elsewhere = path.join(root, "custom.json");
+  assert.deepStrictEqual(
+    schedulerFiles({ ...base, configPath: elsewhere }),
+    { script: script(own), configPath: elsewhere },
+    "a config of its own keeps the client's own files",
+  );
+  assert.deepStrictEqual(
+    schedulerFiles({ ...base, configPath: config(main) }),
+    { script: script(main), configPath: config(main) },
+    "the main checkout's config named: the main checkout's files",
+  );
+  assert.deepStrictEqual(
+    schedulerFiles({ ...base, privateState: true, configPath: config(own) }),
+    { script: script(own), configPath: config(own) },
+    "a private state directory (the self-test) keeps the client's own files",
+  );
+  assert.deepStrictEqual(
+    schedulerFiles({ ...base, configPath: config(own), exists: (file) => file !== script(main) }),
+    { script: script(own), configPath: config(own) },
+    "a main checkout without the script keeps the client's own files",
+  );
+  assert.deepStrictEqual(
+    schedulerFiles({ ...base, ownRoot: main, configPath: config(main) }),
+    { script: script(main), configPath: config(main) },
+    "the main checkout's own client",
+  );
+  // The launcher starts what schedulerFiles answers, with the slots and memory the caller gave and no others
+  const launch = (slots: number, memoryMb: number, selected = config(main)) => {
+    let started: string[] = [];
+    let startedEnv: NodeJS.ProcessEnv = {};
+    const launcher = new SchedulerLauncher(
+      { port: 47117, slots, memoryMb, policy: "hrrn", configPath: config(own) },
+      {
+        startThroughWmi: () => false,
+        openLog: () => 42,
+        closeLog: () => undefined,
+        schedulerFiles: () => ({ script: script(main), configPath: selected }),
+        spawnChild: ((_file: string, args: string[], options: { env: NodeJS.ProcessEnv }) => {
+          started = args;
+          startedEnv = options.env;
+          return { unref: () => undefined };
+        }) as unknown as typeof spawn,
+      },
+    );
+    const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-launcher-"));
+    const prevStateDir = process.env[StateDirectoryVariable];
+    const prevConfig = process.env.JOB_QUEUE_CONFIG;
+    process.env[StateDirectoryVariable] = stateDir;
+    process.env.JOB_QUEUE_CONFIG = config(own);
+    try {
+      launcher.start();
+    } finally {
+      if (prevConfig === undefined) {
+        delete process.env.JOB_QUEUE_CONFIG;
+      } else {
+        process.env.JOB_QUEUE_CONFIG = prevConfig;
+      }
+      if (prevStateDir === undefined) {
+        delete process.env[StateDirectoryVariable];
+      } else {
+        process.env[StateDirectoryVariable] = prevStateDir;
+      }
+      fs.rmSync(stateDir, { recursive: true, force: true });
+    }
+    return { args: started, env: startedEnv };
+  };
+  const { args: given, env: givenEnv } = launch(2, 1024);
+  assert.strictEqual(given[0], script(main), "the launcher starts the script schedulerFiles names");
+  assert.strictEqual(given[given.indexOf("--config") + 1], config(main), "and passes its config");
+  assert.strictEqual(given[given.indexOf("--slots") + 1], "2", "and the slots the caller gave");
+  assert.strictEqual(given[given.indexOf("--memory-mb") + 1], "1024", "and the memory the caller gave");
+  assert.strictEqual(givenEnv.JOB_QUEUE_CONFIG, config(own), "a selected config leaves JOB_QUEUE_CONFIG as it was");
+  const unset = launch(0, 0).args;
+  assert.ok(
+    !unset.includes("--slots") && !unset.includes("--memory-mb"),
+    `slots and memory nobody gave are left to the scheduler: ${unset.join(" ")}`,
+  );
+  const none = launch(0, 0, "");
+  assert.ok(!none.args.includes("--config"), "no config selected: no --config");
+  assert.strictEqual(
+    none.env.JOB_QUEUE_CONFIG,
+    undefined,
+    "and no inherited JOB_QUEUE_CONFIG names the client's config",
+  );
+}
+
 export const ClientChecks: Record<string, (assert: AssertModule) => Promise<void>> = {
+  checkSchedulerFiles: async (assert) => checkSchedulerFiles(assert),
   checkClientReconnect: (assert) => quietly(() => checkClientReconnect(assert)),
   checkCancelCrossesEnd: (assert) => quietly(() => checkCancelCrossesEnd(assert)),
   checkCommandEnd: async (assert) => checkCommandEnd(assert),

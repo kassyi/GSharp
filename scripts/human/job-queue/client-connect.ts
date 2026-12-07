@@ -5,7 +5,8 @@ import * as fs from "node:fs";
 import * as net from "node:net";
 import * as path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
-import { EntryScript, LogRotateBytes, type Policy } from "./constants.ts";
+import { unmarkedEnvironment } from "./command-marker.ts";
+import { LogRotateBytes, type Policy } from "./constants.ts";
 import { errorCode, errorMessage } from "./history.ts";
 import {
   onMessages,
@@ -15,13 +16,14 @@ import {
   type Incoming,
   type QuarantineSummary,
 } from "./protocol.ts";
-import { prefix, resolveStateDirectory } from "./system.ts";
+import { currentSchedulerFiles, prefix, resolveStateDirectory, type SchedulerFiles } from "./system.ts";
 
 /** Where the scheduler listens, and how a client starts it when none does. */
 export interface Endpoint {
   port: number;
+  /** The CPU slots given to the client (option or environment), or 0: the scheduler it starts works them out. */
   slots: number;
-  /** The memory pool for test runs, in MB. */
+  /** The memory pool for test runs given to the client, in MB, or 0: the scheduler it starts works it out. */
   memoryMb: number;
   policy: Policy;
   /** Path to job-queue.config.json forwarded to a launched scheduler via --config. */
@@ -120,6 +122,8 @@ export interface SchedulerLauncherHooks {
   closeLog?: (fd: number) => void;
   startThroughWmi?: (args: string[], stateDirectory: string, logPath: string) => boolean;
   spawnChild?: typeof spawn;
+  /** The script and config the scheduler starts from (default currentSchedulerFiles). */
+  schedulerFiles?: (configPath: string) => SchedulerFiles;
   /** The platform whose log-sharing rules apply (default process.platform). */
   platform?: NodeJS.Platform;
 }
@@ -131,6 +135,7 @@ export class SchedulerLauncher {
   private readonly closeLog: (fd: number) => void;
   private readonly startThroughWmi: (args: string[], stateDirectory: string, logPath: string) => boolean;
   private readonly spawnChild: typeof spawn;
+  private readonly schedulerFiles: (configPath: string) => SchedulerFiles;
   private readonly platform: NodeJS.Platform;
   /** The last code of a log open that start() let pass, for the error of a connect that never succeeds. */
   private lastBusyCode: string | null = null;
@@ -141,6 +146,7 @@ export class SchedulerLauncher {
     this.closeLog = hooks.closeLog ?? fs.closeSync;
     this.startThroughWmi = hooks.startThroughWmi ?? SchedulerLauncher.startThroughWmi;
     this.spawnChild = hooks.spawnChild ?? spawn;
+    this.schedulerFiles = hooks.schedulerFiles ?? currentSchedulerFiles;
     this.platform = hooks.platform ?? process.platform;
   }
 
@@ -224,23 +230,24 @@ export class SchedulerLauncher {
         prefix(`could not rotate ${logPath}: ${errorMessage(error)}`);
       }
     }
-    const args = [
-      EntryScript,
-      "serve",
-      "--port",
-      String(endpoint.port),
-      "--slots",
-      String(endpoint.slots),
-      "--memory-mb",
-      String(endpoint.memoryMb),
-      "--policy",
-      endpoint.policy,
-    ];
-    args.push("--state-dir", stateDirectory);
     const rawConfigPath = endpoint.configPath || process.env.JOB_QUEUE_CONFIG;
-    const configPath = rawConfigPath ? path.resolve(rawConfigPath) : "";
-    if (configPath) {
-      args.push("--config", configPath);
+    const files = this.schedulerFiles(rawConfigPath ? path.resolve(rawConfigPath) : "");
+    const args = [files.script, "serve", "--port", String(endpoint.port), "--policy", endpoint.policy];
+    // Only values the caller gave: the scheduler works out the rest from its own code and config
+    if (endpoint.slots > 0) {
+      args.push("--slots", String(endpoint.slots));
+    }
+    if (endpoint.memoryMb > 0) {
+      args.push("--memory-mb", String(endpoint.memoryMb));
+    }
+    args.push("--state-dir", stateDirectory);
+    // A scheduler started from inside a job must not carry that job's marker: a cancel of the job would stop it
+    const env = unmarkedEnvironment();
+    if (files.configPath) {
+      args.push("--config", files.configPath);
+    } else {
+      // No config selected: an inherited JOB_QUEUE_CONFIG would hand this client's config to the main checkout's script
+      delete env.JOB_QUEUE_CONFIG;
     }
     if (process.platform === "win32" && this.startThroughWmi(args, stateDirectory, logPath)) {
       return;
@@ -266,6 +273,7 @@ export class SchedulerLauncher {
     try {
       const child = this.spawnChild(process.execPath, args, {
         cwd: stateDirectory,
+        env,
         detached: true,
         stdio: ["ignore", logFd, logFd],
         windowsHide: true,

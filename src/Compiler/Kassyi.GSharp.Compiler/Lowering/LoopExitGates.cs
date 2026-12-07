@@ -88,8 +88,9 @@ internal static class LoopExitGates
         return CyclePlanner.RestrictToReachableFromHeader(flow, headerNode, reaching.ToImmutable());
     }
 
-    // The flow graph has a node for a block of its own; the gate is where the lanes arrive, its first statement
-    private static StatementSyntax? FirstStatementOf(StatementSyntax destination)
+    // The flow graph has a node for a block of its own; the gate is where the lanes arrive, its first statement, through
+    // nested blocks (null for an empty one). The back-only branch gates of CyclePlan are matched against these by identity.
+    internal static StatementSyntax? FirstStatementOf(StatementSyntax destination)
     {
         var current = destination;
         while (current is BlockSyntax block)

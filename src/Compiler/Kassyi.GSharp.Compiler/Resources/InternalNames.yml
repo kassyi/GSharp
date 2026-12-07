@@ -103,6 +103,51 @@ StackModel:
     # The grid barrier of a stack form: the GPU thread waits in it until every block reaches the end of the phase.
     GridBarrier: { Value: __gsharp_stack_grid_barrier, Managed: ManagedGpuContext.Stack.cs }
 
+RaceAccess:
+  Summary: >-
+    The race entries of the managed path: every access of the managed generated code to memory that other GPU threads
+    can see is reported to one of three entries (read, write, atomic) before it is made. The entries do nothing yet.
+  Names:
+    # The three entries, with the address and the size of the location and the site number of the access
+    Read: { Value: __gsharp_race_read, Managed: ManagedGpuContext.RaceAccess.cs }
+    Write: { Value: __gsharp_race_write, Managed: ManagedGpuContext.RaceAccess.cs }
+    Atomic: { Value: __gsharp_race_atomic, Managed: ManagedGpuContext.RaceAccess.cs }
+    # What the generated code calls, in an expression: they take the location by reference (it is evaluated once, in the
+    # C# order), report it to an entry and hand it back
+    Load: { Value: __gsharp_race_load, Managed: ManagedGpuContext.RaceAccess.cs }
+    ReadReference: { Value: __gsharp_race_read_ref, Managed: ManagedGpuContext.RaceAccess.cs }
+    WriteReference: { Value: __gsharp_race_write_ref, Managed: ManagedGpuContext.RaceAccess.cs }
+    UpdateReference: { Value: __gsharp_race_update_ref, Managed: ManagedGpuContext.RaceAccess.cs }
+    # The write to an out parameter, which may not be assigned yet and so cannot be passed by ref
+    WriteOutput: { Value: __gsharp_race_write_out, Managed: ManagedGpuContext.RaceAccess.cs }
+    # array[index] = value whose value may throw or write memory: the element is checked after the value, as in C#
+    Store: { Value: __gsharp_race_store, Managed: ManagedGpuContext.RaceAccess.cs }
+    # target ??= value: the target is staged and read (CoalesceTarget), the write is reported when the value is assigned
+    # (CoalesceValue, which runs only then); the address is kept in a local StagePrefix<n>
+    CoalesceTarget: { Value: __gsharp_race_coalesce_target, Managed: ManagedGpuContext.RaceAccess.cs }
+    CoalesceValue: { Value: __gsharp_race_coalesce_value, Managed: ManagedGpuContext.RaceAccess.cs }
+    AtomicReference: { Value: __gsharp_race_atomic_ref, Managed: ManagedGpuContext.RaceAccess.cs }
+    AtomicRead: { Value: __gsharp_race_atomic_read, Managed: ManagedGpuContext.RaceAccess.cs }
+    # A call whose location argument is evaluated after its operands (named arguments in another order): the operands
+    # are kept, the location reports
+    AtomicAt: { Value: __gsharp_race_atomic_at, Managed: ManagedGpuContext.RaceAccess.cs }
+    AtomicAtCompare: { Value: __gsharp_race_atomic_at_compare, Managed: ManagedGpuContext.RaceAccess.cs }
+    # The conversion of a ulong or nuint index of an ordered store, which overflows at its place
+    WideIndex: { Value: __gsharp_race_wide_index, Managed: ManagedGpuContext.RaceAccess.cs }
+    # An atomic operation with operands: the location is staged (out into a local StagePrefix<n>), each operand is
+    # evaluated, the last one reports. A compare-and-swap keeps its first operand (out into FirstPrefix<n>).
+    AtomicStage: { Value: __gsharp_race_atomic_stage, Managed: ManagedGpuContext.RaceAccess.cs }
+    AtomicValue: { Value: __gsharp_race_atomic_value, Managed: ManagedGpuContext.RaceAccess.cs }
+    AtomicFirst: { Value: __gsharp_race_atomic_first, Managed: ManagedGpuContext.RaceAccess.cs }
+    AtomicCompare: { Value: __gsharp_race_atomic_compare, Managed: ManagedGpuContext.RaceAccess.cs }
+    StagePrefix: __gsharp_race_stage_
+    FirstPrefix: __gsharp_race_first_
+    # The table of the access sites of a generated method (a ManagedRaceSite array, in source order) and the number of its
+    # first site; both followed by the name of the method they belong to
+    RegisterSites: { Value: __gsharp_race_register_sites, Managed: ManagedGpuContext.RaceAccess.cs }
+    SitesPrefix: __gsharp_race_sites_
+    FirstSitePrefix: __gsharp_race_first_site_
+
 DynamicSharedMemory:
   Summary: >-
     The placement of dynamic SharedMemory<T> declarations (CUDA). A kernel that reaches one owns a per-thread table of
@@ -317,9 +362,12 @@ Launcher:
     # parameter of the CUDA kernel, which the kernel stores into the Prelude's LaunchEpoch
     Epoch: __gsharp_epoch
     FunctionHandle: __gsharp_hfunc
-    ArchSuffix: __gsharp_arch_suffix
-    DllName: __gsharp_dll_name
-    DllPath: __gsharp_dll_path
+    # The using alias of the module context class (AotModuleNames.GetModuleContextName) in a CPU build, which holds the
+    # path of the native library for the whole assembly
+    ModuleContext: __gsharp_module
+    # The nested class of a kernel class that holds its error site table: a class of its own, so that its initialization
+    # does not wait for the static initializers of the user's class
+    ErrorSiteHolder: __gsharp_sites
     PinnedHandle: __gsharp_handle
     ContextIndex: __gsharp_context_index
     ThreadAtBlockBarrier: __gsharp_thread_at_block_barrier

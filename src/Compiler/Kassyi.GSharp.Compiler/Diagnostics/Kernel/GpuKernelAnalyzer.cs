@@ -84,7 +84,28 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
             GpuExecutionSpace.IsGpuFunction(symbol))
         {
             ReportNonPartialTypes(context, context.Node, symbol, reportedTypes);
+            ReportInstanceAccessorOfExtensionBlock(context, symbol);
         }
+    }
+
+    // An instance accessor of an extension block (a property of the receiver, `value.Total`) has the receiver as an
+    // implicit first parameter, which the device function forms have no way to declare or to pass: GSH0066, as for an
+    // instance method of the block (KernelSignatureRule)
+    private static void ReportInstanceAccessorOfExtensionBlock(SyntaxNodeAnalysisContext context, IMethodSymbol symbol)
+    {
+        if (symbol.IsStatic ||
+            symbol.MethodKind is not (MethodKind.PropertyGet or MethodKind.PropertySet) ||
+            !ExtensionBlocks.IsExtensionBlock(symbol.ContainingType))
+        {
+            return;
+        }
+
+        context.ReportDiagnostic(
+            GSharpDiagnostics.InstanceDeviceFunctionNotSupported,
+            ((AccessorDeclarationSyntax)context.Node).Keyword.GetLocation(),
+            ExtensionBlocks.GetHostTypeName(symbol),
+            symbol.AssociatedSymbol?.Name ?? symbol.Name,
+            GpuCodeConstraints.InstanceInExtensionBlockReason);
     }
 
     // The generator adds members to the type that holds GPU code (the managed version of a device function, the

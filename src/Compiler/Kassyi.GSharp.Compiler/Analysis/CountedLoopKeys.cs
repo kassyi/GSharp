@@ -45,18 +45,13 @@ internal static class CountedLoopKeys
             return false;
         }
 
-        if (WritesLocal(semanticModel.AnalyzeDataFlow(forLoop.Statement), local) ||
-            WritesLocal(semanticModel.AnalyzeDataFlow(condition), local))
+        if (LoopCounterWrites.WritesInside(semanticModel.AnalyzeDataFlow(forLoop.Statement), local) ||
+            LoopCounterWrites.WritesInside(semanticModel.AnalyzeDataFlow(condition), local))
         {
             return false;
         }
 
-        var hasAliasOrCapturedWrite = methodBody.DescendantNodes()
-            .AsStackEnumerable()
-            .Any((Model: semanticModel, Local: local), static (node, state) =>
-                TakesReference(node, state.Model, state.Local) ||
-                WritesCaptured(node, state.Model, state.Local));
-        if (hasAliasOrCapturedWrite)
+        if (LoopCounterWrites.HasAliasOrCapturedWrite(methodBody, semanticModel, local))
         {
             return false;
         }
@@ -141,36 +136,4 @@ internal static class CountedLoopKeys
         BinaryOperatorKind.GreaterThan => BinaryOperatorKind.LessThan,
         _ => kind
     };
-
-    internal static bool WritesLocal(DataFlowAnalysis? flow, ILocalSymbol local) =>
-        flow is not { Succeeded: true } ||
-        flow.WrittenInside.Contains(local) ||
-        flow.UnsafeAddressTaken.Contains(local);
-
-    internal static bool WritesCaptured(SyntaxNode node, SemanticModel model, ILocalSymbol local)
-    {
-        var body = node switch
-        {
-            AnonymousFunctionExpressionSyntax lambda => lambda.Body,
-            LocalFunctionStatementSyntax { Body: { } block } => block,
-            LocalFunctionStatementSyntax { ExpressionBody.Expression: { } expression } => expression,
-            _ => null
-        };
-        return body != null && WritesLocal(model.AnalyzeDataFlow(body), local);
-    }
-
-    internal static bool TakesReference(SyntaxNode node, SemanticModel model, ILocalSymbol local)
-    {
-        var expression = node switch
-        {
-            ArgumentSyntax { RefKindKeyword.RawKind: (int)SyntaxKind.RefKeyword or (int)SyntaxKind.OutKeyword } arg =>
-                arg.Expression,
-            RefExpressionSyntax reference => reference.Expression,
-            PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.AddressOfExpression } address => address.Operand,
-            _ => null
-        };
-        return expression != null &&
-               expression.UnwrapParentheses() is IdentifierNameSyntax identifier &&
-               SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(identifier).Symbol, local);
-    }
 }

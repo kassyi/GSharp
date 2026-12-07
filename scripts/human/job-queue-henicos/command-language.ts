@@ -821,6 +821,11 @@ function recipeArgumentsAreHarmless(args: readonly string[]): boolean {
       return false;
     }
     if (option.arity === 1 && !option.attached) {
+      // A missing value, or one that reads as another option, leaves it unclear which token the option takes
+      const value = args[i + 1];
+      if (value === undefined || value.startsWith("-")) {
+        return false;
+      }
       i++;
     }
   }
@@ -1456,11 +1461,13 @@ const RunsTests =
  */
 function buildAcceptedExample(command: string, shell: ShellName, options?: RefusalOptions): ExtractedExample {
   const built = buildAcceptedExampleCore(command, shell, options);
-  if (built.example === DefaultExample && RunsTests.test(command)) {
+  // Only the generic fallback object is checked here: a command whose own extraction yields the same text as the
+  // generic example (the example plus a harmless option) keeps its form
+  if (built === DefaultForm && RunsTests.test(command)) {
     // The generic example is another project's tests: it may only stand for a command that runs none.
     return noForm("the command runs tests, and the generic example would run other tests than it");
   }
-  if (built.example === DefaultExample && /--filter/i.test(command)) {
+  if (built === DefaultForm && /--filter/i.test(command)) {
     return noForm("no spelling of this command in the share language selects the same tests");
   }
   return built;

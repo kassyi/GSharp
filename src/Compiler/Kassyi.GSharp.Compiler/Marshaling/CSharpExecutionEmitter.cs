@@ -20,22 +20,41 @@ internal static class CSharpExecutionEmitter
     // if (GpuExecution.Current == KernelExecution.CSharp)
     // { <copies>; [try {] <pins> { CSharpKernelRunner.Run(<launch>, <call>); } [} finally { <copies back> }]
     //   return [__gsharp_auto_result]; }
-    // or, when the kernel cannot run as C#:
-    // { throw CSharpKernelRunner.CannotRun("<kernel>", "<reason>"); }
+    // or, when the kernel cannot run as C#, no branch but the one call:
+    // CSharpKernelRunner.ThrowIfCSharp("<kernel>", "<reason>");
     /// <summary>Writes the C# execution branch of <paramref name="plan"/>.</summary>
-    public static void WriteBranch(SourceWriter writer, in CSharpExecutionPlan plan)
+    /// <param name="writer">The writer.</param>
+    /// <param name="plan">The plan of the launcher.</param>
+    /// <param name="allocatesResult">
+    /// Whether the branch allocates the auto result itself, for a launcher that allocates it later on its device path
+    /// (<see cref="AutoResultEmitter.WriteAllocation(SourceWriter, string?)"/>).
+    /// </param>
+    public static void WriteBranch(SourceWriter writer, in CSharpExecutionPlan plan, bool allocatesResult = false)
     {
+        if (plan.CannotRunReason is { } reason)
+        {
+            var kernel = SymbolDisplay.FormatLiteral(plan.MessageName, quote: true);
+            var because = SymbolDisplay.FormatLiteral(reason, quote: true);
+            writer.AppendLine($"{RunnerType}.ThrowIfCSharp({kernel}, {because});");
+            return;
+        }
+
         writer.AppendLine($"if ({GpuExecutionType}.Current == {KernelExecutionType}.CSharp)");
         using (writer.Scope())
         {
+            if (allocatesResult)
+            {
+                AutoResultEmitter.WriteAllocation(writer, plan.ReturnTypeName);
+            }
+
             WriteBranchBody(writer, plan);
         }
     }
 
     /// <summary>
-    /// Writes the run of <paramref name="plan"/> and the return that ends it, or the throw of a kernel that cannot run
-    /// as C#: the body of <see cref="WriteBranch"/>, which the managed fallback of a kernel that names a file-local type
-    /// writes in the branch of its own (GSH0119).
+    /// Writes the run of <paramref name="plan"/> and the return that ends it: the body of <see cref="WriteBranch"/>,
+    /// which the managed fallback of a kernel that names a file-local type writes in the branch of its own (GSH0119).
+    /// The plan of a kernel that cannot run as C# has no body (<see cref="WriteBranch"/> throws for it in one call).
     /// </summary>
     /// <param name="writer">The writer.</param>
     /// <param name="plan">The plan of the launcher.</param>
@@ -46,12 +65,10 @@ internal static class CSharpExecutionEmitter
     public static void WriteBranchBody(SourceWriter writer, in CSharpExecutionPlan plan,
         bool asManagedFallback = false)
     {
-        if (plan.CannotRunReason is { } reason)
+        if (plan.CannotRunReason is not null)
         {
-            var kernel = SymbolDisplay.FormatLiteral(plan.MessageName, quote: true);
-            var because = SymbolDisplay.FormatLiteral(reason, quote: true);
-            writer.AppendLine($"throw {RunnerType}.CannotRun({kernel}, {because});");
-            return;
+            throw new InvalidOperationException(
+                $"Kernel '{plan.MessageName}' cannot run as C#, so its plan has no run to write.");
         }
 
         if (plan.TargetCheck is { } check)

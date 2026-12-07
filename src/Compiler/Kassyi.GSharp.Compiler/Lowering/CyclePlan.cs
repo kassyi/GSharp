@@ -787,13 +787,13 @@ internal static class CyclePlanner
             }
 
             if (IsBackOnlyBranch(ifStatement.Statement, members, constantCondition, enterScopedStatements) &&
-                FirstStatementOf(elseClause.Statement) is { } elseFirst)
+                LoopExitGates.FirstStatementOf(elseClause.Statement) is { } elseFirst)
             {
                 gates.Add(elseFirst);
             }
 
             if (IsBackOnlyBranch(elseClause.Statement, members, constantCondition, enterScopedStatements) &&
-                FirstStatementOf(ifStatement.Statement) is { } thenFirst)
+                LoopExitGates.FirstStatementOf(ifStatement.Statement) is { } thenFirst)
             {
                 gates.Add(thenFirst);
             }
@@ -801,9 +801,6 @@ internal static class CyclePlanner
 
         return gates.ToImmutable();
     }
-
-    private static StatementSyntax? FirstStatementOf(StatementSyntax branch) =>
-        branch is BlockSyntax block ? (block.Statements.Count == 0 ? null : block.Statements[0]) : branch;
 
     // A branch that is not empty, cannot fall through, and whose statements are all in the loop
     private static bool IsBackOnlyBranch(

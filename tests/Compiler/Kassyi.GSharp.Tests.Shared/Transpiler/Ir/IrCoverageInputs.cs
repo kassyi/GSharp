@@ -137,7 +137,7 @@ internal static class IrCoverageInputs
 
     /// <summary>Where a method is, for a test message.</summary>
     public static string Where(SyntaxTree tree, IMethodSymbol symbol) =>
-        Path.GetFileName(tree.FilePath) + " " + symbol.ContainingType.Name + "." + symbol.Name;
+        Path.GetFileName(tree.FilePath) + " " + TypeAndName(symbol);
 
     /// <summary>
     /// The method as an entry of the expected files: its file relative to the shared test project (relative to the
@@ -161,6 +161,10 @@ internal static class IrCoverageInputs
             }
         }
 
-        return new IrCorpusMethod(new string(file), symbol.ContainingType.Name + "." + symbol.Name);
+        return new IrCorpusMethod(new string(file), TypeAndName(symbol));
     }
+
+    // Type.Method, with the class around an extension block for a member of the block (the block itself has no name)
+    private static string TypeAndName(IMethodSymbol symbol) =>
+        ExtensionBlocks.GetHostType(symbol).Name + "." + symbol.Name;
 }

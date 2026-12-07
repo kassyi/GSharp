@@ -186,14 +186,20 @@ public class IrCppRouteTests(ITestOutputHelper output)
         Assert.Equal(eligible, reached);
 
         // The writer ran (observed at its Write stage) for each of them, but for a method whose return type the
-        // session refuses: the generation stops before the body, in the syntax route as well
+        // session refuses: the generation stops before the body, in the syntax route as well. Ext.Missing (object) and
+        // Ext.Stamp (DateTime) are extension block members of a case whose types are not device types on purpose
         var stoppedBeforeTheBody = s_scan.Value.DeviceFunctions
             .Where(static result => result.UsesIr &&
                                     result.Comparison?.Legacy.Source.StartsWith(SessionFailure,
                                         StringComparison.Ordinal) == true)
             .Select(static result => result.Method.ToString())
             .ToArray();
-        Assert.Equal(2, stoppedBeforeTheBody.Length);
+        Assert.Equal(["Ext.Missing", "Ext.Stamp", "SiteOracleKernels.Pick", "SiteOracleKernels.PickH"],
+            s_scan.Value.DeviceFunctions
+                .Where(result => stoppedBeforeTheBody.Contains(result.Method.ToString()))
+                .Select(static result => result.Method.Method)
+                .OrderBy(static method => method, StringComparer.Ordinal)
+                .ToArray());
         Assert.All(s_scan.Value.DeviceFunctions.Where(static result => result.UsesIr),
             result => Assert.True(
                 result.Comparison?.Ir.UsedIr == true || stoppedBeforeTheBody.Contains(result.Method.ToString()),

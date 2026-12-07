@@ -66,8 +66,8 @@ public static partial class TupleArgumentDifferentialKernels
     {
         if (ThreadIndex.X == 0)
         {
-            p.X = p.X + p.Y;
-            p.Y = 9;
+            p.X = p.X * 10 + p.Y;
+            p.Y = p.Y - p.X;
         }
     }
 

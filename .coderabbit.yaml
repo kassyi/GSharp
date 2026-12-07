@@ -3,7 +3,13 @@
 # The pull request description belongs to its author and to the preflight check, which stops a merge while an HTML
 # comment is left in the body. CodeRabbit appends its release notes to the description by default, wrapped in HTML
 # comments, and rewrites them on every push. Keep the summary in the walkthrough comment instead.
+#
+# Verify snapshots (*.verified.*) are generator output: the change to review is in the generator that writes them, and
+# the snapshot tests compare them in CI. A change to the emitted code touches hundreds of them, which pushes a pull
+# request past CodeRabbit's file limit (300) and makes it skip the review of the code as well.
 language: en-US
 reviews:
   high_level_summary: true
   high_level_summary_in_walkthrough: true
+  path_filters:
+    - "!**/*.verified.*"

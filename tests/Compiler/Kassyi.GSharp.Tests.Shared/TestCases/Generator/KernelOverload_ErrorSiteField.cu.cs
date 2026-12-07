@@ -3,9 +3,9 @@ namespace OverloadTest
 {
     public static partial class ErrorSiteKernels
     {
-        // A class whose kernels have run-time checks gets the field s_errorSites
+        // A class whose kernels have run-time checks gets the nested class __gsharp_sites
         [GpuKernel]
         [SkipSnapshotConsistency("Generator case")]
-        public static void s_errorSites(int[] data, int index) { data[index] = 1; }
+        public static void __gsharp_sites(int[] data, int index) { data[index] = 1; }
     }
 }
