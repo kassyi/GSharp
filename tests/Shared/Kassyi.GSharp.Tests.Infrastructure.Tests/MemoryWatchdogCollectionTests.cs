@@ -14,6 +14,7 @@ public class MemoryWatchdogCollectionTests
     private long _current;
     private long _clock;
     private int _collections;
+    private bool _throwOnRead;
 
     [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]
@@ -135,6 +136,65 @@ public class MemoryWatchdogCollectionTests
     [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void CollectGarbageIfNeeded_CommitLeftAbove95Percent_StillCollectsAfterTheInterval()
+    {
+        // The margin must not push the next collection above the budget: 960 + 50 would lie over 1000
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 1000);
+        _current = 960 * Megabyte;
+        Assert.True(watchdog.CollectGarbageIfNeeded());
+
+        _clock += MemoryWatchdog.CollectIntervalMilliseconds - 1;
+        bool beforeTheInterval = watchdog.CollectGarbageIfNeeded();
+        _clock += 1;
+        bool afterTheInterval = watchdog.CollectGarbageIfNeeded();
+
+        Assert.False(beforeTheInterval);
+        Assert.True(afterTheInterval);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void CollectGarbageIfNeeded_MeasuresTheGrowthFromTheLowestCommitSinceTheCollection()
+    {
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 1000);
+        _current = 900 * Megabyte;
+        Assert.True(watchdog.CollectGarbageIfNeeded());
+
+        // The commit falls to 810 (a decommit), then climbs 50 MB: that is growth, though 860 is below 900 + 50
+        _clock += MemoryWatchdog.CollectIntervalMilliseconds;
+        _current = 810 * Megabyte;
+        bool atTheLowest = watchdog.CollectGarbageIfNeeded();
+        _current = 860 * Megabyte;
+        bool grown = watchdog.CollectGarbageIfNeeded();
+
+        Assert.False(atTheLowest);
+        Assert.True(grown);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.SadPath)]
+    public void CollectGarbageIfNeeded_WhenReadingTheMemoryAfterwardsThrows_RecordsTheErrorAndKeepsSampling()
+    {
+        _throwOnRead = true;
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 1000);
+        _current = 900 * Megabyte;
+
+        bool collected = watchdog.CollectGarbageIfNeeded();
+        string? wholeRun = watchdog.WholeRunFailure();
+
+        Assert.False(collected);
+        Assert.NotNull(wholeRun);
+        Assert.Contains("The garbage collection of the sampler failed: probe read", wholeRun, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
     [Scenario(TestScenario.SadPath)]
     public void CollectGarbageIfNeeded_WhenTheCollectionThrows_RecordsTheErrorAndKeepsSampling()
     {
@@ -161,14 +221,29 @@ public class MemoryWatchdogCollectionTests
         MemoryWatchdog watchdog = Create(budgetMegabytes: 100);
         watchdog.TestStarting("A.Final");
         _peak = 90 * Megabyte;
-        Assert.Null(watchdog.WholeRunFailure());
 
-        watchdog.StopJudging();
+        Assert.Null(watchdog.EndOfRunFailure());
         _peak = 190 * Megabyte;
 
         Assert.Null(watchdog.TestFinished("A.Final"));
         Assert.False(watchdog.Breached);
         Assert.Equal(190 * Megabyte, watchdog.PeakBytes);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.SadPath)]
+    public void EndOfRunFailure_JudgesTheRunBeforeItStopsJudging()
+    {
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 100);
+        watchdog.TestStarting("A.Final");
+        _peak = 150 * Megabyte;
+
+        string? failure = watchdog.EndOfRunFailure();
+
+        Assert.NotNull(failure);
+        Assert.Contains("test peak 150 MB at the breach", failure, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -288,7 +363,8 @@ public class MemoryWatchdogCollectionTests
             Metric,
             () => _peak,
             static () => 0,
-            readCurrentBytes: () => _current,
+            readCurrentBytes: () =>
+                _throwOnRead && _collections > 0 ? throw new IOException("probe read") : _current,
             collectGarbage: () =>
             {
                 _collections++;

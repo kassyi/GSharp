@@ -83,7 +83,7 @@ public sealed class MemoryWatchdog(
     private long _breachPeakBytes;
     private long _breachGcPeakBytes;
     private long? _lastCollectMilliseconds;
-    private long? _currentAfterCollection;
+    private long? _minCurrentSinceCollection;
     private bool _judging = true;
     private readonly List<CollectionRecord> _collections = [];
     private long _breachBudgetBytes;
@@ -164,15 +164,26 @@ public sealed class MemoryWatchdog(
     }
 
     /// <summary>
-    /// Stops recording breaches: the final check calls it before it takes the end-of-run memory snapshot, whose tool
-    /// raises the private memory of the process after the budget was checked. A breach recorded earlier stays.
+    /// Takes a sample, checks the whole run (<see cref="WholeRunFailure"/>), and then stops recording breaches: the
+    /// final check calls it before it takes the end-of-run memory snapshot, whose tool raises the private memory of
+    /// the process after the budget was checked.
     /// </summary>
-    public void StopJudging()
+    /// <remarks>
+    /// Nothing is lost by it: the final check is a test of a collection that runs after every other one
+    /// (<see cref="MemoryBudgetCollectionOrderer"/>, <c>DisableParallelization</c> in <c>MemoryBudgetHooks.cs</c>), so
+    /// when it runs, no other test is running or can grow, and what comes after is the snapshot. A breach recorded
+    /// earlier stays.
+    /// </remarks>
+    /// <returns>The failure message of <see cref="WholeRunFailure"/>.</returns>
+    public string? EndOfRunFailure()
     {
+        string? failure = WholeRunFailure();
         lock (_gate)
         {
             _judging = false;
         }
+
+        return failure;
     }
 
     /// <summary>
@@ -192,7 +203,9 @@ public sealed class MemoryWatchdog(
     /// <summary>
     /// Collects the garbage of the managed heap when the process holds more than <see cref="CollectThresholdPercent"/>
     /// percent of the budget now, the last collection is at least <see cref="CollectIntervalMilliseconds"/> ago, and
-    /// the memory has grown by <see cref="CollectRegrowthPercent"/> percent of the budget since it.
+    /// the memory has grown by <see cref="CollectRegrowthPercent"/> percent of the budget since the lowest value seen
+    /// after it. The growth asked for never lies above the budget less that margin, so the last band below the budget
+    /// is always collected.
     /// </summary>
     /// <remarks>
     /// A collection that fails is recorded as an error of the watchdog (<see cref="WholeRunFailure"/> reports it) and
@@ -221,20 +234,30 @@ public sealed class MemoryWatchdog(
                 return false;
             }
 
-            // The collection did not shrink the commit, so only memory that grew since it can hold new garbage
-            if (_currentAfterCollection is { } after
-                && current < after + _budgetBytes * CollectRegrowthPercent / 100)
+            // The collection did not shrink the commit, so only memory that grew since it can hold new garbage. The
+            // floor follows the commit down when it falls, and the level asked for stays below the budget
+            if (_minCurrentSinceCollection is { } lowest)
             {
-                return false;
+                lowest = Math.Min(lowest, current);
+                _minCurrentSinceCollection = lowest;
+                long margin = _budgetBytes * CollectRegrowthPercent / 100;
+                if (current < Math.Min(lowest + margin, _budgetBytes - margin))
+                {
+                    return false;
+                }
             }
 
             // Claimed before the collection, which takes seconds: a second caller does not start another one
             _lastCollectMilliseconds = now;
         }
 
+        long finished;
+        long afterBytes;
         try
         {
             collectGarbage();
+            finished = ClockMilliseconds();
+            afterBytes = readCurrentBytes();
         }
         catch (Exception ex)
         {
@@ -243,12 +266,10 @@ public sealed class MemoryWatchdog(
             return false;
         }
 
-        long finished = ClockMilliseconds();
-        long afterBytes = readCurrentBytes();
         lock (_gate)
         {
             _lastCollectMilliseconds = finished;
-            _currentAfterCollection = afterBytes;
+            _minCurrentSinceCollection = afterBytes;
             _collections.Add(new CollectionRecord(current, afterBytes));
         }
 

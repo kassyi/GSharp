@@ -122,11 +122,9 @@ public static class MemoryBudget
                 + "(MemoryBudgetHooks.cs is missing from this test assembly).";
         }
 
-        string? failure = watchdog.WholeRunFailure();
-
         // The end-of-run snapshot raises the private memory of this process: no breach is recorded for it, or the
-        // final check would fail in its own After hook
-        watchdog.StopJudging();
+        // final check would fail in its own After hook. The final check runs last and alone (see EndOfRunFailure)
+        string? failure = watchdog.EndOfRunFailure();
         AppendReport(watchdog);
         if (Environment.GetEnvironmentVariable(DumpAtEndVariable) == "1"
             && Environment.GetEnvironmentVariable(ReportVariable) is { Length: > 0 } directory)
