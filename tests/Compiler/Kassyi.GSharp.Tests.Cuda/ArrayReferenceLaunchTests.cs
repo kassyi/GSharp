@@ -217,6 +217,36 @@ public sealed class ArrayReferenceLaunchTests
         }).WaitAsync(TimeSpan.FromSeconds(60));
     }
 
+    // [WHY] A test scope restores what it replaced, so that an inner scope leaves the outer one's counter where it was
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public Task SharedEpochs_NestedScope_OuterCounterContinuesAfterTheInnerOne()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        return Task.Run(() =>
+        {
+            var epochs = new List<uint>();
+            using var held = LaunchErrorRecords.HoldEveryRecordForTest();
+            using var read = LaunchErrorRecords.BeforeSharedRecordReadForTest(epochs.Add);
+            int[] dst = [5, 6];
+            void Launch() => ArrayReferenceLaunchKernels.LaunchAssignThenFailKernel(new int[BlockSize], [7, 8], ref dst,
+                new int[BlockSize], blockDimX: BlockSize);
+
+            using (LaunchErrorRecords.SharedEpochsAfterForTest(0x7FFFF000u))
+            {
+                Launch();
+                using (LaunchErrorRecords.SharedEpochsAfterForTest(0x7FFFE000u))
+                {
+                    Launch();
+                }
+
+                Launch();
+            }
+
+            Assert.Equal([0xFFFFF001u, 0xFFFFE001u, 0xFFFFF002u], epochs);
+        }).WaitAsync(TimeSpan.FromSeconds(60));
+    }
+
     // The threads of the first warp fail, the others pass
     private static int[] FailingKeys()
     {

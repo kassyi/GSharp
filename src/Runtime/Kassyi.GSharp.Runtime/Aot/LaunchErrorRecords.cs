@@ -281,27 +281,33 @@ public static unsafe class LaunchErrorRecords
     // stay unique, and none of them comes between the test's launches.
     internal static IDisposable SharedEpochsAfterForTest(uint counter)
     {
+        var restored = new SharedEpochsRestored(t_sharedCounterSetForTest, t_sharedCounterForTest);
         t_sharedCounterForTest = counter;
         t_sharedCounterSetForTest = true;
-        return new SharedEpochsRestored();
+        return restored;
     }
 
-    private sealed class SharedEpochsRestored : IDisposable
+    private sealed class SharedEpochsRestored(bool wasSet, uint counter) : TestScope
     {
-        public void Dispose() => t_sharedCounterSetForTest = false;
+        protected override void Restore()
+        {
+            t_sharedCounterSetForTest = wasSet;
+            t_sharedCounterForTest = counter;
+        }
     }
 
     // Tests: the launches of the calling thread take an epoch with bit 31 set, as while every record is owned, until
     // the result is disposed
     internal static IDisposable HoldEveryRecordForTest()
     {
+        var restored = new RecordsReleased(t_holdEveryRecordForTest);
         t_holdEveryRecordForTest = true;
-        return new RecordsReleased();
+        return restored;
     }
 
-    private sealed class RecordsReleased : IDisposable
+    private sealed class RecordsReleased(bool wasHeld) : TestScope
     {
-        public void Dispose() => t_holdEveryRecordForTest = false;
+        protected override void Restore() => t_holdEveryRecordForTest = wasHeld;
     }
 
     // Tests: BeforeSharedRecordReadForTest
@@ -313,13 +319,41 @@ public static unsafe class LaunchErrorRecords
     // until the result is disposed
     internal static IDisposable BeforeSharedRecordReadForTest(Action<uint> action)
     {
+        var restored = new SharedRecordReadRestored(t_beforeSharedRecordReadForTest);
         t_beforeSharedRecordReadForTest = action;
-        return new SharedRecordReadRestored();
+        return restored;
     }
 
-    private sealed class SharedRecordReadRestored : IDisposable
+    private sealed class SharedRecordReadRestored(Action<uint>? previous) : TestScope
     {
-        public void Dispose() => t_beforeSharedRecordReadForTest = null;
+        protected override void Restore() => t_beforeSharedRecordReadForTest = previous;
+    }
+
+    // A test scope over thread-static state: Dispose restores what the scope replaced, so that scopes nest, and only on
+    // the thread that opened it, whose state it replaced
+    private abstract class TestScope : IDisposable
+    {
+        private readonly int _thread = Environment.CurrentManagedThreadId;
+        private bool _disposed;
+
+        public void Dispose()
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            if (Environment.CurrentManagedThreadId != _thread)
+            {
+                throw new InvalidOperationException(
+                    "A LaunchErrorRecords test scope was disposed on another thread than the one that opened it.");
+            }
+
+            _disposed = true;
+            Restore();
+        }
+
+        protected abstract void Restore();
     }
 
     /// <summary>
