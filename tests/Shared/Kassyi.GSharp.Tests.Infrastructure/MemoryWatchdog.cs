@@ -15,8 +15,7 @@ namespace Kassyi.GSharp.Tests.Infrastructure;
 /// reported by <see cref="WholeRunFailure"/>.
 /// <para>
 /// Garbage the tests leave behind is not a leak, and the peak never falls, so the watchdog collects it before it
-/// counts: the sampler calls <see cref="CollectGarbageIfNeeded"/>, and a LargeMemory test, which adds gigabytes at
-/// once, starts after a collection (<see cref="EnterLargeProfile"/>). The breach is still judged on the peak, which
+/// counts: the sampler calls <see cref="CollectGarbageIfNeeded"/>. The breach is still judged on the peak, which
 /// holds what the process really committed, as the memory the shared machine had to give. Garbage that grows past the
 /// budget between two collections is therefore a breach, while memory that tests keep alive stays after every
 /// collection and is caught as before. The message reports the peak at the moment of the breach, not what a memory
@@ -150,10 +149,6 @@ public sealed class MemoryWatchdog(
             _profile = LargeProfile;
             Widen(largeBudgetBytes);
         }
-
-        // Outside the lock: the collection blocks every thread. The garbage of the tests so far is gone before the
-        // large test adds its own gigabytes to the peak, which never falls again
-        RunCollection();
     }
 
     /// <summary>

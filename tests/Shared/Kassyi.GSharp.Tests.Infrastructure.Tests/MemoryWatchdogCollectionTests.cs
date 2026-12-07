@@ -88,21 +88,6 @@ public class MemoryWatchdogCollectionTests
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.HappyPath)]
-    public void LargeProfile_CollectsOnceWhenItIsEntered_WhateverTheCurrentMemory()
-    {
-        MemoryWatchdog watchdog = Create(budgetMegabytes: 1000);
-        _current = Megabyte;
-
-        watchdog.EnterLargeProfile(5000 * Megabyte);
-        watchdog.EnterLargeProfile(5000 * Megabyte);
-
-        Assert.Equal(1, _collections);
-    }
-
-    [Fact]
-    [TestTarget(ExecutionTarget.CpuExecution)]
-    [Category(TestCategory.Unit)]
-    [Scenario(TestScenario.HappyPath)]
     public void Garbage_CollectedBeforeTheBudget_IsNoBreach()
     {
         // The sampler of the test host: sample, then collect when the process holds more than 80 % of the budget
