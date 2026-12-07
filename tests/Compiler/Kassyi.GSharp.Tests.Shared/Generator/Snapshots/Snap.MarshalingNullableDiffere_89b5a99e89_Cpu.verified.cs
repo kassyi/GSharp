@@ -229,6 +229,11 @@ public static unsafe void Unmarshal___gsharp_nullable_of_NullableDiffBag(ref glo
 {
 if (native.HasValue == 0)
 {
+if (host.HasValue)
+{
+global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBag cleared = host.GetValueOrDefault();
+UnmarshalArrays_NullableDiffBag(in cleared, ref native.Value, launchArrays, hStream);
+}
 host = null;
 return;
 }
