@@ -227,11 +227,151 @@ Not listed yet.
 
 ## C# 7.0 to 7.3
 
-Not listed yet.
+Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of the row is used after it; where a row does not mention a barrier, the form was tried with and without one and gives the same value.
+
+| Feature | C# | Status |
+| :--- | :--- | :--- |
+| Tuple local created with `default` and filled element by element (`p.Item1`, declared names, a `long` and an `int` element, nine elements) | 7.0 | Supported |
+| Tuple variable passed to a device function, returned from one, passed `ref` or `out` | 7.0 | Supported (not when an `out` variable is used after a barrier: see the `out var` rows below) |
+| Tuple as a struct field (element assignment) and as a kernel parameter | 7.0 | Supported |
+| Swap of locals `(a, b) = (b, a)` | 7.0 | Supported |
+| Tuple literal held in a local (`(int, int) p = (a, b)`, named, nested) or in a struct field initializer | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298) |
+| Tuple literal as the argument or the return value of a device function | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298) |
+| Tuple element names inferred from variables (`var p = (a, b); p.a`) | 7.1 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298) |
+| `==` and `!=` on tuple literals | 7.3 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298) |
+| `==` and `!=` on two tuple variables | 7.3 | Broken: native and CUDA builds fail, no diagnostic (#2298) |
+| Local array of tuples (`new (int, int)[3]`) | 7.0 | Broken: CPU dialect stops with a wrong message, CUDA builds (#2496) |
+| Deconstruction declaration of a tuple literal (`var (a, b) = (x, y)`, typed, nested, with discards) | 7.0 | Supported (not when a variable is used after a barrier: see the next row) |
+| Deconstruction declaration whose variables are used after a barrier | 7.0 | Broken: managed build fails, no diagnostic (#967) |
+| Deconstruction assignment to existing locals, array elements, fields and a computed property | 7.0 | Supported |
+| Deconstruction of a value that is not a tuple literal (`Deconstruct` method, tuple variable, device function result), `foreach (var (a, b) in tuples)`, a deconstruction assignment whose value is used | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298) |
+| Discards: `_ = expr`, `out _`, `(_, x) = ...` | 7.0 | Supported |
+| `is` with a declaration pattern (`v is int i`, `n is int v` on a `Nullable`, a struct type), negated, in `while`, `&&`, `\|\|` and `?:` | 7.0 | Supported (not when the pattern variable is used after a barrier: see the row below) |
+| `is null` on a `Nullable<T>` | 7.0 | Supported |
+| `is` with a constant written as a literal (`v is 0`, `v is -16`) | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
+| `is` with a constant written as a name (`v is K`, `c is Color.Blue`) | 7.0 | Broken: always true on the native and CUDA paths, no diagnostic (#2227) |
+| `var` pattern (`v is var w`) | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
+| Type pattern on an `object` (`o is int i`) | 7.0 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - a boxed value is a heap object with a run-time type |
+| Pattern variable of an `is` expression used after a barrier | 7.0 | Broken: managed build fails, no diagnostic (#967) |
+| `switch` statement with constant cases and `default` | 7.0 | Supported |
+| `switch` statement with pattern labels that have a `when` clause (`case int i when ...`, `case 1 when ...`) | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
+| `switch` statement on a `Nullable<int>` with `case null` | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
+| Pattern matching on a generic type parameter (`T v; v is int i`) | 7.1 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) |
+| Local function: capturing, recursive, mutually recursive, declared after use, in a loop, with optional, `ref` and `out` parameters, converted to a delegate | 7.0 | Supported |
+| Generic local function | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2514) |
+| Local function that contains `Gpu.SyncThreads()` | 7.0 | Not supported yet: [GSH0037](../03_bcl_api/diagnostics/GSH0037.md) (#2057) |
+| Local function that is an iterator (`yield return`) | 7.0 | Not supported yet: [GSH0070](../03_bcl_api/diagnostics/GSH0070.md) (#918) |
+| Local function with a `params` array | 7.0 | Not supported: [GSH0034](../03_bcl_api/diagnostics/GSH0034.md) - a `params` call creates a heap array |
+| `out var`, `out int x`, `out _`, in a condition, a loop condition and a lambda, with a struct type | 7.0 | Supported (not when the variable is used after a barrier: see the next row) |
+| `out var` local used after a barrier | 7.0 | Broken: managed build fails, no diagnostic (#967) |
+| `ref` local of a local, a struct field, an array element or a `Span` element, passed on as a `ref` argument | 7.0 | Supported |
+| `ref` or `ref readonly` local held across a barrier | 7.0 | Not supported yet: [GSH0039](../03_bcl_api/diagnostics/GSH0039.md) (#921) |
+| `ref` return of an array element or a struct field, conditional `ref` return, `ref readonly` return | 7.0, 7.2 | Supported (a result held across a barrier: see the row above) |
+| Conditional `ref` expression (`ref (c ? ref a : ref b)`) | 7.2 | Supported |
+| `ref` extension methods (`this ref int`, `this ref Struct`, `this in Struct`) | 7.2 | Supported |
+| `ref` local reassigned (`x = ref y`), also from a conditional `ref` | 7.3 | Supported |
+| `ref` local reassigned across a barrier | 7.3 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) on the CPU dialect (#921) |
+| `ref` local reassigned to elements of a stack array | 7.3 | Not supported yet: [GSH0091](../03_bcl_api/diagnostics/GSH0091.md) (#914) |
+| `for (ref int x = ref p; ...; x = ref q)` | 7.3 | Broken: native build fails, no diagnostic (#2494) |
+| `foreach (ref int x in span)` and `foreach (ref readonly int x in span)` | 7.3 | Supported |
+| `foreach (ref ...)` with a barrier in the body | 7.3 | Not supported yet: [GSH0039](../03_bcl_api/diagnostics/GSH0039.md) (#921) |
+| Throw expression (`?? throw`, `c ? a : throw`, `=> throw`) | 7.0 | Supported (an executed throw ends the launch with the exception) |
+| Binary literals and digit separators | 7.0 | Supported |
+| Leading digit separator (`0b_1010`, `0x_FF`) | 7.2 | Supported |
+| Expression-bodied constructor, accessors and method of a struct | 7.0 | Supported |
+| Struct indexer whose accessors are expression-bodied (`get => ...`, `set => ...`) | 7.0 | Broken: native build fails, no diagnostic (#1033) |
+| Expression-bodied finalizer | 7.0 | Not applicable: a class cannot be created in device code |
+| Generalized async return type (`async ValueTask<int>`) | 7.0 | Not supported: [GSH0004](../03_bcl_api/diagnostics/GSH0004.md) - a device function returns a value, not a resumable host task |
+| `async Main | 7.1 | Not applicable: a host entry point, not device code |
+| `default` literal | 7.1 | Supported |
+| Non-trailing named arguments (`Mix(a: t, 2, c: 3)`) | 7.2 | Supported |
+| `private protected` member of a kernel class | 7.2 | Supported |
+| `readonly struct` and `readonly ref struct` | 7.2 | Supported |
+| `in` parameter of a device function and of a kernel | 7.2 | Supported |
+| User-defined `ref struct` (with a `Span` field, passed `ref`, returned) | 7.2 | Supported |
+| `ref struct` held across a barrier | 7.2 | Not supported yet: [GSH0039](../03_bcl_api/diagnostics/GSH0039.md) (#921) |
+| `stackalloc` with an initializer (`Span<int>`, `int*`, a sized array, as an argument) | 7.3 | Supported |
+| `stackalloc` span held across a barrier | 7.3 | Not supported yet: [GSH0039](../03_bcl_api/diagnostics/GSH0039.md) (#921) |
+| `fixed` on a `Span<int>` (through `GetPinnableReference`) | 7.3 | Supported |
+| `fixed` on a struct with an instance `GetPinnableReference` | 7.3 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2530) |
+| Indexing a fixed-size buffer without a `fixed` statement | 7.3 | Supported |
+| Generic struct with `where T : unmanaged`, `struct, Enum` or `Delegate` | 7.3 | Supported |
+| Generic device function with an `unmanaged` or `Enum` constraint | 7.3 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) |
+| Attribute on the backing field (`[field: ...]` on an automatic property) | 7.3 | Supported |
+| Expression variable in a constructor initializer or a struct field initializer | 7.3 | Broken: native build fails, no diagnostic (#2495) |
+| Expression variable in a static field initializer read by device code | 7.3 | Not supported: [GSH0065](../03_bcl_api/diagnostics/GSH0065.md) - static fields live in host memory |
+| Expression variable in a query | 7.3 | Not supported: [GSH0008](../03_bcl_api/diagnostics/GSH0008.md) - a query needs `System.Linq` |
+| Improved overload candidates: overloads by `int`, `long`, `float` and struct, a method group converted to a delegate | 7.3 | Supported |
 
 ## C# 8 and 9
 
-Not listed yet.
+| Feature | C# | Status |
+| :--- | :--- | :--- |
+| Nullable reference types: `T?` annotations, `!`, `?.` and `??` on array locals and parameters | 8 | Supported |
+| `??=` on a `Nullable<T>` local, on an element of a stack array of nullables and on a nullable field | 8 | Supported |
+| `??` on an unconstrained type parameter (`T Or<T>(T a, T b) => a ?? b`) | 8 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) - the diagnostic of every generic device function, also one without `??` |
+| Index from end `a[^k]` read on an array or a span, and as an assignment target (`a[^k] = v`, `+=`, `++`) | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2511) |
+| Implicit index support: `r[^1]` on a user struct with `Length` and an `int` indexer | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2511) |
+| `System.Index` as a value (`Index ix = ^k`, `Index.FromEnd`, `GetOffset`, `a[ix]`) | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2511) |
+| Range `s[1..3]`, `s[..2]`, `s[^2..]` on a `Span<T>` or `ReadOnlySpan<T>` | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2511) |
+| Range on an array (`a[1..3]`) | 8 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - the C# form copies into a new array |
+| `System.Range` as a value (`Range r = 1..^1`, `s[r]`, `GetOffsetAndLength`) | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2511) |
+| Implicit range support: `w[1..3]` on a user struct with `Length` and `Slice(int, int)` | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2511) |
+| Async streams (an asynchronous iterator method, `await foreach`), `await using`, and an async enumerator provided by an extension method | 8, 9 | Not supported: [GSH0046](../03_bcl_api/diagnostics/GSH0046.md) - a kernel is not a resumable host task |
+| Property pattern (`p is { X: 0, Y: var y }`, `{ }` with a designation on a nullable, `{ Length: 3 }` on an array) in `is`, a switch statement and a switch expression | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2509) |
+| Positional pattern (`p is (0, var y)`) and tuple patterns (`(a, b) switch { (0, 0) => ... }`) | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2509) |
+| `x is null`, `x is not null` on a `Nullable<int>` and on an array; `n is int m` on a nullable | 7, 8 | Supported |
+| Empty pattern without a designation: `n is { }`, `n is not { }`, `a is { }` | 8 | Supported |
+| Constant pattern written as a name: `c is Color.Green`, `v is Five` (enum member, `const` field) | 7 | Broken: always true on the native CPU and CUDA paths (#2227) |
+| Relational, logical (`and`, `or`, `not`) and parenthesized patterns in `is`, also a literal constant combined with `not` or `or` | 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
+| Relational and logical pattern labels in a switch statement (`case < 0`, `case 1 or 2`, `case not 1`); a constant label and an enum label are supported | 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
+| `p is null` and `p is not null` on a pointer; `case null:` on a pointer | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
+| Switch expression on `int`, `long`, `ulong`, `byte`, `char`, `bool`, `float` and enum constants, with a discard arm, nested or as an argument | 8 | Supported |
+| Switch expression on a `const` field, on a `Nullable<int>` with a `null` arm, with a `throw` arm and with arms of different types | 8, 9 | Supported |
+| Switch expression arm with `when` | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
+| Relational, logical (`or`, `and`, `not`) and type patterns in a switch expression arm | 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
+| `null` constant arm of a switch expression on a pointer | 8 | Broken: native and CUDA builds fail, no diagnostic (#2498) |
+| Switch expression and switch statement on a `string` | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2510) |
+| `@$"..."` and `$@"..."` as a constant exception message | 8 | Supported |
+| `@$"..."` assigned to a `string` local | 8 | Not supported: [GSH0002](../03_bcl_api/diagnostics/GSH0002.md) - an interpolated string creates a new string |
+| `using` declaration (`using var x = new S();`) on an `IDisposable` struct: disposal in reverse order, also at an early `return` | 8 | Supported |
+| `using` declaration with `Gpu.SyncThreads()` in its scope | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#928) |
+| Disposable `ref struct` (pattern-based `Dispose`) with `using var` and `using (...)` | 8 | Supported |
+| Static local functions (value and `ref` parameters, expression body, called after a barrier) | 8 | Supported |
+| Name shadowing: a lambda or local function parameter hides an outer local | 8 | Supported |
+| Unmanaged constructed types: `UPair<int>*` and `stackalloc UPair<int>[2]` | 8 | Supported |
+| `[Obsolete]` on a property accessor of a struct | 8 | Supported |
+| Readonly members (`readonly` method, property and accessor; call through `in`; a call of a non-readonly method through `in` works on a copy) | 8 | Supported (the instance methods need `[GpuDeviceFunction]` and a `partial` struct, as for every struct method) |
+| Default interface member of a struct called through an interface-typed local (`IScale s = new TripleScale(); s.Apply(v)`) | 8 | Not supported: [GSH0107](../03_bcl_api/diagnostics/GSH0107.md) - dynamic dispatch through an interface |
+| Default interface member called through a `T : IScale` constraint in a generic device function | 8 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2533) |
+| Non-virtual static interface members called through the interface name (`IP.Twice(x)`, `static readonly` field) | 8 | Not supported yet: [GSH0107](../03_bcl_api/diagnostics/GSH0107.md) (#2528) |
+| `stackalloc` in a nested expression (`c ? stackalloc int[2] {..} : stackalloc int[3] {..}`, as an argument) | 8 | Supported |
+| A span from a nested `stackalloc` held across a barrier | 8 | Not supported yet: [GSH0039](../03_bcl_api/diagnostics/GSH0039.md) (#921) |
+| `where T : notnull` on a generic struct | 8 | Supported |
+| `where T : notnull` on a generic device function | 8 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) - the diagnostic of every generic device function |
+| Override with implicit `class` / `struct` constraints, covariant return types, `[ModuleInitializer]`, `where U : default`, variance-safe static interface members | 8, 9 | Not applicable: class-only or declaration-only forms; a kernel next to them runs |
+| Lambda discard parameters (`(_, _) => 7`) | 9 | Supported |
+| Function pointer type and indirect call (`delegate*<int, int> fp = ...; fp(v)`) | 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2534) |
+| Address of a device function (`&Twice`) | 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2534); the IR of the address also breaks an invariant (#2557) |
+| Attributes on local functions, their parameters and return value | 9 | Supported |
+| Extern local function (`[DllImport] static extern int F();`) | 9 | Broken: native and CUDA builds fail, no diagnostic (#2497) |
+| Target-typed `new()` as a local initializer, an argument, a return value, an array element, a conditional branch and a nested initializer | 9 | Supported |
+| Target-typed conditional with a nullable target (`int? n = c ? v : null`, `long? l = c ? null : 1`, `S? p = c ? null : new S { ... }`) | 9 | Supported |
+| `[MemberNotNull]` | 9 | Not probed: the attribute is ambiguous in the test projects, which reference the compiler assembly that declares it |
+| Extension `GetEnumerator` for `foreach` | 9 | Not supported yet: [GSH0007](../03_bcl_api/diagnostics/GSH0007.md) (#902) |
+| `nint` and `nuint`: arithmetic, comparison, shifts, conversions, as a struct field, a stack array element, a parameter, a kernel parameter and a result | 9 | Supported (64-bit on every path) |
+| `Math.Abs`, `Math.Max`, `Math.Min`, `Math.Sign` on `nint` and `nuint` | 9 | Supported |
+| `nint.MaxValue`, `nint.MinValue`, `nuint.MaxValue`, `nint.Zero`, `nint.Size` | 9 | Not supported yet: [GSH0065](../03_bcl_api/diagnostics/GSH0065.md) (#2524) |
+| `sizeof(int)` or `sizeof(long)` as the whole expression | 1, 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2507) |
+| `sizeof(int)` and `sizeof(long)` inside a larger constant expression (`sizeof(int) * 10`) | 1, 9 | Supported |
+| `sizeof(nint)`, `sizeof(S)` and `sizeof` of a constructed unmanaged type | 8, 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2526) |
+| Extended partial methods (`public static partial int F(int)`, also `[GpuKernel]`) | 9 | Supported |
+| Top-level statements in the file that declares a kernel | 9 | Not applicable: a test project has its own entry point; the kernel generates |
+| `init` accessors on a struct (auto, with a body, in a constructor initializer) | 9 | Supported |
+| `record class` (`new`, `with`, as a kernel parameter) | 9 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - a record class is a heap object |
+| Static anonymous functions (`static x => ...`, `static delegate (int x) { ... }`) | 9 | Supported |
+| `[SkipLocalsInit]` on a kernel, a device function and a type | 9 | Supported |
+| `[SkipLocalsInit]` `stackalloc` span held across a barrier | 9 | Not supported yet: [GSH0039](../03_bcl_api/diagnostics/GSH0039.md) (#921) |
 
 ## C# 10 to 12
 
