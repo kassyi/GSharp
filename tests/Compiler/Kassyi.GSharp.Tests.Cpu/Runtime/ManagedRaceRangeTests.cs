@@ -55,6 +55,63 @@ public class ManagedRaceRangeTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
+    public void ReturningKernel_ArrayAndSpan_ReturnsTheSumAndRegistersBothRanges()
+    {
+        var a = Enumerable.Range(0, Threads).ToArray();
+        var s = Enumerable.Repeat(100, Threads).ToArray();
+        int[] results = [];
+
+        var capture = ManagedRaceCapture.Begin();
+        try
+        {
+            ManagedKernelRun.Run(() =>
+                results = ManagedRaceRangeKernels.LaunchReturningKernel(a, s, blockDimX: Threads));
+        }
+        finally
+        {
+            capture.Dispose();
+        }
+
+        for (var t = 0; t < Threads; t++)
+        {
+            Assert.Equal(t + 100, results[t]);
+        }
+
+        var launch = Assert.Single(capture.Launches);
+        Assert.Equal(["a", "s"], launch.Select(static r => r.Name).ToArray());
+        Assert.Equal([Threads * 4, Threads * 4], launch.Select(static r => (int)r.Length).ToArray());
+    }
+
+    // The state machine registers the array of a ref parameter; the stack form does the same
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void RefArrayKernel_RefParameter_RegistersTheArrayItHolds()
+    {
+        var a = Enumerable.Range(0, Threads).ToArray();
+        var output = new int[Threads];
+
+        var capture = ManagedRaceCapture.Begin();
+        try
+        {
+            ManagedKernelRun.Run(() => ManagedRaceRangeKernels.LaunchRefArrayKernel(ref a, output, blockDimX: Threads));
+        }
+        finally
+        {
+            capture.Dispose();
+        }
+
+        for (var t = 0; t < Threads; t++)
+        {
+            Assert.Equal(t + 1, output[t]);
+        }
+
+        var launch = Assert.Single(capture.Launches);
+        Assert.Equal(["a", "output"], launch.Select(static r => r.Name).ToArray());
+        Assert.Equal([Threads * 4, Threads * 4], launch.Select(static r => (int)r.Length).ToArray());
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
     public void ScalarKernel_OnlyAScalarAndTheOutput_RegistersTheOutputOnly()
     {
         var output = new int[Threads];
@@ -78,12 +135,18 @@ public class ManagedRaceRangeTests
         Assert.Equal("output", Assert.Single(launch).Name);
     }
 
-    // The detector starts a new epoch of a block when the block starts and each time a barrier releases its threads
+    // The detector starts a new epoch of a block when the block starts and each time a barrier releases its threads. The
+    // stack form starts the block once. The state machine runs its grid loop once more after the last thread has ended,
+    // which starts every block once again: two starts per block, whatever the number of barriers
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData(1u)]
-    [InlineData(3u)]
-    public void ScalarKernel_BlocksWithOneBarrier_StartAnEpochPerBlockAndPerRelease(uint blocks)
+    [InlineData(0, 1u)]
+    [InlineData(0, 3u)]
+    [InlineData(1, 1u)]
+    [InlineData(1, 3u)]
+    [InlineData(2, 1u)]
+    [InlineData(2, 3u)]
+    public void Kernel_BlocksWithBarriers_StartAnEpochPerBlockAndPerRelease(int barriers, uint blocks)
     {
         var output = new int[Threads * (int)blocks];
 
@@ -91,17 +154,33 @@ public class ManagedRaceRangeTests
         try
         {
             ManagedKernelRun.Run(() =>
-                ManagedRaceRangeKernels.LaunchScalarKernel(5, output, gridDimX: blocks, blockDimX: Threads));
+            {
+                switch (barriers)
+                {
+                    case 0:
+                        ManagedRaceRangeKernels.LaunchNoBarrierKernel(5, output, gridDimX: blocks, blockDimX: Threads);
+                        break;
+                    case 1:
+                        ManagedRaceRangeKernels.LaunchScalarKernel(5, output, gridDimX: blocks, blockDimX: Threads);
+                        break;
+                    default:
+                        ManagedRaceRangeKernels.LaunchTwoBarrierKernel(5, output, gridDimX: blocks, blockDimX: Threads);
+                        break;
+                }
+            });
         }
         finally
         {
             capture.Dispose();
         }
 
-        // The state machine goes through every block once more in a round where no thread is left to run, so it starts
-        // more epochs than there are blocks; the stack form starts one
-        Assert.InRange(capture.BlockStarts, (int)blocks, 2 * (int)blocks);
-        Assert.Equal((int)blocks, capture.BarrierReleases);
+#if GSHARP_MANAGED_STACK
+        const int startsPerBlock = 1;
+#else
+        const int startsPerBlock = 2;
+#endif
+        Assert.Equal(startsPerBlock * (int)blocks, capture.BlockStarts);
+        Assert.Equal(barriers * (int)blocks, capture.BarrierReleases);
     }
 
     [Fact]
@@ -126,6 +205,21 @@ public class ManagedRaceRangeTests
         var report = Assert.Single(capture.Reports);
         Assert.Equal(ManagedRaceAccessKind.Write, report.Kind);
         Assert.Equal(sizeof(int), report.Size);
+    }
+
+    // A location of a ref struct type (a ref local or a ref parameter that holds a span) is assigned like any other
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void RaceAssign_LocationOfARefStructType_StoresTheValueAndReturnsIt()
+    {
+        var first = new int[2];
+        var second = new int[3];
+        var location = new Span<int>(first);
+
+        var result = ManagedGpuContext.__gsharp_race_assign(ref location, new Span<int>(second), 0);
+
+        Assert.Equal(3, result.Length);
+        Assert.Equal(3, location.Length);
     }
 
     [Fact]
@@ -164,20 +258,33 @@ public class ManagedRaceRangeTests
         var total = 0;
         var h = new RaceRangeHolder { Data = new int[Threads] };
         var a = new int[Threads];
+        var a2 = new int[Threads * 2];
+        var s2 = new int[Threads * 2];
+        var h2 = new RaceRangeHolder { Data = new int[Threads * 2] };
+        var output2 = new int[Threads * 2];
 
         var capture = ManagedRaceCapture.Begin();
         try
         {
             ManagedKernelRun.Run(() =>
                 ManagedRaceRangeKernels.LaunchSumArgumentsKernel(a, s, ref total, h, output, blockDimX: Threads));
+            // The second launch gets arrays of twice the length
             ManagedKernelRun.Run(() =>
-                ManagedRaceRangeKernels.LaunchSumArgumentsKernel(a, s, ref total, h, output, blockDimX: Threads));
+                ManagedRaceRangeKernels.LaunchSumArgumentsKernel(a2, s2, ref total, h2, output2, blockDimX: Threads));
         }
         finally
         {
             capture.Dispose();
         }
 
+        // Each launch registers its own five ranges, for the arrays it was given
         Assert.Equal(2, capture.Launches.Length);
+        Assert.All(capture.Launches, static launch =>
+            Assert.Equal(["a", "s", "total", "h.Data", "output"], launch.Select(static r => r.Name).ToArray()));
+        Assert.Equal([Threads * 4, Threads * 4, 4, Threads * 4, Threads * 4],
+            capture.Launches[0].Select(static r => (int)r.Length).ToArray());
+        Assert.Equal([Threads * 8, Threads * 8, 4, Threads * 8, Threads * 8],
+            capture.Launches[1].Select(static r => (int)r.Length).ToArray());
+        Assert.NotEqual(capture.Launches[0][0].Start, capture.Launches[1][0].Start);
     }
 }

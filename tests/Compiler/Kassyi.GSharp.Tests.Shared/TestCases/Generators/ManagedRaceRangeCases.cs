@@ -30,6 +30,23 @@ public static partial class RangeKernels
         s[t] = total + h.Weights[t];
     }
 
+    // The plan has an automatic result that is not an argument: the ranges still go with their parameters
+    [GpuKernel]
+    public static int ReturningKernel(int[] a, Span<int> s)
+    {
+        int t = ThreadIndex.X;
+        Gpu.SyncThreads();
+        return a[t] + s[t];
+    }
+
+    [GpuKernel]
+    public static void RefArrayKernel(ref int[] a, int[] output)
+    {
+        int t = ThreadIndex.X;
+        Gpu.SyncThreads();
+        output[t] = a[t];
+    }
+
     [GpuKernel]
     public static void ScalarOnlyKernel(int n, int[] output)
     {

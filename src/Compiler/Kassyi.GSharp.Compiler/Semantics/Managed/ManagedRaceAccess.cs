@@ -62,6 +62,10 @@ internal static class ManagedRaceAccess
     // A volatile field is not a plain access on the GPU; the receiver of a property of a struct is reported as a whole,
     // which says more than the accessor does. The detector does not check either site (it may miss a race there, and never
     // reports one that is not)
+    // [WHY] Only a property is marked. The indexer and the methods of a struct that is device code report the fields they
+    // touch themselves (the use of the element names the location only), so no whole-receiver report exists to mark. A
+    // property of code outside the compilation, such as Nullable<T>.Value and .HasValue, is read as a whole by the call:
+    // that is more than .HasValue reads (one field), so it is marked too, on purpose
     private static RaceSiteCheck GetSiteCheck(ExpressionSyntax expression, SemanticModel model)
     {
         if (model.GetSymbol(expression) is IFieldSymbol { IsVolatile: true })

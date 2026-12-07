@@ -44,7 +44,24 @@ internal sealed partial class ManagedExecutionRewriter
     private readonly Dictionary<SyntaxNode, (int Site, ITypeSymbol Type, SpecialType IndexType)> _orderedStores = [];
 
     /// <summary>The access sites of the body, in the order the rewriter met them: the table its reports index.</summary>
-    public ImmutableArray<RaceSiteEntry> RaceSites => [.. _raceSites];
+    /// <exception cref="InvalidOperationException">
+    /// A report that waits for its assignment, ordered store or coalesce was never written: the access it stands for
+    /// would be left out of the body without a diagnostic.
+    /// </exception>
+    public ImmutableArray<RaceSiteEntry> RaceSites
+    {
+        get
+        {
+            if (_assignments.Count + _orderedStores.Count + _coalesceAssignments.Count > 0)
+            {
+                throw new InvalidOperationException(
+                    $"{_assignments.Count + _orderedStores.Count + _coalesceAssignments.Count} race reports were " +
+                    "registered for an assignment that the rewriter did not wrap, so the body would not report them.");
+            }
+
+            return [.. _raceSites];
+        }
+    }
 
     /// <summary>
     /// The name of the static field that holds the number of the first site of the body (the table is registered

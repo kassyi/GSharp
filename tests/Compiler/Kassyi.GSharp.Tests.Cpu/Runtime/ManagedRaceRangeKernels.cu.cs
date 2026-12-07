@@ -25,12 +25,50 @@ public static partial class ManagedRaceRangeKernels
         output[t] += s[t] + total + h.Data[t] + h.Offset;
     }
 
+    // A kernel that returns a value has an automatic result next to its arguments
+    [GpuKernel]
+    public static int ReturningKernel(int[] a, Span<int> s)
+    {
+        int t = ThreadIndex.X;
+        Gpu.SyncThreads();
+        return a[t] + s[t];
+    }
+
+    // The array of a ref parameter is registered like the array of a value parameter
+    [GpuKernel]
+    public static void RefArrayKernel(ref int[] a, int[] output)
+    {
+        int t = ThreadIndex.X;
+        output[t] = a[t];
+        Gpu.SyncThreads();
+        output[t] += 1;
+    }
+
     // Only a scalar and the output
     [GpuKernel]
     public static void ScalarKernel(int n, int[] output)
     {
         int t = ThreadIndex.X;
         output[t] = n + t;
+        Gpu.SyncThreads();
+        output[t] += 1;
+    }
+
+    // The same kernel with no barrier and with two: how many epochs the managed path starts depends on the barriers
+    [GpuKernel]
+    public static void NoBarrierKernel(int n, int[] output)
+    {
+        int t = ThreadIndex.X;
+        output[t] = n + t;
+    }
+
+    [GpuKernel]
+    public static void TwoBarrierKernel(int n, int[] output)
+    {
+        int t = ThreadIndex.X;
+        output[t] = n + t;
+        Gpu.SyncThreads();
+        output[t] += 1;
         Gpu.SyncThreads();
         output[t] += 1;
     }

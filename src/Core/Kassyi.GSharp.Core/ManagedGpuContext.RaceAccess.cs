@@ -218,6 +218,7 @@ public static partial class ManagedGpuContext
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static T __gsharp_race_assign<T>(ref T location, T value, int site)
+        where T : allows ref struct
     {
         ReportWrite(ref location, site);
         location = value;

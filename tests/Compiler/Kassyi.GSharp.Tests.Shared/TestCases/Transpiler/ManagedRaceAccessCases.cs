@@ -78,6 +78,23 @@ public struct GenericBox<T>
     }
 }
 
+public struct Indexed
+{
+    public int First;
+    public int Second;
+
+    public int this[int k]
+    {
+        get => k == 0 ? First : Second;
+        set
+        {
+            if (k == 0) First = value; else Second = value;
+        }
+    }
+
+    public void Set(int v) => First = v;
+}
+
 public struct AutoSetter
 {
     public int Count { get; set; }
@@ -301,6 +318,19 @@ public static unsafe class Accesses
 
     // An accessor reports nothing of its own: the property use reads or writes the receiver as a whole
     public static int PropertyRead(Pair[] a, int i) => a[i].Prop;
+
+    // The indexer of a struct and a method of it are not reported as the receiver as a whole: the indexer accessor and
+    // the method report the fields they touch themselves where they are device code, so nothing is marked
+    public static int IndexerRead(Indexed[] a, int i, int k) => a[i][k];
+
+    public static void IndexerWrite(Indexed[] a, int i, int k, int v) => a[i][k] = v;
+
+    public static void StructMethodCall(Indexed[] a, int i, int v) => a[i].Set(v);
+
+    // Nullable<T> is code outside the compilation: .Value and .HasValue read the element as a whole
+    public static int NullableValue(int?[] a, int i) => a[i].Value;
+
+    public static bool NullableHasValue(int?[] a, int i) => a[i].HasValue;
 
     public static void PropertyWrite(Pair[] a, int i, int v) => a[i].Prop = v;
 

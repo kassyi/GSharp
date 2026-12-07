@@ -348,6 +348,32 @@ public class ManagedRaceAccessPlanTests
     [InlineData("PlainFieldOfVolatileHolder")]
     public void Plan_PlainAccess_IsChecked(string name) => Assert.Equal("", DescribeChecks(name));
 
+    // The indexer and the methods of a struct are device code that reports the fields they touch: the use of the element
+    // names the location only, so nothing is reported for the receiver as a whole and nothing needs a mark
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("IndexerRead")]
+    [InlineData("IndexerWrite")]
+    [InlineData("StructMethodCall")]
+    public void Plan_IndexerAndMethodOfAStruct_ReportsAndMarksNothingForTheReceiver(string name)
+    {
+        Assert.Equal("", Describe(name));
+        Assert.Equal("", DescribeChecks(name));
+    }
+
+    // Nullable<T> is code outside the compilation: .Value and .HasValue read the element as a whole. That says more than
+    // .HasValue reads (one field), so the detector does not check the site: it can miss a race there and never invents one
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("NullableValue")]
+    [InlineData("NullableHasValue")]
+    public void Plan_MemberOfANullableElement_IsReadAsAWholeAndNotChecked(string name)
+    {
+        Assert.Equal("Read", Describe(name));
+        Assert.Equal("AccessorReceiver", DescribeChecks(name));
+    }
+
+
     // The numbers of the families are those of the enum of Kassyi.GSharp.Core, which the generated code passes
     [Fact]
     [Scenario(TestScenario.Boundary)]

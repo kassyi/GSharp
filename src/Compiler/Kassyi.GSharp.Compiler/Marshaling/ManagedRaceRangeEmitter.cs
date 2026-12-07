@@ -51,6 +51,15 @@ internal static class ManagedRaceRangeEmitter
     /// <param name="plan">The plan of the launch.</param>
     public static ManagedRaceRanges ForStack(in KernelHostModel kernel, in CSharpExecutionPlan plan)
     {
+        // The plan has one argument per parameter, in order (CSharpExecutionPlan.TryPlanArguments); the automatic result of
+        // a kernel that returns a value is not an argument
+        if (plan.Arguments.Length != kernel.Parameters.Length)
+        {
+            throw new InvalidOperationException(
+                $"The plan of kernel '{kernel.MessageName}' has {plan.Arguments.Length} arguments for " +
+                $"{kernel.Parameters.Length} parameters.");
+        }
+
         var builder = new RangeBuilder();
         for (var i = 0; i < plan.Arguments.Length; i++)
         {
@@ -60,9 +69,14 @@ internal static class ManagedRaceRangeEmitter
             var element = parameter.ElementTypeName;
             switch (parameter.RaceRange)
             {
-                // Only the copy of an array that the launch passes by value: a ref array has no pointer to pin
                 case RaceRangeKind.Array when argument.Kind == CSharpArgumentKind.Value && element is not null:
                     builder.AddArray(argument.Local, element, name);
+                    break;
+                // The array that the pinned variable of a ref array holds when the launch starts, as the state machine
+                // registers it
+                case RaceRangeKind.Array when argument is { Kind: CSharpArgumentKind.Ref, Pinned: { } pinned } &&
+                                             element is not null:
+                    builder.AddArray("(*" + pinned + ")", element, name);
                     break;
                 case RaceRangeKind.Span when argument.Length is { } length && element is not null:
                     builder.AddRange(argument.Local, length, element, name);

@@ -37,12 +37,12 @@ public class ManagedRaceRangeGeneratorTests
         Assert.Contains("InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false, __gsharp_race_ranges);", body,
             StringComparison.Ordinal);
         // The pins stay in scope from the start of the grid to its end
-        Assert.True(
-            body.IndexOf("fixed (int* __gsharp_race_pin_0", StringComparison.Ordinal) <
-            body.IndexOf("InitializeGrid(", StringComparison.Ordinal));
-        Assert.True(
-            body.IndexOf("EndGrid();", StringComparison.Ordinal) <
-            body.LastIndexOf("return;", StringComparison.Ordinal));
+        var pin = body.IndexOf("fixed (global::System.Int32* __gsharp_race_pin_0", StringComparison.Ordinal);
+        var initialize = body.IndexOf("InitializeGrid(", StringComparison.Ordinal);
+        Assert.True(pin >= 0, "no pin of the first array");
+        Assert.True(initialize >= 0, "no InitializeGrid");
+        Assert.True(pin < initialize);
+        AssertFixedScopeOpenAt(body, "EndGrid();");
     }
 
     [Fact]
@@ -78,6 +78,7 @@ public class ManagedRaceRangeGeneratorTests
         Assert.Contains("\"h.Data\"", body, StringComparison.Ordinal);
         Assert.Contains("sharedMemBytes, \"RangeKernels.ArgumentsKernel\", false, false, __gsharp_race_ranges, ",
             body, StringComparison.Ordinal);
+        AssertFixedScopeOpenAt(body, "sharedMemBytes, \"RangeKernels.ArgumentsKernel\", false, false, __gsharp_race_ranges, ");
     }
 
     [Fact]
@@ -88,6 +89,33 @@ public class ManagedRaceRangeGeneratorTests
 
         Assert.Contains("\"a\"", body, StringComparison.Ordinal);
         Assert.Contains("__gsharp_race_ranges, ", body, StringComparison.Ordinal);
+    }
+
+    // The automatic result is no argument: each range belongs to its own parameter
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void StackLauncher_KernelThatReturnsAValue_RegistersTheRangesOfItsParameters()
+    {
+        var body = GetLauncherBody(GetKernelFile(barrierModel: "Stack"), "ReturningKernel");
+
+        Assert.Contains("\"a\"", body, StringComparison.Ordinal);
+        Assert.Contains("\"s\"", body, StringComparison.Ordinal);
+        Assert.Contains("__gsharp_race_ranges, ", body, StringComparison.Ordinal);
+        AssertFixedScopeOpenAt(body, "__gsharp_race_ranges, ");
+    }
+
+    // The array of a ref parameter is registered by both paths, from the variable the launch pins
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(null, "fixed (global::System.Int32* __gsharp_race_pin_0 = a)")]
+    [InlineData("Stack", "fixed (global::System.Int32* __gsharp_race_pin_0 = (*__gsharp_csharp_pin_0))")]
+    public void Launcher_RefArray_RegistersTheArrayItHolds(string? barrierModel, string pin)
+    {
+        var body = GetLauncherBody(GetKernelFile(barrierModel), "RefArrayKernel");
+
+        Assert.Contains(pin, body, StringComparison.Ordinal);
+        Assert.Contains("\"a\"", body, StringComparison.Ordinal);
+        Assert.Contains("\"output\"", body, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -115,6 +143,24 @@ public class ManagedRaceRangeGeneratorTests
         Assert.Equal(1, Count(kernelFile, "__gsharp_race_assign("));
         Assert.Contains("__gsharp_race_write_ref(ref s[t + 1]", kernelFile, StringComparison.Ordinal);
         Assert.Contains("__gsharp_race_store<", kernelFile, StringComparison.Ordinal);
+    }
+
+    // The block that follows the last pin of the race detector has not been closed where `marker` is written: the pinned
+    // memory is still pinned there
+    private static void AssertFixedScopeOpenAt(string body, string marker)
+    {
+        var lastPin = body.LastIndexOf("* __gsharp_race_pin_", StringComparison.Ordinal);
+        Assert.True(lastPin >= 0, "no pin of the race detector");
+        var open = body.IndexOf('{', lastPin);
+        var at = body.IndexOf(marker, open, StringComparison.Ordinal);
+        Assert.True(open >= 0 && at > open, $"{marker} is not written after the pins");
+
+        var depth = 1;
+        for (var index = open + 1; index < at; index++)
+        {
+            depth += body[index] switch { '{' => 1, '}' => -1, _ => 0 };
+            Assert.True(depth >= 1, $"the scope of the pins is closed before {marker}");
+        }
     }
 
     private static int Count(string text, string part)
@@ -163,6 +209,10 @@ public class ManagedRaceRangeGeneratorTests
         Assert.Null(result.Exception);
         Assert.Empty(generatorDiagnostics.Where(static d => d.Severity == DiagnosticSeverity.Error));
         Assert.Empty(output.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
+
+        // A body the generator could not write is a comment and an #error in its file, whatever else the file holds
+        Assert.DoesNotContain(result.GeneratedSources, static s =>
+            s.SourceText.ToString().Contains("Internal Compiler Error", StringComparison.Ordinal));
 
         return result.GeneratedSources
             .OrderBy(static s => s.HintName, StringComparer.Ordinal)
