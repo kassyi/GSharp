@@ -117,9 +117,10 @@ internal static class ArrayReferenceWriteBack
 
     // ArrayReferenceMatch.ThrowIfCapturing(hStream, "<kernel>", "<first slot parameter>");
     /// <summary>
-    /// Rejects a CUDA launch with a slot on a stream that is being captured into a CUDA graph, before anything is
-    /// allocated: the launcher synchronizes to read the slot back, and a captured copy would record the address of a
-    /// buffer on the launcher's stack.
+    /// Rejects a CUDA launch with a slot on a stream that is being captured into a CUDA graph, before the launcher does
+    /// anything the caller could see (the launch epoch, whose abort word a captured node would clear, an allocation, a
+    /// copy, the clearing of an out parameter): the launcher synchronizes to read the slot back, and a captured copy
+    /// would record the address of a buffer on the launcher's stack.
     /// </summary>
     public static void WriteCudaCaptureCheck(SourceWriter writer, in KernelHostModel kernel)
     {

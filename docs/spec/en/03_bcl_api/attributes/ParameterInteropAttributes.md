@@ -38,7 +38,8 @@ public static void VectorAdd([In] float[] a, [In] float[] b, [Out] float[] c, in
   the caller's variable gets that argument (sliced as C# slices it), as a C# call gives it. An array that is none of
   them throws `InvalidOperationException` naming the kernel and the parameter (an array a struct argument holds is not
   one of them yet). A launch on a CUDA stream that is being captured into a graph throws `InvalidOperationException`
-  before it starts, because the launcher synchronizes to read the slot back. A stack array assigned to such a parameter is
+  before it starts, because the launcher synchronizes to read the slot back; the rejected launch adds no node to the
+  graph and leaves the caller's variables, `out` ones included, as they were. A stack array assigned to such a parameter is
   [GSH0091](../diagnostics/GSH0091.md).
   `Launch{Kernel}Ptr` takes such a parameter as `ref GSharpArrayProxy` and gives back the proxy the kernel left. One proxy variable passed there for two such parameters whose types differ (`int[]` and `Span<int>`,
   `int[]` and `float[]`), which C# cannot pass one variable for, throws `ArgumentException` before the launch.

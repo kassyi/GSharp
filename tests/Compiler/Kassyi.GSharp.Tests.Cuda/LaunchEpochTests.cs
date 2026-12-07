@@ -316,16 +316,21 @@ public sealed class LaunchEpochTests
         return Task.Run(() =>
         {
             using var held = LaunchErrorRecords.HoldEveryRecordForTest();
-            // The counter wraps from int.MaxValue to int.MinValue: both launches take the epoch 0x80000000
-            LaunchErrorRecords.SetLastSharedEpochForTest(int.MaxValue);
-            Assert.Throws<SwitchExpressionException>(() =>
-                GridBarrierKernels.LaunchWholeBlockFailsBeforeGridSyncKernel(keys, Filled(keys.Length),
-                    gridDimX: GraphBlocks, blockDimX: GraphThreads));
+            // The counter passes 2^31 - 1, as when it wraps around: both launches take the epoch 0x80000000
+            using (LaunchErrorRecords.SharedEpochsAfterForTest(int.MaxValue))
+            {
+                Assert.Throws<SwitchExpressionException>(() =>
+                    GridBarrierKernels.LaunchWholeBlockFailsBeforeGridSyncKernel(keys, Filled(keys.Length),
+                        gridDimX: GraphBlocks, blockDimX: GraphThreads));
+            }
 
-            LaunchErrorRecords.SetLastSharedEpochForTest(int.MaxValue);
             var healthy = Filled(keys.Length);
-            GridBarrierKernels.LaunchWholeBlockFailsBeforeGridSyncKernel(new int[keys.Length], healthy,
-                gridDimX: GraphBlocks, blockDimX: GraphThreads);
+            using (LaunchErrorRecords.SharedEpochsAfterForTest(int.MaxValue))
+            {
+                GridBarrierKernels.LaunchWholeBlockFailsBeforeGridSyncKernel(new int[keys.Length], healthy,
+                    gridDimX: GraphBlocks, blockDimX: GraphThreads);
+            }
+
             Assert.Equal(Enumerable.Range(0, keys.Length), healthy);
         }).WaitAsync(TimeSpan.FromSeconds(60));
     }
