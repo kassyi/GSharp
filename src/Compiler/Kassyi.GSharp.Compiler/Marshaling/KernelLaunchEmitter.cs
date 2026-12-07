@@ -561,17 +561,35 @@ internal static class KernelLaunchEmitter
         ArrayReferenceWriteBack.WriteCudaUnassignedProxy(writer, parameters, shape, proxy);
     }
 
+    // else if (<name> is not null && ReferenceEquals(<name>, <struct argument>.<array field>)) __gsharp_proxy_<ord>[0] = (IntPtr)EmptyArrayData;   for each public array field of a struct argument
     // else if (<name> is not null && ReferenceEquals(<name>, <earlier array>)) __gsharp_proxy_<ord>[0] = (IntPtr)EmptyArrayData[ + <stride> * <earlier ord>];
     // [WHY] The empty arguments of a launch with a ref / out array have an address of each parameter (WriteArrayReference),
     // but one array object passed for two parameters is one array on the device as well, as it is for a non-empty array
     // (WriteRegion): it takes the address of the first parameter that holds it. The comparison runs only for an array that
     // is not copied (null or empty), so a non-empty array costs nothing; a null array keeps the null address.
+    // An empty array that a struct argument holds has the plain address EmptyArrayData (the struct is marshaled by its
+    // own Marshal_ method, which knows no parameter): the array that the struct holds takes that address too, tested
+    // first, so that it is the same address for every holder. The struct is read as the caller passed it.
     private static void WriteEmptyArrayFolding(SourceWriter writer, EquatableArray<KernelParameterShape> parameters,
         in KernelParameterShape shape, string proxy)
     {
         if (shape.Container != ArrayContainerKind.Array || shape.Ordinal == 0 || !ArrayReferenceWriteBack.HasSlots(parameters))
         {
             return;
+        }
+
+        for (var k = 0; k < parameters.Length; k++)
+        {
+            if (parameters[k] is not { IsCustomStruct: true, IsArray: false, IsNullableValue: false, RefKind: not RefKind.Out })
+            {
+                continue;
+            }
+
+            foreach (var path in parameters[k].HeldArrayPaths)
+            {
+                writer.Append($"else if ({shape.Identifier} is not null && {ReferenceEqualsMethod}({shape.Identifier}, {parameters[k].Identifier}.{path})) ");
+                writer.AppendLine($"{proxy}[0] = ({IntPtrType}){ArrayProxyType}.EmptyArrayData;");
+            }
         }
 
         for (var k = 0; k < shape.Ordinal; k++)

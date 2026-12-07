@@ -243,6 +243,22 @@ public static partial class RefArrayThrowDifferentialKernels
     }
 
     /// <summary>
+    /// Stores what the device compares of the <c>ref</c> array at ordinal 1, the array at ordinal 0 and the array that a
+    /// struct argument holds: the ref array with the held one, the first with the held one, the first with the ref array.
+    /// </summary>
+    [GpuKernel]
+    public static void SameHeldKernel(int[] first, ref int[] a, RefArrayHolder holder, int[] o)
+    {
+        o[0] = a == holder.Items ? 1 : 0;
+        o[1] = first == holder.Items ? 1 : 0;
+        o[2] = first == a ? 1 : 0;
+        if (o.Length > 100)
+        {
+            a = null!;
+        }
+    }
+
+    /// <summary>
     /// Assigns no value to the nullable <c>out</c> parameter in the forms other than a literal <see langword="null"/>:
     /// <paramref name="mode"/> 0 <c>default</c>, 1 a conditional that produces <see langword="null"/>, 2 a conditional
     /// that produces <paramref name="other"/>.

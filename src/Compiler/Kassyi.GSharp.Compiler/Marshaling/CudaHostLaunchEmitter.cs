@@ -51,28 +51,38 @@ internal static class CudaHostLaunchEmitter
                 WrapperEmitter.WriteOutArraysCleared(writer, kernel.Host);
             }
 
-            writer.AppendLine(
-                $"using ({HostTypeNames.CudaContextScope} {GSharpInternalNames.Launcher.CudaContextScope} = new())");
-            using (writer.Scope())
+            // A failure before the kernel ran gives the cleared out variables their value back
+            // (a Ptr launcher clears nothing)
+            using (isDevicePtr ? writer.Scope("", "") : ArrayReferenceWriteBack.WriteOutPendingTry(writer, kernel.Host))
             {
-                WriteCudaKernelCompilationCall(writer, kernel);
-                var sharing = ArraySharingPlan.ForCuda(kernel.Host, isDevicePtr);
-                var readsOwnRecord = KernelLaunchEmitter.ReadsOwnRecord(isDevicePtr, isCheckedBuild, kernel.Host);
-                KernelLaunchEmitter.WriteVariablesInitialization(writer, kernel.Host, sharing, isDevicePtr,
-                    readsOwnRecord);
-
-                writer.AppendLine("try");
+                writer.AppendLine(
+                    $"using ({HostTypeNames.CudaContextScope} {GSharpInternalNames.Launcher.CudaContextScope} = new())");
                 using (writer.Scope())
                 {
-                    KernelLaunchEmitter.WriteMarshalAndLaunchKernel(
-                        writer, kernel, sharing, isDevicePtr, isCheckedBuild);
-                }
+                    WriteCudaKernelCompilationCall(writer, kernel);
+                    var sharing = ArraySharingPlan.ForCuda(kernel.Host, isDevicePtr);
+                    var readsOwnRecord = KernelLaunchEmitter.ReadsOwnRecord(isDevicePtr, isCheckedBuild, kernel.Host);
+                    KernelLaunchEmitter.WriteVariablesInitialization(writer, kernel.Host, sharing, isDevicePtr,
+                        readsOwnRecord);
 
-                writer.AppendLine("finally");
-                using (writer.Scope())
-                {
-                    KernelLaunchEmitter.WriteCleanup(writer, kernel.Host, sharing, isDevicePtr, readsOwnRecord);
+                    writer.AppendLine("try");
+                    using (writer.Scope())
+                    {
+                        KernelLaunchEmitter.WriteMarshalAndLaunchKernel(
+                            writer, kernel, sharing, isDevicePtr, isCheckedBuild);
+                    }
+
+                    writer.AppendLine("finally");
+                    using (writer.Scope())
+                    {
+                        KernelLaunchEmitter.WriteCleanup(writer, kernel.Host, sharing, isDevicePtr, readsOwnRecord);
+                    }
                 }
+            }
+
+            if (!isDevicePtr)
+            {
+                ArrayReferenceWriteBack.WriteOutPendingCatch(writer, kernel.Host);
             }
 
             AutoResultEmitter.WriteReturn(writer, kernel.Host);

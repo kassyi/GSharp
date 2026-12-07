@@ -40,6 +40,7 @@ internal static class ArrayReferenceWriteBack
     private const string Match = HostTypeNames.ArrayReferenceMatch;
     private const string Offset = GSharpInternalNames.Launcher.ReferenceOffset;
     private const string Failure = GSharpInternalNames.Launcher.ReferenceFailure;
+    private const string OutPending = GSharpInternalNames.Launcher.ReferenceOutPending;
     private const string UnassignedData = ArrayProxyType + ".UnassignedArrayData";
 
     /// <summary>The bytes of the slot of <paramref name="shape"/>: a <c>GSharpArray</c>, or a <c>Nullable</c> of one.</summary>
@@ -171,10 +172,11 @@ internal static class ArrayReferenceWriteBack
         writer.AppendLine($" {shape.Identifier} = default;");
     }
 
-    // <name> = <prior>;   for each out array
+    // <name> = <prior>;   for each out array, then __gsharp_out_pending = false;
     /// <summary>
     /// Gives each <c>out</c> array parameter the value it had when the launcher was called, for the managed run of the
-    /// kernel on the CPU, which assigns the caller's variable itself (<see cref="WriteOutArrayPrior"/>).
+    /// kernel on the CPU, which assigns the caller's variable itself (<see cref="WriteOutArrayPrior"/>), and ends
+    /// <see cref="WriteOutPendingTry"/>: what that run leaves in the variables is not for the launcher to undo.
     /// </summary>
     public static void WriteOutArraysRestored(SourceWriter writer, in KernelHostModel kernel)
     {
@@ -183,7 +185,61 @@ internal static class ArrayReferenceWriteBack
             writer.AppendLineIf(HasUnassignedSlot(shape),
                 $"{shape.Identifier} = {KernelHostNames.GetLocal(LauncherLocal.ReferencePrior, shape)};");
         }
+
+        WriteOutPendingEnd(writer, kernel);
     }
+
+    /// <summary>Whether <paramref name="kernel"/> has an <c>out</c> array parameter that goes through a slot.</summary>
+    public static bool HasUnassignedSlots(in KernelHostModel kernel) =>
+        kernel.Parameters
+            .AsStackEnumerable()
+            .Any(static shape => HasUnassignedSlot(shape));
+
+    // [bool __gsharp_out_pending = true; try {]   ...   [} catch (Exception) when (__gsharp_out_pending) { <name> = <prior>; throw; }]
+    /// <summary>
+    /// Opens the guarded part of a launcher that clears an <c>out</c> array variable (<see cref="WriteOutArrayCleared"/>):
+    /// declares the flag and starts the <c>try</c> statement, and returns the scope of its block; after the scope,
+    /// <see cref="WriteOutPendingCatch"/> closes the statement. Writes nothing for a kernel without such a parameter.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] C# leaves the caller's variable as it was when the callee throws before it assigned it, and the launcher has
+    /// cleared the variable so that the launch reads it as no array. A failure before the kernel ran (a stream that is
+    /// being captured, a module that does not compile, a device allocation) gives the variable its value back. The
+    /// flag ends where the launcher gives the caller what the kernel left (<see cref="WriteOutPendingEnd"/>): from there
+    /// each variable holds the kernel's result or its prior value. The cost is on the throw path only.
+    /// </remarks>
+    public static SourceWriterScope WriteOutPendingTry(SourceWriter writer, in KernelHostModel kernel)
+    {
+        var guarded = HasUnassignedSlots(kernel);
+        writer.AppendLineIf(guarded, $"bool {OutPending} = true;");
+        writer.AppendLineIf(guarded, "try");
+        return writer.Scope(guarded ? "{" : "", guarded ? "}" : "");
+    }
+
+    /// <summary>Closes the statement that <see cref="WriteOutPendingTry"/> opened.</summary>
+    public static void WriteOutPendingCatch(SourceWriter writer, in KernelHostModel kernel)
+    {
+        if (!HasUnassignedSlots(kernel))
+        {
+            return;
+        }
+
+        writer.AppendLine($"catch ({HostTypeNames.Exception}) when ({OutPending})");
+        using (writer.Scope())
+        {
+            foreach (var shape in kernel.Parameters)
+            {
+                writer.AppendLineIf(HasUnassignedSlot(shape),
+                    $"{shape.Identifier} = {KernelHostNames.GetLocal(LauncherLocal.ReferencePrior, shape)};");
+            }
+
+            writer.AppendLine("throw;");
+        }
+    }
+
+    // __gsharp_out_pending = false;
+    private static void WriteOutPendingEnd(SourceWriter writer, in KernelHostModel kernel) =>
+        writer.AppendLineIf(HasUnassignedSlots(kernel), $"{OutPending} = false;");
 
     // if (<not the variable of a ref array>) <proxy>[0] = (IntPtr)GSharpArrayProxy.UnassignedArrayData;
     /// <summary>
@@ -636,6 +692,7 @@ internal static class ArrayReferenceWriteBack
             WriteResolution(writer, kernel, target, sources);
         }
 
+        WriteOutPendingEnd(writer, kernel);
         foreach (var target in targets)
         {
             var shape = kernel.Parameters[target.Ordinal];

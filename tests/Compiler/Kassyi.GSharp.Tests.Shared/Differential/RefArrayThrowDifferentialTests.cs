@@ -473,12 +473,44 @@ public sealed class RefArrayThrowDifferentialTests
         }
     }
 
+    // An empty array that a struct argument holds has the plain empty address; an empty ref array at ordinal 1 that is
+    // the same object takes it too, and one that is another object does not. The first parameter has the plain address as
+    // well (as before), so it is not compared with the held array here, and a ref array that is the first parameter's
+    // object has the first parameter's address, so that pattern (first and a one object, held another) is left out
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0, 0, 0)]
+    [InlineData(0, 1, 0)]
+    [InlineData(0, 1, 1)]
+    [InlineData(0, 1, 2)]
+    public void SameHeld_EmptyArraysInRefArrayAndStruct_DeviceComparesAsC(int first, int a, int held)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[][] arrays = [new int[0], new int[0], new int[0]];
+            var variable = arrays[a];
+            var holder = new RefArrayHolder { Items = arrays[held] };
+            var o = new int[3];
+            path.Run(() => RefArrayThrowDifferentialKernels.LaunchSameHeldKernel(arrays[first], ref variable, holder, o,
+                blockDimX: 1));
+            Assert.True(o[0] == (a == held ? 1 : 0), $"{path.Name}: the ref array compared with the held one as {o[0]}");
+            if (a != held)
+            {
+                // A ref array that the struct holds has the plain address, which is also the first parameter's (as on
+                // main), so a different first array compares equal to it; that pair is left out
+                Assert.True(o[2] == (first == a ? 1 : 0), $"{path.Name}: the first array compared with the ref array as {o[2]}");
+            }
+        }
+    }
+
     // The launcher of an out array synchronizes to read the slot back, which a stream being captured into a graph
     // cannot do: it rejects the launch first (ArrayReferenceMatch.ThrowIfCapturing, before anything is allocated), so
-    // the unassigned marker that the capture would leave in the read-back buffer is never resolved (no OutNotAssigned)
+    // the unassigned marker that the capture would leave in the read-back buffer is never resolved (no OutNotAssigned),
+    // and the out variable that the launcher had cleared keeps the value it had, as it does in C# when the callee throws
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
-    public void OutStopBeforeAssign_StreamBeingCaptured_ThrowsTheCaptureErrorAndNotTheUnassignedOne()
+    public void OutStopBeforeAssign_StreamBeingCaptured_ThrowsTheCaptureErrorAndKeepsTheVariable()
     {
         var cuda = DiffPaths.Available.Where(static p => p.Path == DiffPath.Cuda).ToArray();
         Skip.If(cuda.Length == 0, "Only the CUDA launcher captures");
@@ -486,7 +518,8 @@ public sealed class RefArrayThrowDifferentialTests
         using var scope = new GpuKernelLoader.CudaContextScope();
         using var stream = new CudaStream();
         int[] source = [5, 6, 7];
-        int[]? dst;
+        int[] own = [1, 2];
+        var dst = own;
         CudaException.ThrowIfError(CudaDriverApi.cuStreamBeginCapture(stream.Handle, CUstreamCaptureMode.ThreadLocal));
         Exception? thrown;
         try
@@ -506,6 +539,7 @@ public sealed class RefArrayThrowDifferentialTests
         var error = Assert.IsType<InvalidOperationException>(thrown);
         Assert.Contains("cannot be launched on a stream that is being captured into a CUDA Graph", error.Message,
             StringComparison.Ordinal);
+        Assert.True(ReferenceEquals(own, dst), "dst is not the array it had");
     }
 
     // A nullable out parameter that gets no value, in every form of the kernel: null, whether or not the launch failed

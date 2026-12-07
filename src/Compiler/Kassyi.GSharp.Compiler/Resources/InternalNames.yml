@@ -276,6 +276,9 @@ Launcher:
     # which the launcher throws once it has given the caller what the kernel assigned before
     ReferencePriorPrefix: __gsharp_prior_
     ReferenceFailure: __gsharp_launch_failure
+    # True from the clearing of the out arrays until the launcher gives the caller what the kernel left: a failure while it
+    # is true (before the kernel ran) gives each out variable the value it had
+    ReferenceOutPending: __gsharp_out_pending
     # A group of converted elements (HostAliasStaging): the loop over the groups, the host elements and their device
     # layout of one group, the loop over its elements, and the handles that the CPU Marshal_ calls pin
     AliasGroup: __gsharp_alias_group

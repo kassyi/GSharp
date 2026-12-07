@@ -1479,9 +1479,13 @@ global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gri
 return;
 }
 dst = default;
+bool __gsharp_out_pending = true;
+try
+{
 if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
 {
 dst = __gsharp_prior_1;
+__gsharp_out_pending = false;
 int __gsharp_context_count = global::Kassyi.GSharp.Runtime.LaunchLimits.GetManagedContextCount(__gsharp_launch_block_count, blockDimX, blockDimY, blockDimZ, "RefArrayArgumentDifferentialKernels.PickKernel");
 int __gsharp_total_blocks = (int)__gsharp_launch_block_count;
 int __gsharp_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
@@ -1611,8 +1615,15 @@ if ((__gsharp_offset = global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch
 else if ((__gsharp_offset = global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.OffsetIn(__gsharp_slot_1, ((global::System.IntPtr)__gsharp_p_0), (src?.Length ?? 0), sizeof(global::System.Int32))) >= 0 && __gsharp_offset == 0 && __gsharp_slot_1.Length == (src?.Length ?? 0)) __gsharp_assigned_1 = src;
 else __gsharp_assigned_1 = __gsharp_launch_failure is null ? throw global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.NotAnArgument("RefArrayArgumentDifferentialKernels.PickKernel", "dst") : __gsharp_prior_1;
 }
+__gsharp_out_pending = false;
 dst = __gsharp_assigned_1;
 if (__gsharp_launch_failure is not null) throw __gsharp_launch_failure;
+}
+}
+catch (global::System.Exception) when (__gsharp_out_pending)
+{
+dst = __gsharp_prior_1;
+throw;
 }
 }
 #pragma warning restore CS8500
@@ -1783,9 +1794,13 @@ global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gri
 return;
 }
 dst = default;
+bool __gsharp_out_pending = true;
+try
+{
 if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
 {
 dst = __gsharp_prior_3;
+__gsharp_out_pending = false;
 int __gsharp_context_count = global::Kassyi.GSharp.Runtime.LaunchLimits.GetManagedContextCount(__gsharp_launch_block_count, blockDimX, blockDimY, blockDimZ, "RefArrayArgumentDifferentialKernels.ChooseKernel");
 int __gsharp_total_blocks = (int)__gsharp_launch_block_count;
 int __gsharp_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
@@ -1917,8 +1932,15 @@ else if ((__gsharp_offset = global::Kassyi.GSharp.Runtime.Interop.ArrayReference
 else if ((__gsharp_offset = global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.OffsetIn(__gsharp_slot_3, ((global::System.IntPtr)__gsharp_p_1), (second?.Length ?? 0), sizeof(global::System.Int32))) >= 0 && __gsharp_offset == 0 && __gsharp_slot_3.Length == (second?.Length ?? 0)) __gsharp_assigned_3 = second;
 else __gsharp_assigned_3 = __gsharp_launch_failure is null ? throw global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.NotAnArgument("RefArrayArgumentDifferentialKernels.ChooseKernel", "dst") : __gsharp_prior_3;
 }
+__gsharp_out_pending = false;
 dst = __gsharp_assigned_3;
 if (__gsharp_launch_failure is not null) throw __gsharp_launch_failure;
+}
+}
+catch (global::System.Exception) when (__gsharp_out_pending)
+{
+dst = __gsharp_prior_3;
+throw;
 }
 }
 #pragma warning restore CS8500
@@ -4937,9 +4959,13 @@ global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gri
 return;
 }
 if (!global::System.Runtime.CompilerServices.Unsafe.AreSame(ref destination, ref source)) destination = default;
+bool __gsharp_out_pending = true;
+try
+{
 if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
 {
 destination = __gsharp_prior_0;
+__gsharp_out_pending = false;
 int __gsharp_context_count = global::Kassyi.GSharp.Runtime.LaunchLimits.GetManagedContextCount(__gsharp_launch_block_count, blockDimX, blockDimY, blockDimZ, "RefArrayArgumentDifferentialKernels.OutFromRefKernel");
 int __gsharp_total_blocks = (int)__gsharp_launch_block_count;
 int __gsharp_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
@@ -5083,9 +5109,16 @@ if ((__gsharp_offset = global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch
 else if ((__gsharp_offset = global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.OffsetIn(__gsharp_slot_1, ((global::System.IntPtr)__gsharp_p_0), (destination?.Length ?? 0), sizeof(global::System.Int32))) >= 0 && __gsharp_offset == 0 && __gsharp_slot_1.Length == (destination?.Length ?? 0)) __gsharp_assigned_1 = destination;
 else __gsharp_assigned_1 = __gsharp_launch_failure is null ? throw global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.NotAnArgument("RefArrayArgumentDifferentialKernels.OutFromRefKernel", "source") : source;
 }
+__gsharp_out_pending = false;
 destination = __gsharp_assigned_0;
 source = __gsharp_assigned_1;
 if (__gsharp_launch_failure is not null) throw __gsharp_launch_failure;
+}
+}
+catch (global::System.Exception) when (__gsharp_out_pending)
+{
+destination = __gsharp_prior_0;
+throw;
 }
 }
 #pragma warning restore CS8500
@@ -6875,6 +6908,9 @@ global::System.Int32[] __gsharp_prior_0 = a;
 long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "RefArrayArgumentDifferentialKernels.AssignMixedKindsKernel", 101376, "sm_86");
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("RefArrayArgumentDifferentialKernels.AssignMixedKindsKernel", "its parameter 'b' is a ref struct that the GPU threads cannot share");
 a = default;
+bool __gsharp_out_pending = true;
+try
+{
 // Throw for overlapping arguments that no CUDA address aligns, as the CUDA launcher does
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(a), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(b), __gsharp_alias_pin_2 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(c.GetValueOrDefault().Span), __gsharp_alias_pin_3 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(d.GetValueOrDefault().Span), __gsharp_alias_pin_4 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(first), __gsharp_alias_pin_5 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(second), __gsharp_alias_pin_6 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(third))
 {
@@ -6926,6 +6962,7 @@ global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups.ThrowIfNoDeviceAlignment(n
 if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
 {
 a = __gsharp_prior_0;
+__gsharp_out_pending = false;
 int __gsharp_context_count = global::Kassyi.GSharp.Runtime.LaunchLimits.GetManagedContextCount(__gsharp_launch_block_count, blockDimX, blockDimY, blockDimZ, "RefArrayArgumentDifferentialKernels.AssignMixedKindsKernel");
 int __gsharp_total_blocks = (int)__gsharp_launch_block_count;
 int __gsharp_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
@@ -7104,11 +7141,18 @@ if ((__gsharp_offset = global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch
 else if ((__gsharp_offset = global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.OffsetIn(__gsharp_nullable_3.GetValueOrDefault(), ((global::System.IntPtr)__gsharp_p_6), (third?.Length ?? 0), sizeof(global::System.Single))) >= 0) __gsharp_assigned_3 = global::System.MemoryExtensions.AsMemory(third, __gsharp_offset, __gsharp_nullable_3.GetValueOrDefault().Length);
 else __gsharp_assigned_3 = __gsharp_launch_failure is null ? throw global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.NotAnArgument("RefArrayArgumentDifferentialKernels.AssignMixedKindsKernel", "d") : d;
 }
+__gsharp_out_pending = false;
 a = __gsharp_assigned_0;
 b = __gsharp_assigned_1;
 c = __gsharp_assigned_2;
 d = __gsharp_assigned_3;
 if (__gsharp_launch_failure is not null) throw __gsharp_launch_failure;
+}
+}
+catch (global::System.Exception) when (__gsharp_out_pending)
+{
+a = __gsharp_prior_0;
+throw;
 }
 }
 #pragma warning restore CS8500
@@ -7651,9 +7695,13 @@ global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gri
 return;
 }
 if (!global::System.Runtime.CompilerServices.Unsafe.AreSame(ref destination, ref source)) destination = default;
+bool __gsharp_out_pending = true;
+try
+{
 if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
 {
 destination = __gsharp_prior_0;
+__gsharp_out_pending = false;
 int __gsharp_context_count = global::Kassyi.GSharp.Runtime.LaunchLimits.GetManagedContextCount(__gsharp_launch_block_count, blockDimX, blockDimY, blockDimZ, "RefArrayArgumentDifferentialKernels.OutFromRefIncrementKernel");
 int __gsharp_total_blocks = (int)__gsharp_launch_block_count;
 int __gsharp_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
@@ -7797,9 +7845,16 @@ if ((__gsharp_offset = global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch
 else if ((__gsharp_offset = global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.OffsetIn(__gsharp_slot_1, ((global::System.IntPtr)__gsharp_p_0), (destination?.Length ?? 0), sizeof(global::System.Int32))) >= 0 && __gsharp_offset == 0 && __gsharp_slot_1.Length == (destination?.Length ?? 0)) __gsharp_assigned_1 = destination;
 else __gsharp_assigned_1 = __gsharp_launch_failure is null ? throw global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.NotAnArgument("RefArrayArgumentDifferentialKernels.OutFromRefIncrementKernel", "source") : source;
 }
+__gsharp_out_pending = false;
 destination = __gsharp_assigned_0;
 source = __gsharp_assigned_1;
 if (__gsharp_launch_failure is not null) throw __gsharp_launch_failure;
+}
+}
+catch (global::System.Exception) when (__gsharp_out_pending)
+{
+destination = __gsharp_prior_0;
+throw;
 }
 }
 #pragma warning restore CS8500
@@ -7977,9 +8032,13 @@ global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gri
 return;
 }
 if (!global::System.Runtime.CompilerServices.Unsafe.AreSame(ref destination, ref source)) destination = default;
+bool __gsharp_out_pending = true;
+try
+{
 if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
 {
 destination = __gsharp_prior_0;
+__gsharp_out_pending = false;
 int __gsharp_context_count = global::Kassyi.GSharp.Runtime.LaunchLimits.GetManagedContextCount(__gsharp_launch_block_count, blockDimX, blockDimY, blockDimZ, "RefArrayArgumentDifferentialKernels.OutThenReadKernel");
 int __gsharp_total_blocks = (int)__gsharp_launch_block_count;
 int __gsharp_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
@@ -8129,9 +8188,16 @@ else if ((__gsharp_offset = global::Kassyi.GSharp.Runtime.Interop.ArrayReference
 else if ((__gsharp_offset = global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.OffsetIn(__gsharp_slot_1, ((global::System.IntPtr)__gsharp_p_3), (o?.Length ?? 0), sizeof(global::System.Int32))) >= 0 && __gsharp_offset == 0 && __gsharp_slot_1.Length == (o?.Length ?? 0)) __gsharp_assigned_1 = o;
 else __gsharp_assigned_1 = __gsharp_launch_failure is null ? throw global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.NotAnArgument("RefArrayArgumentDifferentialKernels.OutThenReadKernel", "source") : source;
 }
+__gsharp_out_pending = false;
 destination = __gsharp_assigned_0;
 source = __gsharp_assigned_1;
 if (__gsharp_launch_failure is not null) throw __gsharp_launch_failure;
+}
+}
+catch (global::System.Exception) when (__gsharp_out_pending)
+{
+destination = __gsharp_prior_0;
+throw;
 }
 }
 #pragma warning restore CS8500

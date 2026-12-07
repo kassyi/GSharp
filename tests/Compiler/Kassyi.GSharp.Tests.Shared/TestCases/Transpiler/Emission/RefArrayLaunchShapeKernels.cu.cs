@@ -32,10 +32,24 @@ public static partial class RefArrayLaunchShapeKernels
         m = other;
     }
 
+    // A ref array at ordinal 1 and a struct argument that holds an array: an empty ref array that is the array the struct
+    // holds takes the plain empty address
+    [GpuKernel]
+    public static void HeldKernel(int[] first, ref int[] a, ShapeHolder holder)
+    {
+        a = holder.Items;
+        first[0] = 1;
+    }
+
     // No slot: the launchers are the ones every kernel has
     [GpuKernel]
     public static void NoSlotKernel(int[] first, int[] second)
     {
         first[0] = second[0];
     }
+}
+
+public struct ShapeHolder
+{
+    public int[] Items;
 }

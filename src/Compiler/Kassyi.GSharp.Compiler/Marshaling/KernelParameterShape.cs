@@ -130,6 +130,13 @@ internal readonly record struct KernelParameterShape
     /// </summary>
     public string? HeldArraysMethodName { get; init; }
 
+    /// <summary>
+    /// The paths (<c>Items</c>, <c>Inner.Items</c>) of the public <c>T[]</c> fields that a user struct parameter with
+    /// <see cref="HasArrayFields"/> holds, at most three structs deep: what the launcher reads from the caller's value to
+    /// tell that an empty array of the launch is one that the struct holds (<c>ReferenceEquals(array, struct.Items)</c>).
+    /// </summary>
+    public EquatableArray<string> HeldArrayPaths { get; init; }
+
     /// <summary>How the parameter crosses to the CUDA device.</summary>
     public ParameterTransfer Cuda { get; init; }
 
@@ -377,6 +384,7 @@ internal readonly record struct KernelParameterShape
             HasArrayFields = hasArrayFields,
             HoldsViewFields = HostShadowStructs.HoldsViewFields(marshaledType),
             HoldsSeveralArrayLikes = HostShadowStructs.HoldsSeveralArrayLikes(marshaledType),
+            HeldArrayPaths = hasArrayFields ? CollectHeldArrayPaths(marshaledType) : default,
             CpuHoldsArrayMethodName = hasArrayFields
                 ? AotHostNames.GetQualifiedHoldsArrayMethodName(marshaledType, kernelClass)
                 : null,
@@ -386,6 +394,44 @@ internal readonly record struct KernelParameterShape
             Cuda = ParameterTransfer.Create(marshaledType, HostDialects.Cuda, kernelClass),
             Cpu = ParameterTransfer.Create(marshaledType, HostDialects.Cpu, kernelClass)
         };
+    }
+
+    // The access paths of the public T[] fields of a user struct, through public struct fields that hold arrays
+    // [WHY] The launcher reads them from the caller's value; a field it cannot name from the generated code (private or
+    // internal) is not read, so an empty array held there keeps the address of its own parameter
+    private static EquatableArray<string> CollectHeldArrayPaths(ITypeSymbol type)
+    {
+        var paths = ImmutableArray.CreateBuilder<string>();
+        CollectHeldArrayPaths(type, "", 0, paths);
+        return paths.ToImmutable().AsEquatableArray();
+    }
+
+    private static void CollectHeldArrayPaths(ITypeSymbol type, string prefix, int depth,
+        ImmutableArray<string>.Builder paths)
+    {
+        const int MaxDepth = 3;
+        if (depth >= MaxDepth || type.UnwrapNullable() is not INamedTypeSymbol named)
+        {
+            return;
+        }
+
+        foreach (var member in named.GetMembers())
+        {
+            if (member is not IFieldSymbol { IsStatic: false, IsConst: false, DeclaredAccessibility: Accessibility.Public } field)
+            {
+                continue;
+            }
+
+            var path = prefix + field.Name.ToCSharpIdentifier();
+            if (field.Type is IArrayTypeSymbol { Rank: 1 })
+            {
+                paths.Add(path);
+            }
+            else if (HostShadowStructs.HoldsArrayFields(field.Type))
+            {
+                CollectHeldArrayPaths(field.Type, path + ".", depth + 1, paths);
+            }
+        }
     }
 
     // An array-like value: T[], Span, Memory, ArraySegment, ImmutableArray and their read-only forms

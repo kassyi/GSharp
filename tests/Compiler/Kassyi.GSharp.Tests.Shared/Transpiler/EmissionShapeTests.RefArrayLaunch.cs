@@ -91,6 +91,68 @@ public partial class EmissionShapeTests
             launcher, StringComparison.Ordinal);
     }
 
+    // A failure before the kernel ran gives the out variable the value it had: the guard opens after the clearing and ends
+    // where the launcher gives the caller what the kernel left, before the first assignment; the managed run ends it too
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("Cuda")]
+    [InlineData("Cpu")]
+    public void LauncherWithSlots_OutArray_GivesTheVariableItsValueBackOnAFailureBeforeTheKernelRan(string dialect)
+    {
+        var launcher = PointerLauncher(Generate(RefArrayShapes, dialect), "LaunchSlotKernel").ToString();
+
+        const string Pending = "__gsharp_out_pending";
+        var cleared = launcher.IndexOf("dst = default;", StringComparison.Ordinal);
+        var declared = launcher.IndexOf($"bool {Pending} = true;\ntry\n", StringComparison.Ordinal);
+        Assert.True(cleared >= 0 && declared > cleared, "The guard does not open after the clearing of the out variable.");
+        var catchStart = launcher.IndexOf(
+            $"catch (global::System.Exception) when ({Pending})\n{{\ndst = __gsharp_prior_3;\nthrow;\n}}",
+            StringComparison.Ordinal);
+        Assert.True(catchStart > declared, "The failure before the kernel ran does not give the variable its value back.");
+        var take = launcher.IndexOf($"global::System.Exception? {Failure} =", StringComparison.Ordinal);
+        var end = launcher.IndexOf($"{Pending} = false;\na = __gsharp_assigned_2;", StringComparison.Ordinal);
+        Assert.True(take > declared && end > take && end < catchStart,
+            "The guard does not end between the take of the error and the first assignment.");
+        Assert.Equal(dialect == "Cpu" ? 2 : 1, CountOccurrences(launcher, $"{Pending} = false;"));
+        if (dialect == "Cpu")
+        {
+            Assert.Contains($"dst = __gsharp_prior_3;\n{Pending} = false;\n", launcher, StringComparison.Ordinal);
+        }
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cuda", "LaunchSlotKernelPtr")]
+    [InlineData("Cpu", "LaunchSlotKernelPtr")]
+    [InlineData("Cuda", "LaunchNoSlotKernel")]
+    [InlineData("Cpu", "LaunchNoSlotKernel")]
+    public void Launcher_WithoutAnOutArrayToClear_HasNoGuard(string dialect, string name)
+    {
+        var launcher = PointerLauncher(Generate(RefArrayShapes, dialect), name).ToString();
+
+        Assert.DoesNotContain("__gsharp_out_pending", launcher, StringComparison.Ordinal);
+    }
+
+    // The array that a struct argument holds has the plain empty address, and an empty array of the launch that is that
+    // array takes it before it takes the address of an earlier parameter
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void CudaLauncherWithSlots_EmptyArrayThatAStructHolds_TakesThePlainEmptyAddress()
+    {
+        var launcher = PointerLauncher(Generate(RefArrayShapes, "Cuda"), "LaunchHeldKernel").ToString();
+
+        const string Empty = "(global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;";
+        var held = launcher.IndexOf($"else if (a is not null && global::System.Object.ReferenceEquals(a, holder.Items)) __gsharp_proxy_1[0] = {Empty}",
+            StringComparison.Ordinal);
+        var earlier = launcher.IndexOf("else if (a is not null && global::System.Object.ReferenceEquals(a, first)) __gsharp_proxy_1[0] = ",
+            StringComparison.Ordinal);
+        Assert.True(held >= 0 && held < earlier, "The held array is not tested before the earlier parameters.");
+        // The first parameter keeps the plain address and no struct argument is read for it
+        Assert.DoesNotContain("holder.Items)) __gsharp_proxy_0", launcher, StringComparison.Ordinal);
+        Assert.DoesNotContain("holder", PointerLauncher(Generate(RefArrayShapes, "Cuda"), "LaunchSlotKernel").ToString(),
+            StringComparison.Ordinal);
+    }
+
     // The caller may pass one variable for the out array and a ref array of its type: then the variable keeps the
     // caller's array and the slot is the caller's array, which the kernel reads through the ref parameter
     [Fact]
