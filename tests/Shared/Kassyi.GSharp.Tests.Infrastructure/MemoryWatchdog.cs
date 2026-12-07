@@ -169,21 +169,36 @@ public sealed class MemoryWatchdog(
     /// the process after the budget was checked.
     /// </summary>
     /// <remarks>
-    /// Nothing is lost by it: the final check is a test of a collection that runs after every other one
-    /// (<see cref="MemoryBudgetCollectionOrderer"/>, <c>DisableParallelization</c> in <c>MemoryBudgetHooks.cs</c>), so
-    /// when it runs, no other test is running or can grow, and what comes after is the snapshot. A breach recorded
-    /// earlier stays.
+    /// Nothing is lost by it when the final check runs last and alone: it is a test of a collection that
+    /// <see cref="MemoryBudgetCollectionOrderer"/> puts after every other one (<c>DisableParallelization</c> in
+    /// <c>MemoryBudgetHooks.cs</c>), and what comes after is the snapshot. The call checks the "alone": when another
+    /// test is still between <see cref="TestStarting"/> and <see cref="TestFinished"/>, it reports a failure. A breach
+    /// recorded earlier stays.
     /// </remarks>
     /// <returns>The failure message of <see cref="WholeRunFailure"/>.</returns>
     public string? EndOfRunFailure()
     {
         string? failure = WholeRunFailure();
+        string? others;
         lock (_gate)
         {
             _judging = false;
+            int running = 0;
+            foreach (int count in _running.Values)
+            {
+                running += count;
+            }
+
+            // The caller is the one test in flight; any other means the run is not over and growth goes unjudged
+            var names = new List<string>(_running.Keys);
+            names.Sort(StringComparer.Ordinal);
+            others = running > 1
+                ? $"The final memory check of {assemblyName} ran while other tests were still running: "
+                    + $"{string.Join(", ", names)}."
+                : null;
         }
 
-        return failure;
+        return failure is null ? others : others is null ? failure : failure + " " + others;
     }
 
     /// <summary>
@@ -203,9 +218,9 @@ public sealed class MemoryWatchdog(
     /// <summary>
     /// Collects the garbage of the managed heap when the process holds more than <see cref="CollectThresholdPercent"/>
     /// percent of the budget now, the last collection is at least <see cref="CollectIntervalMilliseconds"/> ago, and
-    /// the memory has grown by <see cref="CollectRegrowthPercent"/> percent of the budget since the lowest value seen
-    /// after it. The growth asked for never lies above the budget less that margin, so the last band below the budget
-    /// is always collected.
+    /// the memory has grown by <see cref="CollectRegrowthPercent"/> percent of the budget since the lowest value any
+    /// sample took after it. Close to the budget the growth asked for is half of what is left below it, so the next
+    /// collection stays reachable, and a commit that does not grow is not collected again.
     /// </summary>
     /// <remarks>
     /// A collection that fails is recorded as an error of the watchdog (<see cref="WholeRunFailure"/> reports it) and
@@ -224,6 +239,13 @@ public sealed class MemoryWatchdog(
         long now = ClockMilliseconds();
         lock (_gate)
         {
+            // Every sample lowers the floor, also one taken inside the interval or below the threshold: a decommit
+            // there is a fall of the commit that later growth is measured from
+            if (_minCurrentSinceCollection is { } floor && current < floor)
+            {
+                _minCurrentSinceCollection = current;
+            }
+
             if (_budgetBytes <= 0 || current * 100 <= _budgetBytes * CollectThresholdPercent)
             {
                 return false;
@@ -234,36 +256,38 @@ public sealed class MemoryWatchdog(
                 return false;
             }
 
-            // The collection did not shrink the commit, so only memory that grew since it can hold new garbage. The
-            // floor follows the commit down when it falls, and the level asked for stays below the budget
-            if (_minCurrentSinceCollection is { } lowest)
+            // The collection did not shrink the commit, so only memory that grew since it can hold new garbage; a
+            // commit that did not grow cannot breach the budget, whatever a collection frees
+            if (_minCurrentSinceCollection is { } lowest && current < lowest + RequiredGrowth(lowest))
             {
-                lowest = Math.Min(lowest, current);
-                _minCurrentSinceCollection = lowest;
-                long margin = _budgetBytes * CollectRegrowthPercent / 100;
-                if (current < Math.Min(lowest + margin, _budgetBytes - margin))
-                {
-                    return false;
-                }
+                return false;
             }
 
             // Claimed before the collection, which takes seconds: a second caller does not start another one
             _lastCollectMilliseconds = now;
         }
 
-        long finished;
-        long afterBytes;
         try
         {
             collectGarbage();
-            finished = ClockMilliseconds();
-            afterBytes = readCurrentBytes();
         }
         catch (Exception ex)
         {
             // Recorded, not swallowed: the whole-run check fails with it, and the budget sampling goes on
             RecordError($"The garbage collection of the sampler failed: {ex.Message}");
             return false;
+        }
+
+        long finished = ClockMilliseconds();
+        long afterBytes = current;
+        try
+        {
+            afterBytes = readCurrentBytes();
+        }
+        catch (Exception ex)
+        {
+            // The collection ran; only its result is unknown, so no shrink is assumed
+            RecordError($"Reading the memory after a garbage collection of the sampler failed: {ex.Message}");
         }
 
         lock (_gate)
@@ -274,6 +298,15 @@ public sealed class MemoryWatchdog(
         }
 
         return true;
+    }
+
+    // The growth of the commit that allows the next collection, from the lowest commit since the last one: the margin,
+    // and half of what is left below the budget when that is less, so that it is still reachable close to the budget
+    private long RequiredGrowth(long lowest)
+    {
+        long margin = _budgetBytes * CollectRegrowthPercent / 100;
+        long room = _budgetBytes - lowest;
+        return room > 0 ? Math.Min(margin, room / 2) : margin;
     }
 
     private long ClockMilliseconds() => readClockMilliseconds?.Invoke() ?? Environment.TickCount64;

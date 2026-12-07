@@ -137,20 +137,92 @@ public class MemoryWatchdogCollectionTests
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.Boundary)]
-    public void CollectGarbageIfNeeded_CommitLeftAbove95Percent_StillCollectsAfterTheInterval()
+    public void CollectGarbageIfNeeded_CommitLeftAbove95Percent_AsksForLessGrowthButStillForGrowth()
     {
-        // The margin must not push the next collection above the budget: 960 + 50 would lie over 1000
+        // 960 of 1000 leaves 40 MB below the budget: half of it, 20 MB, is the growth that allows the next collection
         MemoryWatchdog watchdog = Create(budgetMegabytes: 1000);
         _current = 960 * Megabyte;
         Assert.True(watchdog.CollectGarbageIfNeeded());
 
-        _clock += MemoryWatchdog.CollectIntervalMilliseconds - 1;
-        bool beforeTheInterval = watchdog.CollectGarbageIfNeeded();
-        _clock += 1;
-        bool afterTheInterval = watchdog.CollectGarbageIfNeeded();
+        _clock += MemoryWatchdog.CollectIntervalMilliseconds;
+        bool noGrowth = watchdog.CollectGarbageIfNeeded();
+        _current = 980 * Megabyte - 1;
+        bool justBelow = watchdog.CollectGarbageIfNeeded();
+        _current = 980 * Megabyte;
+        bool atTheLevel = watchdog.CollectGarbageIfNeeded();
 
-        Assert.False(beforeTheInterval);
-        Assert.True(afterTheInterval);
+        Assert.False(noGrowth);
+        Assert.False(justBelow);
+        Assert.True(atTheLevel);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void CollectGarbageIfNeeded_ACommitThatDoesNotGrow_IsNotCollectedEveryInterval()
+    {
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 1000);
+        _current = 960 * Megabyte;
+        Assert.True(watchdog.CollectGarbageIfNeeded());
+
+        for (int interval = 0; interval < 5; interval++)
+        {
+            _clock += MemoryWatchdog.CollectIntervalMilliseconds;
+            watchdog.CollectGarbageIfNeeded();
+        }
+
+        Assert.Equal(1, _collections);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void CollectGarbageIfNeeded_ALowSampleInsideTheInterval_LowersTheFloor()
+    {
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 1000);
+        _current = 900 * Megabyte;
+        Assert.True(watchdog.CollectGarbageIfNeeded());
+
+        // The commit falls to 700 (below the threshold, inside the interval) and climbs back to 860
+        _clock += 1_000;
+        _current = 700 * Megabyte;
+        bool low = watchdog.CollectGarbageIfNeeded();
+        _clock += MemoryWatchdog.CollectIntervalMilliseconds;
+        _current = 860 * Megabyte;
+        bool grown = watchdog.CollectGarbageIfNeeded();
+
+        Assert.False(low);
+        Assert.True(grown);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.SadPath)]
+    public void EndOfRunFailure_WithAnotherTestStillRunning_ReportsIt()
+    {
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 100);
+        watchdog.TestStarting("A.Final");
+        watchdog.TestStarting("A.Straggler");
+
+        string? failure = watchdog.EndOfRunFailure();
+
+        Assert.NotNull(failure);
+        Assert.Contains("ran while other tests were still running: A.Final, A.Straggler.", failure, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.HappyPath)]
+    public void EndOfRunFailure_WithOnlyTheFinalTestRunning_Passes()
+    {
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 100);
+        watchdog.TestStarting("A.Final");
+
+        Assert.Null(watchdog.EndOfRunFailure());
     }
 
     [Fact]
@@ -187,9 +259,14 @@ public class MemoryWatchdogCollectionTests
         bool collected = watchdog.CollectGarbageIfNeeded();
         string? wholeRun = watchdog.WholeRunFailure();
 
-        Assert.False(collected);
+        Assert.True(collected);
+        Assert.Single(watchdog.Collections);
         Assert.NotNull(wholeRun);
-        Assert.Contains("The garbage collection of the sampler failed: probe read", wholeRun, StringComparison.Ordinal);
+        Assert.Contains(
+            "Reading the memory after a garbage collection of the sampler failed: probe read",
+            wholeRun,
+            StringComparison.Ordinal
+        );
     }
 
     [Fact]
