@@ -84,6 +84,9 @@ public struct UnalignedCaseInner
 
     public void GpuAtomicBump() => Gpu.AtomicAdd(ref X, 1);
 
+    // An atomic whose name has no Atomic prefix
+    public void GpuReductionBump() => Gpu.ReductionAdd(ref X, 1);
+
     public int AtomicCount => Interlocked.Increment(ref X);
 
     // A device function of another assembly, whose body is not seen here
@@ -166,6 +169,14 @@ public struct UnalignedCaseInner
     // Gpu.CopyAsync writes its destination after it returns
     public void CopiesInto(int[] source) => Gpu.CopyAsync(ref X, in source[0]);
 
+    // Gpu.ConvertToSharedMemory turns the address into a number
+    public long SharedAddress() => (long)Gpu.ConvertToSharedMemory(ref X);
+
+    // Gpu.LoadCachedGlobal and StoreCachedGlobal need the address to be in global memory, which a copy is not
+    public int CachedRead() => Gpu.LoadCachedGlobal(ref X);
+
+    public void CachedWrite() => Gpu.StoreCachedGlobal(ref X, 1);
+
     [UnscopedRef]
     public ref int Field() => ref X;
 }
@@ -204,6 +215,18 @@ public struct UnalignedCaseBox
             return box.Address + (long)address;
         }
     }
+}
+
+// An mbarrier object, which lives at its address
+public struct UnalignedCaseBarrier
+{
+    public ulong State;
+
+    public void Init() => Gpu.MBarrierInit(ref State, 1);
+
+    public void Arrive() => Gpu.MBarrierArrive(ref State);
+
+    public void Wait() => Gpu.MBarrierWait(ref State, 0);
 }
 
 // A fixed-size buffer: fixed takes the address of a field without &
@@ -262,6 +285,7 @@ public struct UnalignedCasePacked
     public UnalignedCaseFlagged Flagged;
     public UnalignedCaseFlaggedHolder FlaggedHolder;
     public UnalignedCaseBuffered Buffered;
+    public UnalignedCaseBarrier Barrier;
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 4)]
@@ -354,6 +378,8 @@ public static class UnalignedReceiverCalls
         d[0].Inner.FencedRead();
         // ElementGpuAtomic
         d[0].Inner.GpuAtomicBump();
+        // ElementGpuReduction
+        d[0].Inner.GpuReductionBump();
         // ElementAtomicGetter
         _ = d[0].Inner.AtomicCount;
         // LocalAtomicGetter
@@ -376,6 +402,12 @@ public static class UnalignedReceiverCalls
         local.Inner.AddressSetter = 1;
         // LocalAddressCompound
         local.Inner.AddressThenStore += 0;
+        // LocalAddressStep
+        local.Inner.AddressThenStore++;
+        // LocalAddressPlain
+        local.Inner.AddressThenStore = 1;
+        // ElementAddressPlain
+        d[0].Inner.AddressThenStore = 1;
         // LocalNestedGetter
         local.Inner.ReadsAddressGetter();
         // LocalNestedIndexer
@@ -386,6 +418,18 @@ public static class UnalignedReceiverCalls
         local.Inner.AddsAddress();
         // LocalCopyAsync
         local.Inner.CopiesInto(values);
+        // LocalConvertToShared
+        local.Inner.SharedAddress();
+        // LocalCachedRead
+        local.Inner.CachedRead();
+        // LocalCachedWrite
+        local.Inner.CachedWrite();
+        // LocalMBarrierInit
+        local.Barrier.Init();
+        // LocalMBarrierArrive
+        local.Barrier.Arrive();
+        // LocalMBarrierWait
+        local.Barrier.Wait();
         // LocalExtensionParams
         local.Inner.ExtParams(values, values);
         // ElementSetter

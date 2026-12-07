@@ -37,6 +37,22 @@ public partial struct UnalignedInner
 
     public UnalignedPair Pair => new UnalignedPair { A = X, B = Y };
 
+    // A getter that changes Y and a setter that writes Y again: a compound assignment stores the getter's change first,
+    // and must not store it again after the setter's
+    public int Mirrored
+    {
+        get
+        {
+            Y += 1;
+            return X;
+        }
+        set
+        {
+            Y = value;
+            X = value;
+        }
+    }
+
     [GpuDeviceFunction]
     public void Bump()
     {
@@ -450,6 +466,25 @@ public static partial class UnalignedReceiverKernels
         d[0].Inner.Address += 0;
         d[0].Inner.X = 77;
         r[0] = *(int*)d[0].Inner.Saved;
+    }
+
+    // A plain assignment calls only the setter, which keeps the value: the getter's address taking does not matter
+    [GpuKernel]
+    public static void AddressPlainKernel(UnalignedAddressedOuter[] d, int[] r)
+    {
+        d[0].Inner.Address = 9;
+        r[0] = d[0].Inner.X;
+    }
+
+    // Writes after a call that was stored back, in the same statement list and after a compound assignment whose
+    // getter and setter each store: each later write stays
+    [GpuKernel]
+    public static void WriteAfterStoreKernel(UnalignedOuter[] d, int[] r)
+    {
+        d[0].Inner.Bump();
+        d[0].Inner.X = 5;
+        d[1].Inner.Mirrored += 10;
+        r[0] = d[0].Inner.X;
     }
 
     [GpuKernel]

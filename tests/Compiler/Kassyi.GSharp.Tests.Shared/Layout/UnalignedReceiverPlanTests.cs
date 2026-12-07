@@ -4,6 +4,7 @@ using Kassyi.GSharp.Compiler.Analysis;
 using Kassyi.GSharp.Compiler.Semantics;
 using Kassyi.GSharp.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 using static Kassyi.GSharp.Tests.Shared.Layout.TypeLayoutTestHelper;
@@ -68,12 +69,20 @@ public class UnalignedReceiverPlanTests
         return (planned, plan);
     }
 
+    // The plan of a setter call; a compound assignment and a step read the property first, as the transpiler passes it
     private static (bool Planned, UnalignedReceiver Plan) PlanSetter(string name)
     {
         var (model, statement) = Find(name);
-        var target = (MemberAccessExpressionSyntax)((AssignmentExpressionSyntax)statement.Expression).Left;
-        var property = (IPropertySymbol)(model.GetSymbolInfo(target).Symbol ?? throw new System.InvalidOperationException(name));
-        var planned = UnalignedReceiver.TryPlanSetter(target.Expression, property, model, s_cudaDialect,
+        var (target, readsFirst) = statement.Expression switch
+        {
+            AssignmentExpressionSyntax assignment => (assignment.Left,
+                !assignment.IsKind(SyntaxKind.SimpleAssignmentExpression)),
+            PostfixUnaryExpressionSyntax step => (step.Operand, true),
+            _ => throw new System.InvalidOperationException(name)
+        };
+        var access = (MemberAccessExpressionSyntax)target;
+        var property = (IPropertySymbol)(model.GetSymbolInfo(access).Symbol ?? throw new System.InvalidOperationException(name));
+        var planned = UnalignedReceiver.TryPlanSetter(access.Expression, property, readsFirst, model, s_cudaDialect,
             hasSelf: false, out var plan);
         return (planned, plan);
     }
@@ -256,6 +265,7 @@ public class UnalignedReceiverPlanTests
     [InlineData("ElementVolatileReadCall")] // Volatile.Read
     [InlineData("ElementFencedRead")] // Thread.MemoryBarrier
     [InlineData("ElementGpuAtomic")] // Gpu.AtomicAdd, which SyncIntrinsicClassifier gives no kind
+    [InlineData("ElementGpuReduction")] // Gpu.ReductionAdd, an atomic without the Atomic prefix
     [InlineData("ElementNestedVolatileRead")] // a volatile field of a struct field
     public void TryPlanCall_ExchangeWithOtherThreadsOnElement_IsNotCopied(string name)
     {
@@ -263,6 +273,7 @@ public class UnalignedReceiverPlanTests
         // ElementBarrierRead is also matched by the Sync prefix of IsMemoryIntrinsic)
         // mutant: IsThreadingMember matches Interlocked only (ElementVolatileReadCall, ElementFencedRead)
         // mutant: s_communicating ignores IsMemoryIntrinsic (ElementGpuAtomic)
+        // mutant: IsMemoryIntrinsic does not match ReductionAdd (ElementGpuReduction)
         // mutant: HasVolatileField does not look into struct fields (ElementNestedVolatileRead)
         AssertUnaligned(name);
         var (planned, _) = PlanCall(name);
@@ -296,6 +307,12 @@ public class UnalignedReceiverPlanTests
     [InlineData("LocalNestedConstructor", false)] // a constructor that the member calls takes it (Unsafe.AsPointer)
     [InlineData("LocalNestedOperator", false)] // an operator that the member calls takes it (in parameter, &)
     [InlineData("LocalCopyAsync", false)] // Gpu.CopyAsync writes the field after the call
+    [InlineData("LocalConvertToShared", false)] // Gpu.ConvertToSharedMemory turns the address into a number
+    [InlineData("LocalCachedRead", false)] // Gpu.LoadCachedGlobal needs an address in global memory
+    [InlineData("LocalCachedWrite", false)] // so does Gpu.StoreCachedGlobal
+    [InlineData("LocalMBarrierInit", false)] // the mbarrier object lives at its address
+    [InlineData("LocalMBarrierArrive", false)]
+    [InlineData("LocalMBarrierWait", false)]
     [InlineData("LocalExtensionParams", true)] // the arrays bind the params parameter; an array never points at a local
     public void TryPlanCall_AddressThatMayOutliveTheCopy_IsNotCopied(string name, bool expected)
     {
@@ -305,6 +322,7 @@ public class UnalignedReceiverPlanTests
         // mutant: s_addressTaking ignores & (LocalAddressOfCopy), fixed (LocalFixedBuffer), Unsafe (LocalAddressThroughUnsafe)
         // mutant: ParameterAt returns null past the last parameter (LocalExtensionParams)
         // mutant: s_addressTaking ignores IsAddressIntrinsic (LocalCopyAsync)
+        // mutant: IsAddressIntrinsic drops one name or the MBarrier prefix (the row of that intrinsic)
         AssertUnaligned(name);
         var (planned, _) = PlanCall(name);
 
@@ -317,8 +335,9 @@ public class UnalignedReceiverPlanTests
     {
         // mutant: TryPlanGetter ignores MayKeepAnAddress (LocalAddressGetter)
         // mutant: TryPlanSetter ignores MayKeepAnAddress (LocalAddressSetter)
-        // mutant: TryPlanSetter ignores MayKeepAnAddress of the getter (LocalAddressCompound: += runs it on the copy)
-        foreach (var name in new[] { "LocalAddressGetter", "LocalAddressSetter", "LocalAddressCompound" })
+        // mutant: TryPlanSetter ignores MayKeepAnAddress of the getter (LocalAddressCompound, LocalAddressStep: += and ++
+        // run it on the copy)
+        foreach (var name in new[] { "LocalAddressGetter", "LocalAddressSetter", "LocalAddressCompound", "LocalAddressStep" })
         {
             AssertUnaligned(name);
         }
@@ -326,6 +345,22 @@ public class UnalignedReceiverPlanTests
         Assert.False(PlanGetter("LocalAddressGetter").Planned);
         Assert.False(PlanSetter("LocalAddressSetter").Planned);
         Assert.False(PlanSetter("LocalAddressCompound").Planned);
+        Assert.False(PlanSetter("LocalAddressStep").Planned);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("LocalAddressPlain")]
+    [InlineData("ElementAddressPlain")]
+    public void TryPlanSetter_PlainAssignmentWithAGetterTakingAnAddress_IsCopied(string name)
+    {
+        // A plain assignment calls only the setter, which takes no address: the getter's address taking does not matter
+        // mutant: TryPlanSetter checks MayKeepAnAddress of the getter whatever readsFirst says
+        AssertUnaligned(name);
+        var (planned, plan) = PlanSetter(name);
+
+        Assert.True(planned);
+        Assert.True(plan.WritesBack);
     }
 
     [Theory]

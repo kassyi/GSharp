@@ -39,6 +39,8 @@ internal static class UnalignedReceiverScenarios
         nameof(ReadOnlyMember),
         nameof(PackTwo),
         nameof(PaddedMember),
+        nameof(AddressPlain),
+        nameof(WriteAfterStore),
         nameof(AlignedControl),
         nameof(SeparateMemoryArgument),
     ];
@@ -116,6 +118,12 @@ internal static class UnalignedReceiverScenarios
                 break;
             case nameof(PaddedMember):
                 PaddedMember(run);
+                break;
+            case nameof(AddressPlain):
+                AddressPlain(run);
+                break;
+            case nameof(WriteAfterStore):
+                WriteAfterStore(run);
                 break;
             case nameof(AlignedControl):
                 AlignedControl(run);
@@ -392,6 +400,28 @@ internal static class UnalignedReceiverScenarios
         run(() => UnalignedReceiverKernels.LaunchPaddedMemberKernel(d, blockDimX: 1));
         Assert.Equal((1, 5, 0x01020304), (d[0].A, d[0].Inner.B, d[0].Inner.I));
         Assert.Equal([0xAB, 0xAB, 0xAB], System.Runtime.InteropServices.MemoryMarshal.AsBytes(d.AsSpan()).Slice(2, 3).ToArray());
+    }
+
+    // Address = 9 keeps 9 in Saved and leaves X; on CUDA it is called on a copy, as the setter takes no address
+    private static void AddressPlain(Action<Action> run)
+    {
+        var d = new[] { new UnalignedAddressedOuter { A = 0xA0, Inner = new UnalignedAddressed { X = 5, Saved = 3 } } };
+        var r = new int[1];
+        run(() => UnalignedReceiverKernels.LaunchAddressPlainKernel(d, r, blockDimX: 1));
+        Assert.Equal(5, r[0]);
+        Assert.Equal((0xA0, 5, 9L), (d[0].A, d[0].Inner.X, d[0].Inner.Saved));
+    }
+
+    // Bump makes X 22 and X = 5 follows it: 5. Mirrored += 10 reads 21 (Y = 8), then sets Y and X to 31: a second
+    // store of the getter's change would put Y back to 8
+    private static void WriteAfterStore(Action<Action> run)
+    {
+        var d = NewOuters(2);
+        var r = new int[1];
+        run(() => UnalignedReceiverKernels.LaunchWriteAfterStoreKernel(d, r, blockDimX: 1));
+        Assert.Equal(5, r[0]);
+        Assert.Equal((5, 7), (d[0].Inner.X, d[0].Inner.Y));
+        Assert.Equal((31, 31), (d[1].Inner.X, d[1].Inner.Y));
     }
 
     private static void AlignedControl(Action<Action> run)
