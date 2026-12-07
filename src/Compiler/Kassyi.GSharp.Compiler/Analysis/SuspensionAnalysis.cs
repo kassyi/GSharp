@@ -84,6 +84,16 @@ internal static class SuspensionAnalysis
         static (traits, _) => traits.ReachesArrivalBarrier
     );
 
+    // Every intrinsic through which a thread exchanges data with another: the barriers, warp operations and fences, and
+    // the atomics (Gpu.Atomic*, Interlocked), asynchronous copies and inline PTX. The export record does not say whether
+    // a device function of another assembly reaches one, so such a call is taken as reaching one
+    private static readonly BarrierQuery s_communicating = new(
+        alsoKernels: false,
+        static intrinsic => intrinsic.Kind != SyncIntrinsicKind.None,
+        static (_, _) => true,
+        static method => DeviceIntrinsicEffects.IsMemoryIntrinsic(method) || SyncIntrinsicClassifier.IsInterlocked(method)
+    );
+
     private const string RuntimeAssemblyName = "Kassyi.GSharp.Runtime";
     private const string StackLinqAssemblyName = "Kassyi.ZeroAlloc.Linq";
 
@@ -167,6 +177,17 @@ internal static class SuspensionAnalysis
     /// </remarks>
     public static bool ReachesArrivalBarrier(IMethodSymbol method, Compilation compilation) =>
         Reaches(method, s_arrival, compilation);
+
+    /// <summary>
+    /// Whether <paramref name="method"/> (a device function) exchanges data with another thread, directly or through
+    /// device functions it calls: a barrier, a warp operation, a fence or an atomic.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] A member called on a copy of a struct that other threads see (<c>UnalignedReceiverIsolation</c>) would make
+    /// such an exchange on the copy: an atomic on a field of the copy is no longer atomic for the others.
+    /// </remarks>
+    public static bool ReachesCommunication(IMethodSymbol method, Compilation compilation) =>
+        Reaches(method, s_communicating, compilation);
 
     /// <summary>
     /// Whether <paramref name="method"/> (a kernel or a device function) reaches <c>Warp.ActiveMask()</c>, directly or
@@ -506,7 +527,8 @@ internal static class SuspensionAnalysis
                 .Any((semanticModel, query), static (node, state) =>
                     node is InvocationExpressionSyntax invocation &&
                     state.semanticModel.GetSymbol(invocation) is IMethodSymbol callee &&
-                    state.query.Matches(SyncIntrinsicClassifier.Classify(callee))))
+                    (state.query.Matches(SyncIntrinsicClassifier.Classify(callee)) ||
+                     state.query.MatchesMethod(callee))))
             {
                 return true;
             }
@@ -869,8 +891,14 @@ internal static class SuspensionAnalysis
     private sealed class BarrierQuery(
         bool alsoKernels,
         Func<SyncIntrinsicInfo, bool> matches,
-        Func<DeviceExportRecord.FunctionTraits, bool, bool> imported)
+        Func<DeviceExportRecord.FunctionTraits, bool, bool> imported,
+        Func<IMethodSymbol, bool>? matchesMethod = null)
     {
+        private static readonly Func<IMethodSymbol, bool> s_none = static _ => false;
+
+        /// <summary>A call the query looks for that is not a synchronization intrinsic (an atomic).</summary>
+        public Func<IMethodSymbol, bool> MatchesMethod { get; } = matchesMethod ?? s_none;
+
         public bool AlsoKernels { get; } = alsoKernels;
 
         public Func<SyncIntrinsicInfo, bool> Matches { get; } = matches;

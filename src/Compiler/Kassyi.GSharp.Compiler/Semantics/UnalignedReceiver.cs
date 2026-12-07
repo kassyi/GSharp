@@ -54,7 +54,7 @@ internal readonly record struct UnalignedReceiver(
         SemanticModel model, ITranspilerDialect dialect, bool hasSelf, out UnalignedReceiver plan)
     {
         plan = default;
-        if (callee.RefKind != RefKind.None || callee.ReturnType.IsRefLikeType ||
+        if (callee.RefKind != RefKind.None || EscapesTheCopy(callee.ReturnType) ||
             !TryFindPath(receiver, model, dialect, hasSelf, out var path))
         {
             return false;
@@ -82,7 +82,7 @@ internal readonly record struct UnalignedReceiver(
     {
         plan = default;
         if (property.GetMethod is not { } getter ||
-            property.RefKind != RefKind.None || property.Type.IsRefLikeType ||
+            property.RefKind != RefKind.None || EscapesTheCopy(property.Type) ||
             !TryFindPath(receiver, model, dialect, hasSelf, out var path))
         {
             return false;
@@ -111,7 +111,7 @@ internal readonly record struct UnalignedReceiver(
         ITranspilerDialect dialect, bool hasSelf, out UnalignedReceiver plan)
     {
         plan = default;
-        if (property.RefKind != RefKind.None ||
+        if (property.RefKind != RefKind.None || EscapesTheCopy(property.Type) ||
             !TryFindPath(receiver, model, dialect, hasSelf, out var path) ||
             !UnalignedReceiverIsolation.IsAccessorIsolated(receiver, path, property, model))
         {
@@ -122,8 +122,28 @@ internal readonly record struct UnalignedReceiver(
         return true;
     }
 
-    // The path to bind: an unaligned receiver whose aligned struct can be named (this only inside a struct body)
+    // A value that may point into the copy, which ends with the call: a ref-like value (a span over a field) or a
+    // pointer (the address of a field)
+    private static bool EscapesTheCopy(ITypeSymbol type) => type.IsRefLikeType || type is IPointerTypeSymbol;
+
+    // The path to bind: an unaligned receiver whose aligned struct can be named (this only inside a struct body), of a
+    // type without volatile fields
     private static bool TryFindPath(ExpressionSyntax receiver, SemanticModel model, ITranspilerDialect dialect,
         bool hasSelf, out UnalignedMemberPath path) =>
-        UnalignedMemberPath.TryFind(receiver, model, dialect, out path) && (path.Base is not null || hasSelf);
+        UnalignedMemberPath.TryFind(receiver, model, dialect, out path) && (path.Base is not null || hasSelf) &&
+        model.GetTypeSymbol(receiver) is { } type && !HasVolatileField(type, depth: 0);
+
+    // [WHY] A member that reads a volatile field waits for another thread's write (a flag polled in a loop): on a copy it
+    // would never see it, even though it writes nothing
+    private static bool HasVolatileField(ITypeSymbol type, int depth) =>
+        depth < MaxFieldDepth &&
+        type.GetMembers()
+            .AsStackEnumerable()
+            .Any(depth, static (member, depth) => member is IFieldSymbol { IsStatic: false } field &&
+                (field.IsVolatile ||
+                 (field.Type is { TypeKind: TypeKind.Struct, SpecialType: SpecialType.None } fieldType &&
+                  HasVolatileField(fieldType, depth + 1))));
+
+    // Deeper than any struct the layouts accept; a struct cannot contain itself
+    private const int MaxFieldDepth = 32;
 }

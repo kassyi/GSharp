@@ -65,14 +65,19 @@ internal static class UnalignedReceiverIsolation
         SeparatedSyntaxList<ArgumentSyntax> arguments, SemanticModel model)
     {
         var storage = RootOf(path, model);
-        if (!IsReceiverIsolated(receiver, storage, model))
+        if (!IsReceiverIsolated(receiver, storage, model) || MayCommunicate(storage, callee, model))
         {
             return false;
         }
 
+        // [WHY] A reduced extension call passes the static method, whose first parameter is the receiver: the arguments
+        // bind from the second
+        var skipped = callee is { IsExtensionMethod: true, ReducedFrom: null } ? 1 : 0;
         for (var i = 0; i < arguments.Count; i++)
         {
-            var parameter = callee.FindParameter(arguments, i);
+            var parameter = skipped == 0 || arguments[i].NameColon is not null
+                ? callee.FindParameter(arguments, i)
+                : ParameterAt(callee, i + skipped);
             var argument = model.GetSafeOperation(arguments[i].Expression);
             if (parameter is null ||
                 (parameter.RefKind != RefKind.None && argument.IsVariable() && !AreDisjoint(storage, RootOf(argument))) ||
@@ -93,7 +98,29 @@ internal static class UnalignedReceiverIsolation
         IPropertySymbol property, SemanticModel model)
     {
         var storage = RootOf(path, model);
-        return IsReceiverIsolated(receiver, storage, model) && IsUnreachable(storage, ReachOf(property.Type));
+        return IsReceiverIsolated(receiver, storage, model) && IsUnreachable(storage, ReachOf(property.Type)) &&
+               !MayCommunicate(storage, property.GetMethod, model) && !MayCommunicate(storage, property.SetMethod, model);
+    }
+
+    // [WHY] Whether an accessor or member called on a copy of memory that other threads see may exchange data with
+    // them through it (an atomic on a field, a fence between two field writes, a barrier between a write and a read of
+    // another thread's write): the copy would hide the exchange. A local of the calling thread is seen by no other
+    private static bool MayCommunicate(Storage storage, IMethodSymbol? callee, SemanticModel model) =>
+        callee is not null && storage.Kind is not (StorageKind.Temporary or StorageKind.Local) &&
+        SuspensionAnalysis.ReachesCommunication(callee, model.Compilation);
+
+    // The parameter that the unnamed argument at index binds: the params parameter past the end
+    private static IParameterSymbol? ParameterAt(IMethodSymbol callee, int index)
+    {
+        var parameters = callee.Parameters;
+        if (index < parameters.Length)
+        {
+            return parameters[index];
+        }
+
+        return parameters.Length > 0 && parameters[parameters.Length - 1].IsParams
+            ? parameters[parameters.Length - 1]
+            : null;
     }
 
     // The fields of the receiver are copied with it: a reference among them reaches what it reached before
