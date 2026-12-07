@@ -32,6 +32,17 @@ public class UnalignedReceiverPlanTests
         return (model, statement);
     }
 
+    // Whether the receiver of the statement lies at an unaligned offset with a base to bind: a sad-path row whose receiver
+    // is not would pass without reaching the check it names
+    private static void AssertUnaligned(string name)
+    {
+        var (model, statement) = Find(name);
+        var access = statement.DescendantNodes().OfType<MemberAccessExpressionSyntax>().First();
+        var found = UnalignedMemberPath.TryFind(access.Expression, model, s_cudaDialect, out var path);
+
+        Assert.True(found && path.Base is not null, name);
+    }
+
     // The plan of the call of a method, as the transpiler asks for it for a variable passed by address
     private static (bool Planned, UnalignedReceiver Plan) PlanCall(string name)
     {
@@ -110,6 +121,7 @@ public class UnalignedReceiverPlanTests
         // mutant: IsUnreachable answers true for Reach.Arrays whatever the storage (ElementArray, ElementHolderBump)
         // mutant: ReachOf returns Reach.Arrays for a span (LocalSpan)
         // mutant: the ref argument check is dropped (ElementInElement, ReferenceRefElement)
+        AssertUnaligned(name);
         var (planned, _) = PlanCall(name);
 
         Assert.Equal(expected, planned);
@@ -120,6 +132,7 @@ public class UnalignedReceiverPlanTests
     public void TryPlanCall_ReturnsAReferenceIntoTheReceiver_IsNotPlanned()
     {
         // The returned reference would point into the copy, which the lambda around the call outlives
+        AssertUnaligned("ElementRefReturn");
         var (planned, _) = PlanCall("ElementRefReturn");
 
         Assert.False(planned);
@@ -163,6 +176,7 @@ public class UnalignedReceiverPlanTests
         // A readonly getter writes no field of this, but its write through the array may land in the receiver's own
         // memory, which the copy would hide from what it reads afterwards
         // mutant: writesNothing is PropertyAccessorCall.IsConstGetter (true for a readonly getter)
+        AssertUnaligned("ElementReadOnlyGetterWritingArray");
         var (planned, _) = PlanGetter("ElementReadOnlyGetterWritingArray");
 
         Assert.False(planned);
@@ -195,6 +209,7 @@ public class UnalignedReceiverPlanTests
         // mutant: the arguments of a reduced extension call bind from the first parameter (ElementExtensionArray)
         // mutant: MayCommunicate is false (ElementAtomic)
         // mutant: TryFindPath ignores volatile fields (ElementVolatileRead)
+        AssertUnaligned(name);
         var (planned, _) = PlanCall(name);
 
         Assert.Equal(expected, planned);
@@ -205,6 +220,7 @@ public class UnalignedReceiverPlanTests
     public void TryPlanGetter_PointerProperty_IsNotCopied()
     {
         // mutant: EscapesTheCopy ignores pointers
+        AssertUnaligned("ElementPointerGetter");
         var (planned, _) = PlanGetter("ElementPointerGetter");
 
         Assert.False(planned);
@@ -248,6 +264,7 @@ public class UnalignedReceiverPlanTests
         // mutant: IsThreadingMember matches Interlocked only (ElementVolatileReadCall, ElementFencedRead)
         // mutant: s_communicating ignores IsMemoryIntrinsic (ElementGpuAtomic)
         // mutant: HasVolatileField does not look into struct fields (ElementNestedVolatileRead)
+        AssertUnaligned(name);
         var (planned, _) = PlanCall(name);
 
         Assert.False(planned);
@@ -260,6 +277,7 @@ public class UnalignedReceiverPlanTests
     public void TryPlanGetter_AtomicGetter_IsCopiedOnlyForALocal(string name, bool expected)
     {
         // mutant: IsAccessorIsolated ignores MayCommunicate of the getter (ElementAtomicGetter)
+        AssertUnaligned(name);
         var (planned, _) = PlanGetter(name);
 
         Assert.Equal(expected, planned);
@@ -273,6 +291,11 @@ public class UnalignedReceiverPlanTests
     [InlineData("LocalAddressOfCopy", false)] // &
     [InlineData("LocalAddressThroughUnsafe", false)] // Unsafe.AsPointer
     [InlineData("LocalFixedBuffer", false)] // fixed over a fixed-size buffer, without &
+    [InlineData("LocalNestedGetter", false)] // a getter that the member reads takes it
+    [InlineData("LocalNestedIndexer", false)] // an indexer that the member reads takes it
+    [InlineData("LocalNestedConstructor", false)] // a constructor that the member calls takes it (Unsafe.AsPointer)
+    [InlineData("LocalNestedOperator", false)] // an operator that the member calls takes it (in parameter, &)
+    [InlineData("LocalCopyAsync", false)] // Gpu.CopyAsync writes the field after the call
     [InlineData("LocalExtensionParams", true)] // the arrays bind the params parameter; an array never points at a local
     public void TryPlanCall_AddressThatMayOutliveTheCopy_IsNotCopied(string name, bool expected)
     {
@@ -281,6 +304,8 @@ public class UnalignedReceiverPlanTests
         // mutant: HasEscapingParameter is false (ValuePointerOut)
         // mutant: s_addressTaking ignores & (LocalAddressOfCopy), fixed (LocalFixedBuffer), Unsafe (LocalAddressThroughUnsafe)
         // mutant: ParameterAt returns null past the last parameter (LocalExtensionParams)
+        // mutant: s_addressTaking ignores IsAddressIntrinsic (LocalCopyAsync)
+        AssertUnaligned(name);
         var (planned, _) = PlanCall(name);
 
         Assert.Equal(expected, planned);
@@ -292,8 +317,15 @@ public class UnalignedReceiverPlanTests
     {
         // mutant: TryPlanGetter ignores MayKeepAnAddress (LocalAddressGetter)
         // mutant: TryPlanSetter ignores MayKeepAnAddress (LocalAddressSetter)
+        // mutant: TryPlanSetter ignores MayKeepAnAddress of the getter (LocalAddressCompound: += runs it on the copy)
+        foreach (var name in new[] { "LocalAddressGetter", "LocalAddressSetter", "LocalAddressCompound" })
+        {
+            AssertUnaligned(name);
+        }
+
         Assert.False(PlanGetter("LocalAddressGetter").Planned);
         Assert.False(PlanSetter("LocalAddressSetter").Planned);
+        Assert.False(PlanSetter("LocalAddressCompound").Planned);
     }
 
     [Theory]

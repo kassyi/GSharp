@@ -166,6 +166,35 @@ public struct UnalignedDeep
     public UnalignedHolder Holder;
 }
 
+// A property whose getter takes the address of X and whose setter keeps the value it is given: a compound assignment
+// keeps the address of X itself in C#, and of a copy that no longer exists if the getter ran on one
+public partial struct UnalignedAddressed
+{
+    public int X;
+    public long Saved;
+
+    public unsafe long Address
+    {
+        // Writes Saved so that the getter is not a const member function, where &X would be a const int*
+        get
+        {
+            Saved = 0;
+            fixed (int* address = &X)
+            {
+                return (long)address;
+            }
+        }
+        set => Saved = value;
+    }
+}
+
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public struct UnalignedAddressedOuter
+{
+    public byte A;
+    public UnalignedAddressed Inner;
+}
+
 // A struct with 3 bytes of padding after B: a call on a copy must leave them as they were
 public partial struct UnalignedPadded
 {
@@ -412,6 +441,15 @@ public static partial class UnalignedReceiverKernels
     {
         d[0].Inner.Bump();
         r[0] = d[0].Inner.Plus(0);
+    }
+
+    // The address kept by the compound assignment reads X after X changes: 77 in C#. Not copied, so it faults on CUDA
+    [GpuKernel]
+    public static unsafe void AddressCompoundKernel(UnalignedAddressedOuter[] d, int[] r)
+    {
+        d[0].Inner.Address += 0;
+        d[0].Inner.X = 77;
+        r[0] = *(int*)d[0].Inner.Saved;
     }
 
     [GpuKernel]

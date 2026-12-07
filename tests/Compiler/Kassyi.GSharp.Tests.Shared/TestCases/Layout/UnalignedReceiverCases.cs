@@ -130,6 +130,42 @@ public struct UnalignedCaseInner
         }
     }
 
+    // The getter takes an address, the setter does not: a compound assignment runs both on the copy
+    public unsafe long AddressThenStore
+    {
+        get
+        {
+            fixed (int* address = &X)
+            {
+                return (long)address;
+            }
+        }
+        set => X = (int)value;
+    }
+
+    // The address is taken one call further down, by a getter, an indexer, a constructor or an operator
+    public long ReadsAddressGetter() => AddressGetter;
+
+    public unsafe long this[int offset]
+    {
+        get
+        {
+            fixed (int* address = &X)
+            {
+                return (long)address + offset;
+            }
+        }
+    }
+
+    public long ReadsIndexer() => this[0];
+
+    public long BoxesAddress() => new UnalignedCaseBox(ref X).Address;
+
+    public long AddsAddress() => default(UnalignedCaseBox) + X;
+
+    // Gpu.CopyAsync writes its destination after it returns
+    public void CopiesInto(int[] source) => Gpu.CopyAsync(ref X, in source[0]);
+
     [UnscopedRef]
     public ref int Field() => ref X;
 }
@@ -150,6 +186,22 @@ public struct UnalignedCaseHolder
         {
             Items[0] = 9;
             return Count;
+        }
+    }
+}
+
+// Takes the address of what it is given by reference, in its constructor and in its operator
+public struct UnalignedCaseBox
+{
+    public long Address;
+
+    public unsafe UnalignedCaseBox(ref int value) => Address = (long)Unsafe.AsPointer(ref value);
+
+    public static unsafe long operator +(UnalignedCaseBox box, in int value)
+    {
+        fixed (int* address = &value)
+        {
+            return box.Address + (long)address;
         }
     }
 }
@@ -322,6 +374,18 @@ public static class UnalignedReceiverCalls
         _ = local.Inner.AddressGetter;
         // LocalAddressSetter
         local.Inner.AddressSetter = 1;
+        // LocalAddressCompound
+        local.Inner.AddressThenStore += 0;
+        // LocalNestedGetter
+        local.Inner.ReadsAddressGetter();
+        // LocalNestedIndexer
+        local.Inner.ReadsIndexer();
+        // LocalNestedConstructor
+        local.Inner.BoxesAddress();
+        // LocalNestedOperator
+        local.Inner.AddsAddress();
+        // LocalCopyAsync
+        local.Inner.CopiesInto(values);
         // LocalExtensionParams
         local.Inner.ExtParams(values, values);
         // ElementSetter

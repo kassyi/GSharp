@@ -34,6 +34,23 @@ public class UnalignedReceiverManagedTests
         }
     }
 
+    // The getter of a compound assignment takes the address of X, which the setter keeps: in C# it is X's own address,
+    // so a read through it after X changes gives 77 (on a copy it would read memory that no longer holds the struct)
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void AddressCompound_NativeAndManaged_KeepTheAddressOfTheStructItself()
+    {
+        // mutant: TryPlanSetter ignores MayKeepAnAddress of the getter (native)
+        foreach (var run in new System.Action<System.Action>[] { UnalignedReceiverScenarios.RunDirect, ManagedKernelRun.Run })
+        {
+            var d = new UnalignedAddressedOuter[1];
+            d[0].Inner.X = 5;
+            var r = new int[1];
+            run(() => UnalignedReceiverKernels.LaunchAddressCompoundKernel(d, r, blockDimX: 1));
+            Assert.Equal(77, r[0]);
+        }
+    }
+
     // C# leaves the change made before the exception in the struct: X = 22 on the managed and the native path
     [Fact]
     [Scenario(TestScenario.SadPath)]
