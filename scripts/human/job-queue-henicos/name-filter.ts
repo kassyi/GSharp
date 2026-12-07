@@ -1,13 +1,16 @@
 // The share of a --gpu run whose test filter names tests only (`--filter "FullyQualifiedName~Foo"`): classify cannot tell
 // whether such a name reaches a Stress, Benchmark or GpuTrap test, so the test runner is asked. The tests that the
-// filter selects and that carry an exclusive category are listed (`dotnet test --list-tests`, run as a CPU job of the
-// queue, without the GPU); the run shares only when the runner says that there are none.
+// filter selects and that carry an exclusive category are listed (`dotnet test --list-tests`, run by the client itself in
+// the caller's shell, outside the slots and without the GPU); the run shares only when the runner says that there are
+// none.
 
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { EntryScript } from "../job-queue/constants.ts";
+import { unmarkedEnvironment } from "../job-queue/command-marker.ts";
+import { ShellVariable } from "../job-queue/constants.ts";
+import { CommandShell } from "../job-queue/shell.ts";
 import { ProcessTable } from "../job-queue/system.ts";
 import { errorMessage, type ClientContext, type ShareAnswer, type ShareMode } from "../job-queue/plugin-api.ts";
 import {
@@ -30,15 +33,15 @@ export interface ListResult {
  */
 export type ListEnd = "exit" | "timeout" | "spawn-error";
 
-/** The result of a list job of the queue, with how it ended. */
+/** The result of a list run, with how it ended. */
 export interface ListRun extends ListResult {
   ended: ListEnd;
 }
 
-/** Runs a test list command as a CPU job of the queue; a self-test replaces it so that no real test run starts. */
+/** Runs a test list command; a self-test replaces it so that no real test run starts. */
 export type ListRunner = (listCommand: string, context: ClientContext) => Promise<ListRun>;
 
-/** The list job may take this long (a wait for a slot included) before the run takes the GPU exclusively. */
+/** The list run may take this long before the run takes the GPU exclusively. */
 export const ListTimeoutMs = 170_000;
 
 /**
@@ -72,14 +75,19 @@ export function listVerdict(result: ListResult): { share: ShareMode; listed: num
   return { share: result.exitCode === 0 && none && listed === 0 ? "shared" : "exclusive", listed };
 }
 
-/** Runs the list command through `job-queue.js run` (a CPU job, as the shell of the caller reads it). */
+/**
+ * Runs the list command itself, in the shell of the caller and without a slot of the queue: a few seconds of CPU that
+ * would otherwise wait behind the running jobs. The environment carries no job marker, so a cancel of the job this
+ * client runs inside does not stop it by the marker (its process tree is stopped by the timeout).
+ */
 export const runListJob: ListRunner = (listCommand, context) =>
   new Promise((resolve) => {
-    const args = [EntryScript, "run", "--shell", context.shell, "--", listCommand];
-    const child = spawn(process.execPath, args, {
+    const { file, args, verbatim } = CommandShell.invocation(context.shell, listCommand);
+    const child = spawn(file, args, {
       cwd: context.cwd,
-      env: { ...context.env, DOTNET_CLI_UI_LANGUAGE: "en" },
+      env: { ...unmarkedEnvironment(context.env), [ShellVariable]: context.shell, DOTNET_CLI_UI_LANGUAGE: "en" },
       stdio: ["ignore", "pipe", "ignore"],
+      windowsVerbatimArguments: verbatim,
       detached: process.platform !== "win32", // its own process group, for killTree
     });
     const chunks: Buffer[] = [];

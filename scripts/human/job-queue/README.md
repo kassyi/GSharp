@@ -260,7 +260,7 @@ queueing with a `parseSharedCommand`-validated example preserving in-language it
 and noting any split CPU build step before the test position), `categories`, `shared-recipe`, `mutate-config`, `mutate-config-unreadable`, `mutate-filter-categories`,
 `exclusive-recipe`, `binary-test`, `no-filter`, `filter-categories`,
 `exclusive-category`, `exclusive-env`, `list:<n>` (the exclusive tests the name-filter list found), `list-timeout`
-(the list job was stopped on its time limit), `list-spawn-error` (it could not be started), `list-failed` (it exited
+(the list run was stopped on its time limit), `list-spawn-error` (it could not be started), `list-failed` (it exited
 non-zero) and `list-no-marker` (its output did not say that no test matches). Without plugins it sends no `share` or
 `shareReason`; the GPU
 holder and a job without a turn send neither. The scheduler logs `share=shared(<reason>)` or `share=exclusive(<reason>)`
@@ -294,18 +294,19 @@ The henicos plugin answers for a `dotnet test` in the allow-listed command langu
 prefixes (bash `NAME=value ` or PowerShell `$env:NAME='value';` / `"value";`, never bare values or smart quotes) are
 accepted by the grammar and stripped when building the list command; the command must pass `--no-build`, name one
 `.csproj` or a directory with exactly one `.csproj` and no solution, and use only known safe options. It runs
-`dotnet test <project> --no-build --list-tests --filter "(<names>)&(Category=<each exclusive category>)"` as a CPU job
-of the queue (`job-queue.js run`, without `--gpu`, output read from its standard output) and answers `"shared"` only for
+`dotnet test <project> --no-build --list-tests --filter "(<names>)&(Category=<each exclusive category>)"` run by the
+client itself in the caller's shell (no job of the queue and no slot: a few seconds of CPU, with the job markers removed
+from its environment; output read from its standard output) and answers `"shared"` only for
 exit code 0, the runner's `No test matches the given testcase filter` line and no test name in the output. Anything else
 (a failure, a missing build, a time out) is exclusive. The assemblies are the `Test run for <path> (<framework>)` lines
 of the output, one per target
-framework: none named, one missing, one written after the list job started, or one that is not among the
-`<project name>.dll` files under the project's `bin` that were hashed before the list job started (or whose hash changed
+framework: none named, one missing, one written after the list run started, or one that is not among the
+`<project name>.dll` files under the project's `bin` that were hashed before the list run started (or whose hash changed
 since: MSBuild copies a build from `obj` to `bin` and keeps the compile time, so the time alone does not show a copy
 that lands during the list; a custom assembly name is not in that snapshot either) is exclusive;
 otherwise the SHA-256 of each is the fingerprint, and the `stillValid` of the answer hashes them again, so a rebuild
 while the turn waited sends it back as exclusive. The list runner and the files are parameters of `nameFilterShare`, so
-the self-test never starts a real `dotnet test` and stays offline. The list job's process tree is killed on a time out
+the self-test never starts a real `dotnet test` and stays offline. The list run's process tree is killed on a time out (170 s, which now bounds the run alone)
 (`ProcessTable.killTree`), and a command whose every test step is a `--list-tests` takes the normal memory budget, not
 the stress one. For a command `nameFilterCheck` reads, the henicos `classify` has no opinion on the share, so only
 `checkShare` judges it.

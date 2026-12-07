@@ -3,11 +3,14 @@
 
 import type { AssertModule, ClientContext, ShareMode } from "../job-queue/plugin-api.ts";
 import * as path from "node:path";
+import { CommandShell } from "../job-queue/shell.ts";
+import { JobVariable } from "../job-queue/constants.ts";
 import {
   assembliesOf,
   listCommandOf,
   listVerdict,
   nameFilterShare,
+  runListJob,
   type AssemblyFiles,
   type ListResult,
   type ListRun,
@@ -402,6 +405,20 @@ export async function checkNameFilter(assert: AssertModule): Promise<void> {
     assembliesOf("Test run for X.dll (a)\nTest run for X.dll (b)\n", ".").length,
     1,
     "the same assembly of two lines counts once",
+  );
+
+  // The real runner runs the command itself: a queued job carries GSHARP_JOB_QUEUE_JOB, so a command that finds it
+  // absent was not run through `job-queue.js run`
+  const outsideJob: NodeJS.ProcessEnv = { ...process.env, DOTNET_CLI_UI_LANGUAGE: "fr" };
+  delete outsideJob[JobVariable];
+  const direct = await runListJob('node -p "process.env.GSHARP_JOB_QUEUE_JOB === undefined"', {
+    ...contextWith(outsideJob),
+    shell: CommandShell.resolve("").name,
+  });
+  assert.deepStrictEqual(
+    [direct.ended, direct.exitCode, direct.output.trim()],
+    ["exit", 0, "true"],
+    "the list command runs in the client, not as a job of the queue",
   );
 }
 
