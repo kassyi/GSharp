@@ -118,13 +118,17 @@ internal static class HeldArrayWriteBack
 
     /// <summary>
     /// CPU: whether the converted <c>T[]</c> parameter is converted before the converted structs and its shadow recorded
-    /// at once (<see cref="WriteCpuEarlyRecord"/>): an array of the launch that copies its elements in.
+    /// at once (<see cref="WriteCpuEarlyRecord"/>): an array of the launch that copies its elements in, beside a
+    /// converted struct whose field may hold it.
     /// </summary>
     public static bool IsCpuRecordedEarly(in KernelHostModel kernel, in ArraySharingPlan sharing, int index) =>
         UsesHostArrays(kernel) &&
         sharing.Parameters[index] is { IsCpuConvertedArray: true, Container: ArrayContainerKind.Array } &&
         sharing.CopiesIn(index) &&
-        AliasGroupEmitter.CpuBufferPointer(sharing.Aliases, index) is null;
+        AliasGroupEmitter.CpuBufferPointer(sharing.Aliases, index) is null &&
+        kernel.Parameters
+            .AsStackEnumerable()
+            .Any(static shape => shape.IsCpuConvertedStruct);
 
     // if (<name> is not null)
     // { GCHandle __gsharp_handle = GCHandle.Alloc(__gsharp_shadow_<ord>, GCHandleType.Pinned);
