@@ -27,6 +27,19 @@ public class ExtensionBlockDeviceFunctionDifferentialTests
         inputName: "xs",
         outputName: "r");
 
+    internal static readonly DifferentialCase s_bindingMembers = DiffCases.Create(
+        ExtensionBlockDeviceFunctionDifferentialKernels.LaunchExtensionBlockBindingKernel,
+        inputs: static (rng, rows) =>
+        {
+            var (xs, _) = DiffValues.Int32Pairs(rng, rows);
+            return new DiffBuffers()
+                .In("xs", xs)
+                .Out<int>("r", rows, ExtensionBlockDeviceFunctionDifferentialKernels.BindingColumns, OutputPolicy.Exact);
+        },
+        shape: LaunchShape.ForRows(Rows, blockX: 64),
+        inputName: "xs",
+        outputName: "r");
+
     // The oracle cannot run barriers; the reference is SyncAdd(x) = x + 1
     internal static readonly DifferentialCase s_suspendingMember = DiffCases.Create(
         ExtensionBlockDeviceFunctionDifferentialKernels.LaunchExtensionBlockSuspendingKernel,
@@ -53,6 +66,10 @@ public class ExtensionBlockDeviceFunctionDifferentialTests
     [SkippableFact]
     public void ExtensionBlockStaticKernel_OverloadsOfBlocksAndClass_MatchTheOracleOnEveryPath() =>
         DifferentialRunner.Run(s_staticMembers);
+
+    [SkippableFact]
+    public void ExtensionBlockBindingKernel_ArgumentsDefaultsAndInVariables_MatchTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_bindingMembers);
 
     [SkippableFact]
     public void ExtensionBlockSuspendingKernel_MemberThatReachesABarrier_MatchesTheReferenceOnEveryPath() =>

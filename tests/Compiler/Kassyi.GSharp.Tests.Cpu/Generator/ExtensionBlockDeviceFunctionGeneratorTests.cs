@@ -499,6 +499,102 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         Assert.Equal(26, reported.Location.GetLineSpan().StartLinePosition.Line + 1);
     }
 
+    // Every argument of the call is written again, whatever their number
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Generator_CallOfBlockMemberWithSeveralArguments_WritesEachOneCastToItsParameter()
+    {
+        var (result, output, diagnostics) = Run("ExtensionBlockCallArguments", "Cpu");
+
+        Assert.Null(result.Exception);
+        Assert.DoesNotContain(diagnostics, static d => d.Id == "GSH0048");
+        Assert.Contains("global::ExtensionBlockArgumentsCase.Ext.Add3(data[1], (long)(data[2]))",
+            GetSource(result, "ExtensionBlockArgumentsCase__Kern.g.cs"), StringComparison.Ordinal);
+        Assert.True(GetErrors(output).Length == 0, GetErrors(output));
+    }
+
+    // The omitted caller-info parameter gets its value by name later, so the default after it is named too
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Generator_OmittedParameterBeforeAnOmittedDefault_GivesTheDefaultByName()
+    {
+        var (result, _, _) = Run("ExtensionBlockCallArguments", "Cpu");
+
+        Assert.Contains("global::ExtensionBlockArgumentsCase.Ext.Skip(data[1], y: (int)(5), line: ",
+            GetSource(result, "ExtensionBlockArgumentsCase__Kern.g.cs"), StringComparison.Ordinal);
+    }
+
+    // Each default is the exact C# literal of its value: NaN and the infinities by name, the sign of a zero, a character
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Generator_OmittedDefaultsOfSpecialValues_AreWrittenAsExactConstants()
+    {
+        var (result, _, _) = Run("ExtensionBlockCallArguments", "Cpu");
+
+        Assert.Contains(
+            "a: (double)(double.NaN), b: (double)(double.PositiveInfinity), c: (double)(-0D), " +
+            "f: (float)(float.NegativeInfinity), ch: (char)('\\n')",
+            GetSource(result, "ExtensionBlockArgumentsCase__Kern.g.cs"), StringComparison.Ordinal);
+    }
+
+    // decimal, DateTime and an [Optional] object are not device types (the analyzer reports them), and the managed copy of
+    // the call that the generator still writes never throws: decimal with its suffix, the constant of [DateTimeConstant],
+    // and Missing.Value for the object
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Generator_OmittedDefaultsOfTypesThatHaveNoLiteral_AreWrittenWithoutAFailure()
+    {
+        var (result, output, diagnostics) = Run("ExtensionBlockCallArguments", "Cpu");
+        var kernel = GetSource(result, "ExtensionBlockArgumentsCase__Kern.g.cs");
+
+        Assert.Null(result.Exception);
+        Assert.DoesNotContain(diagnostics, static d => d.Id == "GSH0048");
+        Assert.Contains("Money(m: (decimal)(79228162514264337593543950335m))", kernel, StringComparison.Ordinal);
+        Assert.Contains("Cents(m: (decimal)(1.50m))", kernel, StringComparison.Ordinal);
+        Assert.Contains("Stamp(d: (global::System.DateTime)(new global::System.DateTime(5L)))", kernel,
+            StringComparison.Ordinal);
+        Assert.Contains("Missing(o: global::System.Reflection.Missing.Value)", kernel, StringComparison.Ordinal);
+        Assert.True(GetErrors(output).Length == 0, GetErrors(output));
+    }
+
+    // C# passes an argument of an in parameter by reference only where it is a variable; a field of a returned value is a
+    // copy, and in on it is an error
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Generator_InArgumentThatIsNotAVariable_IsPassedByValue()
+    {
+        var (result, output, _) = Run("ExtensionBlockInVariables", "Cpu");
+        var kernel = GetSource(result, "ExtensionBlockInCase__Kern.g.cs");
+
+        Assert.Contains("Ext.Pick(in data[i])", kernel, StringComparison.Ordinal);
+        Assert.Contains("Ext.Pick(in p.X)", kernel, StringComparison.Ordinal);
+        Assert.Contains("Ext.Pick(in h.Inner.X)", kernel, StringComparison.Ordinal);
+        Assert.Contains("Ext.Pick(global::ExtensionBlockInCase.Kern.GetPoint().X)", kernel, StringComparison.Ordinal);
+        Assert.Contains("Ext.Pick(h.Prop.X)", kernel, StringComparison.Ordinal);
+        Assert.True(GetErrors(output).Length == 0, GetErrors(output));
+    }
+
+    // An argument without a type of its own (new(), default, a conditional of them) is cast to the parameter, so the
+    // written call binds the member that C# bound. Where the class has an overload that the bare argument also fits, no
+    // written form can bind the block's member and the call is reported, and only that call
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task Analyzers_ArgumentWithoutATypeNextToAClassOverload_ReportsGSH0003OnlyForTheCallsThatFitBoth()
+    {
+        var compilation = CreateCompilation("ExtensionBlockTypelessArguments");
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu");
+        var (_, output, _) = RunCompilation(compilation, "Cpu");
+
+        var lines = run.Analyzer
+            .Where(static d => d.Id == "GSH0003")
+            .Select(static d => d.Location.GetLineSpan().StartLinePosition.Line + 1)
+            .Order()
+            .ToArray();
+        Assert.Equal([36, 37], lines);
+        // Every error of the managed copy is one of the calls that the analyzer reported
+        Assert.Equal(2, output.GetDiagnostics().Count(static d => d.Severity == DiagnosticSeverity.Error));
+    }
+
     // A method group of a block member is written through its class, cast to the delegate type
     [Fact]
     [Scenario(TestScenario.Boundary)]

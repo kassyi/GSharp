@@ -1,4 +1,5 @@
 #nullable enable
+using System.Runtime.CompilerServices;
 using Kassyi.GSharp.Core;
 
 namespace Kassyi.GSharp.Tests.Shared.Differential;
@@ -12,6 +13,19 @@ namespace Kassyi.GSharp.Tests.Shared.Differential;
 internal struct ExtensionBlockBox<T> where T : unmanaged
 {
     public T Value;
+}
+
+internal struct ExtensionBlockPoint
+{
+    public int X;
+    public int Y;
+}
+
+internal struct ExtensionBlockHolder
+{
+    public ExtensionBlockPoint Inner;
+
+    public ExtensionBlockPoint Prop => Inner;
 }
 
 internal static partial class ExtensionBlockDeviceFunctions
@@ -43,6 +57,25 @@ internal static partial class ExtensionBlockDeviceFunctions
         // An escaped identifier and a method type parameter that nothing uses
         [GpuDeviceFunction]
         public static int @class<T>(int x) => x + 400;
+
+        // More than one parameter: every argument of the call is written again
+        [GpuDeviceFunction]
+        public static int WeightedSum(int a, long b) => a * 3 + (int)b;
+
+        // The caller-info parameter is omitted between the argument and the default that follows it
+        [GpuDeviceFunction]
+        public static int SkipLine(int x, [CallerLineNumber] int line = 0, int y = 7) => x + y * 10 + (line > 0 ? 100000 : 0);
+
+        // Defaults that the C# writer of a constant must give exactly: NaN, an infinity, a negative zero, a character
+        [GpuDeviceFunction]
+        public static int Specials(double a = double.NaN, double b = double.PositiveInfinity, double c = -0.0,
+            float f = float.NegativeInfinity, char ch = '\n') =>
+            (a != a ? 1 : 0) + (b > double.MaxValue ? 2 : 0) + (1.0 / c < 0 ? 4 : 0) + (f < float.MinValue ? 8 : 0) +
+            (ch == '\n' ? 16 : 0);
+
+        // Takes a variable by reference: the written call passes it with in, and a value that is not a variable by value
+        [GpuDeviceFunction]
+        public static int ByReference(in int x) => (x & 0x3FF) + 500;
 
         // Reaches a barrier: called through the resume protocol, and run by a managed state machine
         [GpuDeviceFunction]
@@ -83,6 +116,9 @@ internal static partial class ExtensionBlockDeviceFunctions
 
     [GpuDeviceFunction]
     public static int Chain(int x) => int.Twice(x) + 1;
+
+    [GpuDeviceFunction]
+    public static ExtensionBlockPoint MakePoint(int x) => new ExtensionBlockPoint { X = x, Y = x + 1 };
 }
 
 /// <summary>
@@ -114,6 +150,30 @@ public static partial class ExtensionBlockDeviceFunctionDifferentialKernels
         r[o + 8] = int.BlockInArgument(x);
         r[o + 9] = int.BlockNullable(null);
         r[o + 10] = int.@class<byte>(x);
+    }
+
+    public static readonly string[] BindingColumns = ["two_arguments", "skipped_caller_info", "default_constants", "in_array_element", "in_local_field", "in_call_result_field", "in_property_result_field", "in_variable_chain"];
+
+    [GpuKernel]
+    public static void ExtensionBlockBindingKernel(int[] xs, int[] r)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (tid >= xs.Length) return;
+        int x = xs[tid] & 0x3FF;
+        int o = tid * 8;
+        ExtensionBlockPoint p = ExtensionBlockDeviceFunctions.MakePoint(x);
+        ExtensionBlockHolder h = default;
+        h.Inner = p;
+        r[o + 0] = int.WeightedSum(x, x);
+        r[o + 1] = int.SkipLine(x);
+        r[o + 2] = int.Specials();
+        // An array element, a field of a local, and a field of a variable chain are variables
+        r[o + 3] = int.ByReference(xs[tid]);
+        r[o + 4] = int.ByReference(p.X);
+        r[o + 7] = int.ByReference(h.Inner.X);
+        // The field of a returned value is a copy: passed by value
+        r[o + 5] = int.ByReference(ExtensionBlockDeviceFunctions.MakePoint(x).X);
+        r[o + 6] = int.ByReference(h.Prop.X);
     }
 
     [GpuKernel]
