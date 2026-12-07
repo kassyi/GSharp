@@ -1,5 +1,6 @@
 #nullable enable
 using System.Globalization;
+using System.Runtime;
 
 namespace Kassyi.GSharp.Tests.Infrastructure;
 
@@ -41,6 +42,12 @@ public static class MemoryBudget
     /// The name of the test collection of the final check. It runs after every other collection.
     /// </summary>
     public const string FinalCollection = "MemoryBudgetFinal";
+
+    /// <summary>
+    /// The name of the final check test, as <see cref="MemoryBudgetTrackingAttribute"/> reports it to the watchdog.
+    /// </summary>
+    public const string FinalCheckTestName =
+        "Kassyi.GSharp.Tests.Infrastructure.MemoryBudgetHooks.MemoryBudgetFinalCheck.WholeRunPeak_StaysWithinBudget";
 
     private const long BytesPerMegabyte = 1024 * 1024;
     private static readonly object s_gate = new();
@@ -85,7 +92,9 @@ public static class MemoryBudget
                 ProcessMemory.ReadBytes,
                 ProcessMemory.ReadGcHeapBytes,
                 () => MemoryDump.Collect(assemblyName, "breach"),
-                MemoryDump.Timeout + TimeSpan.FromSeconds(10)
+                MemoryDump.Timeout + TimeSpan.FromSeconds(10),
+                ProcessMemory.ReadCurrentBytes,
+                CollectGarbage
             );
             if (error is not null)
             {
@@ -119,7 +128,9 @@ public static class MemoryBudget
                 + "(MemoryBudgetHooks.cs is missing from this test assembly).";
         }
 
-        string? failure = watchdog.WholeRunFailure();
+        // The end-of-run snapshot raises the private memory of this process: no breach is recorded for it, or the
+        // final check would fail in its own After hook. The final check runs last and alone (see EndOfRunFailure)
+        string? failure = watchdog.EndOfRunFailure(FinalCheckTestName);
         AppendReport(watchdog);
         if (Environment.GetEnvironmentVariable(DumpAtEndVariable) == "1"
             && Environment.GetEnvironmentVariable(ReportVariable) is { Length: > 0 } directory)
@@ -205,6 +216,16 @@ public static class MemoryBudget
         return default;
     }
 
+    /// <summary>
+    /// Collects every generation of the managed heap, blocking, and compacts the large object heap once: tests leave
+    /// large strings and syntax trees behind that the background collections free late, and the budget counts them.
+    /// </summary>
+    private static void CollectGarbage()
+    {
+        GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
+        GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
+    }
+
     private static void SampleLoop(MemoryWatchdog watchdog)
     {
         try
@@ -212,6 +233,7 @@ public static class MemoryBudget
             while (true)
             {
                 watchdog.Sample();
+                watchdog.CollectGarbageIfNeeded();
                 Thread.Sleep(SampleIntervalMilliseconds);
             }
         }
@@ -255,5 +277,17 @@ public static class MemoryBudget
         }
 
         File.AppendAllText(Path.Combine(directory, s_assemblyName + ".top.tsv"), top.ToString());
+
+        // <dir>/<assembly>.collections.tsv: "<MB before>\t<MB after>" per collection of the sampler; "?" when the memory
+        // after it could not be read
+        var collections = new System.Text.StringBuilder();
+        foreach (CollectionRecord collection in watchdog.Collections)
+        {
+            collections.Append(collection.BeforeBytes / BytesPerMegabyte).Append('\t')
+                .Append(collection.AfterBytes is { } after ? (after / BytesPerMegabyte).ToString(CultureInfo.InvariantCulture) : "?")
+                .AppendLine();
+        }
+
+        File.AppendAllText(Path.Combine(directory, s_assemblyName + ".collections.tsv"), collections.ToString());
     }
 }
