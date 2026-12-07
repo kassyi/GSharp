@@ -126,7 +126,7 @@ fixed (byte* pField = native.Value)
 }
 }
 }
-public static unsafe void Unmarshal___gsharp_nullable_of_Vector2(ref global::System.Nullable<global::System.Numerics.Vector2> host, ref AotContexts.__gsharp_nullable_of_Vector2 native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal___gsharp_nullable_of_Vector2(ref global::System.Nullable<global::System.Numerics.Vector2> host, ref AotContexts.__gsharp_nullable_of_Vector2 native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 if (native.HasValue == 0)
 {
@@ -158,7 +158,7 @@ global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffInner value = host.G
 Marshal_NullableDiffInner(ref value, ref native.Value, allocatedPtrs, hStream);
 }
 }
-public static unsafe void Unmarshal___gsharp_nullable_of_NullableDiffInner(ref global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffInner> host, ref AotContexts.__gsharp_nullable_of_NullableDiffInner native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal___gsharp_nullable_of_NullableDiffInner(ref global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffInner> host, ref AotContexts.__gsharp_nullable_of_NullableDiffInner native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 if (native.HasValue == 0)
 {
@@ -166,7 +166,7 @@ host = null;
 return;
 }
 global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffInner value = host.GetValueOrDefault();
-Unmarshal_NullableDiffInner(ref value, ref native.Value, hStream);
+Unmarshal_NullableDiffInner(ref value, ref native.Value, launchArrays, hStream);
 host = value;
 }
 [global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 12)]
@@ -183,7 +183,7 @@ public static unsafe void Marshal_NullableDiffInner(ref global::Kassyi.GSharp.Te
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffInner, AotContexts.NullableDiffInner>(ref host);
 }
-public static unsafe void Unmarshal_NullableDiffInner(ref global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffInner host, ref AotContexts.NullableDiffInner native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_NullableDiffInner(ref global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffInner host, ref AotContexts.NullableDiffInner native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.NullableDiffInner, global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffInner>(ref native);
 }
@@ -205,7 +205,7 @@ global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBag value = host.Get
 Marshal_NullableDiffBag(ref value, ref native.Value, allocatedPtrs, hStream);
 }
 }
-public static unsafe void Unmarshal___gsharp_nullable_of_NullableDiffBag(ref global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBag> host, ref AotContexts.__gsharp_nullable_of_NullableDiffBag native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal___gsharp_nullable_of_NullableDiffBag(ref global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBag> host, ref AotContexts.__gsharp_nullable_of_NullableDiffBag native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 if (native.HasValue == 0)
 {
@@ -213,17 +213,17 @@ host = null;
 return;
 }
 global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBag value = host.GetValueOrDefault();
-Unmarshal_NullableDiffBag(ref value, ref native.Value, hStream);
+Unmarshal_NullableDiffBag(ref value, ref native.Value, launchArrays, hStream);
 host = value;
 }
-public static unsafe void UnmarshalArrays___gsharp_nullable_of_NullableDiffBag(in global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBag> host, ref AotContexts.__gsharp_nullable_of_NullableDiffBag native, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays___gsharp_nullable_of_NullableDiffBag(in global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBag> host, ref AotContexts.__gsharp_nullable_of_NullableDiffBag native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 if (!host.HasValue || native.HasValue == 0)
 {
 return;
 }
 global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBag value = host.GetValueOrDefault();
-UnmarshalArrays_NullableDiffBag(in value, ref native.Value, hStream);
+UnmarshalArrays_NullableDiffBag(in value, ref native.Value, launchArrays, hStream);
 }
 public static void AliasHeldArrays___gsharp_nullable_of_NullableDiffBag(ref global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBag> host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
 {
@@ -277,18 +277,17 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Data, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Data.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Data, native.Data.Data);
 native.Data.Length = host.Data.Length;
 }
 }
-public static unsafe void Unmarshal_NullableDiffBag(ref global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBag host, ref AotContexts.NullableDiffBag native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_NullableDiffBag(ref global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBag host, ref AotContexts.NullableDiffBag native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host.Tag = native.Tag;
-if (native.Data.Data == global::System.IntPtr.Zero)
-{
-host.Data = default;
+if (native.Data.Data == global::System.IntPtr.Zero) host.Data = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Data, native.Data)) host.Data = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Data, sizeof(global::System.Int32), host.Data, "NullableDiffBag.Data");
 }
-}
-public static unsafe void UnmarshalArrays_NullableDiffBag(in global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBag host, ref AotContexts.NullableDiffBag native, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_NullableDiffBag(in global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBag host, ref AotContexts.NullableDiffBag native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_NullableDiffBag(ref global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBag host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -339,7 +338,7 @@ global::System.Int32 value = host.GetValueOrDefault();
 native.Value = value;
 }
 }
-public static unsafe void Unmarshal___gsharp_nullable_of_Int32(ref global::System.Nullable<global::System.Int32> host, ref AotContexts.__gsharp_nullable_of_Int32 native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal___gsharp_nullable_of_Int32(ref global::System.Nullable<global::System.Int32> host, ref AotContexts.__gsharp_nullable_of_Int32 native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 if (native.HasValue == 0)
 {
@@ -369,6 +368,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Items, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Items.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Items, native.Items.Data);
 native.Items.Length = host.Items.Length;
 }
 if (host.Inners != null)
@@ -377,21 +377,18 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Inners, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Inners.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Inners, native.Inners.Data);
 native.Inners.Length = host.Inners.Length;
 }
 }
-public static unsafe void Unmarshal_NullableDiffArrayHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffArrayHolder host, ref AotContexts.NullableDiffArrayHolder native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_NullableDiffArrayHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffArrayHolder host, ref AotContexts.NullableDiffArrayHolder native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (native.Items.Data == global::System.IntPtr.Zero)
-{
-host.Items = default;
+if (native.Items.Data == global::System.IntPtr.Zero) host.Items = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Items, native.Items)) host.Items = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Nullable<global::System.Numerics.Vector2>>(launchArrays, native.Items, sizeof(global::System.Nullable<global::System.Numerics.Vector2>), host.Items, "NullableDiffArrayHolder.Items");
+if (native.Inners.Data == global::System.IntPtr.Zero) host.Inners = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Inners, native.Inners)) host.Inners = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffInner>>(launchArrays, native.Inners, sizeof(global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffInner>), host.Inners, "NullableDiffArrayHolder.Inners");
 }
-if (native.Inners.Data == global::System.IntPtr.Zero)
-{
-host.Inners = default;
-}
-}
-public static unsafe void UnmarshalArrays_NullableDiffArrayHolder(in global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffArrayHolder host, ref AotContexts.NullableDiffArrayHolder native, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_NullableDiffArrayHolder(in global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffArrayHolder host, ref AotContexts.NullableDiffArrayHolder native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_NullableDiffArrayHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffArrayHolder host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -449,14 +446,14 @@ native = default;
 native.A = host.A;
 Marshal___gsharp_nullable_of_NullableDiffBag(ref host.Bag, ref native.Bag, allocatedPtrs, hStream);
 }
-public static unsafe void Unmarshal_NullableDiffBagHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBagHolder host, ref AotContexts.NullableDiffBagHolder native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_NullableDiffBagHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBagHolder host, ref AotContexts.NullableDiffBagHolder native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host.A = native.A;
-Unmarshal___gsharp_nullable_of_NullableDiffBag(ref host.Bag, ref native.Bag, hStream);
+Unmarshal___gsharp_nullable_of_NullableDiffBag(ref host.Bag, ref native.Bag, launchArrays, hStream);
 }
-public static unsafe void UnmarshalArrays_NullableDiffBagHolder(in global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBagHolder host, ref AotContexts.NullableDiffBagHolder native, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_NullableDiffBagHolder(in global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBagHolder host, ref AotContexts.NullableDiffBagHolder native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-UnmarshalArrays___gsharp_nullable_of_NullableDiffBag(in host.Bag, ref native.Bag, hStream);
+UnmarshalArrays___gsharp_nullable_of_NullableDiffBag(in host.Bag, ref native.Bag, launchArrays, hStream);
 }
 public static void AliasHeldArrays_NullableDiffBagHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBagHolder host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
 {
@@ -845,21 +842,32 @@ if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System
 __gsharp_layout_checked_ScalarsKernel = true;
 }
 __gsharp_delegate_ScalarsKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_ScalarsKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__MarshalingNullableDifferentialKernels__ScalarsKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.__gsharp_nullable_of_NullableDiffBag __gsharp_native_2 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_2 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_2 = __gsharp_host_arrays;
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.Marshal___gsharp_nullable_of_NullableDiffBag(ref bag, ref __gsharp_native_2, __gsharp_allocated_ptrs_2, hStream);
 fixed (global::System.Single* __gsharp_p_4 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(probe))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &v, &inner, &__gsharp_native_2, &i, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_4, Length = (probe?.Length ?? 0) });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+try
+{
+__gsharp_host_arrays.Record(probe, (global::System.IntPtr)__gsharp_p_4);
+global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.Unmarshal___gsharp_nullable_of_NullableDiffBag(ref bag, ref __gsharp_native_2, __gsharp_host_arrays, hStream);
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.Unmarshal___gsharp_nullable_of_NullableDiffBag(ref bag, ref __gsharp_native_2, hStream);
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+throw;
+}
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+__gsharp_host_arrays.ThrowIfUnresolved("MarshalingNullableDifferentialKernels.ScalarsKernel");
+}
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_2) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -2918,21 +2926,32 @@ if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System
 __gsharp_layout_checked_ArrayFieldsKernel = true;
 }
 __gsharp_delegate_ArrayFieldsKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_ArrayFieldsKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__MarshalingNullableDifferentialKernels__ArrayFieldsKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.NullableDiffArrayHolder __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.Marshal_NullableDiffArrayHolder(ref h, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 fixed (global::System.Single* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(probe))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (probe?.Length ?? 0) });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+try
+{
+__gsharp_host_arrays.Record(probe, (global::System.IntPtr)__gsharp_p_1);
+global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.Unmarshal_NullableDiffArrayHolder(ref h, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.Unmarshal_NullableDiffArrayHolder(ref h, ref __gsharp_native_0, hStream);
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+throw;
+}
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+__gsharp_host_arrays.ThrowIfUnresolved("MarshalingNullableDifferentialKernels.ArrayFieldsKernel");
+}
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -3312,17 +3331,18 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_BagsKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_BagsKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__MarshalingNullableDifferentialKernels__BagsKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.__gsharp_nullable_of_NullableDiffBag __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
 byte[]? __gsharp_shadow_1 = null;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = __gsharp_host_arrays;
 int __gsharp_size_1 = checked((holders?.Length ?? 0) * sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.NullableDiffBagHolder));
 global::System.Collections.Generic.List<global::System.IntPtr>? __gsharp_alias_handles = null;
 try
 {
 if (__gsharp_aliases != null)
 {
-__gsharp_alias_handles = new();
+__gsharp_alias_handles = __gsharp_host_arrays;
 fixed (byte* __gsharp_alias_pin_0 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.StartOf(ref bag), __gsharp_alias_pin_1 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(holders), __gsharp_alias_pin_2 = &global::Kassyi.GSharp.Runtime.Interop.HostAliasPins.Start(probe))
 {
 global::System.IntPtr* __gsharp_alias_ranges = stackalloc global::System.IntPtr[18];
@@ -3390,19 +3410,24 @@ fixed (byte* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.
 fixed (global::System.Int32* __gsharp_p_2 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(probe))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, __gsharp_aliases?.IsMember(0) == true ? (global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.__gsharp_nullable_of_NullableDiffBag*)global::Kassyi.GSharp.Runtime.Interop.HostAliasStaging.GetBufferPointer(__gsharp_aliases, 0) : &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(holders) ? global::System.IntPtr.Zero : __gsharp_aliases?.IsMember(1) == true ? global::Kassyi.GSharp.Runtime.Interop.HostAliasStaging.GetBufferPointer(__gsharp_aliases, 1) : (global::System.IntPtr)__gsharp_p_1, Length = (holders?.Length ?? 0) }, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_2, Length = (probe?.Length ?? 0) });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-}
+try
+{
+__gsharp_host_arrays.Record(holders, global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(holders) ? global::System.IntPtr.Zero : __gsharp_aliases?.IsMember(1) == true ? global::Kassyi.GSharp.Runtime.Interop.HostAliasStaging.GetBufferPointer(__gsharp_aliases, 1) : (global::System.IntPtr)__gsharp_p_1);
+__gsharp_host_arrays.Record(probe, (global::System.IntPtr)__gsharp_p_2);
 if (!(__gsharp_aliases?.IsMember(0) == true))
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.Unmarshal___gsharp_nullable_of_NullableDiffBag(ref bag, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.Unmarshal___gsharp_nullable_of_NullableDiffBag(ref bag, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
 }
 if (!(__gsharp_aliases?.IsMember(1) == true))
 {
 global::System.Span<global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.NullableDiffBagHolder> __gsharp_native_1 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.NullableDiffBagHolder>(__gsharp_shadow_1.AsSpan(0, __gsharp_size_1));
 global::System.Span<global::Kassyi.GSharp.Tests.Shared.Differential.NullableDiffBagHolder> __gsharp_host_1 = holders;
+if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(__gsharp_host_arrays, holders))
+{
 for (int __gsharp_index_1 = 0; __gsharp_index_1 < __gsharp_native_1.Length; __gsharp_index_1++)
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.Unmarshal_NullableDiffBagHolder(ref __gsharp_host_1[__gsharp_index_1], ref __gsharp_native_1[__gsharp_index_1], hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.Unmarshal_NullableDiffBagHolder(ref __gsharp_host_1[__gsharp_index_1], ref __gsharp_native_1[__gsharp_index_1], __gsharp_host_arrays, hStream);
+}
 }
 }
 if (__gsharp_aliases != null)
@@ -3437,7 +3462,7 @@ if (__gsharp_aliases.GetGroupLayout(__gsharp_alias_group).CopiesBack)
 {
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < __gsharp_alias_host.Length; __gsharp_alias_index++)
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.Unmarshal___gsharp_nullable_of_NullableDiffBag(ref __gsharp_alias_host[__gsharp_alias_index], ref __gsharp_alias_native[__gsharp_alias_index], hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.Unmarshal___gsharp_nullable_of_NullableDiffBag(ref __gsharp_alias_host[__gsharp_alias_index], ref __gsharp_alias_native[__gsharp_alias_index], __gsharp_host_arrays, hStream);
 }
 }
 }
@@ -3450,19 +3475,26 @@ if (__gsharp_aliases.GetGroupLayout(__gsharp_alias_group).CopiesBack)
 {
 for (int __gsharp_alias_index = 0; __gsharp_alias_index < __gsharp_alias_host.Length; __gsharp_alias_index++)
 {
-global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.Unmarshal_NullableDiffBagHolder(ref __gsharp_alias_host[__gsharp_alias_index], ref __gsharp_alias_native[__gsharp_alias_index], hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingNullableDifferentialKernels.AotContexts.Unmarshal_NullableDiffBagHolder(ref __gsharp_alias_host[__gsharp_alias_index], ref __gsharp_alias_native[__gsharp_alias_index], __gsharp_host_arrays, hStream);
 }
 }
 }
 }
+}
+}
+catch
+{
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+throw;
+}
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+__gsharp_host_arrays.ThrowIfUnresolved("MarshalingNullableDifferentialKernels.BagsKernel");
 }
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 if (__gsharp_shadow_1 != null) global::System.Buffers.ArrayPool<byte>.Shared.Return(__gsharp_shadow_1);
-if (__gsharp_alias_handles != null) foreach (global::System.IntPtr __gsharp_handle in __gsharp_alias_handles) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500

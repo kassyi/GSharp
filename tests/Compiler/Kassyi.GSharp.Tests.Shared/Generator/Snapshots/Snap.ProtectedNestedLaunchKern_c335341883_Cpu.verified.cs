@@ -77,19 +77,18 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Values, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Values.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Values, native.Values.Data);
 native.Values.Length = host.Values.Length;
 }
 native.Factor = host.Factor;
 }
-public static unsafe void Unmarshal_ProtectedNestedLaunchBase_ProtectedPayload(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.ProtectedPayload host, ref AotContexts.ProtectedPayload native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_ProtectedNestedLaunchBase_ProtectedPayload(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.ProtectedPayload host, ref AotContexts.ProtectedPayload native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (native.Values.Data == global::System.IntPtr.Zero)
-{
-host.Values = default;
-}
+if (native.Values.Data == global::System.IntPtr.Zero) host.Values = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Values, native.Values)) host.Values = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Values, sizeof(global::System.Int32), host.Values, "ProtectedPayload.Values");
 host.Factor = native.Factor;
 }
-public static unsafe void UnmarshalArrays_ProtectedNestedLaunchBase_ProtectedPayload(in global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.ProtectedPayload host, ref AotContexts.ProtectedPayload native, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_ProtectedNestedLaunchBase_ProtectedPayload(in global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.ProtectedPayload host, ref AotContexts.ProtectedPayload native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_ProtectedNestedLaunchBase_ProtectedPayload(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.ProtectedPayload host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -392,18 +391,28 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_ScaleKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_ScaleKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Marshaling__ProtectedNestedLaunchBase__Kernels__ScaleKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.Kernels.AotContexts.ProtectedPayload __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.Kernels.AotContexts.Marshal_ProtectedNestedLaunchBase_ProtectedPayload(ref payload, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0);
+try
+{
+global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.Kernels.AotContexts.Unmarshal_ProtectedNestedLaunchBase_ProtectedPayload(ref payload, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.Kernels.AotContexts.Unmarshal_ProtectedNestedLaunchBase_ProtectedPayload(ref payload, ref __gsharp_native_0, hStream);
+throw;
+}
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+__gsharp_host_arrays.ThrowIfUnresolved("Kernels.ScaleKernel");
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -475,19 +484,18 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Values, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Values.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Values, native.Values.Data);
 native.Values.Length = host.Values.Length;
 }
 native.Factor = host.Factor;
 }
-public static unsafe void Unmarshal_ProtectedNestedLaunchBase_ProtectedPayload(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.ProtectedPayload host, ref AotContexts.ProtectedPayload native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_ProtectedNestedLaunchBase_ProtectedPayload(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.ProtectedPayload host, ref AotContexts.ProtectedPayload native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (native.Values.Data == global::System.IntPtr.Zero)
-{
-host.Values = default;
-}
+if (native.Values.Data == global::System.IntPtr.Zero) host.Values = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Values, native.Values)) host.Values = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Values, sizeof(global::System.Int32), host.Values, "ProtectedPayload.Values");
 host.Factor = native.Factor;
 }
-public static unsafe void UnmarshalArrays_ProtectedNestedLaunchBase_ProtectedPayload(in global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.ProtectedPayload host, ref AotContexts.ProtectedPayload native, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_ProtectedNestedLaunchBase_ProtectedPayload(in global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.ProtectedPayload host, ref AotContexts.ProtectedPayload native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_ProtectedNestedLaunchBase_ProtectedPayload(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.ProtectedPayload host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -790,18 +798,28 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_DirectScaleKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_DirectScaleKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Marshaling__ProtectedNestedLaunchBase__DirectScaleKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.AotContexts.ProtectedPayload __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.AotContexts.Marshal_ProtectedNestedLaunchBase_ProtectedPayload(ref payload, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0);
+try
+{
+global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.AotContexts.Unmarshal_ProtectedNestedLaunchBase_ProtectedPayload(ref payload, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-global::Kassyi.GSharp.Tests.Shared.Marshaling.ProtectedNestedLaunchBase.AotContexts.Unmarshal_ProtectedNestedLaunchBase_ProtectedPayload(ref payload, ref __gsharp_native_0, hStream);
+throw;
+}
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+__gsharp_host_arrays.ThrowIfUnresolved("ProtectedNestedLaunchBase.DirectScaleKernel");
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500

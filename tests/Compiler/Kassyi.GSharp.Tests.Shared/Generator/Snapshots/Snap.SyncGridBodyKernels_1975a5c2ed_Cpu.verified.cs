@@ -657,6 +657,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Input, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Input.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Input, native.Input.Data);
 native.Input.Length = host.Input.Length;
 }
 if (host.SumOutput != null)
@@ -665,6 +666,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.SumOutput, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.SumOutput.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.SumOutput, native.SumOutput.Data);
 native.SumOutput.Length = host.SumOutput.Length;
 }
 if (host.StepOutput != null)
@@ -673,6 +675,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.StepOutput, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.StepOutput.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.StepOutput, native.StepOutput.Data);
 native.StepOutput.Length = host.StepOutput.Length;
 }
 if (host.Counters != null)
@@ -681,29 +684,22 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Counters, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Counters.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Counters, native.Counters.Data);
 native.Counters.Length = host.Counters.Length;
 }
 }
-public static unsafe void Unmarshal_DeclarationAfterReturnBuffers(ref global::Kassyi.GSharp.Tests.Shared.Transpiler.DeclarationAfterReturnBuffers host, ref AotContexts.DeclarationAfterReturnBuffers native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DeclarationAfterReturnBuffers(ref global::Kassyi.GSharp.Tests.Shared.Transpiler.DeclarationAfterReturnBuffers host, ref AotContexts.DeclarationAfterReturnBuffers native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (native.Input.Data == global::System.IntPtr.Zero)
-{
-host.Input = default;
+if (native.Input.Data == global::System.IntPtr.Zero) host.Input = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Input, native.Input)) host.Input = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Input, sizeof(global::System.Int32), host.Input, "DeclarationAfterReturnBuffers.Input");
+if (native.SumOutput.Data == global::System.IntPtr.Zero) host.SumOutput = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.SumOutput, native.SumOutput)) host.SumOutput = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.SumOutput, sizeof(global::System.Int32), host.SumOutput, "DeclarationAfterReturnBuffers.SumOutput");
+if (native.StepOutput.Data == global::System.IntPtr.Zero) host.StepOutput = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.StepOutput, native.StepOutput)) host.StepOutput = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.StepOutput, sizeof(global::System.Int32), host.StepOutput, "DeclarationAfterReturnBuffers.StepOutput");
+if (native.Counters.Data == global::System.IntPtr.Zero) host.Counters = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Counters, native.Counters)) host.Counters = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Counters, sizeof(global::System.Int32), host.Counters, "DeclarationAfterReturnBuffers.Counters");
 }
-if (native.SumOutput.Data == global::System.IntPtr.Zero)
-{
-host.SumOutput = default;
-}
-if (native.StepOutput.Data == global::System.IntPtr.Zero)
-{
-host.StepOutput = default;
-}
-if (native.Counters.Data == global::System.IntPtr.Zero)
-{
-host.Counters = default;
-}
-}
-public static unsafe void UnmarshalArrays_DeclarationAfterReturnBuffers(in global::Kassyi.GSharp.Tests.Shared.Transpiler.DeclarationAfterReturnBuffers host, ref AotContexts.DeclarationAfterReturnBuffers native, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_DeclarationAfterReturnBuffers(in global::Kassyi.GSharp.Tests.Shared.Transpiler.DeclarationAfterReturnBuffers host, ref AotContexts.DeclarationAfterReturnBuffers native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_DeclarationAfterReturnBuffers(ref global::Kassyi.GSharp.Tests.Shared.Transpiler.DeclarationAfterReturnBuffers host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -5812,18 +5808,28 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_DeclarationAfterReturnKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_DeclarationAfterReturnKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Transpiler__SyncGridBodyKernels__DeclarationAfterReturnKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Transpiler.SyncGridBodyKernels.AotContexts.DeclarationAfterReturnBuffers __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Transpiler.SyncGridBodyKernels.AotContexts.Marshal_DeclarationAfterReturnBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, count);
+try
+{
+global::Kassyi.GSharp.Tests.Shared.Transpiler.SyncGridBodyKernels.AotContexts.Unmarshal_DeclarationAfterReturnBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-global::Kassyi.GSharp.Tests.Shared.Transpiler.SyncGridBodyKernels.AotContexts.Unmarshal_DeclarationAfterReturnBuffers(ref buffers, ref __gsharp_native_0, hStream);
+throw;
+}
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+__gsharp_host_arrays.ThrowIfUnresolved("SyncGridBodyKernels.DeclarationAfterReturnKernel");
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500

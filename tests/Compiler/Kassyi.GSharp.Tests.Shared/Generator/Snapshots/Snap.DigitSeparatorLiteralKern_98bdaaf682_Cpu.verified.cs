@@ -92,6 +92,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Int32Values, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Int32Values.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Int32Values, native.Int32Values.Data);
 native.Int32Values.Length = host.Int32Values.Length;
 }
 if (host.UInt32Values != null)
@@ -100,6 +101,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.UInt32Values, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.UInt32Values.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.UInt32Values, native.UInt32Values.Data);
 native.UInt32Values.Length = host.UInt32Values.Length;
 }
 if (host.Int64Values != null)
@@ -108,6 +110,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Int64Values, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Int64Values.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Int64Values, native.Int64Values.Data);
 native.Int64Values.Length = host.Int64Values.Length;
 }
 if (host.UInt64Values != null)
@@ -116,6 +119,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.UInt64Values, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.UInt64Values.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.UInt64Values, native.UInt64Values.Data);
 native.UInt64Values.Length = host.UInt64Values.Length;
 }
 if (host.SingleValues != null)
@@ -124,6 +128,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.SingleValues, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.SingleValues.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.SingleValues, native.SingleValues.Data);
 native.SingleValues.Length = host.SingleValues.Length;
 }
 if (host.DoubleValues != null)
@@ -132,37 +137,26 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.DoubleValues, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.DoubleValues.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.DoubleValues, native.DoubleValues.Data);
 native.DoubleValues.Length = host.DoubleValues.Length;
 }
 }
-public static unsafe void Unmarshal_DigitSeparatorLiteralResults(ref global::Kassyi.GSharp.Tests.Shared.Syntax.DigitSeparatorLiteralResults host, ref AotContexts.DigitSeparatorLiteralResults native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DigitSeparatorLiteralResults(ref global::Kassyi.GSharp.Tests.Shared.Syntax.DigitSeparatorLiteralResults host, ref AotContexts.DigitSeparatorLiteralResults native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (native.Int32Values.Data == global::System.IntPtr.Zero)
-{
-host.Int32Values = default;
+if (native.Int32Values.Data == global::System.IntPtr.Zero) host.Int32Values = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Int32Values, native.Int32Values)) host.Int32Values = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Int32Values, sizeof(global::System.Int32), host.Int32Values, "DigitSeparatorLiteralResults.Int32Values");
+if (native.UInt32Values.Data == global::System.IntPtr.Zero) host.UInt32Values = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.UInt32Values, native.UInt32Values)) host.UInt32Values = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.UInt32>(launchArrays, native.UInt32Values, sizeof(global::System.UInt32), host.UInt32Values, "DigitSeparatorLiteralResults.UInt32Values");
+if (native.Int64Values.Data == global::System.IntPtr.Zero) host.Int64Values = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Int64Values, native.Int64Values)) host.Int64Values = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int64>(launchArrays, native.Int64Values, sizeof(global::System.Int64), host.Int64Values, "DigitSeparatorLiteralResults.Int64Values");
+if (native.UInt64Values.Data == global::System.IntPtr.Zero) host.UInt64Values = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.UInt64Values, native.UInt64Values)) host.UInt64Values = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.UInt64>(launchArrays, native.UInt64Values, sizeof(global::System.UInt64), host.UInt64Values, "DigitSeparatorLiteralResults.UInt64Values");
+if (native.SingleValues.Data == global::System.IntPtr.Zero) host.SingleValues = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.SingleValues, native.SingleValues)) host.SingleValues = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Single>(launchArrays, native.SingleValues, sizeof(global::System.Single), host.SingleValues, "DigitSeparatorLiteralResults.SingleValues");
+if (native.DoubleValues.Data == global::System.IntPtr.Zero) host.DoubleValues = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.DoubleValues, native.DoubleValues)) host.DoubleValues = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Double>(launchArrays, native.DoubleValues, sizeof(global::System.Double), host.DoubleValues, "DigitSeparatorLiteralResults.DoubleValues");
 }
-if (native.UInt32Values.Data == global::System.IntPtr.Zero)
-{
-host.UInt32Values = default;
-}
-if (native.Int64Values.Data == global::System.IntPtr.Zero)
-{
-host.Int64Values = default;
-}
-if (native.UInt64Values.Data == global::System.IntPtr.Zero)
-{
-host.UInt64Values = default;
-}
-if (native.SingleValues.Data == global::System.IntPtr.Zero)
-{
-host.SingleValues = default;
-}
-if (native.DoubleValues.Data == global::System.IntPtr.Zero)
-{
-host.DoubleValues = default;
-}
-}
-public static unsafe void UnmarshalArrays_DigitSeparatorLiteralResults(in global::Kassyi.GSharp.Tests.Shared.Syntax.DigitSeparatorLiteralResults host, ref AotContexts.DigitSeparatorLiteralResults native, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_DigitSeparatorLiteralResults(in global::Kassyi.GSharp.Tests.Shared.Syntax.DigitSeparatorLiteralResults host, ref AotContexts.DigitSeparatorLiteralResults native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_DigitSeparatorLiteralResults(ref global::Kassyi.GSharp.Tests.Shared.Syntax.DigitSeparatorLiteralResults host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -541,18 +535,28 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_DigitSeparatorKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_DigitSeparatorKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__DigitSeparatorLiteralKernels__DigitSeparatorKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.DigitSeparatorLiteralKernels.AotContexts.DigitSeparatorLiteralResults __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.DigitSeparatorLiteralKernels.AotContexts.Marshal_DigitSeparatorLiteralResults(ref results, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0);
+try
+{
+global::Kassyi.GSharp.Tests.Shared.Syntax.DigitSeparatorLiteralKernels.AotContexts.Unmarshal_DigitSeparatorLiteralResults(ref results, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+}
+catch
+{
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-global::Kassyi.GSharp.Tests.Shared.Syntax.DigitSeparatorLiteralKernels.AotContexts.Unmarshal_DigitSeparatorLiteralResults(ref results, ref __gsharp_native_0, hStream);
+throw;
+}
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+__gsharp_host_arrays.ThrowIfUnresolved("DigitSeparatorLiteralKernels.DigitSeparatorKernel");
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500

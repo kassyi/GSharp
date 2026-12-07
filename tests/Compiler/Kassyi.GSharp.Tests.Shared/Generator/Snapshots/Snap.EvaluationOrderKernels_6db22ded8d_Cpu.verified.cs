@@ -452,6 +452,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.RotateValues, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.RotateValues.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.RotateValues, native.RotateValues.Data);
 native.RotateValues.Length = host.RotateValues.Length;
 }
 if (host.LeftAddends != null)
@@ -460,6 +461,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.LeftAddends, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.LeftAddends.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.LeftAddends, native.LeftAddends.Data);
 native.LeftAddends.Length = host.LeftAddends.Length;
 }
 if (host.RightAddends != null)
@@ -468,25 +470,20 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.RightAddends, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.RightAddends.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.RightAddends, native.RightAddends.Data);
 native.RightAddends.Length = host.RightAddends.Length;
 }
 }
-public static unsafe void Unmarshal_NoSpillBinaryInputs(ref global::Kassyi.GSharp.Tests.Shared.Syntax.NoSpillBinaryInputs host, ref AotContexts.NoSpillBinaryInputs native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_NoSpillBinaryInputs(ref global::Kassyi.GSharp.Tests.Shared.Syntax.NoSpillBinaryInputs host, ref AotContexts.NoSpillBinaryInputs native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (native.RotateValues.Data == global::System.IntPtr.Zero)
-{
-host.RotateValues = default;
+if (native.RotateValues.Data == global::System.IntPtr.Zero) host.RotateValues = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.RotateValues, native.RotateValues)) host.RotateValues = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.UInt32>(launchArrays, native.RotateValues, sizeof(global::System.UInt32), host.RotateValues, "NoSpillBinaryInputs.RotateValues");
+if (native.LeftAddends.Data == global::System.IntPtr.Zero) host.LeftAddends = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.LeftAddends, native.LeftAddends)) host.LeftAddends = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.LeftAddends, sizeof(global::System.Int32), host.LeftAddends, "NoSpillBinaryInputs.LeftAddends");
+if (native.RightAddends.Data == global::System.IntPtr.Zero) host.RightAddends = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.RightAddends, native.RightAddends)) host.RightAddends = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.RightAddends, sizeof(global::System.Int32), host.RightAddends, "NoSpillBinaryInputs.RightAddends");
 }
-if (native.LeftAddends.Data == global::System.IntPtr.Zero)
-{
-host.LeftAddends = default;
-}
-if (native.RightAddends.Data == global::System.IntPtr.Zero)
-{
-host.RightAddends = default;
-}
-}
-public static unsafe void UnmarshalArrays_NoSpillBinaryInputs(in global::Kassyi.GSharp.Tests.Shared.Syntax.NoSpillBinaryInputs host, ref AotContexts.NoSpillBinaryInputs native, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_NoSpillBinaryInputs(in global::Kassyi.GSharp.Tests.Shared.Syntax.NoSpillBinaryInputs host, ref AotContexts.NoSpillBinaryInputs native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_NoSpillBinaryInputs(ref global::Kassyi.GSharp.Tests.Shared.Syntax.NoSpillBinaryInputs host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -556,6 +553,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Rotated, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Rotated.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Rotated, native.Rotated.Data);
 native.Rotated.Length = host.Rotated.Length;
 }
 if (host.Sums != null)
@@ -564,21 +562,18 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Sums, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Sums.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Sums, native.Sums.Data);
 native.Sums.Length = host.Sums.Length;
 }
 }
-public static unsafe void Unmarshal_NoSpillBinaryResults(ref global::Kassyi.GSharp.Tests.Shared.Syntax.NoSpillBinaryResults host, ref AotContexts.NoSpillBinaryResults native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_NoSpillBinaryResults(ref global::Kassyi.GSharp.Tests.Shared.Syntax.NoSpillBinaryResults host, ref AotContexts.NoSpillBinaryResults native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (native.Rotated.Data == global::System.IntPtr.Zero)
-{
-host.Rotated = default;
+if (native.Rotated.Data == global::System.IntPtr.Zero) host.Rotated = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Rotated, native.Rotated)) host.Rotated = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.UInt32>(launchArrays, native.Rotated, sizeof(global::System.UInt32), host.Rotated, "NoSpillBinaryResults.Rotated");
+if (native.Sums.Data == global::System.IntPtr.Zero) host.Sums = default;
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Sums, native.Sums)) host.Sums = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Sums, sizeof(global::System.Int32), host.Sums, "NoSpillBinaryResults.Sums");
 }
-if (native.Sums.Data == global::System.IntPtr.Zero)
-{
-host.Sums = default;
-}
-}
-public static unsafe void UnmarshalArrays_NoSpillBinaryResults(in global::Kassyi.GSharp.Tests.Shared.Syntax.NoSpillBinaryResults host, ref AotContexts.NoSpillBinaryResults native, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_NoSpillBinaryResults(in global::Kassyi.GSharp.Tests.Shared.Syntax.NoSpillBinaryResults host, ref AotContexts.NoSpillBinaryResults native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_NoSpillBinaryResults(ref global::Kassyi.GSharp.Tests.Shared.Syntax.NoSpillBinaryResults host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -5190,23 +5185,32 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_NoSpillBinaryKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_NoSpillBinaryKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels__NoSpillBinaryKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.AotContexts.NoSpillBinaryInputs __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
 global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.AotContexts.NoSpillBinaryResults __gsharp_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = __gsharp_host_arrays;
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.AotContexts.Marshal_NoSpillBinaryInputs(ref inputs, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.AotContexts.Marshal_NoSpillBinaryResults(ref results, ref __gsharp_native_1, __gsharp_allocated_ptrs_1, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, &__gsharp_native_1);
+try
+{
+global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.AotContexts.Unmarshal_NoSpillBinaryInputs(ref inputs, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
+global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.AotContexts.Unmarshal_NoSpillBinaryResults(ref results, ref __gsharp_native_1, __gsharp_host_arrays, hStream);
+}
+catch
+{
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.AotContexts.Unmarshal_NoSpillBinaryInputs(ref inputs, ref __gsharp_native_0, hStream);
-global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderKernels.AotContexts.Unmarshal_NoSpillBinaryResults(ref results, ref __gsharp_native_1, hStream);
+throw;
+}
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+__gsharp_host_arrays.ThrowIfUnresolved("EvaluationOrderKernels.NoSpillBinaryKernel");
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500
