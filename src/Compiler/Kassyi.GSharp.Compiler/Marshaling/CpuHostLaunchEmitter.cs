@@ -203,22 +203,22 @@ internal static class CpuHostLaunchEmitter
                 HeldArrayWriteBack.Regions(kernel, isCuda: false));
 
             // [WHY] The same order as the CUDA launcher: an [Out] array that shares a shadow comes after the holders
-            // that convert their elements into it (#721). A converted T[] that a struct field may hold comes first and
-            // is recorded at once, so that the field shares its shadow (HeldArrayWriteBack.WriteCpuEarlyRecord)
+            // that convert their elements into it (#721). The shadow of a converted T[] that a field of another
+            // parameter may hold is rented and recorded before anything is marshaled, so that the field shares it
+            // (HeldArrayWriteBack.WriteCpuEarlyRecord)
             for (var i = 0; i < parameters.Length; i++)
             {
-                if (!sharing.IsMarshaledLast(i) && HeldArrayWriteBack.IsCpuRecordedEarly(kernel, sharing, i))
+                if (HeldArrayWriteBack.IsCpuRecordedEarly(kernel, sharing, i))
                 {
-                    WriteConvertedMarshal(writer, sharing, i);
-                    HeldArrayWriteBack.WriteCpuEarlyRecord(writer, parameters[i], sharing);
+                    WriteEarlyShadow(writer, sharing, i);
                 }
             }
 
             for (var i = 0; i < parameters.Length; i++)
             {
-                if (!sharing.IsMarshaledLast(i) && !HeldArrayWriteBack.IsCpuRecordedEarly(kernel, sharing, i))
+                if (!sharing.IsMarshaledLast(i))
                 {
-                    WriteConvertedMarshal(writer, sharing, i);
+                    WriteConvertedMarshal(writer, sharing, i, HeldArrayWriteBack.IsCpuRecordedEarly(kernel, sharing, i));
                 }
             }
 
@@ -226,7 +226,7 @@ internal static class CpuHostLaunchEmitter
             {
                 if (sharing.IsMarshaledLast(i))
                 {
-                    WriteConvertedMarshal(writer, sharing, i);
+                    WriteConvertedMarshal(writer, sharing, i, rented: false);
                 }
             }
 
@@ -297,7 +297,8 @@ internal static class CpuHostLaunchEmitter
     // (WriteSharedShadowLookup).
     // A member of a group of converted elements takes its group's buffer (AliasGroupEmitter.WriteCpuConversions), so it
     // rents and converts nothing of its own: if (!(<member>)) { <marshaling> }
-    private static void WriteConvertedMarshal(SourceWriter writer, in ArraySharingPlan sharing, int index)
+    // <rented> is whether WriteEarlyShadow already rented the shadow (and took a shared one)
+    private static void WriteConvertedMarshal(SourceWriter writer, in ArraySharingPlan sharing, int index, bool rented)
     {
         var shape = sharing.Parameters[index];
         var member = AliasGroupEmitter.CpuBufferPointer(sharing.Aliases, index);
@@ -313,9 +314,11 @@ internal static class CpuHostLaunchEmitter
                 break;
             case { IsCpuConvertedArray: true } when sharing.HasShadowSource(index):
                 var sharedShadow = KernelHostNames.GetLocal(LauncherLocal.SharedShadow, shape);
-                WriteSharedShadowLookup(writer, sharing, index);
-                writer.AppendLine(
-                    $"{KernelHostNames.GetLocal(LauncherLocal.Shadow, shape)} = {sharedShadow} ?? global::System.Buffers.ArrayPool<byte>.Shared.Rent({KernelHostNames.GetLocal(LauncherLocal.Size, shape)});");
+                if (!rented)
+                {
+                    WriteSharedShadowRent(writer, sharing, index);
+                }
+
                 ConvertedArrayEmitter.WriteShadowAndHostSpans(writer, shape, shape.Cpu);
                 writer.AppendLine($"if ({sharedShadow} == null)");
                 using (writer.Scope())
@@ -325,11 +328,41 @@ internal static class CpuHostLaunchEmitter
 
                 break;
             case { IsCpuConvertedArray: true }:
-                writer.AppendLine($"{KernelHostNames.GetLocal(LauncherLocal.Shadow, shape)} = global::System.Buffers.ArrayPool<byte>.Shared.Rent({KernelHostNames.GetLocal(LauncherLocal.Size, shape)});");
+                writer.AppendLineIf(!rented, $"{KernelHostNames.GetLocal(LauncherLocal.Shadow, shape)} = global::System.Buffers.ArrayPool<byte>.Shared.Rent({KernelHostNames.GetLocal(LauncherLocal.Size, shape)});");
                 ConvertedArrayEmitter.WriteShadowAndHostSpans(writer, shape, shape.Cpu);
                 WriteConvertedElements(writer, sharing, index);
                 break;
         }
+    }
+
+    // [if (!(<member>))] { <the shadow rented, or the shared one taken>; <recorded> }
+    // [WHY] Before any element or struct is marshaled: a field that holds the same array then finds the shadow
+    // (HeldArrayWriteBack.WriteCpuEarlyRecord), and WriteConvertedMarshal converts the elements into it afterwards
+    private static void WriteEarlyShadow(SourceWriter writer, in ArraySharingPlan sharing, int index)
+    {
+        var shape = sharing.Parameters[index];
+        var member = AliasGroupEmitter.CpuBufferPointer(sharing.Aliases, index);
+        writer.AppendLineIf(member is not null, $"if (!({member?.Member}))");
+        using var notMember = member is not null ? writer.Scope() : default;
+        if (sharing.HasShadowSource(index))
+        {
+            WriteSharedShadowRent(writer, sharing, index);
+        }
+        else
+        {
+            writer.AppendLine($"{KernelHostNames.GetLocal(LauncherLocal.Shadow, shape)} = global::System.Buffers.ArrayPool<byte>.Shared.Rent({KernelHostNames.GetLocal(LauncherLocal.Size, shape)});");
+        }
+
+        HeldArrayWriteBack.WriteCpuEarlyRecord(writer, shape, sharing);
+    }
+
+    // __gsharp_shared_shadow_<ord> = <lookup>; __gsharp_shadow_<ord> = __gsharp_shared_shadow_<ord> ?? ArrayPool<byte>.Shared.Rent(...);
+    private static void WriteSharedShadowRent(SourceWriter writer, in ArraySharingPlan sharing, int index)
+    {
+        var shape = sharing.Parameters[index];
+        WriteSharedShadowLookup(writer, sharing, index);
+        writer.AppendLine(
+            $"{KernelHostNames.GetLocal(LauncherLocal.Shadow, shape)} = {KernelHostNames.GetLocal(LauncherLocal.SharedShadow, shape)} ?? global::System.Buffers.ArrayPool<byte>.Shared.Rent({KernelHostNames.GetLocal(LauncherLocal.Size, shape)});");
     }
 
     // An [Out] array of elements without array fields is cleared instead of converted (ArraySharingPlan.CopiesIn)

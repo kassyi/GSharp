@@ -882,6 +882,137 @@ public sealed class StructHeldArrayDifferentialTests
         }
     }
 
+    // The kernel writes an element of the held array, then gives the Nullable a new value: the former array keeps the
+    // write and the value holds the argument
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReplaceNullablePair_ElementWrittenFirst_FormerKeepsTheWriteAndValueHoldsTheSource()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] former = [1, 1];
+            int[] source = [2];
+            HeldArrayPair? pair = new HeldArrayPair { Items = former, Other = [3] };
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchReplaceNullablePairKernel(ref pair, source,
+                blockDimX: 1));
+            Assert.True(pair.HasValue && ReferenceEquals(source, pair.GetValueOrDefault().Items),
+                $"{path.Name}: pair does not hold source");
+            Assert.True(former[0] == 5, $"{path.Name}: former[0] is {former[0]}");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReplaceNullableBag_ConvertedElementWrittenFirst_FormerKeepsTheWriteAndValueHoldsTheSource()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            HeldLeaf[] former = [new() { Tag = 1, Extra = [1] }];
+            HeldLeaf[] source = [new() { Tag = 2, Extra = [2] }];
+            HeldBag? bag = new HeldBag { Items = former };
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchReplaceNullableBagKernel(ref bag, source,
+                blockDimX: 1));
+            Assert.True(bag.HasValue && ReferenceEquals(source, bag.GetValueOrDefault().Items),
+                $"{path.Name}: bag does not hold source");
+            Assert.True(former[0].Tag == 5, $"{path.Name}: former[0].Tag is {former[0].Tag}");
+            Assert.True(source[0].Tag == 2, $"{path.Name}: source[0].Tag is {source[0].Tag}");
+        }
+    }
+
+    // The Nullable had no value before the launch: the value the kernel gives it holds the argument with its write
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void GiveNullablePair_NoValueBefore_ValueHoldsTheSourceWithItsWrite()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] source = [2];
+            HeldArrayPair? pair = null;
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchGiveNullablePairKernel(ref pair, source,
+                blockDimX: 1));
+            Assert.True(pair.HasValue && ReferenceEquals(source, pair.GetValueOrDefault().Items),
+                $"{path.Name}: pair does not hold source");
+            Assert.True(source[0] == 4, $"{path.Name}: source[0] is {source[0]}");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void GiveNullableBag_NoValueBefore_ValueHoldsTheSourceWithItsWrite()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            HeldLeaf[] source = [new() { Tag = 2, Extra = [2] }];
+            HeldBag? bag = null;
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchGiveNullableBagKernel(ref bag, source,
+                blockDimX: 1));
+            Assert.True(bag.HasValue && ReferenceEquals(source, bag.GetValueOrDefault().Items),
+                $"{path.Name}: bag does not hold source");
+            Assert.True(source[0].Tag == 4, $"{path.Name}: source[0].Tag is {source[0].Tag}");
+        }
+    }
+
+    // One array of converted elements held by an element of an array of structs and passed as an argument: the write
+    // through either reaches it
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WriteTag_OneArrayInAnArrayOfStructsAndAsArgument_CallerSeesTheWrite(bool throughBags)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            HeldLeaf[] shared = [new() { Tag = 1, Extra = [1] }];
+            HeldBag[] bags = [new() { Items = shared }];
+            path.Run(() =>
+            {
+                if (throughBags)
+                {
+                    StructHeldArrayDifferentialKernels.LaunchWriteBagsTagKernel(bags, shared, blockDimX: 1);
+                }
+                else
+                {
+                    StructHeldArrayDifferentialKernels.LaunchWriteArgumentTagBesideBagsKernel(bags, shared,
+                        blockDimX: 1);
+                }
+            });
+            Assert.True(shared[0].Tag == 7, $"{path.Name}: shared[0].Tag is {shared[0].Tag}");
+        }
+    }
+
+    // One array of converted elements in the value of a ref Nullable struct and as an argument
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WriteTag_OneArrayInANullableAndAsArgument_CallerSeesTheWrite(bool throughNullable)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            HeldLeaf[] shared = [new() { Tag = 1, Extra = [1] }];
+            HeldBag? bag = new HeldBag { Items = shared };
+            path.Run(() =>
+            {
+                if (throughNullable)
+                {
+                    StructHeldArrayDifferentialKernels.LaunchWriteNullableTagKernel(ref bag, shared, blockDimX: 1);
+                }
+                else
+                {
+                    StructHeldArrayDifferentialKernels.LaunchWriteArgumentTagBesideNullableKernel(ref bag, shared,
+                        blockDimX: 1);
+                }
+            });
+            Assert.True(shared[0].Tag == 7, $"{path.Name}: shared[0].Tag is {shared[0].Tag}");
+        }
+    }
+
     // Converted elements: the former array keeps its elements, which go back from its own shadow, and the write
     // through the field reaches the array the kernel assigned
     [SkippableFact]

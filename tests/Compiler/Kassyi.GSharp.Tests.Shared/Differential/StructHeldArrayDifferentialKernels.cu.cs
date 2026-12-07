@@ -413,6 +413,66 @@ public static partial class StructHeldArrayDifferentialKernels
         bag = null;
     }
 
+    /// <summary>Writes an element of the array the value holds, then gives the <c>Nullable</c> a new value.</summary>
+    [GpuKernel]
+    public static void ReplaceNullablePairKernel(ref HeldArrayPair? pair, int[] source)
+    {
+        pair.GetValueOrDefault().Items[0] = 5;
+        pair = new HeldArrayPair { Items = source, Other = source };
+    }
+
+    /// <summary>Writes an element of the converted array the value holds, then gives the <c>Nullable</c> a new value.</summary>
+    [GpuKernel]
+    public static void ReplaceNullableBagKernel(ref HeldBag? bag, HeldLeaf[] source)
+    {
+        bag.GetValueOrDefault().Items[0].Tag = 5;
+        bag = new HeldBag { Items = source };
+    }
+
+    /// <summary>Gives a <c>Nullable</c> without a value one that holds an argument.</summary>
+    [GpuKernel]
+    public static void GiveNullablePairKernel(ref HeldArrayPair? pair, int[] source)
+    {
+        source[0] = 4;
+        pair = new HeldArrayPair { Items = source, Other = source };
+    }
+
+    /// <summary>Gives a <c>Nullable</c> without a value one that holds a converted argument.</summary>
+    [GpuKernel]
+    public static void GiveNullableBagKernel(ref HeldBag? bag, HeldLeaf[] source)
+    {
+        source[0].Tag = 4;
+        bag = new HeldBag { Items = source };
+    }
+
+    /// <summary>Writes an element through the array argument, which an element of <paramref name="bags"/> may hold.</summary>
+    [GpuKernel]
+    public static void WriteArgumentTagBesideBagsKernel(HeldBag[] bags, HeldLeaf[] leaves)
+    {
+        leaves[0].Tag = 7;
+    }
+
+    /// <summary>Writes an element through a field of an element of <paramref name="bags"/>.</summary>
+    [GpuKernel]
+    public static void WriteBagsTagKernel(HeldBag[] bags, HeldLeaf[] leaves)
+    {
+        bags[0].Items[0].Tag = 7;
+    }
+
+    /// <summary>Writes an element through the array argument, which the <c>Nullable</c> struct's value may hold.</summary>
+    [GpuKernel]
+    public static void WriteArgumentTagBesideNullableKernel(ref HeldBag? bag, HeldLeaf[] leaves)
+    {
+        leaves[0].Tag = 7;
+    }
+
+    /// <summary>Writes an element through the <c>Nullable</c> struct's value, beside the array argument.</summary>
+    [GpuKernel]
+    public static void WriteNullableTagKernel(ref HeldBag? bag, HeldLeaf[] leaves)
+    {
+        bag.GetValueOrDefault().Items[0].Tag = 7;
+    }
+
     /// <summary>Assigns <paramref name="value"/> to <paramref name="target"/>.</summary>
     [GpuDeviceFunction]
     private static void Store(ref int[] target, int[] value)

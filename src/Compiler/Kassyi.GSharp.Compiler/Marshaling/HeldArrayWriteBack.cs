@@ -117,28 +117,53 @@ internal static class HeldArrayWriteBack
         writer.AppendLineIf(UsesHostArrays(kernel), $"{HostTypeNames.HostArrayRegions} {HostArrays} = new();");
 
     /// <summary>
-    /// CPU: whether the converted <c>T[]</c> parameter is converted before the converted structs and its shadow recorded
-    /// at once (<see cref="WriteCpuEarlyRecord"/>): an array of the launch that copies its elements in, beside a
-    /// converted struct whose field may hold it.
+    /// CPU: whether the shadow of the converted <c>T[]</c> parameter is rented and recorded before any element or struct
+    /// is marshaled (<see cref="WriteCpuEarlyRecord"/>): an array of the launch that copies its elements in, beside
+    /// another parameter that may hold arrays (a converted struct, or a converted array whose elements hold arrays),
+    /// whose shadow sources (<see cref="ArraySharingPlan.IsShadowSource"/>) are rented early as well.
     /// </summary>
-    public static bool IsCpuRecordedEarly(in KernelHostModel kernel, in ArraySharingPlan sharing, int index) =>
+    public static bool IsCpuRecordedEarly(in KernelHostModel kernel, in ArraySharingPlan sharing, int index)
+    {
+        if (!CanRecordEarly(kernel, sharing, index))
+        {
+            return false;
+        }
+
+        for (var k = 0; k < sharing.Parameters.Length; k++)
+        {
+            if (sharing.IsShadowSource(index, k) && !CanRecordEarly(kernel, sharing, k))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool CanRecordEarly(in KernelHostModel kernel, in ArraySharingPlan sharing, int index) =>
         UsesHostArrays(kernel) &&
         sharing.Parameters[index] is { IsCpuConvertedArray: true, Container: ArrayContainerKind.Array } &&
         sharing.CopiesIn(index) &&
-        AliasGroupEmitter.CpuBufferPointer(sharing.Aliases, index) is null &&
+        !sharing.IsMarshaledLast(index) &&
         kernel.Parameters
             .AsStackEnumerable()
-            .Any(static shape => shape.IsCpuConvertedStruct);
+            .Any(index, static (shape, self) => shape.Ordinal != self && HoldsArrays(shape));
+
+    // A parameter whose Marshal_ may meet an array of the launch in a field: a converted struct (a Nullable of one
+    // included), or a converted array whose elements hold arrays
+    private static bool HoldsArrays(in KernelParameterShape shape) =>
+        shape.IsCpuConvertedStruct || shape is { IsCpuConvertedArray: true, Cpu.ConvertedElementHasArrayFields: true };
 
     // if (<name> is not null)
     // { GCHandle __gsharp_handle = GCHandle.Alloc(__gsharp_shadow_<ord>, GCHandleType.Pinned);
     //   __gsharp_host_arrays.Add(GCHandle.ToIntPtr(__gsharp_handle));
     //   __gsharp_host_arrays.Record(<name>, __gsharp_handle.AddrOfPinnedObject()); }
     /// <summary>
-    /// CPU: pins the shadow of a converted <c>T[]</c> argument and records it before the converted structs are
-    /// marshaled, so that a struct field holding the same array takes this shadow (the struct's
-    /// <c>Marshal_</c> looks it up) instead of converting a second one: the kernel's writes through the field and
-    /// through the argument then reach one shadow, which the first copy back that claims the array reads.
+    /// CPU: pins the shadow of a converted <c>T[]</c> argument and records it before any struct or element is
+    /// marshaled, so that a field holding the same array (of a struct, a <c>Nullable</c> value or an element of another
+    /// array) takes this shadow (its <c>Marshal_</c> looks it up) instead of converting a second one: the kernel's
+    /// writes through the field and through the argument then reach one shadow, which the first copy back that claims
+    /// the array reads.
     /// </summary>
     public static void WriteCpuEarlyRecord(SourceWriter writer, in KernelParameterShape shape, in ArraySharingPlan sharing)
     {
