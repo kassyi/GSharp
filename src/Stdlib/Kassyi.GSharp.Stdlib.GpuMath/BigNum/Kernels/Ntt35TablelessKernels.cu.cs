@@ -5,7 +5,8 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
 using static NttPrimeArithmetic;
 
 /// <summary>
-/// Tableless shared-memory row NTT and fused middle-pass squaring kernels for the 3-prime 35-bit convolution pipeline.
+/// Tableless shared-memory row NTT and fused middle-pass squaring and multiplication kernels for the 3-prime 35-bit
+/// convolution pipeline.
 /// </summary>
 [SkipSnapshotConsistency("Tested in separate suites or WIP")]
 [ExcludeFromCodeCoverage]
@@ -479,18 +480,6 @@ public static partial class Ntt35TablelessKernels
 
             Gpu.SyncThreads();
         }
-    }
-
-    [GpuKernel]
-    public static void MultiplyNttTablelessSharedRowKernel(NttTablelessRowContext args)
-    {
-        ExecuteNttTablelessSharedRow(args);
-    }
-
-    [GpuKernel]
-    public static void MultiplyNttFusedMiddleSquareRowKernel(NttFusedMiddleSquareContext args)
-    {
-        ExecuteNttFusedMiddleSquareRow(args);
     }
 }
 
