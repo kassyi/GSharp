@@ -52,7 +52,7 @@ internal static class ResumeLocals
         var elementType = type switch
         {
             IPointerTypeSymbol pointer => pointer.PointedAtType,
-            INamedTypeSymbol { TypeArguments.Length: 1 } span when span.IsSpanOrReadOnlySpan() => span.TypeArguments[0],
+            INamedTypeSymbol span when span.IsSpanOrReadOnlySpan() => span.TypeArguments[0],
             _ => null
         };
         if (field.Initializer?.Value is not { } value)

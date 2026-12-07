@@ -98,7 +98,7 @@ internal static class SymbolExtensions
     public static bool IsSpanOrReadOnlySpan(this ITypeSymbol? type) =>
         type is INamedTypeSymbol
         {
-            IsGenericType: true,
+            Arity: 1,
             Name: TypeConstants.SpanType or TypeConstants.ReadOnlySpanType
         } named &&
         named.ContainingNamespace.IsSystemNamespace();
