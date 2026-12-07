@@ -88,6 +88,8 @@ public sealed class TupleArgumentDifferentialTests
         }
     }
 
+    // The kernel combines X and Y asymmetrically and reads X after writing it, so each element must travel in its
+    // own place both ways
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
     public void Ref_TupleWrittenByTheKernel_CallerGetsTheWrites()
@@ -97,7 +99,8 @@ public sealed class TupleArgumentDifferentialTests
             path.Preflight?.Invoke();
             (int X, int Y) p = (4, 5);
             path.Run(() => TupleArgumentDifferentialKernels.LaunchRefKernel(ref p, blockDimX: 2));
-            Assert.Equal((9, 9), p);
+            // Swapped elements give (54, -50) on the way in and (-40, 45) on the way back, a stale X gives Y = 1
+            Assert.Equal((45, -40), p);
         }
     }
 

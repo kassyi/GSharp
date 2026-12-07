@@ -128,16 +128,40 @@ async function startRun(
   shell: string,
   command: string,
 ): Promise<{ jobId: number; ended: Promise<number | null>; client: ChildProcess }> {
-  const client = fixture.track(
-    spawn(
-      process.execPath,
-      [EntryScript, "run", "--port", String(port), "--slots", "2", "--shell", shell, "--", command],
-      // No pipes: a survivor that held one would keep the client's "close" from coming
-      { stdio: "ignore", windowsHide: true, env: fixture.env },
-    ),
-  );
+  // The client's output goes to a file, not a pipe: a survivor that held a pipe would keep the client's "close" from
+  // coming. The file says why a client never queued its job.
+  const logPath = path.join(fixture.dir, `client-${process.hrtime.bigint()}.log`);
+  const log = fs.openSync(logPath, "w");
+  let client: ChildProcess;
+  try {
+    client = fixture.track(
+      spawn(
+        process.execPath,
+        [EntryScript, "run", "--port", String(port), "--slots", "2", "--shell", shell, "--", command],
+        { stdio: ["ignore", log, log], windowsHide: true, env: fixture.env },
+      ),
+    );
+  } finally {
+    fs.closeSync(log);
+  }
   const ended = new Promise<number | null>((resolve) => client.on("exit", resolve));
-  return { jobId: (await fixture.jobWith(port, command)).id, ended, client };
+  const output = (): string => `its output:\n${fs.readFileSync(logPath, "utf8")}`;
+  // A client that ends before its job is known fails at once, with its exit code and output, instead of after the wait
+  const endedFirst = ended.then((code) => {
+    throw new assert.AssertionError({
+      message: `the client of "${command}" ended with ${code} before its job was known; ${output()}`,
+    });
+  });
+  endedFirst.catch(() => undefined); // once the job is known, the client's end is the caller's to check
+  const known = fixture.jobWith(port, command).catch((error: unknown) => {
+    // The wait ran out with the client still running: what it printed says where it stands
+    throw new assert.AssertionError({
+      message: `${error instanceof Error ? error.message : String(error)}; ${output()}`,
+    });
+  });
+  known.catch(() => undefined); // the race reports it; a late failure after the client ended is not a second error
+  const job = await Promise.race([known, endedFirst]);
+  return { jobId: job.id, ended, client };
 }
 
 /** Polls until `find` gives the expected number of processes (or no more than it, for 0). */

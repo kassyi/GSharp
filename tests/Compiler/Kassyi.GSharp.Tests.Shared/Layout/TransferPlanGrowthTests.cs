@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Kassyi.GSharp.Compiler.Layout;
 using Kassyi.GSharp.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 using static Kassyi.GSharp.Tests.Shared.Layout.TypeLayoutTestHelper;
 
@@ -109,14 +110,12 @@ public class TransferPlanGrowthTests
             }
             """;
 
-        var (driver, output, diagnostics) = await Task.Run(() => GeneratorTestRunner.RunGenerator(source));
+        var (driver, _, diagnostics) = await Task.Run(() => GeneratorTestRunner.RunGenerator(source));
 
         var run = driver.GetRunResult();
         Assert.All(run.Results, static result => Assert.Null(result.Exception));
         Assert.DoesNotContain(diagnostics, static d => d.Severity == DiagnosticSeverity.Error);
-        Assert.Contains(
-            output.SyntaxTrees,
-            static tree => tree.ToString().Contains("PlainChainKernel", System.StringComparison.Ordinal));
+        AssertLauncherGenerated(run, "LaunchPlainChainKernel");
     }
 
     [Fact(Timeout = 60_000)]
@@ -135,14 +134,12 @@ public class TransferPlanGrowthTests
             }
             """;
 
-        var (driver, output, diagnostics) = await Task.Run(() => GeneratorTestRunner.RunGenerator(source));
+        var (driver, _, diagnostics) = await Task.Run(() => GeneratorTestRunner.RunGenerator(source));
 
         var run = driver.GetRunResult();
         Assert.All(run.Results, static result => Assert.Null(result.Exception));
         Assert.DoesNotContain(diagnostics, static d => d.Severity == DiagnosticSeverity.Error);
-        Assert.Contains(
-            output.SyntaxTrees,
-            static tree => tree.ToString().Contains("NullableChainKernel", System.StringComparison.Ordinal));
+        AssertLauncherGenerated(run, "LaunchNullableChainKernel");
     }
 
     // A parameter by value of a struct whose chain of two fields per level reaches the same struct 2^40 ways, with a size
@@ -168,14 +165,12 @@ public class TransferPlanGrowthTests
             }
             """;
 
-        var (driver, output, diagnostics) = await Task.Run(() => GeneratorTestRunner.RunGenerator(source));
+        var (driver, _, diagnostics) = await Task.Run(() => GeneratorTestRunner.RunGenerator(source));
 
         var run = driver.GetRunResult();
         Assert.All(run.Results, static result => Assert.Null(result.Exception));
         Assert.DoesNotContain(diagnostics, static d => d.Severity == DiagnosticSeverity.Error);
-        Assert.Contains(
-            output.SyntaxTrees,
-            static tree => tree.ToString().Contains("UnionByValueKernel", System.StringComparison.Ordinal));
+        AssertLauncherGenerated(run, "LaunchUnionByValueKernel");
     }
 
     // MemoB is reached below MemoA (through its array, where the plan stops at MemoA) and directly: the plan of the
@@ -219,15 +214,22 @@ public class TransferPlanGrowthTests
             }
             """;
 
-        var (driver, output, diagnostics) = await Task.Run(() => GeneratorTestRunner.RunGenerator(source));
+        var (driver, _, diagnostics) = await Task.Run(() => GeneratorTestRunner.RunGenerator(source));
 
         var run = driver.GetRunResult();
         Assert.All(run.Results, static result => Assert.Null(result.Exception));
         Assert.DoesNotContain(diagnostics, static d => d.Severity == DiagnosticSeverity.Error);
-        Assert.Contains(
-            output.SyntaxTrees,
-            static tree => tree.ToString().Contains("NullableByValueKernel", System.StringComparison.Ordinal));
+        AssertLauncherGenerated(run, "LaunchNullableByValueKernel");
     }
+
+    // The input tree names the kernel too, so only a method that the generator wrote shows that it handled the kernel
+    private static void AssertLauncherGenerated(GeneratorDriverRunResult run, string launcher) =>
+        Assert.Contains(
+            run.GeneratedTrees.SelectMany(static tree => tree
+                .GetRoot()
+                .DescendantNodes()
+                .OfType<MethodDeclarationSyntax>()),
+            method => method.Identifier.ValueText == launcher);
 
     private static INamedTypeSymbol GetType(Compilation compilation, string name) =>
         Assert.IsAssignableFrom<INamedTypeSymbol>(compilation.GetTypeByMetadataName(name));

@@ -33,7 +33,6 @@ import {
   wait,
 } from "./client-commands.ts";
 import { gpuSlotsProblem, loadConfig } from "./config.ts";
-import { MachineProfile } from "./machine.ts";
 import { PluginHost } from "./plugin-host.ts";
 import { remoteReset } from "./remote/control.ts";
 import { remoteSpecsFromConfig } from "./remote/spec.ts";
@@ -462,13 +461,7 @@ export async function main(argv: string[]): Promise<void> {
     } else if (options.configPath !== "") {
       options.configPath = path.resolve(options.configPath);
     }
-    const machine = new MachineProfile(undefined, undefined, loaded.config.pools);
-    if (options.slots === 0) {
-      options.slots = machine.slots;
-    }
-    if (options.memoryMb === 0) {
-      options.memoryMb = machine.memoryPoolMb;
-    }
+    // Slots and memory left at 0 are worked out by the scheduler it starts, from that scheduler's own code and config
     options.defaultTestMemoryMb = loaded.config.pools?.defaultTestMemoryMb ?? 0;
     options.remotes = remoteSpecsFromConfig(loaded.config);
     if (

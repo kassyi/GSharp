@@ -843,6 +843,21 @@ methods:
         type: IntPtr
         description: Graph to destroy.
 
+  - name: cuGraphGetNodes
+    returnType: CUresult
+    summary: Returns the nodes of a graph, or only their number.
+    returnDescription: CudaSuccess on success; otherwise, an error code.
+    parameters:
+      - name: hGraph
+        type: IntPtr
+        description: Graph to query.
+      - name: nodes
+        type: IntPtr
+        description: Array that receives the nodes, or zero to return only their number.
+      - name: numNodes
+        type: ref nuint
+        description: The length of nodes on entry; the number of nodes (or of nodes written) on return.
+
   # ---------------------------------
   # 9. Function & Device Attributes / Peer Access
   # ---------------------------------
