@@ -554,27 +554,36 @@ function checkSchedulerFiles(assert: AssertModule): void {
     "the main checkout's own client",
   );
   // The launcher starts what schedulerFiles answers, with the slots and memory the caller gave and no others
-  const launch = (slots: number, memoryMb: number): string[] => {
+  const launch = (slots: number, memoryMb: number, selected = config(main)) => {
     let started: string[] = [];
+    let startedEnv: NodeJS.ProcessEnv = {};
     const launcher = new SchedulerLauncher(
       { port: 47117, slots, memoryMb, policy: "hrrn", configPath: config(own) },
       {
         startThroughWmi: () => false,
         openLog: () => 42,
         closeLog: () => undefined,
-        schedulerFiles: () => ({ script: script(main), configPath: config(main) }),
-        spawnChild: ((_file: string, args: string[]) => {
+        schedulerFiles: () => ({ script: script(main), configPath: selected }),
+        spawnChild: ((_file: string, args: string[], options: { env: NodeJS.ProcessEnv }) => {
           started = args;
+          startedEnv = options.env;
           return { unref: () => undefined };
         }) as unknown as typeof spawn,
       },
     );
     const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-launcher-"));
     const prevStateDir = process.env[StateDirectoryVariable];
+    const prevConfig = process.env.JOB_QUEUE_CONFIG;
     process.env[StateDirectoryVariable] = stateDir;
+    process.env.JOB_QUEUE_CONFIG = config(own);
     try {
       launcher.start();
     } finally {
+      if (prevConfig === undefined) {
+        delete process.env.JOB_QUEUE_CONFIG;
+      } else {
+        process.env.JOB_QUEUE_CONFIG = prevConfig;
+      }
       if (prevStateDir === undefined) {
         delete process.env[StateDirectoryVariable];
       } else {
@@ -582,17 +591,25 @@ function checkSchedulerFiles(assert: AssertModule): void {
       }
       fs.rmSync(stateDir, { recursive: true, force: true });
     }
-    return started;
+    return { args: started, env: startedEnv };
   };
-  const given = launch(2, 1024);
+  const { args: given, env: givenEnv } = launch(2, 1024);
   assert.strictEqual(given[0], script(main), "the launcher starts the script schedulerFiles names");
   assert.strictEqual(given[given.indexOf("--config") + 1], config(main), "and passes its config");
   assert.strictEqual(given[given.indexOf("--slots") + 1], "2", "and the slots the caller gave");
   assert.strictEqual(given[given.indexOf("--memory-mb") + 1], "1024", "and the memory the caller gave");
-  const unset = launch(0, 0);
+  assert.strictEqual(givenEnv.JOB_QUEUE_CONFIG, config(own), "a selected config leaves JOB_QUEUE_CONFIG as it was");
+  const unset = launch(0, 0).args;
   assert.ok(
     !unset.includes("--slots") && !unset.includes("--memory-mb"),
     `slots and memory nobody gave are left to the scheduler: ${unset.join(" ")}`,
+  );
+  const none = launch(0, 0, "");
+  assert.ok(!none.args.includes("--config"), "no config selected: no --config");
+  assert.strictEqual(
+    none.env.JOB_QUEUE_CONFIG,
+    undefined,
+    "and no inherited JOB_QUEUE_CONFIG names the client's config",
   );
 }
 

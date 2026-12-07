@@ -241,8 +241,13 @@ export class SchedulerLauncher {
       args.push("--memory-mb", String(endpoint.memoryMb));
     }
     args.push("--state-dir", stateDirectory);
+    // A scheduler started from inside a job must not carry that job's marker: a cancel of the job would stop it
+    const env = unmarkedEnvironment();
     if (files.configPath) {
       args.push("--config", files.configPath);
+    } else {
+      // No config selected: an inherited JOB_QUEUE_CONFIG would hand this client's config to the main checkout's script
+      delete env.JOB_QUEUE_CONFIG;
     }
     if (process.platform === "win32" && this.startThroughWmi(args, stateDirectory, logPath)) {
       return;
@@ -268,8 +273,7 @@ export class SchedulerLauncher {
     try {
       const child = this.spawnChild(process.execPath, args, {
         cwd: stateDirectory,
-        // A scheduler started from inside a job must not carry that job's marker: a cancel of the job would stop it
-        env: unmarkedEnvironment(),
+        env,
         detached: true,
         stdio: ["ignore", logFd, logFd],
         windowsHide: true,
