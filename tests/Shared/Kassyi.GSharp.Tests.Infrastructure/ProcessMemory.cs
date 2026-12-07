@@ -26,6 +26,8 @@ namespace Kassyi.GSharp.Tests.Infrastructure;
 /// one. Linux keeps no high-water mark of the private memory: <see cref="ReadBytes"/> returns its current value, and the
 /// watchdog keeps the maximum of its samples (every 250 ms and at the start and end of every test), so a spike shorter
 /// than a sample can be missed.
+/// The sampler takes no sample while it runs a garbage collection (1-2 s, see
+/// <see cref="MemoryWatchdog.CollectGarbageIfNeeded"/>), so native allocations of that window are not seen on Linux.
 /// </remarks>
 public static class ProcessMemory
 {
