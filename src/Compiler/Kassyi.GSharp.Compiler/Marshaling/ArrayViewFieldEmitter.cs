@@ -39,8 +39,12 @@ internal static class ArrayViewFieldEmitter
     /// Writes the copy of the device's writes back into the view <paramref name="host"/>; nothing for a read-only view,
     /// and on the CPU nothing for elements the kernel wrote in place.
     /// </summary>
+    /// <remarks>
+    /// With <paramref name="resolves"/>, the elements' <c>Unmarshal_</c> gets the launch's arrays
+    /// (<see cref="StructMarshalingEmitter.UnmarshalTail"/>).
+    /// </remarks>
     public static void WriteUnmarshal(SourceWriter writer, ArrayFieldView view, string host, string native,
-        ITranspilerDialect dialect)
+        ITranspilerDialect dialect, bool resolves)
     {
         if (view.IsReadOnly || (!dialect.IsCuda && !view.IsConverted))
         {
@@ -56,11 +60,11 @@ internal static class ArrayViewFieldEmitter
             {
                 if (dialect.IsCuda)
                 {
-                    WriteCudaCopyBack(writer, view, native);
+                    WriteCudaCopyBack(writer, view, native, resolves);
                 }
                 else
                 {
-                    WriteCpuShadowCopyBack(writer, view, native);
+                    WriteCpuShadowCopyBack(writer, view, native, resolves);
                 }
             }
         }
@@ -166,7 +170,7 @@ internal static class ArrayViewFieldEmitter
     }
 
     // int size = ...; if (size > 0) { <copy back the span, or the shadow array and Unmarshal_ each element> }
-    private static void WriteCudaCopyBack(SourceWriter writer, ArrayFieldView view, string native)
+    private static void WriteCudaCopyBack(SourceWriter writer, ArrayFieldView view, string native, bool resolves)
     {
         WriteSize(writer, view);
         writer.AppendLine($"if ({Size} > 0)");
@@ -183,7 +187,7 @@ internal static class ArrayViewFieldEmitter
             writer.AppendLine($"for (int i = 0; i < {View}.Length; i++)");
             using (writer.Scope())
             {
-                writer.AppendLine($"{view.ElementUnmarshalMethodName}(ref {View}[i], ref tempArray[i], {StructMarshalingEmitter.LaunchArraysParameter}, hStream);");
+                writer.AppendLine($"{view.ElementUnmarshalMethodName}(ref {View}[i], ref tempArray[i], {StructMarshalingEmitter.UnmarshalTail(resolves)});");
             }
         }
     }
@@ -220,13 +224,14 @@ internal static class ArrayViewFieldEmitter
     }
 
     // <shadow>* shadow = (<shadow>*)<native>.Data; for (...) Unmarshal_<E>(ref view[i], ref shadow[i], hStream);
-    private static void WriteCpuShadowCopyBack(SourceWriter writer, ArrayFieldView view, string native)
+    private static void WriteCpuShadowCopyBack(SourceWriter writer, ArrayFieldView view, string native,
+        bool resolves)
     {
         writer.AppendLine($"{view.ElementShadowPath}* shadow = ({view.ElementShadowPath}*){native}.Data;");
         writer.AppendLine($"for (int i = 0; i < {View}.Length; i++)");
         using (writer.Scope())
         {
-            writer.AppendLine($"{view.ElementUnmarshalMethodName}(ref {View}[i], ref shadow[i], {StructMarshalingEmitter.LaunchArraysParameter}, hStream);");
+            writer.AppendLine($"{view.ElementUnmarshalMethodName}(ref {View}[i], ref shadow[i], {StructMarshalingEmitter.UnmarshalTail(resolves)});");
         }
     }
 

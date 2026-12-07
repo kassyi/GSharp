@@ -165,6 +165,12 @@ internal readonly record struct KernelHostModel
 
     public bool IsUnsafeContext { get; init; }
 
+    /// <summary>
+    /// Whether the launchers record the arrays of the launch and resolve the arrays the kernel assigns to fields and
+    /// <c>ref</c> / <c>out</c> parameters against them (<see cref="HeldArrayGate.Resolves"/>).
+    /// </summary>
+    public bool ResolvesHeldArrays { get; init; }
+
     public bool ReturnsValue => ReturnTypeName is not null;
 
     /// <summary>Whether the CUDA launcher converts the returned elements (<see cref="CudaReturn"/>).</summary>
@@ -210,6 +216,7 @@ internal readonly record struct KernelHostModel
                 ? null
                 : kernel.ReturnType.GetFullyQualifiedCsharpName(),
             IsUnsafeContext = NeedsUnsafeContext(kernel),
+            ResolvesHeldArrays = HeldArrayGate.Resolves(kernel),
             CudaReturn = ParameterTransfer.CreateForReturn(kernel.ReturnType, HostDialects.Cuda, kernel.ContainingType),
             CpuReturn = ParameterTransfer.CreateForReturn(kernel.ReturnType, HostDialects.Cpu, kernel.ContainingType),
             IsCooperative = kernel.IsCooperativeKernel(),

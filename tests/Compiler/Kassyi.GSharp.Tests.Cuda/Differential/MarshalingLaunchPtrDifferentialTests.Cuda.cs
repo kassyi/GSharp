@@ -65,7 +65,7 @@ public partial class MarshalingLaunchPtrDifferentialTests
             dAccum.CopyToHost(
                 new Span<MarshalingAliasingDifferentialKernels.AotContexts.DiffVec2Padded>(ref nativeAccum));
             MarshalingAliasingDifferentialKernels.AotContexts.Unmarshal_DiffVec2Padded(
-                ref accum, ref nativeAccum, null, hStream: IntPtr.Zero);
+                ref accum, ref nativeAccum, hStream: IntPtr.Zero);
         };
 
     // --- Launch{Kernel}Ptr passes a null array that is not optional, as the array launcher passes one: the kernel's

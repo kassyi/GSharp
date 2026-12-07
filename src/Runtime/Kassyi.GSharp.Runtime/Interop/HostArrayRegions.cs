@@ -10,18 +10,23 @@ namespace Kassyi.GSharp.Runtime.Interop;
 /// <remarks>
 /// It is also the list of the <see cref="GCHandle"/>s that the generated <c>Marshal_</c> methods pin the arrays with
 /// (their <c>allocatedPtrs</c>), which the launcher frees in its <c>finally</c> block; <c>Marshal_</c> records each array
-/// it pins (<see cref="Record"/>), and the launcher records its own array arguments while they are pinned. The entries
-/// are kept in a list: a launch holds few arrays, and a lookup runs only after the kernel assigned an array.
+/// it pins (<see cref="Record"/>), and the launcher records its own array arguments while they are pinned. Recording
+/// only appends to an array: a launch holds few arrays, the field of a pinned array is checked against its own address
+/// (<see cref="HeldArrayResolution.IsReassigned(ILaunchArrayRegions?, Array?, GSharpArrayProxy)"/>), and the lookups
+/// by array scan the entries, through an index built at the first lookup of a launch with many.
 /// </remarks>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
 {
-    private (object Array, IntPtr Data)[] _entries = [];
+    // [WHY] Up to this many entries a scan is cheaper than building an index
+    private const int ScanLimit = 8;
+
+    private Entry[] _entries = [];
     private int _count;
-    // The first address of each array, and whether it has more (a converted array held by two fields has two shadows)
-    private Dictionary<object, (IntPtr First, bool Several)>? _byArray;
+    // The first entry of each array among the first _indexed entries, built only when a lookup meets many entries
+    private Dictionary<object, int>? _firstEntry;
+    private int _indexed;
     private string? _unresolvedField;
-    private HashSet<object>? _claimed;
 
     /// <summary>
     /// Records that the kernel sees the first element of <paramref name="array"/> at <paramref name="data"/>; a
@@ -41,10 +46,7 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
             Array.Resize(ref _entries, Math.Max(4, _count * 2));
         }
 
-        _entries[_count++] = (array, data);
-        _byArray ??= new Dictionary<object, (IntPtr, bool)>(ReferenceEqualityComparer.Instance);
-        ref var known = ref CollectionsMarshal.GetValueRefOrAddDefault(_byArray, array, out var exists);
-        known = exists ? (known.First, known.First != data || known.Several) : (data, false);
+        _entries[_count++] = new Entry(array, data);
     }
 
     /// <summary>
@@ -53,23 +55,44 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
     /// fields the first walk already assigned.
     /// </summary>
     /// <param name="array">The host array, compared by reference.</param>
-    /// <returns><see langword="true"/> for the first claim of the array; otherwise <see langword="false"/>.</returns>
-    public bool TryClaimCopyBack(object array) =>
-        (_claimed ??= new HashSet<object>(ReferenceEqualityComparer.Instance)).Add(array);
+    /// <returns>
+    /// <see langword="true"/> for the first claim of a recorded array, and for an array that is not recorded; otherwise
+    /// <see langword="false"/>.
+    /// </returns>
+    public bool TryClaimCopyBack(object array)
+    {
+        var first = FindFirst(array);
+        if (first < 0)
+        {
+            return true;
+        }
+
+        ref var entry = ref _entries[first];
+        if (entry.Claimed)
+        {
+            return false;
+        }
+
+        entry.Claimed = true;
+        return true;
+    }
 
     /// <inheritdoc />
     public bool TryGetData(object array, IntPtr preferred, out IntPtr data)
     {
-        if (_byArray is null || !_byArray.TryGetValue(array, out var known))
+        var first = FindFirst(array);
+        if (first < 0)
         {
             data = IntPtr.Zero;
             return false;
         }
 
-        data = known.First;
-        if (known.Several && data != preferred)
+        // [WHY] A converted array that two holders pinned separately has two shadows; the one the kernel saw through
+        // this holder is preferred
+        data = _entries[first].Data;
+        if (data != preferred && preferred != IntPtr.Zero)
         {
-            for (var i = 0; i < _count; i++)
+            for (var i = first + 1; i < _count; i++)
             {
                 if (ReferenceEquals(_entries[i].Array, array) && _entries[i].Data == preferred)
                 {
@@ -80,6 +103,31 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
         }
 
         return true;
+    }
+
+    // The index of the first entry of array, or -1
+    private int FindFirst(object array)
+    {
+        if (_count <= ScanLimit)
+        {
+            for (var i = 0; i < _count; i++)
+            {
+                if (ReferenceEquals(_entries[i].Array, array))
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        _firstEntry ??= new Dictionary<object, int>(_count, ReferenceEqualityComparer.Instance);
+        for (; _indexed < _count; _indexed++)
+        {
+            _firstEntry.TryAdd(_entries[_indexed].Array, _indexed);
+        }
+
+        return _firstEntry.TryGetValue(array, out var first) ? first : -1;
     }
 
     /// <inheritdoc />
@@ -111,5 +159,12 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
         {
             throw ArrayReferenceMatch.FieldNotAnArgument(kernel, field);
         }
+    }
+
+    private struct Entry(object array, IntPtr data)
+    {
+        public readonly object Array = array;
+        public readonly IntPtr Data = data;
+        public bool Claimed;
     }
 }

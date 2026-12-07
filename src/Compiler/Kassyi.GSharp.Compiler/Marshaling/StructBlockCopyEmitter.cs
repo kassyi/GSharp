@@ -58,8 +58,9 @@ internal static class StructBlockCopyEmitter
     // is the whole struct, so it is copied by its own address (Unsafe.Copy infers its type from host). An inline array
     // whose element lays out differently on the device, or holds arrays, is copied element by element instead
     // (host[k] is the element, whatever the field's accessibility).
+    // <resolves> is the overload of Marshal_ / Unmarshal_ being written (StructMarshalingEmitter.RenderStructs)
     internal static void WriteBlockCopy(SourceWriter writer, StructAbiMember member, bool toNative,
-        ITranspilerDialect dialect)
+        ITranspilerDialect dialect, bool resolves)
     {
         var name = member.Name.ToCSharpIdentifier();
         switch (member.Kind)
@@ -70,7 +71,7 @@ internal static class StructBlockCopyEmitter
                 {
                     if (NeedsElementCopy(member.Type, dialect))
                     {
-                        WriteInlineArrayElementCopy(writer, member, toNative, dialect);
+                        WriteInlineArrayElementCopy(writer, member, toNative, dialect, resolves);
                     }
                     else
                     {
@@ -128,7 +129,7 @@ internal static class StructBlockCopyEmitter
 
     // for (int k = 0; k < <N>; k++) { <copy host[k] and ((<element shadow>*)pField)[k]> }
     internal static void WriteInlineArrayElementCopy(SourceWriter writer, StructAbiMember member, bool toNative,
-        ITranspilerDialect dialect)
+        ITranspilerDialect dialect, bool resolves)
     {
         writer.AppendLine($"for (int k = 0; k < {member.ElementCount}; k++)");
         using (writer.Scope())
@@ -139,13 +140,13 @@ internal static class StructBlockCopyEmitter
                 if (toNative)
                 {
                     StructMarshalMethodEmitter.WriteMarshalArrayLikeMember(
-                        writer, "host[k]", NativeElement, member.Type, dialect);
+                        writer, "host[k]", NativeElement, member.Type, dialect, resolves);
                 }
                 else
                 {
                     StructUnmarshalMethodEmitter.WriteUnmarshalArrayLikeMember(
                         writer, "host[k]", NativeElement, member.Type, dialect,
-                        StructUnmarshalMethodEmitter.FieldLabel(member));
+                        StructUnmarshalMethodEmitter.FieldLabel(member), resolves);
                 }
 
                 return;
@@ -160,7 +161,7 @@ internal static class StructBlockCopyEmitter
             else
             {
                 writer.AppendUnmarshalMethodName(member.Type);
-                writer.AppendLine($"(ref host[k], ref (({shadow}*)pField)[k], {StructMarshalingEmitter.LaunchArraysParameter}, hStream);");
+                writer.AppendLine($"(ref host[k], ref (({shadow}*)pField)[k], {StructMarshalingEmitter.UnmarshalTail(resolves)});");
             }
         }
     }

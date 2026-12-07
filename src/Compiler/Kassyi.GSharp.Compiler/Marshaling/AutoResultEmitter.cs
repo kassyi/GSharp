@@ -244,7 +244,7 @@ internal static class AutoResultEmitter
     }
 
     // for (int __gsharp_auto_result_index = 0; ...; __gsharp_auto_result_index++)
-    // { Unmarshal_<E>(ref __gsharp_auto_result[i], ref __gsharp_auto_result_native[i], null, hStream); }
+    // { Unmarshal_<E>(ref __gsharp_auto_result[i], ref __gsharp_auto_result_native[i], hStream); }
     private static void WriteUnmarshalLoop(SourceWriter writer, in ParameterTransfer transfer)
     {
         const string Index = GSharpInternalNames.ReturnValue.BufferIndex;
@@ -252,7 +252,7 @@ internal static class AutoResultEmitter
         using (writer.Scope())
         {
             writer.AppendLine(
-                $"{transfer.ConvertedElementUnmarshalMethodName}(ref {Buffer}[{Index}], ref {Native}[{Index}], null, hStream);");
+                $"{transfer.ConvertedElementUnmarshalMethodName}(ref {Buffer}[{Index}], ref {Native}[{Index}], hStream);");
         }
     }
 

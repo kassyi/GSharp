@@ -67,10 +67,11 @@ internal static class ConvertedArrayEmitter
         }
     }
 
-    // for (...) { Unmarshal_<E>(ref __gsharp_host_<ord>[__gsharp_index_<ord>], ref __gsharp_native_<ord>[__gsharp_index_<ord>], <launch arrays>, hStream); },
-    // through the spans of WriteShadowAndHostSpans; <launch arrays> is the launcher's ILaunchArrayRegions, or null
+    // for (...) { Unmarshal_<E>(ref __gsharp_host_<ord>[__gsharp_index_<ord>], ref __gsharp_native_<ord>[__gsharp_index_<ord>], [<launch arrays>, ]hStream); },
+    // through the spans of WriteShadowAndHostSpans; <launch arrays> is the launcher's ILaunchArrayRegions, or the text
+    // null, for the overload that resolves the arrays the kernel assigned; none (null) for the other one
     internal static void WriteElementUnmarshalLoop(SourceWriter writer, in KernelParameterShape shape,
-        in ParameterTransfer transfer, string launchArrays)
+        in ParameterTransfer transfer, string? launchArrays)
     {
         var index = KernelHostNames.GetLocal(LauncherLocal.ElementIndex, shape);
         var host = KernelHostNames.GetLocal(LauncherLocal.HostSpan, shape);
@@ -80,7 +81,7 @@ internal static class ConvertedArrayEmitter
         {
             writer.AppendLine(
                 $"{transfer.ConvertedElementUnmarshalMethodName}(ref {host}[{index}], " +
-                $"ref {native}[{index}], {launchArrays}, hStream);");
+                $"ref {native}[{index}], {HeldArrayWriteBack.UnmarshalTail(launchArrays)});");
         }
     }
 

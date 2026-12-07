@@ -11,6 +11,12 @@ internal static class StructMarshalingEmitter
     // The Unmarshal_ parameter that holds the arrays of the launch (ILaunchArrayRegions), from which an array field the
     // kernel assigned is resolved (HeldArrayResolution)
     internal const string LaunchArraysParameter = "launchArrays";
+
+    /// <summary>
+    /// The arguments after <c>native</c> of a nested <c>Unmarshal_</c> call: <c>launchArrays, hStream</c> in the
+    /// overload that resolves the arrays a kernel assigned (<see cref="HeldArrayGate"/>), <c>hStream</c> in the other.
+    /// </summary>
+    internal static string UnmarshalTail(bool resolves) => resolves ? $"{LaunchArraysParameter}, hStream" : "hStream";
     internal const string MirroredHostParameter = "hostValue";
 
     /// <summary>Emits the rendered structs of a kernel class (<see cref="RenderStructs"/>).</summary>
@@ -50,32 +56,48 @@ internal static class StructMarshalingEmitter
 
         var sources = ImmutableArray.CreateBuilder<StructHostSource>(structTypes.Length);
         var launcherAssembly = kernel.ContainingAssembly;
+        var resolves = HeldArrayGate.Resolves(kernel);
         foreach (var s in structTypes)
         {
+            var hasCpu = cpuStructs.Contains(s);
             sources.Add(new StructHostSource(
                 AotHostNames.GetAotStructPath(s),
-                RenderStructForDialect(s, HostDialects.Cuda, launcherAssembly),
-                cpuStructs.Contains(s) ? RenderStructForDialect(s, HostDialects.Cpu, launcherAssembly) : string.Empty,
-                GeneratedMemberAccessibility.OfShadowed(s).ChooseIn(kernel.ContainingType)));
+                RenderStructForDialect(s, HostDialects.Cuda, launcherAssembly, resolves),
+                hasCpu ? RenderStructForDialect(s, HostDialects.Cpu, launcherAssembly, resolves) : string.Empty,
+                GeneratedMemberAccessibility.OfShadowed(s).ChooseIn(kernel.ContainingType),
+                resolves,
+                resolves && hasCpu));
         }
 
         return sources.MoveToImmutable().AsEquatableArray();
     }
 
+    // [WHY] The overloads that resolve the arrays a kernel assigned come after the others, which every launch whose
+    // kernel cannot show such an assignment to its caller calls as before (HeldArrayGate)
     private static string RenderStructForDialect(INamedTypeSymbol s, ITranspilerDialect dialect,
-        IAssemblySymbol launcherAssembly)
+        IAssemblySymbol launcherAssembly, bool resolves)
     {
         if (HostShadowStructs.TryGetNullableValue(s, out _))
         {
-            return NullableShadowEmitter.Render(NullableShadowPlan.Create(s, dialect), dialect);
+            return NullableShadowEmitter.Render(NullableShadowPlan.Create(s, dialect), dialect, resolves);
         }
 
         var structLayout = TypeLayoutCalculator.GetStructLayout(s, dialect);
         using var writer = new SourceWriter();
         NativeStructEmitter.WriteNativeStructDeclaration(writer, s, structLayout, dialect, launcherAssembly);
-        StructMarshalMethodEmitter.WriteMarshalMethod(writer, s, structLayout, dialect, launcherAssembly);
-        StructUnmarshalMethodEmitter.WriteUnmarshalMethod(writer, s, structLayout, dialect, launcherAssembly);
-        StructUnmarshalMethodEmitter.WriteUnmarshalArraysMethod(writer, s, structLayout, dialect, launcherAssembly);
+        StructMarshalMethodEmitter.WriteMarshalMethod(writer, s, structLayout, dialect, launcherAssembly, resolves);
+        StructUnmarshalMethodEmitter.WriteUnmarshalMethod(writer, s, structLayout, dialect, launcherAssembly,
+            resolves: false);
+        StructUnmarshalMethodEmitter.WriteUnmarshalArraysMethod(writer, s, structLayout, dialect, launcherAssembly,
+            resolves: false);
+        if (resolves)
+        {
+            StructUnmarshalMethodEmitter.WriteUnmarshalMethod(writer, s, structLayout, dialect, launcherAssembly,
+                resolves: true);
+            StructUnmarshalMethodEmitter.WriteUnmarshalArraysMethod(writer, s, structLayout, dialect, launcherAssembly,
+                resolves: true);
+        }
+
         StructArrayHelperEmitter.WriteAliasHeldArraysMethod(writer, s, structLayout, dialect, launcherAssembly);
         if (!dialect.IsCuda)
         {

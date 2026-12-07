@@ -324,6 +324,30 @@ public static partial class StructHeldArrayDifferentialKernels
         o[0] = read[0];
     }
 
+    /// <summary>
+    /// Assigns an array that <paramref name="other"/> holds to the field of a struct passed by value, beside a
+    /// <c>ref</c> struct that makes the launch resolve held arrays, and writes through the field.
+    /// </summary>
+    [GpuKernel]
+    public static void AssignByValueFieldBesideRefKernel(HeldArrayPair pair, ref HeldArrayPair other, int[] o)
+    {
+        pair.Items = other.Other;
+        pair.Items[0] = 7;
+        o[0] = pair.Items.Length;
+    }
+
+    /// <summary>
+    /// Assigns <paramref name="other"/> to the field of converted elements of a struct passed by value and writes an
+    /// element through it.
+    /// </summary>
+    [GpuKernel]
+    public static void ReplaceBagItemsByValueKernel(HeldBag bag, HeldLeaf[] other, int[] o)
+    {
+        bag.Items = other;
+        bag.Items[0].Tag = 5;
+        o[0] = bag.Items.Length;
+    }
+
     /// <summary>Assigns <paramref name="value"/> to <paramref name="target"/>.</summary>
     [GpuDeviceFunction]
     private static void Store(ref int[] target, int[] value)

@@ -112,11 +112,14 @@ internal static class ArrayReferenceWriteBack
         var parameters = kernel.Parameters;
         var shape = parameters[ordinal];
         // The pointer launchers take the struct as the caller's native value or device pointer: no field to compare
-        foreach (var alias in fieldSlot is null ? default : shape.StructFieldAliases)
+        if (fieldSlot is not null)
         {
-            var holder = parameters[alias.StructOrdinal];
-            writer.Append(
-                $"{HostTypeNames.Unsafe}.AreSame(ref {shape.Identifier}, ref {holder.Identifier}.{alias.Path}) ? {fieldSlot(holder, alias.Path)} : ");
+            foreach (var alias in shape.StructFieldAliases)
+            {
+                var holder = parameters[alias.StructOrdinal];
+                writer.Append(
+                    $"{HostTypeNames.Unsafe}.AreSame(ref {shape.Identifier}, ref {holder.Identifier}.{alias.Path}) ? {fieldSlot(holder, alias.Path)} : ");
+            }
         }
 
         for (var i = 0; i < ordinal; i++)
@@ -124,8 +127,9 @@ internal static class ArrayReferenceWriteBack
             var earlier = parameters[i];
             if (earlier.IsArrayReference && MayBeSameVariable(earlier, shape))
             {
-                // [WHY] The slot the earlier parameter chose (a struct's field, or a slot before it), not its own one
-                var earlierSlot = SharesSlot(kernel, i)
+                // [WHY] The slot the earlier parameter chose (a struct's field, or a slot before it), not its own one;
+                // without a field it chose the same slot as this comparison chain does
+                var earlierSlot = SharesSlot(kernel, i) && HasStructFieldAliases(kernel)
                     ? KernelHostNames.GetLocal(LauncherLocal.SharedReferenceSlot, earlier)
                     : slot(earlier);
                 writer.Append(
@@ -135,6 +139,11 @@ internal static class ArrayReferenceWriteBack
 
         writer.Append(slot(shape));
     }
+
+    private static bool HasStructFieldAliases(in KernelHostModel kernel) =>
+        kernel.Parameters
+            .AsStackEnumerable()
+            .Any(static shape => shape.StructFieldAliases.Length > 0);
 
     // <type> __gsharp_before_<n> = <name>;   for each slot parameter that may be a field of a struct argument
     /// <summary>

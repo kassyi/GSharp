@@ -723,4 +723,51 @@ public sealed class StructHeldArrayDifferentialTests
             Assert.True(ReferenceEquals(other, holder.Items), $"{path.Name}: holder.Items is not other");
         }
     }
+
+    // The struct by value is the kernel's copy: C# discards what the kernel assigns to its field, while the write
+    // through it reaches the array it assigned (the launch resolves held arrays for the ref struct beside it)
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignByValueFieldBesideRef_StructPassedByValue_CallerKeepsItsFieldAndTheWriteReachesTheOther()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] former = [1, 1, 1];
+            var pair = new HeldArrayPair { Items = former, Other = [2] };
+            int[] target = [3, 3];
+            var other = new HeldArrayPair { Items = [4], Other = target };
+            var o = new int[1];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignByValueFieldBesideRefKernel(pair,
+                ref other, o, blockDimX: 1));
+            Assert.True(ReferenceEquals(former, pair.Items), $"{path.Name}: the caller's pair.Items changed");
+            Assert.Equal([1, 1, 1], former);
+            Assert.True(ReferenceEquals(target, other.Other), $"{path.Name}: other.Other changed");
+            Assert.Equal([7, 3], target);
+            Assert.Equal(2, o[0]);
+        }
+    }
+
+    // Converted elements: the former array keeps its elements, which go back from its own shadow, and the write
+    // through the field reaches the array the kernel assigned
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReplaceBagItemsByValue_ShorterArrayAssigned_FormerElementsKeepTheirValues()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            HeldLeaf[] former = [new() { Tag = 1, Extra = [10] }, new() { Tag = 2, Extra = [20] }];
+            var bag = new HeldBag { Items = former };
+            HeldLeaf[] other = [new() { Tag = 3, Extra = [30] }];
+            var o = new int[1];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchReplaceBagItemsByValueKernel(bag, other, o,
+                blockDimX: 1));
+            Assert.True(ReferenceEquals(former, bag.Items), $"{path.Name}: the caller's bag.Items changed");
+            Assert.True(former[0].Tag == 1 && former[1].Tag == 2,
+                $"{path.Name}: former tags are {former[0].Tag}, {former[1].Tag}");
+            Assert.True(other[0].Tag == 5, $"{path.Name}: other[0].Tag is {other[0].Tag}");
+            Assert.Equal(1, o[0]);
+        }
+    }
 }

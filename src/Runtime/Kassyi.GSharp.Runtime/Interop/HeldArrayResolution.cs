@@ -62,8 +62,29 @@ public static class HeldArrayResolution
     /// <param name="array">The array the field held before the launch.</param>
     /// <param name="native">The array the kernel left in the field.</param>
     /// <returns><see langword="true"/> when the address or the length differs from the one the launch passed.</returns>
+    /// <remarks>
+    /// On the CPU, an array the kernel reads in place is pinned until the launch ends, so a field that still holds it
+    /// shows the array's own address, which is compared without a lookup.
+    /// </remarks>
     public static bool IsReassigned(ILaunchArrayRegions? regions, Array? array, GSharpArrayProxy native) =>
-        native.Data != DataBefore(regions, array, native) || native.Length != (array?.Length ?? 0);
+        !(regions is HostArrayRegions && array is not null && native.Length == array.Length &&
+          native.Data == DataAddress(array)) &&
+        IsReassigned(DataBefore(regions, array, native), array, native);
+
+    /// <summary>
+    /// Whether the field that held <paramref name="array"/> at <paramref name="before"/> (<see cref="DataBefore"/>)
+    /// holds another array afterwards.
+    /// </summary>
+    /// <param name="before">The address the kernel saw for the array before it ran.</param>
+    /// <param name="array">The array the field held before the launch.</param>
+    /// <param name="native">The array the kernel left in the field.</param>
+    /// <returns><see langword="true"/> when the address or the length differs from the one the launch passed.</returns>
+    public static bool IsReassigned(IntPtr before, Array? array, GSharpArrayProxy native) =>
+        native.Data != before || native.Length != (array?.Length ?? 0);
+
+    // The address of the first element of a pinned array, the one Marshal_ passes for an array read in place
+    private static unsafe IntPtr DataAddress(Array array) =>
+        (IntPtr)System.Runtime.CompilerServices.Unsafe.AsPointer(ref MemoryMarshal.GetArrayDataReference(array));
 
     /// <summary>
     /// Gets the C# array that the kernel assigned to a <c>T[]</c> field: <see langword="null"/>, or the array of the
