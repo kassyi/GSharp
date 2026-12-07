@@ -58,6 +58,46 @@ public sealed class ArrayReferenceLaunchTests
         Assert.Same(original, dst);
     }
 
+    // [WHY] The launcher of a kernel that returns a value allocates one result element per thread; on a capturing
+    // stream it rejects the launch before that allocation, so a grid whose thread count does not fit the result array
+    // still gets the capture rejection
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void PickAndCount_StreamBeingCapturedWithAGridTooLargeForTheResult_RejectsTheCapture()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        using var stream = new CudaStream();
+        int[] src = [1, 2, 3];
+        int[] dst = [9];
+        var original = dst;
+
+        // 4194304 * 1024 = 2^32 threads: the dimensions pass the launch check, the result length does not fit a uint
+        var (thrown, nodes) = CaptureAndCountNodes(stream, () =>
+            ArrayReferenceLaunchKernels.LaunchPickAndCountKernel(src, out dst, gridDimX: 4194304, blockDimX: 1024,
+                hStream: stream.Handle));
+
+        var error = Assert.IsType<InvalidOperationException>(thrown);
+        Assert.Contains("'ArrayReferenceLaunchKernels.PickAndCountKernel'", error.Message);
+        Assert.Contains("captured into a CUDA Graph", error.Message);
+        Assert.Equal(0u, nodes);
+        Assert.Same(original, dst);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void PickAndCount_HealthyLaunch_ReturnsOneValuePerThreadAndHandsBackTheArray()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        int[] src = [1, 2, 3];
+        int[] dst = [9];
+
+        var counts = ArrayReferenceLaunchKernels.LaunchPickAndCountKernel(src, out dst, gridDimX: 2, blockDimX: 32);
+
+        Assert.Equal(Enumerable.Repeat(1, 64), counts);
+        Assert.Same(src, dst);
+    }
+
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void PickAfterGridSyncPtr_StreamBeingCaptured_LeavesTheGraphAndTheProxyAlone()
@@ -155,96 +195,87 @@ public sealed class ArrayReferenceLaunchTests
     // a healthy launch throw
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
-    public Task AssignThenFail_WordLeftByFailedLaunchOfTheSameEpoch_HealthyLaunchHandsBackTheArray()
+    public void AssignThenFail_WordLeftByFailedLaunchOfTheSameEpoch_HealthyLaunchHandsBackTheArray()
     {
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
-        return Task.Run(() =>
+        using var held = LaunchErrorRecords.HoldEveryRecordForTest();
+        var epochs = new List<uint>();
+        using var read = LaunchErrorRecords.BeforeSharedRecordReadForTest(epochs.Add);
+        int[] dst = [5, 6];
+        var original = dst;
+        // The counter passes 2^31 - 1, as when it wraps around: both launches take the epoch 0x80000000
+        using (LaunchErrorRecords.SharedEpochsAfterForTest(int.MaxValue))
         {
-            using var held = LaunchErrorRecords.HoldEveryRecordForTest();
-            var epochs = new List<uint>();
-            using var read = LaunchErrorRecords.BeforeSharedRecordReadForTest(epochs.Add);
-            int[] dst = [5, 6];
-            var original = dst;
-            // The counter passes 2^31 - 1, as when it wraps around: both launches take the epoch 0x80000000
-            using (LaunchErrorRecords.SharedEpochsAfterForTest(int.MaxValue))
-            {
-                Assert.Throws<SwitchExpressionException>(() => ArrayReferenceLaunchKernels.LaunchAssignThenFailKernel(
-                    FailingKeys(), [1, 2, 3, 4], ref dst, new int[BlockSize], blockDimX: BlockSize));
-            }
+            Assert.Throws<SwitchExpressionException>(() => ArrayReferenceLaunchKernels.LaunchAssignThenFailKernel(
+                FailingKeys(), [1, 2, 3, 4], ref dst, new int[BlockSize], blockDimX: BlockSize));
+        }
 
-            Assert.Same(original, dst);
-            int[] src = [7, 8, 9];
-            using (LaunchErrorRecords.SharedEpochsAfterForTest(int.MaxValue))
-            {
-                ArrayReferenceLaunchKernels.LaunchAssignThenFailKernel(new int[BlockSize], src, ref dst,
-                    new int[BlockSize], blockDimX: BlockSize);
-            }
+        Assert.Same(original, dst);
+        int[] src = [7, 8, 9];
+        using (LaunchErrorRecords.SharedEpochsAfterForTest(int.MaxValue))
+        {
+            ArrayReferenceLaunchKernels.LaunchAssignThenFailKernel(new int[BlockSize], src, ref dst,
+                new int[BlockSize], blockDimX: BlockSize);
+        }
 
-            Assert.Equal([0x80000000u, 0x80000000u], epochs);
-            Assert.Same(src, dst);
-        }).WaitAsync(TimeSpan.FromSeconds(60));
+        Assert.Equal([0x80000000u, 0x80000000u], epochs);
+        Assert.Same(src, dst);
     }
 
     // [WHY] The launcher reads the abort word of its own launch, so it throws only the record of its own epoch: the
     // error that another launch of the shared range left stays for that launch's synchronization
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
-    public Task AssignThenFail_SharedRecordHoldsAnotherLaunchsError_HealthyLaunchLeavesIt()
+    public void AssignThenFail_SharedRecordHoldsAnotherLaunchsError_HealthyLaunchLeavesIt()
     {
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
         Skip.If(DiffPaths.IsCudaCheckedBuild, "The checked build's Ptr launcher reads its own record.");
-        return Task.Run(() =>
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        using var stream = new CudaStream();
+        using var other = new GpuBuffer<int>(BlockSize);
+        int[] dst = [5, 6];
+        int[] src = [7, 8, 9];
+        using (LaunchErrorRecords.HoldEveryRecordForTest())
         {
-            using var scope = new GpuKernelLoader.CudaContextScope();
-            using var stream = new CudaStream();
-            using var other = new GpuBuffer<int>(BlockSize);
-            int[] dst = [5, 6];
-            int[] src = [7, 8, 9];
-            using (LaunchErrorRecords.HoldEveryRecordForTest())
-            {
-                // A Ptr launch of the release build leaves its record to a later synchronization
-                LaunchEpochKernels.LaunchFillUnlessFailKernelPtr(1, other.ToProxy(), blockDimX: BlockSize,
-                    hStream: stream.Handle);
-                CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream.Handle));
-                ArrayReferenceLaunchKernels.LaunchAssignThenFailKernel(new int[BlockSize], src, ref dst,
-                    new int[BlockSize], blockDimX: BlockSize);
-            }
+            // A Ptr launch of the release build leaves its record to a later synchronization
+            LaunchEpochKernels.LaunchFillUnlessFailKernelPtr(1, other.ToProxy(), blockDimX: BlockSize,
+                hStream: stream.Handle);
+            CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream.Handle));
+            ArrayReferenceLaunchKernels.LaunchAssignThenFailKernel(new int[BlockSize], src, ref dst,
+                new int[BlockSize], blockDimX: BlockSize);
+        }
 
-            Assert.Same(src, dst);
-            Assert.True(DeviceErrorSlot.TryConsumeSlot(out var left), "the other launch's error was taken");
-            Assert.Equal((uint)GSharpErrorCode.SwitchExpression, left.Code & GSharpErrorMapper.ErrorCodeMask);
-            Assert.Equal(1u, left.ThreadLinear & 0x3FFu);
-        }).WaitAsync(TimeSpan.FromSeconds(60));
+        Assert.Same(src, dst);
+        Assert.True(DeviceErrorSlot.TryConsumeSlot(out var left), "the other launch's error was taken");
+        Assert.Equal((uint)GSharpErrorCode.SwitchExpression, left.Code & GSharpErrorMapper.ErrorCodeMask);
+        Assert.Equal(1u, left.ThreadLinear & 0x3FFu);
     }
 
     // [WHY] A test scope restores what it replaced, so that an inner scope leaves the outer one's counter where it was
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
-    public Task SharedEpochs_NestedScope_OuterCounterContinuesAfterTheInnerOne()
+    public void SharedEpochs_NestedScope_OuterCounterContinuesAfterTheInnerOne()
     {
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
-        return Task.Run(() =>
+        var epochs = new List<uint>();
+        using var held = LaunchErrorRecords.HoldEveryRecordForTest();
+        using var read = LaunchErrorRecords.BeforeSharedRecordReadForTest(epochs.Add);
+        int[] dst = [5, 6];
+        void Launch() => ArrayReferenceLaunchKernels.LaunchAssignThenFailKernel(new int[BlockSize], [7, 8], ref dst,
+            new int[BlockSize], blockDimX: BlockSize);
+
+        using (LaunchErrorRecords.SharedEpochsAfterForTest(0x7FFFF000u))
         {
-            var epochs = new List<uint>();
-            using var held = LaunchErrorRecords.HoldEveryRecordForTest();
-            using var read = LaunchErrorRecords.BeforeSharedRecordReadForTest(epochs.Add);
-            int[] dst = [5, 6];
-            void Launch() => ArrayReferenceLaunchKernels.LaunchAssignThenFailKernel(new int[BlockSize], [7, 8], ref dst,
-                new int[BlockSize], blockDimX: BlockSize);
-
-            using (LaunchErrorRecords.SharedEpochsAfterForTest(0x7FFFF000u))
+            Launch();
+            using (LaunchErrorRecords.SharedEpochsAfterForTest(0x7FFFE000u))
             {
-                Launch();
-                using (LaunchErrorRecords.SharedEpochsAfterForTest(0x7FFFE000u))
-                {
-                    Launch();
-                }
-
                 Launch();
             }
 
-            Assert.Equal([0xFFFFF001u, 0xFFFFE001u, 0xFFFFF002u], epochs);
-        }).WaitAsync(TimeSpan.FromSeconds(60));
+            Launch();
+        }
+
+        Assert.Equal([0xFFFFF001u, 0xFFFFE001u, 0xFFFFF002u], epochs);
     }
 
     // The threads of the first warp fail, the others pass
@@ -268,6 +299,7 @@ public sealed class ArrayReferenceLaunchTests
         Assert.Contains(AssignThenFailSwitchSite, recorded.Message);
         var error = Assert.IsType<InvalidOperationException>(thrown);
         Assert.Equal(LaunchErrorRecords.FailedLaunchRecordTakenMessage(AssignThenFailName), error.Message);
+        Assert.Contains("'ArrayReferenceLaunchKernels.AssignThenFailKernel'", error.Message);
     }
 
     // Runs launch with every record held, so that it records into the shared record, and consumes that record as the

@@ -53,9 +53,18 @@ internal static class CudaHostLaunchEmitter
             }
 
             LaunchLimitEmitter.WriteCudaCheck(writer, kernel.Host);
-            AutoResultEmitter.WriteAllocation(writer, kernel.Host);
+            // [WHY] The capture check of a slot launcher comes before the auto result too, so that a rejected launch
+            // allocates nothing and reports the capture rather than a result length that does not fit; the C# branch
+            // then allocates its own, without CUDA
+            var resultAfterCaptureCheck = hasSlots && kernel.Host.ReturnsValue;
+            if (!resultAfterCaptureCheck)
+            {
+                AutoResultEmitter.WriteAllocation(writer, kernel.Host);
+            }
+
             CSharpExecutionEmitter.WriteBranch(writer,
-                CSharpExecutionPlan.CreateForCuda(kernel.Host, isDevicePtr, targetLimits));
+                CSharpExecutionPlan.CreateForCuda(kernel.Host, isDevicePtr, targetLimits),
+                allocatesResult: resultAfterCaptureCheck);
 
             writer.AppendLine(
                 $"using ({HostTypeNames.CudaContextScope} {GSharpInternalNames.Launcher.CudaContextScope} = new())");
@@ -65,6 +74,11 @@ internal static class CudaHostLaunchEmitter
                 // were, so the check comes before the epoch (whose abort word a kernel node of the capture would clear),
                 // before any allocation or copy, and before the out parameters are cleared
                 ArrayReferenceWriteBack.WriteCudaCaptureCheck(writer, kernel.Host);
+                if (resultAfterCaptureCheck)
+                {
+                    AutoResultEmitter.WriteAllocation(writer, kernel.Host);
+                }
+
                 if (!isDevicePtr && hasSlots)
                 {
                     WrapperEmitter.WriteOutParametersCleared(writer, kernel.Host, aliases);
@@ -88,9 +102,17 @@ internal static class CudaHostLaunchEmitter
                 {
                     KernelLaunchEmitter.WriteCleanup(writer, kernel.Host, sharing, isDevicePtr, readsOwnRecord);
                 }
+
+                if (resultAfterCaptureCheck)
+                {
+                    AutoResultEmitter.WriteReturn(writer, kernel.Host);
+                }
             }
 
-            AutoResultEmitter.WriteReturn(writer, kernel.Host);
+            if (!resultAfterCaptureCheck)
+            {
+                AutoResultEmitter.WriteReturn(writer, kernel.Host);
+            }
         }
     }
 

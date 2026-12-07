@@ -36,9 +36,16 @@ internal static class AutoResultEmitter
     /// Emits the host array of the auto result, one element per thread of the launch, after the launch check
     /// (<see cref="LaunchLimitEmitter"/>) has rejected a zero dimension.
     /// </summary>
-    internal static void WriteAllocation(SourceWriter writer, in KernelHostModel kernel)
+    internal static void WriteAllocation(SourceWriter writer, in KernelHostModel kernel) =>
+        WriteAllocation(writer, kernel.ReturnTypeName);
+
+    /// <summary>
+    /// Emits the host array of the auto result of a kernel that returns <paramref name="returnTypeName"/>; nothing for
+    /// <see langword="null"/>.
+    /// </summary>
+    internal static void WriteAllocation(SourceWriter writer, string? returnTypeName)
     {
-        if (kernel.ReturnTypeName is not { } returnType)
+        if (returnTypeName is not { } returnType)
         {
             return;
         }

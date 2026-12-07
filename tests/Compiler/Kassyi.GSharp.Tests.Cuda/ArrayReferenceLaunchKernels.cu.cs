@@ -34,4 +34,12 @@ public static partial class ArrayReferenceLaunchKernels
         result[tid] = value;
     }
 #pragma warning restore CS8509
+
+    // Assigns src to dst and returns one value per thread, which the launcher collects into an array of its own
+    [GpuKernel]
+    public static int PickAndCountKernel(int[] src, out int[] dst)
+    {
+        dst = src;
+        return 1;
+    }
 }
