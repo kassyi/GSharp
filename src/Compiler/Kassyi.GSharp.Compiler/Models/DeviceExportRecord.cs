@@ -149,28 +149,11 @@ internal readonly record struct DeviceExportRecord(
 
         return new DialectText(
             References: UnionOrdered(Cpp.References, CppStack.References),
-            Signature: JoinOnNewLine(Cpp.Signature, CppStack.Signature),
-            Body: JoinOnNewLine(Cpp.Body, CppStack.Body),
+            Signature: GeneratedText.AppendOnNewLine(Cpp.Signature, CppStack.Signature),
+            Body: GeneratedText.AppendOnNewLine(Cpp.Body, CppStack.Body),
             Dispose: Cpp.Dispose,
             Includes: UnionOrdered(Cpp.Includes, CppStack.Includes),
             Failed: Cpp.Failed);
-    }
-
-    private static string JoinOnNewLine(string first, string second)
-    {
-        if (first.Length == 0)
-        {
-            return second;
-        }
-
-        if (second.Length == 0)
-        {
-            return first;
-        }
-
-        return first[first.Length - 1] == '\n'
-            ? first + second
-            : first + "\n" + second;
     }
 
     private static EquatableArray<string> UnionOrdered(EquatableArray<string> first, EquatableArray<string> second)
