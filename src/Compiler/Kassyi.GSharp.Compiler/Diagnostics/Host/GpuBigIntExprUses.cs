@@ -124,7 +124,7 @@ internal static class GpuBigIntExprUses
     private static Step ClassifyInitialized(IVariableDeclaratorOperation declarator, ILocalSymbol local,
         GpuBigIntExprLocals locals)
     {
-        if (IsUsingResource(declarator))
+        if (declarator.IsUsingResource())
         {
             return Step.Kept;
         }
@@ -286,7 +286,7 @@ internal static class GpuBigIntExprUses
                 IsConsumingNodeConditionalAccess(access.WhenNotNull),
             IVariableInitializerOperation { Parent: IVariableDeclaratorOperation declarator } initializer
                 when ReferenceEquals(initializer.Value, current) =>
-                IsUsingResource(declarator),
+                declarator.IsUsingResource(),
             _ => false
         };
     }
@@ -303,9 +303,4 @@ internal static class GpuBigIntExprUses
     private static bool IsConsumingMethodName(string name) =>
         name is "Evaluate" or "CompileToGraph" or "EvaluateWithCudaGraph" or "EvaluateWithCudaGraphAsync"
             or "Dispose" or "DisposeAsync";
-
-    /// <summary>Whether <paramref name="declarator"/> is a resource of a <c>using</c> statement or declaration.
-    /// </summary>
-    public static bool IsUsingResource(IVariableDeclaratorOperation declarator) =>
-        declarator.Parent?.Parent?.Parent is IUsingOperation or IUsingDeclarationOperation;
 }

@@ -74,7 +74,7 @@ public class LocalDisposableOwnershipAnalyzer : DiagnosticAnalyzer
     // var x = new X();  without using, Dispose() or a move of the ownership
     private static void AnalyzeLocal(OperationBlockAnalysisContext context, IVariableDeclaratorOperation declarator)
     {
-        if (GetOwnedCreation(declarator.Initializer?.Value) is null || IsUsingResource(declarator))
+        if (GetOwnedCreation(declarator.Initializer?.Value) is null || declarator.IsUsingResource())
         {
             return;
         }
@@ -116,10 +116,6 @@ public class LocalDisposableOwnershipAnalyzer : DiagnosticAnalyzer
             ? creation
             : null;
     }
-
-    // using (var x = ...) { }  and  using var x = ...;
-    private static bool IsUsingResource(IVariableDeclaratorOperation declarator) =>
-        declarator.Parent?.Parent?.Parent is IUsingOperation or IUsingDeclarationOperation;
 
     // Whether this reference disposes the local or may hand its ownership to someone else
     private static bool DisposesOrMoves(ILocalReferenceOperation reference, IOperation? declaringFunction)
