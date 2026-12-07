@@ -14,8 +14,8 @@
 #   nativeOnly:   the methods that take the IR route of NativePlain and not of Cuda, and why not (what Cuda
 #                 does with them): the reason, or NotInPopulation and the emission kind
 kinds:
-  Kernel: 4682
-  DeviceFunction: 1378
+  Kernel: 4716
+  DeviceFunction: 1380
   SuspendingDeviceFunction: 468
   Iterator: 121
 reasons:
@@ -27,7 +27,7 @@ reasons:
   RemovedCall: 3
   Macro: 13
   SharedMemoryLocal: 24
-  UnsupportedForm: 1378
+  UnsupportedForm: 1380
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 26}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 20}
@@ -70,7 +70,7 @@ opaque:
 split:
 firstHit:
   - {key: "Cuda:IrBinary/-", count: 376}
-  - {key: "Cuda:IrAssignment/-", count: 268}
+  - {key: "Cuda:IrAssignment/-", count: 270}
   - {key: "Cuda:IrCall/DialectIntrinsic", count: 168}
   - {key: "Cuda:IrCompoundAssignment/-", count: 108}
   - {key: "Cuda:IrCall/DeviceFunction", count: 69}
@@ -104,9 +104,9 @@ firstHit:
   - {key: "Cuda:IrVariableReference/Type:Pointer", count: 1}
 occurrences:
   - {key: "Cuda:IrBinary/-", count: 1545}
-  - {key: "Cuda:IrFieldReference/-", count: 757}
-  - {key: "Cuda:IrAssignment/-", count: 731}
-  - {key: "Cuda:IrVariableReference/Ref", count: 555}
+  - {key: "Cuda:IrFieldReference/-", count: 758}
+  - {key: "Cuda:IrAssignment/-", count: 733}
+  - {key: "Cuda:IrVariableReference/Ref", count: 556}
   - {key: "Cuda:IrElementReference/NullChecked", count: 503}
   - {key: "Cuda:IrCall/DialectIntrinsic", count: 380}
   - {key: "Cuda:IrConversion/Transparent", count: 352}
@@ -120,8 +120,8 @@ occurrences:
   - {key: "Cuda:IrIncrement/-", count: 75}
   - {key: "Cuda:IrElementReference/None", count: 74}
   - {key: "Cuda:IrInitializedObject/-", count: 73}
+  - {key: "Cuda:IrVariableReference/This", count: 63}
   - {key: "Cuda:IrConstant/Unwritten", count: 62}
-  - {key: "Cuda:IrVariableReference/This", count: 62}
   - {key: "Cuda:IrConversion/Cast", count: 60}
   - {key: "Cuda:IrSequence/-", count: 49}
   - {key: "Cuda:IrPropertyReference/Getter", count: 44}

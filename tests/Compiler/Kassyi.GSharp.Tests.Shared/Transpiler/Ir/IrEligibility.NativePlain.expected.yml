@@ -10,8 +10,8 @@
 #   occurrences:  every node the C++ writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 4682
-  DeviceFunction: 1378
+  Kernel: 4716
+  DeviceFunction: 1380
   SuspendingDeviceFunction: 468
   Iterator: 121
 reasons:
@@ -23,7 +23,7 @@ reasons:
   RemovedCall: 3
   Macro: 6
   SharedMemoryLocal: 27
-  UnsupportedForm: 979
+  UnsupportedForm: 981
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 20}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 19}
@@ -66,7 +66,7 @@ split:
   - {key: "WarpShuffle", count: 1}
 firstHit:
   - {key: "NativePlain:IrBinary/-", count: 335}
-  - {key: "NativePlain:IrAssignment/-", count: 190}
+  - {key: "NativePlain:IrAssignment/-", count: 192}
   - {key: "NativePlain:IrCompoundAssignment/-", count: 101}
   - {key: "NativePlain:IrCall/DeviceFunction", count: 43}
   - {key: "NativePlain:IrIncrement/-", count: 37}
@@ -99,9 +99,9 @@ firstHit:
   - {key: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
 occurrences:
   - {key: "NativePlain:IrBinary/-", count: 1269}
-  - {key: "NativePlain:IrFieldReference/-", count: 588}
-  - {key: "NativePlain:IrAssignment/-", count: 544}
-  - {key: "NativePlain:IrVariableReference/Ref", count: 467}
+  - {key: "NativePlain:IrFieldReference/-", count: 589}
+  - {key: "NativePlain:IrAssignment/-", count: 546}
+  - {key: "NativePlain:IrVariableReference/Ref", count: 468}
   - {key: "NativePlain:IrElementReference/NullChecked", count: 368}
   - {key: "NativePlain:IrConversion/Transparent", count: 341}
   - {key: "NativePlain:IrCall/DeviceFunction", count: 186}
@@ -112,7 +112,7 @@ occurrences:
   - {key: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 81}
   - {key: "NativePlain:IrElementReference/None", count: 69}
   - {key: "NativePlain:IrIncrement/-", count: 58}
-  - {key: "NativePlain:IrVariableReference/This", count: 57}
+  - {key: "NativePlain:IrVariableReference/This", count: 58}
   - {key: "NativePlain:IrConversion/Cast", count: 52}
   - {key: "NativePlain:IrInitializedObject/-", count: 46}
   - {key: "NativePlain:IrCall/TargetNull", count: 44}
