@@ -81,6 +81,18 @@ internal static partial class ExtensionBlockDeviceFunctions
         [GpuDeviceFunction]
         public static int SkipLine(int x, [CallerLineNumber] int line = 0, int y = 7) => x + y * 10 + (line > 0 ? 100000 : 0);
 
+        // Out variables: the class has OutScaled(int, out int), which a call written with out var would also fit
+        [GpuDeviceFunction]
+        public static int OutScaled(int a, out long x)
+        {
+            x = (long)a * 3 + 1;
+            return 9;
+        }
+
+        // The class has LineOnly(int): the call that omits the caller-info parameter is this one, with the line of its site
+        [GpuDeviceFunction]
+        public static int LineOnly(int x, [CallerLineNumber] int line = 0) => x + (line > 0 ? 100000 : 0);
+
         // Defaults that the C# writer of a constant must give exactly: NaN, an infinity, a negative zero, a character
         [GpuDeviceFunction]
         public static int Specials(double a = double.NaN, double b = double.PositiveInfinity, double c = -0.0,
@@ -129,6 +141,16 @@ internal static partial class ExtensionBlockDeviceFunctions
 
     [GpuDeviceFunction]
     public static int BlockOptional() => 1;
+
+    [GpuDeviceFunction]
+    public static int OutScaled(int a, out int x)
+    {
+        x = a;
+        return 90000;
+    }
+
+    [GpuDeviceFunction]
+    public static int LineOnly(int x) => x + 7000000;
 
     [GpuDeviceFunction]
     public static int BlockInArgument(int x) => x + 300;
@@ -180,7 +202,7 @@ public static partial class ExtensionBlockDeviceFunctionDifferentialKernels
         r[o + 10] = int.@class<byte>(x);
     }
 
-    public static readonly string[] BindingColumns = ["two_arguments", "skipped_caller_info", "default_constants", "in_array_element", "in_local_field", "in_call_result_field", "in_property_result_field", "in_variable_chain"];
+    public static readonly string[] BindingColumns = ["two_arguments", "skipped_caller_info", "default_constants", "in_array_element", "in_local_field", "in_call_result_field", "in_property_result_field", "in_variable_chain", "out_variable", "out_discard", "out_typed", "caller_info_next_to_overload"];
 
     [GpuKernel]
     public static void ExtensionBlockBindingKernel(int[] xs, int[] r)
@@ -188,7 +210,7 @@ public static partial class ExtensionBlockDeviceFunctionDifferentialKernels
         int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
         if (tid >= xs.Length) return;
         int x = xs[tid] & 0x3FF;
-        int o = tid * 8;
+        int o = tid * 12;
         ExtensionBlockPoint p = ExtensionBlockDeviceFunctions.MakePoint(x);
         ExtensionBlockHolder h = default;
         h.Inner = p;
@@ -202,6 +224,11 @@ public static partial class ExtensionBlockDeviceFunctionDifferentialKernels
         // The field of a returned value is a copy: passed by value
         r[o + 5] = int.ByReference(ExtensionBlockDeviceFunctions.MakePoint(x).X);
         r[o + 6] = int.ByReference(h.Prop.X);
+        // The class has an overload with out int: the declared variable has the type of the block's parameter
+        r[o + 8] = int.OutScaled(x, out var scaled) + (int)scaled;
+        r[o + 9] = int.OutScaled(x, out _);
+        r[o + 10] = int.OutScaled(x, out long typed) + (int)typed;
+        r[o + 11] = int.LineOnly(x);
     }
 
     public static readonly string[] UnsafeColumns = ["this_of_struct", "inline_array_element", "pointer_indirection", "pointer_element", "fixed_buffer_element"];

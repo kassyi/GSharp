@@ -1,5 +1,7 @@
 namespace Kassyi.GSharp.Compiler.Semantics;
 
+using Microsoft.CodeAnalysis.Operations;
+
 /// <summary>
 /// Writes a call of a static member of an extension block as the call of the static method of the class around the
 /// block that C# compiles the member to, so that the written call binds exactly that method.
@@ -143,14 +145,11 @@ internal static class ExtensionBlockCalls
     public static bool BindsToImplementation(InvocationExpressionSyntax node, IMethodSymbol method,
         SemanticModel semanticModel)
     {
-        if (node.ArgumentList.Arguments.AsStackEnumerable().Any(static a => a.Expression is DeclarationExpressionSyntax))
-        {
-            // An out variable is declared by the argument: the written call cannot be bound apart from its statement
-            return true;
-        }
-
         var name = ((MemberAccessExpressionSyntax)node.Expression).Name;
         var call = BuildCall(node, method, node.ArgumentList.Arguments, name, semanticModel, out var exact);
+        // The rewriter adds the caller-info arguments after the call is written: bind the call as it will stand
+        call = call.AddArgumentListArguments(
+            [.. ManagedCallForms.CreateCallerInfoArguments(method, node, semanticModel)]);
         var info = semanticModel.GetSpeculativeSymbolInfo(node.SpanStart, call, SpeculativeBindingOption.BindAsExpression);
         return exact && info.Symbol is IMethodSymbol bound &&
                SymbolEqualityComparer.Default.Equals(
@@ -202,6 +201,11 @@ internal static class ExtensionBlockCalls
     private static ArgumentSyntax BindArgument(ArgumentSyntax argument, ExpressionSyntax original,
         IParameterSymbol parameter, SemanticModel semanticModel)
     {
+        if (parameter.RefKind == RefKind.Out && argument.RefKindKeyword.IsKind(SyntaxKind.OutKeyword))
+        {
+            return TypeOutVariable(argument, original, parameter, semanticModel);
+        }
+
         if (parameter.IsParams || !argument.RefKindKeyword.IsKind(SyntaxKind.None))
         {
             return argument;
@@ -222,6 +226,25 @@ internal static class ExtensionBlockCalls
         }
 
         return sameType ? argument : Cast(argument, parameter);
+    }
+
+    // out var x and out _ declare the type of the parameter that C# found, which another overload of the class need not
+    // share: out <parameter type> x, out <parameter type> _. An explicit type, a variable and a discard that is a variable
+    // named _ are already exact
+    private static ArgumentSyntax TypeOutVariable(ArgumentSyntax argument, ExpressionSyntax original,
+        IParameterSymbol parameter, SemanticModel semanticModel)
+    {
+        var type = parameter.Type.ToCsharpTypeSyntax();
+        return argument.Expression switch
+        {
+            DeclarationExpressionSyntax { Type.IsVar: true } declaration =>
+                argument.WithExpression(declaration.WithType(type.WithTriviaFrom(declaration.Type))),
+            IdentifierNameSyntax { Identifier.ValueText: "_" } discard
+                when semanticModel.GetSafeOperation(original) is IDiscardOperation =>
+                argument.WithExpression(SyntaxFactory.DeclarationExpression(type, SyntaxFactory.DiscardDesignation())
+                    .WithTriviaFrom(discard)),
+            _ => argument
+        };
     }
 
     private static ArgumentSyntax Cast(ArgumentSyntax argument, IParameterSymbol parameter) =>

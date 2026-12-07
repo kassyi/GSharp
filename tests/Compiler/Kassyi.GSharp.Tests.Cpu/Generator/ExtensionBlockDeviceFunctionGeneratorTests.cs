@@ -575,6 +575,50 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         Assert.True(GetErrors(output).Length == 0, GetErrors(output));
     }
 
+    // out var x and out _ declare a type, and the class around the block may have an overload with another out type: the
+    // written call declares the type of the block's parameter, or the call is ambiguous (CS0121) and the check, which
+    // skipped every call that declares a variable, did not see it
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task Generator_OutVariablesNextToAClassOverloadOfAnotherType_AreDeclaredWithTheBlocksType()
+    {
+        var compilation = CreateCompilation("ExtensionBlockOutVariables");
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu");
+        var (result, output, _) = RunCompilation(compilation, "Cpu");
+        var kernel = GetSource(result, "ExtensionBlockOutCase__Kern.g.cs");
+
+        Assert.Empty(run.Analyzer.Where(static d => d.Id == "GSH0003"));
+        Assert.Contains("Ext.Split(out long x) + x", kernel, StringComparison.Ordinal);
+        Assert.Contains("Ext.Split(out long _);", kernel, StringComparison.Ordinal);
+        Assert.Contains("Ext.Split(out long y) + y", kernel, StringComparison.Ordinal);
+        // A variable that another argument declares keeps its own form; the one of the block's call is typed
+        Assert.Contains("Kern.Helper(out var h), out long z)", kernel, StringComparison.Ordinal);
+        Assert.Contains("Kern.Helper(out var g), out long _)", kernel, StringComparison.Ordinal);
+        Assert.Contains("Kern.Helper(out var k) + k, out long m)", kernel, StringComparison.Ordinal);
+        Assert.Contains("Ext.Chain(out long c, (long)(9)) + c", kernel, StringComparison.Ordinal);
+        Assert.True(GetErrors(output).Length == 0, GetErrors(output));
+    }
+
+    // The rewriter adds the value of a caller-info parameter that a call omits, by name, after the call is written; the
+    // check binds the call with them, or it binds the class's overload that has no such parameter and reports a call
+    // that C# binds to the block's member
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task Generator_CallerInfoParameterNextToAClassOverload_IsBoundWithItsValue()
+    {
+        var compilation = CreateCompilation("ExtensionBlockCallerInfo");
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu");
+        var (result, output, _) = RunCompilation(compilation, "Cpu");
+        var kernel = GetSource(result, "ExtensionBlockCallerInfoCase__Kern.g.cs");
+
+        Assert.Empty(run.Analyzer.Where(static d => d.Id == "GSH0003"));
+        Assert.Contains("Ext.Line(1, line: 29)", kernel, StringComparison.Ordinal);
+        Assert.Contains("Ext.Line(2, 99)", kernel, StringComparison.Ordinal);
+        Assert.Contains("Ext.Both(1, y: (int)(4), line: 31)", kernel, StringComparison.Ordinal);
+        Assert.Contains("Ext.Both(1, 2, line: 32)", kernel, StringComparison.Ordinal);
+        Assert.True(GetErrors(output).Length == 0, GetErrors(output));
+    }
+
     // An argument without a type of its own (new(), default, a conditional of them) is cast to the parameter, so the
     // written call binds the member that C# bound. Where the class has an overload that the bare argument also fits, no
     // written form can bind the block's member and the call is reported, and only that call
