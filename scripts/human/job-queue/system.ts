@@ -1,6 +1,7 @@
 // What the job queue reads and changes outside itself: the state directory, and the processes of the machine
 // (ProcessTable: a snapshot of the Windows processes, liveness, stopping a process tree).
 
+import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { createRequire } from "node:module";
@@ -21,6 +22,52 @@ const {
 /** Writes a line to stderr, marked as the queue's own output among the command's. */
 export function prefix(text: string): void {
   process.stderr.write(`[job-queue] ${text}\n`);
+}
+
+/** What a client starts the scheduler from: the entry script and the config path it passes. */
+export interface SchedulerFiles {
+  script: string;
+  configPath: string;
+}
+
+/**
+ * The files a client starts the scheduler from. The scheduler every checkout shares (no state directory of its own set)
+ * runs the main checkout's code and config, whichever worktree's client starts it: otherwise a client of an old branch
+ * would bring the old scheduler back each time the shared one exits idle. A private state directory (the self-test)
+ * keeps the client's own files, and so does a config path that is not this checkout's default one, or a main checkout
+ * without the files.
+ */
+export function schedulerFiles(input: {
+  ownRoot: string;
+  mainRoot: string;
+  privateState: boolean;
+  configPath: string;
+  exists: (file: string) => boolean;
+}): SchedulerFiles {
+  const ownScript = path.join(input.ownRoot, "scripts", "human", "job-queue.js");
+  const own = { script: ownScript, configPath: input.configPath };
+  const mainScript = path.join(input.mainRoot, "scripts", "human", "job-queue.js");
+  if (input.privateState || worktreeKey(input.mainRoot) === worktreeKey(input.ownRoot) || !input.exists(mainScript)) {
+    return own;
+  }
+  const ownConfig = path.join(input.ownRoot, "job-queue.config.json");
+  const mainConfig = path.join(input.mainRoot, "job-queue.config.json");
+  if (input.configPath === "" || worktreeKey(input.configPath) === worktreeKey(ownConfig)) {
+    return { script: mainScript, configPath: input.exists(mainConfig) ? mainConfig : "" };
+  }
+  return { script: mainScript, configPath: input.configPath };
+}
+
+/** schedulerFiles for this client: its checkout, the main checkout and the state directory it uses. */
+export function currentSchedulerFiles(configPath: string): SchedulerFiles {
+  const ownRoot = path.resolve(import.meta.dirname, "..", "..", "..");
+  return schedulerFiles({
+    ownRoot,
+    mainRoot: mainCheckout(import.meta.dirname, ownRoot),
+    privateState: Boolean(process.env[StateDirectoryVariable]),
+    configPath,
+    exists: (file) => fs.existsSync(file),
+  });
 }
 
 /**

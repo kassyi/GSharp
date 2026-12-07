@@ -24,6 +24,7 @@ import {
 import { onMessages, type Incoming } from "./protocol.ts";
 import type { ShareMode } from "./resources.ts";
 import { getSelfTestWaitMs, withActiveWait } from "./self-test-support.ts";
+import { schedulerFiles } from "./system.ts";
 import type { ShellResult } from "./shell.ts";
 
 type AssertModule = typeof Assert;
@@ -498,7 +499,89 @@ function checkLauncherBusyLog(assert: AssertModule): void {
   }
 }
 
+/**
+ * The shared scheduler starts from the main checkout's script and config, whichever worktree's client starts it; a
+ * private state directory, a config of its own, or a main checkout without the script keep the client's files. The
+ * launcher passes what schedulerFiles answers.
+ */
+function checkSchedulerFiles(assert: AssertModule): void {
+  const root = process.platform === "win32" ? "X:\\__dummy__" : "/__dummy__";
+  const main = path.join(root, "main");
+  const own = path.join(root, "main", "tmp", "worktree", "lane");
+  const script = (base: string): string => path.join(base, "scripts", "human", "job-queue.js");
+  const config = (base: string): string => path.join(base, "job-queue.config.json");
+  const all = (): boolean => true;
+  const base = { ownRoot: own, mainRoot: main, privateState: false, exists: all };
+  assert.deepStrictEqual(
+    schedulerFiles({ ...base, configPath: config(own) }),
+    { script: script(main), configPath: config(main) },
+    "a worktree's client starts the shared scheduler from the main checkout, with its config",
+  );
+  assert.deepStrictEqual(
+    schedulerFiles({ ...base, configPath: "" }),
+    { script: script(main), configPath: config(main) },
+    "no config named: the main checkout's",
+  );
+  assert.deepStrictEqual(
+    schedulerFiles({ ...base, configPath: "", exists: (file) => file !== config(main) }),
+    { script: script(main), configPath: "" },
+    "a main checkout without a config: none passed",
+  );
+  const elsewhere = path.join(root, "custom.json");
+  assert.deepStrictEqual(
+    schedulerFiles({ ...base, configPath: elsewhere }),
+    { script: script(main), configPath: elsewhere },
+    "a config of its own is kept",
+  );
+  assert.deepStrictEqual(
+    schedulerFiles({ ...base, privateState: true, configPath: config(own) }),
+    { script: script(own), configPath: config(own) },
+    "a private state directory (the self-test) keeps the client's own files",
+  );
+  assert.deepStrictEqual(
+    schedulerFiles({ ...base, configPath: config(own), exists: (file) => file !== script(main) }),
+    { script: script(own), configPath: config(own) },
+    "a main checkout without the script keeps the client's own files",
+  );
+  assert.deepStrictEqual(
+    schedulerFiles({ ...base, ownRoot: main, configPath: config(main) }),
+    { script: script(main), configPath: config(main) },
+    "the main checkout's own client",
+  );
+  // The launcher starts what schedulerFiles answers
+  let started: string[] = [];
+  const launcher = new SchedulerLauncher(
+    { port: 47117, slots: 2, memoryMb: 1024, policy: "hrrn", configPath: config(own) },
+    {
+      startThroughWmi: () => false,
+      openLog: () => 42,
+      closeLog: () => undefined,
+      schedulerFiles: () => ({ script: script(main), configPath: config(main) }),
+      spawnChild: ((_file: string, args: string[]) => {
+        started = args;
+        return { unref: () => undefined };
+      }) as unknown as typeof spawn,
+    },
+  );
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-launcher-"));
+  const prevStateDir = process.env[StateDirectoryVariable];
+  process.env[StateDirectoryVariable] = stateDir;
+  try {
+    launcher.start();
+  } finally {
+    if (prevStateDir === undefined) {
+      delete process.env[StateDirectoryVariable];
+    } else {
+      process.env[StateDirectoryVariable] = prevStateDir;
+    }
+    fs.rmSync(stateDir, { recursive: true, force: true });
+  }
+  assert.strictEqual(started[0], script(main), "the launcher starts the script schedulerFiles names");
+  assert.strictEqual(started[started.indexOf("--config") + 1], config(main), "and passes its config");
+}
+
 export const ClientChecks: Record<string, (assert: AssertModule) => Promise<void>> = {
+  checkSchedulerFiles: async (assert) => checkSchedulerFiles(assert),
   checkClientReconnect: (assert) => quietly(() => checkClientReconnect(assert)),
   checkCancelCrossesEnd: (assert) => quietly(() => checkCancelCrossesEnd(assert)),
   checkCommandEnd: async (assert) => checkCommandEnd(assert),

@@ -373,7 +373,12 @@ record has a phase (`waiting`, `running`, or `ended` with a provisional outcome)
 
 ## State on disk
 
-The scheduler runs in `tmp/job-queue` of the main checkout (never a worktree, so that it holds none open):
+The scheduler runs in `tmp/job-queue` of the main checkout (never a worktree, so that it holds none open), and a client
+starts it from the main checkout's `scripts/human/job-queue.js` and `job-queue.config.json`, whichever worktree the
+client runs in: otherwise a client of an old branch would bring an old scheduler back each time the shared one exits
+idle. A client with a state directory of its own (`GSHARP_JOB_QUEUE_STATE_DIR`, as the self-test sets), a config path
+other than its checkout's default, or a main checkout without the script starts its own files instead. Updating the
+scheduler is then: pull the main checkout, and stop the running scheduler.
 
 | File                         | Content                                                                                                                                                                                                                                                                                                                                                                                         |
 | :--------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
