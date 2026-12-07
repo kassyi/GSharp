@@ -449,6 +449,65 @@ public sealed class RefArrayThrowDifferentialTests
         }
     }
 
+    // Three parameters: the device must compare the first with the third as C# does, so the third folds onto the first
+    // parameter that holds its array and not onto a parameter that itself folded
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0, 1, 0)]
+    [InlineData(0, 0, 0)]
+    [InlineData(0, 1, 1)]
+    [InlineData(0, 0, 1)]
+    [InlineData(0, 1, 2)]
+    public void SameOfThree_EmptyArraysOfThreeParameters_DeviceComparesAsC(int a, int b, int c)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[][] arrays = [new int[0], new int[0], new int[0]];
+            var variable = arrays[a];
+            var o = new int[3];
+            path.Run(() => RefArrayThrowDifferentialKernels.LaunchSameOfThreeKernel(ref variable, arrays[b],
+                arrays[c], o, blockDimX: 1));
+            int[] expected = [a == c ? 1 : 0, b == c ? 1 : 0, a == b ? 1 : 0];
+            Assert.True(expected.AsSpan().SequenceEqual(o), $"{path.Name}: compared {string.Join(",", o)}, C# {string.Join(",", expected)}");
+        }
+    }
+
+    // The launcher of an out array synchronizes to read the slot back, which a stream being captured into a graph
+    // cannot do: it rejects the launch first (ArrayReferenceMatch.ThrowIfCapturing, before anything is allocated), so
+    // the unassigned marker that the capture would leave in the read-back buffer is never resolved (no OutNotAssigned)
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void OutStopBeforeAssign_StreamBeingCaptured_ThrowsTheCaptureErrorAndNotTheUnassignedOne()
+    {
+        var cuda = DiffPaths.Available.Where(static p => p.Path == DiffPath.Cuda).ToArray();
+        Skip.If(cuda.Length == 0, "Only the CUDA launcher captures");
+        cuda[0].Preflight?.Invoke();
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        using var stream = new CudaStream();
+        int[] source = [5, 6, 7];
+        int[]? dst;
+        CudaException.ThrowIfError(CudaDriverApi.cuStreamBeginCapture(stream.Handle, CUstreamCaptureMode.ThreadLocal));
+        Exception? thrown;
+        try
+        {
+            thrown = Record.Exception(() => RefArrayThrowDifferentialKernels.LaunchOutStopBeforeAssignKernel(source,
+                out dst, 0, blockDimX: 1, hStream: stream.Handle));
+        }
+        finally
+        {
+            CudaException.ThrowIfError(CudaDriverApi.cuStreamEndCapture(stream.Handle, out var graph));
+            if (graph != IntPtr.Zero)
+            {
+                CudaDriverApi.cuGraphDestroy(graph);
+            }
+        }
+
+        var error = Assert.IsType<InvalidOperationException>(thrown);
+        Assert.Contains("cannot be launched on a stream that is being captured into a CUDA Graph", error.Message,
+            StringComparison.Ordinal);
+    }
+
     // A nullable out parameter that gets no value, in every form of the kernel: null, whether or not the launch failed
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]

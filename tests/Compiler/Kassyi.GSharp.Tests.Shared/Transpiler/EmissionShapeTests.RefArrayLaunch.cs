@@ -12,13 +12,21 @@ public partial class EmissionShapeTests
 
     [Theory]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData("LaunchSlotKernel", "a = __gsharp_assigned_2;")]
-    [InlineData("LaunchSlotKernelPtr", "a = (*(")]
-    public void CudaLauncherWithSlots_TakesTheErrorAndThrowsItAfterTheAssignments(string name, string assignment)
+    [InlineData("LaunchSlotKernel", "a = __gsharp_assigned_2;", false)]
+    [InlineData("LaunchSlotKernelPtr", "a = (*(", false)]
+    [InlineData("LaunchSlotKernel", "a = __gsharp_assigned_2;", true)]
+    [InlineData("LaunchSlotKernelPtr", "a = (*(", true)]
+    public void CudaLauncherWithSlots_TakesTheErrorAndThrowsItAfterTheAssignments(string name, string assignment,
+        bool isCheckedBuild)
     {
-        var launcher = PointerLauncher(Generate(RefArrayShapes, "Cuda"), name).ToString();
+        var launcher = PointerLauncher(Generate(RefArrayShapes, "Cuda", isCheckedBuild: isCheckedBuild), name).ToString();
 
-        var take = $"global::System.Exception? {Failure} = {Records}TakeLaunchError(__gsharp_epoch);";
+        // The checked build synchronizes and reads in one call, which does neither while the stream is captured; every
+        // launcher with a slot declares the failure that the resolution and the rethrow name, in either build
+        var takeCall = isCheckedBuild
+            ? "SynchronizeAndTakeLaunchError(hStream, __gsharp_epoch)"
+            : "TakeLaunchError(__gsharp_epoch)";
+        var take = $"global::System.Exception? {Failure} = {Records}{takeCall};";
         var rethrow = $"if ({Failure} is not null) throw {Failure};";
         Assert.Contains(take, launcher, StringComparison.Ordinal);
         Assert.Contains(rethrow, launcher, StringComparison.Ordinal);

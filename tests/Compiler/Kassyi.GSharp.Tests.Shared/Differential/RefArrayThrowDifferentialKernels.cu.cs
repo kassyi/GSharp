@@ -227,6 +227,22 @@ public static partial class RefArrayThrowDifferentialKernels
     }
 
     /// <summary>
+    /// Stores what the device compares of three array arguments: the first with the third, the second with the third,
+    /// the first with the second. Which of them are one array object is the caller's choice.
+    /// </summary>
+    [GpuKernel]
+    public static void SameOfThreeKernel(ref int[] a, int[] b, int[] c, int[] o)
+    {
+        o[0] = a == c ? 1 : 0;
+        o[1] = b == c ? 1 : 0;
+        o[2] = a == b ? 1 : 0;
+        if (o.Length > 100)
+        {
+            a = null!;
+        }
+    }
+
+    /// <summary>
     /// Assigns no value to the nullable <c>out</c> parameter in the forms other than a literal <see langword="null"/>:
     /// <paramref name="mode"/> 0 <c>default</c>, 1 a conditional that produces <see langword="null"/>, 2 a conditional
     /// that produces <paramref name="other"/>.

@@ -518,10 +518,10 @@ public partial class EmissionShapeTests
 
     // Not cached across tests: a mutation test run activates one compiler mutant after another in the same process
     // withPath: the tree carries the test case's file name, so that places in the output name it
-    private static string Generate(string testCase, string dialect, bool withPath = false)
+    private static string Generate(string testCase, string dialect, bool withPath = false, bool isCheckedBuild = false)
     {
         var preludeHint = $"GSharpShared{dialect}Prelude.g.cs";
-        var texts = GenerateTrees(testCase, dialect, withPath)
+        var texts = GenerateTrees(testCase, dialect, withPath, isCheckedBuild)
             .Select(static t => (t.FilePath, Text: t.GetText().ToString()))
             .ToList();
         foreach (var (filePath, text) in texts)
@@ -558,13 +558,15 @@ public partial class EmissionShapeTests
     }
 
     // The trees the generator adds for the test case, after checking that the output compiles
-    private static ImmutableArray<SyntaxTree> GenerateTrees(string testCase, string dialect, bool withPath = false)
+    private static ImmutableArray<SyntaxTree> GenerateTrees(string testCase, string dialect, bool withPath = false,
+        bool isCheckedBuild = false)
     {
         var text = RoslynTestUtility.ReadTestCase($"Transpiler/Emission/{testCase}.cu.cs");
         var compilation = withPath
             ? RoslynTestUtility.CreateCompilationAt($"{testCase}.cu.cs", text)
             : RoslynTestUtility.CreateCompilation(text);
-        var (driver, output, diagnostics) = GeneratorTestRunner.RunGenerator(compilation, dialect);
+        var (driver, output, diagnostics) = GeneratorTestRunner.RunGenerator(compilation, dialect,
+            isCheckedBuild ? new Dictionary<string, string> { ["build_property.GSharpCheckedBuild"] = "true" } : null);
         var errors = diagnostics
             .Concat(output.GetDiagnostics())
             .Where(static d => d.Severity == DiagnosticSeverity.Error)
