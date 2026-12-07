@@ -49,6 +49,14 @@ public partial struct UnalignedInner
     [GpuDeviceFunction]
     public readonly int ReadSum() => X + Y;
 
+    // Changes the struct, then fails when k is 0
+    [GpuDeviceFunction]
+    public int BumpThenDivide(int k)
+    {
+        X += 1;
+        return X / k;
+    }
+
     // An in parameter that reaches a local of the caller, never the receiver's array
     [GpuDeviceFunction]
     public void Absorb(in UnalignedInner other)
@@ -360,6 +368,21 @@ public static partial class UnalignedReceiverKernels
         var outer = d[0];
         r[0] = outer.Inner.AddFirst(r);
         d[0] = outer;
+    }
+
+    // Thread 0 calls on the unaligned struct, thread 1 the same member on an aligned one; both change X and then fail
+    [GpuKernel]
+    public static void ThrowAfterChangeKernel(UnalignedOuter[] d, AlignedInPacked[] a, int[] r, int k)
+    {
+        int tid = ThreadIndex.X;
+        if (tid == 0)
+        {
+            r[0] = d[0].Inner.BumpThenDivide(k);
+        }
+        else if (tid == 1)
+        {
+            r[1] = a[0].Inner.BumpThenDivide(k);
+        }
     }
 
     // The callee may reach the receiver through its argument: not copied, so it still faults on CUDA (the CPU paths

@@ -35,6 +35,8 @@ public struct UnalignedCaseInner
 
     public void Bump() => X += 1;
 
+    public readonly int ReadX() => X;
+
     public void TakeArray(int[] values) => X += values[0];
 
     public void TakeSpan(Span<int> values) => X += values[0];
@@ -55,6 +57,23 @@ public struct UnalignedCaseHolder
     public void Bump() => Count += 1;
 
     public int Length => Items.Length;
+
+    // Writes no field of this, but writes through the array it holds
+    public readonly int Poke
+    {
+        get
+        {
+            Items[0] = 9;
+            return Count;
+        }
+    }
+}
+
+public readonly struct UnalignedCaseFrozen
+{
+    public readonly int X;
+
+    public int Plus(int k) => X + k;
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
@@ -63,6 +82,7 @@ public struct UnalignedCasePacked
     public byte A;
     public UnalignedCaseInner Inner;
     public UnalignedCaseHolder Holder;
+    public UnalignedCaseFrozen Frozen;
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 4)]
@@ -74,6 +94,8 @@ public struct UnalignedCaseAligned
 
 public static class UnalignedReceiverCalls
 {
+    public static UnalignedCasePacked Make() => default;
+
     public static void Calls(UnalignedCasePacked[] d, UnalignedCaseAligned[] a, int[] values, Span<int> span,
         ref UnalignedCasePacked byRef)
     {
@@ -115,6 +137,14 @@ public static class UnalignedReceiverCalls
         _ = d[0].Holder.Length;
         // ElementMutatingGetter
         _ = d[0].Inner.Counted;
+        // ValueMutatingGetter
+        _ = Make().Inner.Counted;
+        // ElementReadOnlyGetterWritingArray
+        _ = d[0].Holder.Poke;
+        // ElementReadOnlyMethod
+        d[0].Inner.ReadX();
+        // ElementReadOnlyStructMethod
+        d[0].Frozen.Plus(1);
         // ElementSetter
         d[0].Inner.Scaled = 30;
         // ElementArraySetter

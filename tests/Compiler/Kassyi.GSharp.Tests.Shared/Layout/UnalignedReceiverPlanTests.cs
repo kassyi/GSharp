@@ -1,6 +1,5 @@
 #nullable enable
 using System.Linq;
-using Kassyi.GSharp.Compiler.Analysis;
 using Kassyi.GSharp.Compiler.Semantics;
 using Kassyi.GSharp.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
@@ -39,11 +38,9 @@ public class UnalignedReceiverPlanTests
         var invocation = statement.DescendantNodes().OfType<InvocationExpressionSyntax>().First();
         var receiver = ((MemberAccessExpressionSyntax)invocation.Expression).Expression;
         var callee = (IMethodSymbol)(model.GetSymbolInfo(invocation).Symbol ?? throw new System.InvalidOperationException(name));
-        var effect = DeviceFunctionEffects.Classify(callee, model.Compilation);
         var planned = UnalignedReceiver.TryPlanCall(receiver, callee, invocation.ArgumentList.Arguments,
-            isDefensiveCopy: false, writesNothing: effect == DeviceFunctionEffect.None,
-            mayWriteReceiver: !callee.IsReadOnly && effect != DeviceFunctionEffect.None, model, s_cudaDialect,
-            hasSelf: false, out var plan);
+            isDefensiveCopy: false, readOnlyCallee: callee.IsReadOnly, model, s_cudaDialect, hasSelf: false,
+            out var plan);
         return (planned, plan);
     }
 
@@ -130,10 +127,12 @@ public class UnalignedReceiverPlanTests
     [InlineData("ElementConstGetter", false)] // writes nothing: nothing to store back
     [InlineData("ElementHolderConstGetter", false)] // writes nothing: the array field cannot tell the copy apart
     [InlineData("ElementMutatingGetter", true)] // changes its receiver
+    [InlineData("ValueMutatingGetter", false)] // a value receiver: the change is lost in C# as well
     public void TryPlanGetter_OnElement_WritesBackWhenTheGetterChangesItsReceiver(string name, bool writesBack)
     {
         // mutant: TryPlanGetter checks the isolation of a getter that writes nothing (ElementHolderConstGetter)
-        // mutant: writesBack ignores IsConstGetter (ElementConstGetter)
+        // mutant: writesBack ignores whether the getter writes (ElementConstGetter)
+        // mutant: writesBack ignores IsVariable (ValueMutatingGetter)
         var (planned, plan) = PlanGetter(name);
 
         Assert.True(planned);
@@ -152,5 +151,30 @@ public class UnalignedReceiverPlanTests
 
         Assert.Equal(expected, planned);
         Assert.Equal(expected, plan.WritesBack);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void TryPlanGetter_ReadOnlyGetterWritingThroughAnArray_IsNotCopied()
+    {
+        // A readonly getter writes no field of this, but its write through the array may land in the receiver's own
+        // memory, which the copy would hide from what it reads afterwards
+        // mutant: writesNothing is PropertyAccessorCall.IsConstGetter (true for a readonly getter)
+        var (planned, _) = PlanGetter("ElementReadOnlyGetterWritingArray");
+
+        Assert.False(planned);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("ElementReadOnlyMethod")] // a readonly member of a mutable struct
+    [InlineData("ElementReadOnlyStructMethod")] // a member of a readonly struct
+    public void TryPlanCall_ReadOnlyMember_CopiesWithoutWritingBack(string name)
+    {
+        // mutant: writesBack is true whatever the callee (an unchanged copy is invisible in the values)
+        var (planned, plan) = PlanCall(name);
+
+        Assert.True(planned);
+        Assert.False(plan.WritesBack);
     }
 }

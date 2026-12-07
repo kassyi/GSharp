@@ -33,4 +33,14 @@ public class UnalignedReceiverManagedTests
             Assert.Equal(22, d[0].Inner.X);
         }
     }
+
+    // C# leaves the change made before the exception in the struct: X = 22 on the managed and the native path
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void ThrowAfterChange_NativeAndManaged_KeepTheChangeMadeBeforeTheException()
+    {
+        // mutant: the store back runs only when the call returns (native gives 21)
+        Assert.Equal(22, UnalignedReceiverScenarios.ThrowAfterChange(UnalignedReceiverScenarios.RunDirect));
+        Assert.Equal(22, UnalignedReceiverScenarios.ThrowAfterChange(ManagedKernelRun.Run));
+    }
 }

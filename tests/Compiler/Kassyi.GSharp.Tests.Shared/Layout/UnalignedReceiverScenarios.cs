@@ -116,6 +116,27 @@ internal static class UnalignedReceiverScenarios
         }
     }
 
+    /// <summary>
+    /// The call on the unaligned struct and the same call on an aligned one both change X and then throw: the change
+    /// made before the exception is seen the same way in both, as C# leaves it in the struct itself. Returns the X of
+    /// the unaligned struct.
+    /// </summary>
+    /// <remarks>
+    /// Run on the CPU paths only: on CUDA a failing check ends the thread with <c>exit</c>, which skips the store back
+    /// of a check inside the called member, as it skips the <c>Dispose</c> of a <c>using</c> around such a call.
+    /// </remarks>
+    public static int ThrowAfterChange(Action<Action> run)
+    {
+        var d = NewOuters();
+        var a = new[] { new AlignedInPacked { A = 3, Inner = new UnalignedInner { X = 21, Y = 7 } } };
+        var r = new int[2];
+        Assert.Throws<DivideByZeroException>(() =>
+            run(() => UnalignedReceiverKernels.LaunchThrowAfterChangeKernel(d, a, r, 0, blockDimX: 2)));
+        Assert.Equal(a[0].Inner.X, d[0].Inner.X);
+        Assert.Equal((0xA0, 7), (d[0].A, d[0].Inner.Y));
+        return d[0].Inner.X;
+    }
+
     /// <summary>Runs <paramref name="launch"/> on the path of the test build.</summary>
     public static void RunDirect(Action launch) => launch();
 
