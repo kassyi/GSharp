@@ -85,13 +85,25 @@ internal static class SuspensionAnalysis
     );
 
     // Every intrinsic through which a thread exchanges data with another: the barriers, warp operations and fences, and
-    // the atomics (Gpu.Atomic*, Interlocked), asynchronous copies and inline PTX. The export record does not say whether
-    // a device function of another assembly reaches one, so such a call is taken as reaching one
+    // the atomics (Gpu.Atomic*, Interlocked), the members of Volatile and Thread, asynchronous copies and inline PTX. The
+    // export record does not say whether a device function of another assembly reaches one, and the target of a
+    // delegate or function pointer is not known, so such a call is taken as reaching one
     private static readonly BarrierQuery s_communicating = new(
         alsoKernels: false,
         static intrinsic => intrinsic.Kind != SyncIntrinsicKind.None,
         static (_, _) => true,
-        static method => DeviceIntrinsicEffects.IsMemoryIntrinsic(method) || SyncIntrinsicClassifier.IsInterlocked(method)
+        static method => DeviceIntrinsicEffects.IsMemoryIntrinsic(method) ||
+                         SyncIntrinsicClassifier.IsThreadingMember(method) || CallsUnknownTarget(method)
+    );
+
+    // Every way to take an address: &, fixed and the members of System.Runtime.CompilerServices.Unsafe. A device function
+    // of another assembly and the target of a delegate or function pointer are taken as taking one
+    private static readonly BarrierQuery s_addressTaking = new(
+        alsoKernels: false,
+        static _ => false,
+        static (_, _) => true,
+        static method => CallsUnknownTarget(method) || IsUnsafeMember(method),
+        static node => node.IsKind(SyntaxKind.AddressOfExpression) || node.IsKind(SyntaxKind.FixedStatement)
     );
 
     private const string RuntimeAssemblyName = "Kassyi.GSharp.Runtime";
@@ -188,6 +200,26 @@ internal static class SuspensionAnalysis
     /// </remarks>
     public static bool ReachesCommunication(IMethodSymbol method, Compilation compilation) =>
         Reaches(method, s_communicating, compilation);
+
+    /// <summary>
+    /// Whether <paramref name="method"/> (a device function) may take an address, directly or through device functions
+    /// it calls: <c>&amp;</c>, <c>fixed</c>, a member of <c>Unsafe</c>, a device function of another assembly, or a
+    /// delegate or function pointer.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] A member called on a copy of a struct (<c>UnalignedReceiver</c>) that takes the address of a field could let
+    /// it outlive the copy, as a number or a pointer.
+    /// </remarks>
+    public static bool ReachesAddressTaking(IMethodSymbol method, Compilation compilation) =>
+        Reaches(method, s_addressTaking, compilation);
+
+    // A call whose target is not known here: a delegate or a function pointer
+    private static bool CallsUnknownTarget(IMethodSymbol method) =>
+        method.MethodKind is MethodKind.DelegateInvoke or MethodKind.FunctionPointerSignature;
+
+    private static bool IsUnsafeMember(IMethodSymbol method) =>
+        method.ContainingType is { Name: "Unsafe", ContainingType: null } type &&
+        type.ContainingNamespace.IsSystemRuntimeCompilerServices();
 
     /// <summary>
     /// Whether <paramref name="method"/> (a kernel or a device function) reaches <c>Warp.ActiveMask()</c>, directly or
@@ -525,10 +557,11 @@ internal static class SuspensionAnalysis
             if (RemovedCalls.DescendantNodesThatRun(body, semanticModel)
                 .AsStackEnumerable()
                 .Any((semanticModel, query), static (node, state) =>
-                    node is InvocationExpressionSyntax invocation &&
-                    state.semanticModel.GetSymbol(invocation) is IMethodSymbol callee &&
-                    (state.query.Matches(SyncIntrinsicClassifier.Classify(callee)) ||
-                     state.query.MatchesMethod(callee))))
+                    (node is InvocationExpressionSyntax invocation &&
+                     state.semanticModel.GetSymbol(invocation) is IMethodSymbol callee &&
+                     (state.query.Matches(SyncIntrinsicClassifier.Classify(callee)) ||
+                      state.query.MatchesMethod(callee))) ||
+                    state.query.MatchesNode(node)))
             {
                 return true;
             }
@@ -892,12 +925,17 @@ internal static class SuspensionAnalysis
         bool alsoKernels,
         Func<SyncIntrinsicInfo, bool> matches,
         Func<DeviceExportRecord.FunctionTraits, bool, bool> imported,
-        Func<IMethodSymbol, bool>? matchesMethod = null)
+        Func<IMethodSymbol, bool>? matchesMethod = null,
+        Func<SyntaxNode, bool>? matchesNode = null)
     {
         private static readonly Func<IMethodSymbol, bool> s_none = static _ => false;
+        private static readonly Func<SyntaxNode, bool> s_noNode = static _ => false;
 
         /// <summary>A call the query looks for that is not a synchronization intrinsic (an atomic).</summary>
         public Func<IMethodSymbol, bool> MatchesMethod { get; } = matchesMethod ?? s_none;
+
+        /// <summary>A node the query looks for that is not a call (an address-of expression).</summary>
+        public Func<SyntaxNode, bool> MatchesNode { get; } = matchesNode ?? s_noNode;
 
         public bool AlsoKernels { get; } = alsoKernels;
 

@@ -214,7 +214,8 @@ internal static class UnalignedReceiverIsolation
         {
             var held = member switch
             {
-                IFieldSymbol { IsStatic: false } field => field.Type,
+                // [WHY] A fixed-size buffer is typed as a pointer but holds its elements in place
+                IFieldSymbol { IsStatic: false, IsFixedSizeBuffer: false } field => field.Type,
                 IPropertySymbol { IsStatic: false, IsIndexer: false } property when StructAbiMembers.IsAutoProperty(property) =>
                     property.Type,
                 _ => null,

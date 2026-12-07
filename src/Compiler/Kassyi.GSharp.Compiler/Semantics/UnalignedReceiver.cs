@@ -31,8 +31,8 @@ internal readonly record struct UnalignedReceiver(
     /// <summary>
     /// Plans the call of <paramref name="callee"/> with <paramref name="arguments"/> on <paramref name="receiver"/>:
     /// <see langword="false"/> when the receiver is aligned, when the struct around it is <c>this</c> outside a struct
-    /// body (<paramref name="hasSelf"/>), when the callee returns a reference that could point into the copy, or when
-    /// the copy could be seen.
+    /// body (<paramref name="hasSelf"/>), when the callee returns or stores a reference that could point into the copy
+    /// or takes an address, or when the copy could be seen.
     /// </summary>
     /// <param name="receiver">The receiver as written.</param>
     /// <param name="callee">The method called.</param>
@@ -54,8 +54,8 @@ internal readonly record struct UnalignedReceiver(
         SemanticModel model, ITranspilerDialect dialect, bool hasSelf, out UnalignedReceiver plan)
     {
         plan = default;
-        if (callee.RefKind != RefKind.None || EscapesTheCopy(callee.ReturnType) ||
-            !TryFindPath(receiver, model, dialect, hasSelf, out var path))
+        if (callee.RefKind != RefKind.None || EscapesTheCopy(callee.ReturnType) || HasEscapingParameter(callee) ||
+            !TryFindPath(receiver, model, dialect, hasSelf, out var path) || MayKeepAnAddress(callee, model))
         {
             return false;
         }
@@ -83,7 +83,7 @@ internal readonly record struct UnalignedReceiver(
         plan = default;
         if (property.GetMethod is not { } getter ||
             property.RefKind != RefKind.None || EscapesTheCopy(property.Type) ||
-            !TryFindPath(receiver, model, dialect, hasSelf, out var path))
+            !TryFindPath(receiver, model, dialect, hasSelf, out var path) || MayKeepAnAddress(getter, model))
         {
             return false;
         }
@@ -113,6 +113,7 @@ internal readonly record struct UnalignedReceiver(
         plan = default;
         if (property.RefKind != RefKind.None || EscapesTheCopy(property.Type) ||
             !TryFindPath(receiver, model, dialect, hasSelf, out var path) ||
+            MayKeepAnAddress(property.SetMethod, model) ||
             !UnalignedReceiverIsolation.IsAccessorIsolated(receiver, path, property, model))
         {
             return false;
@@ -125,6 +126,17 @@ internal readonly record struct UnalignedReceiver(
     // A value that may point into the copy, which ends with the call: a ref-like value (a span over a field) or a
     // pointer (the address of a field)
     private static bool EscapesTheCopy(ITypeSymbol type) => type.IsRefLikeType || type is IPointerTypeSymbol;
+
+    // An out or ref parameter through which such a value may leave the call
+    private static bool HasEscapingParameter(IMethodSymbol callee) =>
+        callee.Parameters
+            .AsStackEnumerable()
+            .Any(static parameter => parameter.RefKind is RefKind.Out or RefKind.Ref && EscapesTheCopy(parameter.Type));
+
+    // [WHY] A member that takes the address of a field of the copy may keep it past the call as a number, in an array or
+    // in a struct, which no type in its signature shows
+    private static bool MayKeepAnAddress(IMethodSymbol? member, SemanticModel model) =>
+        member is not null && SuspensionAnalysis.ReachesAddressTaking(member, model.Compilation);
 
     // The path to bind: an unaligned receiver whose aligned struct can be named (this only inside a struct body), of a
     // type without volatile fields
