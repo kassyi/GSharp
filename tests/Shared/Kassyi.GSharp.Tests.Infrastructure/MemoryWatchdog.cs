@@ -58,6 +58,13 @@ public sealed class MemoryWatchdog(
     /// </summary>
     public const long CollectIntervalMilliseconds = 10_000;
 
+    /// <summary>
+    /// The share of the budget, in percent, that the current memory must grow by after a collection before the next
+    /// one: a collection does not shrink the commit, so without it the sampler would collect every interval once the
+    /// process is above the threshold.
+    /// </summary>
+    public const int CollectRegrowthPercent = 5;
+
     private const long BytesPerMegabyte = 1024 * 1024;
     private const string DefaultProfile = "default";
     private const string StressProfile = "stress";
@@ -76,6 +83,11 @@ public sealed class MemoryWatchdog(
     private long _breachPeakBytes;
     private long _breachGcPeakBytes;
     private long? _lastCollectMilliseconds;
+    private long? _currentAfterCollection;
+    private bool _judging = true;
+    private readonly List<CollectionRecord> _collections = [];
+    private long _breachBudgetBytes;
+    private string _breachProfile = DefaultProfile;
     private long _gcHeapBytes;
     private long _testsStarted;
     private string? _error;
@@ -152,9 +164,41 @@ public sealed class MemoryWatchdog(
     }
 
     /// <summary>
-    /// Collects the garbage of the managed heap when the process holds more than <see cref="CollectThresholdPercent"/>
-    /// percent of the budget now, and the last collection is at least <see cref="CollectIntervalMilliseconds"/> ago.
+    /// Stops recording breaches: the final check calls it before it takes the end-of-run memory snapshot, whose tool
+    /// raises the private memory of the process after the budget was checked. A breach recorded earlier stays.
     /// </summary>
+    public void StopJudging()
+    {
+        lock (_gate)
+        {
+            _judging = false;
+        }
+    }
+
+    /// <summary>
+    /// Gets the collections the sampler ran, in order, with the memory before and after each.
+    /// </summary>
+    public IReadOnlyList<CollectionRecord> Collections
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _collections.ToArray();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Collects the garbage of the managed heap when the process holds more than <see cref="CollectThresholdPercent"/>
+    /// percent of the budget now, the last collection is at least <see cref="CollectIntervalMilliseconds"/> ago, and
+    /// the memory has grown by <see cref="CollectRegrowthPercent"/> percent of the budget since it.
+    /// </summary>
+    /// <remarks>
+    /// A collection that fails is recorded as an error of the watchdog (<see cref="WholeRunFailure"/> reports it) and
+    /// the sampling goes on. While it runs, every managed thread is suspended and the sampler takes no sample, so on
+    /// Linux, where the peak is the largest sample, native allocations of that window are not seen.
+    /// </remarks>
     /// <returns><see langword="true"/> when it collected.</returns>
     public bool CollectGarbageIfNeeded()
     {
@@ -177,27 +221,38 @@ public sealed class MemoryWatchdog(
                 return false;
             }
 
+            // The collection did not shrink the commit, so only memory that grew since it can hold new garbage
+            if (_currentAfterCollection is { } after
+                && current < after + _budgetBytes * CollectRegrowthPercent / 100)
+            {
+                return false;
+            }
+
             // Claimed before the collection, which takes seconds: a second caller does not start another one
             _lastCollectMilliseconds = now;
         }
 
-        RunCollection();
-        return true;
-    }
-
-    private void RunCollection()
-    {
-        if (collectGarbage is null)
+        try
         {
-            return;
+            collectGarbage();
+        }
+        catch (Exception ex)
+        {
+            // Recorded, not swallowed: the whole-run check fails with it, and the budget sampling goes on
+            RecordError($"The garbage collection of the sampler failed: {ex.Message}");
+            return false;
         }
 
-        collectGarbage();
         long finished = ClockMilliseconds();
+        long afterBytes = readCurrentBytes();
         lock (_gate)
         {
             _lastCollectMilliseconds = finished;
+            _currentAfterCollection = afterBytes;
+            _collections.Add(new CollectionRecord(current, afterBytes));
         }
+
+        return true;
     }
 
     private long ClockMilliseconds() => readClockMilliseconds?.Invoke() ?? Environment.TickCount64;
@@ -280,12 +335,14 @@ public sealed class MemoryWatchdog(
             _peakBytes = Math.Max(_peakBytes, peak);
             _gcPeakBytes = Math.Max(_gcPeakBytes, gcHeap);
             _gcHeapBytes = gcHeap;
-            if (_unreported is not null || _budgetBytes <= 0 || _peakBytes <= _budgetBytes)
+            if (!_judging || _unreported is not null || _budgetBytes <= 0 || _peakBytes <= _budgetBytes)
             {
                 return;
             }
 
             _breachPeakBytes = _peakBytes;
+            _breachBudgetBytes = _budgetBytes;
+            _breachProfile = _profile;
             _breachGcPeakBytes = _gcPeakBytes;
             var names = new List<string>(_running.Keys);
             names.Sort(StringComparer.Ordinal);
@@ -459,8 +516,8 @@ public sealed class MemoryWatchdog(
 
     // The peaks as they were when the breach was seen; a snapshot taken for the report raises them afterwards
     private string DescribeAtBreach() =>
-        $"{peakMetricName} {Megabytes(_breachPeakBytes)} MB at the breach, "
-        + $"GC heap peak {Megabytes(_breachGcPeakBytes)} MB, budget {Megabytes(_budgetBytes)} MB ({_profile} profile).";
+        $"{peakMetricName} {Megabytes(_breachPeakBytes)} MB at the breach, GC heap peak "
+        + $"{Megabytes(_breachGcPeakBytes)} MB, budget {Megabytes(_breachBudgetBytes)} MB ({_breachProfile} profile).";
 
     private void RecordGrowth(PeakGrowth growth)
     {
@@ -519,6 +576,13 @@ public sealed class MemoryWatchdog(
     private static string Megabytes(long bytes) =>
         (bytes / BytesPerMegabyte).ToString(CultureInfo.InvariantCulture);
 }
+
+/// <summary>
+/// One collection of the sampler.
+/// </summary>
+/// <param name="BeforeBytes">The memory the process held when the collection started, in bytes.</param>
+/// <param name="AfterBytes">The memory the process held when it ended, in bytes.</param>
+public readonly record struct CollectionRecord(long BeforeBytes, long AfterBytes);
 
 /// <summary>
 /// The rise of the memory peak during one test.

@@ -58,6 +58,7 @@ public class MemoryWatchdogCollectionTests
 
         _clock = 5_000;
         Assert.True(watchdog.CollectGarbageIfNeeded());
+        _current = 960 * Megabyte;
         _clock = 5_000 + MemoryWatchdog.CollectIntervalMilliseconds - 1;
         bool justBefore = watchdog.CollectGarbageIfNeeded();
         _clock = 5_000 + MemoryWatchdog.CollectIntervalMilliseconds;
@@ -79,6 +80,7 @@ public class MemoryWatchdogCollectionTests
         _clock = 0;
 
         Assert.True(watchdog.CollectGarbageIfNeeded());
+        _current = 960 * Megabyte;
         _clock = 4_000 + MemoryWatchdog.CollectIntervalMilliseconds - 1;
 
         Assert.False(watchdog.CollectGarbageIfNeeded());
@@ -88,24 +90,104 @@ public class MemoryWatchdogCollectionTests
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.HappyPath)]
-    public void Garbage_CollectedBeforeTheBudget_IsNoBreach()
+    public void ChurningTests_WithTheSamplerCollecting_StayUnderTheBudget()
     {
-        // The sampler of the test host: sample, then collect when the process holds more than 80 % of the budget
-        MemoryWatchdog watchdog = Create(budgetMegabytes: 1000, onCollect: () => _current = 300 * Megabyte);
-        watchdog.TestStarting("A.Churns");
+        Assert.False(RunChurn(collect: true));
+    }
 
-        foreach (long megabytes in new long[] { 400, 700, 850, 990 })
-        {
-            _current = megabytes * Megabyte;
-            _peak = Math.Max(_peak, _current);
-            watchdog.Sample();
-            watchdog.CollectGarbageIfNeeded();
-            _clock += MemoryWatchdog.CollectIntervalMilliseconds;
-        }
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.SadPath)]
+    public void ChurningTests_WithoutACollection_BreakTheBudget()
+    {
+        // The control of the test above: the same memory model breaches when nothing collects
+        Assert.True(RunChurn(collect: false));
+    }
 
-        Assert.Null(watchdog.TestFinished("A.Churns"));
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void CollectGarbageIfNeeded_AfterACollection_WaitsForTheCommitToGrowAgain()
+    {
+        // A collection that frees nothing (the commit stays) must not repeat every interval
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 1000);
+        _current = 900 * Megabyte;
+        Assert.True(watchdog.CollectGarbageIfNeeded());
+
+        _clock += MemoryWatchdog.CollectIntervalMilliseconds;
+        bool unchanged = watchdog.CollectGarbageIfNeeded();
+        _current = 950 * Megabyte - 1;
+        bool justBelowTheMargin = watchdog.CollectGarbageIfNeeded();
+        _current = 950 * Megabyte;
+        bool atTheMargin = watchdog.CollectGarbageIfNeeded();
+
+        Assert.False(unchanged);
+        Assert.False(justBelowTheMargin);
+        Assert.True(atTheMargin);
+        Assert.Equal(
+            [new CollectionRecord(900 * Megabyte, 900 * Megabyte), new CollectionRecord(950 * Megabyte, 950 * Megabyte)],
+            watchdog.Collections
+        );
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.SadPath)]
+    public void CollectGarbageIfNeeded_WhenTheCollectionThrows_RecordsTheErrorAndKeepsSampling()
+    {
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 1000, onCollect: static () => throw new OutOfMemoryException("probe"));
+        _current = 900 * Megabyte;
+
+        bool collected = watchdog.CollectGarbageIfNeeded();
+        _peak = 1001 * Megabyte;
+        watchdog.Sample();
+        string? wholeRun = watchdog.WholeRunFailure();
+
+        Assert.False(collected);
+        Assert.True(watchdog.Breached);
+        Assert.NotNull(wholeRun);
+        Assert.Contains("The garbage collection of the sampler failed: probe", wholeRun, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void StopJudging_BeforeTheEndSnapshot_IgnoresWhatTheSnapshotAdds()
+    {
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 100);
+        watchdog.TestStarting("A.Final");
+        _peak = 90 * Megabyte;
         Assert.Null(watchdog.WholeRunFailure());
-        Assert.Equal(2, _collections);
+
+        watchdog.StopJudging();
+        _peak = 190 * Megabyte;
+
+        Assert.Null(watchdog.TestFinished("A.Final"));
+        Assert.False(watchdog.Breached);
+        Assert.Equal(190 * Megabyte, watchdog.PeakBytes);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.SadPath)]
+    public void BreachMessage_ReportsTheBudgetAndProfileOfTheBreach_NotOfALaterWidening()
+    {
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 100);
+        watchdog.TestStarting("A.Breaks");
+        _peak = 130 * Megabyte;
+        watchdog.Sample();
+
+        watchdog.EnterLargeProfile(900 * Megabyte);
+        string? failure = watchdog.TestFinished("A.Breaks");
+
+        Assert.NotNull(failure);
+        Assert.Contains("budget 100 MB (default profile)", failure, StringComparison.Ordinal);
+        Assert.DoesNotContain("large profile", failure, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -168,6 +250,35 @@ public class MemoryWatchdogCollectionTests
             failure,
             StringComparison.Ordinal
         );
+    }
+
+    // Tests that each leave 200 MB of garbage on top of 300 MB of live memory, sampled the way the test host does:
+    // sample, then collect. Returns whether the budget of 1000 MB was breached
+    private bool RunChurn(bool collect)
+    {
+        long garbage = 0;
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 1000, onCollect: () =>
+            {
+                garbage = 0;
+                _current = 300 * Megabyte;
+            }
+        );
+        watchdog.TestStarting("A.Churns");
+        for (int step = 0; step < 6; step++)
+        {
+            garbage += 200 * Megabyte;
+            _current = 300 * Megabyte + garbage;
+            _peak = Math.Max(_peak, _current);
+            watchdog.Sample();
+            if (collect)
+            {
+                watchdog.CollectGarbageIfNeeded();
+            }
+
+            _clock += MemoryWatchdog.CollectIntervalMilliseconds;
+        }
+
+        return watchdog.TestFinished("A.Churns") is not null;
     }
 
     private MemoryWatchdog Create(long budgetMegabytes, Action? onCollect = null) =>

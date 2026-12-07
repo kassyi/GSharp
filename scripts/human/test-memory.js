@@ -187,6 +187,9 @@ function printSummary(outDir, assembly) {
             out.push(`  +${growth.padStart(5)}  ${gc.padStart(5)}  ${name}`);
         }
     }
+    const collections = readLines(path.join(outDir, `${assembly}.collections.tsv`));
+    out.push('', `Garbage collections of the sampler: ${collections.length}` + (collections.length > 0
+        ? ` (commit MB before -> after: ${collections.map((l) => l.replace('\t', ' -> ')).join(', ')})` : ''));
     const maxima = counterMaxima(path.join(outDir, 'counters.csv'));
     if (maxima.size > 0) {
         out.push('', 'dotnet-counters maxima:');

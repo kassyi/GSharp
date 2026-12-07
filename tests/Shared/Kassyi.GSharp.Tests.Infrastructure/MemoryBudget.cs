@@ -123,6 +123,10 @@ public static class MemoryBudget
         }
 
         string? failure = watchdog.WholeRunFailure();
+
+        // The end-of-run snapshot raises the private memory of this process: no breach is recorded for it, or the
+        // final check would fail in its own After hook
+        watchdog.StopJudging();
         AppendReport(watchdog);
         if (Environment.GetEnvironmentVariable(DumpAtEndVariable) == "1"
             && Environment.GetEnvironmentVariable(ReportVariable) is { Length: > 0 } directory)
@@ -269,5 +273,15 @@ public static class MemoryBudget
         }
 
         File.AppendAllText(Path.Combine(directory, s_assemblyName + ".top.tsv"), top.ToString());
+
+        // <dir>/<assembly>.collections.tsv: "<MB before>\t<MB after>" per collection of the sampler
+        var collections = new System.Text.StringBuilder();
+        foreach (CollectionRecord collection in watchdog.Collections)
+        {
+            collections.Append(collection.BeforeBytes / BytesPerMegabyte).Append('\t')
+                .Append(collection.AfterBytes / BytesPerMegabyte).AppendLine();
+        }
+
+        File.AppendAllText(Path.Combine(directory, s_assemblyName + ".collections.tsv"), collections.ToString());
     }
 }
