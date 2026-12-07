@@ -597,6 +597,33 @@ function checkShareRules(assert: AssertModule, host: PluginHost): void {
       ["exclusive", "forced-exclusive"],
     );
 
+    // --gpu-exclusive without a reason: refused for what --gpu would share or judge, accepted for what is exclusive anyway
+    const refusal = (command: string) => host.forcedExclusiveRefusal(command, ctx);
+    assert.ok(refusal(filtered)?.includes("--exclusive-reason"), "the categories-shared form is refused");
+    assert.ok(refusal(named)?.includes("queue it with --gpu"), "a filter of test names alone is refused");
+    assert.strictEqual(
+      refusal("dotnet run --project tests/Bench -c Release"),
+      undefined,
+      "outside the share language: accepted",
+    );
+    assert.strictEqual(
+      refusal(`dotnet test tests/X --filter "${Kept}&Category=Stress"`),
+      undefined,
+      "an exclusive category: accepted",
+    );
+    // The form the hook rewrites a plain CUDA dotnet test into (the queue refuses it under --gpu) is exclusive anyway
+    assert.strictEqual(
+      refusal("dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter Name~Foo"),
+      undefined,
+      "a command the language refuses is classified exclusive: the hook's rewrite needs no reason",
+    );
+    const timing = { ...Gpu, forcedExclusive: true, exclusiveReason: "timing" };
+    assert.deepStrictEqual(
+      [host.classify(filtered, timing, ctx).share, host.classify(filtered, timing, ctx).shareReason],
+      ["exclusive", "forced-exclusive:timing"],
+      "the reason is part of the share reason",
+    );
+
     const withEnv = (value: string, name = "GSHARP_CUDA_TRAP_TESTS") => ({ ...ctx, env: { [name]: value } });
     assert.strictEqual(host.classify(filtered, Gpu, withEnv("1")).share, "exclusive", "trap tests on in the env");
     const lowerEnv = withEnv("1", "gsharp_cuda_trap_tests");
@@ -625,6 +652,31 @@ function checkShareRules(assert: AssertModule, host: PluginHost): void {
     }
   } finally {
     removeDirectory(dir);
+  }
+}
+
+/** The command line of `run --gpu-exclusive` and `--exclusive-reason`: refused before anything is queued (exit 2). */
+function checkExclusiveReasonCli(assert: AssertModule): void {
+  const repoRoot = path.resolve(import.meta.dirname, "..", "..", "..");
+  const unusedPort = String(20000 + Math.floor(Math.random() * 10000));
+  const refused = (args: string[]): { status: number | null; stderr: string } =>
+    spawnSync(process.execPath, [EntryScript, "run", "--port", unusedPort, ...args], {
+      encoding: "utf8",
+      windowsHide: true,
+      cwd: repoRoot,
+    });
+  const shared = refused(["--gpu-exclusive", "--", `dotnet test tests/X --filter "${Kept}"`]);
+  assert.strictEqual(shared.status, 2, "--gpu-exclusive on the categories-shared form exits 2");
+  assert.match(shared.stderr, /--exclusive-reason <word>/, "the refusal names the reason option");
+  for (const [name, args] of [
+    ["without --gpu-exclusive", ["--exclusive-reason", "timing", "--", "x"]],
+    ["with capitals and a mark", ["--gpu-exclusive", "--exclusive-reason", "Timing!", "--", "x"]],
+    ["of 41 characters", ["--gpu-exclusive", "--exclusive-reason", "a".repeat(41), "--", "x"]],
+    ["without a word", ["--gpu-exclusive", "--exclusive-reason"]],
+  ] as const) {
+    const result = refused([...args]);
+    assert.strictEqual(result.status, 2, `--exclusive-reason ${name} is a usage error`);
+    assert.match(result.stderr, /--exclusive-reason/, `--exclusive-reason ${name} names the option`);
   }
 }
 
@@ -1378,6 +1430,7 @@ export async function checks(assert: AssertModule): Promise<void> {
   checkGpuCheckHook(assert, host);
   checkOutsideLanguageRefusal(assert);
   checkShareRules(assert, host);
+  checkExclusiveReasonCli(assert);
   checkMutateShare(assert, host, loaded.configRoot);
   const henicosOptions = loaded.config.plugins?.find((p) => p.name === "./scripts/human/job-queue-henicos")?.options;
   checkSharedRecipeFilters(

@@ -254,7 +254,13 @@ the build step, with the resource `{ name: "gpu", forcedExclusive }` (`--gpu-exc
 decides, `"timeout"`, `"error"`, `"invalid"`, or `"stale"` after `stillValid` fails; sanitized to
 `/^[a-z0-9:_-]{1,64}$/`, with `"shared"` banned on exclusive reasons) with `request` and `adopt`. The scheduler sets
 two reasons of its own: `"downgrade"` for a `downgrade` that carries none, and `"rebind"` for a shared turn that
-registers again as exclusive without a reason. The repository's plugin gives, among others, `not-language` (used on `--gpu-exclusive` turns outside the allow-listed
+registers again as exclusive without a reason. `--gpu-exclusive` makes the share `"exclusive"` with reason `forced-exclusive`, or
+`forced-exclusive:<word>` with `--exclusive-reason <word>` (`^[a-z0-9_-]{1,40}$`, a usage error without `--gpu-exclusive`).
+Before it queues anything, `run --gpu-exclusive` without a reason asks the plugins' classify as a plain `--gpu` run would
+(`PluginHost.forcedExclusiveRefusal`, after the build split): when the answer is `"shared"`, or there is none while a
+plugin has a `checkShare`, the run is refused with exit 2 (queue it with `--gpu`, or add `--exclusive-reason` for a
+measurement that needs the GPU alone); a command that is exclusive anyway (outside the share language, an exclusive
+category) is accepted, which keeps the hook's rewrite to `--gpu-exclusive` working. The repository's plugin gives, among others, `not-language` (used on `--gpu-exclusive` turns outside the allow-listed
 command language in `../job-queue-henicos/command-language.ts`; plain `--gpu` refuses outside-language commands before
 queueing with a `parseSharedCommand`-validated example preserving in-language items in order, listing dropped tokens,
 and noting any split CPU build step before the test position), `categories`, `shared-recipe`, `mutate-config`, `mutate-config-unreadable`, `mutate-filter-categories`,

@@ -31,6 +31,8 @@ export interface RunOptions extends Endpoint {
   gpu: boolean;
   /** --gpu-exclusive: the GPU run asks for the GPU alone, whatever the plugins classify (gpu is set too). */
   gpuExclusive?: boolean;
+  /** --exclusive-reason: why --gpu-exclusive is on for a command a plain --gpu run would judge; goes to the log. */
+  exclusiveReason?: string;
   shell: ShellName | "";
   timeoutMinutes: number;
   /** --after: the job that must end first; 0 for none. */
@@ -121,6 +123,12 @@ export async function run(options: RunOptions, plugins: PluginHost): Promise<voi
     : undefined;
   const gpu = { name: "gpu", forcedExclusive: options.gpuExclusive === true };
   if (context !== undefined) {
+    if (options.gpuExclusive === true && options.exclusiveReason === undefined && !inGpuLock) {
+      const refused = plugins.forcedExclusiveRefusal(options.command, context);
+      if (refused !== undefined) {
+        usageError(refused);
+      }
+    }
     const resource = options.gpu && !inGpuLock ? gpu : null;
     const checked = plugins.check(options.command, resource, context);
     for (const hint of checked.hints ?? []) {
