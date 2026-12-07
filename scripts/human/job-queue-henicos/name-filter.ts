@@ -106,8 +106,7 @@ export const runListJob: ListRunner = (listCommand, context) =>
         process.kill(-pid, "SIGKILL");
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== "ESRCH") {
-          process.stderr.write(`could not stop the test list's process group ${pid}: ${errorMessage(error)}
-`);
+          process.stderr.write(`could not stop the test list's process group ${pid}: ${errorMessage(error)}\n`);
         }
       }
     };
@@ -158,7 +157,10 @@ export const runListJob: ListRunner = (listCommand, context) =>
       });
       started.on("exit", (code) => {
         if (!replaced) {
-          setTimeout(() => end(code, timedOut ? "timeout" : "exit"), ListDrainMs);
+          // The limit is on the run: the drain after the exit does not count, and cannot turn a failure into a timeout
+          const ended: ListEnd = timedOut ? "timeout" : "exit";
+          clearTimeout(timer);
+          setTimeout(() => end(code, ended), ListDrainMs);
         }
       });
       started.on("close", (code) => {
