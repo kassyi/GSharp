@@ -148,7 +148,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 public static uint __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__LocalConstAcrossBarrierKernels__ReadConstAfterBarrierDevice(int tid)
 {
 const int Offset = 5;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("LocalConstAcrossBarrierKernels.cs(357,9)");
 uint x = Offset;
 return x + (uint)tid;
 }

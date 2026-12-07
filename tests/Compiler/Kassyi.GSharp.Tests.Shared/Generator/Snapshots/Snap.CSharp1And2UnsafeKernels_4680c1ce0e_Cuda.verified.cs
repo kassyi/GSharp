@@ -529,7 +529,7 @@ public static unsafe int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Lang
 global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Buf4 b = new global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Buf4();
 for (int i = 0; i < 4; i++)
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref b.V[i], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferCopyKernels__FixedSizeBufferCopyAfterBarrier) = i * t + 1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2UnsafeKernels.cs(141,13)");
 global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Buf4 c = b;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref c.V[0], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferCopyKernels__FixedSizeBufferCopyAfterBarrier + 1) = 99;
 int r = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b.V[0], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferCopyKernels__FixedSizeBufferCopyAfterBarrier + 2) * 1000 + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in c.V[0], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferCopyKernels__FixedSizeBufferCopyAfterBarrier + 3) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in c.V[3], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferCopyKernels__FixedSizeBufferCopyAfterBarrier + 4) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b.V[3], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferCopyKernels__FixedSizeBufferCopyAfterBarrier + 5) * 100000;
@@ -1011,7 +1011,7 @@ global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Buf1 b = new glo
 for (int i = 0; i < 8; i++)
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref b.V[i], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferLocalKernels__FixedSizeBufferLocalAfterBarrier) = i * t;
 b.Tag = 3;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2UnsafeKernels.cs(41,13)");
 int r = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b.V[t & 7], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferLocalKernels__FixedSizeBufferLocalAfterBarrier + 1) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b.V[7], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferLocalKernels__FixedSizeBufferLocalAfterBarrier + 2) + b.Tag;
 return r;
 }
@@ -1489,7 +1489,7 @@ public static unsafe int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Lang
 {
 global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Buf3 b = new global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Buf3();
 int r = 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2UnsafeKernels.cs(90,13)");
 int* p = b.V;
 for (int i = 0; i < 4; i++)
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref p[i], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferPointerKernels__FixedSizeBufferPointerAfterBarrier) = i + t;
@@ -1999,7 +1999,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref b.C[1],
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref b.D[1], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferTypesKernels__FixedSizeBufferTypesAfterBarrier + 3) = t * 0.5;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref b.F[1], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferTypesKernels__FixedSizeBufferTypesAfterBarrier + 4) = (t & 1) == 0;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref b.L[1], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferTypesKernels__FixedSizeBufferTypesAfterBarrier + 5) = (long)t << 40;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2UnsafeKernels.cs(211,13)");
 double r = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b.B[3], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferTypesKernels__FixedSizeBufferTypesAfterBarrier + 6) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b.S[2], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferTypesKernels__FixedSizeBufferTypesAfterBarrier + 7) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b.C[1], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferTypesKernels__FixedSizeBufferTypesAfterBarrier + 8) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b.D[1], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferTypesKernels__FixedSizeBufferTypesAfterBarrier + 9) + (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b.F[1], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferTypesKernels__FixedSizeBufferTypesAfterBarrier + 10) ? 1000 : 0) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b.L[1], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferTypesKernels__FixedSizeBufferTypesAfterBarrier + 11) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b.B[0], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferTypesKernels__FixedSizeBufferTypesAfterBarrier + 12) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b.L[0], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FixedSizeBufferTypesKernels__FixedSizeBufferTypesAfterBarrier + 13);
 return r;
 }
@@ -3307,7 +3307,7 @@ public static unsafe int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Lang
 {
 int x = 0x01020304 + t;
 float f = 1.5f * t;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2UnsafeKernels.cs(344,13)");
 byte* b = (byte*)&x;
 int r = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[0], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafePointerCastKernels__UnsafePointerCastAfterBarrier) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[1], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafePointerCastKernels__UnsafePointerCastAfterBarrier + 1) * 256 + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[3], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafePointerCastKernels__UnsafePointerCastAfterBarrier + 2) * 65536;
 r += global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in *(int*)&f, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafePointerCastKernels__UnsafePointerCastAfterBarrier + 3);
@@ -4552,7 +4552,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafeSizeofBuiltinKernels__UnsafeSizeofBuiltinAfterBarrier(int t, int[] a)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2UnsafeKernels.cs(422,13)");
 int r = sizeof(int) * 100 + sizeof(long) + t;
 return r;
 }

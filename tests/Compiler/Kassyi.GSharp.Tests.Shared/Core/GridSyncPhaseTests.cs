@@ -132,6 +132,36 @@ public partial class GridSyncPhaseTests : TranspilerTestBase
     }
 
     // The managed path exists only on the CPU dialects
+    // Each block is uniform (block 0 waits at a block barrier before the grid sync, the others do not): valid on the GPU,
+    // so every path completes
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void BlockBarrierInOneBlockOnly_BeforeGridSync_EveryThreadWrites(bool forceManaged)
+    {
+        var a = new int[8];
+
+        Run(forceManaged, () => BarrierSplitKernels.LaunchBarrierInOneBlockKernel(a, gridDimX: 2, blockDimX: 4));
+
+        Assert.All(a, static value => Assert.Equal(1, value));
+    }
+
+    // A thread that has finished is not counted at the block barrier of the second phase, though it waited at the grid sync
+    // of the first
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void BlockBarrierAfterGridSync_WithAFinishedLane_WritesTheValuesOfTheOtherLanes(bool forceManaged)
+    {
+        var a = new int[8];
+
+        Run(forceManaged, () => BarrierSplitKernels.LaunchBarrierAfterGridSyncWithFinishedLaneKernel(a, gridDimX: 2, blockDimX: 4));
+
+        Assert.Equal([20, 20, 20, 10, 20, 20, 20, 10], a);
+    }
+
     private void Run(bool forceManaged, Action launch)
     {
         Skip.If(forceManaged && IsCudaDialect, "The managed execution path exists only on the CPU dialects.");

@@ -179,8 +179,9 @@ internal sealed partial class ManagedExecutionRewriter
     }
 
     // In a stack form, a block barrier or grid barrier becomes the barrier of the managed stack model:
-    // global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier() or
-    // global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_grid_barrier(); null for any other call
+    // global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("<place>") or
+    // global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_grid_barrier("<place>"), the place being that of the
+    // call in the user's source; null for any other call
     private InvocationExpressionSyntax? TryRewriteStackBarrier(InvocationExpressionSyntax node)
     {
         if (bodyKind != ManagedBodyKind.StackBody)
@@ -204,11 +205,17 @@ internal sealed partial class ManagedExecutionRewriter
             };
         }
 
-        return barrierName is null
-            ? null
-            : SyntaxFactory.InvocationExpression(
-                ManagedNames.CreateMemberAccess(barrierName)
-            ).WithTriviaFrom(node);
+        if (barrierName is null)
+        {
+            return null;
+        }
+
+        var place = SourcePlace.Format(semanticModel, node);
+        return SyntaxFactory.InvocationExpression(
+            ManagedNames.CreateMemberAccess(barrierName),
+            SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(SyntaxFactory.Argument(
+                SyntaxFactory.LiteralExpression(SyntaxKind.StringLiteralExpression, SyntaxFactory.Literal(place)))))
+        ).WithTriviaFrom(node);
     }
 
     // The frame passed to the callee: __gsharp_ctx.__gsharp_call_frame_<i> (&__gsharp_ctx->... in an unsafe context),
