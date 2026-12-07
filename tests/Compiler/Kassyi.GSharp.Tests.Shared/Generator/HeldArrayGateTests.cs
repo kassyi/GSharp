@@ -28,6 +28,12 @@ public class HeldArrayGateTests
     [InlineData("Cuda", "RefArrayOfOtherType")]
     [InlineData("Cpu", "ReadOnlyHolders")]
     [InlineData("Cuda", "ReadOnlyHolders")]
+    [InlineData("Cpu", "InConverted")]
+    [InlineData("Cuda", "InConverted")]
+    [InlineData("Cpu", "ByValueConverted")]
+    [InlineData("Cuda", "ByValueConverted")]
+    [InlineData("Cpu", "NullableConverted")]
+    [InlineData("Cuda", "NullableConverted")]
     public void UnobservableAssignment_AnyDialect_WritesNoResolution(string dialect, string kernelClass)
     {
         var wrapper = Wrapper(dialect, kernelClass);
@@ -48,11 +54,14 @@ public class HeldArrayGateTests
     [InlineData("Cuda", "ByValueBag")]
     [InlineData("Cpu", "RefArrayHeld")]
     [InlineData("Cuda", "RefArrayHeld")]
+    [InlineData("Cpu", "DeepRef")]
+    [InlineData("Cuda", "DeepRef")]
     public void ObservableAssignment_AnyDialect_ResolvesHeldArrays(string dialect, string kernelClass)
     {
-        var wrapper = Wrapper(dialect, kernelClass);
+        var launcher = LauncherBody(Wrapper(dialect, kernelClass), "LaunchRun(");
 
-        Assert.Contains("HeldArrayResolution", wrapper, StringComparison.Ordinal);
+        // The launcher itself resolves: it passes the launch's arrays and reports an array it could not find
+        Assert.Contains("ThrowIfUnresolved", launcher, StringComparison.Ordinal);
     }
 
     // The by-value launcher of a class whose other kernel resolves calls the overload that takes no launch arrays

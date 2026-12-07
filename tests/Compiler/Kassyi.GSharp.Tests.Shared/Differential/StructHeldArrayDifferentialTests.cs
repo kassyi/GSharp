@@ -725,7 +725,10 @@ public sealed class StructHeldArrayDifferentialTests
     }
 
     // The struct by value is the kernel's copy: C# discards what the kernel assigns to its field, while the write
-    // through it reaches the array it assigned (the launch resolves held arrays for the ref struct beside it)
+    // through it reaches the array it assigned (the launch resolves held arrays for the ref struct beside it). Its
+    // int elements are written in place on the CPU, and a struct by value is not read back on CUDA, so this pins the
+    // result on every path but not how a by-value struct is unmarshaled: the converted elements of
+    // ReplaceBagItemsByValue and ReplaceConvertedItemsByValue do that
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void AssignByValueFieldBesideRef_StructPassedByValue_CallerKeepsItsFieldAndTheWriteReachesTheOther()
@@ -745,6 +748,39 @@ public sealed class StructHeldArrayDifferentialTests
             Assert.True(ReferenceEquals(target, other.Other), $"{path.Name}: other.Other changed");
             Assert.Equal([7, 3], target);
             Assert.Equal(2, o[0]);
+        }
+    }
+
+    // Converted elements without arrays: C# discards the assignment to the field of a struct by value, so the former
+    // array keeps every element (not the assigned array's, nor what lies past a shorter one), and the write through
+    // the field reaches the array the kernel assigned
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(4096, 1)]
+    [InlineData(4, 4)]
+    public void ReplaceConvertedItemsByValue_ArrayAssigned_FormerElementsKeepTheirValues(int length, int otherLength)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var former = Enumerable.Range(1, length).Select(static i => new ConvertedLeaf { Small = 1, Tag = i })
+                .ToArray();
+            var bag = new ConvertedBag { Items = former };
+            var other = Enumerable.Range(0, otherLength).Select(static _ => new ConvertedLeaf { Small = 2, Tag = 9 })
+                .ToArray();
+            var o = new int[1];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchReplaceConvertedItemsByValueKernel(bag, other, o,
+                blockDimX: 1));
+            Assert.True(ReferenceEquals(former, bag.Items), $"{path.Name}: the caller's bag.Items changed");
+            var changed = former
+                .Select(static (leaf, index) => (leaf, index))
+                .Where(static e => e.leaf.Tag != e.index + 1 || e.leaf.Small != 1)
+                .ToArray();
+            Assert.True(changed.Length == 0,
+                $"{path.Name}: {changed.Length} elements of the former array changed, first " +
+                string.Join(", ", changed.Take(8).Select(static e => $"[{e.index}]=({e.leaf.Small}, {e.leaf.Tag})")));
+            Assert.True(other[0].Tag == 5, $"{path.Name}: other[0].Tag is {other[0].Tag}");
+            Assert.Equal(otherLength, o[0]);
         }
     }
 

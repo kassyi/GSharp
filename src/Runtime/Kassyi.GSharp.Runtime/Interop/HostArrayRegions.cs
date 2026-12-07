@@ -26,6 +26,8 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
     // The first entry of each array among the first _indexed entries, built only when a lookup meets many entries
     private Dictionary<object, int>? _firstEntry;
     private int _indexed;
+    // The arrays claimed without an entry, created only when such a claim happens
+    private HashSet<object>? _unrecordedClaims;
     private string? _unresolvedField;
 
     /// <summary>
@@ -55,16 +57,16 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
     /// fields the first walk already assigned.
     /// </summary>
     /// <param name="array">The host array, compared by reference.</param>
-    /// <returns>
-    /// <see langword="true"/> for the first claim of a recorded array, and for an array that is not recorded; otherwise
-    /// <see langword="false"/>.
-    /// </returns>
+    /// <returns><see langword="true"/> for the first claim of <paramref name="array"/>; otherwise <see langword="false"/>.</returns>
     public bool TryClaimCopyBack(object array)
     {
         var first = FindFirst(array);
         if (first < 0)
         {
-            return true;
+            // [WHY] Every array the launch passes is recorded, but a claim does not depend on that: an array without an
+            // entry is still walked once
+            _unrecordedClaims ??= new HashSet<object>(ReferenceEqualityComparer.Instance);
+            return _unrecordedClaims.Add(array);
         }
 
         ref var entry = ref _entries[first];

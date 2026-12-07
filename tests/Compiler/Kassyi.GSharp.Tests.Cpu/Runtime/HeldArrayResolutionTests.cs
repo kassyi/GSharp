@@ -207,6 +207,23 @@ public class HeldArrayResolutionTests
         Assert.Equal((IntPtr)First, HeldArrayResolution.DataBefore(regions, shared, new GSharpArrayProxy(0x90000, 1)));
     }
 
+    // A converted array is walked once per launch, recorded or not: a second walk would read elements whose array
+    // fields the first walk already assigned
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ClaimCopyBack_RecordedAndUnrecordedArrays_GrantsOneClaimEach()
+    {
+        int[] recorded = [1, 2];
+        int[] unrecorded = [3];
+        var regions = new HostArrayRegions();
+        regions.Record(recorded, First);
+
+        Assert.True(HeldArrayResolution.ClaimCopyBack(regions, recorded));
+        Assert.False(HeldArrayResolution.ClaimCopyBack(regions, recorded));
+        Assert.True(HeldArrayResolution.ClaimCopyBack(regions, unrecorded));
+        Assert.False(HeldArrayResolution.ClaimCopyBack(regions, unrecorded));
+    }
+
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void DataBefore_EmptyArrayOnCuda_IsTheEmptyArrayAddress()

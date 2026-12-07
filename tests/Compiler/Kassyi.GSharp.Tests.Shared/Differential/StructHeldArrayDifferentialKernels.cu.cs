@@ -348,6 +348,18 @@ public static partial class StructHeldArrayDifferentialKernels
         o[0] = bag.Items.Length;
     }
 
+    /// <summary>
+    /// Assigns <paramref name="other"/> to the field of converted elements without arrays of a struct passed by value
+    /// and writes an element through it.
+    /// </summary>
+    [GpuKernel]
+    public static void ReplaceConvertedItemsByValueKernel(ConvertedBag bag, ConvertedLeaf[] other, int[] o)
+    {
+        bag.Items = other;
+        bag.Items[0].Tag = 5;
+        o[0] = bag.Items.Length;
+    }
+
     /// <summary>Assigns <paramref name="value"/> to <paramref name="target"/>.</summary>
     [GpuDeviceFunction]
     private static void Store(ref int[] target, int[] value)
@@ -394,6 +406,20 @@ public struct HeldLeaf
 public struct HeldBag
 {
     public HeldLeaf[] Items;
+}
+
+/// <summary>An element whose layout the host chooses (auto layout), so it is converted, and that holds no array.</summary>
+[StructLayout(LayoutKind.Auto)]
+public struct ConvertedLeaf
+{
+    public byte Small;
+    public int Tag;
+}
+
+/// <summary>A struct that holds an array of converted elements without arrays.</summary>
+public struct ConvertedBag
+{
+    public ConvertedLeaf[] Items;
 }
 
 /// <summary>A struct with two fields of one array type of <see cref="HeldBag"/>, which the caller may set to one array.</summary>

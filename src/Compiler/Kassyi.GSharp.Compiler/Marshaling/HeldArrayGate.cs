@@ -84,7 +84,8 @@ internal static class HeldArrayGate
     // compiles while it is typed) ends there, and one that holds a type several times, at several depths, costs no more
     // than once. A type met again either is still being walked, whose walk finds what this visit would, or was walked
     // and held nothing. A generic struct that holds itself with other type arguments (S<T> holding S<S<T>>) is a new
-    // type at each depth, which the depth bound ends.
+    // type at each depth, which the depth bound ends; the bound answers true, as a type it cut off may hold an array
+    // (resolving costs time only, missing a holder loses the caller's array).
     private sealed class Walk
     {
         private const int MaxDepth = 16;
@@ -105,8 +106,12 @@ internal static class HeldArrayGate
 
         private bool Holds(ITypeSymbol type, ITypeSymbol? element, bool ofHolders, int depth)
         {
-            if (depth > MaxDepth ||
-                type.UnwrapNullable() is not INamedTypeSymbol { TypeKind: TypeKind.Struct } named ||
+            if (depth > MaxDepth)
+            {
+                return true;
+            }
+
+            if (type.UnwrapNullable() is not INamedTypeSymbol { TypeKind: TypeKind.Struct } named ||
                 !TypeLayoutCalculator.IsUserStruct(named) ||
                 !(ofHolders ? _ofHolders : _plain).Add(named))
             {
