@@ -506,6 +506,7 @@ export async function checkGrantLineShareReason(assert: AssertModule): Promise<v
       }
       const grantLine = lines.find((line) => line.startsWith(`grant ${formatJobId(id)} `)) ?? "";
       assert.ok(grantLine !== "", `grant line logged for ${c.command}`);
+      assert.match(grantLine, / pid \d+ available \d+ MB: /, `grant line carries the available memory: '${grantLine}'`);
       const head = headOfGrant(grantLine);
       if (c.expectedFlag !== null) {
         assert.ok(head.endsWith(c.expectedFlag), `expected '${c.expectedFlag}' in '${grantLine}'`);
