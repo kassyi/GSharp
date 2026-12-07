@@ -651,7 +651,7 @@ internal static class SuspensionAnalysis
         EmittedUserTypes.IsEmittedUserType(type) &&
         !IsSystemNamespaceHierarchy(type.ContainingNamespace) &&
         !type.ContainingNamespace.IsCoreNamespace() &&
-        !IsStackLinqNamespace(type.ContainingNamespace) &&
+        !StackLinqSymbols.IsStackLinqNamespace(type.ContainingNamespace) &&
         type.ContainingAssembly is { } assembly &&
         !string.Equals(assembly.Name, TypeConstants.CoreNamespace, StringComparison.Ordinal) &&
         !string.Equals(assembly.Name, RuntimeAssemblyName, StringComparison.Ordinal) &&
@@ -671,17 +671,6 @@ internal static class SuspensionAnalysis
 
         return false;
     }
-
-    private static bool IsStackLinqNamespace(INamespaceSymbol? ns) =>
-        ns is
-        {
-            Name: "Linq",
-            ContainingNamespace:
-            {
-                Name: "ZeroAlloc",
-                ContainingNamespace: { Name: "Kassyi", ContainingNamespace.IsGlobalNamespace: true }
-            }
-        };
 
     private sealed class ReachStep(IMethodSymbol function, ReachStep? caller)
     {
