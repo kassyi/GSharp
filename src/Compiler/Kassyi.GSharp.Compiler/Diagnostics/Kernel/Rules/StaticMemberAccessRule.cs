@@ -35,7 +35,7 @@ internal sealed class StaticMemberAccessRule : ISyntaxValidationRule<MemberAcces
             return;
         }
 
-        var containingTypeName = symbol.ContainingType?.Name ?? string.Empty;
+        var containingTypeName = ExtensionBlocks.GetHostTypeName(symbol);
         context.ReportDiagnostic(GSharpDiagnostics.StaticMemberAccessNotSupported, location, containingTypeName, symbol.Name);
     }
 }

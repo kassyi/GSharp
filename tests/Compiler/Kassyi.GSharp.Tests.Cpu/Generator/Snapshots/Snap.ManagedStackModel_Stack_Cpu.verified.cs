@@ -431,10 +431,18 @@ public static void __gsharp_stackmodel_ManagedStackModelGeneratorCases__StackMod
 {
 var s = new global::Kassyi.GSharp.Core.SharedMemory<int>(64, 0xe35ebcc0896db5e5UL);
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-s[tid] = input[tid];
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s[tid], __gsharp_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__ReverseKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in input[tid], __gsharp_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__ReverseKernel + 1);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
-output[tid] = global::ManagedStackModelGeneratorCases.StackModelKernels.__gsharp_stackmodel_ManagedStackModelGeneratorCases__StackModelKernels__WaitAndRead(s[n - 1 - tid], tid);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, tid, global::ManagedStackModelGeneratorCases.StackModelKernels.__gsharp_stackmodel_ManagedStackModelGeneratorCases__StackModelKernels__WaitAndRead(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s[n - 1 - tid], __gsharp_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__ReverseKernel + 3), tid), __gsharp_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__ReverseKernel + 2);
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_ManagedStackModelGeneratorCases__StackModelKernels__ReverseKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ManagedStackModelCases.cs", 13, 9, "ReverseKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ManagedStackModelCases.cs", 13, 18, "ReverseKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ManagedStackModelCases.cs", 15, 9, "ReverseKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ManagedStackModelCases.cs", 15, 35, "ReverseKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__ReverseKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_ManagedStackModelGeneratorCases__StackModelKernels__ReverseKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_ReverseKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy input, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy output, global::System.Int32 n);
@@ -627,8 +635,14 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_begin(2);
 const int __gsharp_warp_frame = 0;
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
-output[tid] = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_shuffle_xor_sync<int>(__gsharp_warp_frame, 0, "ManagedStackModelCases.cs(23,23)", 0xFFFFFFFFu, input[tid], 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_shuffle_xor_sync<int>(__gsharp_warp_frame, 0, "ManagedStackModelCases.cs(23,23)", 0xFFFFFFFFu, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in input[tid], __gsharp_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__ShuffleKernel + 1), 1), __gsharp_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__ShuffleKernel);
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_ManagedStackModelGeneratorCases__StackModelKernels__ShuffleKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ManagedStackModelCases.cs", 23, 9, "ShuffleKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ManagedStackModelCases.cs", 23, 56, "ShuffleKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__ShuffleKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_ManagedStackModelGeneratorCases__StackModelKernels__ShuffleKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_ShuffleKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy input, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy output);
@@ -842,9 +856,15 @@ public static void __gsharp_stackmodel_ManagedStackModelGeneratorCases__StackMod
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_begin(8);
 const int __gsharp_warp_frame = 0;
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-int v = global::ManagedStackModelGeneratorCases.StackModelKernels.__gsharp_stackmodel_ManagedStackModelGeneratorCases__StackModelKernels__HalfThenFull(__gsharp_warp_frame + 2, input[tid], tid & 31);
-output[tid] = global::ManagedStackModelGeneratorCases.StackModelKernels.__gsharp_stackmodel_ManagedStackModelGeneratorCases__StackModelKernels__HalfThenFull(__gsharp_warp_frame + 5, v, tid & 31) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_reduce_add_sync<int>(__gsharp_warp_frame, 0, "ManagedStackModelCases.cs(32,51)", 0xFFFFFFFFu, tid);
+int v = global::ManagedStackModelGeneratorCases.StackModelKernels.__gsharp_stackmodel_ManagedStackModelGeneratorCases__StackModelKernels__HalfThenFull(__gsharp_warp_frame + 2, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in input[tid], __gsharp_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__WarpCallKernel), tid & 31);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, tid, global::ManagedStackModelGeneratorCases.StackModelKernels.__gsharp_stackmodel_ManagedStackModelGeneratorCases__StackModelKernels__HalfThenFull(__gsharp_warp_frame + 5, v, tid & 31) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_reduce_add_sync<int>(__gsharp_warp_frame, 0, "ManagedStackModelCases.cs(32,51)", 0xFFFFFFFFu, tid), __gsharp_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__WarpCallKernel + 1);
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_ManagedStackModelGeneratorCases__StackModelKernels__WarpCallKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ManagedStackModelCases.cs", 31, 30, "WarpCallKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ManagedStackModelCases.cs", 32, 9, "WarpCallKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__WarpCallKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_ManagedStackModelGeneratorCases__StackModelKernels__WarpCallKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_WarpCallKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy input, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy output);
@@ -1124,8 +1144,13 @@ mask = __gsharp_call_temp_1;
 
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_reconverge(__gsharp_warp_frame, 1, "ManagedStackModelCases.cs(53,9)");
 uint __gsharp_warp_temp_2 = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_active_mask(__gsharp_warp_frame, 1, "ManagedStackModelCases.cs(58,30)");
-output[tid] = mask | __gsharp_warp_temp_2;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(output, tid, mask | __gsharp_warp_temp_2, __gsharp_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__ActiveMaskKernel);
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_ManagedStackModelGeneratorCases__StackModelKernels__ActiveMaskKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ManagedStackModelCases.cs", 58, 9, "ActiveMaskKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_stack_ManagedStackModelGeneratorCases__StackModelKernels__ActiveMaskKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_ManagedStackModelGeneratorCases__StackModelKernels__ActiveMaskKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_ActiveMaskKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy output);

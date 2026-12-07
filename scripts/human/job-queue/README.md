@@ -222,7 +222,10 @@ sequenceDiagram
     and `GSHARP_JOB_QUEUE_DIGEST=0` turns digests off (the self-test's clients set it).
 -   **The log of a queued job**: the queue line of `server.log` has the job's cwd, worktree and environment hash
     (`environment-hash.ts`); the scheduler keeps the last environment per command and worktree in memory (at most 500)
-    and logs the names that differ from it. Values never leave the client.
+    and logs the names that differ from it. Values never leave the client. The grant line has the machine's available
+    memory at that moment (`available <n> MB`, from `process.availableMemory()`, which counts the limit of the
+    scheduler's own cgroup). The samples show how low memory gets while builds overlap (the shared compiler server
+    holds memory that no budget counts), but only at grants: memory that builds take between two grants is not seen.
 -   **A slot follows the command**: when a client dies while its command runs on, the scheduler keeps the slot and polls
     the processes until the command has exited.
 
@@ -370,7 +373,14 @@ record has a phase (`waiting`, `running`, or `ended` with a provisional outcome)
 
 ## State on disk
 
-The scheduler runs in `tmp/job-queue` of the main checkout (never a worktree, so that it holds none open):
+The scheduler runs in `tmp/job-queue` of the main checkout (never a worktree, so that it holds none open), and a client
+starts it from the main checkout's `scripts/human/job-queue.js` and `job-queue.config.json`, whichever worktree the
+client runs in: otherwise a client of an old branch would bring an old scheduler back each time the shared one exits
+idle. A client with a state directory of its own (`GSHARP_JOB_QUEUE_STATE_DIR`, as the self-test sets), a config path
+other than its checkout's default or the main checkout's, or a main checkout without the script starts its own files
+instead. The client passes `--slots` and `--memory-mb` only when it was given them (option or environment); the
+scheduler works out the rest from its own code and config. Updating the scheduler is then: pull the main checkout, and
+stop the running scheduler.
 
 | File                         | Content                                                                                                                                                                                                                                                                                                                                                                                         |
 | :--------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

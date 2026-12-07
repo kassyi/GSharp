@@ -98,4 +98,11 @@ internal static class OperationExtensions
         };
         return method is { MethodKind: MethodKind.UserDefinedOperator } ? method : null;
     }
+
+    /// <summary>
+    /// Whether <paramref name="declarator"/> declares the resource of a <c>using</c> statement or declaration:
+    /// <c>using (var x = ...) { }</c> or <c>using var x = ...;</c>.
+    /// </summary>
+    public static bool IsUsingResource(this IVariableDeclaratorOperation declarator) =>
+        declarator.Parent?.Parent?.Parent is IUsingOperation or IUsingDeclarationOperation;
 }

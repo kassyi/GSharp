@@ -44,16 +44,24 @@ internal readonly record struct HostClassHeader(
 {
     public bool IsGlobalNamespace => Namespace.Length == 0;
 
-    public static HostClassHeader Create(INamedTypeSymbol type, Compilation compilation) => new(
-        GlobalCppNames.GetHintName(type),
-        type.ContainingNamespace.GetCsharpNamespaceName(),
-        type.GetDeclaredTypeName(),
-        GetKeyword(type),
-        SyntaxFacts.GetText(type.DeclaredAccessibility),
-        type.DeclaredAccessibility == Microsoft.CodeAnalysis.Accessibility.Public,
-        CreateOuterDeclarations(type),
-        type.GetFullyQualifiedCsharpName(),
-        RemovedCalls.GetSymbolsToDefine(type, compilation));
+    /// <remarks>
+    /// <paramref name="type"/> may be an extension block, which has no name and cannot be partial: the members of the
+    /// block go into the class around it (<see cref="ExtensionBlocks.GetHostType"/>).
+    /// </remarks>
+    public static HostClassHeader Create(INamedTypeSymbol type, Compilation compilation)
+    {
+        type = ExtensionBlocks.GetHostType(type);
+        return new HostClassHeader(
+            GlobalCppNames.GetHintName(type),
+            type.ContainingNamespace.GetCsharpNamespaceName(),
+            type.GetDeclaredTypeName(),
+            GetKeyword(type),
+            SyntaxFacts.GetText(type.DeclaredAccessibility),
+            type.DeclaredAccessibility == Microsoft.CodeAnalysis.Accessibility.Public,
+            CreateOuterDeclarations(type),
+            type.GetFullyQualifiedCsharpName(),
+            RemovedCalls.GetSymbolsToDefine(type, compilation));
+    }
 
     /// <summary>
     /// <see cref="Create"/> for the class of a kernel, with the containers that relay its warmups

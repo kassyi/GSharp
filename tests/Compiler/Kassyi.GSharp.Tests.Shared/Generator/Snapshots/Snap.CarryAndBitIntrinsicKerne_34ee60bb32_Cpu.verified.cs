@@ -410,18 +410,27 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-uint value = input[tid];
-uint next = input[global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_rem_i32((tid + 1), n)];
+uint value = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in input[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CarryAndBitIntrinsicKernels__BitIntrinsicsKernel);
+uint next = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in input[global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_rem_i32((tid + 1), n)], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CarryAndBitIntrinsicKernels__BitIntrinsicsKernel + 1);
 uint shift = (uint)tid;
-output[tid * 3] = global::Kassyi.GSharp.Core.Gpu.BitReverse(value);
-output[tid * 3 + 1] = global::Kassyi.GSharp.Core.Gpu.FunnelShiftLeft(value, next, shift);
-output[tid * 3 + 2] = global::Kassyi.GSharp.Core.Gpu.FunnelShiftRight(value, next, shift);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(output, tid * 3, global::Kassyi.GSharp.Core.Gpu.BitReverse(value), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CarryAndBitIntrinsicKernels__BitIntrinsicsKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(output, tid * 3 + 1, global::Kassyi.GSharp.Core.Gpu.FunnelShiftLeft(value, next, shift), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CarryAndBitIntrinsicKernels__BitIntrinsicsKernel + 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(output, tid * 3 + 2, global::Kassyi.GSharp.Core.Gpu.FunnelShiftRight(value, next, shift), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CarryAndBitIntrinsicKernels__BitIntrinsicsKernel + 4);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__CarryAndBitIntrinsicKernels__BitIntrinsicsKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CarryAndBitIntrinsicKernels.cs", 29, 22, "BitIntrinsicsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CarryAndBitIntrinsicKernels.cs", 30, 21, "BitIntrinsicsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CarryAndBitIntrinsicKernels.cs", 32, 9, "BitIntrinsicsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CarryAndBitIntrinsicKernels.cs", 33, 9, "BitIntrinsicsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CarryAndBitIntrinsicKernels.cs", 34, 9, "BitIntrinsicsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CarryAndBitIntrinsicKernels__BitIntrinsicsKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__CarryAndBitIntrinsicKernels__BitIntrinsicsKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_BitIntrinsicsKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy input, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy output, global::System.Int32 n);
@@ -744,17 +753,29 @@ uint[] difference = results.Difference;
 long[] borrowOut = results.BorrowOut;
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 ulong carry = (ulong)(tid & 1);
-sum[tid] = global::Kassyi.GSharp.Core.Gpu.AddWithCarry(a[tid], b[tid], ref carry);
-carryOut[tid] = carry;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(sum, tid, global::Kassyi.GSharp.Core.Gpu.AddWithCarry(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CarryAndBitIntrinsicKernels__CarryChainKernel + 1), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CarryAndBitIntrinsicKernels__CarryChainKernel + 2), ref carry), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CarryAndBitIntrinsicKernels__CarryChainKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref carryOut[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CarryAndBitIntrinsicKernels__CarryChainKernel + 3) = carry;
 long borrow = tid & 1;
-difference[tid] = global::Kassyi.GSharp.Core.Gpu.SubWithBorrow(a[tid], b[tid], ref borrow);
-borrowOut[tid] = borrow;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(difference, tid, global::Kassyi.GSharp.Core.Gpu.SubWithBorrow(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CarryAndBitIntrinsicKernels__CarryChainKernel + 5), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in b[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CarryAndBitIntrinsicKernels__CarryChainKernel + 6), ref borrow), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CarryAndBitIntrinsicKernels__CarryChainKernel + 4);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref borrowOut[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CarryAndBitIntrinsicKernels__CarryChainKernel + 7) = borrow;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__CarryAndBitIntrinsicKernels__CarryChainKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CarryAndBitIntrinsicKernels.cs", 48, 9, "CarryChainKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CarryAndBitIntrinsicKernels.cs", 48, 37, "CarryChainKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CarryAndBitIntrinsicKernels.cs", 48, 45, "CarryChainKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CarryAndBitIntrinsicKernels.cs", 49, 9, "CarryChainKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CarryAndBitIntrinsicKernels.cs", 52, 9, "CarryChainKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CarryAndBitIntrinsicKernels.cs", 52, 45, "CarryChainKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CarryAndBitIntrinsicKernels.cs", 52, 53, "CarryChainKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CarryAndBitIntrinsicKernels.cs", 53, 9, "CarryChainKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CarryAndBitIntrinsicKernels__CarryChainKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__CarryAndBitIntrinsicKernels__CarryChainKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_CarryChainKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Tests.Shared.Syntax.CarryAndBitIntrinsicKernels.AotContexts.CarryChainOperands* operands, global::Kassyi.GSharp.Tests.Shared.Syntax.CarryAndBitIntrinsicKernels.AotContexts.CarryChainResults* results);

@@ -1,3 +1,4 @@
+using Kassyi.GSharp.Compiler.Backends.Cpp;
 using Kassyi.GSharp.Compiler.Models;
 
 namespace Kassyi.GSharp.Compiler.Aot;
@@ -122,7 +123,8 @@ internal static class NativeModuleAssembler
         while (index >= 0)
         {
             var end = index + identifier.Length;
-            if ((index == 0 || !IsIdentifierChar(text[index - 1])) && (end == text.Length || !IsIdentifierChar(text[end])))
+            if ((index == 0 || !CppNameFormatter.IsIdentifierChar(text[index - 1])) &&
+                (end == text.Length || !CppNameFormatter.IsIdentifierChar(text[end])))
             {
                 return true;
             }
@@ -132,8 +134,6 @@ internal static class NativeModuleAssembler
 
         return false;
     }
-
-    private static bool IsIdentifierChar(char c) => c is '_' or (>= '0' and <= '9') or (>= 'a' and <= 'z') or (>= 'A' and <= 'Z');
 
     /// <summary>
     /// The prelude that precedes the device code in the dialect's native module, with the native stack runtime header

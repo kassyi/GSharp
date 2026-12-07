@@ -20,7 +20,7 @@ internal static class JumpTargets
             ContinueStatementSyntax => (UsingExitKind.Continue, LabeledJumpSyntax.FindEnclosingTarget(jump)),
             GotoStatementSyntax { RawKind: (int)SyntaxKind.GotoStatement } label =>
                 (UsingExitKind.Goto, FindLabel(label)),
-            GotoStatementSyntax => (UsingExitKind.GotoCase, EnclosingSwitch(jump)),
+            GotoStatementSyntax => (UsingExitKind.GotoCase, ReconvergenceSyntax.EnclosingSwitch(jump)),
             _ => (UsingExitKind.Return, null)
         };
         return target != null;
@@ -43,19 +43,6 @@ internal static class JumpTargets
     private static bool IsFunction(SyntaxNode node) =>
         node is BaseMethodDeclarationSyntax or LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax
             or AccessorDeclarationSyntax;
-
-    private static SyntaxNode? EnclosingSwitch(SyntaxNode jump)
-    {
-        for (var current = jump.Parent; current != null && !IsFunction(current); current = current.Parent)
-        {
-            if (current is SwitchStatementSyntax)
-            {
-                return current;
-            }
-        }
-
-        return null;
-    }
 
     // The label of the function that the goto names; a copy that lowering stamped with a region matches the goto of
     // the same region

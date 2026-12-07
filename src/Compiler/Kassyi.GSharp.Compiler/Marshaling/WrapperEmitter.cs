@@ -337,7 +337,27 @@ internal static class WrapperEmitter
     // marshaled from the caller's value, which would copy the caller's arrays, so it is cleared unless another
     // argument may refer to it (a candidate of the aliasing plan, cleared after the comparison when none does)
     internal static void WriteOutParametersAssigned(SourceWriter writer, in KernelHostModel kernel,
-        in LaunchAliasPlan aliases)
+        in LaunchAliasPlan aliases) =>
+        WriteOutParameters(writer, kernel, aliases, skip: true, clear: true);
+
+    // Unsafe.SkipInit(out <name>);   for each out parameter, at the start of a launcher that clears them later
+    // (WriteOutParametersCleared)
+    // [WHY] The CUDA launcher of a kernel with a ref / out array slot rejects a stream that is being captured into a
+    // CUDA graph (ArrayReferenceWriteBack.WriteCudaCaptureCheck): a rejected launch leaves the caller's variables as they
+    // were, as a call that was never made would. The C# execution assigns them through the kernel's own body.
+    internal static void WriteOutParametersSkipped(SourceWriter writer, in KernelHostModel kernel,
+        in LaunchAliasPlan aliases) =>
+        WriteOutParameters(writer, kernel, aliases, skip: true, clear: false);
+
+    // The clearing lines of WriteOutParametersAssigned alone, after WriteOutParametersSkipped
+    internal static void WriteOutParametersCleared(SourceWriter writer, in KernelHostModel kernel,
+        in LaunchAliasPlan aliases) =>
+        WriteOutParameters(writer, kernel, aliases, skip: false, clear: true);
+
+    // skip: the SkipInit lines; clear: the lines that write default, which replace the SkipInit of their parameter when
+    // both are written
+    private static void WriteOutParameters(SourceWriter writer, in KernelHostModel kernel, in LaunchAliasPlan aliases,
+        bool skip, bool clear)
     {
         for (var i = 0; i < kernel.Parameters.Length; i++)
         {
@@ -347,15 +367,27 @@ internal static class WrapperEmitter
                 continue;
             }
 
+            var skipInit = $"{HostTypeNames.Unsafe}.SkipInit(out {p.Identifier});";
             if (p.IsArray && (HasRefArrayOfItsVariable(kernel, p) || p.StructFieldAliases.Length > 0))
             {
-                WriteOutArrayClearedUnlessShared(writer, kernel, p);
+                writer.AppendLineIf(skip, skipInit);
+                if (clear)
+                {
+                    WriteOutArrayClearedUnlessShared(writer, kernel, p);
+                }
+
                 continue;
             }
 
-            writer.AppendLine((p.HasArrayFields && aliases.MemberIndexOf(i) < 0) || p.IsArray
-                ? $"{p.Identifier} = default;"
-                : $"{HostTypeNames.Unsafe}.SkipInit(out {p.Identifier});");
+            if ((p.HasArrayFields && aliases.MemberIndexOf(i) < 0) || p.IsArray)
+            {
+                writer.AppendLineIf(clear, $"{p.Identifier} = default;");
+                writer.AppendLineIf(skip && !clear, skipInit);
+            }
+            else
+            {
+                writer.AppendLineIf(skip, skipInit);
+            }
         }
     }
 
@@ -371,7 +403,6 @@ internal static class WrapperEmitter
     private static void WriteOutArrayClearedUnlessShared(SourceWriter writer, in KernelHostModel kernel,
         in KernelParameterShape outArray)
     {
-        writer.AppendLine($"{HostTypeNames.Unsafe}.SkipInit(out {outArray.Identifier});");
         writer.Append("if ");
         using (writer.Parentheses())
         {
