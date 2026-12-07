@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using Kassyi.GSharp.Cryptography;
+using Kassyi.GSharp.Runtime;
 using Kassyi.GSharp.Runtime.Aot;
 
 namespace Kassyi.GSharp.Tests.Shared.Runtime;
@@ -109,5 +110,60 @@ public class CpuKernelLoaderTests
 
         var ptrAgain = CpuKernelLoader.LoadAotKernelPtr("__gsharp_consume_last_error", aotDll);
         Assert.Equal(ptr, ptrAgain);
+    }
+
+    // The path the generated classes hold: the library of the module next to the app, for this architecture
+    [Fact]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.HappyPath)]
+    public void ModulePath_AppendsTheArchitectureAndTheExtensionToTheStemInTheBaseDirectory()
+    {
+        var architecture = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "_arm64" : "_x64";
+
+        Assert.Equal(
+            Path.Combine(AppContext.BaseDirectory, "Kassyi.GSharp.Kernels_My_x00002eLib" + architecture + ".dll"),
+            CpuKernelLoader.ModulePath("Kassyi.GSharp.Kernels_My_x00002eLib"));
+    }
+
+    // The managed CPU path does not run a pointer launcher yet: the launcher throws before it loads the library
+    [Fact]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.SadPath)]
+    public void ThrowIfManagedForPointer_ManagedScope_ThrowsNamingBothLaunchers()
+    {
+        var existing = typeof(CpuKernelLoaderTests).Assembly.Location;
+
+        using (GpuExecution.Use(KernelExecution.Managed))
+        {
+            var error = Assert.Throws<NotSupportedException>(() =>
+                CpuKernelLoader.ThrowIfManagedForPointer(existing, "LaunchAddKernelPtr", "LaunchAddKernel"));
+            Assert.Equal(
+                "LaunchAddKernelPtr runs only on the native CPU path: the managed CPU path (KernelExecution.Managed, " +
+                "or a build without the native library) does not run pointer launchers yet. Build the native " +
+                "library, or call LaunchAddKernel, which runs on both paths.",
+                error.Message);
+        }
+    }
+
+    [Fact]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.SadPath)]
+    public void ThrowIfManagedForPointer_LibraryMissing_Throws()
+    {
+        var missing = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".dll");
+
+        Assert.Throws<NotSupportedException>(() =>
+            CpuKernelLoader.ThrowIfManagedForPointer(missing, "LaunchAddKernelPtr", "LaunchAddKernel"));
+    }
+
+    [Fact]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.HappyPath)]
+    public void ThrowIfManagedForPointer_ExistingLibraryOnTheDefaultPath_DoesNotThrow()
+    {
+        var existing = typeof(CpuKernelLoaderTests).Assembly.Location;
+
+        Assert.Null(Record.Exception(() =>
+            CpuKernelLoader.ThrowIfManagedForPointer(existing, "LaunchAddKernelPtr", "LaunchAddKernel")));
     }
 }

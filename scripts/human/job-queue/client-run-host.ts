@@ -11,9 +11,12 @@ import {
   GpuLockScript,
   InGpuLockVariable,
   ShellVariable,
+  TurnMarkVariable,
+  TurnOuterVariable,
   TurnVariable,
 } from "./constants.ts";
 import { SchedulerLauncher } from "./client-connect.ts";
+import { enclosingMarkers, unmarkedEnvironment } from "./command-marker.ts";
 import type { RunOptions } from "./client.ts";
 import type { QuarantineSummary } from "./protocol.ts";
 import type { RemoteCommandPlan } from "./remote/command-translator.ts";
@@ -26,16 +29,20 @@ import { ProcessTable, prefix } from "./system.ts";
 
 /**
  * Windows: stops the process trees that `parent` started, and not `parent` itself; falls back to the whole tree when
- * the processes cannot be read or `parent` started nothing yet.
+ * the processes cannot be read or `parent` started nothing yet. The processes that carry `marker` go too: gpu-lock.js
+ * does not carry it, so it still releases its lock and ends.
  */
-async function stopUnder(parent: ChildProcess): Promise<void> {
+async function stopUnder(parent: ChildProcess, marker: string | undefined): Promise<void> {
   const table = await ProcessTable.query();
   const children = table === null ? [] : table.childrenOf(parent.pid);
   if (children.length === 0) {
-    ProcessTable.killChild(parent);
+    ProcessTable.killChild(parent, marker);
     return;
   }
-  children.forEach(ProcessTable.killTree);
+  children.forEach((child) => ProcessTable.killTree(child));
+  if (marker !== undefined) {
+    await ProcessTable.killMarked([marker]);
+  }
 }
 
 /**
@@ -55,9 +62,35 @@ export function gpuLockArguments(options: RunOptions, mode: ShareMode, inner: st
 }
 
 /**
+ * The environment of gpu-lock.js for a GPU turn: the caller's, without any marker (gpu-lock.js is not a process to stop
+ * by the marker of a job this run started in: a stop of that job must not kill it and leave its lock behind), plus what
+ * the inner client reads; the turn's marker goes to the command through the holder (TurnMarkVariable).
+ */
+export function gpuLockEnvironment(
+  options: RunOptions,
+  turn: number,
+  mark?: string,
+  base: NodeJS.ProcessEnv = process.env,
+): NodeJS.ProcessEnv {
+  const enclosing = enclosingMarkers(base);
+  return {
+    ...unmarkedEnvironment(base),
+    // The markers around the turn, in a name no search matches: gpu-lock.js is not stopped by them, and the holder gives
+    // them to the command inside the lock
+    ...(enclosing.length > 0 ? { [TurnOuterVariable]: enclosing.join(",") } : {}),
+    [InGpuLockVariable]: "1",
+    [TurnVariable]: turn > 0 ? String(turn) : "",
+    ...(mark !== undefined ? { [TurnMarkVariable]: mark } : {}),
+    [CommandVariable]: options.command,
+    [ShellVariable]: CommandShell.resolve(options.shell).name, // gpu-lock.js runs the inner client through cmd.exe
+  };
+}
+
+/**
  * --gpu, once the turn came: runs this script again for the same command under gpu-lock.js, which then registers the
  * command's slots as a GPU holder (granted at once). Resolves to its exit like CommandShell.run; `onChild` receives
- * gpu-lock.js. `mode` "shared" takes one seat of the lock (--mode shared); anything else takes it exclusively.
+ * gpu-lock.js. `mode` "shared" takes one seat of the lock (--mode shared); anything else takes it exclusively. `mark`
+ * is the turn's marker (TurnMarkVariable), which the command inside the lock carries.
  */
 function runGpuLocked(
   options: RunOptions,
@@ -65,6 +98,7 @@ function runGpuLocked(
   turn: number,
   mode: ShareMode,
   onChild: (child: ChildProcess) => void,
+  mark?: string,
 ): Promise<ShellResult> {
   const innerArgs = [`"${process.execPath}"`, `"${EntryScript}"`, "run", "--weight", String(weight)];
   innerArgs.push("--port", String(options.port));
@@ -72,13 +106,7 @@ function runGpuLocked(
     innerArgs.push("--timeout-minutes", String(options.timeoutMinutes));
   }
   innerArgs.push("--command-from-env");
-  const env = {
-    ...process.env,
-    [InGpuLockVariable]: "1",
-    [TurnVariable]: turn > 0 ? String(turn) : "",
-    [CommandVariable]: options.command,
-    [ShellVariable]: CommandShell.resolve(options.shell).name, // gpu-lock.js runs the inner client through cmd.exe
-  };
+  const env = gpuLockEnvironment(options, turn, mark);
   const args = gpuLockArguments(options, mode, innerArgs.join(" "));
   return new Promise((resolve) => {
     // Unix: its own process group, so that a cancel stops gpu-lock.js and everything under it (Windows: taskkill /T)
@@ -147,9 +175,13 @@ export interface RunHost {
     turn: number,
     mode: ShareMode,
     onChild: (child: ChildProcess) => void,
+    mark?: string,
   ): Promise<ShellResult>;
-  /** Stops the command: what runs under gpu-lock.js when `underGpuLock` (Windows), else the whole tree. */
-  stop(child: ChildProcess | null, underGpuLock: boolean): void;
+  /**
+   * Stops the command: what runs under gpu-lock.js when `underGpuLock` (Windows), else the whole tree; with the
+   * command's `marker` also the processes that left the tree.
+   */
+  stop(child: ChildProcess | null, underGpuLock: boolean, marker?: string): void;
   /** Ends the process (process.exit); a fake records the code and returns. */
   exit(code: number): void;
   onSignal(signal: NodeJS.Signals, handler: () => void): void;
@@ -159,6 +191,7 @@ export interface RunHost {
 export class ProcessRunHost implements RunHost {
   private readonly options: RunOptions;
   private readonly launcher: SchedulerLauncher;
+  private exiting = false;
 
   constructor(options: RunOptions) {
     this.options = options;
@@ -200,22 +233,34 @@ export class ProcessRunHost implements RunHost {
     turn: number,
     mode: ShareMode,
     onChild: (child: ChildProcess) => void,
+    mark?: string,
   ): Promise<ShellResult> {
-    return runGpuLocked(this.options, weight, turn, mode, onChild);
+    return runGpuLocked(this.options, weight, turn, mode, onChild, mark);
   }
 
-  stop(child: ChildProcess | null, underGpuLock: boolean): void {
+  stop(child: ChildProcess | null, underGpuLock: boolean, marker?: string): void {
     if (underGpuLock && process.platform === "win32" && child !== null) {
       // Stop what runs under gpu-lock.js, not gpu-lock.js itself (taskkill /F would leave its lock behind): it then
       // releases the lock and ends
-      void stopUnder(child);
+      // Tracked as a whole: its first step reads the process table, which can take a while, and exit() waits for it
+      void ProcessTable.track(stopUnder(child, marker));
     } else {
-      ProcessTable.killChild(child);
+      ProcessTable.killChild(child, marker);
     }
   }
 
   exit(code: number): void {
-    process.exit(code);
+    if (this.exiting) {
+      return; // the first code stands
+    }
+    if (!ProcessTable.hasPending()) {
+      process.exit(code);
+    } else {
+      // A stop that has work left (a SIGKILL that waits for its grace, a search for marked processes) finishes it first.
+      // QueuedRun is done by then (finish ran once), so what runs meanwhile only closes sockets.
+      this.exiting = true;
+      void ProcessTable.settled().then(() => process.exit(code));
+    }
   }
 
   onSignal(signal: NodeJS.Signals, handler: () => void): void {

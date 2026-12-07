@@ -32,14 +32,16 @@ internal static class ManagedFallbackEmitter
         $"{PinnedContexts}[{GSharpInternalNames.Launcher.LinearThreadIndex}]";
 
     /// <summary>
-    /// Emits <c>if (CpuKernelLoader.ShouldUseManagedExecution(dllPath)) { &lt;run the grid&gt;; return; }</c>, after the
-    /// launcher has declared <c>dllPath</c>.
+    /// Emits <c>if (CpuKernelLoader.ShouldUseManagedExecution(&lt;module path&gt;))
+    /// { &lt;run the grid&gt;; return; }</c>, where the path is the one of the module context class
+    /// (<see cref="CpuHostLaunchEmitter.ModulePathExpression"/>).
     /// </summary>
     public static void WriteManagedExecutionFallback(SourceWriter writer, in KernelHostModel kernel,
         in ArraySharingPlan sharing, bool useStack = false)
     {
         writer.AppendLine(
-            $"if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution({DllPath}))");
+            "if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(" +
+            $"{CpuHostLaunchEmitter.ModulePathExpression}))");
         using (writer.Scope())
         {
             switch (kernel.ManagedMode)
