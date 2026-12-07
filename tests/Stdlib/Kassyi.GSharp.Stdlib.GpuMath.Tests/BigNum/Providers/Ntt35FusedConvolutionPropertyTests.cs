@@ -158,8 +158,8 @@ public class Ntt35FusedConvolutionPropertyTests
             // MillionPoint are the other tests of this class).
             // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchTablelessSharedRow `gridDimY: PrimeRows` -> `gridDimY: 1` [words 281, 561, 1121, 16384; Carry35, Unpack35, MillionPoint]
             // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchTablelessNttHost `gridDimY: PrimeRows` -> `gridDimY: 1` [words 1, 26, 64, 280]
-            // mutant: Ntt35ConvolutionLauncher.Transform.cs LaunchFusedMiddle gridDimY of the square launch set to 1 [words 1 to 16384]
-            // mutant: Ntt35ConvolutionLauncher.Transform.cs LaunchFusedMiddle gridDimY of the product launch set to 1 [words 1 to 16384]
+            // mutant: Ntt35ConvolutionLauncher.Transform.cs LaunchFusedMiddle gridDimY of the square launch set to 1 [Square: words 1 to 16384; Unpack35, MillionPoint]
+            // mutant: Ntt35ConvolutionLauncher.Transform.cs LaunchFusedMiddle gridDimY of the product launch set to 1 [Multiply(x,x): words 1 to 16384; Carry35]
             // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchTransposeResidues `output[i].ToProxy()` -> `output[0].ToProxy()` (the primes share a transpose target) [words 281, 561, 1121, 16384; Carry35, Unpack35, MillionPoint]
             // mutant: Ntt35ConvolutionLauncher.Transform.cs:BuildRowResidues `RowRoot3 = primes[2]` -> `RowRoot3 = primes[1]` (prime 3 uses prime 2's root) [words 26 to 16384; Carry35, Unpack35, MillionPoint]
             // mutant: Ntt35ConvolutionLauncher.Transform.cs:BuildFusedMiddleSquareResidues `RowForwardRoot3 = primes[2]` -> `RowForwardRoot3 = primes[1]` [words 26 to 16384; Unpack35, MillionPoint]
