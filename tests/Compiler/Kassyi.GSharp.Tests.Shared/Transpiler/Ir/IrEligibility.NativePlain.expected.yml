@@ -10,8 +10,8 @@
 #   occurrences:  every node the C++ writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 4643
-  DeviceFunction: 1373
+  Kernel: 4645
+  DeviceFunction: 1388
   SuspendingDeviceFunction: 473
   Iterator: 121
 reasons:
@@ -23,7 +23,7 @@ reasons:
   RemovedCall: 3
   Macro: 6
   SharedMemoryLocal: 27
-  UnsupportedForm: 1007
+  UnsupportedForm: 1022
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 19}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 18}
@@ -61,8 +61,8 @@ split:
   - {key: "SuspendingCall", count: 3}
   - {key: "WarpShuffle", count: 1}
 firstHit:
-  - {key: "NativePlain:IrBinary/-", count: 376}
-  - {key: "NativePlain:IrAssignment/-", count: 190}
+  - {key: "NativePlain:IrBinary/-", count: 382}
+  - {key: "NativePlain:IrAssignment/-", count: 199}
   - {key: "NativePlain:IrCompoundAssignment/-", count: 101}
   - {key: "NativePlain:IrCall/DeviceFunction", count: 40}
   - {key: "NativePlain:IrIncrement/-", count: 36}
@@ -93,20 +93,20 @@ firstHit:
   - {key: "NativePlain:IrUnary/-", count: 1}
   - {key: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
 occurrences:
-  - {key: "NativePlain:IrBinary/-", count: 1267}
+  - {key: "NativePlain:IrBinary/-", count: 1282}
   - {key: "NativePlain:IrFieldReference/-", count: 564}
-  - {key: "NativePlain:IrAssignment/-", count: 532}
-  - {key: "NativePlain:IrVariableReference/Ref", count: 469}
+  - {key: "NativePlain:IrAssignment/-", count: 541}
+  - {key: "NativePlain:IrVariableReference/Ref", count: 478}
   - {key: "NativePlain:IrElementReference/NullChecked", count: 367}
-  - {key: "NativePlain:IrConversion/Transparent", count: 332}
+  - {key: "NativePlain:IrConversion/Transparent", count: 337}
   - {key: "NativePlain:IrCall/DeviceFunction", count: 183}
   - {key: "NativePlain:IrCompoundAssignment/-", count: 127}
-  - {key: "NativePlain:IrConditional/-", count: 106}
+  - {key: "NativePlain:IrConditional/-", count: 107}
   - {key: "NativePlain:IrStructCreation/-", count: 101}
   - {key: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 81}
   - {key: "NativePlain:IrPropertyReference/Other", count: 77}
+  - {key: "NativePlain:IrConversion/Cast", count: 59}
   - {key: "NativePlain:IrElementReference/None", count: 58}
-  - {key: "NativePlain:IrConversion/Cast", count: 57}
   - {key: "NativePlain:IrVariableReference/This", count: 57}
   - {key: "NativePlain:IrIncrement/-", count: 56}
   - {key: "NativePlain:IrCall/TargetNull", count: 41}
