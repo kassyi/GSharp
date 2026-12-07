@@ -10,7 +10,8 @@ namespace Kassyi.GSharp.Runtime.Interop;
 /// A null array is <c>Data == 0</c>; an empty array has a non-null <see cref="Data"/> that is never dereferenced
 /// (<see cref="EmptyArrayData"/> on CUDA, the pinned address of the empty array on the CPU), so the device tells the two
 /// apart as C# does (#706). A CUDA launch of a kernel with a <c>ref</c> or <c>out</c> array parameter gives each empty
-/// argument an address of its own (<see cref="EmptyArrayDataStride"/>).
+/// argument an address of its own (<see cref="EmptyArrayDataStride"/>), and keeps <see cref="EmptyArrayData"/> itself
+/// for the empty arrays that a struct argument holds.
 /// </remarks>
 [StructLayout(LayoutKind.Explicit, Size = 16)]
 public struct GSharpArrayProxy
@@ -24,10 +25,11 @@ public struct GSharpArrayProxy
     /// <summary>
     /// The distance between the <see cref="Data"/> addresses that a CUDA launch of a kernel with a <c>ref</c> or
     /// <c>out</c> array parameter gives its empty arguments: the empty argument at parameter <c>n</c> has
-    /// <see cref="EmptyArrayData"/> + <c>n</c> * <see cref="EmptyArrayDataStride"/>, so that the launcher tells which
-    /// of them the kernel assigned (<see cref="ArrayReferenceMatch"/>). A multiple of 256, so that it keeps the alignment
-    /// of <see cref="EmptyArrayData"/>; a kernel has fewer than 4096 parameters, so the addresses stay below 1 MiB,
-    /// where no allocation lies.
+    /// <see cref="EmptyArrayData"/> + (<c>n</c> + 1) * <see cref="EmptyArrayDataStride"/>, so that the launcher tells
+    /// which of them the kernel assigned (<see cref="ArrayReferenceMatch"/>); <see cref="EmptyArrayData"/> itself is
+    /// left to the empty arrays that a struct argument holds (the struct marshaling gives them that address and knows no
+    /// parameter). A multiple of 256, so that it keeps the alignment of <see cref="EmptyArrayData"/>; a kernel has fewer
+    /// than 4096 parameters, so the addresses stay at most 1 MiB + 256 bytes, where no allocation lies.
     /// </summary>
     public const nint EmptyArrayDataStride = 256;
 

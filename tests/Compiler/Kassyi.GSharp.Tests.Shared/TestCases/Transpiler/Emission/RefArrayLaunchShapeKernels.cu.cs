@@ -41,6 +41,29 @@ public static partial class RefArrayLaunchShapeKernels
         first[0] = 1;
     }
 
+    // The array that a struct holds four structs deep, through a Nullable field, and in a Nullable struct argument: each
+    // is named from the generated code as it is written in C#
+    [GpuKernel]
+    public static void HeldDeepKernel(int[] first, ref int[] a, ShapeDeep4 deep)
+    {
+        a = deep.A.B.C.Items;
+        first[0] = 1;
+    }
+
+    [GpuKernel]
+    public static void HeldNullableFieldKernel(int[] first, ref int[] a, ShapeNullableHolder holder)
+    {
+        a = first;
+        first[0] = holder.Inner.HasValue ? 1 : 0;
+    }
+
+    [GpuKernel]
+    public static void HeldNullableArgumentKernel(int[] first, ref int[] a, ShapeHolder? holder)
+    {
+        a = first;
+        first[0] = holder.HasValue ? 1 : 0;
+    }
+
     // No slot: the launchers are the ones every kernel has
     [GpuKernel]
     public static void NoSlotKernel(int[] first, int[] second)
@@ -52,4 +75,29 @@ public static partial class RefArrayLaunchShapeKernels
 public struct ShapeHolder
 {
     public int[] Items;
+}
+
+public struct ShapeDeep1
+{
+    public int[] Items;
+}
+
+public struct ShapeDeep2
+{
+    public ShapeDeep1 C;
+}
+
+public struct ShapeDeep3
+{
+    public ShapeDeep2 B;
+}
+
+public struct ShapeDeep4
+{
+    public ShapeDeep3 A;
+}
+
+public struct ShapeNullableHolder
+{
+    public ShapeHolder? Inner;
 }

@@ -77,18 +77,18 @@ public partial class EmissionShapeTests
         Assert.Contains("__gsharp_proxy_3[0] = (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.UnassignedArrayData;",
             launcher, StringComparison.Ordinal);
 
-        // Each empty argument: the first at the address everyone had, the others one stride further per parameter
+        // Each empty argument: one stride further per parameter, from one stride (the plain address is left to the arrays
+        // that a struct argument holds)
         const string Empty = "global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData";
-        Assert.Contains($"__gsharp_proxy_0[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(first) ? global::System.IntPtr.Zero : (global::System.IntPtr){Empty};",
+        Assert.Contains($"__gsharp_proxy_0[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(first) ? global::System.IntPtr.Zero : (global::System.IntPtr){Empty} + global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayDataStride * 1;",
             launcher, StringComparison.Ordinal);
-        foreach (var ordinal in (int[])[1, 2])
+        foreach (var ordinal in (int[])[2, 3, 4])
         {
             Assert.Contains($"(global::System.IntPtr){Empty} + global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayDataStride * {ordinal};",
                 launcher, StringComparison.Ordinal);
         }
 
-        Assert.Contains($"(global::System.IntPtr){Empty} + global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayDataStride * 3;",
-            launcher, StringComparison.Ordinal);
+        Assert.DoesNotContain($"(global::System.IntPtr){Empty};", launcher, StringComparison.Ordinal);
     }
 
     // A failure before the kernel ran gives the out variable the value it had: the guard opens after the clearing and ends
@@ -133,24 +133,49 @@ public partial class EmissionShapeTests
         Assert.DoesNotContain("__gsharp_out_pending", launcher, StringComparison.Ordinal);
     }
 
-    // The array that a struct argument holds has the plain empty address, and an empty array of the launch that is that
-    // array takes it before it takes the address of an earlier parameter
+    // The array that a struct argument holds has the plain empty address, which no other argument has, and an empty array
+    // of the launch that is that array takes it before it takes the address of an earlier parameter: the first parameter
+    // too
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void CudaLauncherWithSlots_EmptyArrayThatAStructHolds_TakesThePlainEmptyAddress()
     {
         var launcher = PointerLauncher(Generate(RefArrayShapes, "Cuda"), "LaunchHeldKernel").ToString();
 
-        const string Empty = "(global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;";
-        var held = launcher.IndexOf($"else if (a is not null && global::System.Object.ReferenceEquals(a, holder.Items)) __gsharp_proxy_1[0] = {Empty}",
+        const string Prefix = "global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.";
+        const string Plain = "(global::System.IntPtr)" + Prefix + "EmptyArrayData;";
+        foreach (var (name, ordinal) in ((string, int)[])[("first", 0), ("a", 1)])
+        {
+            var held = launcher.IndexOf($"else if ({name} is not null && global::System.Object.ReferenceEquals({name}, holder.Items)) __gsharp_proxy_{ordinal}[0] = {Plain}",
+                StringComparison.Ordinal);
+            Assert.True(held >= 0, $"The held array is not tested for {name}.");
+            Assert.True(held > launcher.IndexOf($"__gsharp_proxy_{ordinal}[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull({name})",
+                StringComparison.Ordinal), "The held array is tested before the address of the parameter is set.");
+        }
+
+        // Before the earlier parameters, whose address is one stride per parameter
+        var heldA = launcher.IndexOf("ReferenceEquals(a, holder.Items)) __gsharp_proxy_1[0] = ", StringComparison.Ordinal);
+        var earlier = launcher.IndexOf(
+            $"else if (a is not null && global::System.Object.ReferenceEquals(a, first)) __gsharp_proxy_1[0] = (global::System.IntPtr){Prefix}EmptyArrayData + {Prefix}EmptyArrayDataStride * 1;",
             StringComparison.Ordinal);
-        var earlier = launcher.IndexOf("else if (a is not null && global::System.Object.ReferenceEquals(a, first)) __gsharp_proxy_1[0] = ",
-            StringComparison.Ordinal);
-        Assert.True(held >= 0 && held < earlier, "The held array is not tested before the earlier parameters.");
-        // The first parameter keeps the plain address and no struct argument is read for it
-        Assert.DoesNotContain("holder.Items)) __gsharp_proxy_0", launcher, StringComparison.Ordinal);
+        Assert.True(heldA >= 0 && earlier > heldA, "The held array is not tested before the earlier parameters.");
         Assert.DoesNotContain("holder", PointerLauncher(Generate(RefArrayShapes, "Cuda"), "LaunchSlotKernel").ToString(),
             StringComparison.Ordinal);
+    }
+
+    // A held array is named as it is written: four structs deep, after a Nullable field (?. does not read the value of
+    // one without), and in a Nullable struct argument
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("LaunchHeldDeepKernel", "deep.A.B.C.Items")]
+    [InlineData("LaunchHeldNullableFieldKernel", "holder.Inner?.Items")]
+    [InlineData("LaunchHeldNullableArgumentKernel", "holder?.Items")]
+    public void CudaLauncherWithSlots_EmptyArrayThatAStructHoldsDeepOrNullable_IsReadAsItIsWritten(string name, string access)
+    {
+        var launcher = PointerLauncher(Generate(RefArrayShapes, "Cuda"), name).ToString();
+
+        Assert.Contains($"global::System.Object.ReferenceEquals(a, {access})) __gsharp_proxy_1[0] = (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;",
+            launcher, StringComparison.Ordinal);
     }
 
     // The caller may pass one variable for the out array and a ref array of its type: then the variable keeps the

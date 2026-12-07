@@ -473,34 +473,81 @@ public sealed class RefArrayThrowDifferentialTests
         }
     }
 
-    // An empty array that a struct argument holds has the plain empty address; an empty ref array at ordinal 1 that is
-    // the same object takes it too, and one that is another object does not. The first parameter has the plain address as
-    // well (as before), so it is not compared with the held array here, and a ref array that is the first parameter's
-    // object has the first parameter's address, so that pattern (first and a one object, held another) is left out
-    [SkippableTheory]
+    // An empty array that a struct argument holds has the plain empty address, which no parameter's own address is: the
+    // device compares the first array, the ref array at ordinal 1 and the held array as C# does, for every choice of one
+    // of three empty arrays for each of them (27 combinations, all three comparisons)
+    [SkippableFact]
     [Scenario(TestScenario.Boundary)]
-    [InlineData(0, 0, 0)]
-    [InlineData(0, 1, 0)]
-    [InlineData(0, 1, 1)]
-    [InlineData(0, 1, 2)]
-    public void SameHeld_EmptyArraysInRefArrayAndStruct_DeviceComparesAsC(int first, int a, int held)
+    public void SameHeld_EmptyArraysInRefArrayAndStruct_DeviceComparesAsC()
     {
         foreach (var path in Paths())
         {
             path.Preflight?.Invoke();
-            int[][] arrays = [new int[0], new int[0], new int[0]];
-            var variable = arrays[a];
-            var holder = new RefArrayHolder { Items = arrays[held] };
-            var o = new int[3];
-            path.Run(() => RefArrayThrowDifferentialKernels.LaunchSameHeldKernel(arrays[first], ref variable, holder, o,
-                blockDimX: 1));
-            Assert.True(o[0] == (a == held ? 1 : 0), $"{path.Name}: the ref array compared with the held one as {o[0]}");
-            if (a != held)
+            for (var first = 0; first < 3; first++)
             {
-                // A ref array that the struct holds has the plain address, which is also the first parameter's (as on
-                // main), so a different first array compares equal to it; that pair is left out
-                Assert.True(o[2] == (first == a ? 1 : 0), $"{path.Name}: the first array compared with the ref array as {o[2]}");
+                for (var a = 0; a < 3; a++)
+                {
+                    for (var held = 0; held < 3; held++)
+                    {
+                        int[][] arrays = [new int[0], new int[0], new int[0]];
+                        var variable = arrays[a];
+                        var holder = new RefArrayHolder { Items = arrays[held] };
+                        var o = new int[3];
+                        path.Run(() => RefArrayThrowDifferentialKernels.LaunchSameHeldKernel(arrays[first], ref variable,
+                            holder, o, blockDimX: 1));
+                        int[] expected = [a == held ? 1 : 0, first == held ? 1 : 0, first == a ? 1 : 0];
+                        Assert.True(expected.AsSpan().SequenceEqual(o),
+                            $"{path.Name} (first {first}, a {a}, held {held}): compared {string.Join(",", o)}, C# {string.Join(",", expected)}");
+                    }
+                }
             }
+        }
+    }
+
+    // The same four structs deep: no limit on how far down the launcher looks for the array that a struct holds
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0, 0)]
+    [InlineData(0, 1)]
+    [InlineData(1, 0)]
+    [InlineData(1, 1)]
+    public void SameDeep_EmptyArrayFourStructsDeep_DeviceComparesAsC(int a, int held)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[][] arrays = [new int[0], new int[0]];
+            var variable = arrays[a];
+            var deep = new RefArrayDeep4 { A = new RefArrayDeep3 { B = new RefArrayDeep2 { C = new RefArrayDeep1 { Items = arrays[held] } } } };
+            var o = new int[1];
+            path.Run(() => RefArrayThrowDifferentialKernels.LaunchSameDeepKernel(ref variable, deep, o, blockDimX: 1));
+            Assert.True(o[0] == (a == held ? 1 : 0), $"{path.Name} (a {a}, held {held}): compared {o[0]}");
+        }
+    }
+
+    // The array in a Nullable field of a struct argument: read when the field has a value, and a field without one holds
+    // no array
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0, 0, 0, true)]
+    [InlineData(0, 1, 1, true)]
+    [InlineData(0, 1, 0, true)]
+    [InlineData(1, 1, 1, true)]
+    [InlineData(0, 1, 1, false)]
+    public void SameHeldNullable_EmptyArrayInANullableField_DeviceComparesAsC(int first, int a, int held, bool hasValue)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[][] arrays = [new int[0], new int[0]];
+            var variable = arrays[a];
+            var holder = new RefArrayNullableHolder { Inner = hasValue ? new RefArrayHolder { Items = arrays[held] } : null };
+            var o = new int[4];
+            path.Run(() => RefArrayThrowDifferentialKernels.LaunchSameHeldNullableKernel(arrays[first], ref variable, holder,
+                o, blockDimX: 1));
+            int[] expected = [hasValue && a == held ? 1 : 0, hasValue && first == held ? 1 : 0, first == a ? 1 : 0, hasValue ? 1 : 0];
+            Assert.True(expected.AsSpan().SequenceEqual(o),
+                $"{path.Name} (first {first}, a {a}, held {held}, has value {hasValue}): compared {string.Join(",", o)}, C# {string.Join(",", expected)}");
         }
     }
 
@@ -522,6 +569,7 @@ public sealed class RefArrayThrowDifferentialTests
         var dst = own;
         CudaException.ThrowIfError(CudaDriverApi.cuStreamBeginCapture(stream.Handle, CUstreamCaptureMode.ThreadLocal));
         Exception? thrown;
+        CUresult endCapture;
         try
         {
             thrown = Record.Exception(() => RefArrayThrowDifferentialKernels.LaunchOutStopBeforeAssignKernel(source,
@@ -529,7 +577,9 @@ public sealed class RefArrayThrowDifferentialTests
         }
         finally
         {
-            CudaException.ThrowIfError(CudaDriverApi.cuStreamEndCapture(stream.Handle, out var graph));
+            // Recorded, not thrown: a launcher that invalidated the capture makes this fail, and its error would replace
+            // the assertion that says what went wrong
+            endCapture = CudaDriverApi.cuStreamEndCapture(stream.Handle, out var graph);
             if (graph != IntPtr.Zero)
             {
                 CudaDriverApi.cuGraphDestroy(graph);
@@ -540,6 +590,7 @@ public sealed class RefArrayThrowDifferentialTests
         Assert.Contains("cannot be launched on a stream that is being captured into a CUDA Graph", error.Message,
             StringComparison.Ordinal);
         Assert.True(ReferenceEquals(own, dst), "dst is not the array it had");
+        CudaException.ThrowIfError(endCapture);
     }
 
     // A nullable out parameter that gets no value, in every form of the kernel: null, whether or not the launch failed

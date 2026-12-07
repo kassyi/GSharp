@@ -541,13 +541,15 @@ internal static class KernelLaunchEmitter
         writer.AppendLine($"{KernelParams}[{paramIndex}] = {GetArgumentPointer(shape)};");
     }
 
-    // __gsharp_proxy_<ord>[0] = <null test> ? IntPtr.Zero : (IntPtr)GSharpArrayProxy.EmptyArrayData[ + <stride> * <ord>];
+    // __gsharp_proxy_<ord>[0] = <null test> ? IntPtr.Zero : (IntPtr)GSharpArrayProxy.EmptyArrayData[ + <stride> * (<ord> + 1)];
     // [if (<not the variable of a ref array>)] __gsharp_proxy_<ord>[0] = (IntPtr)GSharpArrayProxy.UnassignedArrayData;   (an out array)
     // [WHY] A null array (or a span-like value over none) is a null pointer, and an empty array a non-null one that is
     // never dereferenced, so that the device tells them apart as C# does; a copied array replaces it with its region.
     // With a ref / out array in the launch, each empty argument has an address of its own: the launcher finds the array
     // that the kernel assigned by its address, and one address for every empty array would give the first of them
-    // (ArrayReferenceMatch). The offset is a constant: a non-empty array costs nothing.
+    // (ArrayReferenceMatch). The plain EmptyArrayData is left out of the offsets (the first parameter has one stride on
+    // it): an empty array that a struct argument holds has it, and no argument that is another array may share it. The
+    // offset is a constant: a non-empty array costs nothing.
     // An out array has no value for the kernel to read: its slot starts as the unassigned marker, which tells a kernel
     // that stopped before it assigned the parameter from one that assigned null.
     private static void WriteArrayReference(SourceWriter writer, EquatableArray<KernelParameterShape> parameters,
@@ -555,25 +557,26 @@ internal static class KernelLaunchEmitter
     {
         writer.Append($"{proxy}[0] = {shape.NullTestExpression} ? ");
         writer.Append($"{IntPtrType}.Zero : ({IntPtrType}){ArrayProxyType}.EmptyArrayData");
-        writer.AppendIf(shape.Ordinal > 0 && ArrayReferenceWriteBack.HasSlots(parameters),
-            $" + {ArrayProxyType}.EmptyArrayDataStride * {shape.Ordinal.ToString(CultureInfo.InvariantCulture)}");
+        writer.AppendIf(ArrayReferenceWriteBack.HasSlots(parameters),
+            $" + {ArrayProxyType}.EmptyArrayDataStride * {(shape.Ordinal + 1).ToString(CultureInfo.InvariantCulture)}");
         writer.AppendLine(";");
         ArrayReferenceWriteBack.WriteCudaUnassignedProxy(writer, parameters, shape, proxy);
     }
 
-    // else if (<name> is not null && ReferenceEquals(<name>, <struct argument>.<array field>)) __gsharp_proxy_<ord>[0] = (IntPtr)EmptyArrayData;   for each public array field of a struct argument
-    // else if (<name> is not null && ReferenceEquals(<name>, <earlier array>)) __gsharp_proxy_<ord>[0] = (IntPtr)EmptyArrayData[ + <stride> * <earlier ord>];
+    // else if (<name> is not null && ReferenceEquals(<name>, <struct argument><access to the array field>)) __gsharp_proxy_<ord>[0] = (IntPtr)EmptyArrayData;   for each public array field of a struct argument
+    // else if (<name> is not null && ReferenceEquals(<name>, <earlier array>)) __gsharp_proxy_<ord>[0] = (IntPtr)EmptyArrayData + <stride> * (<earlier ord> + 1);
     // [WHY] The empty arguments of a launch with a ref / out array have an address of each parameter (WriteArrayReference),
     // but one array object passed for two parameters is one array on the device as well, as it is for a non-empty array
     // (WriteRegion): it takes the address of the first parameter that holds it. The comparison runs only for an array that
     // is not copied (null or empty), so a non-empty array costs nothing; a null array keeps the null address.
     // An empty array that a struct argument holds has the plain address EmptyArrayData (the struct is marshaled by its
-    // own Marshal_ method, which knows no parameter): the array that the struct holds takes that address too, tested
-    // first, so that it is the same address for every holder. The struct is read as the caller passed it.
+    // own Marshal_ method, which knows no parameter, and no argument has that address otherwise): the array that the
+    // struct holds takes that address too, tested first, so that it is the same address for every holder. The struct is
+    // read as the caller passed it. This is the case for the first parameter as well.
     private static void WriteEmptyArrayFolding(SourceWriter writer, EquatableArray<KernelParameterShape> parameters,
         in KernelParameterShape shape, string proxy)
     {
-        if (shape.Container != ArrayContainerKind.Array || shape.Ordinal == 0 || !ArrayReferenceWriteBack.HasSlots(parameters))
+        if (shape.Container != ArrayContainerKind.Array || !ArrayReferenceWriteBack.HasSlots(parameters))
         {
             return;
         }
@@ -587,7 +590,7 @@ internal static class KernelLaunchEmitter
 
             foreach (var path in parameters[k].HeldArrayPaths)
             {
-                writer.Append($"else if ({shape.Identifier} is not null && {ReferenceEqualsMethod}({shape.Identifier}, {parameters[k].Identifier}.{path})) ");
+                writer.Append($"else if ({shape.Identifier} is not null && {ReferenceEqualsMethod}({shape.Identifier}, {parameters[k].Identifier}{path})) ");
                 writer.AppendLine($"{proxy}[0] = ({IntPtrType}){ArrayProxyType}.EmptyArrayData;");
             }
         }
@@ -598,8 +601,7 @@ internal static class KernelLaunchEmitter
             {
                 writer.Append($"else if ({shape.Identifier} is not null && {ReferenceEqualsMethod}({shape.Identifier}, {parameters[k].Identifier})) ");
                 writer.Append($"{proxy}[0] = ({IntPtrType}){ArrayProxyType}.EmptyArrayData");
-                writer.AppendIf(k > 0,
-                    $" + {ArrayProxyType}.EmptyArrayDataStride * {k.ToString(CultureInfo.InvariantCulture)}");
+                writer.Append($" + {ArrayProxyType}.EmptyArrayDataStride * {(k + 1).ToString(CultureInfo.InvariantCulture)}");
                 writer.AppendLine(";");
             }
         }

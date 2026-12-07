@@ -18,10 +18,11 @@ public sealed class ArrayReferenceMatchTests
     private static readonly nint ArrayBase = (nint)0x7000_0000_1000L;
 
     private static nint EmptyAt(int ordinal) =>
-        GSharpArrayProxy.EmptyArrayData + GSharpArrayProxy.EmptyArrayDataStride * ordinal;
+        GSharpArrayProxy.EmptyArrayData + GSharpArrayProxy.EmptyArrayDataStride * (ordinal + 1);
 
     // The launcher gives each empty argument the address of its ordinal: they must differ, keep the alignment of the one
-    // everyone had, and stay where no allocation lies and away from the unassigned marker and from null
+    // everyone had, differ from that plain address (the empty arrays that a struct argument holds have it), and stay
+    // where no allocation lies and away from the unassigned marker and from null
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void EmptyArrayData_EveryParameterOrdinal_HasAnAddressOfItsOwn()
@@ -32,10 +33,12 @@ public sealed class ArrayReferenceMatchTests
             var address = EmptyAt(ordinal);
             Assert.True(seen.Add(address), $"ordinal {ordinal} repeats an address");
             Assert.Equal((nint)0, address % 256);
-            Assert.InRange(address, GSharpArrayProxy.EmptyArrayData, (nint)(1 << 20));
+            Assert.NotEqual(GSharpArrayProxy.EmptyArrayData, address);
+            Assert.InRange(address, GSharpArrayProxy.EmptyArrayData, (nint)(1 << 20) + GSharpArrayProxy.EmptyArrayDataStride);
         }
 
-        Assert.Equal(GSharpArrayProxy.EmptyArrayData, EmptyAt(0));
+        Assert.DoesNotContain(GSharpArrayProxy.EmptyArrayData, seen);
+        Assert.Equal(GSharpArrayProxy.EmptyArrayData + GSharpArrayProxy.EmptyArrayDataStride, EmptyAt(0));
         Assert.DoesNotContain(GSharpArrayProxy.UnassignedArrayData, seen);
         Assert.NotEqual((nint)0, GSharpArrayProxy.UnassignedArrayData);
     }
@@ -57,6 +60,21 @@ public sealed class ArrayReferenceMatchTests
                 Assert.Equal(value == argument ? 0 : -1, offset);
             }
         }
+    }
+
+    // The plain empty address belongs to the empty arrays that a struct argument holds: no parameter's own address is it
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void OffsetIn_PlainEmptyAddress_MatchesNoParameterAddress()
+    {
+        var held = new GSharpArrayProxy(GSharpArrayProxy.EmptyArrayData, 0);
+
+        for (var argument = 0; argument < 8; argument++)
+        {
+            Assert.Equal(-1, ArrayReferenceMatch.OffsetIn(held, EmptyAt(argument), 0, 4));
+        }
+
+        Assert.Equal(0, ArrayReferenceMatch.OffsetIn(held, GSharpArrayProxy.EmptyArrayData, 0, 4));
     }
 
     [Fact]
