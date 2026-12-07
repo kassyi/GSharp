@@ -1885,8 +1885,8 @@ __gsharp_switch_1_state_0:
 {
 if((int)threadIdx.x==0)
 {
-(*__gsharp_id_0_p).Item1=__gsharp_add_i32((*__gsharp_id_0_p).Item1,(*__gsharp_id_0_p).Item2);
-(*__gsharp_id_0_p).Item2=9;
+(*__gsharp_id_0_p).Item1=__gsharp_add_i32(__gsharp_mul_i32((*__gsharp_id_0_p).Item1,10),(*__gsharp_id_0_p).Item2);
+(*__gsharp_id_0_p).Item2=__gsharp_sub_i32((*__gsharp_id_0_p).Item2,(*__gsharp_id_0_p).Item1);
 }
 __gsharp_state=-1;
 return;
@@ -1991,8 +1991,8 @@ case 0:
 {
 if (global::Kassyi.GSharp.Core.ThreadIndex.X == 0)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref p.X, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__RefKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in p.X, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__RefKernel + 1) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in p.Y, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__RefKernel + 2);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref p.Y, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__RefKernel + 3) = 9;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref p.X, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__RefKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in p.X, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__RefKernel + 1) * 10 + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in p.Y, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__RefKernel + 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref p.Y, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__RefKernel + 3) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in p.Y, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__RefKernel + 4) - global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in p.X, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__RefKernel + 5);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -2005,8 +2005,10 @@ private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_ra
 {
 new global::Kassyi.GSharp.Core.ManagedRaceSite("TupleArgumentDifferentialKernels.cs", 69, 13, "RefKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
 new global::Kassyi.GSharp.Core.ManagedRaceSite("TupleArgumentDifferentialKernels.cs", 69, 19, "RefKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("TupleArgumentDifferentialKernels.cs", 69, 25, "RefKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("TupleArgumentDifferentialKernels.cs", 69, 30, "RefKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 new global::Kassyi.GSharp.Core.ManagedRaceSite("TupleArgumentDifferentialKernels.cs", 70, 13, "RefKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("TupleArgumentDifferentialKernels.cs", 70, 19, "RefKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("TupleArgumentDifferentialKernels.cs", 70, 25, "RefKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__RefKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__TupleArgumentDifferentialKernels__RefKernel);
 

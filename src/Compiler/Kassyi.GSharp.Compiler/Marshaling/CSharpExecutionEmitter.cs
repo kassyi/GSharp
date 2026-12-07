@@ -23,7 +23,13 @@ internal static class CSharpExecutionEmitter
     // or, when the kernel cannot run as C#, no branch but the one call:
     // CSharpKernelRunner.ThrowIfCSharp("<kernel>", "<reason>");
     /// <summary>Writes the C# execution branch of <paramref name="plan"/>.</summary>
-    public static void WriteBranch(SourceWriter writer, in CSharpExecutionPlan plan)
+    /// <param name="writer">The writer.</param>
+    /// <param name="plan">The plan of the launcher.</param>
+    /// <param name="allocatesResult">
+    /// Whether the branch allocates the auto result itself, for a launcher that allocates it later on its device path
+    /// (<see cref="AutoResultEmitter.WriteAllocation(SourceWriter, string?)"/>).
+    /// </param>
+    public static void WriteBranch(SourceWriter writer, in CSharpExecutionPlan plan, bool allocatesResult = false)
     {
         if (plan.CannotRunReason is { } reason)
         {
@@ -36,6 +42,11 @@ internal static class CSharpExecutionEmitter
         writer.AppendLine($"if ({GpuExecutionType}.Current == {KernelExecutionType}.CSharp)");
         using (writer.Scope())
         {
+            if (allocatesResult)
+            {
+                AutoResultEmitter.WriteAllocation(writer, plan.ReturnTypeName);
+            }
+
             WriteBranchBody(writer, plan);
         }
     }

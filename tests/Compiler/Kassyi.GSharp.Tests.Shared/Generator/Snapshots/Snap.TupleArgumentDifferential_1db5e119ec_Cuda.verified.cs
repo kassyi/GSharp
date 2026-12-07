@@ -1092,8 +1092,8 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Different
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-(*__gsharp_id_0_p).Item1=__gsharp_add_i32((*__gsharp_id_0_p).Item1,(*__gsharp_id_0_p).Item2);
-(*__gsharp_id_0_p).Item2=9;
+(*__gsharp_id_0_p).Item1=__gsharp_add_i32(__gsharp_mul_i32((*__gsharp_id_0_p).Item1,10),(*__gsharp_id_0_p).Item2);
+(*__gsharp_id_0_p).Item2=__gsharp_sub_i32((*__gsharp_id_0_p).Item2,(*__gsharp_id_0_p).Item1);
 }
 }
 ";
