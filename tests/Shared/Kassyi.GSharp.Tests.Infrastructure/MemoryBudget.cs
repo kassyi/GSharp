@@ -43,6 +43,12 @@ public static class MemoryBudget
     /// </summary>
     public const string FinalCollection = "MemoryBudgetFinal";
 
+    /// <summary>
+    /// The name of the final check test, as <see cref="MemoryBudgetTrackingAttribute"/> reports it to the watchdog.
+    /// </summary>
+    public const string FinalCheckTestName =
+        "Kassyi.GSharp.Tests.Infrastructure.MemoryBudgetHooks.MemoryBudgetFinalCheck.WholeRunPeak_StaysWithinBudget";
+
     private const long BytesPerMegabyte = 1024 * 1024;
     private static readonly object s_gate = new();
     private static MemoryWatchdog? s_current;
@@ -124,7 +130,7 @@ public static class MemoryBudget
 
         // The end-of-run snapshot raises the private memory of this process: no breach is recorded for it, or the
         // final check would fail in its own After hook. The final check runs last and alone (see EndOfRunFailure)
-        string? failure = watchdog.EndOfRunFailure();
+        string? failure = watchdog.EndOfRunFailure(FinalCheckTestName);
         AppendReport(watchdog);
         if (Environment.GetEnvironmentVariable(DumpAtEndVariable) == "1"
             && Environment.GetEnvironmentVariable(ReportVariable) is { Length: > 0 } directory)
@@ -272,12 +278,14 @@ public static class MemoryBudget
 
         File.AppendAllText(Path.Combine(directory, s_assemblyName + ".top.tsv"), top.ToString());
 
-        // <dir>/<assembly>.collections.tsv: "<MB before>\t<MB after>" per collection of the sampler
+        // <dir>/<assembly>.collections.tsv: "<MB before>\t<MB after>" per collection of the sampler; "?" when the memory
+        // after it could not be read
         var collections = new System.Text.StringBuilder();
         foreach (CollectionRecord collection in watchdog.Collections)
         {
             collections.Append(collection.BeforeBytes / BytesPerMegabyte).Append('\t')
-                .Append(collection.AfterBytes / BytesPerMegabyte).AppendLine();
+                .Append(collection.AfterBytes is { } after ? (after / BytesPerMegabyte).ToString(CultureInfo.InvariantCulture) : "?")
+                .AppendLine();
         }
 
         File.AppendAllText(Path.Combine(directory, s_assemblyName + ".collections.tsv"), collections.ToString());

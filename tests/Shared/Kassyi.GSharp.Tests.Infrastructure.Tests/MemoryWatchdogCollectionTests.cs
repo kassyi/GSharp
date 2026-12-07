@@ -14,7 +14,7 @@ public class MemoryWatchdogCollectionTests
     private long _current;
     private long _clock;
     private int _collections;
-    private bool _throwOnRead;
+    private bool _throwOnNextRead;
 
     [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]
@@ -207,10 +207,11 @@ public class MemoryWatchdogCollectionTests
         watchdog.TestStarting("A.Final");
         watchdog.TestStarting("A.Straggler");
 
-        string? failure = watchdog.EndOfRunFailure();
+        string? failure = watchdog.EndOfRunFailure("A.Final");
 
         Assert.NotNull(failure);
-        Assert.Contains("ran while other tests were still running: A.Final, A.Straggler.", failure, StringComparison.Ordinal);
+        Assert.Contains("ran while other tests were still running: A.Straggler.", failure, StringComparison.Ordinal);
+        Assert.DoesNotContain("A.Final", failure, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -222,7 +223,7 @@ public class MemoryWatchdogCollectionTests
         MemoryWatchdog watchdog = Create(budgetMegabytes: 100);
         watchdog.TestStarting("A.Final");
 
-        Assert.Null(watchdog.EndOfRunFailure());
+        Assert.Null(watchdog.EndOfRunFailure("A.Final"));
     }
 
     [Fact]
@@ -249,18 +250,111 @@ public class MemoryWatchdogCollectionTests
     [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void CollectGarbageIfNeeded_AfterAFailedRead_StillWaitsForGrowth()
+    {
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 1000, onCollect: () => _throwOnNextRead = true);
+        _current = 960 * Megabyte;
+        Assert.True(watchdog.CollectGarbageIfNeeded());
+
+        for (int interval = 0; interval < 5; interval++)
+        {
+            _clock += MemoryWatchdog.CollectIntervalMilliseconds;
+            watchdog.CollectGarbageIfNeeded();
+        }
+
+        Assert.Equal(1, _collections);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void CollectGarbageIfNeeded_CommitAlreadyOverTheBudget_AsksForTheFullMargin()
+    {
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 1000);
+        _current = 1010 * Megabyte;
+        Assert.True(watchdog.CollectGarbageIfNeeded());
+
+        _clock += MemoryWatchdog.CollectIntervalMilliseconds;
+        bool noGrowth = watchdog.CollectGarbageIfNeeded();
+        _current = 1060 * Megabyte - 1;
+        bool justBelow = watchdog.CollectGarbageIfNeeded();
+        _current = 1060 * Megabyte;
+        bool atTheMargin = watchdog.CollectGarbageIfNeeded();
+
+        Assert.False(noGrowth);
+        Assert.False(justBelow);
+        Assert.True(atTheMargin);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.SadPath)]
+    public void EndOfRunFailure_WithABreachAndAnotherTestRunning_ReportsBoth()
+    {
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 100);
+        watchdog.TestStarting("A.Final");
+        watchdog.TestStarting("A.Straggler");
+        _peak = 150 * Megabyte;
+
+        string? failure = watchdog.EndOfRunFailure("A.Final");
+
+        Assert.NotNull(failure);
+        Assert.Contains("exceeded its memory budget", failure, StringComparison.Ordinal);
+        Assert.Contains("ran while other tests were still running: A.Straggler.", failure, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.SadPath)]
+    public void TestingAfterTheEndOfRunCheck_FailsTheTestInsteadOfGoingUnjudged()
+    {
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 100);
+        watchdog.TestStarting("A.Final");
+        Assert.Null(watchdog.EndOfRunFailure("A.Final"));
+        Assert.Null(watchdog.TestFinished("A.Final"));
+
+        watchdog.TestStarting("A.Late");
+        string? late = watchdog.TestFinished("A.Late");
+        watchdog.TestStarting("A.Late");
+        string? lateAgain = watchdog.TestFinished("A.Late");
+
+        Assert.NotNull(late);
+        Assert.Contains("The test A.Late started after the final memory check", late, StringComparison.Ordinal);
+        Assert.NotNull(lateAgain);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.HappyPath)]
+    public void TestsFinishedBeforeTheEndOfRunCheck_AreNotAffected()
+    {
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 100);
+        watchdog.TestStarting("A.Early");
+        Assert.Null(watchdog.TestFinished("A.Early"));
+        watchdog.TestStarting("A.Final");
+
+        Assert.Null(watchdog.EndOfRunFailure("A.Final"));
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
     [Scenario(TestScenario.SadPath)]
     public void CollectGarbageIfNeeded_WhenReadingTheMemoryAfterwardsThrows_RecordsTheErrorAndKeepsSampling()
     {
-        _throwOnRead = true;
-        MemoryWatchdog watchdog = Create(budgetMegabytes: 1000);
+        MemoryWatchdog watchdog = Create(budgetMegabytes: 1000, onCollect: () => _throwOnNextRead = true);
         _current = 900 * Megabyte;
 
         bool collected = watchdog.CollectGarbageIfNeeded();
         string? wholeRun = watchdog.WholeRunFailure();
 
         Assert.True(collected);
-        Assert.Single(watchdog.Collections);
+        Assert.Equal([new CollectionRecord(900 * Megabyte, null)], watchdog.Collections);
         Assert.NotNull(wholeRun);
         Assert.Contains(
             "Reading the memory after a garbage collection of the sampler failed: probe read",
@@ -299,7 +393,7 @@ public class MemoryWatchdogCollectionTests
         watchdog.TestStarting("A.Final");
         _peak = 90 * Megabyte;
 
-        Assert.Null(watchdog.EndOfRunFailure());
+        Assert.Null(watchdog.EndOfRunFailure("A.Final"));
         _peak = 190 * Megabyte;
 
         Assert.Null(watchdog.TestFinished("A.Final"));
@@ -317,7 +411,7 @@ public class MemoryWatchdogCollectionTests
         watchdog.TestStarting("A.Final");
         _peak = 150 * Megabyte;
 
-        string? failure = watchdog.EndOfRunFailure();
+        string? failure = watchdog.EndOfRunFailure("A.Final");
 
         Assert.NotNull(failure);
         Assert.Contains("test peak 150 MB at the breach", failure, StringComparison.Ordinal);
@@ -441,7 +535,15 @@ public class MemoryWatchdogCollectionTests
             () => _peak,
             static () => 0,
             readCurrentBytes: () =>
-                _throwOnRead && _collections > 0 ? throw new IOException("probe read") : _current,
+            {
+                if (_throwOnNextRead)
+                {
+                    _throwOnNextRead = false;
+                    throw new IOException("probe read");
+                }
+
+                return _current;
+            },
             collectGarbage: () =>
             {
                 _collections++;

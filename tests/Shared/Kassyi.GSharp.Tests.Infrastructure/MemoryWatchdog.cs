@@ -85,6 +85,7 @@ public sealed class MemoryWatchdog(
     private long? _lastCollectMilliseconds;
     private long? _minCurrentSinceCollection;
     private bool _judging = true;
+    private readonly HashSet<string> _startedAfterEnd = new(StringComparer.Ordinal);
     private readonly List<CollectionRecord> _collections = [];
     private long _breachBudgetBytes;
     private string _breachProfile = DefaultProfile;
@@ -176,23 +177,31 @@ public sealed class MemoryWatchdog(
     /// recorded earlier stays.
     /// </remarks>
     /// <returns>The failure message of <see cref="WholeRunFailure"/>.</returns>
-    public string? EndOfRunFailure()
+    /// <param name="finalTestName">The name of the final check itself, as it is reported to
+    /// <see cref="TestStarting"/>; it is the one test allowed to be in flight.</param>
+    public string? EndOfRunFailure(string finalTestName)
     {
         string? failure = WholeRunFailure();
         string? others;
         lock (_gate)
         {
             _judging = false;
-            int running = 0;
-            foreach (int count in _running.Values)
+
+            // The caller is registered by the tracking hook of the assembly (TestStarting before its body, and
+            // TestFinished removes the entry when its count reaches 0); any other entry means the run is not over and
+            // its growth goes unjudged. A second copy of the caller's name is another test with that name
+            var names = new List<string>();
+            foreach (KeyValuePair<string, int> running in _running)
             {
-                running += count;
+                int remaining = running.Key == finalTestName ? running.Value - 1 : running.Value;
+                if (remaining > 0)
+                {
+                    names.Add(running.Key);
+                }
             }
 
-            // The caller is the one test in flight; any other means the run is not over and growth goes unjudged
-            var names = new List<string>(_running.Keys);
             names.Sort(StringComparer.Ordinal);
-            others = running > 1
+            others = names.Count > 0
                 ? $"The final memory check of {assemblyName} ran while other tests were still running: "
                     + $"{string.Join(", ", names)}."
                 : null;
@@ -279,21 +288,22 @@ public sealed class MemoryWatchdog(
         }
 
         long finished = ClockMilliseconds();
-        long afterBytes = current;
+        long? afterBytes = null;
         try
         {
             afterBytes = readCurrentBytes();
         }
         catch (Exception ex)
         {
-            // The collection ran; only its result is unknown, so no shrink is assumed
+            // The collection ran; only its result is unknown, so the floor assumes no shrink and the report says
+            // that the value is unknown
             RecordError($"Reading the memory after a garbage collection of the sampler failed: {ex.Message}");
         }
 
         lock (_gate)
         {
             _lastCollectMilliseconds = finished;
-            _minCurrentSinceCollection = afterBytes;
+            _minCurrentSinceCollection = afterBytes ?? current;
             _collections.Add(new CollectionRecord(current, afterBytes));
         }
 
@@ -434,6 +444,12 @@ public sealed class MemoryWatchdog(
         lock (_gate)
         {
             _testsStarted++;
+            if (!_judging)
+            {
+                // Judging stopped at the end-of-run check: this test's growth is not judged, which must not pass silently
+                _startedAfterEnd.Add(testName);
+            }
+
             _peakAtStart[testName] = _peakBytes;
             _running[testName] = _running.TryGetValue(testName, out int count) ? count + 1 : 1;
         }
@@ -470,6 +486,12 @@ public sealed class MemoryWatchdog(
             }
 
             message = _unreported?.Remove(testName) == true ? BreachMessage() : null;
+            if (_startedAfterEnd.Remove(testName))
+            {
+                string late = $"The test {testName} started after the final memory check of {assemblyName}, which "
+                    + "stopped judging: the final check must run after every other test (see MemoryBudgetCollectionOrderer).";
+                message = message is null ? late : message + " " + late;
+            }
         }
 
         return message is null ? null : message + DescribeSnapshot();
@@ -635,8 +657,9 @@ public sealed class MemoryWatchdog(
 /// One collection of the sampler.
 /// </summary>
 /// <param name="BeforeBytes">The memory the process held when the collection started, in bytes.</param>
-/// <param name="AfterBytes">The memory the process held when it ended, in bytes.</param>
-public readonly record struct CollectionRecord(long BeforeBytes, long AfterBytes);
+/// <param name="AfterBytes">The memory the process held when it ended, in bytes; <see langword="null"/> when reading
+/// it failed.</param>
+public readonly record struct CollectionRecord(long BeforeBytes, long? AfterBytes);
 
 /// <summary>
 /// The rise of the memory peak during one test.
