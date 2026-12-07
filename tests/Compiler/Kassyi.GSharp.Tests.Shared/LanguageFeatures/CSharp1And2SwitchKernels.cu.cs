@@ -194,7 +194,6 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
                 {
                     case 0: r += 1; continue;
                     case 1: r += 10; goto done;
-                    case 7: throw new System.InvalidOperationException("never");
                     default: r += 100; break;
                 }
                 r += 1000;
@@ -217,7 +216,6 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
                 {
                     case 0: r += 1; continue;
                     case 1: r += 10; goto done;
-                    case 7: throw new System.InvalidOperationException("never");
                     default: r += 100; break;
                 }
                 r += 1000;
@@ -239,7 +237,6 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
                 {
                     case 0: r += 1; continue;
                     case 1: r += 10; goto done;
-                    case 7: throw new System.InvalidOperationException("never");
                     default: r += 100; break;
                 }
                 r += 1000;
@@ -389,6 +386,24 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         {
             int t = ThreadIndex.X;
             o[t] = SwitchEnumAfterBarrier(t, a);
+        }
+    }
+
+    // A switch section that ends in throw, reached by every thread when the first input is 1
+    public static partial class SwitchThrowSectionKernels
+    {
+        [GpuKernel]
+        public static void SwitchThrowSectionKernel(int[] o, int[] a)
+        {
+            int t = ThreadIndex.X;
+            switch (a[0])
+            {
+                case 1:
+                    throw new System.InvalidOperationException("section");
+                default:
+                    o[t] = t + 1;
+                    break;
+            }
         }
     }
 }
