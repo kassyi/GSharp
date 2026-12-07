@@ -49,7 +49,7 @@ Each form that can run was run in a device function, inline in a kernel, and wit
 | Index initializer on a struct indexer (`new S { [0] = t }`) | 6 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2518) |
 | Expression lambda, statement lambda, lambda converted to a user-defined delegate type, `Action` / `Func` local called with call syntax | 3 | Supported |
 | Lambda that captures a local changed after the lambda is created, or changes a captured local | 3 | Supported (called after a barrier too) |
-| Lambda that captures a `foreach` variable or a local declared in a loop body (a new variable per iteration) | 3, 5 | Broken: every lambda sees the last iteration on the native CPU path, CUDA build fails, no diagnostic (#2482) |
+| Lambda that captures a `foreach` variable or a local declared in a loop body (a new variable per iteration) | 3, 5 | Broken: a lambda called after its iteration has ended sees the last iteration on the native CPU path (called within its own iteration it gives the C# value), CUDA build fails, no diagnostic (#2482) |
 | Lambda that captures the `for` variable | 3 | Broken: CUDA build fails, no diagnostic (#2251) |
 | Lambda that outlives the block of its captured local | 3 | Broken: reads a dead reference on the native CPU path (#2482) |
 | `Func<A, R>` with a result type other than the argument type (`Func<int, long>`) | 3 | Broken: wrong result on the native CPU path (#2483) |
