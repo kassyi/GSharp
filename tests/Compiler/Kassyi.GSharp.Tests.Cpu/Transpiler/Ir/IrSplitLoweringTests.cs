@@ -21,43 +21,20 @@ public class IrSplitLoweringTests
 {
     private const string Cases = "Ir/IrSplitLoweringCases.cs";
     private const string PlannerCases = "Ir/IrSpillPlannerCases.cs";
+    private const string ReceiverOrderCases = "Ir/IrReceiverOrderCases.cs";
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
-    public Task HoistSplitPointsWithIr_EveryCase_WritesTheStatementsOfTheSnapshot()
-    {
-        var sections = new List<string>();
-        foreach (var (declaration, model) in Declarations(Cases).Concat(Declarations(PlannerCases)))
-        {
-            var tree = declaration.SyntaxTree;
-            var symbol = model.GetDeclaredSymbol(declaration) ??
-                         throw new InvalidOperationException("A method of the cases has no symbol.");
-            var body = (CSharpSyntaxNode?)declaration.Body ?? declaration.ExpressionBody;
-            if (body is null)
-            {
-                continue;
-            }
-
-            var hoisted = AstLoweringPipeline.HoistSplitPointsWithIr(body, !symbol.ReturnsVoid, model, symbol,
-                out var outcomes);
-            if (outcomes.Count == 0)
-            {
-                continue;
-            }
-
-            var text = tree.GetText();
-            var header = string.Join("\n", outcomes.Select(outcome =>
-                $"    // {IrSpillTrace.Squeeze(text.ToString(outcome.Source))} -> {Describe(outcome)}"));
-#pragma warning disable RS0030 // The .verified.cs snapshot is the text of the lowered tree
-            var formatted = hoisted.NormalizeWhitespace().ToFullString();
-#pragma warning restore RS0030
-            sections.Add($"{header}\n    public void {symbol.Name}()\n{formatted}");
-        }
-
-        var snapshot = "public class IrSplitLowering_Snapshot\n{\n" + string.Join("\n\n", sections) + "\n}\n";
-        return Verifier.Verify(snapshot, "cs")
+    public Task HoistSplitPointsWithIr_EveryCase_WritesTheStatementsOfTheSnapshot() =>
+        Verifier.Verify(Snapshot(Cases, PlannerCases), "cs")
             .UseFastHashSnapshotName(nameof(HoistSplitPointsWithIr_EveryCase_WritesTheStatementsOfTheSnapshot));
-    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public Task HoistSplitPointsWithIr_ReceiverBeforeASplit_WritesTheReceiverBeforeTheOperandsAfterIt() =>
+        Verifier.Verify(Snapshot(ReceiverOrderCases), "cs")
+            .UseFastHashSnapshotName(
+                nameof(HoistSplitPointsWithIr_ReceiverBeforeASplit_WritesTheReceiverBeforeTheOperandsAfterIt));
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
@@ -214,6 +191,41 @@ public class IrSplitLoweringTests
             plan.Steps.SetItem(0, spilled with { Node = conversion })));
 
         Assert.Equal(IrSpillApplySkip.None, application.Skip);
+    }
+
+    // The statements the split pass writes for every method of the cases files, one section each
+    private static string Snapshot(params string[] files)
+    {
+        var sections = new List<string>();
+        foreach (var (declaration, model) in files.SelectMany(static file => Declarations(file)))
+        {
+            var tree = declaration.SyntaxTree;
+            var symbol = model.GetDeclaredSymbol(declaration) ??
+                         throw new InvalidOperationException("A method of the cases has no symbol.");
+            var body = (CSharpSyntaxNode?)declaration.Body ?? declaration.ExpressionBody;
+            if (body is null)
+            {
+                continue;
+            }
+
+            var hoisted = AstLoweringPipeline.HoistSplitPointsWithIr(body, !symbol.ReturnsVoid, model, symbol,
+                out var outcomes);
+            if (outcomes.Count == 0)
+            {
+                continue;
+            }
+
+            var text = tree.GetText();
+            var header = string.Join("\n", outcomes.Select(outcome =>
+                $"    // {IrSpillTrace.Squeeze(text.ToString(outcome.Source))} -> {Describe(outcome)}"));
+#pragma warning disable RS0030 // The .verified.cs snapshot is the text of the lowered tree
+            var formatted = hoisted.NormalizeWhitespace().ToFullString();
+#pragma warning restore RS0030
+            sections.Add($"{header}\n    public void {symbol.Name}()\n{formatted}");
+        }
+
+        var snapshot = "public class IrSplitLowering_Snapshot\n{\n" + string.Join("\n\n", sections) + "\n}\n";
+        return snapshot;
     }
 
     private static string Describe(IrSplitLoweringOutcome outcome) =>

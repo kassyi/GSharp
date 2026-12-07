@@ -2,6 +2,7 @@
 using Kassyi.GSharp.Compiler;
 using Kassyi.GSharp.Compiler.Extensions;
 using Kassyi.GSharp.Compiler.Ir;
+using Kassyi.GSharp.Compiler.Ir.Classifying;
 using Kassyi.GSharp.Compiler.Ir.Expressions;
 using Kassyi.GSharp.Compiler.Ir.Splitting;
 using Kassyi.GSharp.Compiler.Lowering;
@@ -68,7 +69,8 @@ internal static class IrSpillTrace
     public static List<Token> AsSyntaxPassesDo(
         ImmutableArray<IrSpillStep> steps,
         SourceText text,
-        HashSet<IrExpression>? structDeviceReceivers = null)
+        HashSet<IrExpression>? structDeviceReceivers = null,
+        Dictionary<IrExpression, string>? irOnlySpills = null)
     {
         var conditionals = new List<Token>();
         var rest = new List<Token>();
@@ -76,7 +78,7 @@ internal static class IrSpillTrace
         {
             switch (step)
             {
-                case IrSpillValue spill when IsMadeBySyntaxPasses(spill, structDeviceReceivers):
+                case IrSpillValue spill when IsMadeBySyntaxPasses(spill, structDeviceReceivers, irOnlySpills):
                     rest.Add(Leaf("spill", step.Node.Source.Span, text));
                     break;
                 case IrSpillSplit:
@@ -84,12 +86,12 @@ internal static class IrSpillTrace
                     break;
                 case IrSpillConditional { Node: IrCoalesce } coalesce:
                     // The syntax passes do not lower ??: its right operand runs unconditionally, in place
-                    rest.AddRange(AsSyntaxPassesDo(coalesce.Branches[0], text, structDeviceReceivers));
+                    rest.AddRange(AsSyntaxPassesDo(coalesce.Branches[0], text, structDeviceReceivers, irOnlySpills));
                     break;
                 case IrSpillConditional conditional:
                     conditionals.Add(Conditional(
                         conditional.Branches
-                            .Select(branch => AsSyntaxPassesDo(branch, text, structDeviceReceivers))
+                            .Select(branch => AsSyntaxPassesDo(branch, text, structDeviceReceivers, irOnlySpills))
                             .ToList(),
                         step.Node.Source.Span));
                     break;
@@ -102,8 +104,10 @@ internal static class IrSpillTrace
     /// <summary>Whether the syntax-based passes make the spill of this step.</summary>
     public static bool IsMadeBySyntaxPasses(
         IrSpillValue step,
-        HashSet<IrExpression>? structDeviceReceivers = null) =>
+        HashSet<IrExpression>? structDeviceReceivers = null,
+        Dictionary<IrExpression, string>? irOnlySpills = null) =>
         !step.ForcedByConditional &&
+        irOnlySpills?.ContainsKey(step.Node) != true &&
         (step.Role is IrSpillRole.SplitArgument or IrSpillRole.LeftOperand ||
          (step.Role is IrSpillRole.EarlierOperand or IrSpillRole.TargetPart &&
           structDeviceReceivers != null &&
@@ -156,6 +160,35 @@ internal static class IrSpillTrace
         }
 
         return receivers;
+    }
+
+    /// <summary>
+    /// The operands of <paramref name="statement"/> that the plan evaluates before the split and the syntax-based
+    /// passes never do, each with the reason: the array of an element that its own index writes, and the receiver of a
+    /// member that C# calls on a copy of a read-only variable.
+    /// </summary>
+    public static Dictionary<IrExpression, string> CollectIrOnlySpills(IrStatement statement,
+        Compilation compilation, HashSet<IrExpression> structDeviceReceivers)
+    {
+        var spills = new Dictionary<IrExpression, string>();
+        foreach (var node in IrNodeChildren.DescendantsAndSelf(statement))
+        {
+            switch (node)
+            {
+                case IrElementReference { Receiver: var array } element
+                    when IrStayInPlace.WithoutBuiltInImplicitConversions(array) is IrVariableReference &&
+                         IrEffects.Of(array, compilation)
+                             .InterferesWith(IrStayInPlace.EffectsOf(element.Index, compilation)):
+                    spills[array] = "#991 the array of an element, which the index of the element writes";
+                    break;
+                case IrCall { Receiver: { } receiver } call
+                    when !structDeviceReceivers.Contains(receiver) && IrReadOnlyReceivers.IsCopiedBeforeTheCall(receiver, call.Method, enclosing: null):
+                    spills[receiver] = "#991 the copy of a read-only receiver that the method writes";
+                    break;
+            }
+        }
+
+        return spills;
     }
 
     private static bool ContainsUnconditionalSplit(IrNode node)
