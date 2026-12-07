@@ -24,12 +24,30 @@ internal static class DeviceMethodResults
     }
 
     /// <summary>
+    /// The result of an async device function that <see cref="AsyncDefinitions.IsLeftOut"/> leaves out: GSH0046 at each
+    /// place the analyzer reports it, stated as <c>#error</c> in both dialects. No body is written, so the function
+    /// never runs without its builder.
+    /// </summary>
+    public static TranspiledDeviceMethodResult LeftOutAsync(IMethodSymbol methodSymbol, Compilation compilation) =>
+        NotTranspiled(methodSymbol, compilation, AsyncDefinitions.CreateFailures(methodSymbol),
+            CreateFailedFunctionRecord(methodSymbol, ""));
+
+    /// <summary>
     /// A device function that is not transpiled: both dialects state <paramref name="failure"/> as <c>#error</c>.
     /// </summary>
     public static TranspiledDeviceMethodResult NotTranspiled(IMethodSymbol methodSymbol, Compilation compilation,
-        TranspileFailure failure, DeviceExportRecord export)
+        TranspileFailure failure, DeviceExportRecord export) =>
+        NotTranspiled(methodSymbol, compilation, [failure], export);
+
+    /// <summary>
+    /// A device function that is not transpiled for several reasons: both dialects state each of
+    /// <paramref name="failures"/> as <c>#error</c>.
+    /// </summary>
+    public static TranspiledDeviceMethodResult NotTranspiled(IMethodSymbol methodSymbol, Compilation compilation,
+        ImmutableArray<TranspileFailure> failures, DeviceExportRecord export)
     {
-        var errorSource = NativeModuleAssembler.FormatTranspileFailures([failure.Format()]);
+        var errorSource = NativeModuleAssembler.FormatTranspileFailures(
+            failures.AsStackEnumerable().Select(static failure => failure.Format()).ToArray());
         return new TranspiledDeviceMethodResult(
             HostClassHeader.Create(methodSymbol.ContainingType, compilation),
             methodSymbol.Name,

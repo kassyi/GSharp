@@ -1,3 +1,4 @@
+using Kassyi.GSharp.Compiler.Instantiation;
 namespace Kassyi.GSharp.Compiler.Analysis;
 
 /// <summary>
@@ -71,7 +72,9 @@ internal static class ManagedVersionAnalysis
             return IsImportedWithManagedVersion(definition, compilation);
         }
 
-        if (!ManagedStateMachineAvailability.AreContainingTypesPartial(definition))
+        // An async device function has no copy (GSH0046)
+        if (!ManagedStateMachineAvailability.AreContainingTypesPartial(definition) ||
+            AsyncDefinitions.IsLeftOut(definition, compilation))
         {
             return false;
         }

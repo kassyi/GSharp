@@ -283,6 +283,8 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Struct indexer whose accessors are expression-bodied (`get => ...`, `set => ...`) | 7.0 | Broken: native build fails, no diagnostic (#1033) |
 | Expression-bodied finalizer | 7.0 | Not applicable: a class cannot be created in device code |
 | Generalized async return type (`async ValueTask<int>`) | 7.0 | Not supported: [GSH0004](../03_bcl_api/diagnostics/GSH0004.md) - a device function returns a value, not a resumable host task |
+| Generalized async return type with its own `[AsyncMethodBuilder]`, in an `async` device function that has no `await` | 7.0 | Not supported yet: [GSH0046](../03_bcl_api/diagnostics/GSH0046.md) (#2588) - the builder would have to run, which needs generic device functions and calls through an interface constraint |
+| `async` local function, lambda or anonymous method inside a kernel or device function | 5, 7.0 | Not supported yet: [GSH0046](../03_bcl_api/diagnostics/GSH0046.md) (#2588) - the same builder form, reported at the local function or at the `async` keyword |
 | `async Main | 7.1 | Not applicable: a host entry point, not device code |
 | `default` literal | 7.1 | Supported |
 | Non-trailing named arguments (`Mix(a: t, 2, c: 3)`) | 7.2 | Supported |

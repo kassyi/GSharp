@@ -1,0 +1,139 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Kassyi.GSharp.Compiler.Transpiler;
+using Kassyi.GSharp.Tests.Shared.Helpers;
+
+namespace Kassyi.GSharp.Tests.Cpu.Generator;
+
+/// <summary>
+/// The kernels and device functions that are async, or hold an async local function or lambda, get no copy in any
+/// dialect or barrier model: their builder would never run, and a copy would not give the value C# gives.
+/// </summary>
+[Category(TestCategory.Compiler)]
+[TestTarget(ExecutionTarget.CpuExecution)]
+public class AsyncDeviceCodeGeneratorTests
+{
+    private const string TestCase = "Generator/AsyncDeviceCodeCases.cs";
+
+    // The device functions and kernels that are left out, by name
+    private static readonly string[] s_leftOut =
+    [
+        "EmptyBuilderFunction", "StartedFunction", "ValueFunction", "ValueActiveMaskFunction", "ActiveMaskFunction",
+        "BarrierFunction", "ValueTaskFunction", "AsyncVoidActiveMaskFunction", "AsyncVoidFunction", "AsyncKernel",
+        "MacroFunction", "PartialSuspendingFunction", "PartialPlainFunction", "GridSyncFunction", "AwaitFunction",
+        "PragmaSuspendingFunction", "PragmaPlainFunction", "LocalFunctionKernel", "LambdaKernel"
+    ];
+
+    public static TheoryData<string, string?, string?> Configurations => new()
+    {
+        { "Cpu", null, null },
+        { "Cpu", "Stack", null },
+        { "Cpu", "Stack", "Stack" },
+        { "Cuda", null, null },
+        { "Cuda", "Stack", null },
+        { "Cuda", "Stack", "Stack" },
+    };
+
+    private static async Task<(KernelDiagnosticsRun Run, string Generated)> RunAsync(
+        string dialect, string? managedModel, string? nativeModel)
+    {
+        var options = new Dictionary<string, string>();
+        if (managedModel is not null)
+        {
+            options["build_property.GSharpManagedBarrierModel"] = managedModel;
+        }
+
+        if (nativeModel is not null)
+        {
+            options["build_property.GSharpNativeBarrierModel"] = nativeModel;
+        }
+
+        var source = RoslynTestUtility.ReadTestCase(TestCase);
+        var compilation = RoslynTestUtility.CreateCompilationAt(TestCase, source);
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect, options);
+        var inputTrees = run.Input.SyntaxTrees.ToHashSet();
+        var generated = string.Join(
+            "\n",
+            run.Output.SyntaxTrees.Where(tree => !inputTrees.Contains(tree)).Select(static tree => tree.ToString()));
+        return (run, generated);
+    }
+
+    // CS0161 (no return value) and CS0029 (the returned value is not the task type) came from the copies of an async body
+    [Theory]
+    [MemberData(nameof(Configurations))]
+    [Scenario(TestScenario.SadPath)]
+    public async Task AsyncForms_AnyConfiguration_GenerateC_SharpThatCompiles(
+        string dialect, string? managedModel, string? nativeModel)
+    {
+        var (run, generated) = await RunAsync(dialect, managedModel, nativeModel);
+        var inputTrees = run.Input.SyntaxTrees.ToHashSet();
+
+        var errors = run.Output.GetDiagnostics()
+            .Where(d => d.Severity == DiagnosticSeverity.Error && !inputTrees.Contains(d.Location.SourceTree!))
+            .Select(static d => $"{d.Id} {d.Location.GetLineSpan()}: {d.GetMessage()}")
+            .ToList();
+
+        Assert.Empty(errors);
+        Assert.NotEmpty(generated);
+    }
+
+    // No copy of a left-out function is written: not the managed version, the state machine, the stack form or a body
+    // in the native or CUDA text
+    [Theory]
+    [MemberData(nameof(Configurations))]
+    [Scenario(TestScenario.SadPath)]
+    public async Task AsyncForms_AnyConfiguration_WriteNoCopyOfTheBody(
+        string dialect, string? managedModel, string? nativeModel)
+    {
+        var (_, generated) = await RunAsync(dialect, managedModel, nativeModel);
+
+        foreach (var name in s_leftOut)
+        {
+            Assert.DoesNotContain($"__gsharp_stackmodel_{name}", generated, StringComparison.Ordinal);
+            Assert.DoesNotContain($"__gsharp_managed_{name}", generated, StringComparison.Ordinal);
+            Assert.DoesNotContain($"{name}StateMachine", generated, StringComparison.Ordinal);
+            Assert.DoesNotContain($"__{name}(int __gsharp_id_0_t){{", generated, StringComparison.Ordinal);
+            Assert.DoesNotContain($"__{name}(int* __gsharp_id_0_o){{", generated, StringComparison.Ordinal);
+        }
+    }
+
+    // Each dialect states the failure as #error with the ID, so that a hidden diagnostic does not let the build through
+    [Theory]
+    [MemberData(nameof(Configurations))]
+    [Scenario(TestScenario.SadPath)]
+    public async Task AsyncForms_AnyConfiguration_StateGsh0046AsError(
+        string dialect, string? managedModel, string? nativeModel)
+    {
+        var (run, generated) = await RunAsync(dialect, managedModel, nativeModel);
+
+        Assert.Contains(": GSH0046:", generated, StringComparison.Ordinal);
+        var failures = KernelDiagnostics.FindStatedFailures(run)
+            .Where(static f => f.Failure.EndsWith("GSH0046", StringComparison.Ordinal))
+            .Select(static f => f.Failure.Substring(f.Failure.LastIndexOf('(')))
+            .Distinct()
+            .Order()
+            .ToList();
+
+        // The 17 places the analyzer reports and the two behind the pragma
+        Assert.Equal(19, failures.Count);
+    }
+
+    // A function that suspends and is async keeps its state machine, with the reason AsyncMethod (not the failure of a
+    // copy that was attempted): the function on the managed path, and the kernel that calls it on both paths
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task StateMachineFallbacks_AsyncSuspendingFunctions_NameAsyncMethod()
+    {
+        var (_, generated) = await RunAsync("Cpu", "Stack", "Stack");
+
+        Assert.DoesNotContain("StackFormGenerationFailed", generated, StringComparison.Ordinal);
+        foreach (var name in new[] { "ActiveMask", "Barrier", "GridSync", "ValueTask" })
+        {
+            Assert.Matches($"// managed\t[^\r\n]*{name}Function\tAsyncMethod", generated);
+            Assert.Matches($"// managed\t[^\r\n]*{name}Kernel\tAsyncMethod", generated);
+            Assert.Matches($"// native\t[^\r\n]*{name}Kernel\tAsyncMethod", generated);
+        }
+    }
+}

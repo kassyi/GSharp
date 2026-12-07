@@ -206,6 +206,7 @@ internal static class ManagedStateMachineAvailability
 
         if (!method.IsStatic ||
             GenericDefinitions.IsLeftOut(method, compilation) ||
+            AsyncDefinitions.IsLeftOut(method, compilation) ||
             !AreContainingTypesPartial(method) ||
             FileLocalNames.BlocksCopy(method, compilation) ||
             !TryGetFrameTypes(method, compilation, out var body, out var frameTypes) ||
