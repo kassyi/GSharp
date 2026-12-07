@@ -52,7 +52,7 @@ internal static partial class Ntt35ConvolutionLauncher
     {
         var threadsNeeded = currentL / 2;
         var blockDim = (uint)Math.Min(512, Math.Max(256, threadsNeeded));
-        var persistentBlocks = PersistentBlocksFor(workspace, currentL <= 2048 ? 6u : 3u);
+        var persistentBlocks = RowGridBlocks(workspace, currentL);
         var gridDim = Math.Min(persistentBlocks, (uint)maxBlocks);
         var padLen = currentL + (currentL >> 5);
 
@@ -90,10 +90,11 @@ internal static partial class Ntt35ConvolutionLauncher
         // Forward Transpose: (n2 x n1) buffer -> (n1 x n2) tempBuffer.
         LaunchTransposeResidues(workspace, buffers, tempBuffers, width: n1, height: n2);
 
-        // Fused Middle Pass: Forward Pass 2 + Pointwise Square + In-Shared Bit-Reverse + Inverse Pass 1 (with twiddle after).
+        // Fused Middle Pass: Forward Pass 2 + Pointwise Square + In-Shared Bit-Reverse + Inverse Pass 1 (with twiddle
+        // after).
         var threadsNeeded = n2 / 2;
         var midBlockDim = (uint)Math.Min(512, Math.Max(256, threadsNeeded));
-        var persistentMidBlocks = PersistentBlocksFor(workspace, n2 <= 2048 ? 6u : 3u);
+        var persistentMidBlocks = RowGridBlocks(workspace, n2);
         var midGridDim = Math.Min(persistentMidBlocks, (uint)n1);
         var midPadLen = n2 + (n2 >> 5);
         Ntt35TablelessKernels.LaunchMultiplyNttFusedMiddleSquareRowResiduesKernelPtr(
@@ -109,6 +110,14 @@ internal static partial class Ntt35ConvolutionLauncher
         LaunchTablelessSharedRow(workspace, tempBuffers, buffers, m, maxBlocks: n2, currentL: n1,
             isInverse: true, applyTwiddleAfter: false);
     }
+
+    // The blocks of one grid row. The launch has three rows, so the whole grid is PrimeRows times this count: a
+    // third of the persistent blocks per multiprocessor of a single-prime launch, so that the three rows together
+    // fill the multiprocessor once instead of queueing three times as many blocks. Measured against the full count
+    // per row, the launch took 0.88 to 0.91x at 2^18 to 2^20 points, 0.94 to 0.98x at 2^21 and 2^22, and the same
+    // within noise at 2^23 and 2^24.
+    private static uint RowGridBlocks(GpuWorkspace workspace, int rowLength) =>
+        Math.Max(1u, PersistentBlocksFor(workspace, rowLength <= 2048 ? 6u : 3u) / PrimeRows);
 
     // One launch per prime: the three 32 x 32 tile transposes of a batched launch took far longer than three launches
     // of one matrix each.
