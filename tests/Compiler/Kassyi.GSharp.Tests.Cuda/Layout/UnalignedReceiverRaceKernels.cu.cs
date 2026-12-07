@@ -43,9 +43,12 @@ public partial struct RaceInner
     [GpuDeviceFunction]
     public void SetY(int value) => Y = value;
 
+    // The fence keeps the loads before the wait (the copy of the receiver) before it: without it, the compiler may move
+    // them after the wait, where they would see the other thread's write and hide a store back of the whole struct
     [GpuDeviceFunction]
     public static void Spin(long cycles)
     {
+        Gpu.ThreadFenceBlock();
         ulong start = Gpu.Clock64();
         while ((long)(Gpu.Clock64() - start) < cycles)
         {

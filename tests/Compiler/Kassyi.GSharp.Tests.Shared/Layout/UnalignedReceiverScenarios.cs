@@ -31,6 +31,7 @@ internal static class UnalignedReceiverScenarios
         nameof(AlignedInsideUnaligned),
         nameof(PropertyChain),
         nameof(CompoundProperty),
+        nameof(CompoundReadOnlyGetter),
         nameof(DeconstructionSetter),
         nameof(ExtensionReceiver),
         nameof(MutatingGetter),
@@ -89,6 +90,9 @@ internal static class UnalignedReceiverScenarios
                 break;
             case nameof(CompoundProperty):
                 CompoundProperty(run);
+                break;
+            case nameof(CompoundReadOnlyGetter):
+                CompoundReadOnlyGetter(run);
                 break;
             case nameof(DeconstructionSetter):
                 DeconstructionSetter(run);
@@ -298,6 +302,16 @@ internal static class UnalignedReceiverScenarios
         var d = NewOuters();
         var r = new int[4];
         run(() => UnalignedReceiverKernels.LaunchCompoundPropertyKernel(d, r, blockDimX: 1));
+        Assert.Equal([67, 66, 60, 20], r);
+        Assert.Equal((0xA0, 20, 7), (d[0].A, d[0].Inner.X, d[0].Inner.Y));
+    }
+
+    // The getter writes nothing, so a plan made for it would not store back; the setter's change must still be stored
+    private static void CompoundReadOnlyGetter(Action<Action> run)
+    {
+        var d = NewOuters();
+        var r = new int[4];
+        run(() => UnalignedReceiverKernels.LaunchCompoundReadOnlyGetterKernel(d, r, blockDimX: 1));
         Assert.Equal([67, 66, 60, 20], r);
         Assert.Equal((0xA0, 20, 7), (d[0].A, d[0].Inner.X, d[0].Inner.Y));
     }

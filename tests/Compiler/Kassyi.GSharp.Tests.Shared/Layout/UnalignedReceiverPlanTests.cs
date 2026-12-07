@@ -177,4 +177,27 @@ public class UnalignedReceiverPlanTests
         Assert.True(planned);
         Assert.False(plan.WritesBack);
     }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void TryPlanCall_ReadOnlyMethodWritingThroughAnArray_CopiesWithoutWritingBack()
+    {
+        // The call writes memory (the effect analysis says so), but no field of this: the copy is unchanged
+        // mutant: writesBack ignores readOnlyCallee
+        var (planned, plan) = PlanCall("LocalReadOnlyMethodWritingArray");
+
+        Assert.True(planned);
+        Assert.False(plan.WritesBack);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void TryPlanGetter_ReadOnlyGetterWritingThroughAnArray_CopiesALocalWithoutWritingBack()
+    {
+        // mutant: writesBack ignores getter.IsReadOnly
+        var (planned, plan) = PlanGetter("LocalReadOnlyGetterWritingArray");
+
+        Assert.True(planned);
+        Assert.False(plan.WritesBack);
+    }
 }

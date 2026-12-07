@@ -18,6 +18,13 @@ public partial struct UnalignedInner
         set => X = value / 3;
     }
 
+    // Scaled with a readonly getter: a compound assignment still stores back what the setter changes
+    public int Tripled
+    {
+        readonly get => X * 3;
+        set => X = value / 3;
+    }
+
     // A getter that changes its receiver
     public int Counted
     {
@@ -311,6 +318,16 @@ public static partial class UnalignedReceiverKernels
         r[0] = ++d[0].Inner.Scaled;
         r[1] = d[0].Inner.Scaled++;
         r[2] = d[0].Inner.Scaled = 60;
+        r[3] = d[0].Inner.X;
+    }
+
+    [GpuKernel]
+    public static void CompoundReadOnlyGetterKernel(UnalignedOuter[] d, int[] r)
+    {
+        d[0].Inner.Tripled += 3;
+        r[0] = ++d[0].Inner.Tripled;
+        r[1] = d[0].Inner.Tripled++;
+        r[2] = d[0].Inner.Tripled = 60;
         r[3] = d[0].Inner.X;
     }
 

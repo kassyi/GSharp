@@ -37,6 +37,9 @@ public struct UnalignedCaseInner
 
     public readonly int ReadX() => X;
 
+    // Writes no field of this, but writes through the array
+    public readonly void WriteArray(int[] values) => values[0] = X;
+
     public void TakeArray(int[] values) => X += values[0];
 
     public void TakeSpan(Span<int> values) => X += values[0];
@@ -141,8 +144,12 @@ public static class UnalignedReceiverCalls
         _ = Make().Inner.Counted;
         // ElementReadOnlyGetterWritingArray
         _ = d[0].Holder.Poke;
+        // LocalReadOnlyGetterWritingArray
+        _ = local.Holder.Poke;
         // ElementReadOnlyMethod
         d[0].Inner.ReadX();
+        // LocalReadOnlyMethodWritingArray
+        local.Inner.WriteArray(values);
         // ElementReadOnlyStructMethod
         d[0].Frozen.Plus(1);
         // ElementSetter
