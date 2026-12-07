@@ -34,8 +34,8 @@ export interface SchedulerFiles {
  * The files a client starts the scheduler from. The scheduler every checkout shares (no state directory of its own set)
  * runs the main checkout's code and config, whichever worktree's client starts it: otherwise a client of an old branch
  * would bring the old scheduler back each time the shared one exits idle. A private state directory (the self-test)
- * keeps the client's own files, and so does a config path that is not this checkout's default one, or a main checkout
- * without the files.
+ * keeps the client's own files, and so does a config path that is neither this checkout's default one nor the main
+ * checkout's, or a main checkout without the script.
  */
 export function schedulerFiles(input: {
   ownRoot: string;
@@ -52,10 +52,11 @@ export function schedulerFiles(input: {
   }
   const ownConfig = path.join(input.ownRoot, "job-queue.config.json");
   const mainConfig = path.join(input.mainRoot, "job-queue.config.json");
-  if (input.configPath === "" || worktreeKey(input.configPath) === worktreeKey(ownConfig)) {
+  const configKey = worktreeKey(input.configPath);
+  if (configKey === "" || configKey === worktreeKey(ownConfig) || configKey === worktreeKey(mainConfig)) {
     return { script: mainScript, configPath: input.exists(mainConfig) ? mainConfig : "" };
   }
-  return { script: mainScript, configPath: input.configPath };
+  return own;
 }
 
 /** schedulerFiles for this client: its checkout, the main checkout and the state directory it uses. */

@@ -21,8 +21,9 @@ import { currentSchedulerFiles, prefix, resolveStateDirectory, type SchedulerFil
 /** Where the scheduler listens, and how a client starts it when none does. */
 export interface Endpoint {
   port: number;
+  /** The CPU slots given to the client (option or environment), or 0: the scheduler it starts works them out. */
   slots: number;
-  /** The memory pool for test runs, in MB. */
+  /** The memory pool for test runs given to the client, in MB, or 0: the scheduler it starts works it out. */
   memoryMb: number;
   policy: Policy;
   /** Path to job-queue.config.json forwarded to a launched scheduler via --config. */
@@ -231,18 +232,14 @@ export class SchedulerLauncher {
     }
     const rawConfigPath = endpoint.configPath || process.env.JOB_QUEUE_CONFIG;
     const files = this.schedulerFiles(rawConfigPath ? path.resolve(rawConfigPath) : "");
-    const args = [
-      files.script,
-      "serve",
-      "--port",
-      String(endpoint.port),
-      "--slots",
-      String(endpoint.slots),
-      "--memory-mb",
-      String(endpoint.memoryMb),
-      "--policy",
-      endpoint.policy,
-    ];
+    const args = [files.script, "serve", "--port", String(endpoint.port), "--policy", endpoint.policy];
+    // Only values the caller gave: the scheduler works out the rest from its own code and config
+    if (endpoint.slots > 0) {
+      args.push("--slots", String(endpoint.slots));
+    }
+    if (endpoint.memoryMb > 0) {
+      args.push("--memory-mb", String(endpoint.memoryMb));
+    }
     args.push("--state-dir", stateDirectory);
     if (files.configPath) {
       args.push("--config", files.configPath);

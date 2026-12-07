@@ -530,8 +530,13 @@ function checkSchedulerFiles(assert: AssertModule): void {
   const elsewhere = path.join(root, "custom.json");
   assert.deepStrictEqual(
     schedulerFiles({ ...base, configPath: elsewhere }),
-    { script: script(main), configPath: elsewhere },
-    "a config of its own is kept",
+    { script: script(own), configPath: elsewhere },
+    "a config of its own keeps the client's own files",
+  );
+  assert.deepStrictEqual(
+    schedulerFiles({ ...base, configPath: config(main) }),
+    { script: script(main), configPath: config(main) },
+    "the main checkout's config named: the main checkout's files",
   );
   assert.deepStrictEqual(
     schedulerFiles({ ...base, privateState: true, configPath: config(own) }),
@@ -548,36 +553,47 @@ function checkSchedulerFiles(assert: AssertModule): void {
     { script: script(main), configPath: config(main) },
     "the main checkout's own client",
   );
-  // The launcher starts what schedulerFiles answers
-  let started: string[] = [];
-  const launcher = new SchedulerLauncher(
-    { port: 47117, slots: 2, memoryMb: 1024, policy: "hrrn", configPath: config(own) },
-    {
-      startThroughWmi: () => false,
-      openLog: () => 42,
-      closeLog: () => undefined,
-      schedulerFiles: () => ({ script: script(main), configPath: config(main) }),
-      spawnChild: ((_file: string, args: string[]) => {
-        started = args;
-        return { unref: () => undefined };
-      }) as unknown as typeof spawn,
-    },
-  );
-  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-launcher-"));
-  const prevStateDir = process.env[StateDirectoryVariable];
-  process.env[StateDirectoryVariable] = stateDir;
-  try {
-    launcher.start();
-  } finally {
-    if (prevStateDir === undefined) {
-      delete process.env[StateDirectoryVariable];
-    } else {
-      process.env[StateDirectoryVariable] = prevStateDir;
+  // The launcher starts what schedulerFiles answers, with the slots and memory the caller gave and no others
+  const launch = (slots: number, memoryMb: number): string[] => {
+    let started: string[] = [];
+    const launcher = new SchedulerLauncher(
+      { port: 47117, slots, memoryMb, policy: "hrrn", configPath: config(own) },
+      {
+        startThroughWmi: () => false,
+        openLog: () => 42,
+        closeLog: () => undefined,
+        schedulerFiles: () => ({ script: script(main), configPath: config(main) }),
+        spawnChild: ((_file: string, args: string[]) => {
+          started = args;
+          return { unref: () => undefined };
+        }) as unknown as typeof spawn,
+      },
+    );
+    const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-launcher-"));
+    const prevStateDir = process.env[StateDirectoryVariable];
+    process.env[StateDirectoryVariable] = stateDir;
+    try {
+      launcher.start();
+    } finally {
+      if (prevStateDir === undefined) {
+        delete process.env[StateDirectoryVariable];
+      } else {
+        process.env[StateDirectoryVariable] = prevStateDir;
+      }
+      fs.rmSync(stateDir, { recursive: true, force: true });
     }
-    fs.rmSync(stateDir, { recursive: true, force: true });
-  }
-  assert.strictEqual(started[0], script(main), "the launcher starts the script schedulerFiles names");
-  assert.strictEqual(started[started.indexOf("--config") + 1], config(main), "and passes its config");
+    return started;
+  };
+  const given = launch(2, 1024);
+  assert.strictEqual(given[0], script(main), "the launcher starts the script schedulerFiles names");
+  assert.strictEqual(given[given.indexOf("--config") + 1], config(main), "and passes its config");
+  assert.strictEqual(given[given.indexOf("--slots") + 1], "2", "and the slots the caller gave");
+  assert.strictEqual(given[given.indexOf("--memory-mb") + 1], "1024", "and the memory the caller gave");
+  const unset = launch(0, 0);
+  assert.ok(
+    !unset.includes("--slots") && !unset.includes("--memory-mb"),
+    `slots and memory nobody gave are left to the scheduler: ${unset.join(" ")}`,
+  );
 }
 
 export const ClientChecks: Record<string, (assert: AssertModule) => Promise<void>> = {
