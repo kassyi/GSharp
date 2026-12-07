@@ -40,6 +40,8 @@ public static partial class CudaDriverApi
         MaxRegistersPerMultiprocessor = 82,
         /// <summary>The shared memory per block in bytes that a function may use after it opts in (static plus dynamic).</summary>
         MaxSharedMemoryPerBlockOptin = 97,
+        /// <summary>Maximum number of resident blocks per multiprocessor.</summary>
+        MaxBlocksPerMultiprocessor = 106,
         /// <summary>The shared memory in bytes that the system reserves for each block on top of the user's.</summary>
         ReservedSharedMemoryPerBlock = 111,
         CanUse64BitStreamMemOps = 122,
