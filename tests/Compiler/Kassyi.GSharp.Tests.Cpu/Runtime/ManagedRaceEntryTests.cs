@@ -157,6 +157,43 @@ public class ManagedRaceEntryTests
         }
     }
 
+    // The detector may not check what the reports of an accessor receiver say: a field the accessor does not touch is not
+    // part of the access
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void PropertyKernel_ReceiverOfAnAccessor_IsMarkedAsNotChecked()
+    {
+        var b = new RaceEntryBox[Threads];
+
+        var capture = Run(() => ManagedRaceEntryKernels.LaunchPropertyKernel(b, blockDimX: Threads));
+
+        var sites = capture.Reports.Select(static report => report.Site).Distinct().ToArray();
+        Assert.NotEmpty(sites);
+        foreach (var site in sites)
+        {
+            Assert.True(ManagedRaceCapture.TryGetSite(site, out var place));
+            Assert.Equal(ManagedRaceSiteCheck.AccessorReceiver, place.Check);
+            Assert.False(ManagedRaceCapture.IsSiteChecked(site));
+        }
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void AddElementsKernel_PlainElements_AreChecked()
+    {
+        var a = new int[Threads];
+        var b = new int[Threads];
+
+        var capture = Run(() => ManagedRaceEntryKernels.LaunchAddElementsKernel(a, b, blockDimX: Threads));
+
+        foreach (var site in capture.Reports.Select(static report => report.Site).Distinct())
+        {
+            Assert.True(ManagedRaceCapture.TryGetSite(site, out var place));
+            Assert.Equal(ManagedRaceSiteCheck.Checked, place.Check);
+            Assert.True(ManagedRaceCapture.IsSiteChecked(site));
+        }
+    }
+
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void PropertyKernel_AccessorsOfAnElement_ReportTheElementAsAWhole()

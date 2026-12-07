@@ -12,6 +12,12 @@ public struct Inner
     public int Z;
 }
 
+public struct VolatileHolder
+{
+    public volatile int Flag;
+    public int Plain;
+}
+
 public struct Pair
 {
     public int X;
@@ -298,6 +304,12 @@ public static unsafe class Accesses
 
     public static void PropertyWrite(Pair[] a, int i, int v) => a[i].Prop = v;
 
+    public static int VolatileFieldRead(VolatileHolder[] a, int i) => a[i].Flag;
+
+    public static void VolatileFieldWrite(VolatileHolder[] a, int i) => a[i].Flag = 1;
+
+    public static int PlainFieldOfVolatileHolder(VolatileHolder[] a, int i) => a[i].Plain;
+
     public static void PropertyCompound(Pair[] a, int i, int v) => a[i].Prop += v;
 
     public static void PropertyIncrement(Pair[] a, int i) => a[i].Prop++;
@@ -453,6 +465,12 @@ public static unsafe class Accesses
     public static void Minimum(int[] a, int i) => Gpu.AtomicMin(ref a[i], 1);
 
     public static void Maximum(uint[] a, int i) => Gpu.AtomicMax(ref a[i], 1u);
+
+    public static void MinimumUnsigned(uint[] a, int i) => Gpu.AtomicMin(ref a[i], 1u);
+
+    public static void MinimumUnsignedLong(ulong[] a, int i) => Gpu.AtomicMin(ref a[i], 1ul);
+
+    public static void MaximumUnsignedLong(ulong[] a, int i) => Gpu.AtomicMax(ref a[i], 1ul);
 
     public static void Increment(uint[] a, int i) => Gpu.AtomicInc(ref a[i], 9u);
 

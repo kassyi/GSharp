@@ -12,10 +12,12 @@ namespace Kassyi.GSharp.Core;
 /// <param name="Column">The 1-based column.</param>
 /// <param name="Member">The kernel or device function that holds the access, as the user wrote its name.</param>
 /// <param name="Kind">What the access does.</param>
+/// <param name="Check">Whether the race detector checks the site.</param>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public readonly record struct ManagedRaceSite(
     string File,
     int Line,
     int Column,
     string Member,
-    ManagedRaceAccessKind Kind);
+    ManagedRaceAccessKind Kind,
+    ManagedRaceSiteCheck Check = ManagedRaceSiteCheck.Checked);

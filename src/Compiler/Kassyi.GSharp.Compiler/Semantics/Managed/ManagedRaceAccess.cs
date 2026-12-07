@@ -55,7 +55,32 @@ internal static class ManagedRaceAccess
         var indexType = use == RaceUse.Write ? GetOrderedStoreIndexType(expression, model) : SpecialType.None;
         return new RaceLocationPlan(use, type, indexType != SpecialType.None,
             IsOutput: use == RaceUse.Write && IsRootedInOutParameter(expression, model),
-            IndexType: indexType);
+            IndexType: indexType,
+            Check: GetSiteCheck(expression, model));
+    }
+
+    // A volatile field is not a plain access on the GPU; the receiver of a property of a struct is reported as a whole,
+    // which says more than the accessor does. The detector does not check either site (it may miss a race there, and never
+    // reports one that is not)
+    private static RaceSiteCheck GetSiteCheck(ExpressionSyntax expression, SemanticModel model)
+    {
+        if (model.GetSymbol(expression) is IFieldSymbol { IsVolatile: true })
+        {
+            return RaceSiteCheck.Volatile;
+        }
+
+        SyntaxNode current = expression;
+        while (current.Parent is ParenthesizedExpressionSyntax parenthesized)
+        {
+            current = parenthesized;
+        }
+
+        return current.Parent is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } access &&
+               access.Expression == current &&
+               model.GetTypeSymbol(expression) is { IsValueType: true } &&
+               model.GetSymbol(access) is IPropertySymbol { RefKind: RefKind.None }
+            ? RaceSiteCheck.AccessorReceiver
+            : RaceSiteCheck.Checked;
     }
 
     /// <summary>
@@ -68,6 +93,37 @@ internal static class ManagedRaceAccess
                                                    ManagedRaceAtomics.PlanVolatile(invocation, model) is not null => true,
         _ => PlanLocation(node, model) is not null
     };
+
+    /// <summary>
+    /// Whether evaluating <paramref name="expression"/> in a stack form may make the GPU thread wait for the other threads:
+    /// a call of a block or grid barrier, a warp collective or an mbarrier intrinsic, or of a device function that reaches a
+    /// barrier or a warp collective. A call inside a lambda or a local function is not evaluated with the expression.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] A write that waits for its value is reported after the value, in the epoch the write happens in
+    /// (<c>__gsharp_race_assign</c>); the others are reported before it, which no thread's wait can separate from the write.
+    /// </remarks>
+    public static bool MayWaitOnStack(ExpressionSyntax expression, SemanticModel model)
+    {
+        foreach (var node in expression.DescendantNodesAndSelf(static child =>
+                     child is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
+        {
+            if (node is InvocationExpressionSyntax invocation &&
+                model.GetSymbol(invocation) is IMethodSymbol callee &&
+                MayWaitOnStack(callee, model.Compilation))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool MayWaitOnStack(IMethodSymbol callee, Compilation compilation) =>
+        SyncIntrinsicClassifier.Classify(callee).Kind is SyncIntrinsicKind.BlockBarrier or SyncIntrinsicKind.GridBarrier
+            or SyncIntrinsicKind.WarpShuffle or SyncIntrinsicKind.WarpCollective or SyncIntrinsicKind.AsyncBarrier ||
+        SuspensionAnalysis.IsSuspendingFunction(callee, compilation) ||
+        SuspensionAnalysis.ReachesWarpShuffleOnStack(callee, compilation);
 
     // The shapes a location is written in: an element, a field, a dereference, a name, a call
     private static bool IsCandidate(ExpressionSyntax expression) => expression switch

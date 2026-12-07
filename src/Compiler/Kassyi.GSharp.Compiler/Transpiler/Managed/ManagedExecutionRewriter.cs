@@ -132,6 +132,11 @@ internal sealed partial class ManagedExecutionRewriter(
             return stored;
         }
 
+        if (_assignments.Count > 0 && WrapAssign(node, visited) is { } assigned && assigned != visited)
+        {
+            return assigned;
+        }
+
         if (visited is not AssignmentExpressionSyntax rewritten ||
             ManagedDivision.Plan(node, semanticModel) is not { } plan)
         {

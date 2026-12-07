@@ -88,12 +88,18 @@ internal static class CSharpExecutionEmitter
     /// a kernel that reaches a warp collective or is cooperative passes those flags after the kernel name, so that its
     /// threads meet there.
     /// </summary>
-    public static void WriteStackRun(SourceWriter writer, in CSharpExecutionPlan plan, string kernelNameLiteral,
-        bool reachesWarpCollective, bool isCooperative)
+    public static void WriteStackRun(SourceWriter writer, in KernelHostModel kernel, in CSharpExecutionPlan plan,
+        string kernelNameLiteral, bool reachesWarpCollective, bool isCooperative)
     {
         WriteCopies(writer, plan);
+        // The race ranges are an argument of the call, after the two flags, so a launch that has some writes both flags
+        var ranges = ManagedRaceRangeEmitter.ForStack(kernel, plan);
         var call = (reachesWarpCollective, isCooperative) switch
         {
+            _ when !ranges.IsEmpty =>
+                $"{StackRunnerType}.Run({LaunchDimensions}, sharedMemBytes, {kernelNameLiteral}, " +
+                $"{(reachesWarpCollective ? "true" : "false")}, {(isCooperative ? "true" : "false")}, " +
+                GSharpInternalNames.RaceAccess.Ranges,
             (_, true) =>
                 $"{StackRunnerType}.Run({LaunchDimensions}, sharedMemBytes, {kernelNameLiteral}, " +
                 $"{(reachesWarpCollective ? "true" : "false")}, true",
@@ -102,7 +108,7 @@ internal static class CSharpExecutionEmitter
             (false, false) =>
                 $"{StackRunnerType}.Run({LaunchDimensions}, sharedMemBytes, {kernelNameLiteral}"
         };
-        WritePinnedRun(writer, plan, call);
+        WritePinnedRun(writer, plan, call, ranges);
     }
 
     // [<return type>[] __gsharp_csharp_result = __gsharp_auto_result;]
@@ -127,7 +133,10 @@ internal static class CSharpExecutionEmitter
     // [WHY] A lambda can capture neither a span nor a fixed local; it captures a copy of the pointer, which stays valid
     // while the caller waits in the fixed statement for the run to end. The pinned reference is null only for a span
     // over no array, so a span over an empty array stays one (fixed (T* p = <span>) would make it default)
-    private static void WritePinnedRun(SourceWriter writer, in CSharpExecutionPlan plan, string runnerCall)
+    // A stack launch also pins the arrays and array fields that the race detector gets ranges of, and declares the ranges
+    // where the pointers of its pinned spans and references are known
+    private static void WritePinnedRun(SourceWriter writer, in CSharpExecutionPlan plan, string runnerCall,
+        in ManagedRaceRanges ranges = default)
     {
         var pins = 0;
         foreach (var argument in plan.Arguments)
@@ -145,6 +154,9 @@ internal static class CSharpExecutionEmitter
             }
         }
 
+        ManagedRaceRangeEmitter.WritePins(writer, ranges);
+        pins += ranges.Pins.IsDefault ? 0 : ranges.Pins.Length;
+
         using (pins > 0 ? writer.Scope() : default)
         {
             foreach (var argument in plan.Arguments)
@@ -154,6 +166,11 @@ internal static class CSharpExecutionEmitter
                     writer.AppendLine($"{argument.TypeName}* {argument.Local} = {argument.Pinned};");
                     writer.AppendLineIf(IsSpan(argument), $"int {argument.Length} = {argument.Identifier}.Length;");
                 }
+            }
+
+            if (!ranges.IsEmpty)
+            {
+                ManagedRaceRangeEmitter.WriteRangesLocal(writer, ranges);
             }
 
             WriteRun(writer, plan, runnerCall);

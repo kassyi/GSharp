@@ -225,7 +225,10 @@ public class ManagedRaceAccessPlanTests
     [InlineData("Reduce", "Atomic:Add/Value/unused")]
     [InlineData("Exchange", "Atomic:Exchange/Value/unused")]
     [InlineData("Minimum", "Atomic:Min/Value/unused")]
-    [InlineData("Maximum", "Atomic:Max/Value/unused")]
+    [InlineData("Maximum", "Atomic:MaxUnsigned/Value/unused")]
+    [InlineData("MinimumUnsigned", "Atomic:MinUnsigned/Value/unused")]
+    [InlineData("MinimumUnsignedLong", "Atomic:MinUnsigned/Value/unused")]
+    [InlineData("MaximumUnsignedLong", "Atomic:MaxUnsigned/Value/unused")]
     [InlineData("Increment", "Atomic:IncrementWrap/Value/unused")]
     [InlineData("Decrement", "Atomic:DecrementWrap/Value/unused")]
     [InlineData("And", "Atomic:And/Value/unused")]
@@ -324,6 +327,27 @@ public class ManagedRaceAccessPlanTests
     [Scenario(TestScenario.SadPath)]
     public void Plan_AtomicOfAnotherType_ReportsNothing() => Assert.Equal("", Describe("OtherAtomic"));
 
+    // The use the detector must not check: a property of a struct reads or writes its receiver as a whole, which it
+    // cannot tell from a race on a field that the accessor does not touch
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("PropertyRead", "AccessorReceiver")]
+    [InlineData("PropertyWrite", "AccessorReceiver")]
+    [InlineData("PropertyCompound", "AccessorReceiver")]
+    [InlineData("PropertyIncrement", "AccessorReceiver")]
+    [InlineData("VolatileFieldRead", "Volatile")]
+    [InlineData("VolatileFieldWrite", "Volatile")]
+    public void Plan_UseThatIsNotChecked_HasItsMark(string name, string expected) =>
+        Assert.Equal(expected, DescribeChecks(name));
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("ArrayRead")]
+    [InlineData("ArrayWrite")]
+    [InlineData("FieldOfElementRead")]
+    [InlineData("PlainFieldOfVolatileHolder")]
+    public void Plan_PlainAccess_IsChecked(string name) => Assert.Equal("", DescribeChecks(name));
+
     // The numbers of the families are those of the enum of Kassyi.GSharp.Core, which the generated code passes
     [Fact]
     [Scenario(TestScenario.Boundary)]
@@ -346,6 +370,36 @@ public class ManagedRaceAccessPlanTests
     }
 
     private static string Describe(string name) => DescribeMember("ManagedRaceAccessCases.Accesses", name);
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void SiteCheck_EveryMember_HasTheValueOfTheCoreEnum()
+    {
+        var core = Enum.GetValues<ManagedRaceSiteCheck>().ToDictionary(static f => f.ToString(), static f => (int)f);
+        var compiler = Enum.GetValues<RaceSiteCheck>().ToDictionary(static f => f.ToString(), static f => (int)f);
+
+        Assert.Equal(core.OrderBy(static p => p.Value), compiler.OrderBy(static p => p.Value));
+    }
+
+    // The marks of the plans that the detector does not check, in source order
+    private static string DescribeChecks(string name)
+    {
+        var type = s_compilation.GetTypeByMetadataName("ManagedRaceAccessCases.Accesses") ??
+                   throw new InvalidOperationException("Type 'ManagedRaceAccessCases.Accesses' not found.");
+        var method = type.GetMembers(name).OfType<IMethodSymbol>().First();
+        var declaration = (MethodDeclarationSyntax)method.DeclaringSyntaxReferences[0].GetSyntax();
+        var model = s_compilation.GetSemanticModel(declaration.SyntaxTree);
+        var marks = new List<string>();
+        foreach (var node in (declaration.Body ?? (SyntaxNode?)declaration.ExpressionBody)?.DescendantNodesAndSelf() ?? [])
+        {
+            if (ManagedRaceAccess.PlanLocation(node, model) is { Check: not RaceSiteCheck.Checked } location)
+            {
+                marks.Add(location.Check.ToString());
+            }
+        }
+
+        return string.Join(' ', marks);
+    }
 
     private static string DescribeMember(string typeName, string name)
     {

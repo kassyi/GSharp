@@ -7,6 +7,9 @@ namespace Kassyi.GSharp.Core;
 internal sealed class ManagedRaceTally
 {
     private readonly List<ManagedRaceReport> _reports = [];
+    private readonly List<ManagedRaceRange[]> _launches = [];
+    private int _blockStarts;
+    private int _barrierReleases;
 
     private static volatile ManagedRaceTally? s_current;
 
@@ -23,6 +26,33 @@ internal sealed class ManagedRaceTally
         lock (_reports)
         {
             return [.. _reports];
+        }
+    }
+
+    /// <summary>The ranges each grid was started with, in the order the grids started.</summary>
+    public ManagedRaceRange[][] LaunchRanges()
+    {
+        lock (_reports)
+        {
+            return [.. _launches];
+        }
+    }
+
+    /// <summary>How many blocks have started.</summary>
+    public int BlockStarts => Volatile.Read(ref _blockStarts);
+
+    /// <summary>How many times a block barrier has released the threads that waited at it.</summary>
+    public int BarrierReleases => Volatile.Read(ref _barrierReleases);
+
+    internal void RecordBlockStart() => Interlocked.Increment(ref _blockStarts);
+
+    internal void RecordBarrierRelease() => Interlocked.Increment(ref _barrierReleases);
+
+    internal void RecordRanges(ReadOnlySpan<ManagedRaceRange> ranges)
+    {
+        lock (_reports)
+        {
+            _launches.Add(ranges.ToArray());
         }
     }
 
