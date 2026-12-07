@@ -114,6 +114,29 @@ public partial struct UnalignedOuter
     public int OwnTwice => Inner.Twice;
 }
 
+// A struct with a const member on the device ([GpuReadOnly]): it has no default constructor in C++
+public partial struct UnalignedConstInner
+{
+    [GpuReadOnly] public int Step;
+    public int X;
+
+    [GpuDeviceFunction]
+    public void Bump()
+    {
+        X += Step;
+    }
+
+    public readonly int Next => X + Step;
+}
+
+// UnalignedConstInner at offset 1
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public struct UnalignedConstOuter
+{
+    public byte A;
+    public UnalignedConstInner Inner;
+}
+
 // A packed struct inside a packed struct: UnalignedInner at offset 1 of UnalignedMiddle, which is at offset 1
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
 public struct UnalignedMiddle
@@ -329,6 +352,13 @@ public static partial class UnalignedReceiverKernels
         r[1] = d[0].Inner.Tripled++;
         r[2] = d[0].Inner.Tripled = 60;
         r[3] = d[0].Inner.X;
+    }
+
+    [GpuKernel]
+    public static void ConstMemberKernel(UnalignedConstOuter[] d, int[] r)
+    {
+        d[0].Inner.Bump();
+        r[0] = d[0].Inner.Next;
     }
 
     [GpuKernel]

@@ -32,6 +32,7 @@ internal static class UnalignedReceiverScenarios
         nameof(PropertyChain),
         nameof(CompoundProperty),
         nameof(CompoundReadOnlyGetter),
+        nameof(ConstMember),
         nameof(DeconstructionSetter),
         nameof(ExtensionReceiver),
         nameof(MutatingGetter),
@@ -93,6 +94,9 @@ internal static class UnalignedReceiverScenarios
                 break;
             case nameof(CompoundReadOnlyGetter):
                 CompoundReadOnlyGetter(run);
+                break;
+            case nameof(ConstMember):
+                ConstMember(run);
                 break;
             case nameof(DeconstructionSetter):
                 DeconstructionSetter(run);
@@ -314,6 +318,16 @@ internal static class UnalignedReceiverScenarios
         run(() => UnalignedReceiverKernels.LaunchCompoundReadOnlyGetterKernel(d, r, blockDimX: 1));
         Assert.Equal([67, 66, 60, 20], r);
         Assert.Equal((0xA0, 20, 7), (d[0].A, d[0].Inner.X, d[0].Inner.Y));
+    }
+
+    // A struct with a [GpuReadOnly] member, which is const on the device: the copy is made without a default constructor
+    private static void ConstMember(Action<Action> run)
+    {
+        var d = new[] { new UnalignedConstOuter { A = 0xA0, Inner = new UnalignedConstInner { Step = 3, X = 10 } } };
+        var r = new int[1];
+        run(() => UnalignedReceiverKernels.LaunchConstMemberKernel(d, r, blockDimX: 1));
+        Assert.Equal(16, r[0]);
+        Assert.Equal((0xA0, 3, 13), (d[0].A, d[0].Inner.Step, d[0].Inner.X));
     }
 
     private static void DeconstructionSetter(Action<Action> run)

@@ -27,7 +27,7 @@ public class UnalignedReceiverPlanTests
             .Single(static method => method.Identifier.ValueText == "Calls")
             .DescendantNodes()
             .OfType<ExpressionStatementSyntax>()
-            .Single(statement => statement.GetLeadingTrivia().ToString().Trim() == "// " + name);
+            .Single(statement => statement.GetLeadingTrivia().ToString().AsSpan().Trim().SequenceEqual("// " + name));
         return (model, statement);
     }
 
@@ -37,7 +37,9 @@ public class UnalignedReceiverPlanTests
         var (model, statement) = Find(name);
         var invocation = statement.DescendantNodes().OfType<InvocationExpressionSyntax>().First();
         var receiver = ((MemberAccessExpressionSyntax)invocation.Expression).Expression;
-        var callee = (IMethodSymbol)(model.GetSymbolInfo(invocation).Symbol ?? throw new System.InvalidOperationException(name));
+        var symbol = (IMethodSymbol)(model.GetSymbolInfo(invocation).Symbol ?? throw new System.InvalidOperationException(name));
+        // A reduced extension call is planned with the static method, as the transpiler passes it
+        var callee = symbol.ReducedFrom ?? symbol;
         var planned = UnalignedReceiver.TryPlanCall(receiver, callee, invocation.ArgumentList.Arguments,
             isDefensiveCopy: false, readOnlyCallee: callee.IsReadOnly, model, s_cudaDialect, hasSelf: false,
             out var plan);
@@ -176,6 +178,35 @@ public class UnalignedReceiverPlanTests
 
         Assert.True(planned);
         Assert.False(plan.WritesBack);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("ElementPointerReturn", false)] // the pointer would point into the copy
+    [InlineData("ElementExtensionArray", false)] // the array binds d, not int a
+    [InlineData("LocalExtensionArray", true)] // an array never points at a local
+    [InlineData("ElementAtomic", false)] // the atomic would be on the copy, which the other threads do not see
+    [InlineData("LocalAtomic", true)] // no other thread sees a local
+    [InlineData("ElementVolatileRead", false)] // a volatile field may be waited on
+    public void TryPlanCall_ResultOrExchangeTheCopyWouldBreak_IsNotCopied(string name, bool expected)
+    {
+        // mutant: EscapesTheCopy ignores pointers (ElementPointerReturn)
+        // mutant: the arguments of a reduced extension call bind from the first parameter (ElementExtensionArray)
+        // mutant: MayCommunicate is false (ElementAtomic)
+        // mutant: TryFindPath ignores volatile fields (ElementVolatileRead)
+        var (planned, _) = PlanCall(name);
+
+        Assert.Equal(expected, planned);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void TryPlanGetter_PointerProperty_IsNotCopied()
+    {
+        // mutant: EscapesTheCopy ignores pointers
+        var (planned, _) = PlanGetter("ElementPointerGetter");
+
+        Assert.False(planned);
     }
 
     [Fact]

@@ -13,6 +13,9 @@ namespace Kassyi.GSharp.Tests.Shared.Layout;
 [Collection(TestCollections.DeviceExclusive)]
 public class UnalignedReceiverRaceTests
 {
+    // Clock cycles: far more than the copy takes, far less than the 4,000,000 the member waits
+    private const long Margin = 100_000;
+
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(0, 0, 22)] // SlowBump, Y by a field store
@@ -26,9 +29,13 @@ public class UnalignedReceiverRaceTests
         // mutant: the store back assigns the whole copy (Y returns to 7)
         var d = new[] { new RaceOuter { A = 0xA0, Inner = new RaceInner { X = 21, Y = 7 } } };
         var r = new int[1];
+        var t = new long[3];
 
-        UnalignedReceiverRaceKernels.LaunchSiblingWriteDuringCallKernel(d, r, call, form, blockDimX: 64);
+        UnalignedReceiverRaceKernels.LaunchSiblingWriteDuringCallKernel(d, r, t, call, form, blockDimX: 64);
 
+        // The write landed well after the copy was taken and well before it was stored back; otherwise the run proves
+        // nothing about the store back (a whole-struct store back passes when the write comes first or last)
+        Assert.InRange(t[2], t[0] + Margin, t[1] - Margin);
         Assert.Equal((0xA0, expectedX, 5), (d[0].A, d[0].Inner.X, d[0].Inner.Y));
         Assert.Equal(call == 2 ? 22 : 0, r[0]);
     }

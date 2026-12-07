@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
+using System.Threading;
 
 namespace Kassyi.GSharp.Tests.Shared.TestCases.Layout;
 
@@ -48,6 +49,14 @@ public struct UnalignedCaseInner
 
     public void TakeRef(ref int value) => X += value++;
 
+    // An atomic on a field of this, which other threads see when the receiver is theirs too
+    public void AtomicBump() => Interlocked.Increment(ref X);
+
+    // The address of a field, which on a copy would outlive the copy
+    public unsafe int* Address() => null;
+
+    public unsafe int* AddressProperty => null;
+
     [UnscopedRef]
     public ref int Field() => ref X;
 }
@@ -72,6 +81,20 @@ public struct UnalignedCaseHolder
     }
 }
 
+// A volatile field: a member may wait for another thread's write of it
+public struct UnalignedCaseFlagged
+{
+    public volatile int Flag;
+
+    public readonly int ReadFlag() => Flag;
+}
+
+public static class UnalignedCaseExtensions
+{
+    // The array argument binds d, the third parameter of the static method
+    public static void Ext(this ref UnalignedCaseInner self, int a, UnalignedCasePacked[] d) => self.X += a + d.Length;
+}
+
 public readonly struct UnalignedCaseFrozen
 {
     public readonly int X;
@@ -86,6 +109,7 @@ public struct UnalignedCasePacked
     public UnalignedCaseInner Inner;
     public UnalignedCaseHolder Holder;
     public UnalignedCaseFrozen Frozen;
+    public UnalignedCaseFlagged Flagged;
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 4)]
@@ -152,6 +176,20 @@ public static class UnalignedReceiverCalls
         local.Inner.WriteArray(values);
         // ElementReadOnlyStructMethod
         d[0].Frozen.Plus(1);
+        // ElementPointerReturn
+        _ = d[0].Inner.Address();
+        // ElementPointerGetter
+        _ = d[0].Inner.AddressProperty;
+        // ElementExtensionArray
+        d[0].Inner.Ext(1, d);
+        // LocalExtensionArray
+        local.Inner.Ext(1, d);
+        // ElementAtomic
+        d[0].Inner.AtomicBump();
+        // LocalAtomic
+        local.Inner.AtomicBump();
+        // ElementVolatileRead
+        d[0].Flagged.ReadFlag();
         // ElementSetter
         d[0].Inner.Scaled = 30;
         // ElementArraySetter
