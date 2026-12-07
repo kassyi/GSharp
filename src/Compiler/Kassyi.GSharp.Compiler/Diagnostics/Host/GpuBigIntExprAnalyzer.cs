@@ -81,7 +81,7 @@ public class GpuBigIntExprAnalyzer : DiagnosticAnalyzer
                 if (!declarator.Symbol.IsRef)
                 {
                     locals.Declare(declarator.Symbol, declarator.Syntax.GetLocation());
-                    if (GpuBigIntExprUses.IsUsingResource(declarator))
+                    if (declarator.IsUsingResource())
                     {
                         locals.Keep(declarator.Symbol);
                     }

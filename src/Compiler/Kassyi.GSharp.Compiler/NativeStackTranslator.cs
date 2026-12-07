@@ -177,8 +177,8 @@ internal static class NativeStackTranslator
             : stateMachine.ErrorSites;
 
         return new DeviceCppText(
-            AppendOnNewLine(stateMachine.Signature, stackForm.Signature),
-            AppendOnNewLine(stateMachine.Body, body),
+            GeneratedText.AppendOnNewLine(stateMachine.Signature, stackForm.Signature),
+            GeneratedText.AppendOnNewLine(stateMachine.Body, body),
             includes,
             errorSites);
     }
@@ -190,24 +190,6 @@ internal static class NativeStackTranslator
 
     private static string InternalError(Exception ex) =>
         $"/*\n{ex}\n*/\n#error \"Internal Compiler Error: Check comments for details\"\n";
-
-    // addition after existing, on a line of its own
-    private static string AppendOnNewLine(string existing, string addition)
-    {
-        if (addition.Length == 0)
-        {
-            return existing;
-        }
-
-        if (existing.Length == 0)
-        {
-            return addition;
-        }
-
-        return existing[existing.Length - 1] == '\n'
-            ? existing + addition
-            : existing + "\n" + addition;
-    }
 
     // // G#: runs on the state machine under GSharpNativeBarrierModel=Stack, as its stack body could not be lowered:
     // <method>: <failure>
