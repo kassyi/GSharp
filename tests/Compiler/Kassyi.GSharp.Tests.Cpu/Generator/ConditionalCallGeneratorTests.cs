@@ -16,6 +16,10 @@ public class ConditionalCallGeneratorTests
 
     private static readonly Lazy<(GeneratorRunResult Result, Compilation Output)> s_run = new(Run);
 
+    // The managed version of a function of CallOps, which the managed bodies call
+    private static string ManagedName(string function) =>
+        GSharpInternalNames.ManagedVersion.MethodPrefix + "ConditionalCallCase__CallOps__" + function;
+
     private static (GeneratorRunResult Result, Compilation Output) Run()
     {
         var compilation = RoslynTestUtility.CreateCompilationAt(
@@ -99,10 +103,13 @@ public class ConditionalCallGeneratorTests
         var kernels = GetSource("ConditionalCallCase__DefineKernels.g.cs");
         var managedVersion = GetSource("ConditionalCallCase__CallOps.DeviceStateMachines.g.cs");
 
-        Assert.Contains("CallOps.Kept(output)", kernels, StringComparison.Ordinal);
+        // Kept and Removed access memory, so the managed bodies call their managed versions (which report the accesses)
+        Assert.Contains($"CallOps.{ManagedName("Kept")}(output)", kernels, StringComparison.Ordinal);
         Assert.DoesNotContain("CallOps.Removed(", kernels, StringComparison.Ordinal);
-        Assert.Contains("CallOps.Kept(output)", managedVersion, StringComparison.Ordinal);
+        Assert.DoesNotContain($"CallOps.{ManagedName("Removed")}(", kernels, StringComparison.Ordinal);
+        Assert.Contains($"CallOps.{ManagedName("Kept")}(output)", managedVersion, StringComparison.Ordinal);
         Assert.DoesNotContain("CallOps.Removed(", managedVersion, StringComparison.Ordinal);
+        Assert.DoesNotContain($"CallOps.{ManagedName("Removed")}(", managedVersion, StringComparison.Ordinal);
         Assert.Contains("k++)", managedVersion, StringComparison.Ordinal);
     }
 
@@ -118,7 +125,8 @@ public class ConditionalCallGeneratorTests
         var kept = tree.GetRoot()
             .DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
-            .Where(static i => i.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Kept" })
+            .Where(static i => i.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: var name } &&
+                               name == ManagedName("Kept"))
             .ToList();
 
         Assert.NotEmpty(kept);

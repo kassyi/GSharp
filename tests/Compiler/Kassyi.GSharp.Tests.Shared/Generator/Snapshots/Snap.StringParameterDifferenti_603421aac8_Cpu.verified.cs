@@ -426,72 +426,72 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-switch (mode[0])
+switch (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in mode[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel))
 {
 case 0:
-o[0] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Length("abc");
-o[1] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Ignore("x");
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 0, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Length("abc"), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 1, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Ignore("x"), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 2);
 break;
 case 1:
 // U+00E9 is one UTF-16 code unit, two UTF-8 bytes
-o[0] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.First("hé", 1);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 0, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.First("hé", 1), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 3);
 break;
 case 2:
-o[0] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Where(member: "StringKernel");
-o[1] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.FileNameLength(file: "StringParameterDifferentialKernels.cs");
-o[2] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.ExpressionLength(1 + 2, expression: "1 + 2");
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 0, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Where(member: "StringKernel"), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 4);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 1, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.FileNameLength(file: "StringParameterDifferentialKernels.cs"), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 5);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 2, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.ExpressionLength(1 + 2, expression: "1 + 2"), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 6);
 break;
 case 3:
 case 4:
-o[0] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Pass(mode[0] == 3 ? "ab" : "c");
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 0, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Pass(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in mode[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 8) == 3 ? "ab" : "c"), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 7);
 break;
 case 5:
-o[0] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Pass(null);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 0, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Pass(null), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 9);
 break;
 case 6:
-o[0] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Length("a\0b");
-o[1] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.First("\ud800", 0);
-o[2] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Length("");
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 0, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Length("a\0b"), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 10);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 1, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.First("\ud800", 0), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 11);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 2, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Length(""), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 12);
 break;
 case 7:
-o[0] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Same("abc", "abc");
-o[1] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Same(null, null);
-o[2] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Same(null, "a") + (global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Same("ab", "abc") * 2);
-o[3] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Differ("a", "b");
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 0, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Same("abc", "abc"), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 13);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 1, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Same(null, null), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 14);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 2, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Same(null, "a") + (global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Same("ab", "abc") * 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 15);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 3, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Differ("a", "b"), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 16);
 break;
 case 8:
-o[0] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.First("ab", 2);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 0, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.First("ab", 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 17);
 break;
 case 9:
-o[0] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.IsNull(null);
-o[1] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.IsNull("");
-o[2] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.IsNotNull("a");
-o[3] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Empty("") + (global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Empty(null) * 2) + (global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Empty("a") * 4);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 0, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.IsNull(null), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 18);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 1, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.IsNull(""), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 19);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 2, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.IsNotNull("a"), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 20);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 3, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Empty("") + (global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Empty(null) * 2) + (global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Empty("a") * 4), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 21);
 break;
 case 10:
-o[0] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Sum("ab");
-o[1] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Sum("");
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 0, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Sum("ab"), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 22);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 1, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Sum(""), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 23);
 break;
 case 12:
 // Strings used by the kernel itself, with no device function that takes one
-o[0] = (mode[0] > 0 ? "a" : "bc").Length;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 0, (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in mode[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 25) > 0 ? "a" : "bc").Length, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 24);
 var sum = 0;
-foreach (var c in mode[0] > 0 ? "a" : "b")
+foreach (var c in global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in mode[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 26) > 0 ? "a" : "b")
 {
 sum += c;
 }
 
-o[1] = sum;
-o[2] = string.IsNullOrEmpty("abc") ? 1 : 0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref o[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 27) = sum;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 2, string.IsNullOrEmpty("abc") ? 1 : 0, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 28);
 break;
 case 13:
-o[0] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.FirstOfMaybeNull(null, 0);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 0, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.FirstOfMaybeNull(null, 0), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 29);
 break;
 case 11:
-o[0] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Coalesced(null);
-o[1] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Coalesced("abc");
-o[2] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Defaulted();
-o[3] = global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Defaulted("q");
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 0, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Coalesced(null), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 30);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 1, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Coalesced("abc"), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 31);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 2, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Defaulted(), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 32);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 3, global::Kassyi.GSharp.Tests.Shared.Differential.StringParameterDifferentialKernels.Defaulted("q"), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel + 33);
 break;
 }
 
@@ -501,6 +501,44 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 88, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 91, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 92, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 96, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 99, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 100, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 101, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 105, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 105, 29, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 108, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 111, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 112, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 113, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 116, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 117, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 118, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 119, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 122, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 125, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 126, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 127, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 128, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 131, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 132, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 136, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 136, 25, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 138, 35, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 143, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 144, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 147, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 150, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 151, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 152, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StringParameterDifferentialKernels.cs", 153, 17, "StringKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__StringParameterDifferentialKernels__StringKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_StringKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy mode, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o);

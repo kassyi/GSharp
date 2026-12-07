@@ -1,3 +1,4 @@
+using Kassyi.GSharp.Compiler.Backends.Cpp;
 using Kassyi.GSharp.Compiler.Models;
 using AttributeNames = Kassyi.GSharp.Compiler.Models.DeviceExportAttributeNames;
 
@@ -45,13 +46,13 @@ internal static class DeviceExportEmitter
             {
                 var start = index;
                 var end = start;
-                while (end < text.Length && IsIdentifierChar(text[end]))
+                while (end < text.Length && CppNameFormatter.IsIdentifierChar(text[end]))
                 {
                     end++;
                 }
 
                 index = end;
-                if (start > 0 && IsIdentifierChar(text[start - 1]))
+                if (start > 0 && CppNameFormatter.IsIdentifierChar(text[start - 1]))
                 {
                     continue;
                 }
@@ -577,6 +578,4 @@ internal static class DeviceExportEmitter
         parts
             .AsStackEnumerable()
             .TryFirst(type, static (part, target) => part.Type.IsEqualTo(target), out found);
-
-    private static bool IsIdentifierChar(char c) => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '_';
 }

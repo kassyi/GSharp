@@ -56,19 +56,20 @@ internal static class DeviceFunctionReach
     {
         var names = new SortedSet<string>(StringComparer.Ordinal);
         var visited = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
-        var pending = new Stack<ReachStep>();
+        var pending = new Stack<CallPathStep>();
         var body = (SyntaxNode?)declaration.Body ?? declaration.ExpressionBody;
         if (body != null)
         {
             DirectCallees.Of([body], TypeArgumentMap.Of(kernel), compilation)
                 .AsStackEnumerable()
-                .Do(pending, static (site, stack) => stack.Push(new ReachStep(site.Callee, null)));
+                .Do(pending, static (site, stack) => stack.Push(new CallPathStep(site.Callee, null)));
         }
 
         while (pending.Count > 0)
         {
             var step = pending.Pop();
-            if (visited.Contains(step.Function) || StopsPolymorphicRecursion(step, compilation))
+            if (visited.Contains(step.Function) ||
+                CallPathStep.StopsPolymorphicRecursion(step.Function, step.Caller, compilation))
             {
                 continue;
             }
@@ -81,7 +82,10 @@ internal static class DeviceFunctionReach
 
             GetDirectCallees(step.Function, compilation)
                 .AsStackEnumerable()
-                .Do((pending, step), static (callee, state) => state.pending.Push(new ReachStep(callee, state.step)));
+                .Do(
+                    (pending, step),
+                    static (callee, state) => state.pending.Push(new CallPathStep(callee, state.step))
+                );
         }
 
         return names.ToImmutableArray().AsEquatableArray();
@@ -139,41 +143,4 @@ internal static class DeviceFunctionReach
     // The implicit parameterless constructor of a struct is default(T) and runs nothing
     private static bool IsDefaultStructConstructor(IMethodSymbol function) =>
         DeviceFunctionBodies.IsDefaultStructConstructor(function);
-
-    // One function of the walk and the step that called it
-    private sealed class ReachStep(IMethodSymbol function, ReachStep? caller)
-    {
-        public IMethodSymbol Function { get; } = function;
-
-        public ReachStep? Caller { get; } = caller;
-    }
-
-    // Whether the step stops polymorphic recursion: the edge from its caller lies on a cycle of the type parameters
-    // that makes a new construction at every turn (GenericExpansion), and a function on the path to it is a
-    // construction of the same definition, so each definition is walked at least once
-    private static bool StopsPolymorphicRecursion(ReachStep step, Compilation compilation)
-    {
-        if (step.Caller is not { } caller)
-        {
-            return false;
-        }
-
-        var definition = GenericExpansion.GetCanonicalDefinition(step.Function);
-        if (!GenericExpansion.GetExpandingCallees(GenericExpansion.GetCanonicalDefinition(caller.Function), compilation)
-                .AsStackEnumerable()
-                .Any(definition, static (callee, own) => callee.IsEqualTo(own)))
-        {
-            return false;
-        }
-
-        for (var enclosing = caller; enclosing != null; enclosing = enclosing.Caller)
-        {
-            if (GenericExpansion.GetCanonicalDefinition(enclosing.Function).IsEqualTo(definition))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
 }

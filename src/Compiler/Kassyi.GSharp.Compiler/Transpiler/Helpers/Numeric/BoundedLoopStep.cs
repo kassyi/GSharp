@@ -32,8 +32,8 @@ internal static class BoundedLoopStep
             return false;
         }
 
-        if (WritesCounter(model.AnalyzeDataFlow(loop.Statement), counter) ||
-            WritesCounter(model.AnalyzeDataFlow(condition), counter))
+        if (LoopCounterWrites.WritesInside(model.AnalyzeDataFlow(loop.Statement), counter) ||
+            LoopCounterWrites.WritesInside(model.AnalyzeDataFlow(condition), counter))
         {
             return false;
         }
@@ -43,17 +43,15 @@ internal static class BoundedLoopStep
             .Any(
                 (node, model, counter),
                 static (incrementor, state) => incrementor != state.node &&
-                                               WritesCounter(state.model.AnalyzeDataFlow(incrementor), state.counter)
+                                               LoopCounterWrites.WritesInside(
+                                                   state.model.AnalyzeDataFlow(incrementor),
+                                                   state.counter)
             ))
         {
             return false;
         }
 
-        return GetMethodBody(loop) is { } body &&
-               !body.DescendantNodes()
-                   .AsStackEnumerable()
-                   .Any((model, counter), static (n, state) => TakesReference(n, state.model, state.counter) ||
-                                                               WritesCaptured(n, state.model, state.counter));
+        return GetMethodBody(loop) is { } body && !LoopCounterWrites.HasAliasOrCapturedWrite(body, model, counter);
     }
 
     private static ISymbol? GetCounter(IOperation target) => target switch
@@ -116,10 +114,6 @@ internal static class BoundedLoopStep
         _ => kind
     };
 
-    private static bool WritesCounter(DataFlowAnalysis? flow, ISymbol counter) =>
-        flow is not { Succeeded: true } || flow.WrittenInside.Contains(counter) ||
-        flow.UnsafeAddressTaken.Contains(counter);
-
     // The body of the method that holds the loop, through the lambdas and local functions around it: a delegate made
     // anywhere in the method may write a counter it captures
     private static SyntaxNode? GetMethodBody(SyntaxNode node)
@@ -133,35 +127,5 @@ internal static class BoundedLoopStep
         }
 
         return null;
-    }
-
-    // A lambda or local function that writes i (it may run in the loop body); one that only reads it does not matter
-    private static bool WritesCaptured(SyntaxNode node, SemanticModel model, ISymbol counter)
-    {
-        var body = node switch
-        {
-            AnonymousFunctionExpressionSyntax lambda => lambda.Body,
-            LocalFunctionStatementSyntax { Body: { } block } => block,
-            LocalFunctionStatementSyntax { ExpressionBody.Expression: { } expression } => expression,
-            _ => null
-        };
-        return body != null && WritesCounter(model.AnalyzeDataFlow(body), counter);
-    }
-
-    // ref i, out i, ref i as a ref local initializer, &i
-    private static bool TakesReference(SyntaxNode node, SemanticModel model, ISymbol counter)
-    {
-        var expression = node switch
-        {
-            ArgumentSyntax { RefKindKeyword.RawKind: (int)SyntaxKind.RefKeyword or (int)SyntaxKind.OutKeyword } argument =>
-                argument.Expression,
-            RefExpressionSyntax reference => reference.Expression,
-            PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.AddressOfExpression } address => address.Operand,
-            _ => null
-        };
-        // ref (i) and &(i) name the counter as well
-        return expression != null &&
-               expression.UnwrapParentheses() is IdentifierNameSyntax identifier &&
-               SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(identifier).Symbol, counter);
     }
 }
