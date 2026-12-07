@@ -23,10 +23,9 @@ internal static class ConvertedArrayEmitter
     // Span<<element shadow>> __gsharp_native_<ord> = MemoryMarshal.Cast<byte, <element shadow>>(
     //     __gsharp_shadow_<ord>.AsSpan(0, __gsharp_size_<ord>));
     // Span<<element>> __gsharp_host_<ord> = <argument span>;                     (ReadOnlySpan for a read-only container)
-    // __gsharp_native_<ord> spans the rented bytes in the device layout; __gsharp_host_<ord> spans the argument, or
-    // <hostSpan> (the caller's array as the launch passed it, for the copy back)
+    // __gsharp_native_<ord> spans the rented bytes in the device layout; __gsharp_host_<ord> spans the argument
     internal static void WriteShadowAndHostSpans(SourceWriter writer, in KernelParameterShape shape,
-        in ParameterTransfer transfer, string? hostSpan = null)
+        in ParameterTransfer transfer)
     {
         var native = KernelHostNames.GetLocal(LauncherLocal.Native, shape);
         var shadow = KernelHostNames.GetLocal(LauncherLocal.Shadow, shape);
@@ -38,7 +37,7 @@ internal static class ConvertedArrayEmitter
         writer.AppendLine($"({shadow}.AsSpan(0, {size}));");
         var span = shape.IsReadOnlyContainer ? HostTypeNames.ReadOnlySpan : HostTypeNames.Span;
         var element = GetElementTypeName(shape);
-        writer.AppendLine($"{span}<{element}> {host} = {hostSpan ?? shape.SpanExpression};");
+        writer.AppendLine($"{span}<{element}> {host} = {shape.SpanExpression};");
     }
 
     // for (...) { Marshal_<E>(ref __gsharp_host_<ord>[__gsharp_index_<ord>], ref __gsharp_native_<ord>[__gsharp_index_<ord>], false, <allocations>,
