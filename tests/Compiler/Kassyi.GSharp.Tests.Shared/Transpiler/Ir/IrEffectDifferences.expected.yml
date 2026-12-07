@@ -370,6 +370,17 @@
 - {file: "TestCases/Diagnostics/ImplicitCallForms.cu.cs", method: "ImplicitCallFormKernels.InstancePinnableKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "IterationMaskUnsupportedKernels.OperatorMacroKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "IterationMaskUnsupportedKernels.OperatorMacroKernel", reason: "known, an operator macro is taken as writing memory", count: 1}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp13To15Forms.cs", method: "CSharp13To15Forms.PartialEventKernel", reason: "known, an initializer writes the new value", count: 1}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp13To15Forms.cs", method: "CSharp13To15Forms.PartialEventSubscribeKernel", reason: "known, an initializer writes the new value", count: 1}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp13To15Forms.cs", method: "CSharp13To15Forms.PartialEventWithFieldKernel", reason: "known, an initializer writes the new value", count: 1}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp13To15Forms.cs", method: "CSharp13To15Forms.RefStructInterfaceKernel", reason: "known, an initializer writes the new value", count: 1}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "CSharp8And9Forms.ImplicitIndexOnUserType", reason: "known, an initializer writes the new value", count: 1}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "CSharp8And9Forms.ImplicitRangeOnUserType", reason: "known, an initializer writes the new value", count: 2}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "CSharp8And9Forms.IsPatterns", reason: "known, an initializer writes the new value", count: 2}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "CSharp8And9Forms.SizeofBuiltInType", reason: "known, a nameof is a constant", count: 1}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "CSharp8And9Forms.SizeofExpressions", reason: "known, a nameof is a constant", count: 2}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "CSharp8And9Forms.SwitchExpressionPatterns", reason: "known, an initializer writes the new value", count: 2}
+- {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "CSharp8And9Forms.SwitchStatementPatterns", reason: "known, an initializer writes the new value", count: 2}
 - {file: "TestCases/Diagnostics/MarshalingBoundaryDiagnostics.cs", method: "MarshalingBoundaryDiagnostics.MultidimensionalLocalKernel", reason: "known, the IR does not prove an array non-null yet", count: 1}
 - {file: "TestCases/Diagnostics/NameofString.cu.cs", method: "NameofStringKernels.NameofStringKernel", reason: "known, a nameof is a constant", count: 4}
 - {file: "TestCases/Diagnostics/OperatorMacroContext.cu.cs", method: "OperatorMacroContextKernels.NoContextKernel", reason: "known, an implicit user-defined conversion throws at its operand", count: 3}

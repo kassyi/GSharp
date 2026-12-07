@@ -6,6 +6,7 @@ import * as fs from "node:fs";
 import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
+import { newMarker } from "./command-marker.ts";
 import { CancelledExitCode, ClientGraceMs } from "./constants.ts";
 import {
   cancelTargets,
@@ -19,6 +20,7 @@ import {
   type JobFacts,
 } from "./server-job-state.ts";
 import { JobServer } from "./server.ts";
+import { ProcessTable } from "./system.ts";
 import { checkRecords, describeJob } from "./server-job.ts";
 import { connectRaw, deadPid, registration, removeDirectory } from "./self-test-support.ts";
 import { until } from "./self-test-client.ts";
@@ -314,6 +316,136 @@ export async function checkObservationEpoch(assert: AssertModule): Promise<void>
 }
 
 /**
+ * A cancel that is still stopping an orphan's command (the marker search awaits) claims the job: an observation that
+ * sees the dead client and no process of the command in that time does not end it as lost, so the outcome is
+ * "cancelled" and the cancel reports the id. Forced: the observation is applied between the start of the cancel and
+ * its end.
+ */
+export async function checkObserverSparesCancelledOrphan(assert: AssertModule): Promise<void> {
+  await withServer(2, async (server, port) => {
+    const a = await connectRaw(port);
+    a.send(registration("A", 1, deadPid()));
+    const granted = await a.until("granted");
+    assert.ok(granted !== null);
+    const job = server.find(Number(granted.id));
+    assert.ok(job !== undefined);
+    a.send({ type: "started", commandPid: deadPid(), spawnedAt: Date.now(), mark: newMarker(port, job.id) });
+    a.close();
+    await until("A is detached", () => job.detached && job.mark !== undefined);
+    const cancelling = server.cancel([job]); // claims the job before its first wait
+    server.observer.apply([{ job, epoch: job.epoch, seen: { clientAlive: false, commandAlive: false } }], Date.now());
+    assert.deepStrictEqual(
+      [job.phase, server.outcomes.has(job.id)],
+      ["running", false],
+      "the observer leaves a job that a cancel is stopping",
+    );
+    assert.deepStrictEqual(await cancelling, [job.id], "the cancel reports the job");
+    assert.strictEqual(server.outcomes.get(job.id), "cancelled", "and its outcome is cancelled, not lost");
+    assert.strictEqual(job.cancelling, 0, "the claim is released");
+    assert.strictEqual(checkRecords(server), null);
+  });
+}
+
+/** Overlapping cancels of one orphan each hold a claim: the first to end does not release the other's. */
+export async function checkOverlappingCancelsKeepTheClaim(assert: AssertModule): Promise<void> {
+  await withServer(2, async (server, port) => {
+    const a = await connectRaw(port);
+    a.send(registration("A", 1, deadPid()));
+    const granted = await a.until("granted");
+    assert.ok(granted !== null);
+    const job = server.find(Number(granted.id));
+    assert.ok(job !== undefined);
+    a.send({ type: "started", commandPid: deadPid(), spawnedAt: Date.now(), mark: newMarker(port, job.id) });
+    a.close();
+    await until("A is detached", () => job.detached && job.mark !== undefined);
+    const first = server.cancel([job]);
+    const second = server.cancel([job]);
+    assert.strictEqual(job.cancelling, 2, "each cancel holds a claim");
+    await first;
+    await second;
+    assert.strictEqual(job.cancelling, 0, "and releases only its own");
+
+    // The window after the first cancel has ended while the second is still stopping: the claim of the second stands, and
+    // an observation in that window does not end the job as lost. Forced with a search that fails for the first caller
+    // and waits for the second (so the first cancel ends without having cancelled the job).
+    const b = await connectRaw(port);
+    b.send(registration("B", 1, deadPid()));
+    const grantedB = await b.until("granted");
+    assert.ok(grantedB !== null);
+    const orphan = server.find(Number(grantedB.id));
+    assert.ok(orphan !== undefined);
+    b.send({ type: "started", commandPid: deadPid(), spawnedAt: Date.now(), mark: newMarker(port, orphan.id) });
+    b.close();
+    await until("B is detached", () => orphan.detached && orphan.mark !== undefined);
+    const realSearch = ProcessTable.killMarked;
+    let searches = 0;
+    let release: () => void = () => {};
+    ProcessTable.killMarked = (() => {
+      searches++;
+      return searches === 1
+        ? Promise.reject(new Error("a probe of a failing search"))
+        : new Promise<void>((resolve) => (release = resolve));
+    }) as typeof ProcessTable.killMarked;
+    try {
+      const settled = [server.cancel([orphan]), server.cancel([orphan])].map((cancel) =>
+        cancel.then(
+          (ids) => ({ failed: false, ids }),
+          () => ({ failed: true, ids: [] as number[] }),
+        ),
+      );
+      await until("both cancels reached the search", () => searches === 2);
+      const ended = await Promise.race(settled);
+      assert.strictEqual(ended.failed, true, "the cancel whose search failed has ended");
+      assert.strictEqual(orphan.cancelling, 1, "the other cancel still holds its claim");
+      server.observer.apply(
+        [{ job: orphan, epoch: orphan.epoch, seen: { clientAlive: false, commandAlive: false } }],
+        Date.now(),
+      );
+      assert.deepStrictEqual(
+        [orphan.phase, server.outcomes.has(orphan.id)],
+        ["running", false],
+        "an observation in that window does not end the job as lost",
+      );
+      release();
+      const results = await Promise.all(settled);
+      assert.deepStrictEqual(
+        results.map((result) => result.ids),
+        results.map((result) => (result.failed ? [] : [orphan.id])),
+        "the other cancel cancels the job",
+      );
+      assert.strictEqual(server.outcomes.get(orphan.id), "cancelled");
+      assert.strictEqual(orphan.cancelling, 0);
+    } finally {
+      ProcessTable.killMarked = realSearch;
+    }
+  });
+}
+
+/** An adopt that reports another marker than the record holds replaces it: the command carries what the client says. */
+export async function checkAdoptTakesTheReportedMark(assert: AssertModule): Promise<void> {
+  await withServer(2, async (server, port) => {
+    const requestA = registration("A", 1, process.pid);
+    const a = await connectRaw(port);
+    a.send(requestA);
+    const granted = await a.until("granted");
+    assert.ok(granted !== null);
+    const job = server.find(Number(granted.id));
+    assert.ok(job !== undefined);
+    const command = { commandPid: deadPid(), spawnedAt: Date.now() };
+    const stale = newMarker(port, job.id);
+    const reported = newMarker(port, job.id);
+    a.send({ type: "started", ...command, mark: stale });
+    a.close();
+    await until("A is detached", () => job.detached && job.mark === stale);
+    const back = await connectRaw(port);
+    back.send({ ...requestA, type: "adopt", id: job.id, ...command, mark: reported });
+    assert.strictEqual((await back.until("adopted"))?.id, job.id);
+    assert.strictEqual(job.mark, reported, "the marker the adopt reports replaces the stale one");
+    back.close();
+  });
+}
+
+/**
  * A re-registration and the close of the old connection commute: whichever reaches the scheduler first, the record
  * ends up bound to the new connection, in the same place, with the same slots.
  */
@@ -510,6 +642,9 @@ export async function checkPauseAndRestore(assert: AssertModule): Promise<void> 
 export const JobServerChecks: Record<string, (assert: AssertModule) => Promise<void>> = {
   checkRecordsFollowTheJobs,
   checkObservationEpoch,
+  checkObserverSparesCancelledOrphan,
+  checkOverlappingCancelsKeepTheClaim,
+  checkAdoptTakesTheReportedMark,
   checkCloseCommutes,
   checkFinalOutcomeStays,
   checkStartAndRestore,

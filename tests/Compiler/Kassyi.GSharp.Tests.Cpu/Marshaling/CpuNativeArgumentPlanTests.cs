@@ -205,16 +205,16 @@ public class CpuNativeArgumentPlanTests
         Assert.Equal(expected, CreatePointerPlan(kernel).Arguments.ResultTypeName);
     }
 
-    // The managed CPU path does not run a pointer launcher yet: the branch throws, naming the launcher the caller
+    // The managed CPU path does not run a pointer launcher yet: the launcher throws, naming the launcher the caller
     // called and the launcher that runs there
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public void CreateForPointerLauncher_ManagedExecution_IsNotSupported()
+    public void CreateForPointerLauncher_ManagedExecution_NamesTheLaunchersOfTheMessage()
     {
-        var message = CreatePointerPlan("ArrayKinds").ManagedExecutionMessage;
+        var plan = CreatePointerPlan("ArrayKinds");
 
-        Assert.StartsWith("LaunchArrayKindsPtr runs only on the native CPU path", message, StringComparison.Ordinal);
-        Assert.Contains("LaunchArrayKinds,", message, StringComparison.Ordinal);
+        Assert.Equal("LaunchArrayKindsPtr", plan.PointerLauncherName);
+        Assert.Equal("LaunchArrayKinds", plan.LauncherName);
     }
 
     private static CpuNativeArgumentPlan CreatePlan(string kernel) => CpuNativeArgumentPlan.Create(CreateModel(kernel));

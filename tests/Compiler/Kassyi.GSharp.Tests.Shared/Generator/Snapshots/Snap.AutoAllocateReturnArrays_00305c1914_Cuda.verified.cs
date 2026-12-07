@@ -167,10 +167,7 @@ public static unsafe global::System.Single[] LaunchComputeMagPtr(global::System.
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "AutoAllocateReturnTest.ComputeMag");
 uint __gsharp_total_threads; checked { __gsharp_total_threads = (gridDimX * gridDimY * gridDimZ) * (blockDimX * blockDimY * blockDimZ); }
 global::System.Single[] __gsharp_auto_result = new global::System.Single[__gsharp_total_threads];
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("AutoAllocateReturnTest.ComputeMag", "LaunchComputeMagPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchComputeMag");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("AutoAllocateReturnTest.ComputeMag", "LaunchComputeMagPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchComputeMag");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.AutoAllocateReturnTest.__gsharp_hfunc_ComputeMag.Resolve();
@@ -301,10 +298,7 @@ public static unsafe global::System.Int32[] LaunchComputeIntPtr(global::System.I
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "AutoAllocateReturnTest.ComputeInt");
 uint __gsharp_total_threads; checked { __gsharp_total_threads = (gridDimX * gridDimY * gridDimZ) * (blockDimX * blockDimY * blockDimZ); }
 global::System.Int32[] __gsharp_auto_result = new global::System.Int32[__gsharp_total_threads];
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
-{
-throw global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.CannotRun("AutoAllocateReturnTest.ComputeInt", "LaunchComputeIntPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchComputeInt");
-}
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("AutoAllocateReturnTest.ComputeInt", "LaunchComputeIntPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchComputeInt");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.AutoAllocateReturnTest.__gsharp_hfunc_ComputeInt.Resolve();

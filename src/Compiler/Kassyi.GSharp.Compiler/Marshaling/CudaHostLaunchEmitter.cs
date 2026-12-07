@@ -125,7 +125,7 @@ internal static class CudaHostLaunchEmitter
 
     // The function is resolved per launch: a CUfunction belongs to the context its module was loaded in (#1307). Both
     // names are class-qualified, so a kernel parameter of the same name cannot shadow them.
-    // <class>.<field>.Resolve(<class>.s_errorSites)
+    // <class>.<field>.Resolve(<class>.__gsharp_sites.Table)
     private static void WriteResolveFunction(SourceWriter writer, in KernelEmission kernel)
     {
         var className = kernel.Host.ClassQualifiedName;
@@ -134,7 +134,7 @@ internal static class CudaHostLaunchEmitter
         {
             if (!kernel.ErrorSites.IsDefaultOrEmpty)
             {
-                writer.Append($"{className}.{KernelHostNames.ErrorSitesFieldName}");
+                writer.Append($"{className}.{KernelHostNames.ErrorSitesExpression}");
             }
         }
     }
