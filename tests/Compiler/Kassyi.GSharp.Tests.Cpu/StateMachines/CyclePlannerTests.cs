@@ -813,6 +813,23 @@ public class CyclePlannerTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
+    public void Plan_ElseInNestedBlockAfterBranchThatOnlyGoesBack_PlansLikeTheElseInOneBlock()
+    {
+        // The else gate is the first statement inside the braces however deep they nest, so an extra pair of braces
+        // must not change whether the gate is recognized as the else of a branch that only goes back
+        var oneBlock = ParseBlock(
+            "L: Split(); do { if (d) break; if (c) { goto L; } else { Split(); } } while (false); Mark(2); return;");
+        var oneBlockPlan = CyclePlanner.Plan(oneBlock, HoldsSplit, ConstantLiteralCondition);
+        Assert.Null(oneBlockPlan.Find(oneBlock.Statements, FindLoopRegion(oneBlock.Statements, "L")));
+
+        var nestedBlock = ParseBlock(
+            "L: Split(); do { if (d) break; if (c) { goto L; } else { { Split(); } } } while (false); Mark(2); return;");
+        var nestedPlan = CyclePlanner.Plan(nestedBlock, HoldsSplit, ConstantLiteralCondition);
+        Assert.Null(nestedPlan.Find(nestedBlock.Statements, FindLoopRegion(nestedBlock.Statements, "L")));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
     public void FindCyclesGatedInside_GateInBreakBlock_ReturnsTheGotoLoop()
     {
         var body = ParseBlock(
