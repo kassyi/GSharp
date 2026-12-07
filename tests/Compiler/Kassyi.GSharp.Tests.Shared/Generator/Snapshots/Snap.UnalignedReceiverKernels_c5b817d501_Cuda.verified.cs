@@ -65,6 +65,7 @@ global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverKernels.WarmupFunctio
 global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverKernels.WarmupFunctionPointerPackTwoKernel();
 global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverKernels.WarmupFunctionPointerAlignedControlKernel();
 global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverKernels.WarmupFunctionPointerSeparateMemoryArgumentKernel();
+global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverKernels.WarmupFunctionPointerThrowAfterChangeKernel();
 global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverKernels.WarmupFunctionPointerMayAliasArgumentKernel();
 }}}
 
@@ -92,6 +93,10 @@ inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__Unalign
 struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair;
 struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner;
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__ReadSum(const __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner* __gsharp_this);
+
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair;
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner;
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__BumpThenDivide(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner* __gsharp_this, int __gsharp_id_0_k);
 
 struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair;
 struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner;
@@ -389,6 +394,58 @@ static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalign
 static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner,__gsharp_mb_X)==0,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner.X: offset"");
 static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner,__gsharp_mb_Y)==4,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner.Y: offset"");
 #endif
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__BumpThenDivide(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner* __gsharp_this, int __gsharp_id_0_k){
+(*__gsharp_this).__gsharp_mb_X=__gsharp_add_i32((*__gsharp_this).__gsharp_mb_X,1);
+return __gsharp_div_i32((*__gsharp_this).__gsharp_mb_X,__gsharp_id_0_k,""Attempted to divide by zero. at UnalignedReceiverKernels.cs(57,16)"");
+}
+
+#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair__
+#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair__
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair
+{
+int __gsharp_mb_A;
+int __gsharp_mb_B;
+__device__ inline int __gsharp_mb_Sum() const {
+return __gsharp_add_i32(__gsharp_mb_A,__gsharp_mb_B);
+}
+}
+;
+static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair)==8,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedPair: size"");
+static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair)==4,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedPair: alignment"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair,__gsharp_mb_A)==0,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedPair.A: offset"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair,__gsharp_mb_B)==4,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedPair.B: offset"");
+#endif
+#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__
+#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner
+{
+int __gsharp_mb_X;
+int __gsharp_mb_Y;
+__device__ inline int __gsharp_mb_Twice() const {
+return __gsharp_mul_i32(__gsharp_mb_X,2);
+}
+__device__ inline int __gsharp_mb_Scaled() const {
+return __gsharp_mul_i32(__gsharp_mb_X,3);
+}
+__device__ inline void __gsharp_mb_Scaled(int __gsharp_id_value) {
+__gsharp_mb_X=__gsharp_id_value/3;
+}
+__device__ inline int __gsharp_mb_Counted() {
+__gsharp_mb_Y=__gsharp_add_i32(__gsharp_mb_Y,1);
+return __gsharp_mb_X;
+}
+__device__ inline __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair __gsharp_mb_Pair() const {
+return ([&]() {
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_A = __gsharp_mb_X; __gsharp_tmp.__gsharp_mb_B = __gsharp_mb_Y; return __gsharp_tmp; }
+());
+}
+}
+;
+static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner)==8,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner: size"");
+static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner)==4,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner: alignment"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner,__gsharp_mb_X)==0,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner.X: offset"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner,__gsharp_mb_Y)==4,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner.Y: offset"");
+#endif
 inline __device__ void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Absorb(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner* __gsharp_this, const __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner* __gsharp_id_0_other){
 (*__gsharp_this).__gsharp_mb_X=__gsharp_add_i32((*__gsharp_this).__gsharp_mb_X,(*__gsharp_id_0_other).__gsharp_mb_X);
 }
@@ -441,7 +498,7 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner,__gsharp_mb_Y)==4,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner.Y: offset"");
 #endif
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__AddFirst(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner* __gsharp_this, GSharpArray<int> __gsharp_id_0_values){
-(*__gsharp_this).__gsharp_mb_X=__gsharp_add_i32((*__gsharp_this).__gsharp_mb_X,__gsharp_array_at(__gsharp_id_0_values, 0, ""G#: a null array is read at UnalignedReceiverKernels.cs(63,14)""));
+(*__gsharp_this).__gsharp_mb_X=__gsharp_add_i32((*__gsharp_this).__gsharp_mb_X,__gsharp_array_at(__gsharp_id_0_values, 0, ""G#: a null array is read at UnalignedReceiverKernels.cs(71,14)""));
 return (*__gsharp_this).__gsharp_mb_X;
 }
 
@@ -516,7 +573,7 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__BumpAndReadThrough(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner* __gsharp_this, GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter> __gsharp_id_0_data){
 (*__gsharp_this).__gsharp_mb_X=__gsharp_add_i32((*__gsharp_this).__gsharp_mb_X,1);
-return __gsharp_array_at(__gsharp_id_0_data, 0, ""G#: a null array is read at UnalignedReceiverKernels.cs(72,16)"").__gsharp_mb_Inner.__gsharp_mb_X;
+return __gsharp_array_at(__gsharp_id_0_data, 0, ""G#: a null array is read at UnalignedReceiverKernels.cs(80,16)"").__gsharp_mb_Inner.__gsharp_mb_X;
 }
 
 #ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair__
@@ -575,9 +632,9 @@ unsigned char __gsharp_mb_A;
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_Inner;
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
-auto&& __gsharp_seq_4 = (*this);
-auto __gsharp_seq_5 = __gsharp_unaligned_copy(__gsharp_seq_4.__gsharp_mb_Inner);
-return __gsharp_seq_5.__gsharp_mb_Twice();
+auto&& __gsharp_seq_8 = (*this);
+auto __gsharp_seq_9 = __gsharp_unaligned_copy(__gsharp_seq_8.__gsharp_mb_Inner);
+return __gsharp_seq_9.__gsharp_mb_Twice();
 }());
 }
 }
@@ -592,14 +649,18 @@ inline __device__ void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 ([&]() {
 auto&& __gsharp_seq_0 = (*__gsharp_this);
 auto __gsharp_seq_1 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_1);
-__gsharp_seq_0.__gsharp_mb_Inner = __gsharp_seq_1;
+auto __gsharp_seq_2 = __gsharp_seq_1;
+auto __gsharp_seq_3 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_0.__gsharp_mb_Inner,__gsharp_seq_1,__gsharp_seq_2);
+__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_2);
+__gsharp_seq_3.__gsharp_store();
 }());
 ([&]() {
-auto&& __gsharp_seq_2 = (*__gsharp_this);
-auto __gsharp_seq_3 = __gsharp_unaligned_copy(__gsharp_seq_2.__gsharp_mb_Inner);
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_3);
-__gsharp_seq_2.__gsharp_mb_Inner = __gsharp_seq_3;
+auto&& __gsharp_seq_4 = (*__gsharp_this);
+auto __gsharp_seq_5 = __gsharp_unaligned_copy(__gsharp_seq_4.__gsharp_mb_Inner);
+auto __gsharp_seq_6 = __gsharp_seq_5;
+auto __gsharp_seq_7 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_4.__gsharp_mb_Inner,__gsharp_seq_5,__gsharp_seq_6);
+__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_6);
+__gsharp_seq_7.__gsharp_store();
 }());
 }
 
@@ -784,9 +845,9 @@ unsigned char __gsharp_mb_A;
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_Inner;
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
-auto&& __gsharp_seq_2 = (*this);
-auto __gsharp_seq_3 = __gsharp_unaligned_copy(__gsharp_seq_2.__gsharp_mb_Inner);
-return __gsharp_seq_3.__gsharp_mb_Twice();
+auto&& __gsharp_seq_4 = (*this);
+auto __gsharp_seq_5 = __gsharp_unaligned_copy(__gsharp_seq_4.__gsharp_mb_Inner);
+return __gsharp_seq_5.__gsharp_mb_Twice();
 }());
 }
 }
@@ -801,8 +862,10 @@ inline __device__ void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 ([&]() {
 auto&& __gsharp_seq_0 = (*__gsharp_id_0_outer);
 auto __gsharp_seq_1 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_1);
-__gsharp_seq_0.__gsharp_mb_Inner = __gsharp_seq_1;
+auto __gsharp_seq_2 = __gsharp_seq_1;
+auto __gsharp_seq_3 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_0.__gsharp_mb_Inner,__gsharp_seq_1,__gsharp_seq_2);
+__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_2);
+__gsharp_seq_3.__gsharp_store();
 }());
 }
 
@@ -974,6 +1037,29 @@ return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_3);
 }
 
 
+// File: Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner.DeviceStateMachines.g.cs
+// <auto-generated/>
+#nullable enable annotations
+using System;
+using global::Kassyi.GSharp.Core;
+using static global::Kassyi.GSharp.Core.ManagedGpuContext;
+using global::Kassyi.ZeroAlloc.Linq;
+#pragma warning disable CS0162, CS0164, CS0219, CS0649, CS1718
+namespace Kassyi.GSharp.Tests.Shared.Layout
+{
+public partial struct UnalignedInner
+{
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__BumpThenDivide(int k)
+{
+X += 1;
+return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_div_i32(X, k);
+}
+
+}
+}
+
+
 // File: Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels.g.cs
 // <auto-generated/>
 #nullable enable annotations
@@ -996,86 +1082,90 @@ private static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(982494740u, "UnalignedReceiverKernels.cs", 183, 9, "GetterKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(238569481u, "UnalignedReceiverKernels.cs", 183, 16, "GetterKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1347853232u, "UnalignedReceiverKernels.cs", 189, 9, "MethodKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1292853269u, "UnalignedReceiverKernels.cs", 189, 16, "MethodKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(500316348u, "UnalignedReceiverKernels.cs", 195, 9, "SetterKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1748596876u, "UnalignedReceiverKernels.cs", 196, 9, "SetterKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1173826081u, "UnalignedReceiverKernels.cs", 196, 16, "SetterKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1312611200u, "UnalignedReceiverKernels.cs", 202, 9, "MutatingMethodKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(208859348u, "UnalignedReceiverKernels.cs", 203, 9, "MutatingMethodKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(771560375u, "UnalignedReceiverKernels.cs", 203, 16, "MutatingMethodKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1685980148u, "UnalignedReceiverKernels.cs", 210, 9, "ArgumentWritesReceiverKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1685021611u, "UnalignedReceiverKernels.cs", 210, 16, "ArgumentWritesReceiverKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1790730311u, "UnalignedReceiverKernels.cs", 210, 32, "ArgumentWritesReceiverKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1434925076u, "UnalignedReceiverKernels.cs", 217, 9, "ChangeSeenAfterCallKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(927795441u, "UnalignedReceiverKernels.cs", 217, 16, "ChangeSeenAfterCallKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2074068951u, "UnalignedReceiverKernels.cs", 217, 44, "ChangeSeenAfterCallKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1187465712u, "UnalignedReceiverKernels.cs", 225, 9, "ReceiverFoundOnceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1714124260u, "UnalignedReceiverKernels.cs", 226, 9, "ReceiverFoundOnceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1424122092u, "UnalignedReceiverKernels.cs", 227, 9, "ReceiverFoundOnceKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(965213392u, "UnalignedReceiverKernels.cs", 234, 9, "PerThreadKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(548239812u, "UnalignedReceiverKernels.cs", 235, 9, "PerThreadKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1401170951u, "UnalignedReceiverKernels.cs", 235, 26, "PerThreadKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2030369709u, "UnalignedReceiverKernels.cs", 241, 21, "LocalReceiverKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1715834212u, "UnalignedReceiverKernels.cs", 243, 9, "LocalReceiverKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(204716580u, "UnalignedReceiverKernels.cs", 244, 9, "LocalReceiverKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(634156669u, "UnalignedReceiverKernels.cs", 265, 28, "ReferenceReceiverKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(946032688u, "UnalignedReceiverKernels.cs", 266, 29, "ReferenceReceiverKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2002490744u, "UnalignedReceiverKernels.cs", 268, 9, "ReferenceReceiverKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(600246681u, "UnalignedReceiverKernels.cs", 268, 33, "ReferenceReceiverKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(606749192u, "UnalignedReceiverKernels.cs", 269, 9, "ReferenceReceiverKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1394926231u, "UnalignedReceiverKernels.cs", 269, 33, "ReferenceReceiverKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(389232148u, "UnalignedReceiverKernels.cs", 275, 9, "OwnMemberKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1420874760u, "UnalignedReceiverKernels.cs", 276, 9, "OwnMemberKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(48172167u, "UnalignedReceiverKernels.cs", 276, 16, "OwnMemberKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1942023152u, "UnalignedReceiverKernels.cs", 282, 9, "NestedPackedKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2125125940u, "UnalignedReceiverKernels.cs", 283, 9, "NestedPackedKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2088975143u, "UnalignedReceiverKernels.cs", 283, 16, "NestedPackedKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2054471864u, "UnalignedReceiverKernels.cs", 289, 9, "AlignedInsideUnalignedKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(471447380u, "UnalignedReceiverKernels.cs", 290, 9, "AlignedInsideUnalignedKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1847288091u, "UnalignedReceiverKernels.cs", 290, 16, "AlignedInsideUnalignedKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1612392346u, "UnalignedReceiverKernels.cs", 290, 39, "AlignedInsideUnalignedKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(746306612u, "UnalignedReceiverKernels.cs", 296, 9, "PropertyChainKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(553647215u, "UnalignedReceiverKernels.cs", 296, 16, "PropertyChainKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1004622644u, "UnalignedReceiverKernels.cs", 302, 9, "CompoundPropertyKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(375479248u, "UnalignedReceiverKernels.cs", 303, 9, "CompoundPropertyKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(658205233u, "UnalignedReceiverKernels.cs", 303, 18, "CompoundPropertyKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1578397552u, "UnalignedReceiverKernels.cs", 304, 9, "CompoundPropertyKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1090718383u, "UnalignedReceiverKernels.cs", 304, 16, "CompoundPropertyKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1251491652u, "UnalignedReceiverKernels.cs", 305, 9, "CompoundPropertyKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1139039489u, "UnalignedReceiverKernels.cs", 305, 16, "CompoundPropertyKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1282734532u, "UnalignedReceiverKernels.cs", 306, 9, "CompoundPropertyKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(85999687u, "UnalignedReceiverKernels.cs", 306, 16, "CompoundPropertyKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1131845143u, "UnalignedReceiverKernels.cs", 313, 10, "DeconstructionSetterKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1117687908u, "UnalignedReceiverKernels.cs", 314, 9, "DeconstructionSetterKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1484801385u, "UnalignedReceiverKernels.cs", 314, 16, "DeconstructionSetterKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(805644520u, "UnalignedReceiverKernels.cs", 320, 9, "ExtensionReceiverKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(628370960u, "UnalignedReceiverKernels.cs", 321, 9, "ExtensionReceiverKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(85997445u, "UnalignedReceiverKernels.cs", 321, 16, "ExtensionReceiverKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1434618836u, "UnalignedReceiverKernels.cs", 327, 9, "MutatingGetterKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1841012657u, "UnalignedReceiverKernels.cs", 327, 16, "MutatingGetterKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(722619480u, "UnalignedReceiverKernels.cs", 328, 9, "MutatingGetterKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(793012715u, "UnalignedReceiverKernels.cs", 328, 16, "MutatingGetterKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(683973780u, "UnalignedReceiverKernels.cs", 334, 9, "ReadOnlyMemberKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1979015537u, "UnalignedReceiverKernels.cs", 334, 16, "ReadOnlyMemberKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1051039321u, "UnalignedReceiverKernels.cs", 334, 38, "ReadOnlyMemberKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1436244816u, "UnalignedReceiverKernels.cs", 335, 9, "ReadOnlyMemberKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1730693139u, "UnalignedReceiverKernels.cs", 335, 16, "ReadOnlyMemberKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(402877604u, "UnalignedReceiverKernels.cs", 341, 9, "PackTwoKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1947901372u, "UnalignedReceiverKernels.cs", 342, 9, "PackTwoKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1738937447u, "UnalignedReceiverKernels.cs", 342, 16, "PackTwoKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(158088672u, "UnalignedReceiverKernels.cs", 348, 9, "AlignedControlKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1792693572u, "UnalignedReceiverKernels.cs", 349, 9, "AlignedControlKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2123183857u, "UnalignedReceiverKernels.cs", 349, 16, "AlignedControlKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(358191087u, "UnalignedReceiverKernels.cs", 356, 21, "SeparateMemoryArgumentKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(811968540u, "UnalignedReceiverKernels.cs", 357, 9, "SeparateMemoryArgumentKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1055054165u, "UnalignedReceiverKernels.cs", 360, 21, "SeparateMemoryArgumentKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(121490872u, "UnalignedReceiverKernels.cs", 361, 9, "SeparateMemoryArgumentKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(333042428u, "UnalignedReceiverKernels.cs", 362, 9, "SeparateMemoryArgumentKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1327518996u, "UnalignedReceiverKernels.cs", 370, 9, "MayAliasArgumentKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1484340161u, "UnalignedReceiverKernels.cs", 370, 16, "MayAliasArgumentKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1865480572u, "UnalignedReceiverKernels.cs", 191, 9, "GetterKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(700037999u, "UnalignedReceiverKernels.cs", 191, 16, "GetterKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1280777412u, "UnalignedReceiverKernels.cs", 197, 9, "MethodKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(800991803u, "UnalignedReceiverKernels.cs", 197, 16, "MethodKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(208859348u, "UnalignedReceiverKernels.cs", 203, 9, "SetterKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2092488852u, "UnalignedReceiverKernels.cs", 204, 9, "SetterKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(284851569u, "UnalignedReceiverKernels.cs", 204, 16, "SetterKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1685980148u, "UnalignedReceiverKernels.cs", 210, 9, "MutatingMethodKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1083838996u, "UnalignedReceiverKernels.cs", 211, 9, "MutatingMethodKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(209890417u, "UnalignedReceiverKernels.cs", 211, 16, "MutatingMethodKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(839853012u, "UnalignedReceiverKernels.cs", 218, 9, "ArgumentWritesReceiverKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1002303563u, "UnalignedReceiverKernels.cs", 218, 16, "ArgumentWritesReceiverKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(407148887u, "UnalignedReceiverKernels.cs", 218, 32, "ArgumentWritesReceiverKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1187465712u, "UnalignedReceiverKernels.cs", 225, 9, "ChangeSeenAfterCallKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(449157867u, "UnalignedReceiverKernels.cs", 225, 16, "ChangeSeenAfterCallKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(120786569u, "UnalignedReceiverKernels.cs", 225, 44, "ChangeSeenAfterCallKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1622110452u, "UnalignedReceiverKernels.cs", 233, 9, "ReceiverFoundOnceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(965213392u, "UnalignedReceiverKernels.cs", 234, 9, "ReceiverFoundOnceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(548239812u, "UnalignedReceiverKernels.cs", 235, 9, "ReceiverFoundOnceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(873600848u, "UnalignedReceiverKernels.cs", 242, 9, "PerThreadKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1715834212u, "UnalignedReceiverKernels.cs", 243, 9, "PerThreadKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(144798977u, "UnalignedReceiverKernels.cs", 243, 26, "PerThreadKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2094128749u, "UnalignedReceiverKernels.cs", 249, 21, "LocalReceiverKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1927953252u, "UnalignedReceiverKernels.cs", 251, 9, "LocalReceiverKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(517906076u, "UnalignedReceiverKernels.cs", 252, 9, "LocalReceiverKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1867021251u, "UnalignedReceiverKernels.cs", 273, 28, "ReferenceReceiverKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(573777014u, "UnalignedReceiverKernels.cs", 274, 29, "ReferenceReceiverKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1420874760u, "UnalignedReceiverKernels.cs", 276, 9, "ReferenceReceiverKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1407267915u, "UnalignedReceiverKernels.cs", 276, 33, "ReferenceReceiverKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(351091460u, "UnalignedReceiverKernels.cs", 277, 9, "ReferenceReceiverKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(61692173u, "UnalignedReceiverKernels.cs", 277, 33, "ReferenceReceiverKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2125125940u, "UnalignedReceiverKernels.cs", 283, 9, "OwnMemberKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2081616516u, "UnalignedReceiverKernels.cs", 284, 9, "OwnMemberKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(373175281u, "UnalignedReceiverKernels.cs", 284, 16, "OwnMemberKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(471447380u, "UnalignedReceiverKernels.cs", 290, 9, "NestedPackedKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(186497348u, "UnalignedReceiverKernels.cs", 291, 9, "NestedPackedKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(272075985u, "UnalignedReceiverKernels.cs", 291, 16, "NestedPackedKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1663741892u, "UnalignedReceiverKernels.cs", 297, 9, "AlignedInsideUnalignedKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1199053876u, "UnalignedReceiverKernels.cs", 298, 9, "AlignedInsideUnalignedKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(641864987u, "UnalignedReceiverKernels.cs", 298, 16, "AlignedInsideUnalignedKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(176738234u, "UnalignedReceiverKernels.cs", 298, 39, "AlignedInsideUnalignedKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1578397552u, "UnalignedReceiverKernels.cs", 304, 9, "PropertyChainKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1090718383u, "UnalignedReceiverKernels.cs", 304, 16, "PropertyChainKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1982700860u, "UnalignedReceiverKernels.cs", 310, 9, "CompoundPropertyKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(934429156u, "UnalignedReceiverKernels.cs", 311, 9, "CompoundPropertyKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(169031267u, "UnalignedReceiverKernels.cs", 311, 18, "CompoundPropertyKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(752424236u, "UnalignedReceiverKernels.cs", 312, 9, "CompoundPropertyKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1157294849u, "UnalignedReceiverKernels.cs", 312, 16, "CompoundPropertyKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1703308644u, "UnalignedReceiverKernels.cs", 313, 9, "CompoundPropertyKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1201752527u, "UnalignedReceiverKernels.cs", 313, 16, "CompoundPropertyKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1117687908u, "UnalignedReceiverKernels.cs", 314, 9, "CompoundPropertyKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1484801385u, "UnalignedReceiverKernels.cs", 314, 16, "CompoundPropertyKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1745702385u, "UnalignedReceiverKernels.cs", 321, 10, "DeconstructionSetterKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1345687892u, "UnalignedReceiverKernels.cs", 322, 9, "DeconstructionSetterKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(654544683u, "UnalignedReceiverKernels.cs", 322, 16, "DeconstructionSetterKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(722619480u, "UnalignedReceiverKernels.cs", 328, 9, "ExtensionReceiverKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1790665680u, "UnalignedReceiverKernels.cs", 329, 9, "ExtensionReceiverKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1006737589u, "UnalignedReceiverKernels.cs", 329, 16, "ExtensionReceiverKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1436244816u, "UnalignedReceiverKernels.cs", 335, 9, "MutatingGetterKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1730693139u, "UnalignedReceiverKernels.cs", 335, 16, "MutatingGetterKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(680480668u, "UnalignedReceiverKernels.cs", 336, 9, "MutatingGetterKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2087095873u, "UnalignedReceiverKernels.cs", 336, 16, "MutatingGetterKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1947901372u, "UnalignedReceiverKernels.cs", 342, 9, "ReadOnlyMemberKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1738937447u, "UnalignedReceiverKernels.cs", 342, 16, "ReadOnlyMemberKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(610943347u, "UnalignedReceiverKernels.cs", 342, 38, "ReadOnlyMemberKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(68272120u, "UnalignedReceiverKernels.cs", 343, 9, "ReadOnlyMemberKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1749881749u, "UnalignedReceiverKernels.cs", 343, 16, "ReadOnlyMemberKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1792693572u, "UnalignedReceiverKernels.cs", 349, 9, "PackTwoKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2091915756u, "UnalignedReceiverKernels.cs", 350, 9, "PackTwoKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1046135201u, "UnalignedReceiverKernels.cs", 350, 16, "PackTwoKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(333114572u, "UnalignedReceiverKernels.cs", 356, 9, "AlignedControlKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(811968540u, "UnalignedReceiverKernels.cs", 357, 9, "AlignedControlKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(870409991u, "UnalignedReceiverKernels.cs", 357, 16, "AlignedControlKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(280035493u, "UnalignedReceiverKernels.cs", 364, 21, "SeparateMemoryArgumentKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(636518320u, "UnalignedReceiverKernels.cs", 365, 9, "SeparateMemoryArgumentKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(823913093u, "UnalignedReceiverKernels.cs", 368, 21, "SeparateMemoryArgumentKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(667253272u, "UnalignedReceiverKernels.cs", 369, 9, "SeparateMemoryArgumentKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1327518996u, "UnalignedReceiverKernels.cs", 370, 9, "SeparateMemoryArgumentKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(554187295u, "UnalignedReceiverKernels.cs", 380, 13, "ThrowAfterChangeKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2136440609u, "UnalignedReceiverKernels.cs", 380, 20, "ThrowAfterChangeKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(809337391u, "UnalignedReceiverKernels.cs", 384, 13, "ThrowAfterChangeKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(251175409u, "UnalignedReceiverKernels.cs", 384, 20, "ThrowAfterChangeKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(287381956u, "UnalignedReceiverKernels.cs", 393, 9, "MayAliasArgumentKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(304897935u, "UnalignedReceiverKernels.cs", 393, 16, "MayAliasArgumentKernel", "G#: a null array is read"),
 };
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
@@ -1154,8 +1244,8 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__GetterKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter> __gsharp_id_0_d, GSharpArray<int> __gsharp_id_1_r, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-__gsharp_array_at(__gsharp_id_1_r, 0, 982494740u)=([&]() {
-auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 238569481u);
+__gsharp_array_at(__gsharp_id_1_r, 0, 1865480572u)=([&]() {
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 700037999u);
 auto __gsharp_seq_1 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
 return __gsharp_seq_1.__gsharp_mb_Twice();
 }());
@@ -1403,8 +1493,8 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__MethodKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter> __gsharp_id_0_d, GSharpArray<int> __gsharp_id_1_r, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-__gsharp_array_at(__gsharp_id_1_r, 0, 1347853232u)=([&]() {
-auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1292853269u);
+__gsharp_array_at(__gsharp_id_1_r, 0, 1280777412u)=([&]() {
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 800991803u);
 int __gsharp_seq_1 = 4;
 auto __gsharp_seq_2 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
 return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Plus(&__gsharp_seq_2,__gsharp_seq_1);
@@ -1638,9 +1728,9 @@ unsigned char __gsharp_mb_A;
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_Inner;
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
-auto&& __gsharp_seq_3 = (*this);
-auto __gsharp_seq_4 = __gsharp_unaligned_copy(__gsharp_seq_3.__gsharp_mb_Inner);
-return __gsharp_seq_4.__gsharp_mb_Twice();
+auto&& __gsharp_seq_5 = (*this);
+auto __gsharp_seq_6 = __gsharp_unaligned_copy(__gsharp_seq_5.__gsharp_mb_Inner);
+return __gsharp_seq_6.__gsharp_mb_Twice();
 }());
 }
 }
@@ -1654,13 +1744,15 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__SetterKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter> __gsharp_id_0_d, GSharpArray<int> __gsharp_id_1_r, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 ([&]() {
-auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 500316348u);
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 208859348u);
 int __gsharp_seq_1 = 30;
 auto __gsharp_seq_2 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
-__gsharp_seq_2.__gsharp_mb_Scaled(__gsharp_seq_1);
-__gsharp_seq_0.__gsharp_mb_Inner = __gsharp_seq_2;
+auto __gsharp_seq_3 = __gsharp_seq_2;
+auto __gsharp_seq_4 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_0.__gsharp_mb_Inner,__gsharp_seq_2,__gsharp_seq_3);
+__gsharp_seq_3.__gsharp_mb_Scaled(__gsharp_seq_1);
+__gsharp_seq_4.__gsharp_store();
 }());
-__gsharp_array_at(__gsharp_id_1_r, 0, 1748596876u)=__gsharp_array_at(__gsharp_id_0_d, 0, 1173826081u).__gsharp_mb_Inner.__gsharp_mb_X;
+__gsharp_array_at(__gsharp_id_1_r, 0, 2092488852u)=__gsharp_array_at(__gsharp_id_0_d, 0, 284851569u).__gsharp_mb_Inner.__gsharp_mb_X;
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_SetterKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__SetterKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -1890,9 +1982,9 @@ unsigned char __gsharp_mb_A;
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_Inner;
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
-auto&& __gsharp_seq_2 = (*this);
-auto __gsharp_seq_3 = __gsharp_unaligned_copy(__gsharp_seq_2.__gsharp_mb_Inner);
-return __gsharp_seq_3.__gsharp_mb_Twice();
+auto&& __gsharp_seq_4 = (*this);
+auto __gsharp_seq_5 = __gsharp_unaligned_copy(__gsharp_seq_4.__gsharp_mb_Inner);
+return __gsharp_seq_5.__gsharp_mb_Twice();
 }());
 }
 }
@@ -1906,12 +1998,14 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__MutatingMethodKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter> __gsharp_id_0_d, GSharpArray<int> __gsharp_id_1_r, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 ([&]() {
-auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1312611200u);
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1685980148u);
 auto __gsharp_seq_1 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_1);
-__gsharp_seq_0.__gsharp_mb_Inner = __gsharp_seq_1;
+auto __gsharp_seq_2 = __gsharp_seq_1;
+auto __gsharp_seq_3 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_0.__gsharp_mb_Inner,__gsharp_seq_1,__gsharp_seq_2);
+__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_2);
+__gsharp_seq_3.__gsharp_store();
 }());
-__gsharp_array_at(__gsharp_id_1_r, 0, 208859348u)=__gsharp_array_at(__gsharp_id_0_d, 0, 771560375u).__gsharp_mb_Inner.__gsharp_mb_X;
+__gsharp_array_at(__gsharp_id_1_r, 0, 1083838996u)=__gsharp_array_at(__gsharp_id_0_d, 0, 209890417u).__gsharp_mb_Inner.__gsharp_mb_X;
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_MutatingMethodKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__MutatingMethodKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -2156,9 +2250,9 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__ArgumentWritesReceiverKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter> __gsharp_id_0_d, GSharpArray<int> __gsharp_id_1_r, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-__gsharp_array_at(__gsharp_id_1_r, 0, 1685980148u)=([&]() {
-auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1685021611u);
-int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_d, 0, 1790730311u).__gsharp_mb_Inner.__gsharp_mb_X=5;
+__gsharp_array_at(__gsharp_id_1_r, 0, 839853012u)=([&]() {
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1002303563u);
+int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_d, 0, 407148887u).__gsharp_mb_Inner.__gsharp_mb_X=5;
 auto __gsharp_seq_2 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
 return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Plus(&__gsharp_seq_2,__gsharp_seq_1);
 }());
@@ -2391,9 +2485,9 @@ unsigned char __gsharp_mb_A;
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_Inner;
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
-auto&& __gsharp_seq_5 = (*this);
-auto __gsharp_seq_6 = __gsharp_unaligned_copy(__gsharp_seq_5.__gsharp_mb_Inner);
-return __gsharp_seq_6.__gsharp_mb_Twice();
+auto&& __gsharp_seq_7 = (*this);
+auto __gsharp_seq_8 = __gsharp_unaligned_copy(__gsharp_seq_7.__gsharp_mb_Inner);
+return __gsharp_seq_8.__gsharp_mb_Twice();
 }());
 }
 }
@@ -2406,16 +2500,18 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__ChangeSeenAfterCallKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter> __gsharp_id_0_d, GSharpArray<int> __gsharp_id_1_r, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-__gsharp_array_at(__gsharp_id_1_r, 0, 1434925076u)=([&]() {
+__gsharp_array_at(__gsharp_id_1_r, 0, 1187465712u)=([&]() {
 auto __gsharp_seq_0 = __gsharp_mul_i32(([&]() {
-auto&& __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_d, 0, 927795441u);
+auto&& __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_d, 0, 449157867u);
 auto __gsharp_seq_2 = __gsharp_unaligned_copy(__gsharp_seq_1.__gsharp_mb_Inner);
-auto __gsharp_seq_3 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__BumpGet(&__gsharp_seq_2);
-__gsharp_seq_1.__gsharp_mb_Inner = __gsharp_seq_2;
-return __gsharp_seq_3;
+auto __gsharp_seq_3 = __gsharp_seq_2;
+auto __gsharp_seq_4 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_1.__gsharp_mb_Inner,__gsharp_seq_2,__gsharp_seq_3);
+auto __gsharp_seq_5 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__BumpGet(&__gsharp_seq_3);
+__gsharp_seq_4.__gsharp_store();
+return __gsharp_seq_5;
 }()),10);
-auto __gsharp_seq_4 = __gsharp_array_at(__gsharp_id_0_d, 0, 2074068951u).__gsharp_mb_Inner.__gsharp_mb_X;
-return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_4);
+auto __gsharp_seq_6 = __gsharp_array_at(__gsharp_id_0_d, 0, 120786569u).__gsharp_mb_Inner.__gsharp_mb_X;
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_6);
 }());
 }
 ";
@@ -2646,9 +2742,9 @@ unsigned char __gsharp_mb_A;
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_Inner;
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
-auto&& __gsharp_seq_5 = (*this);
-auto __gsharp_seq_6 = __gsharp_unaligned_copy(__gsharp_seq_5.__gsharp_mb_Inner);
-return __gsharp_seq_6.__gsharp_mb_Twice();
+auto&& __gsharp_seq_9 = (*this);
+auto __gsharp_seq_10 = __gsharp_unaligned_copy(__gsharp_seq_9.__gsharp_mb_Inner);
+return __gsharp_seq_10.__gsharp_mb_Twice();
 }());
 }
 }
@@ -2663,19 +2759,23 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__U
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_2_k = 1;
 ([&]() {
-auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, __gsharp_sub_i32((__gsharp_id_2_k=__gsharp_add_i32(__gsharp_id_2_k,1)),1), 1187465712u);
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, __gsharp_sub_i32((__gsharp_id_2_k=__gsharp_add_i32(__gsharp_id_2_k,1)),1), 1622110452u);
 auto __gsharp_seq_1 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_1);
-__gsharp_seq_0.__gsharp_mb_Inner = __gsharp_seq_1;
+auto __gsharp_seq_2 = __gsharp_seq_1;
+auto __gsharp_seq_3 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_0.__gsharp_mb_Inner,__gsharp_seq_1,__gsharp_seq_2);
+__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_2);
+__gsharp_seq_3.__gsharp_store();
 }());
 ([&]() {
-auto&& __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_d, __gsharp_sub_i32((__gsharp_id_2_k=__gsharp_add_i32(__gsharp_id_2_k,1)),1), 1714124260u);
-int __gsharp_seq_3 = 30;
-auto __gsharp_seq_4 = __gsharp_unaligned_copy(__gsharp_seq_2.__gsharp_mb_Inner);
-__gsharp_seq_4.__gsharp_mb_Scaled(__gsharp_seq_3);
-__gsharp_seq_2.__gsharp_mb_Inner = __gsharp_seq_4;
+auto&& __gsharp_seq_4 = __gsharp_array_at(__gsharp_id_0_d, __gsharp_sub_i32((__gsharp_id_2_k=__gsharp_add_i32(__gsharp_id_2_k,1)),1), 965213392u);
+int __gsharp_seq_5 = 30;
+auto __gsharp_seq_6 = __gsharp_unaligned_copy(__gsharp_seq_4.__gsharp_mb_Inner);
+auto __gsharp_seq_7 = __gsharp_seq_6;
+auto __gsharp_seq_8 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_4.__gsharp_mb_Inner,__gsharp_seq_6,__gsharp_seq_7);
+__gsharp_seq_7.__gsharp_mb_Scaled(__gsharp_seq_5);
+__gsharp_seq_8.__gsharp_store();
 }());
-__gsharp_array_at(__gsharp_id_1_r, 0, 1424122092u)=__gsharp_id_2_k;
+__gsharp_array_at(__gsharp_id_1_r, 0, 548239812u)=__gsharp_id_2_k;
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ReceiverFoundOnceKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__ReceiverFoundOnceKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -2905,9 +3005,9 @@ unsigned char __gsharp_mb_A;
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_Inner;
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
-auto&& __gsharp_seq_5 = (*this);
-auto __gsharp_seq_6 = __gsharp_unaligned_copy(__gsharp_seq_5.__gsharp_mb_Inner);
-return __gsharp_seq_6.__gsharp_mb_Twice();
+auto&& __gsharp_seq_7 = (*this);
+auto __gsharp_seq_8 = __gsharp_unaligned_copy(__gsharp_seq_7.__gsharp_mb_Inner);
+return __gsharp_seq_8.__gsharp_mb_Twice();
 }());
 }
 }
@@ -2922,16 +3022,18 @@ extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__U
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_tid = (int)threadIdx.x;
 ([&]() {
-auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, __gsharp_id_1_tid, 965213392u);
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, __gsharp_id_1_tid, 873600848u);
 auto __gsharp_seq_1 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_1);
-__gsharp_seq_0.__gsharp_mb_Inner = __gsharp_seq_1;
+auto __gsharp_seq_2 = __gsharp_seq_1;
+auto __gsharp_seq_3 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_0.__gsharp_mb_Inner,__gsharp_seq_1,__gsharp_seq_2);
+__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_2);
+__gsharp_seq_3.__gsharp_store();
 }());
-__gsharp_array_at(__gsharp_id_0_d, __gsharp_id_1_tid, 548239812u).__gsharp_mb_Inner.__gsharp_mb_Y=([&]() {
-auto&& __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_d, __gsharp_id_1_tid, 1401170951u);
-int __gsharp_seq_3 = __gsharp_id_1_tid;
-auto __gsharp_seq_4 = __gsharp_unaligned_copy(__gsharp_seq_2.__gsharp_mb_Inner);
-return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Plus(&__gsharp_seq_4,__gsharp_seq_3);
+__gsharp_array_at(__gsharp_id_0_d, __gsharp_id_1_tid, 1715834212u).__gsharp_mb_Inner.__gsharp_mb_Y=([&]() {
+auto&& __gsharp_seq_4 = __gsharp_array_at(__gsharp_id_0_d, __gsharp_id_1_tid, 144798977u);
+int __gsharp_seq_5 = __gsharp_id_1_tid;
+auto __gsharp_seq_6 = __gsharp_unaligned_copy(__gsharp_seq_4.__gsharp_mb_Inner);
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Plus(&__gsharp_seq_6,__gsharp_seq_5);
 }());
 }
 ";
@@ -3119,9 +3221,9 @@ unsigned char __gsharp_mb_A;
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_Inner;
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
-auto&& __gsharp_seq_4 = (*this);
-auto __gsharp_seq_5 = __gsharp_unaligned_copy(__gsharp_seq_4.__gsharp_mb_Inner);
-return __gsharp_seq_5.__gsharp_mb_Twice();
+auto&& __gsharp_seq_6 = (*this);
+auto __gsharp_seq_7 = __gsharp_unaligned_copy(__gsharp_seq_6.__gsharp_mb_Inner);
+return __gsharp_seq_7.__gsharp_mb_Twice();
 }());
 }
 }
@@ -3134,19 +3236,21 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__LocalReceiverKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter> __gsharp_id_0_d, GSharpArray<int> __gsharp_id_1_r, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-auto __gsharp_id_2_outer = __gsharp_array_at(__gsharp_id_0_d, 0, 2030369709u);
+auto __gsharp_id_2_outer = __gsharp_array_at(__gsharp_id_0_d, 0, 2094128749u);
 ([&]() {
 auto&& __gsharp_seq_0 = __gsharp_id_2_outer;
 auto __gsharp_seq_1 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_1);
-__gsharp_seq_0.__gsharp_mb_Inner = __gsharp_seq_1;
+auto __gsharp_seq_2 = __gsharp_seq_1;
+auto __gsharp_seq_3 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_0.__gsharp_mb_Inner,__gsharp_seq_1,__gsharp_seq_2);
+__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_2);
+__gsharp_seq_3.__gsharp_store();
 }());
-__gsharp_array_at(__gsharp_id_1_r, 0, 1715834212u)=([&]() {
-auto&& __gsharp_seq_2 = __gsharp_id_2_outer;
-auto __gsharp_seq_3 = __gsharp_unaligned_copy(__gsharp_seq_2.__gsharp_mb_Inner);
-return __gsharp_seq_3.__gsharp_mb_Twice();
+__gsharp_array_at(__gsharp_id_1_r, 0, 1927953252u)=([&]() {
+auto&& __gsharp_seq_4 = __gsharp_id_2_outer;
+auto __gsharp_seq_5 = __gsharp_unaligned_copy(__gsharp_seq_4.__gsharp_mb_Inner);
+return __gsharp_seq_5.__gsharp_mb_Twice();
 }());
-__gsharp_array_at(__gsharp_id_0_d, 0, 204716580u)=__gsharp_id_2_outer;
+__gsharp_array_at(__gsharp_id_0_d, 0, 517906076u)=__gsharp_id_2_outer;
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_LocalReceiverKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__LocalReceiverKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -3376,9 +3480,9 @@ unsigned char __gsharp_mb_A;
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_Inner;
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
-auto&& __gsharp_seq_2 = (*this);
-auto __gsharp_seq_3 = __gsharp_unaligned_copy(__gsharp_seq_2.__gsharp_mb_Inner);
-return __gsharp_seq_3.__gsharp_mb_Twice();
+auto&& __gsharp_seq_4 = (*this);
+auto __gsharp_seq_5 = __gsharp_unaligned_copy(__gsharp_seq_4.__gsharp_mb_Inner);
+return __gsharp_seq_5.__gsharp_mb_Twice();
 }());
 }
 }
@@ -3391,16 +3495,18 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__ReferenceReceiverKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter> __gsharp_id_0_d, GSharpArray<int> __gsharp_id_1_r, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__BumpThroughRef(&__gsharp_array_at(__gsharp_id_0_d, 0, 634156669u));
-__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter* __gsharp_id_2_outer = &__gsharp_array_at(__gsharp_id_0_d, 0, 946032688u);
+__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__BumpThroughRef(&__gsharp_array_at(__gsharp_id_0_d, 0, 1867021251u));
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter* __gsharp_id_2_outer = &__gsharp_array_at(__gsharp_id_0_d, 0, 573777014u);
 ([&]() {
 auto&& __gsharp_seq_0 = (*__gsharp_id_2_outer);
 auto __gsharp_seq_1 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_1);
-__gsharp_seq_0.__gsharp_mb_Inner = __gsharp_seq_1;
+auto __gsharp_seq_2 = __gsharp_seq_1;
+auto __gsharp_seq_3 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_0.__gsharp_mb_Inner,__gsharp_seq_1,__gsharp_seq_2);
+__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_2);
+__gsharp_seq_3.__gsharp_store();
 }());
-__gsharp_array_at(__gsharp_id_1_r, 0, 2002490744u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__BumpThroughIn(&__gsharp_array_at(__gsharp_id_0_d, 0, 600246681u));
-__gsharp_array_at(__gsharp_id_1_r, 1, 606749192u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__ReadThroughIn(&__gsharp_array_at(__gsharp_id_0_d, 0, 1394926231u));
+__gsharp_array_at(__gsharp_id_1_r, 0, 1420874760u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__BumpThroughIn(&__gsharp_array_at(__gsharp_id_0_d, 0, 1407267915u));
+__gsharp_array_at(__gsharp_id_1_r, 1, 351091460u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__ReadThroughIn(&__gsharp_array_at(__gsharp_id_0_d, 0, 61692173u));
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ReferenceReceiverKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__ReferenceReceiverKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -3645,8 +3751,8 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__OwnMemberKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter> __gsharp_id_0_d, GSharpArray<int> __gsharp_id_1_r, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter__BumpOwn(&__gsharp_array_at(__gsharp_id_0_d, 0, 389232148u));
-__gsharp_array_at(__gsharp_id_1_r, 0, 1420874760u)=__gsharp_array_at(__gsharp_id_0_d, 0, 48172167u).__gsharp_mb_OwnTwice();
+__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter__BumpOwn(&__gsharp_array_at(__gsharp_id_0_d, 0, 2125125940u));
+__gsharp_array_at(__gsharp_id_1_r, 0, 2081616516u)=__gsharp_array_at(__gsharp_id_0_d, 0, 373175281u).__gsharp_mb_OwnTwice();
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_OwnMemberKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__OwnMemberKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -3900,15 +4006,17 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__NestedPackedKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedNested> __gsharp_id_0_d, GSharpArray<int> __gsharp_id_1_r, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 ([&]() {
-auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1942023152u).__gsharp_mb_Middle;
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 471447380u).__gsharp_mb_Middle;
 auto __gsharp_seq_1 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_1);
-__gsharp_seq_0.__gsharp_mb_Inner = __gsharp_seq_1;
+auto __gsharp_seq_2 = __gsharp_seq_1;
+auto __gsharp_seq_3 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_0.__gsharp_mb_Inner,__gsharp_seq_1,__gsharp_seq_2);
+__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_2);
+__gsharp_seq_3.__gsharp_store();
 }());
-__gsharp_array_at(__gsharp_id_1_r, 0, 2125125940u)=([&]() {
-auto&& __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_d, 0, 2088975143u).__gsharp_mb_Middle;
-auto __gsharp_seq_3 = __gsharp_unaligned_copy(__gsharp_seq_2.__gsharp_mb_Inner);
-return __gsharp_seq_3.__gsharp_mb_Twice();
+__gsharp_array_at(__gsharp_id_1_r, 0, 186497348u)=([&]() {
+auto&& __gsharp_seq_4 = __gsharp_array_at(__gsharp_id_0_d, 0, 272075985u).__gsharp_mb_Middle;
+auto __gsharp_seq_5 = __gsharp_unaligned_copy(__gsharp_seq_4.__gsharp_mb_Inner);
+return __gsharp_seq_5.__gsharp_mb_Twice();
 }());
 }
 ";
@@ -4167,16 +4275,18 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__AlignedInsideUnalignedKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedDeep> __gsharp_id_0_d, GSharpArray<int> __gsharp_id_1_r, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 ([&]() {
-auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 2054471864u);
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1663741892u);
 auto __gsharp_seq_1 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Holder.__gsharp_mb_Inner);
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_1);
-__gsharp_seq_0.__gsharp_mb_Holder.__gsharp_mb_Inner = __gsharp_seq_1;
+auto __gsharp_seq_2 = __gsharp_seq_1;
+auto __gsharp_seq_3 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_0.__gsharp_mb_Holder.__gsharp_mb_Inner,__gsharp_seq_1,__gsharp_seq_2);
+__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_2);
+__gsharp_seq_3.__gsharp_store();
 }());
-__gsharp_array_at(__gsharp_id_1_r, 0, 471447380u)=([&]() {
-auto&& __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_d, 0, 1847288091u);
-int __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_0_d, 0, 1612392346u).__gsharp_mb_Holder.__gsharp_mb_K;
-auto __gsharp_seq_4 = __gsharp_unaligned_copy(__gsharp_seq_2.__gsharp_mb_Holder.__gsharp_mb_Inner);
-return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Plus(&__gsharp_seq_4,__gsharp_seq_3);
+__gsharp_array_at(__gsharp_id_1_r, 0, 1199053876u)=([&]() {
+auto&& __gsharp_seq_4 = __gsharp_array_at(__gsharp_id_0_d, 0, 641864987u);
+int __gsharp_seq_5 = __gsharp_array_at(__gsharp_id_0_d, 0, 176738234u).__gsharp_mb_Holder.__gsharp_mb_K;
+auto __gsharp_seq_6 = __gsharp_unaligned_copy(__gsharp_seq_4.__gsharp_mb_Holder.__gsharp_mb_Inner);
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Plus(&__gsharp_seq_6,__gsharp_seq_5);
 }());
 }
 ";
@@ -4428,8 +4538,8 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__PropertyChainKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter> __gsharp_id_0_d, GSharpArray<int> __gsharp_id_1_r, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-__gsharp_array_at(__gsharp_id_1_r, 0, 746306612u)=([&]() {
-auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 553647215u);
+__gsharp_array_at(__gsharp_id_1_r, 0, 1578397552u)=([&]() {
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1090718383u);
 auto __gsharp_seq_1 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
 return __gsharp_seq_1.__gsharp_mb_Pair();
 }()).__gsharp_mb_Sum();
@@ -4662,9 +4772,9 @@ unsigned char __gsharp_mb_A;
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_Inner;
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
-auto&& __gsharp_seq_19 = (*this);
-auto __gsharp_seq_20 = __gsharp_unaligned_copy(__gsharp_seq_19.__gsharp_mb_Inner);
-return __gsharp_seq_20.__gsharp_mb_Twice();
+auto&& __gsharp_seq_33 = (*this);
+auto __gsharp_seq_34 = __gsharp_unaligned_copy(__gsharp_seq_33.__gsharp_mb_Inner);
+return __gsharp_seq_34.__gsharp_mb_Twice();
 }());
 }
 }
@@ -4678,44 +4788,61 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__CompoundPropertyKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter> __gsharp_id_0_d, GSharpArray<int> __gsharp_id_1_r, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 ([&]() {
-auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1004622644u);
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1982700860u);
 auto __gsharp_seq_1 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
-auto __gsharp_seq_2 = __gsharp_seq_1.__gsharp_mb_Scaled();
-auto __gsharp_seq_3 = 3;
-auto __gsharp_seq_4 = (int)__gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
-auto __gsharp_seq_5 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
-__gsharp_seq_5.__gsharp_mb_Scaled(__gsharp_seq_4);
-__gsharp_seq_0.__gsharp_mb_Inner = __gsharp_seq_5;
+auto __gsharp_seq_2 = __gsharp_seq_1;
+auto __gsharp_seq_3 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_0.__gsharp_mb_Inner,__gsharp_seq_1,__gsharp_seq_2);
+auto __gsharp_seq_4 = __gsharp_seq_2.__gsharp_mb_Scaled();
+__gsharp_seq_3.__gsharp_store();
+auto __gsharp_seq_5 = 3;
+auto __gsharp_seq_6 = (int)__gsharp_add_i32(__gsharp_seq_4,__gsharp_seq_5);
+auto __gsharp_seq_7 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_8 = __gsharp_seq_7;
+auto __gsharp_seq_9 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_0.__gsharp_mb_Inner,__gsharp_seq_7,__gsharp_seq_8);
+__gsharp_seq_8.__gsharp_mb_Scaled(__gsharp_seq_6);
+__gsharp_seq_9.__gsharp_store();
 }());
-__gsharp_array_at(__gsharp_id_1_r, 0, 375479248u)=([&]() {
-auto&& __gsharp_seq_6 = __gsharp_array_at(__gsharp_id_0_d, 0, 658205233u);
-auto __gsharp_seq_7 = __gsharp_unaligned_copy(__gsharp_seq_6.__gsharp_mb_Inner);
-auto __gsharp_seq_8 = __gsharp_seq_7.__gsharp_mb_Scaled();
-auto __gsharp_seq_9 = (int)__gsharp_add_i32(__gsharp_seq_8,1);
-auto __gsharp_seq_10 = __gsharp_unaligned_copy(__gsharp_seq_6.__gsharp_mb_Inner);
-__gsharp_seq_10.__gsharp_mb_Scaled(__gsharp_seq_9);
-__gsharp_seq_6.__gsharp_mb_Inner = __gsharp_seq_10;
-return __gsharp_seq_9;
+__gsharp_array_at(__gsharp_id_1_r, 0, 934429156u)=([&]() {
+auto&& __gsharp_seq_10 = __gsharp_array_at(__gsharp_id_0_d, 0, 169031267u);
+auto __gsharp_seq_11 = __gsharp_unaligned_copy(__gsharp_seq_10.__gsharp_mb_Inner);
+auto __gsharp_seq_12 = __gsharp_seq_11;
+auto __gsharp_seq_13 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_10.__gsharp_mb_Inner,__gsharp_seq_11,__gsharp_seq_12);
+auto __gsharp_seq_14 = __gsharp_seq_12.__gsharp_mb_Scaled();
+__gsharp_seq_13.__gsharp_store();
+auto __gsharp_seq_15 = (int)__gsharp_add_i32(__gsharp_seq_14,1);
+auto __gsharp_seq_16 = __gsharp_unaligned_copy(__gsharp_seq_10.__gsharp_mb_Inner);
+auto __gsharp_seq_17 = __gsharp_seq_16;
+auto __gsharp_seq_18 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_10.__gsharp_mb_Inner,__gsharp_seq_16,__gsharp_seq_17);
+__gsharp_seq_17.__gsharp_mb_Scaled(__gsharp_seq_15);
+__gsharp_seq_18.__gsharp_store();
+return __gsharp_seq_15;
 }());
-__gsharp_array_at(__gsharp_id_1_r, 1, 1578397552u)=([&]() {
-auto&& __gsharp_seq_11 = __gsharp_array_at(__gsharp_id_0_d, 0, 1090718383u);
-auto __gsharp_seq_12 = __gsharp_unaligned_copy(__gsharp_seq_11.__gsharp_mb_Inner);
-auto __gsharp_seq_13 = __gsharp_seq_12.__gsharp_mb_Scaled();
-auto __gsharp_seq_14 = (int)__gsharp_add_i32(__gsharp_seq_13,1);
-auto __gsharp_seq_15 = __gsharp_unaligned_copy(__gsharp_seq_11.__gsharp_mb_Inner);
-__gsharp_seq_15.__gsharp_mb_Scaled(__gsharp_seq_14);
-__gsharp_seq_11.__gsharp_mb_Inner = __gsharp_seq_15;
-return __gsharp_seq_13;
+__gsharp_array_at(__gsharp_id_1_r, 1, 752424236u)=([&]() {
+auto&& __gsharp_seq_19 = __gsharp_array_at(__gsharp_id_0_d, 0, 1157294849u);
+auto __gsharp_seq_20 = __gsharp_unaligned_copy(__gsharp_seq_19.__gsharp_mb_Inner);
+auto __gsharp_seq_21 = __gsharp_seq_20;
+auto __gsharp_seq_22 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_19.__gsharp_mb_Inner,__gsharp_seq_20,__gsharp_seq_21);
+auto __gsharp_seq_23 = __gsharp_seq_21.__gsharp_mb_Scaled();
+__gsharp_seq_22.__gsharp_store();
+auto __gsharp_seq_24 = (int)__gsharp_add_i32(__gsharp_seq_23,1);
+auto __gsharp_seq_25 = __gsharp_unaligned_copy(__gsharp_seq_19.__gsharp_mb_Inner);
+auto __gsharp_seq_26 = __gsharp_seq_25;
+auto __gsharp_seq_27 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_19.__gsharp_mb_Inner,__gsharp_seq_25,__gsharp_seq_26);
+__gsharp_seq_26.__gsharp_mb_Scaled(__gsharp_seq_24);
+__gsharp_seq_27.__gsharp_store();
+return __gsharp_seq_23;
 }());
-__gsharp_array_at(__gsharp_id_1_r, 2, 1251491652u)=([&]() {
-auto&& __gsharp_seq_16 = __gsharp_array_at(__gsharp_id_0_d, 0, 1139039489u);
-int __gsharp_seq_17 = 60;
-auto __gsharp_seq_18 = __gsharp_unaligned_copy(__gsharp_seq_16.__gsharp_mb_Inner);
-__gsharp_seq_18.__gsharp_mb_Scaled(__gsharp_seq_17);
-__gsharp_seq_16.__gsharp_mb_Inner = __gsharp_seq_18;
-return __gsharp_seq_17;
+__gsharp_array_at(__gsharp_id_1_r, 2, 1703308644u)=([&]() {
+auto&& __gsharp_seq_28 = __gsharp_array_at(__gsharp_id_0_d, 0, 1201752527u);
+int __gsharp_seq_29 = 60;
+auto __gsharp_seq_30 = __gsharp_unaligned_copy(__gsharp_seq_28.__gsharp_mb_Inner);
+auto __gsharp_seq_31 = __gsharp_seq_30;
+auto __gsharp_seq_32 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_28.__gsharp_mb_Inner,__gsharp_seq_30,__gsharp_seq_31);
+__gsharp_seq_31.__gsharp_mb_Scaled(__gsharp_seq_29);
+__gsharp_seq_32.__gsharp_store();
+return __gsharp_seq_29;
 }());
-__gsharp_array_at(__gsharp_id_1_r, 3, 1282734532u)=__gsharp_array_at(__gsharp_id_0_d, 0, 85999687u).__gsharp_mb_Inner.__gsharp_mb_X;
+__gsharp_array_at(__gsharp_id_1_r, 3, 1117687908u)=__gsharp_array_at(__gsharp_id_0_d, 0, 1484801385u).__gsharp_mb_Inner.__gsharp_mb_X;
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_CompoundPropertyKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__CompoundPropertyKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -4945,9 +5072,9 @@ unsigned char __gsharp_mb_A;
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_Inner;
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
-auto&& __gsharp_seq_2 = (*this);
-auto __gsharp_seq_3 = __gsharp_unaligned_copy(__gsharp_seq_2.__gsharp_mb_Inner);
-return __gsharp_seq_3.__gsharp_mb_Twice();
+auto&& __gsharp_seq_4 = (*this);
+auto __gsharp_seq_5 = __gsharp_unaligned_copy(__gsharp_seq_4.__gsharp_mb_Inner);
+return __gsharp_seq_5.__gsharp_mb_Twice();
 }());
 }
 }
@@ -4964,13 +5091,15 @@ int __gsharp_id_2_x;
 ([&]() {
 auto __gsharp_tuple_0 = 30;
 auto __gsharp_tuple_1 = 1;
-auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1131845143u);
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1745702385u);
 auto __gsharp_seq_1 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
-__gsharp_seq_1.__gsharp_mb_Scaled(__gsharp_tuple_0);
-__gsharp_seq_0.__gsharp_mb_Inner = __gsharp_seq_1;
+auto __gsharp_seq_2 = __gsharp_seq_1;
+auto __gsharp_seq_3 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_0.__gsharp_mb_Inner,__gsharp_seq_1,__gsharp_seq_2);
+__gsharp_seq_2.__gsharp_mb_Scaled(__gsharp_tuple_0);
+__gsharp_seq_3.__gsharp_store();
 __gsharp_id_2_x = __gsharp_tuple_1;
 }());
-__gsharp_array_at(__gsharp_id_1_r, 0, 1117687908u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_d, 0, 1484801385u).__gsharp_mb_Inner.__gsharp_mb_X,__gsharp_id_2_x);
+__gsharp_array_at(__gsharp_id_1_r, 0, 1345687892u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_d, 0, 654544683u).__gsharp_mb_Inner.__gsharp_mb_X,__gsharp_id_2_x);
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_DeconstructionSetterKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__DeconstructionSetterKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -5200,9 +5329,9 @@ unsigned char __gsharp_mb_A;
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_Inner;
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
-auto&& __gsharp_seq_4 = (*this);
-auto __gsharp_seq_5 = __gsharp_unaligned_copy(__gsharp_seq_4.__gsharp_mb_Inner);
-return __gsharp_seq_5.__gsharp_mb_Twice();
+auto&& __gsharp_seq_6 = (*this);
+auto __gsharp_seq_7 = __gsharp_unaligned_copy(__gsharp_seq_6.__gsharp_mb_Inner);
+return __gsharp_seq_7.__gsharp_mb_Twice();
 }());
 }
 }
@@ -5216,15 +5345,17 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__ExtensionReceiverKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter> __gsharp_id_0_d, GSharpArray<int> __gsharp_id_1_r, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 ([&]() {
-auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 805644520u);
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 722619480u);
 auto __gsharp_seq_1 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInnerExtensions__BumpByRef(&__gsharp_seq_1);
-__gsharp_seq_0.__gsharp_mb_Inner = __gsharp_seq_1;
+auto __gsharp_seq_2 = __gsharp_seq_1;
+auto __gsharp_seq_3 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_0.__gsharp_mb_Inner,__gsharp_seq_1,__gsharp_seq_2);
+__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInnerExtensions__BumpByRef(&__gsharp_seq_2);
+__gsharp_seq_3.__gsharp_store();
 }());
-__gsharp_array_at(__gsharp_id_1_r, 0, 628370960u)=([&]() {
-auto&& __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_d, 0, 85997445u);
-auto __gsharp_seq_3 = __gsharp_unaligned_copy(__gsharp_seq_2.__gsharp_mb_Inner);
-return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInnerExtensions__ReadByIn(&__gsharp_seq_3);
+__gsharp_array_at(__gsharp_id_1_r, 0, 1790665680u)=([&]() {
+auto&& __gsharp_seq_4 = __gsharp_array_at(__gsharp_id_0_d, 0, 1006737589u);
+auto __gsharp_seq_5 = __gsharp_unaligned_copy(__gsharp_seq_4.__gsharp_mb_Inner);
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInnerExtensions__ReadByIn(&__gsharp_seq_5);
 }());
 }
 ";
@@ -5455,9 +5586,9 @@ unsigned char __gsharp_mb_A;
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_Inner;
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
-auto&& __gsharp_seq_3 = (*this);
-auto __gsharp_seq_4 = __gsharp_unaligned_copy(__gsharp_seq_3.__gsharp_mb_Inner);
-return __gsharp_seq_4.__gsharp_mb_Twice();
+auto&& __gsharp_seq_5 = (*this);
+auto __gsharp_seq_6 = __gsharp_unaligned_copy(__gsharp_seq_5.__gsharp_mb_Inner);
+return __gsharp_seq_6.__gsharp_mb_Twice();
 }());
 }
 }
@@ -5470,14 +5601,16 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__MutatingGetterKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter> __gsharp_id_0_d, GSharpArray<int> __gsharp_id_1_r, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-__gsharp_array_at(__gsharp_id_1_r, 0, 1434618836u)=([&]() {
-auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1841012657u);
+__gsharp_array_at(__gsharp_id_1_r, 0, 1436244816u)=([&]() {
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1730693139u);
 auto __gsharp_seq_1 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
-auto __gsharp_seq_2 = __gsharp_seq_1.__gsharp_mb_Counted();
-__gsharp_seq_0.__gsharp_mb_Inner = __gsharp_seq_1;
-return __gsharp_seq_2;
+auto __gsharp_seq_2 = __gsharp_seq_1;
+auto __gsharp_seq_3 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_0.__gsharp_mb_Inner,__gsharp_seq_1,__gsharp_seq_2);
+auto __gsharp_seq_4 = __gsharp_seq_2.__gsharp_mb_Counted();
+__gsharp_seq_3.__gsharp_store();
+return __gsharp_seq_4;
 }());
-__gsharp_array_at(__gsharp_id_1_r, 1, 722619480u)=__gsharp_array_at(__gsharp_id_0_d, 0, 793012715u).__gsharp_mb_Inner.__gsharp_mb_Y;
+__gsharp_array_at(__gsharp_id_1_r, 1, 680480668u)=__gsharp_array_at(__gsharp_id_0_d, 0, 2087095873u).__gsharp_mb_Inner.__gsharp_mb_Y;
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_MutatingGetterKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__MutatingGetterKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -5756,18 +5889,18 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__ReadOnlyMemberKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedFrozenHolder> __gsharp_id_0_h, GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter> __gsharp_id_1_d, GSharpArray<int> __gsharp_id_2_r, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-__gsharp_array_at(__gsharp_id_2_r, 0, 683973780u)=__gsharp_add_i32(([&]() {
-auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_h, 0, 1979015537u);
+__gsharp_array_at(__gsharp_id_2_r, 0, 1947901372u)=__gsharp_add_i32(([&]() {
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_h, 0, 1738937447u);
 int __gsharp_seq_1 = 1;
 auto __gsharp_seq_2 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Frozen);
 return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedFrozen__Plus(&__gsharp_seq_2,__gsharp_seq_1);
 }()),([&]() {
-auto&& __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_0_h, 0, 1051039321u);
+auto&& __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_0_h, 0, 610943347u);
 auto __gsharp_seq_4 = __gsharp_unaligned_copy(__gsharp_seq_3.__gsharp_mb_Frozen);
 return __gsharp_seq_4.__gsharp_mb_Twice();
 }()));
-__gsharp_array_at(__gsharp_id_2_r, 1, 1436244816u)=([&]() {
-auto&& __gsharp_seq_5 = __gsharp_array_at(__gsharp_id_1_d, 0, 1730693139u);
+__gsharp_array_at(__gsharp_id_2_r, 1, 68272120u)=([&]() {
+auto&& __gsharp_seq_5 = __gsharp_array_at(__gsharp_id_1_d, 0, 1749881749u);
 auto __gsharp_seq_6 = __gsharp_unaligned_copy(__gsharp_seq_5.__gsharp_mb_Inner);
 return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__ReadSum(&__gsharp_seq_6);
 }());
@@ -6067,16 +6200,18 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__PackTwoKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPackTwo> __gsharp_id_0_d, GSharpArray<int> __gsharp_id_1_r, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 ([&]() {
-auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 402877604u);
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1792693572u);
 auto __gsharp_seq_1 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_1);
-__gsharp_seq_0.__gsharp_mb_Inner = __gsharp_seq_1;
+auto __gsharp_seq_2 = __gsharp_seq_1;
+auto __gsharp_seq_3 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_0.__gsharp_mb_Inner,__gsharp_seq_1,__gsharp_seq_2);
+__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_2);
+__gsharp_seq_3.__gsharp_store();
 }());
-__gsharp_array_at(__gsharp_id_1_r, 0, 1947901372u)=([&]() {
-auto&& __gsharp_seq_2 = __gsharp_array_at(__gsharp_id_0_d, 0, 1738937447u);
-int __gsharp_seq_3 = 0;
-auto __gsharp_seq_4 = __gsharp_unaligned_copy(__gsharp_seq_2.__gsharp_mb_Inner);
-return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Plus(&__gsharp_seq_4,__gsharp_seq_3);
+__gsharp_array_at(__gsharp_id_1_r, 0, 2091915756u)=([&]() {
+auto&& __gsharp_seq_4 = __gsharp_array_at(__gsharp_id_0_d, 0, 1046135201u);
+int __gsharp_seq_5 = 0;
+auto __gsharp_seq_6 = __gsharp_unaligned_copy(__gsharp_seq_4.__gsharp_mb_Inner);
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Plus(&__gsharp_seq_6,__gsharp_seq_5);
 }());
 }
 ";
@@ -6315,8 +6450,8 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Aligne
 #pragma pack(pop)
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__AlignedControlKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__AlignedInPacked> __gsharp_id_0_d, GSharpArray<int> __gsharp_id_1_r, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_array_at(__gsharp_id_0_d, 0, 158088672u).__gsharp_mb_Inner);
-__gsharp_array_at(__gsharp_id_1_r, 0, 1792693572u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Plus(&__gsharp_array_at(__gsharp_id_0_d, 0, 2123183857u).__gsharp_mb_Inner,0);
+__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_array_at(__gsharp_id_0_d, 0, 333114572u).__gsharp_mb_Inner);
+__gsharp_array_at(__gsharp_id_1_r, 0, 811968540u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Plus(&__gsharp_array_at(__gsharp_id_0_d, 0, 870409991u).__gsharp_mb_Inner,0);
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_AlignedControlKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__AlignedControlKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -6546,9 +6681,9 @@ unsigned char __gsharp_mb_A;
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_Inner;
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
-auto&& __gsharp_seq_7 = (*this);
-auto __gsharp_seq_8 = __gsharp_unaligned_copy(__gsharp_seq_7.__gsharp_mb_Inner);
-return __gsharp_seq_8.__gsharp_mb_Twice();
+auto&& __gsharp_seq_11 = (*this);
+auto __gsharp_seq_12 = __gsharp_unaligned_copy(__gsharp_seq_11.__gsharp_mb_Inner);
+return __gsharp_seq_12.__gsharp_mb_Twice();
 }());
 }
 }
@@ -6561,24 +6696,28 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__SeparateMemoryArgumentKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter> __gsharp_id_0_d, GSharpArray<int> __gsharp_id_1_r, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-auto __gsharp_id_2_other = __gsharp_array_at(__gsharp_id_0_d, 1, 358191087u).__gsharp_mb_Inner;
+auto __gsharp_id_2_other = __gsharp_array_at(__gsharp_id_0_d, 1, 280035493u).__gsharp_mb_Inner;
 ([&]() {
-auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 811968540u);
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 636518320u);
 auto&& __gsharp_seq_1 = __gsharp_id_2_other;
 auto __gsharp_seq_2 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
-__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Absorb(&__gsharp_seq_2,&__gsharp_seq_1);
-__gsharp_seq_0.__gsharp_mb_Inner = __gsharp_seq_2;
+auto __gsharp_seq_3 = __gsharp_seq_2;
+auto __gsharp_seq_4 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_0.__gsharp_mb_Inner,__gsharp_seq_2,__gsharp_seq_3);
+__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Absorb(&__gsharp_seq_3,&__gsharp_seq_1);
+__gsharp_seq_4.__gsharp_store();
 }());
-auto __gsharp_id_3_outer = __gsharp_array_at(__gsharp_id_0_d, 0, 1055054165u);
-__gsharp_array_at(__gsharp_id_1_r, 0, 121490872u)=([&]() {
-auto&& __gsharp_seq_3 = __gsharp_id_3_outer;
-GSharpArray<int> __gsharp_seq_4 = __gsharp_id_1_r;
-auto __gsharp_seq_5 = __gsharp_unaligned_copy(__gsharp_seq_3.__gsharp_mb_Inner);
-auto __gsharp_seq_6 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__AddFirst(&__gsharp_seq_5,__gsharp_seq_4);
-__gsharp_seq_3.__gsharp_mb_Inner = __gsharp_seq_5;
-return __gsharp_seq_6;
+auto __gsharp_id_3_outer = __gsharp_array_at(__gsharp_id_0_d, 0, 823913093u);
+__gsharp_array_at(__gsharp_id_1_r, 0, 667253272u)=([&]() {
+auto&& __gsharp_seq_5 = __gsharp_id_3_outer;
+GSharpArray<int> __gsharp_seq_6 = __gsharp_id_1_r;
+auto __gsharp_seq_7 = __gsharp_unaligned_copy(__gsharp_seq_5.__gsharp_mb_Inner);
+auto __gsharp_seq_8 = __gsharp_seq_7;
+auto __gsharp_seq_9 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_5.__gsharp_mb_Inner,__gsharp_seq_7,__gsharp_seq_8);
+auto __gsharp_seq_10 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__AddFirst(&__gsharp_seq_8,__gsharp_seq_6);
+__gsharp_seq_9.__gsharp_store();
+return __gsharp_seq_10;
 }());
-__gsharp_array_at(__gsharp_id_0_d, 0, 333042428u)=__gsharp_id_3_outer;
+__gsharp_array_at(__gsharp_id_0_d, 0, 1327518996u)=__gsharp_id_3_outer;
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_SeparateMemoryArgumentKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__SeparateMemoryArgumentKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -6752,6 +6891,344 @@ finally
 }
 }
 #pragma warning restore CS8500
+public const string ThrowAfterChangeKernel_Source = @"#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair__
+#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair__
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair
+{
+int __gsharp_mb_A;
+int __gsharp_mb_B;
+__device__ inline int __gsharp_mb_Sum() const {
+return __gsharp_add_i32(__gsharp_mb_A,__gsharp_mb_B);
+}
+}
+;
+static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair)==8,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedPair: size"");
+static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair)==4,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedPair: alignment"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair,__gsharp_mb_A)==0,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedPair.A: offset"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair,__gsharp_mb_B)==4,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedPair.B: offset"");
+#endif
+#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__
+#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner
+{
+int __gsharp_mb_X;
+int __gsharp_mb_Y;
+__device__ inline int __gsharp_mb_Twice() const {
+return __gsharp_mul_i32(__gsharp_mb_X,2);
+}
+__device__ inline int __gsharp_mb_Scaled() const {
+return __gsharp_mul_i32(__gsharp_mb_X,3);
+}
+__device__ inline void __gsharp_mb_Scaled(int __gsharp_id_value) {
+__gsharp_mb_X=__gsharp_id_value/3;
+}
+__device__ inline int __gsharp_mb_Counted() {
+__gsharp_mb_Y=__gsharp_add_i32(__gsharp_mb_Y,1);
+return __gsharp_mb_X;
+}
+__device__ inline __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair __gsharp_mb_Pair() const {
+return ([&]() {
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_A = __gsharp_mb_X; __gsharp_tmp.__gsharp_mb_B = __gsharp_mb_Y; return __gsharp_tmp; }
+());
+}
+}
+;
+static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner)==8,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner: size"");
+static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner)==4,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner: alignment"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner,__gsharp_mb_X)==0,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner.X: offset"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner,__gsharp_mb_Y)==4,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner.Y: offset"");
+#endif
+#pragma pack(push, 1)
+#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter__
+#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter__
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter
+{
+unsigned char __gsharp_mb_A;
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_Inner;
+__device__ inline int __gsharp_mb_OwnTwice() const {
+return ([&]() {
+auto&& __gsharp_seq_6 = (*this);
+auto __gsharp_seq_7 = __gsharp_unaligned_copy(__gsharp_seq_6.__gsharp_mb_Inner);
+return __gsharp_seq_7.__gsharp_mb_Twice();
+}());
+}
+}
+;
+static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter)==9,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedOuter: size"");
+static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter)==1,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedOuter: alignment"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter,__gsharp_mb_A)==0,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedOuter.A: offset"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter,__gsharp_mb_Inner)==1,""Kassyi.GSharp.Tests.Shared.Layout.UnalignedOuter.Inner: offset"");
+#endif
+#pragma pack(pop)
+#pragma pack(push, 4)
+#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__AlignedInPacked__
+#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__AlignedInPacked__
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__AlignedInPacked
+{
+unsigned char __gsharp_mb_A;
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_Inner;
+}
+;
+static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__AlignedInPacked)==12,""Kassyi.GSharp.Tests.Shared.Layout.AlignedInPacked: size"");
+static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__AlignedInPacked)==4,""Kassyi.GSharp.Tests.Shared.Layout.AlignedInPacked: alignment"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__AlignedInPacked,__gsharp_mb_A)==0,""Kassyi.GSharp.Tests.Shared.Layout.AlignedInPacked.A: offset"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__AlignedInPacked,__gsharp_mb_Inner)==4,""Kassyi.GSharp.Tests.Shared.Layout.AlignedInPacked.Inner: offset"");
+#endif
+#pragma pack(pop)
+extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__ThrowAfterChangeKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter> __gsharp_id_0_d, GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__AlignedInPacked> __gsharp_id_1_a, GSharpArray<int> __gsharp_id_2_r, int __gsharp_id_3_k, unsigned int __gsharp_epoch){
+__gsharp_launch_epoch = __gsharp_epoch;
+int __gsharp_id_4_tid = (int)threadIdx.x;
+if(__gsharp_id_4_tid==0)
+{
+__gsharp_array_at(__gsharp_id_2_r, 0, 554187295u)=([&]() {
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 2136440609u);
+int __gsharp_seq_1 = __gsharp_id_3_k;
+auto __gsharp_seq_2 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_3 = __gsharp_seq_2;
+auto __gsharp_seq_4 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_0.__gsharp_mb_Inner,__gsharp_seq_2,__gsharp_seq_3);
+auto __gsharp_seq_5 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__BumpThenDivide(&__gsharp_seq_3,__gsharp_seq_1);
+__gsharp_seq_4.__gsharp_store();
+return __gsharp_seq_5;
+}());
+}
+else
+{
+if(__gsharp_id_4_tid==1)
+{
+__gsharp_array_at(__gsharp_id_2_r, 1, 809337391u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__BumpThenDivide(&__gsharp_array_at(__gsharp_id_1_a, 0, 251175409u).__gsharp_mb_Inner,__gsharp_id_3_k);
+}
+}
+}
+";
+private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ThrowAfterChangeKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__ThrowAfterChangeKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+private static bool __gsharp_layout_checked_ThrowAfterChangeKernel;
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerThrowAfterChangeKernel() => global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverKernels.__gsharp_hfunc_ThrowAfterChangeKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverKernels.__gsharp_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchThrowAfterChangeKernel(global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedOuter[] d, global::Kassyi.GSharp.Tests.Shared.Layout.AlignedInPacked[] a, global::System.Int32[] r, global::System.Int32 k, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+if (!__gsharp_layout_checked_ThrowAfterChangeKernel)
+{
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedOuter>() != 9) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.GSharp.Tests.Shared.Layout.UnalignedOuter", 9, global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedOuter>());
+{
+global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedOuter __gsharp_layout_probe = default;
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedOuter, byte>(ref __gsharp_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Byte, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __gsharp_layout_probe.A))) != 0) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.GSharp.Tests.Shared.Layout.UnalignedOuter", "A", 0, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedOuter, byte>(ref __gsharp_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Byte, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __gsharp_layout_probe.A))));
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedOuter, byte>(ref __gsharp_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __gsharp_layout_probe.Inner))) != 1) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.GSharp.Tests.Shared.Layout.UnalignedOuter", "Inner", 1, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedOuter, byte>(ref __gsharp_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __gsharp_layout_probe.Inner))));
+}
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner>() != 8) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner", 8, global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner>());
+{
+global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner __gsharp_layout_probe = default;
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner, byte>(ref __gsharp_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __gsharp_layout_probe.X))) != 0) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner", "X", 0, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner, byte>(ref __gsharp_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __gsharp_layout_probe.X))));
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner, byte>(ref __gsharp_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __gsharp_layout_probe.Y))) != 4) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner", "Y", 4, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner, byte>(ref __gsharp_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __gsharp_layout_probe.Y))));
+}
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Layout.AlignedInPacked>() != 12) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.GSharp.Tests.Shared.Layout.AlignedInPacked", 12, global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Layout.AlignedInPacked>());
+{
+global::Kassyi.GSharp.Tests.Shared.Layout.AlignedInPacked __gsharp_layout_probe = default;
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Layout.AlignedInPacked, byte>(ref __gsharp_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Byte, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __gsharp_layout_probe.A))) != 0) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.GSharp.Tests.Shared.Layout.AlignedInPacked", "A", 0, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Layout.AlignedInPacked, byte>(ref __gsharp_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Byte, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __gsharp_layout_probe.A))));
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Layout.AlignedInPacked, byte>(ref __gsharp_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __gsharp_layout_probe.Inner))) != 4) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.GSharp.Tests.Shared.Layout.AlignedInPacked", "Inner", 4, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Layout.AlignedInPacked, byte>(ref __gsharp_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedInner, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __gsharp_layout_probe.Inner))));
+}
+__gsharp_layout_checked_ThrowAfterChangeKernel = true;
+}
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "UnalignedReceiverKernels.ThrowAfterChangeKernel");
+if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "UnalignedReceiverKernels.ThrowAfterChangeKernel");
+global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedOuter[] __gsharp_csharp_arg_0 = d;
+global::Kassyi.GSharp.Tests.Shared.Layout.AlignedInPacked[] __gsharp_csharp_arg_1 = a;
+global::System.Int32[] __gsharp_csharp_arg_2 = r;
+global::System.Int32 __gsharp_csharp_arg_3 = k;
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverKernels.ThrowAfterChangeKernel(__gsharp_csharp_arg_0, __gsharp_csharp_arg_1, __gsharp_csharp_arg_2, __gsharp_csharp_arg_3));
+return;
+}
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverKernels.__gsharp_hfunc_ThrowAfterChangeKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverKernels.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UnalignedReceiverKernels.ThrowAfterChangeKernel");
+global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
+global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
+global::System.IntPtr __gsharp_d_2 = global::System.IntPtr.Zero;
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[5];
+// Marshal array: d
+int __gsharp_size_0 = checked((d?.Length ?? 0) * sizeof(global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedOuter));
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(d) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_0 + 1))[0] = (d?.Length ?? 0);
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+if (__gsharp_size_0 > 0)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+fixed (global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedOuter* __gsharp_p_0 = d)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_0, (global::System.IntPtr)__gsharp_p_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__gsharp_proxy_0[0] = __gsharp_d_0;
+}
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+// Marshal array: a
+int __gsharp_size_1 = checked((a?.Length ?? 0) * sizeof(global::Kassyi.GSharp.Tests.Shared.Layout.AlignedInPacked));
+global::System.IntPtr* __gsharp_proxy_1 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_1[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(a) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_1 + 1))[0] = (a?.Length ?? 0);
+((int*)(__gsharp_proxy_1 + 1))[1] = 0;
+if (__gsharp_size_1 > 0)
+{
+if (global::System.Object.ReferenceEquals(a, d))
+{
+__gsharp_d_1 = __gsharp_d_0;
+}
+else
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+fixed (global::Kassyi.GSharp.Tests.Shared.Layout.AlignedInPacked* __gsharp_p_1 = a)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_1, (global::System.IntPtr)__gsharp_p_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__gsharp_proxy_1[0] = __gsharp_d_1;
+}
+__gsharp_kernel_params[1] = __gsharp_proxy_1;
+// Marshal array: r
+int __gsharp_size_2 = checked((r?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __gsharp_proxy_2 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_2[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(r) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_2 + 1))[0] = (r?.Length ?? 0);
+((int*)(__gsharp_proxy_2 + 1))[1] = 0;
+if (__gsharp_size_2 > 0)
+{
+if (global::System.Object.ReferenceEquals(r, d))
+{
+__gsharp_d_2 = __gsharp_d_0;
+}
+else if (global::System.Object.ReferenceEquals(r, a))
+{
+__gsharp_d_2 = __gsharp_d_1;
+}
+else
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_2, (global::System.IntPtr)__gsharp_size_2, hStream));
+fixed (global::System.Int32* __gsharp_p_2 = r)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_2, (global::System.IntPtr)__gsharp_p_2, (global::System.IntPtr)__gsharp_size_2, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__gsharp_proxy_2[0] = __gsharp_d_2;
+}
+__gsharp_kernel_params[2] = __gsharp_proxy_2;
+// Marshal scalar: k
+__gsharp_kernel_params[3] = &k;
+__gsharp_kernel_params[4] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: d
+if (__gsharp_size_0 > 0 && __gsharp_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedOuter* __gsharp_p_0 = d)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_0, __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+// Copy back array: a
+if (__gsharp_size_1 > 0 && __gsharp_d_1 != global::System.IntPtr.Zero && !global::System.Object.ReferenceEquals(a, d))
+{
+fixed (global::Kassyi.GSharp.Tests.Shared.Layout.AlignedInPacked* __gsharp_p_1 = a)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_1, __gsharp_d_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+// Copy back array: r
+if (__gsharp_size_2 > 0 && __gsharp_d_2 != global::System.IntPtr.Zero && !global::System.Object.ReferenceEquals(r, d) && !global::System.Object.ReferenceEquals(r, a))
+{
+fixed (global::System.Int32* __gsharp_p_2 = r)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_2, __gsharp_d_2, (global::System.IntPtr)__gsharp_size_2, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+}
+finally
+{
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__gsharp_epoch);
+if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_0, hStream);
+if (__gsharp_d_1 != global::System.IntPtr.Zero && __gsharp_d_1 != __gsharp_d_0) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_1, hStream);
+if (__gsharp_d_2 != global::System.IntPtr.Zero && __gsharp_d_2 != __gsharp_d_0 && __gsharp_d_2 != __gsharp_d_1) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_2, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchThrowAfterChangeKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy d, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy a, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy r, global::System.Int32 k, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(d, "d");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(a, "a");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(r, "r");
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "UnalignedReceiverKernels.ThrowAfterChangeKernel");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UnalignedReceiverKernels.ThrowAfterChangeKernel", "LaunchThrowAfterChangeKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchThrowAfterChangeKernel");
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverKernels.__gsharp_hfunc_ThrowAfterChangeKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverKernels.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UnalignedReceiverKernels.ThrowAfterChangeKernel");
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[5];
+// Marshal device array: d
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = d.Data;
+((int*)(__gsharp_proxy_0 + 1))[0] = d.Length;
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+// Marshal device array: a
+global::System.IntPtr* __gsharp_proxy_1 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_1[0] = a.Data;
+((int*)(__gsharp_proxy_1 + 1))[0] = a.Length;
+((int*)(__gsharp_proxy_1 + 1))[1] = 0;
+__gsharp_kernel_params[1] = __gsharp_proxy_1;
+// Marshal device array: r
+global::System.IntPtr* __gsharp_proxy_2 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_2[0] = r.Data;
+((int*)(__gsharp_proxy_2 + 1))[0] = r.Length;
+((int*)(__gsharp_proxy_2 + 1))[1] = 0;
+__gsharp_kernel_params[2] = __gsharp_proxy_2;
+// Marshal scalar: k
+__gsharp_kernel_params[3] = &k;
+__gsharp_kernel_params[4] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
 public const string MayAliasArgumentKernel_Source = @"#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair__
 #define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair__
 struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPair
@@ -6823,7 +7300,7 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__MayAliasArgumentKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter> __gsharp_id_0_d, GSharpArray<int> __gsharp_id_1_r, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-__gsharp_array_at(__gsharp_id_1_r, 0, 1327518996u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__BumpAndReadThrough(&__gsharp_array_at(__gsharp_id_0_d, 0, 1484340161u).__gsharp_mb_Inner,__gsharp_id_0_d);
+__gsharp_array_at(__gsharp_id_1_r, 0, 287381956u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__BumpAndReadThrough(&__gsharp_array_at(__gsharp_id_0_d, 0, 304897935u).__gsharp_mb_Inner,__gsharp_id_0_d);
 }
 ";
 private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_MayAliasArgumentKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__MayAliasArgumentKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
