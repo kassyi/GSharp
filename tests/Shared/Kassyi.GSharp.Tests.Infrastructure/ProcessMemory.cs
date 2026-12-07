@@ -65,6 +65,31 @@ public static class ProcessMemory
     }
 
     /// <summary>
+    /// Reads the memory the process holds now, in the unit of <see cref="ReadBytes"/>: the current commit charge
+    /// (<c>PagefileUsage</c>) on Windows, which falls when memory is freed, whereas the peak does not.
+    /// </summary>
+    /// <returns>The memory in bytes.</returns>
+    /// <remarks>
+    /// The watchdog decides from this value when a garbage collection is worth its cost: collecting only helps while
+    /// the process still holds the garbage. Linux and the other systems have no separate peak counter, so this is
+    /// <see cref="ReadBytes"/>.
+    /// </remarks>
+    /// <exception cref="IOException"><c>/proc/self/status</c> could not be read (Linux).</exception>
+    public static long ReadCurrentBytes()
+    {
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        {
+            var counters = new ProcessMemoryCounters { Cb = (uint)Marshal.SizeOf<ProcessMemoryCounters>() };
+            if (GetProcessMemoryInfo(GetCurrentProcess(), ref counters, counters.Cb))
+            {
+                return (long)counters.PagefileUsage.ToUInt64();
+            }
+        }
+
+        return ReadBytes();
+    }
+
+    /// <summary>
     /// Reads the physical memory of the machine that is free for new allocations.
     /// </summary>
     /// <returns>The available physical memory in bytes: <c>ullAvailPhys</c> of <c>GlobalMemoryStatusEx</c> on Windows,

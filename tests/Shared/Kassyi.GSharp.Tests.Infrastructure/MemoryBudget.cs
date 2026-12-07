@@ -1,5 +1,6 @@
 #nullable enable
 using System.Globalization;
+using System.Runtime;
 
 namespace Kassyi.GSharp.Tests.Infrastructure;
 
@@ -85,7 +86,9 @@ public static class MemoryBudget
                 ProcessMemory.ReadBytes,
                 ProcessMemory.ReadGcHeapBytes,
                 () => MemoryDump.Collect(assemblyName, "breach"),
-                MemoryDump.Timeout + TimeSpan.FromSeconds(10)
+                MemoryDump.Timeout + TimeSpan.FromSeconds(10),
+                ProcessMemory.ReadCurrentBytes,
+                CollectGarbage
             );
             if (error is not null)
             {
@@ -205,6 +208,16 @@ public static class MemoryBudget
         return default;
     }
 
+    /// <summary>
+    /// Collects every generation of the managed heap, blocking, and compacts the large object heap once: tests leave
+    /// large strings and syntax trees behind that the background collections free late, and the budget counts them.
+    /// </summary>
+    private static void CollectGarbage()
+    {
+        GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
+        GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
+    }
+
     private static void SampleLoop(MemoryWatchdog watchdog)
     {
         try
@@ -212,6 +225,7 @@ public static class MemoryBudget
             while (true)
             {
                 watchdog.Sample();
+                watchdog.CollectGarbageIfNeeded();
                 Thread.Sleep(SampleIntervalMilliseconds);
             }
         }
