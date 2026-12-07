@@ -34,6 +34,35 @@ template <class T> __device__ __host__ inline T __gsharp_unaligned_copy(const T&
     memcpy(&copy, &source, sizeof(T));
     return copy;
 }
+// Stores back the bytes of value that differ from snapshot (the copy as it was taken) into target: the bytes the call
+// changed, and no other. C# writes only the fields a call assigns, so a field that another thread writes meanwhile is
+// left to it. The store runs at the latest when the guard is destroyed, so a failed check that throws on a CPU path
+// (__gsharp_step_abort) still leaves the changes made before it, as C# does.
+template <class T> struct __gsharp_unaligned_store_guard {
+    unsigned char* target;
+    const T* snapshot;
+    const T* value;
+    __device__ __host__ inline void __gsharp_store() {
+        if (target == nullptr) {
+            return;
+        }
+        const unsigned char* before = reinterpret_cast<const unsigned char*>(snapshot);
+        const unsigned char* after = reinterpret_cast<const unsigned char*>(value);
+        for (unsigned int i = 0; i < sizeof(T); ++i) {
+            if (after[i] != before[i]) {
+                target[i] = after[i];
+            }
+        }
+        target = nullptr;
+    }
+    __device__ __host__ inline ~__gsharp_unaligned_store_guard() { __gsharp_store(); }
+};
+
+template <class T>
+__device__ __host__ inline __gsharp_unaligned_store_guard<T> __gsharp_unaligned_store_back(void* target, const T& snapshot,
+    const T& value) {
+    return __gsharp_unaligned_store_guard<T>{static_cast<unsigned char*>(target), &snapshot, &value};
+}
 
 // T as a single name, so that __gsharp_type<unsigned char>() and __gsharp_type<int*>() are valid functional casts
 template <class T> using __gsharp_type = T;

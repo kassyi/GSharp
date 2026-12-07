@@ -225,8 +225,8 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
         }
     }
 
-    // ([&]() { auto&& <s> = <aligned struct>; <argument temporaries> auto <c> = __gsharp_unaligned_copy(<s>.<receiver>);
-    // [auto <r> = ]<function>(&<c>, <arguments>); [<s>.<receiver> = <c>;] [return <r>;] }()): the call on an aligned copy
+    // ([&]() { auto&& <s> = <aligned struct>; <argument temporaries> <copy and guard (BeginCall)>
+    // [auto <r> = ]<function>(&<c>, <arguments>); [<guard>.__gsharp_store();] [return <r>;] }()): the call on an aligned copy
     // of a receiver at an unaligned offset of a packed struct (UnalignedReceiverEmitter); the copy of a readonly
     // receiver comes before the argument temporaries
     private static void TranspileUnalignedReceiverCall(
@@ -242,7 +242,9 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
         {
             // The defensive copy of a readonly receiver is taken when C# evaluates the receiver, before the arguments
             var location = UnalignedReceiverEmitter.Bind(ref context, in plan);
-            var copy = plan.CopiesFirst ? UnalignedReceiverEmitter.BeginCall(ref context, in plan, in location) : -1;
+            var copy = plan.CopiesFirst
+                ? UnalignedReceiverEmitter.BeginCall(ref context, in plan, in location)
+                : default;
             using var sequence = EvaluationOrder.DeclareArguments(ref context, node.ArgumentList.Arguments, symbol);
             if (!plan.CopiesFirst)
             {
@@ -266,12 +268,12 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
             using (writer.Parentheses())
             {
                 writer.Append('&');
-                EvaluationOrder.AppendTempName(writer, copy);
+                EvaluationOrder.AppendTempName(writer, copy.Copy);
                 AppendReceiverCallArguments(node, symbol, callee, in sequence, checks, ref context);
             }
 
             writer.AppendLine(";");
-            UnalignedReceiverEmitter.EndCall(ref context, in plan, in location, copy);
+            UnalignedReceiverEmitter.EndCall(ref context, in plan, in copy);
             if (result >= 0)
             {
                 writer.Append("return ");

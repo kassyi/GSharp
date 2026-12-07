@@ -514,6 +514,10 @@ Prelude:
     TempMutableAddress: { Value: __gsharp_temp_mutable_address, Prelude: StandardTypes.hpp }
     # A copy of a struct that may lie at an address its alignment does not divide (UnalignedReceiverEmitter)
     UnalignedCopy: { Value: __gsharp_unaligned_copy, Prelude: StandardTypes.hpp }
+    # The store back of that copy, of the bytes the call changed, also when the call throws on a CPU path; Store does it
+    # on the ordinary path, at the place where C# has finished the call
+    UnalignedStoreBack: { Value: __gsharp_unaligned_store_back, Prelude: StandardTypes.hpp }
+    UnalignedStore: { Value: __gsharp_store, Prelude: StandardTypes.hpp }
     # The type T as one name: __gsharp_type<long long>{} is the default value of a type that is written with several
     # words or as a pointer, where a plain long long{} or int*{} is not a functional cast (DefaultValue)
     TypedValue: { Value: __gsharp_type, Prelude: StandardTypes.hpp }

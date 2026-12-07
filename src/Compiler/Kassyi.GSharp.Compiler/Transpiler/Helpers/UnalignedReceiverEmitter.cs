@@ -6,12 +6,18 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
 /// <code>
 /// auto&amp;&amp; __gsharp_seq_0 = &lt;aligned struct&gt;;   // Bind
 /// &lt;the arguments or the value, into temporaries&gt;
-/// auto __gsharp_seq_2 = __gsharp_seq_0.Inner;        // BeginCall: the receiver now writes __gsharp_seq_2
-/// &lt;the call on __gsharp_seq_2&gt;;
-/// __gsharp_seq_0.Inner = __gsharp_seq_2;             // EndCall, when the call may change the copy
+/// auto __gsharp_seq_2 = __gsharp_unaligned_copy(__gsharp_seq_0.Inner);    // BeginCall: the snapshot
+/// auto __gsharp_seq_3 = __gsharp_seq_2;                                   // the copy, which the receiver now writes
+/// auto __gsharp_seq_4 = __gsharp_unaligned_store_back((void*)&amp;__gsharp_seq_0.Inner, __gsharp_seq_2, __gsharp_seq_3);
+/// &lt;the call on __gsharp_seq_3&gt;;
+/// __gsharp_seq_4.__gsharp_store();                                        // EndCall
 /// </code>
-/// Nothing but the call runs between the copy and the store back, so the copy is taken after everything C# evaluates
-/// before the call and is seen by everything C# evaluates after it.
+/// The snapshot and the guard are written only when the call may change the copy. Nothing but the call runs between
+/// the copy and the store back, so the copy is taken after everything C# evaluates before the call and is seen by
+/// everything C# evaluates after it. The store writes only the bytes the call changed: C# writes only the fields a call
+/// assigns, so a field of the same struct that another thread writes during the call keeps that thread's value. The
+/// guard stores at the latest when it is destroyed, so a failed check that throws on a CPU path keeps the changes made
+/// before it, as C# does.
 /// </summary>
 internal static class UnalignedReceiverEmitter
 {
@@ -24,17 +30,11 @@ internal static class UnalignedReceiverEmitter
         ref TranspileContext context, out UnalignedReceiver plan)
     {
         plan = default;
-        if (receiver.Form is not (ReceiverForm.Address or ReceiverForm.Copy) || receiver.Expression is not { } expression)
-        {
-            return false;
-        }
-
-        var effect = DeviceFunctionEffects.Classify(callee, context.Query.SemanticModel.Compilation);
-        return UnalignedReceiver.TryPlanCall(expression, callee, node.ArgumentList.Arguments,
-            isDefensiveCopy: receiver.Form == ReceiverForm.Copy,
-            writesNothing: effect == DeviceFunctionEffect.None,
-            mayWriteReceiver: !receiver.ReadOnlyCallee && effect != DeviceFunctionEffect.None,
-            context.Query.SemanticModel, context.Emitter.Dialect, HasSelf(ref context), out plan);
+        return receiver.Form is ReceiverForm.Address or ReceiverForm.Copy &&
+               receiver.Expression is { } expression &&
+               UnalignedReceiver.TryPlanCall(expression, callee, node.ArgumentList.Arguments,
+                   isDefensiveCopy: receiver.Form == ReceiverForm.Copy, readOnlyCallee: receiver.ReadOnlyCallee,
+                   context.Query.SemanticModel, context.Emitter.Dialect, HasSelf(ref context), out plan);
     }
 
     /// <summary>
@@ -75,18 +75,19 @@ internal static class UnalignedReceiverEmitter
     /// <summary>
     /// Copies the receiver out of <paramref name="location"/>
     /// (<c>auto __gsharp_seq_&lt;n&gt; = __gsharp_unaligned_copy(&lt;location&gt;);</c>) and makes the receiver write the
-    /// copy until <c>EndCall</c>; returns <c>n</c>.
+    /// copy until <see cref="EndCall"/>. When the call may change the copy, the first temporary is the snapshot, the copy
+    /// is a second one, and a guard of the store back follows.
     /// </summary>
     /// <remarks>
     /// [WHY] Not <c>auto __gsharp_seq_&lt;n&gt; = &lt;location&gt;;</c>: nvcc (13.4) copy-constructs a struct member of a
     /// packed struct with loads of the struct's own alignment when the packed struct is <c>const</c> (an <c>in</c>
     /// parameter, <c>this</c> of a <c>const</c> member function), which is CUDA error 716 at an odd offset.
     /// </remarks>
-    public static int BeginCall(ref TranspileContext context, in UnalignedReceiver plan,
+    public static CallCopy BeginCall(ref TranspileContext context, in UnalignedReceiver plan,
         in EvaluationOrder.LocationTemp location)
     {
         var writer = context.Emitter.Writer;
-        var copy = EvaluationOrder.BeginDeclaration(ref context);
+        var snapshot = EvaluationOrder.BeginDeclaration(ref context);
         writer.Append(GSharpInternalNames.Prelude.UnalignedCopy);
         using (writer.Parentheses())
         {
@@ -94,37 +95,53 @@ internal static class UnalignedReceiverEmitter
         }
 
         writer.AppendLine(";");
+        var copy = snapshot;
+        var guard = -1;
+        if (plan.WritesBack)
+        {
+            copy = EvaluationOrder.DeclareCopy(ref context, snapshot);
+            guard = EvaluationOrder.BeginDeclaration(ref context);
+            writer.Append(GSharpInternalNames.Prelude.UnalignedStoreBack);
+            using (writer.Parentheses())
+            {
+                writer.Append("(void*)&");
+                EvaluationOrder.AppendLocation(ref context, in location);
+                writer.Append(',');
+                EvaluationOrder.AppendTempName(writer, snapshot);
+                writer.Append(',');
+                EvaluationOrder.AppendTempName(writer, copy);
+            }
+
+            writer.AppendLine(";");
+        }
+
         context.Emitter.SpilledExpressions[plan.Receiver] = copy;
-        return copy;
+        return new CallCopy(copy, guard);
     }
 
     /// <summary>
-    /// Ends the call that <see cref="BeginCall"/> began: stores the copy back
-    /// (<c>&lt;location&gt; = __gsharp_seq_&lt;copy&gt;;</c>) when the plan says so.
+    /// Ends the call that <see cref="BeginCall"/> began: stores back the bytes the call changed
+    /// (<c>__gsharp_seq_&lt;guard&gt;.__gsharp_store();</c>) when the plan writes back, with the <c>;</c> only when
+    /// <paramref name="terminate"/> (the lambda that ends after it writes the last one).
     /// </summary>
-    public static void EndCall(ref TranspileContext context, in UnalignedReceiver plan,
-        in EvaluationOrder.LocationTemp location, int copy) =>
-        EndCall(ref context, in plan, in location, copy, plan.WritesBack, terminate: true);
-
-    /// <summary>
-    /// Ends the call that <see cref="BeginCall"/> began: stores the copy back when <paramref name="writesBack"/>
-    /// (a getter that does not change its receiver, called before the setter of the same plan, does not), with the
-    /// <c>;</c> only when <paramref name="terminate"/> (the lambda that ends after it writes the last one).
-    /// </summary>
-    public static void EndCall(ref TranspileContext context, in UnalignedReceiver plan,
-        in EvaluationOrder.LocationTemp location, int copy, bool writesBack, bool terminate)
+    public static void EndCall(ref TranspileContext context, in UnalignedReceiver plan, in CallCopy call,
+        bool terminate = true)
     {
         context.Emitter.SpilledExpressions.Remove(plan.Receiver);
-        if (!writesBack)
+        if (call.Guard < 0)
         {
             return;
         }
 
-        EvaluationOrder.AppendLocation(ref context, in location);
-        context.Emitter.Writer.Append(" = ");
-        EvaluationOrder.AppendTempName(context.Emitter.Writer, copy);
+        EvaluationOrder.AppendTempName(context.Emitter.Writer, call.Guard);
+        context.Emitter.Writer.Append($".{GSharpInternalNames.Prelude.UnalignedStore}()");
         context.Emitter.Writer.AppendLineIf(terminate, ";");
     }
+
+    /// <summary>The temporaries of a call that <see cref="BeginCall"/> began.</summary>
+    /// <param name="Copy">The copy the call is made on.</param>
+    /// <param name="Guard">The guard of the store back, or -1 when the call does not write back.</param>
+    public readonly record struct CallCopy(int Copy, int Guard);
 
     /// <summary>
     /// Starts a read of a property through its getter on the copy, inside the lambda <paramref name="lambda"/> it
@@ -161,8 +178,8 @@ internal static class UnalignedReceiverEmitter
     {
         var writer = context.Emitter.Writer;
         writer.AppendLine(";");
-        var location = call.Location;
-        EndCall(ref context, in plan, in location, call.Copy);
+        var copy = call.Copy;
+        EndCall(ref context, in plan, in copy);
         if (call.Result >= 0)
         {
             writer.Append("return ");
@@ -177,7 +194,7 @@ internal static class UnalignedReceiverEmitter
     /// <param name="Location">The bound struct around the receiver.</param>
     /// <param name="Copy">The copy of the receiver.</param>
     /// <param name="Result">The value read, or -1 when it is returned as it is read.</param>
-    public readonly record struct GetterCall(EvaluationOrder.LocationTemp Location, int Copy, int Result);
+    public readonly record struct GetterCall(EvaluationOrder.LocationTemp Location, CallCopy Copy, int Result);
 
     // this of a struct body can be bound: __gsharp_self, (*__gsharp_this), or (*this) in a member function of the struct
     // being written

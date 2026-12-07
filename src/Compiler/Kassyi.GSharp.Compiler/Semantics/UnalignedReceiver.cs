@@ -40,26 +40,35 @@ internal readonly record struct UnalignedReceiver(
     /// <param name="isDefensiveCopy">
     /// The receiver is a readonly variable and the callee is not <c>readonly</c>: C# calls on a copy of it as well.
     /// </param>
-    /// <param name="writesNothing">The callee writes nothing that the caller can see.</param>
-    /// <param name="mayWriteReceiver">The callee may write its receiver.</param>
+    /// <param name="readOnlyCallee">The callee does not write its receiver (a <c>readonly</c> member, an <c>in this</c>).</param>
     /// <param name="model">The model of the call.</param>
     /// <param name="dialect">The dialect, whose layouts decide what is unaligned.</param>
     /// <param name="hasSelf">Whether <c>this</c> of a struct body can be bound.</param>
     /// <param name="plan">The plan.</param>
+    /// <remarks>
+    /// The receiver's path is found first, so an aligned call pays for no effect analysis
+    /// (<see cref="DeviceFunctionEffects.Classify"/>).
+    /// </remarks>
     public static bool TryPlanCall(ExpressionSyntax receiver, IMethodSymbol callee,
-        SeparatedSyntaxList<ArgumentSyntax> arguments, bool isDefensiveCopy, bool writesNothing, bool mayWriteReceiver,
+        SeparatedSyntaxList<ArgumentSyntax> arguments, bool isDefensiveCopy, bool readOnlyCallee,
         SemanticModel model, ITranspilerDialect dialect, bool hasSelf, out UnalignedReceiver plan)
     {
         plan = default;
         if (callee.RefKind != RefKind.None || callee.ReturnType.IsRefLikeType ||
-            !TryFindPath(receiver, model, dialect, hasSelf, out var path) ||
-            (!isDefensiveCopy && !writesNothing &&
-             !UnalignedReceiverIsolation.IsCallIsolated(receiver, path, callee, arguments, model)))
+            !TryFindPath(receiver, model, dialect, hasSelf, out var path))
         {
             return false;
         }
 
-        plan = new UnalignedReceiver(receiver, path, WritesBack: mayWriteReceiver && !isDefensiveCopy, isDefensiveCopy);
+        var writesNothing = DeviceFunctionEffects.Classify(callee, model.Compilation) == DeviceFunctionEffect.None;
+        if (!isDefensiveCopy && !writesNothing &&
+            !UnalignedReceiverIsolation.IsCallIsolated(receiver, path, callee, arguments, model))
+        {
+            return false;
+        }
+
+        var writesBack = !readOnlyCallee && !writesNothing && !isDefensiveCopy;
+        plan = new UnalignedReceiver(receiver, path, writesBack, isDefensiveCopy);
         return true;
     }
 
@@ -72,16 +81,24 @@ internal readonly record struct UnalignedReceiver(
         SemanticModel model, ITranspilerDialect dialect, bool hasSelf, out UnalignedReceiver plan)
     {
         plan = default;
-        var writesNothing = PropertyAccessorCall.IsConstGetter(property, model.Compilation);
-        if (property.RefKind != RefKind.None || property.Type.IsRefLikeType ||
-            !TryFindPath(receiver, model, dialect, hasSelf, out var path) ||
-            (!isDefensiveCopy && !writesNothing &&
-             !UnalignedReceiverIsolation.IsAccessorIsolated(receiver, path, property, model)))
+        if (property.GetMethod is not { } getter ||
+            property.RefKind != RefKind.None || property.Type.IsRefLikeType ||
+            !TryFindPath(receiver, model, dialect, hasSelf, out var path))
         {
             return false;
         }
 
-        var writesBack = !writesNothing && !isDefensiveCopy && model.GetSafeOperation(receiver).IsVariable();
+        // [WHY] Not PropertyAccessorCall.IsConstGetter: a readonly getter writes no field of this, but it may write
+        // through an array or pointer it holds, which may be the receiver's own memory
+        var writesNothing = DeviceFunctionEffects.Classify(getter, model.Compilation) == DeviceFunctionEffect.None;
+        if (!isDefensiveCopy && !writesNothing &&
+            !UnalignedReceiverIsolation.IsAccessorIsolated(receiver, path, property, model))
+        {
+            return false;
+        }
+
+        var writesBack = !getter.IsReadOnly && !writesNothing && !isDefensiveCopy &&
+                         model.GetSafeOperation(receiver).IsVariable();
         plan = new UnalignedReceiver(receiver, path, writesBack, isDefensiveCopy);
         return true;
     }

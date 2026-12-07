@@ -152,8 +152,7 @@ internal static class PropertyAccessorAssignment
                 current = EvaluationOrder.BeginDeclaration(ref context);
                 AppendGetterCall(plan, ref context);
                 writer.AppendLine(";");
-                EndAccessorCall(in plan, in location, copy, GetterWritesBack(in plan, ref context), terminate: true,
-                    ref context);
+                EndAccessorCall(in plan, in copy, terminate: true, ref context);
             }
 
             // The value of an assignment is converted to the type of the property when it is evaluated (§12.21.2)
@@ -179,8 +178,7 @@ internal static class PropertyAccessorAssignment
             if (plan.Unaligned is not null)
             {
                 writer.AppendLine(";");
-                EndAccessorCall(in plan, in location, storeCopy, writesBack: true, terminate: plan.IsValueUsed,
-                    ref context);
+                EndAccessorCall(in plan, in storeCopy, terminate: plan.IsValueUsed, ref context);
             }
 
             if (plan.IsValueUsed)
@@ -199,24 +197,24 @@ internal static class PropertyAccessorAssignment
         }
     }
 
-    // auto __gsharp_seq_<c> = <location>; before an accessor call on a copy of an unaligned receiver; -1 otherwise
-    private static int BeginAccessorCall(in Plan plan, in EvaluationOrder.LocationTemp location,
-        ref TranspileContext context) =>
-        plan.Unaligned is { } unaligned ? UnalignedReceiverEmitter.BeginCall(ref context, in unaligned, in location) : -1;
+    // The copy of an unaligned receiver that an accessor call is made on (UnalignedReceiverEmitter.BeginCall); nothing
+    // otherwise
+    private static UnalignedReceiverEmitter.CallCopy BeginAccessorCall(in Plan plan,
+        in EvaluationOrder.LocationTemp location, ref TranspileContext context) =>
+        plan.Unaligned is { } unaligned
+            ? UnalignedReceiverEmitter.BeginCall(ref context, in unaligned, in location)
+            : default;
 
-    private static void EndAccessorCall(in Plan plan, in EvaluationOrder.LocationTemp location, int copy,
-        bool writesBack, bool terminate, ref TranspileContext context)
+    // The store back of the bytes the accessor changed: a getter stores before the value is evaluated, and stores
+    // nothing when it changed nothing
+    private static void EndAccessorCall(in Plan plan, in UnalignedReceiverEmitter.CallCopy copy, bool terminate,
+        ref TranspileContext context)
     {
         if (plan.Unaligned is { } unaligned)
         {
-            UnalignedReceiverEmitter.EndCall(ref context, in unaligned, in location, copy, writesBack, terminate);
+            UnalignedReceiverEmitter.EndCall(ref context, in unaligned, in copy, terminate);
         }
     }
-
-    // A getter that may change its receiver stores the copy back before the value is evaluated
-    private static bool GetterWritesBack(in Plan plan, ref TranspileContext context) =>
-        PropertyAccessorCall.GetTargetProperty(plan.Target, context.Query.SemanticModel) is { } property &&
-        !PropertyAccessorCall.IsConstGetter(property, context.Query.SemanticModel.Compilation);
 
     // The C++ type of the property, or decltype of the value read for a type the dialect cannot spell (a type parameter)
     private static void AppendPropertyType(ITypeSymbol? type, int current, ref TranspileContext context)
