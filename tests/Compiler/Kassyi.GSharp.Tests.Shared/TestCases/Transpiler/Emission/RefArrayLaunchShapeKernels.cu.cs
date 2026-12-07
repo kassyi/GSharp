@@ -50,6 +50,14 @@ public static partial class RefArrayLaunchShapeKernels
         first[0] = 1;
     }
 
+    // Two fields of one struct type: each is a path of its own
+    [GpuKernel]
+    public static void HeldTwinKernel(int[] first, ref int[] a, ShapeTwin twin)
+    {
+        a = twin.B.Items;
+        first[0] = 1;
+    }
+
     [GpuKernel]
     public static void HeldNullableFieldKernel(int[] first, ref int[] a, ShapeNullableHolder holder)
     {
@@ -95,6 +103,12 @@ public struct ShapeDeep3
 public struct ShapeDeep4
 {
     public ShapeDeep3 A;
+}
+
+public struct ShapeTwin
+{
+    public ShapeHolder A;
+    public ShapeHolder B;
 }
 
 public struct ShapeNullableHolder

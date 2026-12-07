@@ -28,8 +28,9 @@ public struct GSharpArrayProxy
     /// <see cref="EmptyArrayData"/> + (<c>n</c> + 1) * <see cref="EmptyArrayDataStride"/>, so that the launcher tells
     /// which of them the kernel assigned (<see cref="ArrayReferenceMatch"/>); <see cref="EmptyArrayData"/> itself is
     /// left to the empty arrays that a struct argument holds (the struct marshaling gives them that address and knows no
-    /// parameter). A multiple of 256, so that it keeps the alignment of <see cref="EmptyArrayData"/>; a kernel has fewer
-    /// than 4096 parameters, so the addresses stay at most 1 MiB + 256 bytes, where no allocation lies.
+    /// parameter). A multiple of 256, so that it keeps the alignment of <see cref="EmptyArrayData"/>; the parameter space
+    /// of a kernel (32,764 bytes, GSH0064) bounds the parameter count, so the addresses stay at most 256 * 32,765 bytes
+    /// (about 8 MiB), where no allocation lies, and never reach <see cref="UnassignedArrayData"/>.
     /// </summary>
     public const nint EmptyArrayDataStride = 256;
 

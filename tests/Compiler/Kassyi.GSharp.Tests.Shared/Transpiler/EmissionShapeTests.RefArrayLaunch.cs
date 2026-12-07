@@ -149,8 +149,10 @@ public partial class EmissionShapeTests
             var held = launcher.IndexOf($"else if ({name} is not null && global::System.Object.ReferenceEquals({name}, holder.Items)) __gsharp_proxy_{ordinal}[0] = {Plain}",
                 StringComparison.Ordinal);
             Assert.True(held >= 0, $"The held array is not tested for {name}.");
-            Assert.True(held > launcher.IndexOf($"__gsharp_proxy_{ordinal}[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull({name})",
-                StringComparison.Ordinal), "The held array is tested before the address of the parameter is set.");
+            var address = launcher.IndexOf($"__gsharp_proxy_{ordinal}[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull({name})",
+                StringComparison.Ordinal);
+            Assert.True(address >= 0, $"The address of {name} is not set where this test looks for it.");
+            Assert.True(held > address, "The held array is tested before the address of the parameter is set.");
         }
 
         // Before the earlier parameters, whose address is one stride per parameter
@@ -161,6 +163,21 @@ public partial class EmissionShapeTests
         Assert.True(heldA >= 0 && earlier > heldA, "The held array is not tested before the earlier parameters.");
         Assert.DoesNotContain("holder", PointerLauncher(Generate(RefArrayShapes, "Cuda"), "LaunchSlotKernel").ToString(),
             StringComparison.Ordinal);
+    }
+
+    // Two fields of one struct type are two paths: the walk stops at a struct that is on the path above it, not at one it
+    // has met on another branch
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void CudaLauncherWithSlots_TwoFieldsOfOneStructType_AreBothHeldPaths()
+    {
+        var launcher = PointerLauncher(Generate(RefArrayShapes, "Cuda"), "LaunchHeldTwinKernel").ToString();
+
+        foreach (var access in (string[])["twin.A.Items", "twin.B.Items"])
+        {
+            Assert.Contains($"global::System.Object.ReferenceEquals(a, {access})) __gsharp_proxy_1[0] = ",
+                launcher, StringComparison.Ordinal);
+        }
     }
 
     // A held array is named as it is written: four structs deep, after a Nullable field (?. does not read the value of

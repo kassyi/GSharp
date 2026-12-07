@@ -12,7 +12,8 @@ namespace Kassyi.GSharp.Tests.Shared.Runtime;
 [Collection(TestCollections.DeviceExclusive)]
 public sealed class ArrayReferenceMatchTests
 {
-    private const int MaxKernelParameters = 4096;
+    // The parameter space of a kernel is 32,764 bytes (GSH0064) and a parameter takes at least a byte
+    private const int MaxKernelParameters = 32764;
 
     // A device address, never dereferenced here
     private static readonly nint ArrayBase = (nint)0x7000_0000_1000L;
@@ -34,7 +35,7 @@ public sealed class ArrayReferenceMatchTests
             Assert.True(seen.Add(address), $"ordinal {ordinal} repeats an address");
             Assert.Equal((nint)0, address % 256);
             Assert.NotEqual(GSharpArrayProxy.EmptyArrayData, address);
-            Assert.InRange(address, GSharpArrayProxy.EmptyArrayData, (nint)(1 << 20) + GSharpArrayProxy.EmptyArrayDataStride);
+            Assert.InRange(address, GSharpArrayProxy.EmptyArrayData, GSharpArrayProxy.EmptyArrayDataStride * (MaxKernelParameters + 1));
         }
 
         Assert.DoesNotContain(GSharpArrayProxy.EmptyArrayData, seen);
