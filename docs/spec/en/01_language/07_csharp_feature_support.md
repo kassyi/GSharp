@@ -36,7 +36,7 @@ Each form that can run was run in a device function, inline in a kernel, and wit
 | Feature | C# | Status |
 | :--- | :--- | :--- |
 | Implicitly typed local (`var`) with a typed initializer (`int`, `long`, `float`, `uint`, `byte`) | 3 | Supported |
-| `var` initialized with a numeric literal that has no decimal point, exponent or `u` / `l` suffix (`var z = 5;`, `var f = 2f;`) | 3 | Not supported yet: [GSH0009](../03_bcl_api/diagnostics/GSH0009.md) (#930) |
+| `var` initialized with a numeric literal whose text has no `.`, `e`, `E`, `u` or `l` (`var z = 5;`, `var f = 2f;`) | 3 | Not supported yet: [GSH0009](../03_bcl_api/diagnostics/GSH0009.md) (#930) |
 | Implicitly typed array (`new[] { t, -t, 0 }`), also with a best common type (`new[] { 1, 2.5 }`) | 3 | Supported; not across a barrier on the native CPU path (#1554) |
 | Implicitly typed array of arrays (`new[] { new[] { 1 }, new[] { 2 } }`) | 3 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - an array of arrays is a heap graph |
 | `foreach` over a `new[] { ... }` expression | 3 | Not supported yet: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) (#912) |
