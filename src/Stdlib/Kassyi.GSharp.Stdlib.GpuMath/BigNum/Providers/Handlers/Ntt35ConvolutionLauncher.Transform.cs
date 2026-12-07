@@ -140,36 +140,23 @@ internal static partial class Ntt35ConvolutionLauncher
         var primes = PrimeModulusSpec.All;
         return new Ntt35TablelessKernels.AotContexts.NttTablelessRowResidues
         {
-            Residue1 = BuildRow(primes[0], input[0], output[0], transformLength, currentL, maxBlocks, isInverse,
-                applyTwiddleAfter),
-            Residue2 = BuildRow(primes[1], input[1], output[1], transformLength, currentL, maxBlocks, isInverse,
-                applyTwiddleAfter),
-            Residue3 = BuildRow(primes[2], input[2], output[2], transformLength, currentL, maxBlocks, isInverse,
-                applyTwiddleAfter)
-        };
-    }
-
-    private static Ntt35TablelessKernels.AotContexts.NttTablelessRow BuildRow(
-        PrimeModulusSpec spec,
-        GpuBigUInt input,
-        GpuBigUInt output,
-        int transformLength,
-        int currentL,
-        int maxBlocks,
-        bool isInverse,
-        bool applyTwiddleAfter) =>
-        new()
-        {
-            InputBuffer = input.ToProxy(),
-            OutputBuffer = output.ToProxy(),
-            RowRoot = spec.RootForLength(currentL, isInverse),
-            RootM = applyTwiddleAfter ? spec.RootForLength(transformLength, isInverse) : 1u,
-            P = spec.Prime,
-            Pm = spec.BarrettMagic,
+            InputBuffer1 = input[0].ToProxy(),
+            InputBuffer2 = input[1].ToProxy(),
+            InputBuffer3 = input[2].ToProxy(),
+            OutputBuffer1 = output[0].ToProxy(),
+            OutputBuffer2 = output[1].ToProxy(),
+            OutputBuffer3 = output[2].ToProxy(),
+            RowRoot1 = primes[0].RootForLength(currentL, isInverse),
+            RowRoot2 = primes[1].RootForLength(currentL, isInverse),
+            RowRoot3 = primes[2].RootForLength(currentL, isInverse),
+            RootM1 = applyTwiddleAfter ? primes[0].RootForLength(transformLength, isInverse) : 1u,
+            RootM2 = applyTwiddleAfter ? primes[1].RootForLength(transformLength, isInverse) : 1u,
+            RootM3 = applyTwiddleAfter ? primes[2].RootForLength(transformLength, isInverse) : 1u,
             ApplyTwiddleAfter = applyTwiddleAfter,
             MaxBlocks = maxBlocks,
             CurrentL = currentL
         };
+    }
 
     // The fused middle pass transforms forward and then inverse: its row root is the forward root of the row length
     // and the twiddle after its inverse half uses the inverse root of the whole transform.
@@ -184,33 +171,21 @@ internal static partial class Ntt35ConvolutionLauncher
         var primes = PrimeModulusSpec.All;
         return new Ntt35TablelessKernels.AotContexts.NttFusedMiddleSquareResidues
         {
-            Residue1 = BuildFusedMiddleSquare(primes[0], input[0], output[0], transformLength, currentL, maxBlocks,
-                applyTwiddleAfter),
-            Residue2 = BuildFusedMiddleSquare(primes[1], input[1], output[1], transformLength, currentL, maxBlocks,
-                applyTwiddleAfter),
-            Residue3 = BuildFusedMiddleSquare(primes[2], input[2], output[2], transformLength, currentL, maxBlocks,
-                applyTwiddleAfter)
-        };
-    }
-
-    private static Ntt35TablelessKernels.AotContexts.NttFusedMiddleSquare BuildFusedMiddleSquare(
-        PrimeModulusSpec spec,
-        GpuBigUInt input,
-        GpuBigUInt output,
-        int transformLength,
-        int currentL,
-        int maxBlocks,
-        bool applyTwiddleAfter) =>
-        new()
-        {
-            InputBuffer = input.ToProxy(),
-            OutputBuffer = output.ToProxy(),
-            RowForwardRoot = spec.RootForLength(currentL, isInverse: false),
-            InverseRootM = applyTwiddleAfter ? spec.RootForLength(transformLength, isInverse: true) : 1u,
-            P = spec.Prime,
-            Pm = spec.BarrettMagic,
+            InputBuffer1 = input[0].ToProxy(),
+            InputBuffer2 = input[1].ToProxy(),
+            InputBuffer3 = input[2].ToProxy(),
+            OutputBuffer1 = output[0].ToProxy(),
+            OutputBuffer2 = output[1].ToProxy(),
+            OutputBuffer3 = output[2].ToProxy(),
+            RowForwardRoot1 = primes[0].RootForLength(currentL, isInverse: false),
+            RowForwardRoot2 = primes[1].RootForLength(currentL, isInverse: false),
+            RowForwardRoot3 = primes[2].RootForLength(currentL, isInverse: false),
+            InverseRootM1 = applyTwiddleAfter ? primes[0].RootForLength(transformLength, isInverse: true) : 1u,
+            InverseRootM2 = applyTwiddleAfter ? primes[1].RootForLength(transformLength, isInverse: true) : 1u,
+            InverseRootM3 = applyTwiddleAfter ? primes[2].RootForLength(transformLength, isInverse: true) : 1u,
             ApplyTwiddleAfter = applyTwiddleAfter,
             MaxBlocks = maxBlocks,
             CurrentL = currentL
         };
+    }
 }
