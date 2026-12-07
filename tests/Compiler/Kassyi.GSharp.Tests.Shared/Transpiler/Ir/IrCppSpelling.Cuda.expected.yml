@@ -14,8 +14,8 @@
 #   its counts can only fail on the spelling of the type. The real checks of null are the NullSpelling
 #   difference in IrCppRouteDifferences.Cuda.expected.yml and the native run of IrNullSpellingTests.
 keys:
-  - {key: "Cuda:IrConstant/Literal", compared: 20115, matched: 20115, legacyFailed: 0, unobservable: 349}
+  - {key: "Cuda:IrConstant/Literal", compared: 20429, matched: 20429, legacyFailed: 0, unobservable: 363}
   - {key: "Cuda:IrConstant/Null", compared: 22, matched: 22, legacyFailed: 0, unobservable: 7}
   - {key: "Cuda:IrConstant/Value", compared: 837, matched: 837, legacyFailed: 0, unobservable: 123}
-  - {key: "Cuda:IrVariableReference/Local", compared: 22385, matched: 22385, legacyFailed: 0, unobservable: 660}
-  - {key: "Cuda:IrVariableReference/Parameter", compared: 16830, matched: 16830, legacyFailed: 0, unobservable: 521}
+  - {key: "Cuda:IrVariableReference/Local", compared: 22796, matched: 22796, legacyFailed: 0, unobservable: 665}
+  - {key: "Cuda:IrVariableReference/Parameter", compared: 16963, matched: 16963, legacyFailed: 0, unobservable: 521}
