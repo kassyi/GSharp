@@ -219,13 +219,18 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-data[tid] = new global::Kassyi.GSharp.Tests.Shared.Layout.Fin<int>(tid).N;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(data, tid, new global::Kassyi.GSharp.Tests.Shared.Layout.Fin<int>(tid).N, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Layout__FiniteGrowthKernels__FiniteGrowthKernel);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Layout__FiniteGrowthKernels__FiniteGrowthKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("FiniteGrowthKernels.cs", 28, 9, "FiniteGrowthKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Layout__FiniteGrowthKernels__FiniteGrowthKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Layout__FiniteGrowthKernels__FiniteGrowthKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_FiniteGrowthKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);

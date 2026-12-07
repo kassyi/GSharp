@@ -374,13 +374,13 @@ __gsharp_ctx.i = global::Kassyi.GSharp.Core.BlockIndex.X * (global::Kassyi.GShar
 __gsharp_ctx.sum = 0.0f;
 if (__gsharp_ctx.i < __gsharp_ctx.n)
 {
-var v = __gsharp_ctx.input[__gsharp_ctx.i];
+var v = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.input[__gsharp_ctx.i], __gsharp_race_first_site_sm_Henicos__Benchmarks__ComputeBenchmarks__ReductionKernels__ReductionKernel);
 __gsharp_ctx.sum = v.X + v.Y + v.Z + v.W;
 }
 
 if (__gsharp_ctx.i + global::Kassyi.GSharp.Core.BlockDimension.X < __gsharp_ctx.n)
 {
-var v = __gsharp_ctx.input[__gsharp_ctx.i + global::Kassyi.GSharp.Core.BlockDimension.X];
+var v = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.input[__gsharp_ctx.i + global::Kassyi.GSharp.Core.BlockDimension.X], __gsharp_race_first_site_sm_Henicos__Benchmarks__ComputeBenchmarks__ReductionKernels__ReductionKernel + 1);
 __gsharp_ctx.sum += v.X + v.Y + v.Z + v.W;
 }
 
@@ -433,7 +433,7 @@ __gsharp_ctx.lane = __gsharp_ctx.tid % 32;
 __gsharp_ctx.warpId = __gsharp_ctx.tid / 32;
 if (__gsharp_ctx.lane == 0)
 {
-sdata[__gsharp_ctx.warpId] = __gsharp_ctx.sum;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref sdata[__gsharp_ctx.warpId], __gsharp_race_first_site_sm_Henicos__Benchmarks__ComputeBenchmarks__ReductionKernels__ReductionKernel + 2) = __gsharp_ctx.sum;
 }
 
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
@@ -445,7 +445,7 @@ case 6:
 {
 if (!(__gsharp_ctx.warpId == 0))
 goto case 10;
-__gsharp_ctx.val = (__gsharp_ctx.tid < 8) ? sdata[__gsharp_ctx.tid] : 0.0f;
+__gsharp_ctx.val = (__gsharp_ctx.tid < 8) ? global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in sdata[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Henicos__Benchmarks__ComputeBenchmarks__ReductionKernels__ReductionKernel + 3) : 0.0f;
 __gsharp_warp_publish(0, ref __gsharp_ctx, 5, 0xFFFFFFFF, __gsharp_ctx.val, "Warp.ShuffleDownSync", "ReductionKernels.cs(45,20)");
 __gsharp_ctx.__gsharp_state = 7;
 return;
@@ -475,7 +475,7 @@ float __gsharp_warp_temp_7 = __gsharp_warp_shuffle_read_down_sync(0, ref __gshar
 __gsharp_ctx.val += __gsharp_warp_temp_7;
 if (__gsharp_ctx.tid == 0)
 {
-__gsharp_ctx.output[global::Kassyi.GSharp.Core.BlockIndex.X] = __gsharp_ctx.val;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.output[global::Kassyi.GSharp.Core.BlockIndex.X], __gsharp_race_first_site_sm_Henicos__Benchmarks__ComputeBenchmarks__ReductionKernels__ReductionKernel + 4) = __gsharp_ctx.val;
 }
 
 goto case 10;
@@ -489,6 +489,15 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Henicos__Benchmarks__ComputeBenchmarks__ReductionKernels__ReductionKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ReductionKernels.cs", 16, 21, "ReductionKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ReductionKernels.cs", 21, 21, "ReductionKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ReductionKernels.cs", 36, 13, "ReductionKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ReductionKernels.cs", 43, 35, "ReductionKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ReductionKernels.cs", 51, 17, "ReductionKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Henicos__Benchmarks__ComputeBenchmarks__ReductionKernels__ReductionKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Henicos__Benchmarks__ComputeBenchmarks__ReductionKernels__ReductionKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_ReductionKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy input, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy output, global::System.Int32 n);
