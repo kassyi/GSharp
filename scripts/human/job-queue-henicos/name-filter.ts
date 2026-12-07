@@ -41,6 +41,9 @@ export interface ListRun extends ListResult {
 /** Runs a test list command; a self-test replaces it so that no real test run starts. */
 export type ListRunner = (listCommand: string, context: ClientContext) => Promise<ListRun>;
 
+/** After the list command has exited, the rest of its output may take this long to arrive. */
+export const ListDrainMs = 500;
+
 /** The list run may take this long before the run takes the GPU exclusively. */
 export const ListTimeoutMs = 170_000;
 
@@ -78,14 +81,23 @@ export function listVerdict(result: ListResult): { share: ShareMode; listed: num
 /**
  * Runs the list command itself, in the shell of the caller and without a slot of the queue: a few seconds of CPU that
  * would otherwise wait behind the running jobs. The environment carries no job marker, so a cancel of the job this
- * client runs inside does not stop it by the marker (its process tree is stopped by the timeout).
+ * client runs inside does not stop it by the marker (its process tree is stopped by the timeout, and when this client
+ * exits). It answers shortly after the command has exited, not when its output closes: a build server or node that the
+ * command started and that inherited the output would hold "close" back until the timeout.
  */
 export const runListJob: ListRunner = (listCommand, context) =>
   new Promise((resolve) => {
     const { file, args, verbatim } = CommandShell.invocation(context.shell, listCommand);
     const child = spawn(file, args, {
       cwd: context.cwd,
-      env: { ...unmarkedEnvironment(context.env), [ShellVariable]: context.shell, DOTNET_CLI_UI_LANGUAGE: "en" },
+      env: {
+        ...unmarkedEnvironment(context.env),
+        [ShellVariable]: context.shell,
+        DOTNET_CLI_UI_LANGUAGE: "en",
+        // no build server or node that outlives the list and holds its output
+        MSBUILDDISABLENODEREUSE: "1",
+        DOTNET_CLI_USE_MSBUILD_SERVER: "0",
+      },
       stdio: ["ignore", "pipe", "ignore"],
       windowsVerbatimArguments: verbatim,
       detached: process.platform !== "win32", // its own process group, for killTree
@@ -93,15 +105,25 @@ export const runListJob: ListRunner = (listCommand, context) =>
     const chunks: Buffer[] = [];
     child.stdout.on("data", (chunk: Buffer) => chunks.push(chunk));
     let timedOut = false;
+    let answered = false;
+    // The client may end (normally, Ctrl+C, a signal it handles) while the list runs: stop the list's tree with it
+    const killOnExit = (): void => ProcessTable.killTree(child.pid);
+    process.once("exit", killOnExit);
     const timer = setTimeout(() => {
       timedOut = true;
       ProcessTable.killTree(child.pid);
     }, ListTimeoutMs);
     const end = (exitCode: number | null, ended: ListEnd): void => {
+      if (answered) {
+        return;
+      }
+      answered = true;
       clearTimeout(timer);
+      process.removeListener("exit", killOnExit);
       resolve({ exitCode, ended, output: Buffer.concat(chunks).toString("utf8") });
     };
     child.on("error", () => end(null, "spawn-error"));
+    child.on("exit", (code) => setTimeout(() => end(code, timedOut ? "timeout" : "exit"), ListDrainMs));
     child.on("close", (code) => end(code, timedOut ? "timeout" : "exit"));
   });
 
