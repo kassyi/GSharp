@@ -552,7 +552,7 @@ case 1:
 {
 __gsharp_ctx.__gsharp_warp_temp_0 = __gsharp_warp_active_mask_read(0, ref __gsharp_ctx, 0, "WarpActiveMaskDifferentialKernels.cs(21,21)");
 __gsharp_ctx.mask = __gsharp_ctx.__gsharp_warp_temp_0;
-__gsharp_ctx.masks[__gsharp_ctx.t] = __gsharp_ctx.mask;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.masks[__gsharp_ctx.t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__PairWithinMask) = __gsharp_ctx.mask;
 __gsharp_warp_publish(0, ref __gsharp_ctx, 1, __gsharp_ctx.mask, __gsharp_ctx.v, "Warp.ShuffleXorSync", "WarpActiveMaskDifferentialKernels.cs(23,20)");
 __gsharp_ctx.__gsharp_state = 2;
 return false;
@@ -571,6 +571,11 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__PairWithinMask = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 22, 9, "PairWithinMask", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__PairWithinMask = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__PairWithinMask);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __gsharp_frame_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOrReturn : global::Kassyi.GSharp.Core.IManagedWarpFrame {
@@ -610,7 +615,7 @@ return false;
 case 1:
 {
 __gsharp_ctx.__gsharp_warp_temp_0 = __gsharp_warp_active_mask_read(0, ref __gsharp_ctx, 1, "WarpActiveMaskDifferentialKernels.cs(32,24)");
-__gsharp_ctx.early[__gsharp_ctx.t] = __gsharp_ctx.__gsharp_warp_temp_0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(__gsharp_ctx.early, __gsharp_ctx.t, __gsharp_ctx.__gsharp_warp_temp_0, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOrReturn);
 __gsharp_warp_region_leave(0, ref __gsharp_ctx, 0);
 {
 __gsharp_result = 1u;
@@ -647,6 +652,11 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOrReturn = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 32, 13, "MaskOrReturn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOrReturn = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOrReturn);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __gsharp_frame_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__InnerMaskInBranch : global::Kassyi.GSharp.Core.IManagedWarpFrame {
@@ -686,7 +696,7 @@ return false;
 case 1:
 {
 __gsharp_ctx.__gsharp_warp_temp_0 = __gsharp_warp_active_mask_read(0, ref __gsharp_ctx, 1, "WarpActiveMaskDifferentialKernels.cs(1038,29)");
-__gsharp_ctx.result[__gsharp_ctx.t * 2] = __gsharp_ctx.__gsharp_warp_temp_0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(__gsharp_ctx.result, __gsharp_ctx.t * 2, __gsharp_ctx.__gsharp_warp_temp_0, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__InnerMaskInBranch);
 goto case 2;
 }
 
@@ -718,6 +728,11 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__InnerMaskInBranch = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 1038, 13, "InnerMaskInBranch", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__InnerMaskInBranch = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__InnerMaskInBranch);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __gsharp_frame_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__SwitchJoinAtForwardGotoLabel : global::Kassyi.GSharp.Core.IManagedWarpFrame {
@@ -879,9 +894,9 @@ return false;
 case 14:
 {
 __gsharp_warp_reconverge_pass(0, ref __gsharp_ctx, 0);
-__gsharp_ctx.result[__gsharp_ctx.t] = __gsharp_ctx.m0;
-__gsharp_ctx.result[__gsharp_ctx.t + 32] = __gsharp_ctx.m1;
-__gsharp_ctx.result[__gsharp_ctx.t + 64] = __gsharp_ctx.m2;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.result[__gsharp_ctx.t], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__SwitchJoinAtForwardGotoLabel) = __gsharp_ctx.m0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.result[__gsharp_ctx.t + 32], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__SwitchJoinAtForwardGotoLabel + 1) = __gsharp_ctx.m1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.result[__gsharp_ctx.t + 64], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__SwitchJoinAtForwardGotoLabel + 2) = __gsharp_ctx.m2;
 {
 __gsharp_ctx.__gsharp_state = 0;
 return true;
@@ -891,6 +906,13 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__SwitchJoinAtForwardGotoLabel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 1628, 9, "SwitchJoinAtForwardGotoLabel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 1629, 9, "SwitchJoinAtForwardGotoLabel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 1630, 9, "SwitchJoinAtForwardGotoLabel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__SwitchJoinAtForwardGotoLabel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__SwitchJoinAtForwardGotoLabel);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __gsharp_frame_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInIf : global::Kassyi.GSharp.Core.IManagedWarpFrame {
@@ -937,7 +959,7 @@ return false;
 case 2:
 {
 __gsharp_ctx.__gsharp_warp_temp_2 = __gsharp_warp_active_mask_read(0, ref __gsharp_ctx, 2, "WarpActiveMaskDifferentialKernels.cs(1898,30)");
-__gsharp_ctx.result[__gsharp_ctx.t + 32 * __gsharp_ctx.n] = __gsharp_ctx.__gsharp_warp_temp_2;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(__gsharp_ctx.result, __gsharp_ctx.t + 32 * __gsharp_ctx.n, __gsharp_ctx.__gsharp_warp_temp_2, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInIf);
 __gsharp_warp_region_enter(0, ref __gsharp_ctx, 1);
 if (!((__gsharp_ctx.t & 4) == 0))
 goto case 5;
@@ -965,7 +987,7 @@ return false;
 case 4:
 {
 __gsharp_ctx.__gsharp_warp_temp_0 = __gsharp_warp_active_mask_read(0, ref __gsharp_ctx, 3, "WarpActiveMaskDifferentialKernels.cs(1906,30)");
-__gsharp_ctx.result[__gsharp_ctx.t + 96] = __gsharp_ctx.__gsharp_warp_temp_0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(__gsharp_ctx.result, __gsharp_ctx.t + 96, __gsharp_ctx.__gsharp_warp_temp_0, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInIf + 1);
 goto case 7;
 }
 
@@ -1002,7 +1024,7 @@ return false;
 case 9:
 {
 uint __gsharp_warp_temp_1 = __gsharp_warp_active_mask_read(0, ref __gsharp_ctx, 4, "WarpActiveMaskDifferentialKernels.cs(1909,27)");
-__gsharp_ctx.result[__gsharp_ctx.t + 128] = __gsharp_warp_temp_1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.result[__gsharp_ctx.t + 128], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInIf + 2) = __gsharp_warp_temp_1;
 {
 __gsharp_ctx.__gsharp_state = 0;
 return true;
@@ -1012,6 +1034,13 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInIf = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 1898, 9, "GotoInIf", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 1906, 13, "GotoInIf", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 1909, 9, "GotoInIf", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInIf = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInIf);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __gsharp_frame_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInForWithEarlyReturn : global::Kassyi.GSharp.Core.IManagedWarpFrame {
@@ -1062,7 +1091,7 @@ return false;
 case 2:
 {
 __gsharp_ctx.__gsharp_warp_temp_1 = __gsharp_warp_active_mask_read(0, ref __gsharp_ctx, 4, "WarpActiveMaskDifferentialKernels.cs(2673,30)");
-__gsharp_ctx.result[__gsharp_ctx.t + 32 * __gsharp_ctx.n] = __gsharp_ctx.__gsharp_warp_temp_1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(__gsharp_ctx.result, __gsharp_ctx.t + 32 * __gsharp_ctx.n, __gsharp_ctx.__gsharp_warp_temp_1, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInForWithEarlyReturn);
 __gsharp_warp_region_enter(0, ref __gsharp_ctx, 2);
 __gsharp_ctx.j = 0;
 goto case 3;
@@ -1113,7 +1142,7 @@ return false;
 case 7:
 {
 __gsharp_ctx.__gsharp_warp_temp_2 = __gsharp_warp_active_mask_read(0, ref __gsharp_ctx, 5, "WarpActiveMaskDifferentialKernels.cs(2683,34)");
-__gsharp_ctx.result[__gsharp_ctx.t + 96] = __gsharp_ctx.__gsharp_warp_temp_2;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(__gsharp_ctx.result, __gsharp_ctx.t + 96, __gsharp_ctx.__gsharp_warp_temp_2, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInForWithEarlyReturn + 1);
 __gsharp_warp_region_leave(0, ref __gsharp_ctx, 3);
 __gsharp_warp_region_leave(0, ref __gsharp_ctx, 2);
 {
@@ -1175,7 +1204,7 @@ return false;
 case 15:
 {
 uint __gsharp_warp_temp_0 = __gsharp_warp_active_mask_read(0, ref __gsharp_ctx, 6, "WarpActiveMaskDifferentialKernels.cs(2688,27)");
-__gsharp_ctx.result[__gsharp_ctx.t + 128] = __gsharp_warp_temp_0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.result[__gsharp_ctx.t + 128], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInForWithEarlyReturn + 2) = __gsharp_warp_temp_0;
 {
 __gsharp_ctx.__gsharp_state = 0;
 return true;
@@ -1185,6 +1214,13 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInForWithEarlyReturn = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 2673, 9, "GotoInForWithEarlyReturn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 2683, 17, "GotoInForWithEarlyReturn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 2688, 9, "GotoInForWithEarlyReturn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInForWithEarlyReturn = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInForWithEarlyReturn);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __gsharp_frame_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOfThroughCall : global::Kassyi.GSharp.Core.IManagedWarpFrame {
@@ -1416,10 +1452,15 @@ public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differentia
 {
 uint __gsharp_warp_temp_0 = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_active_mask(__gsharp_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(21,21)");
 uint mask = __gsharp_warp_temp_0;
-masks[t] = mask;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref masks[t], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__PairWithinMask) = mask;
 int __gsharp_warp_temp_1 = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_shuffle_xor_sync<int>(__gsharp_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(23,20)", mask, v, 1);
 return v + __gsharp_warp_temp_1;
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__PairWithinMask = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 22, 9, "PairWithinMask", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__PairWithinMask = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__PairWithinMask);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static uint __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOrReturn(int __gsharp_warp_frame, int t, uint[] early)
@@ -1428,7 +1469,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_region_enter(__
 if (t < 4)
 {
 uint __gsharp_warp_temp_0 = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_active_mask(__gsharp_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(32,24)");
-early[t] = __gsharp_warp_temp_0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref early[t], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOrReturn) = __gsharp_warp_temp_0;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_region_leave(__gsharp_warp_frame, 0);
 return 1u;
 }
@@ -1437,6 +1478,11 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_reconverge(__gs
 uint __gsharp_warp_temp_1 = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_active_mask(__gsharp_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(36,16)");
 return __gsharp_warp_temp_1;
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOrReturn = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 32, 13, "MaskOrReturn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOrReturn = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOrReturn);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static uint __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__InnerMaskInBranch(int __gsharp_warp_frame, int t, uint[] result)
@@ -1445,13 +1491,18 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_region_enter(__
 if (t == 2)
 {
 uint __gsharp_warp_temp_0 = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_active_mask(__gsharp_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(1038,29)");
-result[t * 2] = __gsharp_warp_temp_0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[t * 2], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__InnerMaskInBranch) = __gsharp_warp_temp_0;
 }
 
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_reconverge(__gsharp_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(1036,9)");
 uint __gsharp_warp_temp_1 = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_active_mask(__gsharp_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(1041,16)");
 return __gsharp_warp_temp_1;
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__InnerMaskInBranch = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 1038, 13, "InnerMaskInBranch", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__InnerMaskInBranch = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__InnerMaskInBranch);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__SwitchJoinAtForwardGotoLabel(int __gsharp_warp_frame, uint[] result, int t, int u)
@@ -1507,10 +1558,17 @@ goto __gsharp_ReconvergeJoin_1;
 }
 
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_reconverge(__gsharp_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(1604,9)");
-result[t] = m0;
-result[t + 32] = m1;
-result[t + 64] = m2;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[t], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__SwitchJoinAtForwardGotoLabel) = m0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[t + 32], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__SwitchJoinAtForwardGotoLabel + 1) = m1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[t + 64], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__SwitchJoinAtForwardGotoLabel + 2) = m2;
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__SwitchJoinAtForwardGotoLabel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 1628, 9, "SwitchJoinAtForwardGotoLabel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 1629, 9, "SwitchJoinAtForwardGotoLabel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 1630, 9, "SwitchJoinAtForwardGotoLabel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__SwitchJoinAtForwardGotoLabel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__SwitchJoinAtForwardGotoLabel);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInIf(int __gsharp_warp_frame, uint[] result, int t)
@@ -1521,7 +1579,7 @@ L1:
 ;
 ;
 uint __gsharp_warp_temp_2 = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_active_mask(__gsharp_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(1898,30)");
-result[t + 32 * n] = __gsharp_warp_temp_2;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[t + 32 * n], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInIf) = __gsharp_warp_temp_2;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_region_enter(__gsharp_warp_frame, 1);
 if ((t & 4) == 0)
 {
@@ -1535,7 +1593,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_region_leave(__
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_reconverge(__gsharp_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(1897,5)");
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_region_enter(__gsharp_warp_frame, 1);
 uint __gsharp_warp_temp_0 = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_active_mask(__gsharp_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(1906,30)");
-result[t + 96] = __gsharp_warp_temp_0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[t + 96], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInIf + 1) = __gsharp_warp_temp_0;
 }
 else
 {
@@ -1546,8 +1604,15 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_region_enter(__
 
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_reconverge(__gsharp_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(1899,9)");
 uint __gsharp_warp_temp_1 = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_active_mask(__gsharp_warp_frame, 2, "WarpActiveMaskDifferentialKernels.cs(1909,27)");
-result[t + 128] = __gsharp_warp_temp_1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[t + 128], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInIf + 2) = __gsharp_warp_temp_1;
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInIf = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 1898, 9, "GotoInIf", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 1906, 13, "GotoInIf", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 1909, 9, "GotoInIf", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInIf = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInIf);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInForWithEarlyReturn(int __gsharp_warp_frame, uint[] result, int t, int u)
@@ -1559,7 +1624,7 @@ L1:
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_region_enter(__gsharp_warp_frame, 1);
 ;
 uint __gsharp_warp_temp_1 = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_active_mask(__gsharp_warp_frame, 0, "WarpActiveMaskDifferentialKernels.cs(2673,30)");
-result[t + 32 * n] = __gsharp_warp_temp_1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[t + 32 * n], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInForWithEarlyReturn) = __gsharp_warp_temp_1;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_region_enter(__gsharp_warp_frame, 2);
 for (int j = 0; j < u + 2; j++)
 {
@@ -1581,7 +1646,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_reconverge(__gs
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_region_enter(__gsharp_warp_frame, 2);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_region_enter(__gsharp_warp_frame, 3);
 uint __gsharp_warp_temp_2 = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_active_mask(__gsharp_warp_frame, 1, "WarpActiveMaskDifferentialKernels.cs(2683,34)");
-result[t + 96] = __gsharp_warp_temp_2;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[t + 96], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInForWithEarlyReturn + 1) = __gsharp_warp_temp_2;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_region_leave(__gsharp_warp_frame, 3);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_region_leave(__gsharp_warp_frame, 2);
 return;
@@ -1598,8 +1663,15 @@ __gsharp_ReconvergeJoin_2:
 ;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_reconverge(__gsharp_warp_frame, 2, "WarpActiveMaskDifferentialKernels.cs(2674,9)");
 uint __gsharp_warp_temp_0 = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_active_mask(__gsharp_warp_frame, 2, "WarpActiveMaskDifferentialKernels.cs(2688,27)");
-result[t + 128] = __gsharp_warp_temp_0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[t + 128], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInForWithEarlyReturn + 2) = __gsharp_warp_temp_0;
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInForWithEarlyReturn = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 2673, 9, "GotoInForWithEarlyReturn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 2683, 17, "GotoInForWithEarlyReturn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("WarpActiveMaskDifferentialKernels.cs", 2688, 9, "GotoInForWithEarlyReturn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInForWithEarlyReturn = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__GotoInForWithEarlyReturn);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static uint __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskOfThroughCall(int __gsharp_warp_frame)

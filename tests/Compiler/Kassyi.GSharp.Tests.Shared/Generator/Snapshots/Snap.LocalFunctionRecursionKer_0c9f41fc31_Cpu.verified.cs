@@ -207,7 +207,7 @@ case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 int step = 2;
-data[tid] = Sum(data[tid]);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(data, tid, Sum(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__SelfRecursionKernel + 1)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__SelfRecursionKernel);
 int Sum(int n) => n <= 0 ? bonus : n * step + Sum(n - 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
@@ -215,6 +215,12 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__SelfRecursionKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LocalFunctionRecursionKernels.cs", 21, 9, "SelfRecursionKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LocalFunctionRecursionKernels.cs", 21, 25, "SelfRecursionKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__SelfRecursionKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__SelfRecursionKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_SelfRecursionKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data, global::System.Int32 bonus);
@@ -533,8 +539,8 @@ case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 int calls = 0;
-int result = IsEven(data[tid]);
-data[tid] = result * 100 + calls;
+int result = IsEven(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__MutualRecursionKernel));
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__MutualRecursionKernel + 1) = result * 100 + calls;
 int IsEven(int n)
 {
 calls++;
@@ -553,6 +559,12 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__MutualRecursionKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LocalFunctionRecursionKernels.cs", 32, 29, "MutualRecursionKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LocalFunctionRecursionKernels.cs", 33, 9, "MutualRecursionKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__MutualRecursionKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__MutualRecursionKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_MutualRecursionKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);
@@ -843,7 +855,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-Fill(data[tid], 0);
+Fill(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__VoidRecursionKernel), 0);
 void Fill(int n, int depth)
 {
 if (n <= 0)
@@ -851,7 +863,7 @@ if (n <= 0)
 return;
 }
 
-data[tid] += depth;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref data[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__VoidRecursionKernel + 1) += depth;
 Fill(n - 1, depth + 1);
 }
 
@@ -861,6 +873,12 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__VoidRecursionKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LocalFunctionRecursionKernels.cs", 53, 14, "VoidRecursionKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LocalFunctionRecursionKernels.cs", 62, 13, "VoidRecursionKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__VoidRecursionKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__VoidRecursionKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_VoidRecursionKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);
@@ -1150,7 +1168,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-data[tid] = Count(data[tid]);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(data, tid, Count(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__RecursionBeforeDeclarationKernel + 1)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__RecursionBeforeDeclarationKernel);
 int Count(int n) => n <= 0 ? 0 : Bump(Count(n - 1));
 int Bump(int x) => x + 3;
 __gsharp_ctx.__gsharp_state = -1;
@@ -1159,6 +1177,12 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__RecursionBeforeDeclarationKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LocalFunctionRecursionKernels.cs", 72, 9, "RecursionBeforeDeclarationKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LocalFunctionRecursionKernels.cs", 72, 27, "RecursionBeforeDeclarationKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__RecursionBeforeDeclarationKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__RecursionBeforeDeclarationKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_RecursionBeforeDeclarationKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);
@@ -1451,7 +1475,7 @@ case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 global::System.Func<int, int> pick = Factorial;
-data[tid] = pick(data[tid]);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(data, tid, pick(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__DelegateOfRecursiveKernel + 1)), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__DelegateOfRecursiveKernel);
 int Factorial(int n) => n <= 1 ? 1 : n * Factorial(n - 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
@@ -1459,6 +1483,12 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__DelegateOfRecursiveKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LocalFunctionRecursionKernels.cs", 84, 9, "DelegateOfRecursiveKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LocalFunctionRecursionKernels.cs", 84, 26, "DelegateOfRecursiveKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__DelegateOfRecursiveKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionRecursionKernels__DelegateOfRecursiveKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_DelegateOfRecursiveKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);

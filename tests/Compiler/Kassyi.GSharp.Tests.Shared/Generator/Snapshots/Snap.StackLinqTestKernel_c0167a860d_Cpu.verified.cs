@@ -216,7 +216,7 @@ int tid = global::Kassyi.GSharp.Core.BlockIndex.X * global::Kassyi.GSharp.Core.B
 if (tid == 0)
 {
 int count = global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Count(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Select(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Where(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(data), x => x > 5), x => x * 2));
-data[0] = count;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinq) = count;
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -225,6 +225,11 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinq = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StackLinqTestKernel.cs", 21, 13, "RunLinq", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinq = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinq);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_RunLinq(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);
@@ -515,7 +520,7 @@ int tid = global::Kassyi.GSharp.Core.BlockIndex.X * global::Kassyi.GSharp.Core.B
 if (tid == 0)
 {
 bool hasEven = global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Any(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(data), x => x % 2 == 0);
-data[0] = hasEven ? 1 : 0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqAny) = hasEven ? 1 : 0;
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -524,6 +529,11 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqAny = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StackLinqTestKernel.cs", 32, 13, "RunLinqAny", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqAny = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqAny);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_RunLinqAny(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);
@@ -814,7 +824,7 @@ int tid = global::Kassyi.GSharp.Core.BlockIndex.X * global::Kassyi.GSharp.Core.B
 if (tid == 0)
 {
 int sum = global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Sum(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Select(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(data), x => x * 2));
-data[0] = sum;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqSum) = sum;
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -823,6 +833,11 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqSum = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StackLinqTestKernel.cs", 43, 13, "RunLinqSum", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqSum = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqSum);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_RunLinqSum(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);
@@ -1113,7 +1128,7 @@ int tid = global::Kassyi.GSharp.Core.BlockIndex.X * global::Kassyi.GSharp.Core.B
 if (tid == 0)
 {
 int first = global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.FirstOrDefault(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(data), x => x > 10);
-data[0] = first;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqFirst) = first;
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -1122,6 +1137,11 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqFirst = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StackLinqTestKernel.cs", 54, 13, "RunLinqFirst", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqFirst = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqFirst);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_RunLinqFirst(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);
@@ -1406,7 +1426,7 @@ int tid = global::Kassyi.GSharp.Core.BlockIndex.X * global::Kassyi.GSharp.Core.B
 if (tid == 0)
 {
 int sum = global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Sum(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Select(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Where(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(data), (x, i) => x > 5 && i % 2 == 0), (x, i) => x + i), x => x * 3);
-data[0] = sum;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqIndexedAndSelectorSum) = sum;
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -1415,6 +1435,11 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqIndexedAndSelectorSum = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StackLinqTestKernel.cs", 69, 13, "RunLinqIndexedAndSelectorSum", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqIndexedAndSelectorSum = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__TestCases__StackLinqTestKernel__RunLinqIndexedAndSelectorSum);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_RunLinqIndexedAndSelectorSum(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);

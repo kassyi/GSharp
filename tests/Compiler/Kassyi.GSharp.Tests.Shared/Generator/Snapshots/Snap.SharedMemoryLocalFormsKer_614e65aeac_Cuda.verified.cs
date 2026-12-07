@@ -122,6 +122,19 @@ namespace Kassyi.GSharp.Tests.Shared.Core
 public partial class SharedMemoryLocalFormsKernels
 {
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__StoreAndLoad(global::Kassyi.GSharp.Core.SharedMemory<int> memory, int index, int value)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref memory[index], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__StoreAndLoad) = value;
+return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in memory[index], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__StoreAndLoad + 1);
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__StoreAndLoad = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLocalFormsKernels.cs", 28, 9, "StoreAndLoad", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLocalFormsKernels.cs", 29, 16, "StoreAndLoad", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__StoreAndLoad = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__StoreAndLoad);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier {
 internal int __gsharp_state;
 internal uint __gsharp_warp_path;
@@ -142,7 +155,7 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-memory[__gsharp_ctx.index] = 100 + __gsharp_ctx.index;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref memory[__gsharp_ctx.index], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier) = 100 + __gsharp_ctx.index;
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __gsharp_ctx.__gsharp_state = 1;
 return false;
@@ -160,15 +173,25 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLocalFormsKernels.cs", 37, 9, "FillAcrossBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static global::Kassyi.GSharp.Core.SharedMemory<int> __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier(int index)
 {
 var memory = new global::Kassyi.GSharp.Core.SharedMemory<int>(8, 0x805cb449d9c113c8UL);
-memory[index] = 100 + index;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref memory[index], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier) = 100 + index;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
 return memory;
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLocalFormsKernels.cs", 37, 9, "FillAcrossBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier);
 
 }
 }

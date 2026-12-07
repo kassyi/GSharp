@@ -186,16 +186,22 @@ case 0:
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 int Lookup([global::Kassyi.GSharp.Core.GpuReadOnly] int[] values, [global::Kassyi.GSharp.Core.GpuReadOnly] int factor, int index)
 {
-return values[index] * factor;
+return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in values[index], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionParameterKernels__ReadOnlyLocalFunctionParameterKernel) * factor;
 }
 
-output[tid] = Lookup(table, scale, tid);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, tid, Lookup(table, scale, tid), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionParameterKernels__ReadOnlyLocalFunctionParameterKernel + 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionParameterKernels__ReadOnlyLocalFunctionParameterKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LocalFunctionParameterKernels.cs", 16, 20, "ReadOnlyLocalFunctionParameterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LocalFunctionParameterKernels.cs", 19, 9, "ReadOnlyLocalFunctionParameterKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionParameterKernels__ReadOnlyLocalFunctionParameterKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionParameterKernels__ReadOnlyLocalFunctionParameterKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_ReadOnlyLocalFunctionParameterKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy output, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy table, global::System.Int32 scale);

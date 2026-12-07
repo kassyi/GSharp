@@ -119,6 +119,5 @@ internal static class MemoryOperations
     public static bool IsMemoryType(ITypeSymbol? type) =>
         type is IArrayTypeSymbol ||
         type.IsSharedMemoryType() ||
-        (type is INamedTypeSymbol { Name: TypeConstants.SpanType or TypeConstants.ReadOnlySpanType } span &&
-         span.ContainingNamespace.IsSystemNamespace());
+        type.IsSpanOrReadOnlySpan();
 }

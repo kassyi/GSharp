@@ -164,8 +164,8 @@ switch (__gsharp_ctx->__gsharp_state)
 {
 case 0:
 {
-__gsharp_ctx->before = x;
-target = __gsharp_ctx->before + 7;
+__gsharp_ctx->before = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in x, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref target, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite + 1) = __gsharp_ctx->before + 7;
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __gsharp_ctx->__gsharp_state = 1;
 return false;
@@ -174,7 +174,7 @@ return false;
 case 1:
 {
 {
-__gsharp_result = x;
+__gsharp_result = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in x, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite + 2);
 __gsharp_ctx->__gsharp_state = 0;
 return true;
 }
@@ -184,6 +184,13 @@ return true;
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
 #pragma warning restore CS8500
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 19, 22, "ReadAfterWrite", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 20, 9, "ReadAfterWrite", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 22, 16, "ReadAfterWrite", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public unsafe struct __gsharp_frame_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite {
@@ -203,8 +210,8 @@ switch (__gsharp_ctx->__gsharp_state)
 {
 case 0:
 {
-__gsharp_ctx->before = x;
-target = __gsharp_ctx->before + 7;
+__gsharp_ctx->before = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in x, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref target, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite + 1) = __gsharp_ctx->before + 7;
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __gsharp_ctx->__gsharp_state = 1;
 return false;
@@ -213,7 +220,7 @@ return false;
 case 1:
 {
 {
-__gsharp_result = x;
+__gsharp_result = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in x, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite + 2);
 __gsharp_ctx->__gsharp_state = 0;
 return true;
 }
@@ -223,6 +230,13 @@ return true;
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
 #pragma warning restore CS8500
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 28, 22, "ReadOnlyAfterWrite", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 29, 9, "ReadOnlyAfterWrite", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 31, 16, "ReadOnlyAfterWrite", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public unsafe struct __gsharp_frame_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex {
@@ -242,9 +256,9 @@ switch (__gsharp_ctx->__gsharp_state)
 {
 case 0:
 {
-__gsharp_ctx->before = x;
-target = __gsharp_ctx->before + 7;
-index = 1;
+__gsharp_ctx->before = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in x, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref target, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex + 1) = __gsharp_ctx->before + 7;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref index, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex + 2) = 1;
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __gsharp_ctx->__gsharp_state = 1;
 return false;
@@ -253,7 +267,7 @@ return false;
 case 1:
 {
 {
-__gsharp_result = x;
+__gsharp_result = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in x, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex + 3);
 __gsharp_ctx->__gsharp_state = 0;
 return true;
 }
@@ -263,34 +277,78 @@ return true;
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
 #pragma warning restore CS8500
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 38, 22, "ReadAfterWriteMovingIndex", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 39, 9, "ReadAfterWriteMovingIndex", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 40, 9, "ReadAfterWriteMovingIndex", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 42, 16, "ReadAfterWriteMovingIndex", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static unsafe global::Kassyi.GSharp.Tests.Shared.Differential.AliasInline4 __gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__MakeInline(int value, int[] calls, int slot)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref calls[slot], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__MakeInline) += 1;
+global::Kassyi.GSharp.Tests.Shared.Differential.AliasInline4 b = default;
+b[0] = value;
+return b;
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__MakeInline = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 49, 9, "MakeInline", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__MakeInline = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__MakeInline);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(in int x, ref int target)
 {
-int before = x;
-target = before + 7;
+int before = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in x, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref target, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite + 1) = before + 7;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
-return x;
+return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in x, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite + 2);
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 19, 22, "ReadAfterWrite", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 20, 9, "ReadAfterWrite", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 22, 16, "ReadAfterWrite", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite(ref readonly int x, ref int target)
 {
-int before = x;
-target = before + 7;
+int before = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in x, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref target, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite + 1) = before + 7;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
-return x;
+return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in x, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite + 2);
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 28, 22, "ReadOnlyAfterWrite", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 29, 9, "ReadOnlyAfterWrite", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 31, 16, "ReadOnlyAfterWrite", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex(in int x, ref int target, ref int index)
 {
-int before = x;
-target = before + 7;
-index = 1;
+int before = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in x, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref target, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex + 1) = before + 7;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref index, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex + 2) = 1;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
-return x;
+return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in x, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex + 3);
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 38, 22, "ReadAfterWriteMovingIndex", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 39, 9, "ReadAfterWriteMovingIndex", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 40, 9, "ReadAfterWriteMovingIndex", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InArgumentAliasDifferentialKernels.cs", 42, 16, "ReadAfterWriteMovingIndex", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex);
 
 }
 }

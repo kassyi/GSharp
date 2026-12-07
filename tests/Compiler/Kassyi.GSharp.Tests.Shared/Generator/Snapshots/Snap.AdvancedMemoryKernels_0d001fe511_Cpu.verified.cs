@@ -193,7 +193,7 @@ case 0:
 {
 fixed (uint* p = &data[0])
 {
-p[1] = p[0] + 10;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref p[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__FixedBufferKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in p[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__FixedBufferKernel + 1) + 10;
 }
 
 __gsharp_ctx->__gsharp_state = -1;
@@ -203,6 +203,12 @@ return;
 }
 }
 #pragma warning restore CS8500
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__FixedBufferKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AdvancedMemoryKernels.cs", 13, 13, "FixedBufferKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AdvancedMemoryKernels.cs", 13, 20, "FixedBufferKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__FixedBufferKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__FixedBufferKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_FixedBufferKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);
@@ -484,7 +490,7 @@ uint* ptrS = pSrc;
 uint* ptrD = pDest;
 for (int i = 0; i < 3; i++)
 {
-*ptrD++ = *ptrS++;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref *ptrD++, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerIncrementKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in *ptrS++, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerIncrementKernel + 1);
 }
 }
 
@@ -495,6 +501,12 @@ return;
 }
 }
 #pragma warning restore CS8500
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerIncrementKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AdvancedMemoryKernels.cs", 26, 17, "PointerIncrementKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AdvancedMemoryKernels.cs", 26, 27, "PointerIncrementKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerIncrementKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerIncrementKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_PointerIncrementKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy src, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy dest);
@@ -779,7 +791,7 @@ uint* ptrS = pSrc + 2;
 uint* ptrD = pDest + 2;
 for (int i = 0; i < 3; i++)
 {
-*ptrD-- = *ptrS--;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref *ptrD--, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerDecrementKernel) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in *ptrS--, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerDecrementKernel + 1);
 }
 }
 
@@ -790,6 +802,12 @@ return;
 }
 }
 #pragma warning restore CS8500
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerDecrementKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AdvancedMemoryKernels.cs", 40, 17, "PointerDecrementKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AdvancedMemoryKernels.cs", 40, 27, "PointerDecrementKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerDecrementKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerDecrementKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_PointerDecrementKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy src, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy dest);
@@ -1074,7 +1092,7 @@ uint* ptrI = pIdx;
 uint* ptrV = pVal;
 for (int i = 0; i < 3; i++)
 {
-dest[*ptrI++] = *ptrV++ + 10u;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(dest, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in *ptrI++, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerComplexAssignmentKernel + 1), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in *ptrV++, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerComplexAssignmentKernel + 2) + 10u, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerComplexAssignmentKernel);
 }
 }
 
@@ -1085,6 +1103,13 @@ return;
 }
 }
 #pragma warning restore CS8500
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerComplexAssignmentKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AdvancedMemoryKernels.cs", 54, 17, "PointerComplexAssignmentKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AdvancedMemoryKernels.cs", 54, 22, "PointerComplexAssignmentKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AdvancedMemoryKernels.cs", 54, 33, "PointerComplexAssignmentKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerComplexAssignmentKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__PointerComplexAssignmentKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_PointerComplexAssignmentKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy idx, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy val, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy dest);
@@ -1370,8 +1395,8 @@ var alias = other;
 var aliasOfAlias = alias;
 fixed (uint* pSrc = src, pElement = &src[1], pOther = other, pAlias = aliasOfAlias)
 {
-dest[0] = *pSrc + pElement[0] + pAlias[1];
-dest[1] = pSrc == pOther ? 1u : 0u;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<uint>(dest, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in *pSrc, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel + 1) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in pElement[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel + 2) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in pAlias[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel + 3), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dest[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel + 4) = pSrc == pOther ? 1u : 0u;
 }
 
 __gsharp_ctx->__gsharp_state = -1;
@@ -1381,6 +1406,15 @@ return;
 }
 }
 #pragma warning restore CS8500
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AdvancedMemoryKernels.cs", 68, 13, "ReadOnlyPinKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AdvancedMemoryKernels.cs", 68, 23, "ReadOnlyPinKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AdvancedMemoryKernels.cs", 68, 31, "ReadOnlyPinKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AdvancedMemoryKernels.cs", 68, 45, "ReadOnlyPinKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("AdvancedMemoryKernels.cs", 69, 13, "ReadOnlyPinKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_ReadOnlyPinKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy src, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy other, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy dest);

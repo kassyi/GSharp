@@ -195,13 +195,18 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 global::Kassyi.GSharp.Tests.TestCases.Analyzers.WmmaUserMarker.LocalShapeTag tag = new global::Kassyi.GSharp.Tests.TestCases.Analyzers.WmmaUserMarker.LocalShapeTag(5);
-output[0] = tag.X;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__TestCases__Analyzers__WmmaUserMarker__UserMarkerLocalKernels__UserMarkerLocalKernel) = tag.X;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__TestCases__Analyzers__WmmaUserMarker__UserMarkerLocalKernels__UserMarkerLocalKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("UserMarkerLocal.cs", 22, 9, "UserMarkerLocalKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__TestCases__Analyzers__WmmaUserMarker__UserMarkerLocalKernels__UserMarkerLocalKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__TestCases__Analyzers__WmmaUserMarker__UserMarkerLocalKernels__UserMarkerLocalKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_UserMarkerLocalKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy output);

@@ -624,6 +624,17 @@ public static partial class WideArrayIndexKernels
             a[index] = value;
         }
     }
+
+    // The addition of the index is the user's, unchecked: ulong.MaxValue + 1 wraps to 0 before the value is evaluated, and
+    // the conversion to the index of the array is what overflows
+    [GpuKernel]
+    public static void WriteWrappedULongIndexKernel(int[] a, ulong index, int divisor)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            a[index + 1UL] = 5 / divisor;
+        }
+    }
 }
 
 /// <summary>An index wrapper that C# converts to <see cref="ulong"/> through a user-defined implicit conversion.</summary>

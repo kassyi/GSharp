@@ -191,7 +191,7 @@ long thread = ((long)global::Kassyi.GSharp.Core.ThreadIndex.Z * global::Kassyi.G
 long rank = block * threadsPerBlock + thread;
 if (rank < output.Length)
 {
-output[(int)rank] = (int)rank + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[(int)rank], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LaunchLimitDifferentialKernels__WriteLinearRankKernel) = (int)rank + 1;
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -200,6 +200,11 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__LaunchLimitDifferentialKernels__WriteLinearRankKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LaunchLimitDifferentialKernels.cs", 22, 13, "WriteLinearRankKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LaunchLimitDifferentialKernels__WriteLinearRankKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__LaunchLimitDifferentialKernels__WriteLinearRankKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_WriteLinearRankKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy output);

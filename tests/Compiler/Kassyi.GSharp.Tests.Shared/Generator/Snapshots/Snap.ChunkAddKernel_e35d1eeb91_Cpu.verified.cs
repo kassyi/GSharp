@@ -212,18 +212,26 @@ end = numWords;
 ulong localCarry = 0;
 for (int i = start; i < end; i++)
 {
-ulong current = (ulong)dA[i] + (ulong)dB[i] + localCarry;
-dResult[i] = (uint)(current & 0xFFFFFFFF);
+ulong current = (ulong)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in dA[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntKernels__ChunkAddKernel) + (ulong)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in dB[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntKernels__ChunkAddKernel + 1) + localCarry;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dResult[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntKernels__ChunkAddKernel + 2) = (uint)(current & 0xFFFFFFFF);
 localCarry = current >> 32;
 }
 
-carryBuffer[chunkIdx + 1] = (long)localCarry;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref carryBuffer[chunkIdx + 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntKernels__ChunkAddKernel + 3) = (long)localCarry;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntKernels__ChunkAddKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ChunkAddKernel.cs", 21, 40, "ChunkAddKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ChunkAddKernel.cs", 21, 55, "ChunkAddKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ChunkAddKernel.cs", 22, 17, "ChunkAddKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ChunkAddKernel.cs", 25, 13, "ChunkAddKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntKernels__ChunkAddKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Stdlib__GpuMath__BigNum__GpuBigIntKernels__ChunkAddKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_ChunkAddKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy dA, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy dB, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy dResult, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy carryBuffer, global::System.Int32 numWords, global::System.Int32 chunkSize);

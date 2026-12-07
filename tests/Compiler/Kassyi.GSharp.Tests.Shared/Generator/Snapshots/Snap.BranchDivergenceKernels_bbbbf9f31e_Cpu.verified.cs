@@ -200,7 +200,7 @@ case 0:
 var idx = global::Kassyi.GSharp.Core.BlockIndex.X * global::Kassyi.GSharp.Core.BlockDimension.X + global::Kassyi.GSharp.Core.ThreadIndex.X;
 if (idx < n)
 {
-var val = data[idx];
+var val = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[idx], __gsharp_race_first_site_sm_Henicos__Benchmarks__ComputeBenchmarks__BranchDivergenceKernels__BranchDivergenceKernel);
 if (idx % 2 == 0)
 {
 for (int i = 0; i < 100; i++)
@@ -216,7 +216,7 @@ val = val * 0.99f - 0.01f;
 }
 }
 
-data[idx] = val;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data[idx], __gsharp_race_first_site_sm_Henicos__Benchmarks__ComputeBenchmarks__BranchDivergenceKernels__BranchDivergenceKernel + 1) = val;
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -225,6 +225,12 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Henicos__Benchmarks__ComputeBenchmarks__BranchDivergenceKernels__BranchDivergenceKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("BranchDivergenceKernels.cs", 11, 23, "BranchDivergenceKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("BranchDivergenceKernels.cs", 27, 13, "BranchDivergenceKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Henicos__Benchmarks__ComputeBenchmarks__BranchDivergenceKernels__BranchDivergenceKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Henicos__Benchmarks__ComputeBenchmarks__BranchDivergenceKernels__BranchDivergenceKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_BranchDivergenceKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data, global::System.Int32 n);

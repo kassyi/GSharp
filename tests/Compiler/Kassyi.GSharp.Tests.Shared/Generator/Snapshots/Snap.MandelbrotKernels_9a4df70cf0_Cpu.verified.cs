@@ -306,7 +306,7 @@ x = xtemp;
 iter++;
 }
 
-output[row * width + col] = iter;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[row * width + col], __gsharp_race_first_site_sm_Henicos__Benchmarks__ComputeBenchmarks__MandelbrotKernels__MandelbrotKernel) = iter;
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -315,6 +315,11 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Henicos__Benchmarks__ComputeBenchmarks__MandelbrotKernels__MandelbrotKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("MandelbrotKernels.cs", 53, 13, "MandelbrotKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Henicos__Benchmarks__ComputeBenchmarks__MandelbrotKernels__MandelbrotKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Henicos__Benchmarks__ComputeBenchmarks__MandelbrotKernels__MandelbrotKernel);
 
 private static bool __gsharp_layout_checked_MandelbrotKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]

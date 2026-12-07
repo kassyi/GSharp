@@ -199,24 +199,40 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-output[0] = 'A';
-output[1] = '\n';
-output[2] = 'é';
-output[3] = '￿';
-output[4] = '\u00E9';
-output[5] = '\uFFFF';
-output[6] = '\'';
-output[7] = '\\';
-output[8] = '\uD800';
-output[9] = '\0';
-text[0] = 'é';
-text[1] = '\uFFFF';
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CharLiteralKernels__CharLiteralKernel) = 'A';
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CharLiteralKernels__CharLiteralKernel + 1) = '\n';
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CharLiteralKernels__CharLiteralKernel + 2) = 'é';
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CharLiteralKernels__CharLiteralKernel + 3) = '￿';
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CharLiteralKernels__CharLiteralKernel + 4) = '\u00E9';
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[5], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CharLiteralKernels__CharLiteralKernel + 5) = '\uFFFF';
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[6], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CharLiteralKernels__CharLiteralKernel + 6) = '\'';
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[7], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CharLiteralKernels__CharLiteralKernel + 7) = '\\';
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[8], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CharLiteralKernels__CharLiteralKernel + 8) = '\uD800';
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[9], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CharLiteralKernels__CharLiteralKernel + 9) = '\0';
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref text[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CharLiteralKernels__CharLiteralKernel + 10) = 'é';
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref text[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CharLiteralKernels__CharLiteralKernel + 11) = '\uFFFF';
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__CharLiteralKernels__CharLiteralKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CharLiteralKernels.cs", 14, 9, "CharLiteralKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CharLiteralKernels.cs", 15, 9, "CharLiteralKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CharLiteralKernels.cs", 16, 9, "CharLiteralKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CharLiteralKernels.cs", 17, 9, "CharLiteralKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CharLiteralKernels.cs", 18, 9, "CharLiteralKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CharLiteralKernels.cs", 19, 9, "CharLiteralKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CharLiteralKernels.cs", 20, 9, "CharLiteralKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CharLiteralKernels.cs", 21, 9, "CharLiteralKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CharLiteralKernels.cs", 22, 9, "CharLiteralKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CharLiteralKernels.cs", 23, 9, "CharLiteralKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CharLiteralKernels.cs", 24, 9, "CharLiteralKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CharLiteralKernels.cs", 25, 9, "CharLiteralKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__CharLiteralKernels__CharLiteralKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__CharLiteralKernels__CharLiteralKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_CharLiteralKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy output, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy text);
