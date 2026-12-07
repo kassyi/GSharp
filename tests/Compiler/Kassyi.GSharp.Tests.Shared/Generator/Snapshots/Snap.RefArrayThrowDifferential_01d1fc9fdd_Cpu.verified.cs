@@ -79,6 +79,13 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(410687885u, "RefArrayThrow
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1616155893u, "RefArrayThrowDifferentialKernels.cs", 253, 9, "SameHeldKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(522986445u, "RefArrayThrowDifferentialKernels.cs", 254, 9, "SameHeldKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1252437838u, "RefArrayThrowDifferentialKernels.cs", 255, 13, "SameHeldKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1814540041u, "RefArrayThrowDifferentialKernels.cs", 268, 9, "SameDeepKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1630870884u, "RefArrayThrowDifferentialKernels.cs", 269, 13, "SameDeepKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(655062037u, "RefArrayThrowDifferentialKernels.cs", 283, 9, "SameHeldNullableKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1450049861u, "RefArrayThrowDifferentialKernels.cs", 284, 9, "SameHeldNullableKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(377348249u, "RefArrayThrowDifferentialKernels.cs", 285, 9, "SameHeldNullableKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(203293705u, "RefArrayThrowDifferentialKernels.cs", 286, 9, "SameHeldNullableKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1787965956u, "RefArrayThrowDifferentialKernels.cs", 287, 13, "SameHeldNullableKernel", "G#: a null array is read"),
 };
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
@@ -139,6 +146,323 @@ public static bool HoldsArray_RefArrayHolder(global::System.ReadOnlySpan<global:
 for (int i = 0; i < items.Length; i++)
 {
 if (HoldsArray_RefArrayHolder(items[i], array))
+{
+return true;
+}
+}
+return false;
+}
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 16)]
+public unsafe partial struct RefArrayDeep4
+{
+public const string DebugName_A = "global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep3";
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public AotContexts.RefArrayDeep3 A;
+}
+public static unsafe void Marshal_RefArrayDeep4(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep4 host, ref AotContexts.RefArrayDeep4 native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
+{
+native = default;
+Marshal_RefArrayDeep3(ref host.A, ref native.A, allocatedPtrs, hStream);
+}
+public static unsafe void Unmarshal_RefArrayDeep4(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep4 host, ref AotContexts.RefArrayDeep4 native, global::System.IntPtr hStream = default)
+{
+Unmarshal_RefArrayDeep3(ref host.A, ref native.A, hStream);
+}
+public static unsafe void UnmarshalArrays_RefArrayDeep4(in global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep4 host, ref AotContexts.RefArrayDeep4 native, global::System.IntPtr hStream = default)
+{
+UnmarshalArrays_RefArrayDeep3(in host.A, ref native.A, hStream);
+}
+public static void AliasHeldArrays_RefArrayDeep4(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep4 host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
+{
+AliasHeldArrays_RefArrayDeep3(ref host.A, held);
+}
+public static void CopyArrays_RefArrayDeep4(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep4 host, global::Kassyi.GSharp.Runtime.Interop.HostArrayCopies copies)
+{
+CopyArrays_RefArrayDeep3(ref host.A, copies);
+}
+public static bool HoldsArray_RefArrayDeep4(global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep4 host, object array)
+{
+if (HoldsArray_RefArrayDeep3(host.A, array))
+{
+return true;
+}
+return false;
+}
+public static bool HoldsArray_RefArrayDeep4(global::System.ReadOnlySpan<global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep4> items, object array)
+{
+for (int i = 0; i < items.Length; i++)
+{
+if (HoldsArray_RefArrayDeep4(items[i], array))
+{
+return true;
+}
+}
+return false;
+}
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 16)]
+public unsafe partial struct RefArrayDeep3
+{
+public const string DebugName_B = "global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep2";
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public AotContexts.RefArrayDeep2 B;
+}
+public static unsafe void Marshal_RefArrayDeep3(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep3 host, ref AotContexts.RefArrayDeep3 native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
+{
+native = default;
+Marshal_RefArrayDeep2(ref host.B, ref native.B, allocatedPtrs, hStream);
+}
+public static unsafe void Unmarshal_RefArrayDeep3(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep3 host, ref AotContexts.RefArrayDeep3 native, global::System.IntPtr hStream = default)
+{
+Unmarshal_RefArrayDeep2(ref host.B, ref native.B, hStream);
+}
+public static unsafe void UnmarshalArrays_RefArrayDeep3(in global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep3 host, ref AotContexts.RefArrayDeep3 native, global::System.IntPtr hStream = default)
+{
+UnmarshalArrays_RefArrayDeep2(in host.B, ref native.B, hStream);
+}
+public static void AliasHeldArrays_RefArrayDeep3(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep3 host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
+{
+AliasHeldArrays_RefArrayDeep2(ref host.B, held);
+}
+public static void CopyArrays_RefArrayDeep3(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep3 host, global::Kassyi.GSharp.Runtime.Interop.HostArrayCopies copies)
+{
+CopyArrays_RefArrayDeep2(ref host.B, copies);
+}
+public static bool HoldsArray_RefArrayDeep3(global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep3 host, object array)
+{
+if (HoldsArray_RefArrayDeep2(host.B, array))
+{
+return true;
+}
+return false;
+}
+public static bool HoldsArray_RefArrayDeep3(global::System.ReadOnlySpan<global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep3> items, object array)
+{
+for (int i = 0; i < items.Length; i++)
+{
+if (HoldsArray_RefArrayDeep3(items[i], array))
+{
+return true;
+}
+}
+return false;
+}
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 16)]
+public unsafe partial struct RefArrayDeep2
+{
+public const string DebugName_C = "global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep1";
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public AotContexts.RefArrayDeep1 C;
+}
+public static unsafe void Marshal_RefArrayDeep2(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep2 host, ref AotContexts.RefArrayDeep2 native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
+{
+native = default;
+Marshal_RefArrayDeep1(ref host.C, ref native.C, allocatedPtrs, hStream);
+}
+public static unsafe void Unmarshal_RefArrayDeep2(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep2 host, ref AotContexts.RefArrayDeep2 native, global::System.IntPtr hStream = default)
+{
+Unmarshal_RefArrayDeep1(ref host.C, ref native.C, hStream);
+}
+public static unsafe void UnmarshalArrays_RefArrayDeep2(in global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep2 host, ref AotContexts.RefArrayDeep2 native, global::System.IntPtr hStream = default)
+{
+UnmarshalArrays_RefArrayDeep1(in host.C, ref native.C, hStream);
+}
+public static void AliasHeldArrays_RefArrayDeep2(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep2 host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
+{
+AliasHeldArrays_RefArrayDeep1(ref host.C, held);
+}
+public static void CopyArrays_RefArrayDeep2(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep2 host, global::Kassyi.GSharp.Runtime.Interop.HostArrayCopies copies)
+{
+CopyArrays_RefArrayDeep1(ref host.C, copies);
+}
+public static bool HoldsArray_RefArrayDeep2(global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep2 host, object array)
+{
+if (HoldsArray_RefArrayDeep1(host.C, array))
+{
+return true;
+}
+return false;
+}
+public static bool HoldsArray_RefArrayDeep2(global::System.ReadOnlySpan<global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep2> items, object array)
+{
+for (int i = 0; i < items.Length; i++)
+{
+if (HoldsArray_RefArrayDeep2(items[i], array))
+{
+return true;
+}
+}
+return false;
+}
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 16)]
+public unsafe partial struct RefArrayDeep1
+{
+public const string DebugName_Items = "global::System.Int32[]";
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy Items;
+}
+public static unsafe void Marshal_RefArrayDeep1(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep1 host, ref AotContexts.RefArrayDeep1 native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
+{
+native = default;
+if (host.Items != null)
+{
+global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = allocatedPtrs ?? throw new global::System.ArgumentNullException("allocatedPtrs");
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Items, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
+native.Items.Data = handle.AddrOfPinnedObject();
+native.Items.Length = host.Items.Length;
+}
+}
+public static unsafe void Unmarshal_RefArrayDeep1(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep1 host, ref AotContexts.RefArrayDeep1 native, global::System.IntPtr hStream = default)
+{
+if (native.Items.Data == global::System.IntPtr.Zero)
+{
+host.Items = default;
+}
+}
+public static unsafe void UnmarshalArrays_RefArrayDeep1(in global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep1 host, ref AotContexts.RefArrayDeep1 native, global::System.IntPtr hStream = default)
+{
+}
+public static void AliasHeldArrays_RefArrayDeep1(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep1 host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
+{
+if (host.Items != null)
+{
+held.Add(host.Items, 4, 0, false);
+}
+}
+public static void CopyArrays_RefArrayDeep1(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep1 host, global::Kassyi.GSharp.Runtime.Interop.HostArrayCopies copies)
+{
+_ = copies.Copy(ref host.Items);
+}
+public static bool HoldsArray_RefArrayDeep1(global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep1 host, object array)
+{
+if (global::System.Object.ReferenceEquals(host.Items, array))
+{
+return true;
+}
+return false;
+}
+public static bool HoldsArray_RefArrayDeep1(global::System.ReadOnlySpan<global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep1> items, object array)
+{
+for (int i = 0; i < items.Length; i++)
+{
+if (HoldsArray_RefArrayDeep1(items[i], array))
+{
+return true;
+}
+}
+return false;
+}
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 24)]
+public unsafe partial struct RefArrayNullableHolder
+{
+public const string DebugName_Inner = "global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayHolder>";
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public AotContexts.__gsharp_nullable_of_RefArrayHolder Inner;
+}
+public static unsafe void Marshal_RefArrayNullableHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayNullableHolder host, ref AotContexts.RefArrayNullableHolder native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
+{
+native = default;
+Marshal___gsharp_nullable_of_RefArrayHolder(ref host.Inner, ref native.Inner, allocatedPtrs, hStream);
+}
+public static unsafe void Unmarshal_RefArrayNullableHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayNullableHolder host, ref AotContexts.RefArrayNullableHolder native, global::System.IntPtr hStream = default)
+{
+Unmarshal___gsharp_nullable_of_RefArrayHolder(ref host.Inner, ref native.Inner, hStream);
+}
+public static unsafe void UnmarshalArrays_RefArrayNullableHolder(in global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayNullableHolder host, ref AotContexts.RefArrayNullableHolder native, global::System.IntPtr hStream = default)
+{
+UnmarshalArrays___gsharp_nullable_of_RefArrayHolder(in host.Inner, ref native.Inner, hStream);
+}
+public static void AliasHeldArrays_RefArrayNullableHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayNullableHolder host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
+{
+AliasHeldArrays___gsharp_nullable_of_RefArrayHolder(ref host.Inner, held);
+}
+public static void CopyArrays_RefArrayNullableHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayNullableHolder host, global::Kassyi.GSharp.Runtime.Interop.HostArrayCopies copies)
+{
+CopyArrays___gsharp_nullable_of_RefArrayHolder(ref host.Inner, copies);
+}
+public static bool HoldsArray_RefArrayNullableHolder(global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayNullableHolder host, object array)
+{
+if (HoldsArray___gsharp_nullable_of_RefArrayHolder(host.Inner, array))
+{
+return true;
+}
+return false;
+}
+public static bool HoldsArray_RefArrayNullableHolder(global::System.ReadOnlySpan<global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayNullableHolder> items, object array)
+{
+for (int i = 0; i < items.Length; i++)
+{
+if (HoldsArray_RefArrayNullableHolder(items[i], array))
+{
+return true;
+}
+}
+return false;
+}
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 24)]
+public unsafe partial struct __gsharp_nullable_of_RefArrayHolder
+{
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public byte HasValue;
+[global::System.Runtime.InteropServices.FieldOffset(8)]
+public AotContexts.RefArrayHolder Value;
+}
+public static unsafe void Marshal___gsharp_nullable_of_RefArrayHolder(ref global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayHolder> host, ref AotContexts.__gsharp_nullable_of_RefArrayHolder native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
+{
+native = default;
+if (host.HasValue)
+{
+native.HasValue = 1;
+global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayHolder value = host.GetValueOrDefault();
+Marshal_RefArrayHolder(ref value, ref native.Value, allocatedPtrs, hStream);
+}
+}
+public static unsafe void Unmarshal___gsharp_nullable_of_RefArrayHolder(ref global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayHolder> host, ref AotContexts.__gsharp_nullable_of_RefArrayHolder native, global::System.IntPtr hStream = default)
+{
+if (native.HasValue == 0)
+{
+host = null;
+return;
+}
+global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayHolder value = host.GetValueOrDefault();
+Unmarshal_RefArrayHolder(ref value, ref native.Value, hStream);
+host = value;
+}
+public static unsafe void UnmarshalArrays___gsharp_nullable_of_RefArrayHolder(in global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayHolder> host, ref AotContexts.__gsharp_nullable_of_RefArrayHolder native, global::System.IntPtr hStream = default)
+{
+if (!host.HasValue || native.HasValue == 0)
+{
+return;
+}
+global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayHolder value = host.GetValueOrDefault();
+UnmarshalArrays_RefArrayHolder(in value, ref native.Value, hStream);
+}
+public static void AliasHeldArrays___gsharp_nullable_of_RefArrayHolder(ref global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayHolder> host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
+{
+if (host.HasValue)
+{
+var value = host.GetValueOrDefault();
+AliasHeldArrays_RefArrayHolder(ref value, held);
+}
+}
+public static void CopyArrays___gsharp_nullable_of_RefArrayHolder(ref global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayHolder> host, global::Kassyi.GSharp.Runtime.Interop.HostArrayCopies copies)
+{
+if (host.HasValue)
+{
+global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayHolder value = host.GetValueOrDefault();
+CopyArrays_RefArrayHolder(ref value, copies);
+host = value;
+}
+}
+public static bool HoldsArray___gsharp_nullable_of_RefArrayHolder(global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayHolder> host, object array)
+{
+return host.HasValue && HoldsArray_RefArrayHolder(host.GetValueOrDefault(), array);
+}
+public static bool HoldsArray___gsharp_nullable_of_RefArrayHolder(global::System.ReadOnlySpan<global::System.Nullable<global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayHolder>> items, object array)
+{
+for (int i = 0; i < items.Length; i++)
+{
+if (HoldsArray___gsharp_nullable_of_RefArrayHolder(items[i], array))
 {
 return true;
 }
@@ -7137,6 +7461,718 @@ long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.Ch
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("RefArrayThrowDifferentialKernels.SameHeldKernel", "LaunchSameHeldKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSameHeldKernel");
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchSameHeldKernelPtr", "LaunchSameHeldKernel");
 delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy*, global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayThrowDifferentialKernels.AotContexts.RefArrayHolder*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy*, global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayThrowDifferentialKernels.AotContexts.RefArrayHolder*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameHeldKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy __gsharp_slot_1 = new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = a.Data, Length = a.Length };
+__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = first.Data, Length = first.Length }, &__gsharp_slot_1, &holder, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = o.Data, Length = o.Length });
+global::System.Exception? __gsharp_launch_failure = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.TakeNativeError(__gsharp_module.NativeLibraryPath);
+a = __gsharp_slot_1;
+if (__gsharp_launch_failure is not null) throw __gsharp_launch_failure;
+}
+#pragma warning restore CS8500
+public const string SameDeepKernel_Source = @"#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep1__
+#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep1__
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep1
+{
+GSharpArray<int> __gsharp_mb_Items;
+}
+;
+static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep1)==16,""Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep1: size"");
+static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep1)==8,""Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep1: alignment"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep1,__gsharp_mb_Items)==0,""Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep1.Items: offset"");
+#endif
+#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep2__
+#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep2__
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep2
+{
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep1 __gsharp_mb_C;
+}
+;
+static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep2)==16,""Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep2: size"");
+static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep2)==8,""Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep2: alignment"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep2,__gsharp_mb_C)==0,""Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep2.C: offset"");
+#endif
+#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep3__
+#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep3__
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep3
+{
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep2 __gsharp_mb_B;
+}
+;
+static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep3)==16,""Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep3: size"");
+static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep3)==8,""Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep3: alignment"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep3,__gsharp_mb_B)==0,""Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep3.B: offset"");
+#endif
+#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep4__
+#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep4__
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep4
+{
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep3 __gsharp_mb_A;
+}
+;
+static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep4)==16,""Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep4: size"");
+static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep4)==8,""Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep4: alignment"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep4,__gsharp_mb_A)==0,""Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep4.A: offset"");
+#endif
+struct __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameDeepKernel {
+int __gsharp_state = 0;
+__gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameDeepKernel* __gsharp_all_contexts = nullptr;
+bool __gsharp_yielded_for_grid_sync = false;
+bool __gsharp_yielded_for_block_barrier = false;
+};
+extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameDeepKernel(GSharpArray<int>* __gsharp_id_0_a, __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep4 __gsharp_id_1_deep, GSharpArray<int> __gsharp_id_2_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameDeepKernel* __gsharp_ctx){
+#define __gsharp_state __gsharp_ctx->__gsharp_state
+#define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
+#define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
+auto* __gsharp_root = __gsharp_ctx;
+switch(__gsharp_state)
+{
+case 0:
+__gsharp_switch_1_state_0:
+{
+__gsharp_array_at(__gsharp_id_2_o, 0, 1814540041u)=((*__gsharp_id_0_a)==__gsharp_id_1_deep.__gsharp_mb_A.__gsharp_mb_B.__gsharp_mb_C.__gsharp_mb_Items?1:0);
+if(__gsharp_array_ref(__gsharp_id_2_o, 1630870884u).length>100)
+{
+(*__gsharp_id_0_a)=GSharpArray<int>();
+}
+__gsharp_state=-1;
+return;
+}
+}
+#undef __gsharp_state
+#undef __gsharp_yielded_for_grid_sync
+#undef __gsharp_yielded_for_block_barrier
+}
+extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameDeepKernel(uint32_t __gsharp_grid_dim_x, uint32_t __gsharp_grid_dim_y, uint32_t __gsharp_grid_dim_z, uint32_t __gsharp_block_dim_x, uint32_t __gsharp_block_dim_y, uint32_t __gsharp_block_dim_z, uint32_t __gsharp_shared_mem_bytes, int64_t __gsharp_total_blocks, GSharpArray<int>* __gsharp_id_0_a, const __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep4* __gsharp_arg_1, GSharpArray<int> __gsharp_id_2_o)
+{
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayDeep4 __gsharp_id_1_deep = *__gsharp_arg_1;
+__gsharp_host_last_error.Reset();
+GSharpErrorSlot __gsharp_launch_error;
+#pragma omp parallel for schedule(dynamic)
+for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
+{
+try
+{
+int32_t __gsharp_bx = (int32_t)(__gsharp_block_index % __gsharp_grid_dim_x);
+int32_t __gsharp_by = (int32_t)((__gsharp_block_index / __gsharp_grid_dim_x) % __gsharp_grid_dim_y);
+int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_dim_x * __gsharp_grid_dim_y));
+__gsharp_reset_smem(__gsharp_shared_mem_bytes);
+std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameDeepKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
+__gsharp_launch_ctx.__gsharp_state = 0;
+__gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
+}
+std::atomic<bool> __gsharp_any_active{true};
+while (__gsharp_any_active)
+{
+__gsharp_any_active = false;
+int32_t __gsharp_threads_per_block = (int32_t)(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+for (int32_t __gsharp_thread_index = 0; __gsharp_thread_index < __gsharp_threads_per_block; __gsharp_thread_index++)
+{
+__gsharp_active_error_slot = &__gsharp_launch_error;
+int32_t __gsharp_tx = __gsharp_thread_index % __gsharp_block_dim_x;
+int32_t __gsharp_ty = (__gsharp_thread_index / __gsharp_block_dim_x) % __gsharp_block_dim_y;
+int32_t __gsharp_tz = __gsharp_thread_index / (__gsharp_block_dim_x * __gsharp_block_dim_y);
+uint32_t __gsharp_ctx_tid = __gsharp_tz * __gsharp_block_dim_y * __gsharp_block_dim_x + __gsharp_ty * __gsharp_block_dim_x + __gsharp_tx;
+if (__gsharp_contexts[__gsharp_ctx_tid].__gsharp_state != -1 && !__gsharp_contexts[__gsharp_ctx_tid].__gsharp_yielded_for_block_barrier && !__gsharp_contexts[__gsharp_ctx_tid].__gsharp_yielded_for_grid_sync)
+{
+try
+{
+__gsharp_set_thread_idx(__gsharp_tx, __gsharp_ty, __gsharp_tz, __gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
+__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameDeepKernel(__gsharp_id_0_a, __gsharp_id_1_deep, __gsharp_id_2_o, &__gsharp_contexts[__gsharp_ctx_tid]);
+if (__gsharp_contexts[__gsharp_ctx_tid].__gsharp_yielded_for_grid_sync)
+{
+__gsharp_trap(GSharpErrorCode::InvalidOperation, ""G#: Gpu.SyncGrid reached in RefArrayThrowDifferentialKernels.SameDeepKernel, which is not [GpuKernel(Cooperative = true)]"");
+}
+}
+catch (const __gsharp_step_abort&)
+{
+__gsharp_contexts[__gsharp_ctx_tid].__gsharp_state = -1;
+__gsharp_contexts[__gsharp_ctx_tid].__gsharp_yielded_for_block_barrier = false;
+__gsharp_contexts[__gsharp_ctx_tid].__gsharp_yielded_for_grid_sync = false;
+}
+if (__gsharp_contexts[__gsharp_ctx_tid].__gsharp_state != -1 && !__gsharp_contexts[__gsharp_ctx_tid].__gsharp_yielded_for_block_barrier && !__gsharp_contexts[__gsharp_ctx_tid].__gsharp_yielded_for_grid_sync)
+{
+__gsharp_any_active = true;
+}
+}
+}
+if (!__gsharp_any_active)
+{
+for (int32_t __gsharp_thread_index = 0; __gsharp_thread_index < __gsharp_threads_per_block; __gsharp_thread_index++)
+{
+if (__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier)
+{
+__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier = false;
+__gsharp_any_active = true;
+}
+}
+}
+}
+}
+catch (const __gsharp_step_abort&) {}
+catch (const std::bad_alloc&)
+{
+__gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
+}
+if (__gsharp_launch_error.HasError()) {
+__gsharp_host_last_error.Report(static_cast<GSharpErrorCode>(__gsharp_launch_error.code.load(std::memory_order_acquire)), __gsharp_launch_error.message);
+}
+}
+";
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public class __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameDeepKernel {
+public int __gsharp_state;
+public uint __gsharp_warp_path;
+public uint __gsharp_number_warp_paths(uint next) {
+__gsharp_warp_path = next++;
+return next;
+}
+}
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static void __gsharp_statemachine_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameDeepKernel(ref int[] a, global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep4 deep, int[] o, __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameDeepKernel __gsharp_ctx) {
+{
+switch (__gsharp_ctx.__gsharp_state)
+{
+case 0:
+{
+o[0] = a == deep.A.B.C.Items ? 1 : 0;
+if (o.Length > 100)
+{
+a = null!;
+}
+
+__gsharp_ctx.__gsharp_state = -1;
+return;
+}
+}
+}
+}
+
+[global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
+private unsafe delegate void __gsharp_delegate_SameDeepKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy* a, global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayThrowDifferentialKernels.AotContexts.RefArrayDeep4* deep, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o);
+#pragma warning disable CS8500
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchSameDeepKernel(ref global::System.Int32[] a, global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep4 deep, global::System.Int32[] o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "RefArrayThrowDifferentialKernels.SameDeepKernel", 101376, "sm_86");
+if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayDeep4 __gsharp_csharp_arg_1 = deep;
+global::System.Int32[] __gsharp_csharp_arg_2 = o;
+fixed (global::System.Int32[]* __gsharp_csharp_pin_0 = &a)
+{
+global::System.Int32[]* __gsharp_csharp_arg_0 = __gsharp_csharp_pin_0;
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayThrowDifferentialKernels.SameDeepKernel(ref *__gsharp_csharp_arg_0, __gsharp_csharp_arg_1, __gsharp_csharp_arg_2));
+}
+return;
+}
+if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
+{
+int __gsharp_context_count = global::Kassyi.GSharp.Runtime.LaunchLimits.GetManagedContextCount(__gsharp_launch_block_count, blockDimX, blockDimY, blockDimZ, "RefArrayThrowDifferentialKernels.SameDeepKernel");
+int __gsharp_total_blocks = (int)__gsharp_launch_block_count;
+int __gsharp_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
+__gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameDeepKernel[] __gsharp_contexts = new __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameDeepKernel[__gsharp_context_count];
+for (int __gsharp_context_index = 0; __gsharp_context_index < __gsharp_contexts.Length; __gsharp_context_index++)
+{
+__gsharp_contexts[__gsharp_context_index] = new __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameDeepKernel();
+}
+global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false);
+bool[] __gsharp_thread_at_block_barrier = new bool[__gsharp_contexts.Length];
+global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __gsharp_first_failure = null;
+bool __gsharp_any_grid_active = true;
+try
+{
+while (__gsharp_any_grid_active)
+{
+__gsharp_any_grid_active = false;
+for (int __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
+{
+int __gsharp_bx = __gsharp_block_index % (int)gridDimX;
+int __gsharp_by = (__gsharp_block_index / (int)gridDimX) % (int)gridDimY;
+int __gsharp_bz = __gsharp_block_index / (int)(gridDimX * gridDimY);
+global::Kassyi.GSharp.Core.ManagedGpuContext.IsActive = true;
+try
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockIdxX = __gsharp_bx;
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockIdxY = __gsharp_by;
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockIdxZ = __gsharp_bz;
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockDimX = (int)blockDimX;
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockDimY = (int)blockDimY;
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockDimZ = (int)blockDimZ;
+global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
+global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
+global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
+global::Kassyi.GSharp.Core.ManagedGpuContext.ResetWarpExchange();
+bool __gsharp_any_block_active = true;
+while (__gsharp_any_block_active)
+{
+__gsharp_any_block_active = false;
+for (int __gsharp_thread_index = 0; __gsharp_thread_index < __gsharp_threads_per_block; __gsharp_thread_index++)
+{
+int __gsharp_tx = __gsharp_thread_index % (int)blockDimX;
+int __gsharp_ty = (__gsharp_thread_index / (int)blockDimX) % (int)blockDimY;
+int __gsharp_tz = __gsharp_thread_index / (int)(blockDimX * blockDimY);
+global::Kassyi.GSharp.Core.ManagedGpuContext.ThreadIdxX = __gsharp_tx;
+global::Kassyi.GSharp.Core.ManagedGpuContext.ThreadIdxY = __gsharp_ty;
+global::Kassyi.GSharp.Core.ManagedGpuContext.ThreadIdxZ = __gsharp_tz;
+int __gsharp_linear_tid = __gsharp_block_index * __gsharp_threads_per_block + __gsharp_thread_index;
+if (__gsharp_contexts[__gsharp_linear_tid].__gsharp_state != -1 && !__gsharp_thread_at_block_barrier[__gsharp_linear_tid])
+{
+__gsharp_any_grid_active = true;
+try
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.GridSyncRequested = false;
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = false;
+__gsharp_statemachine_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameDeepKernel(ref a, deep, o, __gsharp_contexts[__gsharp_linear_tid]);
+if (global::Kassyi.GSharp.Core.ManagedGpuContext.GridSyncRequested)
+{
+throw global::Kassyi.GSharp.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("RefArrayThrowDifferentialKernels.SameDeepKernel");
+}
+if (global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested)
+{
+__gsharp_thread_at_block_barrier[__gsharp_linear_tid] = true;
+}
+}
+catch (global::System.Exception __gsharp_failure)
+{
+__gsharp_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__gsharp_failure);
+global::Kassyi.GSharp.Core.ManagedGpuContext.ResetTypeKeyScope();
+__gsharp_contexts[__gsharp_linear_tid].__gsharp_state = -1;
+__gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
+}
+if (__gsharp_contexts[__gsharp_linear_tid].__gsharp_state != -1 && !__gsharp_thread_at_block_barrier[__gsharp_linear_tid])
+{
+__gsharp_any_block_active = true;
+}
+}
+}
+if (!__gsharp_any_block_active)
+{
+for (int __gsharp_linear_tid = __gsharp_block_index * __gsharp_threads_per_block; __gsharp_linear_tid < (__gsharp_block_index + 1) * __gsharp_threads_per_block; __gsharp_linear_tid++)
+{
+if (__gsharp_thread_at_block_barrier[__gsharp_linear_tid])
+{
+__gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
+__gsharp_any_block_active = true;
+}
+}
+}
+}
+}
+finally
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.IsActive = false;
+}
+}
+}
+}
+catch (global::System.Exception) when (__gsharp_first_failure is not null)
+{
+__gsharp_first_failure.Throw();
+}
+finally
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
+}
+__gsharp_first_failure?.Throw();
+return;
+}
+__gsharp_delegate_SameDeepKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_SameDeepKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameDeepKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayThrowDifferentialKernels.AotContexts.RefArrayDeep4 __gsharp_native_1 = default;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = new();
+try
+{
+global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayThrowDifferentialKernels.AotContexts.Marshal_RefArrayDeep4(ref deep, ref __gsharp_native_1, __gsharp_allocated_ptrs_1, hStream);
+fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(a))
+fixed (global::System.Int32* __gsharp_p_2 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(o))
+{
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy __gsharp_slot_0 = new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (a?.Length ?? 0) };
+__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_slot_0, &__gsharp_native_1, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_2, Length = (o?.Length ?? 0) });
+global::System.Exception? __gsharp_launch_failure = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.TakeNativeError(__gsharp_module.NativeLibraryPath);
+// Write back ref/out array: a
+global::System.Int32[] __gsharp_assigned_0 = default;
+if (__gsharp_slot_0.Data == global::System.IntPtr.Zero) __gsharp_assigned_0 = null;
+else if (__gsharp_slot_0.Data == ((global::System.IntPtr)__gsharp_p_0) && __gsharp_slot_0.Length == (a?.Length ?? 0)) __gsharp_assigned_0 = a;
+else
+{
+int __gsharp_offset;
+if ((__gsharp_offset = global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.OffsetIn(__gsharp_slot_0, ((global::System.IntPtr)__gsharp_p_0), (a?.Length ?? 0), sizeof(global::System.Int32))) >= 0 && __gsharp_offset == 0 && __gsharp_slot_0.Length == (a?.Length ?? 0)) __gsharp_assigned_0 = a;
+else if ((__gsharp_offset = global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.OffsetIn(__gsharp_slot_0, ((global::System.IntPtr)__gsharp_p_2), (o?.Length ?? 0), sizeof(global::System.Int32))) >= 0 && __gsharp_offset == 0 && __gsharp_slot_0.Length == (o?.Length ?? 0)) __gsharp_assigned_0 = o;
+else __gsharp_assigned_0 = __gsharp_launch_failure is null ? throw global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.NotAnArgument("RefArrayThrowDifferentialKernels.SameDeepKernel", "a") : a;
+}
+a = __gsharp_assigned_0;
+if (__gsharp_launch_failure is not null) throw __gsharp_launch_failure;
+}
+global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayThrowDifferentialKernels.AotContexts.Unmarshal_RefArrayDeep4(ref deep, ref __gsharp_native_1, hStream);
+}
+finally
+{
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchSameDeepKernelPtr(ref global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy a, global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayThrowDifferentialKernels.AotContexts.RefArrayDeep4 deep, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(a, "a");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(o, "o");
+long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "RefArrayThrowDifferentialKernels.SameDeepKernel", 101376, "sm_86");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("RefArrayThrowDifferentialKernels.SameDeepKernel", "LaunchSameDeepKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSameDeepKernel");
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchSameDeepKernelPtr", "LaunchSameDeepKernel");
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy*, global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayThrowDifferentialKernels.AotContexts.RefArrayDeep4*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy*, global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayThrowDifferentialKernels.AotContexts.RefArrayDeep4*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameDeepKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy __gsharp_slot_0 = new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = a.Data, Length = a.Length };
+__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_slot_0, &deep, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = o.Data, Length = o.Length });
+global::System.Exception? __gsharp_launch_failure = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.TakeNativeError(__gsharp_module.NativeLibraryPath);
+a = __gsharp_slot_0;
+if (__gsharp_launch_failure is not null) throw __gsharp_launch_failure;
+}
+#pragma warning restore CS8500
+public const string SameHeldNullableKernel_Source = @"#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayHolder__
+#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayHolder__
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayHolder
+{
+GSharpArray<int> __gsharp_mb_Items;
+}
+;
+static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayHolder)==16,""Kassyi.GSharp.Tests.Shared.Differential.RefArrayHolder: size"");
+static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayHolder)==8,""Kassyi.GSharp.Tests.Shared.Differential.RefArrayHolder: alignment"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayHolder,__gsharp_mb_Items)==0,""Kassyi.GSharp.Tests.Shared.Differential.RefArrayHolder.Items: offset"");
+#endif
+#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayNullableHolder__
+#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayNullableHolder__
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayNullableHolder
+{
+System_Nullable<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayHolder> __gsharp_mb_Inner;
+}
+;
+static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayNullableHolder)==24,""Kassyi.GSharp.Tests.Shared.Differential.RefArrayNullableHolder: size"");
+static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayNullableHolder)==8,""Kassyi.GSharp.Tests.Shared.Differential.RefArrayNullableHolder: alignment"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayNullableHolder,__gsharp_mb_Inner)==0,""Kassyi.GSharp.Tests.Shared.Differential.RefArrayNullableHolder.Inner: offset"");
+#endif
+struct __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameHeldNullableKernel {
+int __gsharp_state = 0;
+__gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameHeldNullableKernel* __gsharp_all_contexts = nullptr;
+bool __gsharp_yielded_for_grid_sync = false;
+bool __gsharp_yielded_for_block_barrier = false;
+};
+extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameHeldNullableKernel(GSharpArray<int> __gsharp_id_0_first, GSharpArray<int>* __gsharp_id_1_a, __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayNullableHolder __gsharp_id_2_holder, GSharpArray<int> __gsharp_id_3_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameHeldNullableKernel* __gsharp_ctx){
+#define __gsharp_state __gsharp_ctx->__gsharp_state
+#define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
+#define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
+auto* __gsharp_root = __gsharp_ctx;
+switch(__gsharp_state)
+{
+case 0:
+__gsharp_switch_1_state_0:
+{
+__gsharp_array_at(__gsharp_id_3_o, 3, 655062037u)=(__gsharp_id_2_holder.__gsharp_mb_Inner.HasValue?1:0);
+__gsharp_array_at(__gsharp_id_3_o, 0, 1450049861u)=(__gsharp_id_2_holder.__gsharp_mb_Inner.HasValue&&(*__gsharp_id_1_a)==__gsharp_id_2_holder.__gsharp_mb_Inner.Value.__gsharp_mb_Items?1:0);
+__gsharp_array_at(__gsharp_id_3_o, 1, 377348249u)=(__gsharp_id_2_holder.__gsharp_mb_Inner.HasValue&&__gsharp_id_0_first==__gsharp_id_2_holder.__gsharp_mb_Inner.Value.__gsharp_mb_Items?1:0);
+__gsharp_array_at(__gsharp_id_3_o, 2, 203293705u)=(__gsharp_id_0_first==(*__gsharp_id_1_a)?1:0);
+if(__gsharp_array_ref(__gsharp_id_3_o, 1787965956u).length>100)
+{
+(*__gsharp_id_1_a)=GSharpArray<int>();
+}
+__gsharp_state=-1;
+return;
+}
+}
+#undef __gsharp_state
+#undef __gsharp_yielded_for_grid_sync
+#undef __gsharp_yielded_for_block_barrier
+}
+extern ""C"" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameHeldNullableKernel(uint32_t __gsharp_grid_dim_x, uint32_t __gsharp_grid_dim_y, uint32_t __gsharp_grid_dim_z, uint32_t __gsharp_block_dim_x, uint32_t __gsharp_block_dim_y, uint32_t __gsharp_block_dim_z, uint32_t __gsharp_shared_mem_bytes, int64_t __gsharp_total_blocks, GSharpArray<int> __gsharp_id_0_first, GSharpArray<int>* __gsharp_id_1_a, const __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayNullableHolder* __gsharp_arg_2, GSharpArray<int> __gsharp_id_3_o)
+{
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__RefArrayNullableHolder __gsharp_id_2_holder = *__gsharp_arg_2;
+__gsharp_host_last_error.Reset();
+GSharpErrorSlot __gsharp_launch_error;
+#pragma omp parallel for schedule(dynamic)
+for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
+{
+try
+{
+int32_t __gsharp_bx = (int32_t)(__gsharp_block_index % __gsharp_grid_dim_x);
+int32_t __gsharp_by = (int32_t)((__gsharp_block_index / __gsharp_grid_dim_x) % __gsharp_grid_dim_y);
+int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_dim_x * __gsharp_grid_dim_y));
+__gsharp_reset_smem(__gsharp_shared_mem_bytes);
+std::vector<__gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameHeldNullableKernel> __gsharp_contexts(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
+__gsharp_launch_ctx.__gsharp_state = 0;
+__gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
+}
+std::atomic<bool> __gsharp_any_active{true};
+while (__gsharp_any_active)
+{
+__gsharp_any_active = false;
+int32_t __gsharp_threads_per_block = (int32_t)(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
+for (int32_t __gsharp_thread_index = 0; __gsharp_thread_index < __gsharp_threads_per_block; __gsharp_thread_index++)
+{
+__gsharp_active_error_slot = &__gsharp_launch_error;
+int32_t __gsharp_tx = __gsharp_thread_index % __gsharp_block_dim_x;
+int32_t __gsharp_ty = (__gsharp_thread_index / __gsharp_block_dim_x) % __gsharp_block_dim_y;
+int32_t __gsharp_tz = __gsharp_thread_index / (__gsharp_block_dim_x * __gsharp_block_dim_y);
+uint32_t __gsharp_ctx_tid = __gsharp_tz * __gsharp_block_dim_y * __gsharp_block_dim_x + __gsharp_ty * __gsharp_block_dim_x + __gsharp_tx;
+if (__gsharp_contexts[__gsharp_ctx_tid].__gsharp_state != -1 && !__gsharp_contexts[__gsharp_ctx_tid].__gsharp_yielded_for_block_barrier && !__gsharp_contexts[__gsharp_ctx_tid].__gsharp_yielded_for_grid_sync)
+{
+try
+{
+__gsharp_set_thread_idx(__gsharp_tx, __gsharp_ty, __gsharp_tz, __gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
+__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameHeldNullableKernel(__gsharp_id_0_first, __gsharp_id_1_a, __gsharp_id_2_holder, __gsharp_id_3_o, &__gsharp_contexts[__gsharp_ctx_tid]);
+if (__gsharp_contexts[__gsharp_ctx_tid].__gsharp_yielded_for_grid_sync)
+{
+__gsharp_trap(GSharpErrorCode::InvalidOperation, ""G#: Gpu.SyncGrid reached in RefArrayThrowDifferentialKernels.SameHeldNullableKernel, which is not [GpuKernel(Cooperative = true)]"");
+}
+}
+catch (const __gsharp_step_abort&)
+{
+__gsharp_contexts[__gsharp_ctx_tid].__gsharp_state = -1;
+__gsharp_contexts[__gsharp_ctx_tid].__gsharp_yielded_for_block_barrier = false;
+__gsharp_contexts[__gsharp_ctx_tid].__gsharp_yielded_for_grid_sync = false;
+}
+if (__gsharp_contexts[__gsharp_ctx_tid].__gsharp_state != -1 && !__gsharp_contexts[__gsharp_ctx_tid].__gsharp_yielded_for_block_barrier && !__gsharp_contexts[__gsharp_ctx_tid].__gsharp_yielded_for_grid_sync)
+{
+__gsharp_any_active = true;
+}
+}
+}
+if (!__gsharp_any_active)
+{
+for (int32_t __gsharp_thread_index = 0; __gsharp_thread_index < __gsharp_threads_per_block; __gsharp_thread_index++)
+{
+if (__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier)
+{
+__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier = false;
+__gsharp_any_active = true;
+}
+}
+}
+}
+}
+catch (const __gsharp_step_abort&) {}
+catch (const std::bad_alloc&)
+{
+__gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+}
+}
+if (__gsharp_launch_error.HasError()) {
+__gsharp_host_last_error.Report(static_cast<GSharpErrorCode>(__gsharp_launch_error.code.load(std::memory_order_acquire)), __gsharp_launch_error.message);
+}
+}
+";
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public class __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameHeldNullableKernel {
+public int __gsharp_state;
+public uint __gsharp_warp_path;
+public uint __gsharp_number_warp_paths(uint next) {
+__gsharp_warp_path = next++;
+return next;
+}
+}
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static void __gsharp_statemachine_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameHeldNullableKernel(int[] first, ref int[] a, global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayNullableHolder holder, int[] o, __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameHeldNullableKernel __gsharp_ctx) {
+{
+switch (__gsharp_ctx.__gsharp_state)
+{
+case 0:
+{
+o[3] = holder.Inner.HasValue ? 1 : 0;
+o[0] = holder.Inner.HasValue && a == holder.Inner.Value.Items ? 1 : 0;
+o[1] = holder.Inner.HasValue && first == holder.Inner.Value.Items ? 1 : 0;
+o[2] = first == a ? 1 : 0;
+if (o.Length > 100)
+{
+a = null!;
+}
+
+__gsharp_ctx.__gsharp_state = -1;
+return;
+}
+}
+}
+}
+
+[global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
+private unsafe delegate void __gsharp_delegate_SameHeldNullableKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy first, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy* a, global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayThrowDifferentialKernels.AotContexts.RefArrayNullableHolder* holder, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o);
+#pragma warning disable CS8500
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchSameHeldNullableKernel(global::System.Int32[] first, ref global::System.Int32[] a, global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayNullableHolder holder, global::System.Int32[] o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "RefArrayThrowDifferentialKernels.SameHeldNullableKernel", 101376, "sm_86");
+if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
+{
+global::System.Int32[] __gsharp_csharp_arg_0 = first;
+global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayNullableHolder __gsharp_csharp_arg_2 = holder;
+global::System.Int32[] __gsharp_csharp_arg_3 = o;
+fixed (global::System.Int32[]* __gsharp_csharp_pin_1 = &a)
+{
+global::System.Int32[]* __gsharp_csharp_arg_1 = __gsharp_csharp_pin_1;
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayThrowDifferentialKernels.SameHeldNullableKernel(__gsharp_csharp_arg_0, ref *__gsharp_csharp_arg_1, __gsharp_csharp_arg_2, __gsharp_csharp_arg_3));
+}
+return;
+}
+if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
+{
+int __gsharp_context_count = global::Kassyi.GSharp.Runtime.LaunchLimits.GetManagedContextCount(__gsharp_launch_block_count, blockDimX, blockDimY, blockDimZ, "RefArrayThrowDifferentialKernels.SameHeldNullableKernel");
+int __gsharp_total_blocks = (int)__gsharp_launch_block_count;
+int __gsharp_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
+__gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameHeldNullableKernel[] __gsharp_contexts = new __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameHeldNullableKernel[__gsharp_context_count];
+for (int __gsharp_context_index = 0; __gsharp_context_index < __gsharp_contexts.Length; __gsharp_context_index++)
+{
+__gsharp_contexts[__gsharp_context_index] = new __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameHeldNullableKernel();
+}
+global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false);
+bool[] __gsharp_thread_at_block_barrier = new bool[__gsharp_contexts.Length];
+global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __gsharp_first_failure = null;
+bool __gsharp_any_grid_active = true;
+try
+{
+while (__gsharp_any_grid_active)
+{
+__gsharp_any_grid_active = false;
+for (int __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
+{
+int __gsharp_bx = __gsharp_block_index % (int)gridDimX;
+int __gsharp_by = (__gsharp_block_index / (int)gridDimX) % (int)gridDimY;
+int __gsharp_bz = __gsharp_block_index / (int)(gridDimX * gridDimY);
+global::Kassyi.GSharp.Core.ManagedGpuContext.IsActive = true;
+try
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockIdxX = __gsharp_bx;
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockIdxY = __gsharp_by;
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockIdxZ = __gsharp_bz;
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockDimX = (int)blockDimX;
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockDimY = (int)blockDimY;
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockDimZ = (int)blockDimZ;
+global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
+global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
+global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
+global::Kassyi.GSharp.Core.ManagedGpuContext.ResetWarpExchange();
+bool __gsharp_any_block_active = true;
+while (__gsharp_any_block_active)
+{
+__gsharp_any_block_active = false;
+for (int __gsharp_thread_index = 0; __gsharp_thread_index < __gsharp_threads_per_block; __gsharp_thread_index++)
+{
+int __gsharp_tx = __gsharp_thread_index % (int)blockDimX;
+int __gsharp_ty = (__gsharp_thread_index / (int)blockDimX) % (int)blockDimY;
+int __gsharp_tz = __gsharp_thread_index / (int)(blockDimX * blockDimY);
+global::Kassyi.GSharp.Core.ManagedGpuContext.ThreadIdxX = __gsharp_tx;
+global::Kassyi.GSharp.Core.ManagedGpuContext.ThreadIdxY = __gsharp_ty;
+global::Kassyi.GSharp.Core.ManagedGpuContext.ThreadIdxZ = __gsharp_tz;
+int __gsharp_linear_tid = __gsharp_block_index * __gsharp_threads_per_block + __gsharp_thread_index;
+if (__gsharp_contexts[__gsharp_linear_tid].__gsharp_state != -1 && !__gsharp_thread_at_block_barrier[__gsharp_linear_tid])
+{
+__gsharp_any_grid_active = true;
+try
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.GridSyncRequested = false;
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = false;
+__gsharp_statemachine_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameHeldNullableKernel(first, ref a, holder, o, __gsharp_contexts[__gsharp_linear_tid]);
+if (global::Kassyi.GSharp.Core.ManagedGpuContext.GridSyncRequested)
+{
+throw global::Kassyi.GSharp.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("RefArrayThrowDifferentialKernels.SameHeldNullableKernel");
+}
+if (global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested)
+{
+__gsharp_thread_at_block_barrier[__gsharp_linear_tid] = true;
+}
+}
+catch (global::System.Exception __gsharp_failure)
+{
+__gsharp_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__gsharp_failure);
+global::Kassyi.GSharp.Core.ManagedGpuContext.ResetTypeKeyScope();
+__gsharp_contexts[__gsharp_linear_tid].__gsharp_state = -1;
+__gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
+}
+if (__gsharp_contexts[__gsharp_linear_tid].__gsharp_state != -1 && !__gsharp_thread_at_block_barrier[__gsharp_linear_tid])
+{
+__gsharp_any_block_active = true;
+}
+}
+}
+if (!__gsharp_any_block_active)
+{
+for (int __gsharp_linear_tid = __gsharp_block_index * __gsharp_threads_per_block; __gsharp_linear_tid < (__gsharp_block_index + 1) * __gsharp_threads_per_block; __gsharp_linear_tid++)
+{
+if (__gsharp_thread_at_block_barrier[__gsharp_linear_tid])
+{
+__gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
+__gsharp_any_block_active = true;
+}
+}
+}
+}
+}
+finally
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.IsActive = false;
+}
+}
+}
+}
+catch (global::System.Exception) when (__gsharp_first_failure is not null)
+{
+__gsharp_first_failure.Throw();
+}
+finally
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
+}
+__gsharp_first_failure?.Throw();
+return;
+}
+__gsharp_delegate_SameHeldNullableKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_SameHeldNullableKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameHeldNullableKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayThrowDifferentialKernels.AotContexts.RefArrayNullableHolder __gsharp_native_2 = default;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_2 = new();
+try
+{
+global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayThrowDifferentialKernels.AotContexts.Marshal_RefArrayNullableHolder(ref holder, ref __gsharp_native_2, __gsharp_allocated_ptrs_2, hStream);
+fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(first))
+fixed (global::System.Int32* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(a))
+fixed (global::System.Int32* __gsharp_p_3 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(o))
+{
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy __gsharp_slot_1 = new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (a?.Length ?? 0) };
+__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (first?.Length ?? 0) }, &__gsharp_slot_1, &__gsharp_native_2, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_3, Length = (o?.Length ?? 0) });
+global::System.Exception? __gsharp_launch_failure = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.TakeNativeError(__gsharp_module.NativeLibraryPath);
+// Write back ref/out array: a
+global::System.Int32[] __gsharp_assigned_1 = default;
+if (__gsharp_slot_1.Data == global::System.IntPtr.Zero) __gsharp_assigned_1 = null;
+else if (__gsharp_slot_1.Data == ((global::System.IntPtr)__gsharp_p_1) && __gsharp_slot_1.Length == (a?.Length ?? 0)) __gsharp_assigned_1 = a;
+else
+{
+int __gsharp_offset;
+if ((__gsharp_offset = global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.OffsetIn(__gsharp_slot_1, ((global::System.IntPtr)__gsharp_p_1), (a?.Length ?? 0), sizeof(global::System.Int32))) >= 0 && __gsharp_offset == 0 && __gsharp_slot_1.Length == (a?.Length ?? 0)) __gsharp_assigned_1 = a;
+else if ((__gsharp_offset = global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.OffsetIn(__gsharp_slot_1, ((global::System.IntPtr)__gsharp_p_0), (first?.Length ?? 0), sizeof(global::System.Int32))) >= 0 && __gsharp_offset == 0 && __gsharp_slot_1.Length == (first?.Length ?? 0)) __gsharp_assigned_1 = first;
+else if ((__gsharp_offset = global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.OffsetIn(__gsharp_slot_1, ((global::System.IntPtr)__gsharp_p_3), (o?.Length ?? 0), sizeof(global::System.Int32))) >= 0 && __gsharp_offset == 0 && __gsharp_slot_1.Length == (o?.Length ?? 0)) __gsharp_assigned_1 = o;
+else __gsharp_assigned_1 = __gsharp_launch_failure is null ? throw global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.NotAnArgument("RefArrayThrowDifferentialKernels.SameHeldNullableKernel", "a") : a;
+}
+a = __gsharp_assigned_1;
+if (__gsharp_launch_failure is not null) throw __gsharp_launch_failure;
+}
+global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayThrowDifferentialKernels.AotContexts.Unmarshal_RefArrayNullableHolder(ref holder, ref __gsharp_native_2, hStream);
+}
+finally
+{
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_2) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchSameHeldNullableKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy first, ref global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy a, global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayThrowDifferentialKernels.AotContexts.RefArrayNullableHolder holder, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(first, "first");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(a, "a");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(o, "o");
+long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "RefArrayThrowDifferentialKernels.SameHeldNullableKernel", 101376, "sm_86");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("RefArrayThrowDifferentialKernels.SameHeldNullableKernel", "LaunchSameHeldNullableKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSameHeldNullableKernel");
+global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchSameHeldNullableKernelPtr", "LaunchSameHeldNullableKernel");
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy*, global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayThrowDifferentialKernels.AotContexts.RefArrayNullableHolder*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy*, global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayThrowDifferentialKernels.AotContexts.RefArrayNullableHolder*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameHeldNullableKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy __gsharp_slot_1 = new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = a.Data, Length = a.Length };
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = first.Data, Length = first.Length }, &__gsharp_slot_1, &holder, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = o.Data, Length = o.Length });
 global::System.Exception? __gsharp_launch_failure = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.TakeNativeError(__gsharp_module.NativeLibraryPath);
