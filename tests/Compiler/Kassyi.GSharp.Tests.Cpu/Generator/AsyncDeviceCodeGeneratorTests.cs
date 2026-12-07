@@ -29,7 +29,8 @@ public class AsyncDeviceCodeGeneratorTests
         "EmptyBuilderFunction", "StartedFunction", "ValueFunction", "ValueActiveMaskFunction", "ActiveMaskFunction",
         "BarrierFunction", "ValueTaskFunction", "AsyncVoidActiveMaskFunction", "AsyncVoidFunction", "AsyncKernel",
         "MacroFunction", "PartialSuspendingFunction", "PartialPlainFunction", "PartialMacroFunction", "GridSyncFunction", "AwaitFunction",
-        "PragmaSuspendingFunction", "PragmaPlainFunction", "LocalFunctionKernel", "LambdaKernel"
+        "PragmaSuspendingFunction", "PragmaPlainFunction", "LocalFunctionKernel", "LambdaKernel", "AwaitSuspendingFunction",
+        "AwaitUsingFunction"
     ];
 
     public static TheoryData<string, string?, string?> Configurations => new()
@@ -95,6 +96,12 @@ public class AsyncDeviceCodeGeneratorTests
     {
         var (_, generated) = await RunAsync(dialect, managedModel, nativeModel);
 
+        // Positive control: the same search finds the declaration and the body of a function that is not async, in the
+        // native and CUDA text (a search in the wrong place would pass every DoesNotContain below)
+        Assert.Contains("__PlainFunction(int __gsharp_id_0_t){", generated, StringComparison.Ordinal);
+        Assert.Contains("__PlainFunction(int __gsharp_id_0_t);", generated, StringComparison.Ordinal);
+        Assert.DoesNotContain("PlainKernel_Source = @\"#error", generated, StringComparison.Ordinal);
+
         foreach (var name in s_leftOut)
         {
             Assert.DoesNotContain($"__gsharp_stackmodel_{name}", generated, StringComparison.Ordinal);
@@ -102,6 +109,7 @@ public class AsyncDeviceCodeGeneratorTests
             Assert.DoesNotContain($"{name}StateMachine", generated, StringComparison.Ordinal);
             Assert.DoesNotContain($"__{name}(int __gsharp_id_0_t){{", generated, StringComparison.Ordinal);
             Assert.DoesNotContain($"__{name}(int* __gsharp_id_0_o){{", generated, StringComparison.Ordinal);
+            Assert.DoesNotContain($"__{name}(int __gsharp_id_0_t);", generated, StringComparison.Ordinal);
         }
     }
 
@@ -122,8 +130,8 @@ public class AsyncDeviceCodeGeneratorTests
             .Order()
             .ToList();
 
-        // The 18 places the analyzer reports and the two behind the pragma
-        Assert.Equal(20, failures.Count);
+        // The 20 async places the analyzer names (the await of a suspending function is the analyzer's alone) and the two behind the pragma
+        Assert.Equal(22, failures.Count);
     }
 
     // A function that suspends and is async keeps its state machine, with the reason AsyncMethod (not the failure of a

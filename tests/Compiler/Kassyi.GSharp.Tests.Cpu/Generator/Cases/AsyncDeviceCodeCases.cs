@@ -241,5 +241,29 @@ namespace Kassyi.GSharp.Tests.TestCases
 
         [GpuKernel]
         public static void PartialMacroKernel(int[] o) { int t = ThreadIndex.X; o[t] = PartialMacroFunction(t).Started; }
+
+        // A function that suspends and awaits: one GSH0046, at its name
+        [GpuDeviceFunction]
+        public static async ValTask<int> AwaitSuspendingFunction(int t) { Warp.ActiveMask(); int x = await new ReadyAwaitable(); return t + x; }
+
+        [GpuKernel]
+        public static void AwaitSuspendingKernel(int[] o) { int t = ThreadIndex.X; o[t] = AwaitSuspendingFunction(t).Value; }
+
+        // What the transpiler finds in the body of an async function is reported besides GSH0046: GSH0003 at the await using
+        [GpuDeviceFunction]
+        public static async ValTask<int> AwaitUsingFunction(int t)
+        {
+            await using var r = new DisposableResource { V = t };
+            return r.V;
+        }
+
+        [GpuKernel]
+        public static void AwaitUsingKernel(int[] o) { int t = ThreadIndex.X; o[t] = AwaitUsingFunction(t).Value; }
+    }
+
+    public struct DisposableResource : IAsyncDisposable
+    {
+        public int V;
+        public ValueTask DisposeAsync() => default;
     }
 }

@@ -17,7 +17,8 @@ public class AsyncDeviceCodeDiagnosticsTests
             "AsyncDeviceCodeCases.cs"));
 
     // Every form in the file that G# leaves out, in order: a method at its name, a local function at its name and a
-    // lambda at its async keyword. Nothing for the pragma forms (the analyzer's diagnostic is hidden), the host
+    // lambda at its async keyword (a function that suspends and awaits has one more, at its await: the scan of a suspending
+    // function reports it as it did before). Nothing for the pragma forms (the analyzer's diagnostic is hidden), the host
     // method and its lambda, and the kernels that only call
     private static readonly (DiagnosticOrigin, int, int, int, int)[] s_expected =
     [
@@ -39,6 +40,9 @@ public class AsyncDeviceCodeDiagnosticsTests
         (Analyzer, 195, 39, 195, 55),
         (Analyzer, 201, 42, 201, 55),
         (Analyzer, 235, 49, 235, 69),
+        (Analyzer, 247, 42, 247, 65),
+        (Analyzer, 247, 102, 247, 128),
+        (Analyzer, 254, 42, 254, 60),
     ];
 
     private static void AssertValidCSharp()
@@ -64,20 +68,24 @@ public class AsyncDeviceCodeDiagnosticsTests
         Assert.Equal(s_expected, diagnostics.Ranges(GSharpDiagnostics.AsyncYieldInKernelProhibited.Id));
     }
 
-    // The await of a function that does not suspend is not a second report of GSH0046: one at the name
+    // What the transpiler finds in the body is still reported besides GSH0046: the await using of an async function is
+    // GSH0003 at the statement, and the function is GSH0046 at its name (the analyzer does not stop at the failure)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    [Scenario(TestScenario.Boundary)]
-    public async Task AwaitFunction_NotSuspending_ReportsGsh0046OnlyAtTheName(string dialect)
+    [Scenario(TestScenario.SadPath)]
+    public async Task AwaitUsingFunction_Async_ReportsGsh0046AtTheNameAndGsh0003AtTheStatement(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunAsync(ReadCases(), dialect);
 
         Assert.Equal(
-            [(Analyzer, 201, 42, 201, 55)],
+            [(Analyzer, 254, 42, 254, 60)],
             diagnostics.Ranges(GSharpDiagnostics.AsyncYieldInKernelProhibited.Id)
-                .Where(static r => r.StartLine == 201)
+                .Where(static r => r.StartLine == 254)
                 .ToList());
+        Assert.Equal(
+            [(Analyzer, 256, 13, 256, 66)],
+            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'await using'"));
     }
 
     // A pragma hides the diagnostic, not the failure: the generator still states GSH0046 as #error for the function
