@@ -85,12 +85,10 @@ internal static class AsyncDefinitions
         return failures.ToImmutable();
     }
 
+    // For the defining part of a partial method, the implementing declaration, which has the modifiers and the body
     private static bool TryGetDeclaration(IMethodSymbol definition,
-        [NotNullWhen(true)] out MethodDeclarationSyntax? declaration)
-    {
-        var implementation = definition.PartialImplementationPart ?? definition;
-        return implementation.TryGetDeclaringSyntax<MethodDeclarationSyntax>(out declaration);
-    }
+        [NotNullWhen(true)] out MethodDeclarationSyntax? declaration) =>
+        definition.TryGetDeclaringSyntax<MethodDeclarationSyntax>(out declaration);
 
     // An async local function, lambda or anonymous method
     private static bool IsAsyncFunction(SyntaxNode node) =>
