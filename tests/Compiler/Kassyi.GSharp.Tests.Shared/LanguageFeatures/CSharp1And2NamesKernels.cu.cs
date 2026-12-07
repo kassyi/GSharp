@@ -5,49 +5,49 @@ using MathAlias = System.Math;
 
 namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
 {
-    // UnicodeIdentifiers
-    public static partial class UnicodeIdentifiersKernels
+    // EscapedIdentifiers
+    public static partial class EscapedIdentifiersKernels
     {
 
         [GpuDeviceFunction]
-        public static int UnicodeIdentifiers(int t, int[] a)
+        public static int EscapedIdentifiers(int t, int[] a)
         {
-            int é = t;
-            int 変数 = 2;
+            int x1 = t;
+            int y2 = 2;
             int \u0061bc = 3;
 
-            int r = é + 変数 * 10 + abc * 100;
+            int r = x1 + y2 * 10 + abc * 100;
             return r;
         }
 
         [GpuKernel]
-        public static void UnicodeIdentifiersKernel(int[] o, int[] a)
+        public static void EscapedIdentifiersKernel(int[] o, int[] a)
         {
             int t = ThreadIndex.X;
-            int é = t;
-            int 変数 = 2;
+            int x1 = t;
+            int y2 = 2;
             int \u0061bc = 3;
 
-            int r = é + 変数 * 10 + abc * 100;
+            int r = x1 + y2 * 10 + abc * 100;
             o[t] = r;
         }
 
         [GpuDeviceFunction]
-        public static int UnicodeIdentifiersAfterBarrier(int t, int[] a)
+        public static int EscapedIdentifiersAfterBarrier(int t, int[] a)
         {
-            int é = t;
-            int 変数 = 2;
+            int x1 = t;
+            int y2 = 2;
             int \u0061bc = 3;
             Gpu.SyncThreads();
-            int r = é + 変数 * 10 + abc * 100;
+            int r = x1 + y2 * 10 + abc * 100;
             return r;
         }
 
         [GpuKernel]
-        public static void UnicodeIdentifiersAfterBarrierKernel(int[] o, int[] a)
+        public static void EscapedIdentifiersAfterBarrierKernel(int[] o, int[] a)
         {
             int t = ThreadIndex.X;
-            o[t] = UnicodeIdentifiersAfterBarrier(t, a);
+            o[t] = EscapedIdentifiersAfterBarrier(t, a);
         }
     }
 

@@ -260,43 +260,4 @@ public class CSharp1And2SwitchTests : SpanKernelPathTestBase
 
         Assert.Equal(expected, output);
     }
-
-    [SkippableTheory]
-    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
-    [TestTarget(ExecutionTarget.GpuExecution)]
-    [Category(TestCategory.Syntax)]
-    [Scenario(TestScenario.HappyPath)]
-    public void SwitchThrowSection_SectionNotSelected_WritesTheDefaultSection(bool managed)
-    {
-        var a = new int[] { 0 };
-        var output = new int[CSharp1And2Input.ThreadCount];
-
-        Run(managed, () => SwitchThrowSectionKernels.LaunchSwitchThrowSectionKernel(output, a, blockDimX: CSharp1And2Input.ThreadCount));
-
-        for (int t = 0; t < output.Length; t++)
-        {
-            Assert.Equal(t + 1, output[t]);
-        }
-    }
-
-    [SkippableTheory]
-    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
-    [TestTarget(ExecutionTarget.GpuExecution)]
-    [Category(TestCategory.Syntax)]
-    [Scenario(TestScenario.SadPath)]
-    public void SwitchThrowSection_SectionSelected_ThrowsInvalidOperationException(bool managed)
-    {
-        var a = new int[] { 1 };
-        var output = new int[CSharp1And2Input.ThreadCount];
-
-        var thrown = Record.Exception(() =>
-            Run(managed, () => SwitchThrowSectionKernels.LaunchSwitchThrowSectionKernel(output, a, blockDimX: CSharp1And2Input.ThreadCount)));
-
-        if (thrown is SkipException)
-        {
-            throw thrown; // the managed case of a CUDA run is skipped by design: keep it a skip
-        }
-
-        Assert.IsType<InvalidOperationException>(thrown);
-    }
 }

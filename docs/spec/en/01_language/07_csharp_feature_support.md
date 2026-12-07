@@ -40,7 +40,8 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | `extern alias` | 2 | Not probed: the test projects declare no aliased reference |
 | The undocumented keywords for varargs and typed references | 1 | Not probed: undocumented keywords with no device meaning |
 | Comments, also ones that end in a backslash or hold `//` inside a string or a `char` | 1 | Supported |
-| Identifiers: non-ASCII letters, `\u` escapes, verbatim names (`@class`, `@int`) | 1 | Supported |
+| Identifiers spelled with `\u` escapes (that name an ASCII identifier) and verbatim names (`@class`, `@int`) | 1 | Supported |
+| Identifiers with non-ASCII letters (`é`) | 1 | Broken: native build fails on non-UTF-8 Windows code pages, no diagnostic (#2579) |
 | Names of C++ keywords and macros (`auto`, `register`, `signed`, `template`) and of CUDA types (`float2`, `dim3`, `int4`) for locals, parameters, structs and device functions | 1 | Supported |
 | Identifier that contains `__` | 1 | Not supported yet: [GSH0055](../03_bcl_api/diagnostics/GSH0055.md) (#916) |
 | `using` alias of a type or a static type (`using M = System.Math;`), `global::` qualifier, `namespace A.B` and `namespace A { namespace B { } }` | 1, 2 | Supported |

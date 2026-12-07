@@ -14,18 +14,18 @@ public class CSharp1And2NamesTests : SpanKernelPathTestBase
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Syntax)]
     [Scenario(TestScenario.HappyPath)]
-    public void UnicodeIdentifiers_InKernelBody_MatchesHostResult(bool managed)
+    public void EscapedIdentifiers_InKernelBody_MatchesHostResult(bool managed)
     {
         var a = CSharp1And2Input.Create();
         var ah = CSharp1And2Input.Create();
         var expected = new int[CSharp1And2Input.ThreadCount];
         for (int t = 0; t < expected.Length; t++)
         {
-            expected[t] = UnicodeIdentifiersKernels.UnicodeIdentifiers(t, ah);
+            expected[t] = EscapedIdentifiersKernels.EscapedIdentifiers(t, ah);
         }
         var output = new int[CSharp1And2Input.ThreadCount];
 
-        Run(managed, () => UnicodeIdentifiersKernels.LaunchUnicodeIdentifiersKernel(output, a, blockDimX: CSharp1And2Input.ThreadCount));
+        Run(managed, () => EscapedIdentifiersKernels.LaunchEscapedIdentifiersKernel(output, a, blockDimX: CSharp1And2Input.ThreadCount));
 
         Assert.Equal(expected, output);
     }
@@ -35,18 +35,18 @@ public class CSharp1And2NamesTests : SpanKernelPathTestBase
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Syntax)]
     [Scenario(TestScenario.HappyPath)]
-    public void UnicodeIdentifiers_AfterBarrierInDeviceFunction_MatchesHostResult(bool managed)
+    public void EscapedIdentifiers_AfterBarrierInDeviceFunction_MatchesHostResult(bool managed)
     {
         var a = CSharp1And2Input.Create();
         var ah = CSharp1And2Input.Create();
         var expected = new int[CSharp1And2Input.ThreadCount];
         for (int t = 0; t < expected.Length; t++)
         {
-            expected[t] = UnicodeIdentifiersKernels.UnicodeIdentifiers(t, ah);
+            expected[t] = EscapedIdentifiersKernels.EscapedIdentifiers(t, ah);
         }
         var output = new int[CSharp1And2Input.ThreadCount];
 
-        Run(managed, () => UnicodeIdentifiersKernels.LaunchUnicodeIdentifiersAfterBarrierKernel(output, a, blockDimX: CSharp1And2Input.ThreadCount));
+        Run(managed, () => EscapedIdentifiersKernels.LaunchEscapedIdentifiersAfterBarrierKernel(output, a, blockDimX: CSharp1And2Input.ThreadCount));
 
         Assert.Equal(expected, output);
     }

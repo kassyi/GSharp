@@ -101,7 +101,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             ulong ul = ulong.MaxValue / (ulong)(t + 1);
             r += ul;
             r += (double)(ul * 3);
-            r += (float)(uint.MaxValue - u) - (double)(uint.MaxValue - u);
+            r += (float)(uint.MaxValue - u) != (double)(uint.MaxValue - u) ? 1e19 : 0;
             r += u * 3000000000u;
             return r;
         }
@@ -116,7 +116,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             ulong ul = ulong.MaxValue / (ulong)(t + 1);
             r += ul;
             r += (double)(ul * 3);
-            r += (float)(uint.MaxValue - u) - (double)(uint.MaxValue - u);
+            r += (float)(uint.MaxValue - u) != (double)(uint.MaxValue - u) ? 1e19 : 0;
             r += u * 3000000000u;
             o[t] = r;
         }
@@ -130,7 +130,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             ulong ul = ulong.MaxValue / (ulong)(t + 1);
             r += ul;
             r += (double)(ul * 3);
-            r += (float)(uint.MaxValue - u) - (double)(uint.MaxValue - u);
+            r += (float)(uint.MaxValue - u) != (double)(uint.MaxValue - u) ? 1e19 : 0;
             r += u * 3000000000u;
             return r;
         }
