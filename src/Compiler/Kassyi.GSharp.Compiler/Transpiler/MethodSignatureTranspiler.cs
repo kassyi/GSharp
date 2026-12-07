@@ -36,7 +36,7 @@ internal static class MethodSignatureTranspiler
             context.Reporter.Fail(
                 GSharpDiagnostics.InstanceDeviceFunctionNotSupported,
                 method.Identifier.GetLocation(),
-                methodSymbol.ContainingType.Name,
+                ExtensionBlocks.GetHostTypeName(methodSymbol),
                 methodSymbol.Name,
                 reason);
         }
@@ -177,7 +177,7 @@ internal static class MethodSignatureTranspiler
             context.Reporter.Fail(
                 GSharpDiagnostics.InstanceDeviceFunctionNotSupported,
                 method.Identifier.GetLocation(),
-                methodSymbol.ContainingType.Name,
+                ExtensionBlocks.GetHostTypeName(methodSymbol),
                 methodSymbol.Name,
                 reason);
         }
@@ -244,7 +244,7 @@ internal static class MethodSignatureTranspiler
                     GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation,
                     referenceSyntax,
                     parameter.Name,
-                    $"device function '{methodSymbol.ContainingType.Name}.{methodSymbol.Name}'",
+                    $"device function '{ExtensionBlocks.GetHostTypeName(methodSymbol)}.{methodSymbol.Name}'",
                     IteratorTypeResolver.FormatType(parameter.Type));
                 continue;
             }
