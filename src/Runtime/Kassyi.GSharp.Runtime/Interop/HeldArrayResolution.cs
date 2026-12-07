@@ -42,15 +42,20 @@ public static class HeldArrayResolution
     }
 
     /// <summary>
-    /// Claims the copy of <paramref name="array"/>'s elements back to the host for one field: on CUDA the launch copies
-    /// each region back once, whichever holder (argument or field) comes first, so that a second field that holds the
-    /// same array does not copy and unmarshal its elements again; the CPU kernel wrote the host memory itself.
+    /// Claims the copy of <paramref name="array"/>'s elements back to the host for one field: the launch copies each
+    /// region (CUDA) or converted shadow (CPU) back once, whichever holder (argument or field) comes first, so that a
+    /// second field that holds the same array does not copy and unmarshal its elements again.
     /// </summary>
     /// <param name="regions">The arrays of the launch, or <see langword="null"/>.</param>
     /// <param name="array">The array the field held before the launch.</param>
     /// <returns>Whether the caller copies the elements back.</returns>
     public static bool ClaimCopyBack(ILaunchArrayRegions? regions, object array) =>
-        regions is not DeviceArrayRegions device || device.TryClaimCopyBack(array);
+        regions switch
+        {
+            DeviceArrayRegions device => device.TryClaimCopyBack(array),
+            HostArrayRegions host => host.TryClaimCopyBack(array),
+            _ => true
+        };
 
     /// <summary>Whether the field that held <paramref name="array"/> holds another array afterwards.</summary>
     /// <param name="regions">The arrays of the launch, or <see langword="null"/>.</param>

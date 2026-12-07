@@ -58,7 +58,10 @@ public static void VectorAdd([In] float[] a, [In] float[] b, [Out] float[] c, in
   assigned. A field of another array-like type (`Memory<T>`, `ArraySegment<T>`, ...) that the kernel assigns is not
   written back yet. A hand-written call of a generated `Unmarshal_` (after `Launch{Kernel}Ptr`) that passes no launch
   arrays copies no element of a field whose length changed, and throws `InvalidOperationException` for a field that
-  holds another array of another length, since it has nothing to find the array among.
+  holds another array of another length, since it has nothing to find the array among. Such a call cannot tell another
+  array of the same length from the one the field held: the field keeps the array it held, and on CUDA (and for
+  converted elements on the CPU) the elements of the array the kernel assigned are copied into it. Use `Launch{Kernel}`
+  when the kernel may assign such a field.
 - **One array passed to several parameters**: In C# two parameters that receive the same array refer to one object, so
   a write through one of them is seen through the other. The launcher keeps this: every `T[]` argument, and every struct
   field or converted element, that holds the same array (compared by reference, whatever the element type: an `int[]`

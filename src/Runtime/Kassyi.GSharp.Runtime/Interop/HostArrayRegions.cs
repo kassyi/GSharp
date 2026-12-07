@@ -21,6 +21,7 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
     // The first address of each array, and whether it has more (a converted array held by two fields has two shadows)
     private Dictionary<object, (IntPtr First, bool Several)>? _byArray;
     private string? _unresolvedField;
+    private HashSet<object>? _claimed;
 
     /// <summary>
     /// Records that the kernel sees the first element of <paramref name="array"/> at <paramref name="data"/>; a
@@ -45,6 +46,16 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
         ref var known = ref CollectionsMarshal.GetValueRefOrAddDefault(_byArray, array, out var exists);
         known = exists ? (known.First, known.First != data || known.Several) : (data, false);
     }
+
+    /// <summary>
+    /// Claims the copy of the elements of <paramref name="array"/>'s shadow back to the host, so that a converted array
+    /// that several holders (arguments or fields) share is walked once: a second walk would read elements whose array
+    /// fields the first walk already assigned.
+    /// </summary>
+    /// <param name="array">The host array, compared by reference.</param>
+    /// <returns><see langword="true"/> for the first claim of the array; otherwise <see langword="false"/>.</returns>
+    public bool TryClaimCopyBack(object array) =>
+        (_claimed ??= new HashSet<object>(ReferenceEqualityComparer.Instance)).Add(array);
 
     /// <inheritdoc />
     public bool TryGetData(object array, IntPtr preferred, out IntPtr data)

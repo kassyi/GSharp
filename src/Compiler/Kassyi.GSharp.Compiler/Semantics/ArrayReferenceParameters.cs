@@ -59,9 +59,11 @@ internal static class ArrayReferenceParameters
         foreach (var other in method.Parameters)
         {
             // A struct whose fields the kernel never writes shows the parameter's own value, so only one the body
-            // writes (a field, the struct, or a ref to either) needs the field as the parameter's slot
+            // writes (a field, the struct, or a ref to either) needs the field as the parameter's slot; a parameter
+            // that may see another parameter's assignment keeps it too, since that parameter may be the field as well
             if (other.RefKind != RefKind.Ref || other.Ordinal == parameter.Ordinal ||
-                (parameter.RefKind == RefKind.Ref && !BodyWrites(parameter) && !BodyWritesInto(other)))
+                (parameter.RefKind == RefKind.Ref && !BodyWrites(parameter) && !MaySeeAnotherAssignment(parameter) &&
+                 !BodyWritesInto(other)))
             {
                 continue;
             }
@@ -155,6 +157,14 @@ internal static class ArrayReferenceParameters
     private static bool WritesName(SyntaxNode node, string name, bool intoMembers = false) => node switch
     {
         AssignmentExpressionSyntax assignment => TargetsName(assignment.Left, name, intoMembers),
+        // A method of the struct or of a struct inside it may assign its fields; the syntax cannot tell, so it counts
+        InvocationExpressionSyntax
+        {
+            Expression: MemberAccessExpressionSyntax
+            {
+                RawKind: (int)SyntaxKind.SimpleMemberAccessExpression
+            } method
+        } when intoMembers => TargetsName(method.Expression, name, true),
         ArgumentSyntax { RefKindKeyword.RawKind: (int)SyntaxKind.RefKeyword or (int)SyntaxKind.OutKeyword } argument =>
             TargetsName(argument.Expression, name, intoMembers),
         RefExpressionSyntax refExpression => TargetsName(refExpression.Expression, name, intoMembers),
@@ -175,21 +185,27 @@ internal static class ArrayReferenceParameters
     private static bool TargetsName(ExpressionSyntax target, string name, bool intoMembers = false)
     {
         target = target.UnwrapParentheses();
-        // name.Field, name.Inner.Field: the member access chain down to the name
-        while (intoMembers && target is MemberAccessExpressionSyntax
-               {
-                   RawKind: (int)SyntaxKind.SimpleMemberAccessExpression
-               } member)
+        // name.Field, name.Inner.Field: the member access chain down to the name, through ! at any link
+        while (true)
         {
-            target = member.Expression.UnwrapParentheses();
-        }
-
-        while (target is PostfixUnaryExpressionSyntax
-               {
-                   RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
-               } suppressed)
-        {
-            target = suppressed.Operand.UnwrapParentheses();
+            if (intoMembers && target is MemberAccessExpressionSyntax
+                {
+                    RawKind: (int)SyntaxKind.SimpleMemberAccessExpression
+                } member)
+            {
+                target = member.Expression.UnwrapParentheses();
+            }
+            else if (target is PostfixUnaryExpressionSyntax
+                     {
+                         RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
+                     } suppressed)
+            {
+                target = suppressed.Operand.UnwrapParentheses();
+            }
+            else
+            {
+                break;
+            }
         }
 
         if (target is TupleExpressionSyntax tuple)

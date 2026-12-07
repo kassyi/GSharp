@@ -238,11 +238,9 @@ internal static class StructUnmarshalMethodEmitter
         {
             writer.AppendLine(
                 $"{HostTypeNames.IntPtr} before = {HostTypeNames.HeldArrayResolution}.DataBefore({LaunchArrays}, {host}, {native});");
-            // [WHY] Claimed once per array on CUDA: another holder copies the same region back otherwise, and a second
-            // walk of one converted array would copy into arrays its elements took from the first walk
-            var claim = dialect.IsCuda
-                ? $" && {HostTypeNames.HeldArrayResolution}.ClaimCopyBack({LaunchArrays}, {host})"
-                : "";
+            // [WHY] Claimed once per array: another holder copies the same region back otherwise, and a second walk of
+            // one converted array would copy into arrays its elements took from the first walk
+            var claim = $" && {HostTypeNames.HeldArrayResolution}.ClaimCopyBack({LaunchArrays}, {host})";
             WriteElementsBack(writer, host, "before", $"before != {HostTypeNames.IntPtr}.Zero && ", elementType,
                 dialect, claim);
             WriteAssignedArray(writer, host, native, elementType, dialect, field);
@@ -286,7 +284,7 @@ internal static class StructUnmarshalMethodEmitter
     // CUDA: if (<condition><host> != null) { int size = ...; if (size > 0) { <copy from data, element by element for a
     //       converted element> } }
     // CPU:  the kernel wrote the pinned host array itself; only the shadow of converted elements is read back:
-    //       if (<condition><host> != null) { <shadow>* shadow = (<shadow>*)<data>; for (...) Unmarshal_<E>(...); }
+    //       if (<condition><host> != null<claim>) { <shadow>* shadow = (<shadow>*)<data>; for (...) Unmarshal_<E>(...); }
     private static void WriteElementsBack(SourceWriter writer, string host, string data, string condition,
         ITypeSymbol elementType, ITranspilerDialect dialect, string claim = "")
     {
@@ -297,7 +295,7 @@ internal static class StructUnmarshalMethodEmitter
                 return;
             }
 
-            writer.AppendLine($"if ({condition}{host} != null)");
+            writer.AppendLine($"if ({condition}{host} != null{claim})");
             using (writer.Scope())
             {
                 writer.AppendAotStructPath(elementType);

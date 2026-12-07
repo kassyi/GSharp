@@ -56,6 +56,7 @@ internal static class CpuHostLaunchEmitter
         {
             var sharing = ArraySharingPlan.ForCpu(kernel.Host);
             WrapperEmitter.WriteOutParametersAssigned(writer, kernel.Host, sharing.Aliases);
+            ArrayReferenceWriteBack.WriteArgumentsBefore(writer, kernel.Host);
             LaunchLimitEmitter.WriteCpuCheck(writer, kernel.Host, targetLimits);
             AutoResultEmitter.WriteAllocation(writer, kernel.Host);
             CSharpExecutionEmitter.WriteBranch(writer, CSharpExecutionPlan.Create(kernel.Host, isDevicePtr: false));
@@ -402,7 +403,16 @@ internal static class CpuHostLaunchEmitter
                     ConvertedArrayEmitter.WriteShadowAndHostSpans(writer, shape, shape.Cpu);
                 }
 
-                ConvertedArrayEmitter.WriteElementUnmarshalLoop(writer, shape, shape.Cpu, regions);
+                // [WHY] A field that holds the same array walks its shadow too (HeldArrayResolution.ClaimCopyBack): the
+                // second walk would read elements whose array fields the first one already assigned; a field holds a T[]
+                var claims = regions != "null" && shape.Container == ArrayContainerKind.Array;
+                writer.AppendLineIf(claims,
+                    $"if ({HostTypeNames.HeldArrayResolution}.ClaimCopyBack({regions}, {shape.Identifier}))");
+                using (claims ? writer.Scope() : default)
+                {
+                    ConvertedArrayEmitter.WriteElementUnmarshalLoop(writer, shape, shape.Cpu, regions);
+                }
+
                 break;
         }
     }

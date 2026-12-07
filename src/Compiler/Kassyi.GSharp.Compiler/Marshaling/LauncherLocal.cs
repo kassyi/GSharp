@@ -107,6 +107,12 @@ internal enum LauncherLocal
     OriginalArray,
 
     /// <summary>
+    /// The caller's array of a <c>ref</c> / <c>out</c> array argument that may be a field of a struct argument, as it was
+    /// before the launch, <c>__gsharp_before_{ordinal}</c>.
+    /// </summary>
+    ArgumentBefore,
+
+    /// <summary>
     /// The element index of a member in its group's copy on the CPU, <c>__gsharp_alias_start_{ordinal}</c>.
     /// </summary>
     AliasStart,

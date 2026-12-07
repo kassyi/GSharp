@@ -136,6 +136,28 @@ internal static class ArrayReferenceWriteBack
         writer.Append(slot(shape));
     }
 
+    // <type> __gsharp_before_<n> = <name>;   for each slot parameter that may be a field of a struct argument
+    /// <summary>
+    /// Keeps, before the launch, the caller's array of each <c>ref</c> / <c>out</c> array parameter that may be a field
+    /// of a <c>ref</c> struct argument (<c>Launch(ref s, ref s.Items)</c>): the struct's write-back assigns the field,
+    /// and so the variable, before the parameters are resolved, which compare the kernel's value with the arrays the
+    /// launch passed.
+    /// </summary>
+    public static void WriteArgumentsBefore(SourceWriter writer, in KernelHostModel kernel)
+    {
+        foreach (var shape in kernel.Parameters)
+        {
+            writer.AppendLineIf(shape.IsArrayReference && shape.StructFieldAliases.Length > 0,
+                $"{shape.TypeName} {KernelHostNames.GetLocal(LauncherLocal.ArgumentBefore, shape)} = {shape.Identifier};");
+        }
+    }
+
+    // The caller's array of an argument as the launch passed it (WriteArgumentsBefore)
+    private static string ValueBefore(in KernelParameterShape argument) =>
+        argument.IsArrayReference && argument.StructFieldAliases.Length > 0
+            ? KernelHostNames.GetLocal(LauncherLocal.ArgumentBefore, argument)
+            : argument.ValueExpression;
+
     // ArrayReferenceMatch.ThrowIfCapturing(hStream, "<kernel>", "<first slot parameter>");
     /// <summary>
     /// Rejects a CUDA launch with a slot on a stream that is being captured into a CUDA graph, before anything is
@@ -518,7 +540,8 @@ internal static class ArrayReferenceWriteBack
         WriteCandidateData(writer, shape, sources);
         writer.Append($" && {value}.Length == ");
         WriteCandidateLength(writer, shape, sources);
-        writer.AppendLine($") {assigned} = {shape.Identifier};");
+        writer.AppendLine(
+            $") {assigned} = {(shape.StructFieldAliases.Length > 0 ? ValueBefore(shape) : shape.Identifier)};");
         writer.AppendLine("else");
         using (writer.Scope())
         {
@@ -539,7 +562,7 @@ internal static class ArrayReferenceWriteBack
                 }
 
                 writer.Append($") {assigned} = ");
-                WriteConversion(writer, argument.ValueExpression, ConvertedArrayEmitter.GetElementTypeName(argument),
+                WriteConversion(writer, ValueBefore(argument), ConvertedArrayEmitter.GetElementTypeName(argument),
                     candidate.Conversion, value);
                 writer.AppendLine(";");
                 writer.Append("else ");
@@ -628,7 +651,9 @@ internal static class ArrayReferenceWriteBack
         in Sources sources) =>
         writer.Append(sources.IsCuda
             ? $"((int*)({KernelHostNames.GetLocal(LauncherLocal.Proxy, argument)} + 1))[0]"
-            : argument.LengthExpression);
+            : argument.IsArrayReference && argument.StructFieldAliases.Length > 0
+                ? $"({ValueBefore(argument)}?.Length ?? 0)"
+                : argument.LengthExpression);
 
     // The element as the kernel's memory holds it: the shadow struct of a converted element
     private static string ElementSize(in KernelParameterShape shape, bool isCuda)

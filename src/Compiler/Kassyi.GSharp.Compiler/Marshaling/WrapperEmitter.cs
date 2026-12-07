@@ -329,7 +329,8 @@ internal static class WrapperEmitter
     // <name> = default;   instead, for an out struct that holds arrays and that the launcher does not compare, and for an
     // out array, whose null array the launcher passes in the slot the kernel assigns (ArrayReferenceWriteBack)
     // Unsafe.SkipInit(out <name>); if (!Unsafe.AreSame(ref <name>, ref <ref array>) && ...) <name> = default;
-    //                     for an out array beside ref arrays of its type, which the caller may have passed its variable
+    //                     for an out array beside ref arrays of its type, which the caller may have passed its variable,
+    //                     or beside a ref struct whose field the caller may have passed (<struct>.<path>)
     // [WHY] The launcher must assign its out parameters before it returns, and the launch assigns them when it ends.
     // Writing default at the start would clear the caller's variable before the kernel reads it through a ref or in
     // parameter that refers to the same variable, which C# reads as it was. An out struct that holds arrays is also
@@ -346,7 +347,7 @@ internal static class WrapperEmitter
                 continue;
             }
 
-            if (p.IsArray && HasRefArrayOfItsVariable(kernel, p))
+            if (p.IsArray && (HasRefArrayOfItsVariable(kernel, p) || p.StructFieldAliases.Length > 0))
             {
                 WriteOutArrayClearedUnlessShared(writer, kernel, p);
                 continue;
@@ -375,6 +376,14 @@ internal static class WrapperEmitter
         using (writer.Parentheses())
         {
             var first = true;
+            foreach (var alias in outArray.StructFieldAliases)
+            {
+                writer.AppendIf(!first, " && ");
+                writer.Append(
+                    $"!{HostTypeNames.Unsafe}.AreSame(ref {outArray.Identifier}, ref {kernel.Parameters[alias.StructOrdinal].Identifier}.{alias.Path})");
+                first = false;
+            }
+
             foreach (var shape in kernel.Parameters)
             {
                 if (shape.RefKind == RefKind.Ref && ArrayReferenceWriteBack.MayBeSameVariable(shape, outArray))

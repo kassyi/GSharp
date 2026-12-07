@@ -35,6 +35,7 @@ internal static class CudaHostLaunchEmitter
                 WrapperEmitter.WriteLayoutGuards(writer, kernel.Host.CudaLayoutGuards, kernel.MemberKey);
                 var aliases = ArraySharingPlan.ForCuda(kernel.Host, isDevicePtr: false).Aliases;
                 WrapperEmitter.WriteOutParametersAssigned(writer, kernel.Host, aliases);
+                ArrayReferenceWriteBack.WriteArgumentsBefore(writer, kernel.Host);
             }
             else
             {
