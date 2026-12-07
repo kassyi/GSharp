@@ -113,7 +113,8 @@ internal readonly record struct UnalignedReceiver(
         plan = default;
         if (property.RefKind != RefKind.None || EscapesTheCopy(property.Type) ||
             !TryFindPath(receiver, model, dialect, hasSelf, out var path) ||
-            MayKeepAnAddress(property.SetMethod, model) ||
+            // [WHY] The plan also serves a compound assignment and a step, which call the getter on the copy too
+            MayKeepAnAddress(property.SetMethod, model) || MayKeepAnAddress(property.GetMethod, model) ||
             !UnalignedReceiverIsolation.IsAccessorIsolated(receiver, path, property, model))
         {
             return false;

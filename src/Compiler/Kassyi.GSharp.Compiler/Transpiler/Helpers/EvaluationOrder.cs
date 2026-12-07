@@ -157,11 +157,12 @@ internal static class EvaluationOrder
 
     /// <summary>
     /// Writes <c>auto __gsharp_seq_&lt;n&gt; = </c> and returns <c>n</c>; the caller writes the value and <c>;</c>
-    /// (a value that is not the translation of one expression, such as a getter call or an operation on temporaries).
+    /// (a value that is not the translation of one expression, such as a getter call or an operation on temporaries);
+    /// <c>auto&amp;&amp;</c> when <paramref name="reference"/>.
     /// </summary>
-    public static int BeginDeclaration(ref TranspileContext context)
+    public static int BeginDeclaration(ref TranspileContext context, bool reference = false)
     {
-        context.Emitter.Writer.Append("auto");
+        context.Emitter.Writer.Append(reference ? "auto&&" : "auto");
         return AppendDeclaredName(ref context);
     }
 

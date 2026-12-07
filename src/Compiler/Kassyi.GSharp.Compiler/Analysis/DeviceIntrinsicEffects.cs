@@ -17,6 +17,20 @@ internal static class DeviceIntrinsicEffects
         (method.ContainingType is { Name: TypeConstants.WarpType } warp && warp.ContainingNamespace.IsCoreNamespace());
 #pragma warning restore HNT0003
 
+    /// <summary>
+    /// Whether <paramref name="method"/> is a Core <c>Gpu</c> intrinsic that keeps the address of a variable it is given by
+    /// reference past its return, or turns it into a number: <c>ConvertToSharedMemory</c>, <c>CopyAsync</c> (the hardware
+    /// writes the destination and reads the source later) and the <c>MBarrier</c> operations (the barrier object lives at
+    /// that address).
+    /// </summary>
+#pragma warning disable HNT0003 // The Gpu type is checked with its namespace
+    internal static bool IsAddressIntrinsic(IMethodSymbol method) =>
+        method.ContainingType is { Name: TypeConstants.GpuType, ContainingType: null } gpu &&
+        gpu.ContainingNamespace.IsCoreNamespace() &&
+        method.Name is "ConvertToSharedMemory" or TypeConstants.GpuMacros.CopyAsync or "MBarrierInit" or "MBarrierArrive"
+            or "MBarrierWait";
+#pragma warning restore HNT0003
+
     // The math of System (Math, MathF, the methods of the primitive types), System.Numerics, FastMath, Gpu.NotNull
     // (which returns its argument or throws), and the constructors of value types that have no body (the vector types,
     // Nullable<T>, spans)

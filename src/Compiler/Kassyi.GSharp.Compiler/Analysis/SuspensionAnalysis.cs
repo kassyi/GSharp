@@ -96,13 +96,15 @@ internal static class SuspensionAnalysis
                          SyncIntrinsicClassifier.IsThreadingMember(method) || CallsUnknownTarget(method)
     );
 
-    // Every way to take an address: &, fixed and the members of System.Runtime.CompilerServices.Unsafe. A device function
-    // of another assembly and the target of a delegate or function pointer are taken as taking one
+    // Every way to take an address: &, fixed, the members of System.Runtime.CompilerServices.Unsafe and the Gpu intrinsics
+    // that keep an address (DeviceIntrinsicEffects.IsAddressIntrinsic). A device function of another assembly and the
+    // target of a delegate or function pointer are taken as taking one
     private static readonly BarrierQuery s_addressTaking = new(
         alsoKernels: false,
         static _ => false,
         static (_, _) => true,
-        static method => CallsUnknownTarget(method) || IsUnsafeMember(method),
+        static method => CallsUnknownTarget(method) || IsUnsafeMember(method) ||
+                         DeviceIntrinsicEffects.IsAddressIntrinsic(method),
         static node => node.IsKind(SyntaxKind.AddressOfExpression) || node.IsKind(SyntaxKind.FixedStatement)
     );
 
@@ -203,7 +205,8 @@ internal static class SuspensionAnalysis
 
     /// <summary>
     /// Whether <paramref name="method"/> (a device function) may take an address, directly or through device functions
-    /// it calls: <c>&amp;</c>, <c>fixed</c>, a member of <c>Unsafe</c>, a device function of another assembly, or a
+    /// it calls: <c>&amp;</c>, <c>fixed</c>, a member of <c>Unsafe</c>, a <c>Gpu</c> intrinsic that keeps an address
+    /// (<c>CopyAsync</c>, <c>ConvertToSharedMemory</c>, <c>MBarrier*</c>), a device function of another assembly, or a
     /// delegate or function pointer.
     /// </summary>
     /// <remarks>

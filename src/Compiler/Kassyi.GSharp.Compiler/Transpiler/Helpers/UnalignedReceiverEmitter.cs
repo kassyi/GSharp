@@ -6,13 +6,13 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
 /// <code>
 /// auto&amp;&amp; __gsharp_seq_0 = &lt;aligned struct&gt;;   // Bind
 /// &lt;the arguments or the value, into temporaries&gt;
-/// auto __gsharp_seq_2 = __gsharp_unaligned_copy(__gsharp_seq_0.Inner);    // BeginCall: the snapshot
-/// auto __gsharp_seq_3 = __gsharp_unaligned_copy(__gsharp_seq_2);          // the copy, which the receiver now writes
-/// auto __gsharp_seq_4 = __gsharp_unaligned_store_back((void*)&amp;__gsharp_seq_0.Inner, __gsharp_seq_2, __gsharp_seq_3);
+/// auto __gsharp_seq_2 = __gsharp_unaligned_store_back((void*)&amp;__gsharp_seq_0.Inner, __gsharp_seq_0.Inner); // BeginCall
+/// auto&amp;&amp; __gsharp_seq_3 = __gsharp_seq_2.__gsharp_value();             // the copy, which the receiver now writes
 /// &lt;the call on __gsharp_seq_3&gt;;
-/// __gsharp_seq_4.__gsharp_store();                                        // EndCall
+/// __gsharp_seq_2.__gsharp_store();                                        // EndCall
 /// </code>
-/// The snapshot and the guard are written only when the call may change the copy. Nothing but the call runs between
+/// A call that cannot change the copy is made on <c>auto __gsharp_seq_2 = __gsharp_unaligned_copy(&lt;location&gt;);</c>
+/// instead, without a guard. Nothing but the call runs between
 /// the copy and the store back, so the copy is taken after everything C# evaluates before the call and is seen by
 /// everything C# evaluates after it. The store writes only the bytes the call changed: C# writes only the fields a call
 /// assigns, so a field of the same struct that another thread writes during the call keeps that thread's value. The
@@ -75,8 +75,8 @@ internal static class UnalignedReceiverEmitter
     /// <summary>
     /// Copies the receiver out of <paramref name="location"/>
     /// (<c>auto __gsharp_seq_&lt;n&gt; = __gsharp_unaligned_copy(&lt;location&gt;);</c>) and makes the receiver write the
-    /// copy until <see cref="EndCall"/>. When the call may change the copy, the first temporary is the snapshot, the copy
-    /// is a second one, and a guard of the store back follows.
+    /// copy until <see cref="EndCall"/>. When the call may change the copy, the copy is held by the guard of the store
+    /// back, which also keeps the bytes as they were.
     /// </summary>
     /// <remarks>
     /// [WHY] Not <c>auto __gsharp_seq_&lt;n&gt; = &lt;location&gt;;</c>: nvcc (13.4) copy-constructs a struct member of a
@@ -87,45 +87,39 @@ internal static class UnalignedReceiverEmitter
         in EvaluationOrder.LocationTemp location)
     {
         var writer = context.Emitter.Writer;
-        var snapshot = EvaluationOrder.BeginDeclaration(ref context);
-        writer.Append(GSharpInternalNames.Prelude.UnalignedCopy);
+        if (!plan.WritesBack)
+        {
+            var copy = EvaluationOrder.BeginDeclaration(ref context);
+            writer.Append(GSharpInternalNames.Prelude.UnalignedCopy);
+            using (writer.Parentheses())
+            {
+                EvaluationOrder.AppendLocation(ref context, in location);
+            }
+
+            writer.AppendLine(";");
+            context.Emitter.SpilledExpressions[plan.Receiver] = copy;
+            return new CallCopy(copy, Guard: -1);
+        }
+
+        // [WHY] The guard holds the bytes as they were and the copy, both filled by memcpy: a copy of a T may leave the
+        // padding bytes undetermined, and the store back compares every byte
+        var guard = EvaluationOrder.BeginDeclaration(ref context);
+        writer.Append(GSharpInternalNames.Prelude.UnalignedStoreBack);
         using (writer.Parentheses())
         {
+            writer.Append("(void*)&");
+            EvaluationOrder.AppendLocation(ref context, in location);
+            writer.Append(',');
             EvaluationOrder.AppendLocation(ref context, in location);
         }
 
         writer.AppendLine(";");
-        var copy = snapshot;
-        var guard = -1;
-        if (plan.WritesBack)
-        {
-            // memcpy again rather than a copy construction, which leaves the padding bytes undetermined: the store back
-            // compares every byte of the copy with the snapshot
-            copy = EvaluationOrder.BeginDeclaration(ref context);
-            writer.Append(GSharpInternalNames.Prelude.UnalignedCopy);
-            using (writer.Parentheses())
-            {
-                EvaluationOrder.AppendTempName(writer, snapshot);
-            }
-
-            writer.AppendLine(";");
-            guard = EvaluationOrder.BeginDeclaration(ref context);
-            writer.Append(GSharpInternalNames.Prelude.UnalignedStoreBack);
-            using (writer.Parentheses())
-            {
-                writer.Append("(void*)&");
-                EvaluationOrder.AppendLocation(ref context, in location);
-                writer.Append(',');
-                EvaluationOrder.AppendTempName(writer, snapshot);
-                writer.Append(',');
-                EvaluationOrder.AppendTempName(writer, copy);
-            }
-
-            writer.AppendLine(";");
-        }
-
-        context.Emitter.SpilledExpressions[plan.Receiver] = copy;
-        return new CallCopy(copy, guard);
+        var value = EvaluationOrder.BeginDeclaration(ref context, reference: true);
+        EvaluationOrder.AppendTempName(writer, guard);
+        writer.Append($".{GSharpInternalNames.Prelude.UnalignedValue}()");
+        writer.AppendLine(";");
+        context.Emitter.SpilledExpressions[plan.Receiver] = value;
+        return new CallCopy(value, guard);
     }
 
     /// <summary>

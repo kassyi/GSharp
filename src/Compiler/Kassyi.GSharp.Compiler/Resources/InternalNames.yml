@@ -518,6 +518,8 @@ Prelude:
     # on the ordinary path, at the place where C# has finished the call
     UnalignedStoreBack: { Value: __gsharp_unaligned_store_back, Prelude: StandardTypes.hpp }
     UnalignedStore: { Value: __gsharp_store, Prelude: StandardTypes.hpp }
+    # The copy that the guard holds and the call writes
+    UnalignedValue: { Value: __gsharp_value, Prelude: StandardTypes.hpp }
     # The type T as one name: __gsharp_type<long long>{} is the default value of a type that is written with several
     # words or as a pointer, where a plain long long{} or int*{} is not a functional cast (DefaultValue)
     TypedValue: { Value: __gsharp_type, Prelude: StandardTypes.hpp }
