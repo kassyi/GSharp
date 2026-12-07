@@ -2934,26 +2934,14 @@ int __gsharp_size_1 = checked((second?.Length ?? 0) * sizeof(global::Kassyi.GSha
 try
 {
 __gsharp_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__gsharp_size_0);
-if (first is not null)
-{
-global::System.Runtime.InteropServices.GCHandle __gsharp_handle = global::System.Runtime.InteropServices.GCHandle.Alloc(__gsharp_shadow_0, global::System.Runtime.InteropServices.GCHandleType.Pinned);
-__gsharp_host_arrays.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(__gsharp_handle));
-__gsharp_host_arrays.Record(first, __gsharp_handle.AddrOfPinnedObject());
-}
-__gsharp_shared_shadow_1 = global::System.Object.ReferenceEquals(second, first) ? __gsharp_shadow_0 : null;
-__gsharp_shadow_1 = __gsharp_shared_shadow_1 ?? global::System.Buffers.ArrayPool<byte>.Shared.Rent(__gsharp_size_1);
-if (second is not null)
-{
-global::System.Runtime.InteropServices.GCHandle __gsharp_handle = global::System.Runtime.InteropServices.GCHandle.Alloc(__gsharp_shadow_1, global::System.Runtime.InteropServices.GCHandleType.Pinned);
-__gsharp_host_arrays.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(__gsharp_handle));
-__gsharp_host_arrays.Record(second, __gsharp_handle.AddrOfPinnedObject());
-}
 global::System.Span<global::Kassyi.GSharp.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.ConvertBag> __gsharp_native_0 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.GSharp.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.ConvertBag>(__gsharp_shadow_0.AsSpan(0, __gsharp_size_0));
 global::System.Span<global::Kassyi.GSharp.Tests.Shared.Core.ConvertBag> __gsharp_host_0 = first;
 for (int __gsharp_index_0 = 0; __gsharp_index_0 < __gsharp_native_0.Length; __gsharp_index_0++)
 {
 global::Kassyi.GSharp.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.Marshal_ConvertBag(ref __gsharp_host_0[__gsharp_index_0], ref __gsharp_native_0[__gsharp_index_0], __gsharp_allocated_ptrs_0, hStream);
 }
+__gsharp_shared_shadow_1 = global::System.Object.ReferenceEquals(second, first) ? __gsharp_shadow_0 : null;
+__gsharp_shadow_1 = __gsharp_shared_shadow_1 ?? global::System.Buffers.ArrayPool<byte>.Shared.Rent(__gsharp_size_1);
 global::System.Span<global::Kassyi.GSharp.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.ConvertBag> __gsharp_native_1 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.GSharp.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.ConvertBag>(__gsharp_shadow_1.AsSpan(0, __gsharp_size_1));
 global::System.Span<global::Kassyi.GSharp.Tests.Shared.Core.ConvertBag> __gsharp_host_1 = second;
 if (__gsharp_shared_shadow_1 == null)
