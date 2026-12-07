@@ -146,6 +146,17 @@ native.Items.Data = handle.AddrOfPinnedObject();
 native.Items.Length = host.Items.Length;
 }
 }
+public static unsafe void Unmarshal_PackedSource(ref global::Kassyi.GSharp.Tests.Shared.Layout.PackedSource host, ref AotContexts.PackedSource native, global::System.IntPtr hStream = default)
+{
+host.A = native.A;
+if (native.Items.Data == global::System.IntPtr.Zero)
+{
+host.Items = default;
+}
+}
+public static unsafe void UnmarshalArrays_PackedSource(in global::Kassyi.GSharp.Tests.Shared.Layout.PackedSource host, ref AotContexts.PackedSource native, global::System.IntPtr hStream = default)
+{
+}
 public static unsafe void Unmarshal_PackedSource(ref global::Kassyi.GSharp.Tests.Shared.Layout.PackedSource host, ref AotContexts.PackedSource native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host.A = native.A;

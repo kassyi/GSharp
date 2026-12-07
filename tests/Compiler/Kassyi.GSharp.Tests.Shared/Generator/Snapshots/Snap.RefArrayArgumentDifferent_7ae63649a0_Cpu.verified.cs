@@ -102,6 +102,16 @@ native.Items.Data = handle.AddrOfPinnedObject();
 native.Items.Length = host.Items.Length;
 }
 }
+public static unsafe void Unmarshal_RefArrayHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayHolder host, ref AotContexts.RefArrayHolder native, global::System.IntPtr hStream = default)
+{
+if (native.Items.Data == global::System.IntPtr.Zero)
+{
+host.Items = default;
+}
+}
+public static unsafe void UnmarshalArrays_RefArrayHolder(in global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayHolder host, ref AotContexts.RefArrayHolder native, global::System.IntPtr hStream = default)
+{
+}
 public static unsafe void Unmarshal_RefArrayHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayHolder host, ref AotContexts.RefArrayHolder native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 if (native.Items.Data == global::System.IntPtr.Zero) host.Items = default;
@@ -3127,7 +3137,7 @@ __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sh
 try
 {
 __gsharp_host_arrays.Record(a, (global::System.IntPtr)__gsharp_p_0);
-global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayArgumentDifferentialKernels.AotContexts.Unmarshal_RefArrayHolder(ref holder, ref __gsharp_native_1, __gsharp_host_arrays, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.RefArrayArgumentDifferentialKernels.AotContexts.UnmarshalArrays_RefArrayHolder(in holder, ref __gsharp_native_1, __gsharp_host_arrays, hStream);
 }
 catch
 {

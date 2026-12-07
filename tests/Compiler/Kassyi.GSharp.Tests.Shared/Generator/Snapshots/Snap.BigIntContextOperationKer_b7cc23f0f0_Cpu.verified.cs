@@ -301,14 +301,14 @@ native = default;
 Marshal_OperandContext(ref host.Operands, ref native.Operands, allocatedPtrs, hStream);
 native.NumberOfWords = host.NumberOfWords;
 }
-public static unsafe void Unmarshal_GpuBigIntContext(ref global::Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms.GpuBigIntContext host, ref AotContexts.GpuBigInt native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_GpuBigIntContext(ref global::Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms.GpuBigIntContext host, ref AotContexts.GpuBigInt native, global::System.IntPtr hStream = default)
 {
-Unmarshal_OperandContext(ref host.Operands, ref native.Operands, launchArrays, hStream);
+Unmarshal_OperandContext(ref host.Operands, ref native.Operands, hStream);
 host.NumberOfWords = native.NumberOfWords;
 }
-public static unsafe void UnmarshalArrays_GpuBigIntContext(in global::Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms.GpuBigIntContext host, ref AotContexts.GpuBigInt native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_GpuBigIntContext(in global::Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms.GpuBigIntContext host, ref AotContexts.GpuBigInt native, global::System.IntPtr hStream = default)
 {
-UnmarshalArrays_OperandContext(in host.Operands, ref native.Operands, launchArrays, hStream);
+UnmarshalArrays_OperandContext(in host.Operands, ref native.Operands, hStream);
 }
 public static void AliasHeldArrays_GpuBigIntContext(ref global::Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms.GpuBigIntContext host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
 {
@@ -371,7 +371,6 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.LeftOperand, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.LeftOperand.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.LeftOperand, native.LeftOperand.Data);
 native.LeftOperand.Length = host.LeftOperand.Length;
 }
 if (host.RightOperand != null)
@@ -380,7 +379,6 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.RightOperand, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.RightOperand.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.RightOperand, native.RightOperand.Data);
 native.RightOperand.Length = host.RightOperand.Length;
 }
 if (host.TargetOperand != null)
@@ -389,7 +387,6 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.TargetOperand, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.TargetOperand.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.TargetOperand, native.TargetOperand.Data);
 native.TargetOperand.Length = host.TargetOperand.Length;
 }
 if (host.ResultBuffer != null)
@@ -398,7 +395,6 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.ResultBuffer, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.ResultBuffer.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.ResultBuffer, native.ResultBuffer.Data);
 native.ResultBuffer.Length = host.ResultBuffer.Length;
 }
 if (host.Constant != null)
@@ -407,7 +403,6 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Constant, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Constant.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Constant, native.Constant.Data);
 native.Constant.Length = host.Constant.Length;
 }
 if (host.Constant3 != null)
@@ -416,7 +411,6 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Constant3, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Constant3.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Constant3, native.Constant3.Data);
 native.Constant3.Length = host.Constant3.Length;
 }
 if (host.CarryBuffer != null)
@@ -425,28 +419,41 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.CarryBuffer, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.CarryBuffer.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.CarryBuffer, native.CarryBuffer.Data);
 native.CarryBuffer.Length = host.CarryBuffer.Length;
 }
 }
-public static unsafe void Unmarshal_OperandContext(ref global::Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms.OperandContext host, ref AotContexts.Operand native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_OperandContext(ref global::Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms.OperandContext host, ref AotContexts.Operand native, global::System.IntPtr hStream = default)
 {
-if (native.LeftOperand.Data == global::System.IntPtr.Zero) host.LeftOperand = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.LeftOperand, native.LeftOperand)) host.LeftOperand = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.UInt32>(launchArrays, native.LeftOperand, sizeof(global::System.UInt32), host.LeftOperand, "OperandContext.LeftOperand");
-if (native.RightOperand.Data == global::System.IntPtr.Zero) host.RightOperand = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.RightOperand, native.RightOperand)) host.RightOperand = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.UInt32>(launchArrays, native.RightOperand, sizeof(global::System.UInt32), host.RightOperand, "OperandContext.RightOperand");
-if (native.TargetOperand.Data == global::System.IntPtr.Zero) host.TargetOperand = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.TargetOperand, native.TargetOperand)) host.TargetOperand = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.UInt32>(launchArrays, native.TargetOperand, sizeof(global::System.UInt32), host.TargetOperand, "OperandContext.TargetOperand");
-if (native.ResultBuffer.Data == global::System.IntPtr.Zero) host.ResultBuffer = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.ResultBuffer, native.ResultBuffer)) host.ResultBuffer = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.UInt32>(launchArrays, native.ResultBuffer, sizeof(global::System.UInt32), host.ResultBuffer, "OperandContext.ResultBuffer");
-if (native.Constant.Data == global::System.IntPtr.Zero) host.Constant = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Constant, native.Constant)) host.Constant = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.UInt32>(launchArrays, native.Constant, sizeof(global::System.UInt32), host.Constant, "OperandContext.Constant");
-if (native.Constant3.Data == global::System.IntPtr.Zero) host.Constant3 = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Constant3, native.Constant3)) host.Constant3 = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.UInt32>(launchArrays, native.Constant3, sizeof(global::System.UInt32), host.Constant3, "OperandContext.Constant3");
-if (native.CarryBuffer.Data == global::System.IntPtr.Zero) host.CarryBuffer = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.CarryBuffer, native.CarryBuffer)) host.CarryBuffer = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int64>(launchArrays, native.CarryBuffer, sizeof(global::System.Int64), host.CarryBuffer, "OperandContext.CarryBuffer");
+if (native.LeftOperand.Data == global::System.IntPtr.Zero)
+{
+host.LeftOperand = default;
 }
-public static unsafe void UnmarshalArrays_OperandContext(in global::Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms.OperandContext host, ref AotContexts.Operand native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+if (native.RightOperand.Data == global::System.IntPtr.Zero)
+{
+host.RightOperand = default;
+}
+if (native.TargetOperand.Data == global::System.IntPtr.Zero)
+{
+host.TargetOperand = default;
+}
+if (native.ResultBuffer.Data == global::System.IntPtr.Zero)
+{
+host.ResultBuffer = default;
+}
+if (native.Constant.Data == global::System.IntPtr.Zero)
+{
+host.Constant = default;
+}
+if (native.Constant3.Data == global::System.IntPtr.Zero)
+{
+host.Constant3 = default;
+}
+if (native.CarryBuffer.Data == global::System.IntPtr.Zero)
+{
+host.CarryBuffer = default;
+}
+}
+public static unsafe void UnmarshalArrays_OperandContext(in global::Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms.OperandContext host, ref AotContexts.Operand native, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_OperandContext(ref global::Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms.OperandContext host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -826,28 +833,18 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_ShiftLeftKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_ShiftLeftKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Stdlib__BigIntContextOperationKernels__ShiftLeftKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
-global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.GpuBigInt __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Marshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, wordShift, bitShift);
-try
-{
-global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Unmarshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
-}
-catch
-{
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-throw;
-}
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-__gsharp_host_arrays.ThrowIfUnresolved("BigIntContextOperationKernels.ShiftLeftKernel");
+global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Unmarshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, hStream);
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -1155,28 +1152,18 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_ShiftRightKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_ShiftRightKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Stdlib__BigIntContextOperationKernels__ShiftRightKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
-global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.GpuBigInt __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Marshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, wordShift, bitShift);
-try
-{
-global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Unmarshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
-}
-catch
-{
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-throw;
-}
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-__gsharp_host_arrays.ThrowIfUnresolved("BigIntContextOperationKernels.ShiftRightKernel");
+global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Unmarshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, hStream);
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -1482,28 +1469,18 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_AndKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_AndKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Stdlib__BigIntContextOperationKernels__AndKernel", __gsharp_module.NativeLibraryPath);
-global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.GpuBigInt __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Marshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0);
-try
-{
-global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Unmarshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
-}
-catch
-{
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-throw;
-}
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-__gsharp_host_arrays.ThrowIfUnresolved("BigIntContextOperationKernels.AndKernel");
+global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Unmarshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, hStream);
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -1809,28 +1786,18 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_OrKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_OrKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Stdlib__BigIntContextOperationKernels__OrKernel", __gsharp_module.NativeLibraryPath);
-global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.GpuBigInt __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Marshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0);
-try
-{
-global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Unmarshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
-}
-catch
-{
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-throw;
-}
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-__gsharp_host_arrays.ThrowIfUnresolved("BigIntContextOperationKernels.OrKernel");
+global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Unmarshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, hStream);
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -2136,28 +2103,18 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_XorKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_XorKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Stdlib__BigIntContextOperationKernels__XorKernel", __gsharp_module.NativeLibraryPath);
-global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.GpuBigInt __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Marshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0);
-try
-{
-global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Unmarshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
-}
-catch
-{
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-throw;
-}
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-__gsharp_host_arrays.ThrowIfUnresolved("BigIntContextOperationKernels.XorKernel");
+global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Unmarshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, hStream);
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -2463,28 +2420,18 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_NotKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_NotKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Stdlib__BigIntContextOperationKernels__NotKernel", __gsharp_module.NativeLibraryPath);
-global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.GpuBigInt __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Marshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0);
-try
-{
-global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Unmarshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
-}
-catch
-{
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-throw;
-}
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-__gsharp_host_arrays.ThrowIfUnresolved("BigIntContextOperationKernels.NotKernel");
+global::Kassyi.GSharp.Tests.Shared.Stdlib.BigIntContextOperationKernels.AotContexts.Unmarshal_GpuBigIntContext(ref ctx, ref __gsharp_native_0, hStream);
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500

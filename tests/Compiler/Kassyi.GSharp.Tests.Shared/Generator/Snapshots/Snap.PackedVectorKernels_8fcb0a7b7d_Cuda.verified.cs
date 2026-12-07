@@ -132,7 +132,7 @@ fixed (byte* pField = native.V)
 }
 native.B = host.B;
 }
-public static unsafe void Unmarshal_PackedVector(ref global::Kassyi.GSharp.Tests.Shared.Layout.PackedVector host, ref AotContexts.PackedVector native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_PackedVector(ref global::Kassyi.GSharp.Tests.Shared.Layout.PackedVector host, ref AotContexts.PackedVector native, global::System.IntPtr hStream = default)
 {
 host.A = native.A;
 fixed (byte* pField = native.V)
@@ -161,10 +161,10 @@ native.A = host.A;
 Marshal_VectorHolder(ref host.N, ref native.N, deviceArrays, hStream);
 native.B = host.B;
 }
-public static unsafe void Unmarshal_PackedNestedVector(ref global::Kassyi.GSharp.Tests.Shared.Layout.PackedNestedVector host, ref AotContexts.PackedNestedVector native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_PackedNestedVector(ref global::Kassyi.GSharp.Tests.Shared.Layout.PackedNestedVector host, ref AotContexts.PackedNestedVector native, global::System.IntPtr hStream = default)
 {
 host.A = native.A;
-Unmarshal_VectorHolder(ref host.N, ref native.N, launchArrays, hStream);
+Unmarshal_VectorHolder(ref host.N, ref native.N, hStream);
 host.B = native.B;
 }
 [global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 8)]
@@ -178,7 +178,7 @@ public static unsafe void Marshal_VectorHolder(ref global::Kassyi.GSharp.Tests.S
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Layout.VectorHolder, AotContexts.VectorHolder>(ref host);
 }
-public static unsafe void Unmarshal_VectorHolder(ref global::Kassyi.GSharp.Tests.Shared.Layout.VectorHolder host, ref AotContexts.VectorHolder native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_VectorHolder(ref global::Kassyi.GSharp.Tests.Shared.Layout.VectorHolder host, ref AotContexts.VectorHolder native, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.VectorHolder, global::Kassyi.GSharp.Tests.Shared.Layout.VectorHolder>(ref native);
 }
@@ -198,10 +198,10 @@ native = default;
 native.A = host.A;
 Marshal___gsharp_nullable_of_Float4(ref host.V, ref native.V, deviceArrays, hStream);
 }
-public static unsafe void Unmarshal_PackedNullableVector(ref global::Kassyi.GSharp.Tests.Shared.Layout.PackedNullableVector host, ref AotContexts.PackedNullableVector native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_PackedNullableVector(ref global::Kassyi.GSharp.Tests.Shared.Layout.PackedNullableVector host, ref AotContexts.PackedNullableVector native, global::System.IntPtr hStream = default)
 {
 host.A = native.A;
-Unmarshal___gsharp_nullable_of_Float4(ref host.V, ref native.V, launchArrays, hStream);
+Unmarshal___gsharp_nullable_of_Float4(ref host.V, ref native.V, hStream);
 }
 [global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 32)]
 public unsafe partial struct __gsharp_nullable_of_Float4
@@ -224,7 +224,7 @@ fixed (byte* pField = native.Value)
 }
 }
 }
-public static unsafe void Unmarshal___gsharp_nullable_of_Float4(ref global::System.Nullable<global::Kassyi.GSharp.Core.Float4> host, ref AotContexts.__gsharp_nullable_of_Float4 native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal___gsharp_nullable_of_Float4(ref global::System.Nullable<global::Kassyi.GSharp.Core.Float4> host, ref AotContexts.__gsharp_nullable_of_Float4 native, global::System.IntPtr hStream = default)
 {
 if (native.HasValue == 0)
 {
@@ -350,7 +350,7 @@ global::System.Span<global::Kassyi.GSharp.Tests.Shared.Layout.PackedVectorKernel
 global::System.Span<global::Kassyi.GSharp.Tests.Shared.Layout.PackedVector> __gsharp_host_0 = data;
 for (int __gsharp_index_0 = 0; __gsharp_index_0 < __gsharp_native_0.Length; __gsharp_index_0++)
 {
-global::Kassyi.GSharp.Tests.Shared.Layout.PackedVectorKernels.AotContexts.Unmarshal_PackedVector(ref __gsharp_host_0[__gsharp_index_0], ref __gsharp_native_0[__gsharp_index_0], null, hStream);
+global::Kassyi.GSharp.Tests.Shared.Layout.PackedVectorKernels.AotContexts.Unmarshal_PackedVector(ref __gsharp_host_0[__gsharp_index_0], ref __gsharp_native_0[__gsharp_index_0], hStream);
 }
 }
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
@@ -537,7 +537,7 @@ global::System.Span<global::Kassyi.GSharp.Tests.Shared.Layout.PackedVectorKernel
 global::System.Span<global::Kassyi.GSharp.Tests.Shared.Layout.PackedNestedVector> __gsharp_host_0 = data;
 for (int __gsharp_index_0 = 0; __gsharp_index_0 < __gsharp_native_0.Length; __gsharp_index_0++)
 {
-global::Kassyi.GSharp.Tests.Shared.Layout.PackedVectorKernels.AotContexts.Unmarshal_PackedNestedVector(ref __gsharp_host_0[__gsharp_index_0], ref __gsharp_native_0[__gsharp_index_0], null, hStream);
+global::Kassyi.GSharp.Tests.Shared.Layout.PackedVectorKernels.AotContexts.Unmarshal_PackedNestedVector(ref __gsharp_host_0[__gsharp_index_0], ref __gsharp_native_0[__gsharp_index_0], hStream);
 }
 }
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
@@ -706,7 +706,7 @@ global::System.Span<global::Kassyi.GSharp.Tests.Shared.Layout.PackedVectorKernel
 global::System.Span<global::Kassyi.GSharp.Tests.Shared.Layout.PackedNullableVector> __gsharp_host_0 = data;
 for (int __gsharp_index_0 = 0; __gsharp_index_0 < __gsharp_native_0.Length; __gsharp_index_0++)
 {
-global::Kassyi.GSharp.Tests.Shared.Layout.PackedVectorKernels.AotContexts.Unmarshal_PackedNullableVector(ref __gsharp_host_0[__gsharp_index_0], ref __gsharp_native_0[__gsharp_index_0], null, hStream);
+global::Kassyi.GSharp.Tests.Shared.Layout.PackedVectorKernels.AotContexts.Unmarshal_PackedNullableVector(ref __gsharp_host_0[__gsharp_index_0], ref __gsharp_native_0[__gsharp_index_0], hStream);
 }
 }
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));

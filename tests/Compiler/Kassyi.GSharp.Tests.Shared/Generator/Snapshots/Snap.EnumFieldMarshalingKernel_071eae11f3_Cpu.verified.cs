@@ -110,6 +110,23 @@ Marshal_EnumFieldInner(ref host.Nested, ref native.Nested, allocatedPtrs, hStrea
 native.SByteMode = host.SByteMode;
 native.ULongMode = host.ULongMode;
 }
+public static unsafe void Unmarshal_EnumFieldJob(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldJob host, ref AotContexts.EnumFieldJob native, global::System.IntPtr hStream = default)
+{
+if (native.Data.Data == global::System.IntPtr.Zero)
+{
+host.Data = default;
+}
+host.Mode = native.Mode;
+host.ByteMode = native.ByteMode;
+host.LongMode = native.LongMode;
+host.Property = native.Property;
+Unmarshal_EnumFieldInner(ref host.Nested, ref native.Nested, hStream);
+host.SByteMode = native.SByteMode;
+host.ULongMode = native.ULongMode;
+}
+public static unsafe void UnmarshalArrays_EnumFieldJob(in global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldJob host, ref AotContexts.EnumFieldJob native, global::System.IntPtr hStream = default)
+{
+}
 public static unsafe void Unmarshal_EnumFieldJob(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldJob host, ref AotContexts.EnumFieldJob native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 if (native.Data.Data == global::System.IntPtr.Zero) host.Data = default;
@@ -165,6 +182,10 @@ public global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMode Mode;
 public static unsafe void Marshal_EnumFieldInner(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldInner host, ref AotContexts.EnumFieldInner native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldInner, AotContexts.EnumFieldInner>(ref host);
+}
+public static unsafe void Unmarshal_EnumFieldInner(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldInner host, ref AotContexts.EnumFieldInner native, global::System.IntPtr hStream = default)
+{
+host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.EnumFieldInner, global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldInner>(ref native);
 }
 public static unsafe void Unmarshal_EnumFieldInner(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldInner host, ref AotContexts.EnumFieldInner native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
@@ -490,28 +511,18 @@ if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System
 __gsharp_layout_checked_ReadEnumFieldsKernel = true;
 }
 __gsharp_delegate_ReadEnumFieldsKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_ReadEnumFieldsKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__ReadEnumFieldsKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
-global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.EnumFieldJob __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.Marshal_EnumFieldJob(ref job, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0);
-try
-{
-global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.Unmarshal_EnumFieldJob(ref job, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
-}
-catch
-{
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-throw;
-}
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-__gsharp_host_arrays.ThrowIfUnresolved("EnumFieldMarshalingKernels.ReadEnumFieldsKernel");
+global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.Unmarshal_EnumFieldJob(ref job, ref __gsharp_native_0, hStream);
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500

@@ -385,11 +385,13 @@ native.GridStats.Data = global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.E
 native.GridStats.Length = host.GridStats.Length;
 }
 }
-public static unsafe void Unmarshal_MultiPhaseReductionWorkspace(ref global::Kassyi.GSharp.Tests.Shared.Differential.MultiPhaseReductionWorkspace host, ref AotContexts.MultiPhaseReductionWorkspace native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_MultiPhaseReductionWorkspace(ref global::Kassyi.GSharp.Tests.Shared.Differential.MultiPhaseReductionWorkspace host, ref AotContexts.MultiPhaseReductionWorkspace native, global::System.IntPtr hStream = default)
 {
+if (native.BlockSums.Data == global::System.IntPtr.Zero)
 {
-global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.BlockSums, native.BlockSums);
-if (before != global::System.IntPtr.Zero && host.BlockSums != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.BlockSums))
+host.BlockSums = default;
+}
+else if (host.BlockSums != null)
 {
 int size = checked(host.BlockSums.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -397,7 +399,7 @@ if (size > 0)
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.BlockSums, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 try
 {
-global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), before, (global::System.IntPtr)size, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), native.BlockSums.Data, (global::System.IntPtr)size, hStream));
 }
 finally
 {
@@ -405,12 +407,11 @@ handle.Free();
 }
 }
 }
-if (native.BlockSums.Data == global::System.IntPtr.Zero) host.BlockSums = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.BlockSums, native.BlockSums)) host.BlockSums = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.BlockSums, sizeof(global::System.Int32), host.BlockSums, "MultiPhaseReductionWorkspace.BlockSums");
-}
+if (native.GridStats.Data == global::System.IntPtr.Zero)
 {
-global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.GridStats, native.GridStats);
-if (before != global::System.IntPtr.Zero && host.GridStats != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.GridStats))
+host.GridStats = default;
+}
+else if (host.GridStats != null)
 {
 int size = checked(host.GridStats.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -418,7 +419,7 @@ if (size > 0)
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.GridStats, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 try
 {
-global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), before, (global::System.IntPtr)size, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), native.GridStats.Data, (global::System.IntPtr)size, hStream));
 }
 finally
 {
@@ -426,11 +427,8 @@ handle.Free();
 }
 }
 }
-if (native.GridStats.Data == global::System.IntPtr.Zero) host.GridStats = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.GridStats, native.GridStats)) host.GridStats = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.GridStats, sizeof(global::System.Int32), host.GridStats, "MultiPhaseReductionWorkspace.GridStats");
 }
-}
-public static unsafe void UnmarshalArrays_MultiPhaseReductionWorkspace(in global::Kassyi.GSharp.Tests.Shared.Differential.MultiPhaseReductionWorkspace host, ref AotContexts.MultiPhaseReductionWorkspace native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_MultiPhaseReductionWorkspace(in global::Kassyi.GSharp.Tests.Shared.Differential.MultiPhaseReductionWorkspace host, ref AotContexts.MultiPhaseReductionWorkspace native, global::System.IntPtr hStream = default)
 {
 if (native.BlockSums.Data != global::System.IntPtr.Zero && host.BlockSums != null)
 {
@@ -642,7 +640,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 }
 }
-global::Kassyi.GSharp.Tests.Shared.Differential.GridSyncAndSingleThreadDifferentialKernels.AotContexts.Unmarshal_MultiPhaseReductionWorkspace(ref workspace, ref __gsharp_native_1, __gsharp_device_arrays, hStream);
+global::Kassyi.GSharp.Tests.Shared.Differential.GridSyncAndSingleThreadDifferentialKernels.AotContexts.Unmarshal_MultiPhaseReductionWorkspace(ref workspace, ref __gsharp_native_1, hStream);
 // Copy back array: output
 if (__gsharp_size_2 > 0 && __gsharp_d_2 != global::System.IntPtr.Zero && __gsharp_device_arrays.TryClaimCopyBack(output))
 {
@@ -654,7 +652,6 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
-__gsharp_device_arrays.ThrowIfUnresolved("GridSyncAndSingleThreadDifferentialKernels.CooperativeMultiPhaseReduceNormalizeKernel");
 }
 finally
 {

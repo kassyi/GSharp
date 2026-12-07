@@ -1090,7 +1090,6 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Source, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Source.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Source, native.Source.Data);
 native.Source.Length = host.Source.Length;
 }
 if (host.Before != null)
@@ -1099,7 +1098,6 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Before, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Before.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Before, native.Before.Data);
 native.Before.Length = host.Before.Length;
 }
 if (host.After != null)
@@ -1108,20 +1106,25 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.After, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.After.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.After, native.After.Data);
 native.After.Length = host.After.Length;
 }
 }
-public static unsafe void Unmarshal_FailureAfterBarrierBuffers(ref global::Kassyi.GSharp.Tests.Cpu.Core.FailureAfterBarrierBuffers host, ref AotContexts.FailureAfterBarrierBuffers native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_FailureAfterBarrierBuffers(ref global::Kassyi.GSharp.Tests.Cpu.Core.FailureAfterBarrierBuffers host, ref AotContexts.FailureAfterBarrierBuffers native, global::System.IntPtr hStream = default)
 {
-if (native.Source.Data == global::System.IntPtr.Zero) host.Source = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Source, native.Source)) host.Source = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Source, sizeof(global::System.Int32), host.Source, "FailureAfterBarrierBuffers.Source");
-if (native.Before.Data == global::System.IntPtr.Zero) host.Before = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Before, native.Before)) host.Before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Before, sizeof(global::System.Int32), host.Before, "FailureAfterBarrierBuffers.Before");
-if (native.After.Data == global::System.IntPtr.Zero) host.After = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.After, native.After)) host.After = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.After, sizeof(global::System.Int32), host.After, "FailureAfterBarrierBuffers.After");
+if (native.Source.Data == global::System.IntPtr.Zero)
+{
+host.Source = default;
 }
-public static unsafe void UnmarshalArrays_FailureAfterBarrierBuffers(in global::Kassyi.GSharp.Tests.Cpu.Core.FailureAfterBarrierBuffers host, ref AotContexts.FailureAfterBarrierBuffers native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+if (native.Before.Data == global::System.IntPtr.Zero)
+{
+host.Before = default;
+}
+if (native.After.Data == global::System.IntPtr.Zero)
+{
+host.After = default;
+}
+}
+public static unsafe void UnmarshalArrays_FailureAfterBarrierBuffers(in global::Kassyi.GSharp.Tests.Cpu.Core.FailureAfterBarrierBuffers host, ref AotContexts.FailureAfterBarrierBuffers native, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_FailureAfterBarrierBuffers(ref global::Kassyi.GSharp.Tests.Cpu.Core.FailureAfterBarrierBuffers host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -3136,28 +3139,18 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_FailureAfterBarrierKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_FailureAfterBarrierKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Cpu__Core__NativeStackKernels__FailureAfterBarrierKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
-global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Cpu.Core.NativeStackKernels.AotContexts.FailureAfterBarrierBuffers __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 try
 {
 global::Kassyi.GSharp.Tests.Cpu.Core.NativeStackKernels.AotContexts.Marshal_FailureAfterBarrierBuffers(ref buffers, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, failingThread, badIndex);
-try
-{
-global::Kassyi.GSharp.Tests.Cpu.Core.NativeStackKernels.AotContexts.Unmarshal_FailureAfterBarrierBuffers(ref buffers, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
-}
-catch
-{
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-throw;
-}
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-__gsharp_host_arrays.ThrowIfUnresolved("NativeStackKernels.FailureAfterBarrierKernel");
+global::Kassyi.GSharp.Tests.Cpu.Core.NativeStackKernels.AotContexts.Unmarshal_FailureAfterBarrierBuffers(ref buffers, ref __gsharp_native_0, hStream);
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500

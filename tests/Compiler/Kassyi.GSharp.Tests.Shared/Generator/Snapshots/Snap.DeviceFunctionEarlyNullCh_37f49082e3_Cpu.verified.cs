@@ -131,19 +131,20 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Other, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Other.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Other, native.Other.Data);
 native.Other.Length = host.Other.Length;
 }
 }
-public static unsafe void Unmarshal_DeviceFunctionOuterBag(ref global::Kassyi.GSharp.Tests.Shared.Core.DeviceFunctionOuterBag host, ref AotContexts.DeviceFunctionOuterBag native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DeviceFunctionOuterBag(ref global::Kassyi.GSharp.Tests.Shared.Core.DeviceFunctionOuterBag host, ref AotContexts.DeviceFunctionOuterBag native, global::System.IntPtr hStream = default)
 {
-Unmarshal_DeviceFunctionInnerBag(ref host.Inner, ref native.Inner, launchArrays, hStream);
-if (native.Other.Data == global::System.IntPtr.Zero) host.Other = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Other, native.Other)) host.Other = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Other, sizeof(global::System.Int32), host.Other, "DeviceFunctionOuterBag.Other");
+Unmarshal_DeviceFunctionInnerBag(ref host.Inner, ref native.Inner, hStream);
+if (native.Other.Data == global::System.IntPtr.Zero)
+{
+host.Other = default;
 }
-public static unsafe void UnmarshalArrays_DeviceFunctionOuterBag(in global::Kassyi.GSharp.Tests.Shared.Core.DeviceFunctionOuterBag host, ref AotContexts.DeviceFunctionOuterBag native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+}
+public static unsafe void UnmarshalArrays_DeviceFunctionOuterBag(in global::Kassyi.GSharp.Tests.Shared.Core.DeviceFunctionOuterBag host, ref AotContexts.DeviceFunctionOuterBag native, global::System.IntPtr hStream = default)
 {
-UnmarshalArrays_DeviceFunctionInnerBag(in host.Inner, ref native.Inner, launchArrays, hStream);
+UnmarshalArrays_DeviceFunctionInnerBag(in host.Inner, ref native.Inner, hStream);
 }
 public static void AliasHeldArrays_DeviceFunctionOuterBag(ref global::Kassyi.GSharp.Tests.Shared.Core.DeviceFunctionOuterBag host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
 {
@@ -197,16 +198,17 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Data, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Data.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Data, native.Data.Data);
 native.Data.Length = host.Data.Length;
 }
 }
-public static unsafe void Unmarshal_DeviceFunctionInnerBag(ref global::Kassyi.GSharp.Tests.Shared.Core.DeviceFunctionInnerBag host, ref AotContexts.DeviceFunctionInnerBag native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_DeviceFunctionInnerBag(ref global::Kassyi.GSharp.Tests.Shared.Core.DeviceFunctionInnerBag host, ref AotContexts.DeviceFunctionInnerBag native, global::System.IntPtr hStream = default)
 {
-if (native.Data.Data == global::System.IntPtr.Zero) host.Data = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Data, native.Data)) host.Data = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Data, sizeof(global::System.Int32), host.Data, "DeviceFunctionInnerBag.Data");
+if (native.Data.Data == global::System.IntPtr.Zero)
+{
+host.Data = default;
 }
-public static unsafe void UnmarshalArrays_DeviceFunctionInnerBag(in global::Kassyi.GSharp.Tests.Shared.Core.DeviceFunctionInnerBag host, ref AotContexts.DeviceFunctionInnerBag native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+}
+public static unsafe void UnmarshalArrays_DeviceFunctionInnerBag(in global::Kassyi.GSharp.Tests.Shared.Core.DeviceFunctionInnerBag host, ref AotContexts.DeviceFunctionInnerBag native, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_DeviceFunctionInnerBag(ref global::Kassyi.GSharp.Tests.Shared.Core.DeviceFunctionInnerBag host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -1071,32 +1073,21 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_StructFieldKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_StructFieldKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Core__DeviceFunctionEarlyNullCheckKernels__StructFieldKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
-global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Core.DeviceFunctionEarlyNullCheckKernels.AotContexts.DeviceFunctionOuterBag __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Core.DeviceFunctionEarlyNullCheckKernels.AotContexts.Marshal_DeviceFunctionOuterBag(ref bag, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 fixed (global::System.Int32* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(output))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_1, Length = (output?.Length ?? 0) });
-try
-{
-__gsharp_host_arrays.Record(output, (global::System.IntPtr)__gsharp_p_1);
-global::Kassyi.GSharp.Tests.Shared.Core.DeviceFunctionEarlyNullCheckKernels.AotContexts.Unmarshal_DeviceFunctionOuterBag(ref bag, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
-}
-catch
-{
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-throw;
 }
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-__gsharp_host_arrays.ThrowIfUnresolved("DeviceFunctionEarlyNullCheckKernels.StructFieldKernel");
-}
+global::Kassyi.GSharp.Tests.Shared.Core.DeviceFunctionEarlyNullCheckKernels.AotContexts.Unmarshal_DeviceFunctionOuterBag(ref bag, ref __gsharp_native_0, hStream);
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500

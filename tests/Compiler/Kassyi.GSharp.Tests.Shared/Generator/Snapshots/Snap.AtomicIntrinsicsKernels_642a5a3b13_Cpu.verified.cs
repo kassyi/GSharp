@@ -155,7 +155,6 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Targets, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Targets.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Targets, native.Targets.Data);
 native.Targets.Length = host.Targets.Length;
 }
 if (host.OldValues != null)
@@ -164,18 +163,21 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.OldValues, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.OldValues.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.OldValues, native.OldValues.Data);
 native.OldValues.Length = host.OldValues.Length;
 }
 }
-public static unsafe void Unmarshal_Int32AtomicSlots(ref global::Kassyi.GSharp.Tests.Shared.Syntax.Int32AtomicSlots host, ref AotContexts.Int32AtomicSlots native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_Int32AtomicSlots(ref global::Kassyi.GSharp.Tests.Shared.Syntax.Int32AtomicSlots host, ref AotContexts.Int32AtomicSlots native, global::System.IntPtr hStream = default)
 {
-if (native.Targets.Data == global::System.IntPtr.Zero) host.Targets = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Targets, native.Targets)) host.Targets = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Targets, sizeof(global::System.Int32), host.Targets, "Int32AtomicSlots.Targets");
-if (native.OldValues.Data == global::System.IntPtr.Zero) host.OldValues = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.OldValues, native.OldValues)) host.OldValues = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.OldValues, sizeof(global::System.Int32), host.OldValues, "Int32AtomicSlots.OldValues");
+if (native.Targets.Data == global::System.IntPtr.Zero)
+{
+host.Targets = default;
 }
-public static unsafe void UnmarshalArrays_Int32AtomicSlots(in global::Kassyi.GSharp.Tests.Shared.Syntax.Int32AtomicSlots host, ref AotContexts.Int32AtomicSlots native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+if (native.OldValues.Data == global::System.IntPtr.Zero)
+{
+host.OldValues = default;
+}
+}
+public static unsafe void UnmarshalArrays_Int32AtomicSlots(in global::Kassyi.GSharp.Tests.Shared.Syntax.Int32AtomicSlots host, ref AotContexts.Int32AtomicSlots native, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_Int32AtomicSlots(ref global::Kassyi.GSharp.Tests.Shared.Syntax.Int32AtomicSlots host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -236,7 +238,6 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Targets, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Targets.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Targets, native.Targets.Data);
 native.Targets.Length = host.Targets.Length;
 }
 if (host.OldValues != null)
@@ -245,18 +246,21 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.OldValues, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.OldValues.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.OldValues, native.OldValues.Data);
 native.OldValues.Length = host.OldValues.Length;
 }
 }
-public static unsafe void Unmarshal_UInt32AtomicSlots(ref global::Kassyi.GSharp.Tests.Shared.Syntax.UInt32AtomicSlots host, ref AotContexts.UInt32AtomicSlots native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_UInt32AtomicSlots(ref global::Kassyi.GSharp.Tests.Shared.Syntax.UInt32AtomicSlots host, ref AotContexts.UInt32AtomicSlots native, global::System.IntPtr hStream = default)
 {
-if (native.Targets.Data == global::System.IntPtr.Zero) host.Targets = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Targets, native.Targets)) host.Targets = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.UInt32>(launchArrays, native.Targets, sizeof(global::System.UInt32), host.Targets, "UInt32AtomicSlots.Targets");
-if (native.OldValues.Data == global::System.IntPtr.Zero) host.OldValues = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.OldValues, native.OldValues)) host.OldValues = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.UInt32>(launchArrays, native.OldValues, sizeof(global::System.UInt32), host.OldValues, "UInt32AtomicSlots.OldValues");
+if (native.Targets.Data == global::System.IntPtr.Zero)
+{
+host.Targets = default;
 }
-public static unsafe void UnmarshalArrays_UInt32AtomicSlots(in global::Kassyi.GSharp.Tests.Shared.Syntax.UInt32AtomicSlots host, ref AotContexts.UInt32AtomicSlots native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+if (native.OldValues.Data == global::System.IntPtr.Zero)
+{
+host.OldValues = default;
+}
+}
+public static unsafe void UnmarshalArrays_UInt32AtomicSlots(in global::Kassyi.GSharp.Tests.Shared.Syntax.UInt32AtomicSlots host, ref AotContexts.UInt32AtomicSlots native, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_UInt32AtomicSlots(ref global::Kassyi.GSharp.Tests.Shared.Syntax.UInt32AtomicSlots host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -317,7 +321,6 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Targets, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Targets.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Targets, native.Targets.Data);
 native.Targets.Length = host.Targets.Length;
 }
 if (host.OldValues != null)
@@ -326,18 +329,21 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.OldValues, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.OldValues.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.OldValues, native.OldValues.Data);
 native.OldValues.Length = host.OldValues.Length;
 }
 }
-public static unsafe void Unmarshal_UInt64AtomicSlots(ref global::Kassyi.GSharp.Tests.Shared.Syntax.UInt64AtomicSlots host, ref AotContexts.UInt64AtomicSlots native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_UInt64AtomicSlots(ref global::Kassyi.GSharp.Tests.Shared.Syntax.UInt64AtomicSlots host, ref AotContexts.UInt64AtomicSlots native, global::System.IntPtr hStream = default)
 {
-if (native.Targets.Data == global::System.IntPtr.Zero) host.Targets = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Targets, native.Targets)) host.Targets = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.UInt64>(launchArrays, native.Targets, sizeof(global::System.UInt64), host.Targets, "UInt64AtomicSlots.Targets");
-if (native.OldValues.Data == global::System.IntPtr.Zero) host.OldValues = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.OldValues, native.OldValues)) host.OldValues = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.UInt64>(launchArrays, native.OldValues, sizeof(global::System.UInt64), host.OldValues, "UInt64AtomicSlots.OldValues");
+if (native.Targets.Data == global::System.IntPtr.Zero)
+{
+host.Targets = default;
 }
-public static unsafe void UnmarshalArrays_UInt64AtomicSlots(in global::Kassyi.GSharp.Tests.Shared.Syntax.UInt64AtomicSlots host, ref AotContexts.UInt64AtomicSlots native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+if (native.OldValues.Data == global::System.IntPtr.Zero)
+{
+host.OldValues = default;
+}
+}
+public static unsafe void UnmarshalArrays_UInt64AtomicSlots(in global::Kassyi.GSharp.Tests.Shared.Syntax.UInt64AtomicSlots host, ref AotContexts.UInt64AtomicSlots native, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_UInt64AtomicSlots(ref global::Kassyi.GSharp.Tests.Shared.Syntax.UInt64AtomicSlots host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -398,7 +404,6 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Targets, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Targets.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Targets, native.Targets.Data);
 native.Targets.Length = host.Targets.Length;
 }
 if (host.OldValues != null)
@@ -407,18 +412,21 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.OldValues, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.OldValues.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.OldValues, native.OldValues.Data);
 native.OldValues.Length = host.OldValues.Length;
 }
 }
-public static unsafe void Unmarshal_SingleAtomicSlots(ref global::Kassyi.GSharp.Tests.Shared.Syntax.SingleAtomicSlots host, ref AotContexts.SingleAtomicSlots native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_SingleAtomicSlots(ref global::Kassyi.GSharp.Tests.Shared.Syntax.SingleAtomicSlots host, ref AotContexts.SingleAtomicSlots native, global::System.IntPtr hStream = default)
 {
-if (native.Targets.Data == global::System.IntPtr.Zero) host.Targets = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Targets, native.Targets)) host.Targets = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Single>(launchArrays, native.Targets, sizeof(global::System.Single), host.Targets, "SingleAtomicSlots.Targets");
-if (native.OldValues.Data == global::System.IntPtr.Zero) host.OldValues = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.OldValues, native.OldValues)) host.OldValues = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Single>(launchArrays, native.OldValues, sizeof(global::System.Single), host.OldValues, "SingleAtomicSlots.OldValues");
+if (native.Targets.Data == global::System.IntPtr.Zero)
+{
+host.Targets = default;
 }
-public static unsafe void UnmarshalArrays_SingleAtomicSlots(in global::Kassyi.GSharp.Tests.Shared.Syntax.SingleAtomicSlots host, ref AotContexts.SingleAtomicSlots native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+if (native.OldValues.Data == global::System.IntPtr.Zero)
+{
+host.OldValues = default;
+}
+}
+public static unsafe void UnmarshalArrays_SingleAtomicSlots(in global::Kassyi.GSharp.Tests.Shared.Syntax.SingleAtomicSlots host, ref AotContexts.SingleAtomicSlots native, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_SingleAtomicSlots(ref global::Kassyi.GSharp.Tests.Shared.Syntax.SingleAtomicSlots host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -1988,15 +1996,14 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_AtomicOldValueKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_AtomicOldValueKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__AtomicIntrinsicsKernels__AtomicOldValueKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
-global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Int32AtomicSlots __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.UInt32AtomicSlots __gsharp_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.UInt64AtomicSlots __gsharp_native_2 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_2 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_2 = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.SingleAtomicSlots __gsharp_native_3 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_3 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_3 = new();
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Marshal_Int32AtomicSlots(ref signed32, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
@@ -2004,24 +2011,18 @@ global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Ma
 global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Marshal_UInt64AtomicSlots(ref unsigned64, ref __gsharp_native_2, __gsharp_allocated_ptrs_2, hStream);
 global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Marshal_SingleAtomicSlots(ref single, ref __gsharp_native_3, __gsharp_allocated_ptrs_3, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, &__gsharp_native_1, &__gsharp_native_2, &__gsharp_native_3);
-try
-{
-global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Unmarshal_Int32AtomicSlots(ref signed32, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
-global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Unmarshal_UInt32AtomicSlots(ref unsigned32, ref __gsharp_native_1, __gsharp_host_arrays, hStream);
-global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Unmarshal_UInt64AtomicSlots(ref unsigned64, ref __gsharp_native_2, __gsharp_host_arrays, hStream);
-global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Unmarshal_SingleAtomicSlots(ref single, ref __gsharp_native_3, __gsharp_host_arrays, hStream);
-}
-catch
-{
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-throw;
-}
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-__gsharp_host_arrays.ThrowIfUnresolved("AtomicIntrinsicsKernels.AtomicOldValueKernel");
+global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Unmarshal_Int32AtomicSlots(ref signed32, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Unmarshal_UInt32AtomicSlots(ref unsigned32, ref __gsharp_native_1, hStream);
+global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Unmarshal_UInt64AtomicSlots(ref unsigned64, ref __gsharp_native_2, hStream);
+global::Kassyi.GSharp.Tests.Shared.Syntax.AtomicIntrinsicsKernels.AotContexts.Unmarshal_SingleAtomicSlots(ref single, ref __gsharp_native_3, hStream);
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_2) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_3) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500

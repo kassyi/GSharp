@@ -274,6 +274,17 @@ native.Data.Length = host.Data.Length;
 }
 native.Tag = host.Tag;
 }
+public static unsafe void Unmarshal_ArrayCallHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.ArrayCallHolder host, ref AotContexts.ArrayCallHolder native, global::System.IntPtr hStream = default)
+{
+if (native.Data.Data == global::System.IntPtr.Zero)
+{
+host.Data = default;
+}
+host.Tag = native.Tag;
+}
+public static unsafe void UnmarshalArrays_ArrayCallHolder(in global::Kassyi.GSharp.Tests.Shared.Differential.ArrayCallHolder host, ref AotContexts.ArrayCallHolder native, global::System.IntPtr hStream = default)
+{
+}
 public static unsafe void Unmarshal_ArrayCallHolder(ref global::Kassyi.GSharp.Tests.Shared.Differential.ArrayCallHolder host, ref AotContexts.ArrayCallHolder native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 if (native.Data.Data == global::System.IntPtr.Zero) host.Data = default;
@@ -721,32 +732,21 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_FieldArrayCallKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_FieldArrayCallKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__ArrayCallSourceDifferentialKernels__FieldArrayCallKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
-global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Differential.ArrayCallSourceDifferentialKernels.AotContexts.ArrayCallHolder __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.ArrayCallSourceDifferentialKernels.AotContexts.Marshal_ArrayCallHolder(ref h, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 fixed (global::System.Int32* __gsharp_p_2 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(o))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, call, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_2, Length = (o?.Length ?? 0) });
-try
-{
-__gsharp_host_arrays.Record(o, (global::System.IntPtr)__gsharp_p_2);
-global::Kassyi.GSharp.Tests.Shared.Differential.ArrayCallSourceDifferentialKernels.AotContexts.Unmarshal_ArrayCallHolder(ref h, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
-}
-catch
-{
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-throw;
 }
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-__gsharp_host_arrays.ThrowIfUnresolved("ArrayCallSourceDifferentialKernels.FieldArrayCallKernel");
-}
+global::Kassyi.GSharp.Tests.Shared.Differential.ArrayCallSourceDifferentialKernels.AotContexts.Unmarshal_ArrayCallHolder(ref h, ref __gsharp_native_0, hStream);
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500

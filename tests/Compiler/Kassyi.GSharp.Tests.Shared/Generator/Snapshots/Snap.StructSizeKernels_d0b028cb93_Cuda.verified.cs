@@ -120,7 +120,7 @@ public static unsafe void Marshal_StructSizeOddInt(ref global::Kassyi.GSharp.Tes
 native = default;
 native.A = host.A;
 }
-public static unsafe void Unmarshal_StructSizeOddInt(ref global::Kassyi.GSharp.Tests.Shared.Core.StructSizeOddInt host, ref AotContexts.StructSizeOddInt native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_StructSizeOddInt(ref global::Kassyi.GSharp.Tests.Shared.Core.StructSizeOddInt host, ref AotContexts.StructSizeOddInt native, global::System.IntPtr hStream = default)
 {
 host.A = native.A;
 }
@@ -135,7 +135,7 @@ public static unsafe void Marshal_StructSizePaddedInt(ref global::Kassyi.GSharp.
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Core.StructSizePaddedInt, AotContexts.StructSizePaddedInt>(ref host);
 }
-public static unsafe void Unmarshal_StructSizePaddedInt(ref global::Kassyi.GSharp.Tests.Shared.Core.StructSizePaddedInt host, ref AotContexts.StructSizePaddedInt native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_StructSizePaddedInt(ref global::Kassyi.GSharp.Tests.Shared.Core.StructSizePaddedInt host, ref AotContexts.StructSizePaddedInt native, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.StructSizePaddedInt, global::Kassyi.GSharp.Tests.Shared.Core.StructSizePaddedInt>(ref native);
 }
@@ -449,7 +449,7 @@ global::System.Span<global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.Ao
 global::System.Span<global::Kassyi.GSharp.Tests.Shared.Core.StructSizeOddInt> __gsharp_host_0 = data;
 for (int __gsharp_index_0 = 0; __gsharp_index_0 < __gsharp_native_0.Length; __gsharp_index_0++)
 {
-global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.AotContexts.Unmarshal_StructSizeOddInt(ref __gsharp_host_0[__gsharp_index_0], ref __gsharp_native_0[__gsharp_index_0], null, hStream);
+global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.AotContexts.Unmarshal_StructSizeOddInt(ref __gsharp_host_0[__gsharp_index_0], ref __gsharp_native_0[__gsharp_index_0], hStream);
 }
 }
 // Copy back array: o

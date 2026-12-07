@@ -88,7 +88,6 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Left, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Left.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Left, native.Left.Data);
 native.Left.Length = host.Left.Length;
 }
 if (host.Right != null)
@@ -97,18 +96,21 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Right, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Right.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Right, native.Right.Data);
 native.Right.Length = host.Right.Length;
 }
 }
-public static unsafe void Unmarshal_CarryChainOperands(ref global::Kassyi.GSharp.Tests.Shared.Syntax.CarryChainOperands host, ref AotContexts.CarryChainOperands native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_CarryChainOperands(ref global::Kassyi.GSharp.Tests.Shared.Syntax.CarryChainOperands host, ref AotContexts.CarryChainOperands native, global::System.IntPtr hStream = default)
 {
-if (native.Left.Data == global::System.IntPtr.Zero) host.Left = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Left, native.Left)) host.Left = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.UInt32>(launchArrays, native.Left, sizeof(global::System.UInt32), host.Left, "CarryChainOperands.Left");
-if (native.Right.Data == global::System.IntPtr.Zero) host.Right = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Right, native.Right)) host.Right = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.UInt32>(launchArrays, native.Right, sizeof(global::System.UInt32), host.Right, "CarryChainOperands.Right");
+if (native.Left.Data == global::System.IntPtr.Zero)
+{
+host.Left = default;
 }
-public static unsafe void UnmarshalArrays_CarryChainOperands(in global::Kassyi.GSharp.Tests.Shared.Syntax.CarryChainOperands host, ref AotContexts.CarryChainOperands native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+if (native.Right.Data == global::System.IntPtr.Zero)
+{
+host.Right = default;
+}
+}
+public static unsafe void UnmarshalArrays_CarryChainOperands(in global::Kassyi.GSharp.Tests.Shared.Syntax.CarryChainOperands host, ref AotContexts.CarryChainOperands native, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_CarryChainOperands(ref global::Kassyi.GSharp.Tests.Shared.Syntax.CarryChainOperands host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -175,7 +177,6 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Sum, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Sum.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Sum, native.Sum.Data);
 native.Sum.Length = host.Sum.Length;
 }
 if (host.CarryOut != null)
@@ -184,7 +185,6 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.CarryOut, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.CarryOut.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.CarryOut, native.CarryOut.Data);
 native.CarryOut.Length = host.CarryOut.Length;
 }
 if (host.Difference != null)
@@ -193,7 +193,6 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Difference, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Difference.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Difference, native.Difference.Data);
 native.Difference.Length = host.Difference.Length;
 }
 if (host.BorrowOut != null)
@@ -202,22 +201,29 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.BorrowOut, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.BorrowOut.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.BorrowOut, native.BorrowOut.Data);
 native.BorrowOut.Length = host.BorrowOut.Length;
 }
 }
-public static unsafe void Unmarshal_CarryChainResults(ref global::Kassyi.GSharp.Tests.Shared.Syntax.CarryChainResults host, ref AotContexts.CarryChainResults native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_CarryChainResults(ref global::Kassyi.GSharp.Tests.Shared.Syntax.CarryChainResults host, ref AotContexts.CarryChainResults native, global::System.IntPtr hStream = default)
 {
-if (native.Sum.Data == global::System.IntPtr.Zero) host.Sum = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Sum, native.Sum)) host.Sum = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.UInt32>(launchArrays, native.Sum, sizeof(global::System.UInt32), host.Sum, "CarryChainResults.Sum");
-if (native.CarryOut.Data == global::System.IntPtr.Zero) host.CarryOut = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.CarryOut, native.CarryOut)) host.CarryOut = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.UInt64>(launchArrays, native.CarryOut, sizeof(global::System.UInt64), host.CarryOut, "CarryChainResults.CarryOut");
-if (native.Difference.Data == global::System.IntPtr.Zero) host.Difference = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Difference, native.Difference)) host.Difference = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.UInt32>(launchArrays, native.Difference, sizeof(global::System.UInt32), host.Difference, "CarryChainResults.Difference");
-if (native.BorrowOut.Data == global::System.IntPtr.Zero) host.BorrowOut = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.BorrowOut, native.BorrowOut)) host.BorrowOut = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int64>(launchArrays, native.BorrowOut, sizeof(global::System.Int64), host.BorrowOut, "CarryChainResults.BorrowOut");
+if (native.Sum.Data == global::System.IntPtr.Zero)
+{
+host.Sum = default;
 }
-public static unsafe void UnmarshalArrays_CarryChainResults(in global::Kassyi.GSharp.Tests.Shared.Syntax.CarryChainResults host, ref AotContexts.CarryChainResults native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+if (native.CarryOut.Data == global::System.IntPtr.Zero)
+{
+host.CarryOut = default;
+}
+if (native.Difference.Data == global::System.IntPtr.Zero)
+{
+host.Difference = default;
+}
+if (native.BorrowOut.Data == global::System.IntPtr.Zero)
+{
+host.BorrowOut = default;
+}
+}
+public static unsafe void UnmarshalArrays_CarryChainResults(in global::Kassyi.GSharp.Tests.Shared.Syntax.CarryChainResults host, ref AotContexts.CarryChainResults native, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_CarryChainResults(ref global::Kassyi.GSharp.Tests.Shared.Syntax.CarryChainResults host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -877,32 +883,23 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_CarryChainKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_CarryChainKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__CarryAndBitIntrinsicKernels__CarryChainKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
-global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.CarryAndBitIntrinsicKernels.AotContexts.CarryChainOperands __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.CarryAndBitIntrinsicKernels.AotContexts.CarryChainResults __gsharp_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = new();
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.CarryAndBitIntrinsicKernels.AotContexts.Marshal_CarryChainOperands(ref operands, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 global::Kassyi.GSharp.Tests.Shared.Syntax.CarryAndBitIntrinsicKernels.AotContexts.Marshal_CarryChainResults(ref results, ref __gsharp_native_1, __gsharp_allocated_ptrs_1, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, &__gsharp_native_1);
-try
-{
-global::Kassyi.GSharp.Tests.Shared.Syntax.CarryAndBitIntrinsicKernels.AotContexts.Unmarshal_CarryChainOperands(ref operands, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
-global::Kassyi.GSharp.Tests.Shared.Syntax.CarryAndBitIntrinsicKernels.AotContexts.Unmarshal_CarryChainResults(ref results, ref __gsharp_native_1, __gsharp_host_arrays, hStream);
-}
-catch
-{
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-throw;
-}
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-__gsharp_host_arrays.ThrowIfUnresolved("CarryAndBitIntrinsicKernels.CarryChainKernel");
+global::Kassyi.GSharp.Tests.Shared.Syntax.CarryAndBitIntrinsicKernels.AotContexts.Unmarshal_CarryChainOperands(ref operands, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Syntax.CarryAndBitIntrinsicKernels.AotContexts.Unmarshal_CarryChainResults(ref results, ref __gsharp_native_1, hStream);
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500

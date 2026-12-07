@@ -283,6 +283,58 @@ native._longMode = host._longMode;
 native._sbyteMode = host._sbyteMode;
 native._ulongMode = host._ulongMode;
 }
+public static unsafe void Unmarshal_EnumFieldPrivateJob(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateJob hostValue, ref AotContexts.EnumFieldPrivateJob native, global::System.IntPtr hStream = default)
+{
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateJob>() != global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldPrivateJob.__gsharp_host_mirror>()) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateJob", global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldPrivateJob.__gsharp_host_mirror>(), global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateJob>());
+if (!AotContexts.EnumFieldPrivateJob.__gsharp_host_mirror.FieldOffsetsMatch) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateJob");
+ref AotContexts.EnumFieldPrivateJob.__gsharp_host_mirror host = ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateJob, AotContexts.EnumFieldPrivateJob.__gsharp_host_mirror>(ref hostValue);
+if (native.Data.Data == global::System.IntPtr.Zero)
+{
+host.Data = default;
+}
+else if (host.Data != null)
+{
+int size = checked(host.Data.Length * sizeof(global::System.Int32));
+if (size > 0)
+{
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Data, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), native.Data.Data, (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+}
+}
+host._mode = native._mode;
+host._longMode = native._longMode;
+host._sbyteMode = native._sbyteMode;
+host._ulongMode = native._ulongMode;
+}
+public static unsafe void UnmarshalArrays_EnumFieldPrivateJob(in global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateJob hostValue, ref AotContexts.EnumFieldPrivateJob native, global::System.IntPtr hStream = default)
+{
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateJob>() != global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldPrivateJob.__gsharp_host_mirror>()) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateJob", global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldPrivateJob.__gsharp_host_mirror>(), global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateJob>());
+if (!AotContexts.EnumFieldPrivateJob.__gsharp_host_mirror.FieldOffsetsMatch) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateJob");
+ref readonly AotContexts.EnumFieldPrivateJob.__gsharp_host_mirror host = ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateJob, AotContexts.EnumFieldPrivateJob.__gsharp_host_mirror>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in hostValue));
+if (native.Data.Data != global::System.IntPtr.Zero && host.Data != null)
+{
+int size = checked(host.Data.Length * sizeof(global::System.Int32));
+if (size > 0)
+{
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Data, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), native.Data.Data, (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+}
+}
+}
 public static unsafe void Unmarshal_EnumFieldPrivateJob(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateJob hostValue, ref AotContexts.EnumFieldPrivateJob native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateJob>() != global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldPrivateJob.__gsharp_host_mirror>()) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateJob", global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldPrivateJob.__gsharp_host_mirror>(), global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateJob>());
@@ -307,7 +359,7 @@ handle.Free();
 }
 }
 if (native.Data.Data == global::System.IntPtr.Zero) host.Data = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Data, native.Data)) host.Data = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Data, sizeof(global::System.Int32), host.Data, "EnumFieldPrivateJob.Data");
+else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(before, host.Data, native.Data)) host.Data = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Data, sizeof(global::System.Int32), host.Data, "EnumFieldPrivateJob.Data");
 }
 host._mode = native._mode;
 host._longMode = native._longMode;
@@ -319,7 +371,9 @@ public static unsafe void UnmarshalArrays_EnumFieldPrivateJob(in global::Kassyi.
 if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateJob>() != global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldPrivateJob.__gsharp_host_mirror>()) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateJob", global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldPrivateJob.__gsharp_host_mirror>(), global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateJob>());
 if (!AotContexts.EnumFieldPrivateJob.__gsharp_host_mirror.FieldOffsetsMatch) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateJob");
 ref readonly AotContexts.EnumFieldPrivateJob.__gsharp_host_mirror host = ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateJob, AotContexts.EnumFieldPrivateJob.__gsharp_host_mirror>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in hostValue));
-if (native.Data.Data != global::System.IntPtr.Zero && host.Data != null)
+{
+global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Data, native.Data);
+if (before != global::System.IntPtr.Zero && host.Data != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Data))
 {
 int size = checked(host.Data.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -327,11 +381,12 @@ if (size > 0)
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Data, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 try
 {
-global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), native.Data.Data, (global::System.IntPtr)size, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), before, (global::System.IntPtr)size, hStream));
 }
 finally
 {
 handle.Free();
+}
 }
 }
 }
@@ -360,7 +415,7 @@ public static unsafe void Marshal_EnumFieldPrivateBlock(ref global::Kassyi.GShar
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateBlock, AotContexts.EnumFieldPrivateBlock>(ref host);
 }
-public static unsafe void Unmarshal_EnumFieldPrivateBlock(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateBlock host, ref AotContexts.EnumFieldPrivateBlock native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_EnumFieldPrivateBlock(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateBlock host, ref AotContexts.EnumFieldPrivateBlock native, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.EnumFieldPrivateBlock, global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateBlock>(ref native);
 }
@@ -436,16 +491,18 @@ native.Data.Data = global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyA
 native.Data.Length = host.Data.Length;
 }
 }
-public static unsafe void Unmarshal_EnumFieldPrivateExplicit(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateExplicit hostValue, ref AotContexts.EnumFieldPrivateExplicit native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_EnumFieldPrivateExplicit(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateExplicit hostValue, ref AotContexts.EnumFieldPrivateExplicit native, global::System.IntPtr hStream = default)
 {
 if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateExplicit>() != global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldPrivateExplicit.__gsharp_host_mirror>()) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateExplicit", global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldPrivateExplicit.__gsharp_host_mirror>(), global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateExplicit>());
 if (!AotContexts.EnumFieldPrivateExplicit.__gsharp_host_mirror.FieldOffsetsMatch) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateExplicit");
 ref AotContexts.EnumFieldPrivateExplicit.__gsharp_host_mirror host = ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateExplicit, AotContexts.EnumFieldPrivateExplicit.__gsharp_host_mirror>(ref hostValue);
 host._mode = native._mode;
 host._count = native._count;
+if (native.Data.Data == global::System.IntPtr.Zero)
 {
-global::System.IntPtr before = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Data, native.Data);
-if (before != global::System.IntPtr.Zero && host.Data != null && global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Data))
+host.Data = default;
+}
+else if (host.Data != null)
 {
 int size = checked(host.Data.Length * sizeof(global::System.Int32));
 if (size > 0)
@@ -453,7 +510,7 @@ if (size > 0)
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Data, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 try
 {
-global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), before, (global::System.IntPtr)size, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), native.Data.Data, (global::System.IntPtr)size, hStream));
 }
 finally
 {
@@ -461,11 +518,8 @@ handle.Free();
 }
 }
 }
-if (native.Data.Data == global::System.IntPtr.Zero) host.Data = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Data, native.Data)) host.Data = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Data, sizeof(global::System.Int32), host.Data, "EnumFieldPrivateExplicit.Data");
 }
-}
-public static unsafe void UnmarshalArrays_EnumFieldPrivateExplicit(in global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateExplicit hostValue, ref AotContexts.EnumFieldPrivateExplicit native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_EnumFieldPrivateExplicit(in global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateExplicit hostValue, ref AotContexts.EnumFieldPrivateExplicit native, global::System.IntPtr hStream = default)
 {
 if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateExplicit>() != global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldPrivateExplicit.__gsharp_host_mirror>()) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateExplicit", global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldPrivateExplicit.__gsharp_host_mirror>(), global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateExplicit>());
 if (!AotContexts.EnumFieldPrivateExplicit.__gsharp_host_mirror.FieldOffsetsMatch) global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateExplicit");
@@ -513,14 +567,14 @@ native = default;
 Marshal_EnumFieldPrivateJob(ref host.Inner, ref native.Inner, deviceArrays, hStream);
 native.Y = host.Y;
 }
-public static unsafe void Unmarshal_EnumFieldPrivateOuter(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateOuter host, ref AotContexts.EnumFieldPrivateOuter native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_EnumFieldPrivateOuter(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateOuter host, ref AotContexts.EnumFieldPrivateOuter native, global::System.IntPtr hStream = default)
 {
-Unmarshal_EnumFieldPrivateJob(ref host.Inner, ref native.Inner, launchArrays, hStream);
+Unmarshal_EnumFieldPrivateJob(ref host.Inner, ref native.Inner, hStream);
 host.Y = native.Y;
 }
-public static unsafe void UnmarshalArrays_EnumFieldPrivateOuter(in global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateOuter host, ref AotContexts.EnumFieldPrivateOuter native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_EnumFieldPrivateOuter(in global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateOuter host, ref AotContexts.EnumFieldPrivateOuter native, global::System.IntPtr hStream = default)
 {
-UnmarshalArrays_EnumFieldPrivateJob(in host.Inner, ref native.Inner, launchArrays, hStream);
+UnmarshalArrays_EnumFieldPrivateJob(in host.Inner, ref native.Inner, hStream);
 }
 public static void AliasHeldArrays_EnumFieldPrivateOuter(ref global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateOuter host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
 {
@@ -597,10 +651,9 @@ hStream, // Stream
 __gsharp_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
-global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateKernels.AotContexts.Unmarshal_EnumFieldPrivateJob(ref job, ref __gsharp_native_0, __gsharp_device_arrays, hStream);
+global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateKernels.AotContexts.Unmarshal_EnumFieldPrivateJob(ref job, ref __gsharp_native_0, hStream);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
-__gsharp_device_arrays.ThrowIfUnresolved("EnumFieldPrivateKernels.ReadPrivateEnumFieldsKernel");
 }
 finally
 {
@@ -1236,10 +1289,9 @@ hStream, // Stream
 __gsharp_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
-global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateKernels.AotContexts.Unmarshal_EnumFieldPrivateExplicit(ref value, ref __gsharp_native_0, __gsharp_device_arrays, hStream);
+global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateKernels.AotContexts.Unmarshal_EnumFieldPrivateExplicit(ref value, ref __gsharp_native_0, hStream);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
-__gsharp_device_arrays.ThrowIfUnresolved("EnumFieldPrivateKernels.ReadPrivateEnumExplicitKernel");
 }
 finally
 {
@@ -1366,10 +1418,9 @@ hStream, // Stream
 __gsharp_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
-global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateKernels.AotContexts.Unmarshal_EnumFieldPrivateOuter(ref outer, ref __gsharp_native_0, __gsharp_device_arrays, hStream);
+global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldPrivateKernels.AotContexts.Unmarshal_EnumFieldPrivateOuter(ref outer, ref __gsharp_native_0, hStream);
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
-__gsharp_device_arrays.ThrowIfUnresolved("EnumFieldPrivateKernels.ReadPrivateEnumNestedKernel");
 }
 finally
 {

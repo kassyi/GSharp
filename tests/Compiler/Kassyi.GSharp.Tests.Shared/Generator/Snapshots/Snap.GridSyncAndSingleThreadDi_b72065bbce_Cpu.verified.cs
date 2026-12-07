@@ -369,7 +369,6 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.BlockSums, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.BlockSums.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.BlockSums, native.BlockSums.Data);
 native.BlockSums.Length = host.BlockSums.Length;
 }
 if (host.GridStats != null)
@@ -378,18 +377,21 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.GridStats, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.GridStats.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.GridStats, native.GridStats.Data);
 native.GridStats.Length = host.GridStats.Length;
 }
 }
-public static unsafe void Unmarshal_MultiPhaseReductionWorkspace(ref global::Kassyi.GSharp.Tests.Shared.Differential.MultiPhaseReductionWorkspace host, ref AotContexts.MultiPhaseReductionWorkspace native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_MultiPhaseReductionWorkspace(ref global::Kassyi.GSharp.Tests.Shared.Differential.MultiPhaseReductionWorkspace host, ref AotContexts.MultiPhaseReductionWorkspace native, global::System.IntPtr hStream = default)
 {
-if (native.BlockSums.Data == global::System.IntPtr.Zero) host.BlockSums = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.BlockSums, native.BlockSums)) host.BlockSums = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.BlockSums, sizeof(global::System.Int32), host.BlockSums, "MultiPhaseReductionWorkspace.BlockSums");
-if (native.GridStats.Data == global::System.IntPtr.Zero) host.GridStats = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.GridStats, native.GridStats)) host.GridStats = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.GridStats, sizeof(global::System.Int32), host.GridStats, "MultiPhaseReductionWorkspace.GridStats");
+if (native.BlockSums.Data == global::System.IntPtr.Zero)
+{
+host.BlockSums = default;
 }
-public static unsafe void UnmarshalArrays_MultiPhaseReductionWorkspace(in global::Kassyi.GSharp.Tests.Shared.Differential.MultiPhaseReductionWorkspace host, ref AotContexts.MultiPhaseReductionWorkspace native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+if (native.GridStats.Data == global::System.IntPtr.Zero)
+{
+host.GridStats = default;
+}
+}
+public static unsafe void UnmarshalArrays_MultiPhaseReductionWorkspace(in global::Kassyi.GSharp.Tests.Shared.Differential.MultiPhaseReductionWorkspace host, ref AotContexts.MultiPhaseReductionWorkspace native, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_MultiPhaseReductionWorkspace(ref global::Kassyi.GSharp.Tests.Shared.Differential.MultiPhaseReductionWorkspace host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -934,9 +936,8 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_CooperativeMultiPhaseReduceNormalizeKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_CooperativeMultiPhaseReduceNormalizeKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__CooperativeMultiPhaseReduceNormalizeKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
-global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Differential.GridSyncAndSingleThreadDifferentialKernels.AotContexts.MultiPhaseReductionWorkspace __gsharp_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = new();
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Differential.GridSyncAndSingleThreadDifferentialKernels.AotContexts.Marshal_MultiPhaseReductionWorkspace(ref workspace, ref __gsharp_native_1, __gsharp_allocated_ptrs_1, hStream);
@@ -944,24 +945,13 @@ fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Inter
 fixed (global::System.Int32* __gsharp_p_2 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(output))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (input?.Length ?? 0) }, &__gsharp_native_1, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_2, Length = (output?.Length ?? 0) }, sharedBlockCapacity);
-try
-{
-__gsharp_host_arrays.Record(input, (global::System.IntPtr)__gsharp_p_0);
-__gsharp_host_arrays.Record(output, (global::System.IntPtr)__gsharp_p_2);
-global::Kassyi.GSharp.Tests.Shared.Differential.GridSyncAndSingleThreadDifferentialKernels.AotContexts.Unmarshal_MultiPhaseReductionWorkspace(ref workspace, ref __gsharp_native_1, __gsharp_host_arrays, hStream);
-}
-catch
-{
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-throw;
 }
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-__gsharp_host_arrays.ThrowIfUnresolved("GridSyncAndSingleThreadDifferentialKernels.CooperativeMultiPhaseReduceNormalizeKernel");
-}
+global::Kassyi.GSharp.Tests.Shared.Differential.GridSyncAndSingleThreadDifferentialKernels.AotContexts.Unmarshal_MultiPhaseReductionWorkspace(ref workspace, ref __gsharp_native_1, hStream);
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500

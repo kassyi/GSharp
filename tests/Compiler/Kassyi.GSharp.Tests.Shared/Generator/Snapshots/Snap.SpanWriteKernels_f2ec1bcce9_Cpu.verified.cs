@@ -138,20 +138,21 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Buffer, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Buffer.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Buffer, native.Buffer.Data);
 native.Buffer.Length = host.Buffer.Length;
 }
 native.Offset = host.Offset;
 native.Count = host.Count;
 }
-public static unsafe void Unmarshal_SpanSliceReadSource(ref global::Kassyi.GSharp.Tests.Shared.Syntax.SpanSliceReadSource host, ref AotContexts.SpanSliceReadSource native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_SpanSliceReadSource(ref global::Kassyi.GSharp.Tests.Shared.Syntax.SpanSliceReadSource host, ref AotContexts.SpanSliceReadSource native, global::System.IntPtr hStream = default)
 {
-if (native.Buffer.Data == global::System.IntPtr.Zero) host.Buffer = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Buffer, native.Buffer)) host.Buffer = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Buffer, sizeof(global::System.Int32), host.Buffer, "SpanSliceReadSource.Buffer");
+if (native.Buffer.Data == global::System.IntPtr.Zero)
+{
+host.Buffer = default;
+}
 host.Offset = native.Offset;
 host.Count = native.Count;
 }
-public static unsafe void UnmarshalArrays_SpanSliceReadSource(in global::Kassyi.GSharp.Tests.Shared.Syntax.SpanSliceReadSource host, ref AotContexts.SpanSliceReadSource native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_SpanSliceReadSource(in global::Kassyi.GSharp.Tests.Shared.Syntax.SpanSliceReadSource host, ref AotContexts.SpanSliceReadSource native, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_SpanSliceReadSource(ref global::Kassyi.GSharp.Tests.Shared.Syntax.SpanSliceReadSource host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -206,20 +207,21 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Buffer, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Buffer.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Buffer, native.Buffer.Data);
 native.Buffer.Length = host.Buffer.Length;
 }
 native.Offset = host.Offset;
 native.Count = host.Count;
 }
-public static unsafe void Unmarshal_SpanSliceWriteTarget(ref global::Kassyi.GSharp.Tests.Shared.Syntax.SpanSliceWriteTarget host, ref AotContexts.SpanSliceWriteTarget native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_SpanSliceWriteTarget(ref global::Kassyi.GSharp.Tests.Shared.Syntax.SpanSliceWriteTarget host, ref AotContexts.SpanSliceWriteTarget native, global::System.IntPtr hStream = default)
 {
-if (native.Buffer.Data == global::System.IntPtr.Zero) host.Buffer = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Buffer, native.Buffer)) host.Buffer = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Buffer, sizeof(global::System.Int32), host.Buffer, "SpanSliceWriteTarget.Buffer");
+if (native.Buffer.Data == global::System.IntPtr.Zero)
+{
+host.Buffer = default;
+}
 host.Offset = native.Offset;
 host.Count = native.Count;
 }
-public static unsafe void UnmarshalArrays_SpanSliceWriteTarget(in global::Kassyi.GSharp.Tests.Shared.Syntax.SpanSliceWriteTarget host, ref AotContexts.SpanSliceWriteTarget native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_SpanSliceWriteTarget(in global::Kassyi.GSharp.Tests.Shared.Syntax.SpanSliceWriteTarget host, ref AotContexts.SpanSliceWriteTarget native, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_SpanSliceWriteTarget(ref global::Kassyi.GSharp.Tests.Shared.Syntax.SpanSliceWriteTarget host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -272,7 +274,7 @@ public static unsafe void Marshal_SpanSliceCopyRange(ref global::Kassyi.GSharp.T
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Syntax.SpanSliceCopyRange, AotContexts.SpanSliceCopyRange>(ref host);
 }
-public static unsafe void Unmarshal_SpanSliceCopyRange(ref global::Kassyi.GSharp.Tests.Shared.Syntax.SpanSliceCopyRange host, ref AotContexts.SpanSliceCopyRange native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_SpanSliceCopyRange(ref global::Kassyi.GSharp.Tests.Shared.Syntax.SpanSliceCopyRange host, ref AotContexts.SpanSliceCopyRange native, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.SpanSliceCopyRange, global::Kassyi.GSharp.Tests.Shared.Syntax.SpanSliceCopyRange>(ref native);
 }
@@ -295,18 +297,19 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Buffer, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Buffer.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Buffer, native.Buffer.Data);
 native.Buffer.Length = host.Buffer.Length;
 }
 native.StartIndex = host.StartIndex;
 }
-public static unsafe void Unmarshal_ArraySliceSource(ref global::Kassyi.GSharp.Tests.Shared.Syntax.ArraySliceSource host, ref AotContexts.ArraySliceSource native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_ArraySliceSource(ref global::Kassyi.GSharp.Tests.Shared.Syntax.ArraySliceSource host, ref AotContexts.ArraySliceSource native, global::System.IntPtr hStream = default)
 {
-if (native.Buffer.Data == global::System.IntPtr.Zero) host.Buffer = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Buffer, native.Buffer)) host.Buffer = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Buffer, sizeof(global::System.Int32), host.Buffer, "ArraySliceSource.Buffer");
+if (native.Buffer.Data == global::System.IntPtr.Zero)
+{
+host.Buffer = default;
+}
 host.StartIndex = native.StartIndex;
 }
-public static unsafe void UnmarshalArrays_ArraySliceSource(in global::Kassyi.GSharp.Tests.Shared.Syntax.ArraySliceSource host, ref AotContexts.ArraySliceSource native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_ArraySliceSource(in global::Kassyi.GSharp.Tests.Shared.Syntax.ArraySliceSource host, ref AotContexts.ArraySliceSource native, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_ArraySliceSource(ref global::Kassyi.GSharp.Tests.Shared.Syntax.ArraySliceSource host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -358,18 +361,19 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Buffer, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Buffer.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Buffer, native.Buffer.Data);
 native.Buffer.Length = host.Buffer.Length;
 }
 native.StartIndex = host.StartIndex;
 }
-public static unsafe void Unmarshal_ArraySliceDestination(ref global::Kassyi.GSharp.Tests.Shared.Syntax.ArraySliceDestination host, ref AotContexts.ArraySliceDestination native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_ArraySliceDestination(ref global::Kassyi.GSharp.Tests.Shared.Syntax.ArraySliceDestination host, ref AotContexts.ArraySliceDestination native, global::System.IntPtr hStream = default)
 {
-if (native.Buffer.Data == global::System.IntPtr.Zero) host.Buffer = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Buffer, native.Buffer)) host.Buffer = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Buffer, sizeof(global::System.Int32), host.Buffer, "ArraySliceDestination.Buffer");
+if (native.Buffer.Data == global::System.IntPtr.Zero)
+{
+host.Buffer = default;
+}
 host.StartIndex = native.StartIndex;
 }
-public static unsafe void UnmarshalArrays_ArraySliceDestination(in global::Kassyi.GSharp.Tests.Shared.Syntax.ArraySliceDestination host, ref AotContexts.ArraySliceDestination native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_ArraySliceDestination(in global::Kassyi.GSharp.Tests.Shared.Syntax.ArraySliceDestination host, ref AotContexts.ArraySliceDestination native, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_ArraySliceDestination(ref global::Kassyi.GSharp.Tests.Shared.Syntax.ArraySliceDestination host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -427,7 +431,6 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.SliceCopyTarget, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.SliceCopyTarget.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.SliceCopyTarget, native.SliceCopyTarget.Data);
 native.SliceCopyTarget.Length = host.SliceCopyTarget.Length;
 }
 if (host.FillTarget != null)
@@ -436,7 +439,6 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.FillTarget, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.FillTarget.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.FillTarget, native.FillTarget.Data);
 native.FillTarget.Length = host.FillTarget.Length;
 }
 if (host.ArrayCopyTarget != null)
@@ -445,7 +447,6 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.ArrayCopyTarget, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.ArrayCopyTarget.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.ArrayCopyTarget, native.ArrayCopyTarget.Data);
 native.ArrayCopyTarget.Length = host.ArrayCopyTarget.Length;
 }
 if (host.Counters != null)
@@ -454,22 +455,29 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Counters, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Counters.Data = handle.AddrOfPinnedObject();
-(allocatedPtrs as global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions)?.Record(host.Counters, native.Counters.Data);
 native.Counters.Length = host.Counters.Length;
 }
 }
-public static unsafe void Unmarshal_EvaluationOrderSpanTargets(ref global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderSpanTargets host, ref AotContexts.EvaluationOrderSpanTargets native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_EvaluationOrderSpanTargets(ref global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderSpanTargets host, ref AotContexts.EvaluationOrderSpanTargets native, global::System.IntPtr hStream = default)
 {
-if (native.SliceCopyTarget.Data == global::System.IntPtr.Zero) host.SliceCopyTarget = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.SliceCopyTarget, native.SliceCopyTarget)) host.SliceCopyTarget = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.SliceCopyTarget, sizeof(global::System.Int32), host.SliceCopyTarget, "EvaluationOrderSpanTargets.SliceCopyTarget");
-if (native.FillTarget.Data == global::System.IntPtr.Zero) host.FillTarget = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.FillTarget, native.FillTarget)) host.FillTarget = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.FillTarget, sizeof(global::System.Int32), host.FillTarget, "EvaluationOrderSpanTargets.FillTarget");
-if (native.ArrayCopyTarget.Data == global::System.IntPtr.Zero) host.ArrayCopyTarget = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.ArrayCopyTarget, native.ArrayCopyTarget)) host.ArrayCopyTarget = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.ArrayCopyTarget, sizeof(global::System.Int32), host.ArrayCopyTarget, "EvaluationOrderSpanTargets.ArrayCopyTarget");
-if (native.Counters.Data == global::System.IntPtr.Zero) host.Counters = default;
-else if (global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Counters, native.Counters)) host.Counters = global::Kassyi.GSharp.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Counters, sizeof(global::System.Int32), host.Counters, "EvaluationOrderSpanTargets.Counters");
+if (native.SliceCopyTarget.Data == global::System.IntPtr.Zero)
+{
+host.SliceCopyTarget = default;
 }
-public static unsafe void UnmarshalArrays_EvaluationOrderSpanTargets(in global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderSpanTargets host, ref AotContexts.EvaluationOrderSpanTargets native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+if (native.FillTarget.Data == global::System.IntPtr.Zero)
+{
+host.FillTarget = default;
+}
+if (native.ArrayCopyTarget.Data == global::System.IntPtr.Zero)
+{
+host.ArrayCopyTarget = default;
+}
+if (native.Counters.Data == global::System.IntPtr.Zero)
+{
+host.Counters = default;
+}
+}
+public static unsafe void UnmarshalArrays_EvaluationOrderSpanTargets(in global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderSpanTargets host, ref AotContexts.EvaluationOrderSpanTargets native, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_EvaluationOrderSpanTargets(ref global::Kassyi.GSharp.Tests.Shared.Syntax.EvaluationOrderSpanTargets host, global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays held)
@@ -4095,11 +4103,10 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_TryCopyToSliceKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_TryCopyToSliceKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__SpanWriteKernels__TryCopyToSliceKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
-global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.SpanSliceReadSource __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.SpanSliceWriteTarget __gsharp_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = new();
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.Marshal_SpanSliceReadSource(ref source, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
@@ -4107,24 +4114,15 @@ global::Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.Marshal_S
 fixed (global::System.Int32* __gsharp_p_2 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(copied))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, &__gsharp_native_1, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_2, Length = (copied?.Length ?? 0) });
-try
-{
-__gsharp_host_arrays.Record(copied, (global::System.IntPtr)__gsharp_p_2);
-global::Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.Unmarshal_SpanSliceReadSource(ref source, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
-global::Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.Unmarshal_SpanSliceWriteTarget(ref destination, ref __gsharp_native_1, __gsharp_host_arrays, hStream);
-}
-catch
-{
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-throw;
 }
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-__gsharp_host_arrays.ThrowIfUnresolved("SpanWriteKernels.TryCopyToSliceKernel");
-}
+global::Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.Unmarshal_SpanSliceReadSource(ref source, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.Unmarshal_SpanSliceWriteTarget(ref destination, ref __gsharp_native_1, hStream);
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -6284,32 +6282,23 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_ArrayCopy5Kernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_ArrayCopy5Kernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__SpanWriteKernels__ArrayCopy5Kernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
-global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.ArraySliceSource __gsharp_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.ArraySliceDestination __gsharp_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = new();
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.Marshal_ArraySliceSource(ref source, ref __gsharp_native_0, __gsharp_allocated_ptrs_0, hStream);
 global::Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.Marshal_ArraySliceDestination(ref destination, ref __gsharp_native_1, __gsharp_allocated_ptrs_1, hStream);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &__gsharp_native_0, &__gsharp_native_1, length);
-try
-{
-global::Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.Unmarshal_ArraySliceSource(ref source, ref __gsharp_native_0, __gsharp_host_arrays, hStream);
-global::Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.Unmarshal_ArraySliceDestination(ref destination, ref __gsharp_native_1, __gsharp_host_arrays, hStream);
-}
-catch
-{
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-throw;
-}
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-__gsharp_host_arrays.ThrowIfUnresolved("SpanWriteKernels.ArrayCopy5Kernel");
+global::Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.Unmarshal_ArraySliceSource(ref source, ref __gsharp_native_0, hStream);
+global::Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.Unmarshal_ArraySliceDestination(ref destination, ref __gsharp_native_1, hStream);
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -7803,32 +7792,21 @@ __gsharp_first_failure?.Throw();
 return;
 }
 __gsharp_delegate_EvaluationOrderSpanWriteKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_EvaluationOrderSpanWriteKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__SpanWriteKernels__EvaluationOrderSpanWriteKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
-global::Kassyi.GSharp.Runtime.Interop.HostArrayRegions __gsharp_host_arrays = new();
 global::Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.EvaluationOrderSpanTargets __gsharp_native_1 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = __gsharp_host_arrays;
+global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_1 = new();
 try
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.Marshal_EvaluationOrderSpanTargets(ref targets, ref __gsharp_native_1, __gsharp_allocated_ptrs_1, hStream);
 fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(src))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (src?.Length ?? 0) }, &__gsharp_native_1);
-try
-{
-__gsharp_host_arrays.Record(src, (global::System.IntPtr)__gsharp_p_0);
-global::Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.Unmarshal_EvaluationOrderSpanTargets(ref targets, ref __gsharp_native_1, __gsharp_host_arrays, hStream);
-}
-catch
-{
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-throw;
 }
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
-__gsharp_host_arrays.ThrowIfUnresolved("SpanWriteKernels.EvaluationOrderSpanWriteKernel");
-}
+global::Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.Unmarshal_EvaluationOrderSpanTargets(ref targets, ref __gsharp_native_1, hStream);
 }
 finally
 {
-foreach (global::System.IntPtr __gsharp_handle in __gsharp_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
+foreach (global::System.IntPtr __gsharp_handle in __gsharp_allocated_ptrs_1) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__gsharp_handle).Free();
 }
 }
 #pragma warning restore CS8500

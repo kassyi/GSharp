@@ -119,7 +119,7 @@ public static unsafe void Marshal_WarpShuffleExtremaOptions(ref global::Kassyi.G
 {
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleExtremaOptions, AotContexts.WarpShuffleExtremaOptions>(ref host);
 }
-public static unsafe void Unmarshal_WarpShuffleExtremaOptions(ref global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleExtremaOptions host, ref AotContexts.WarpShuffleExtremaOptions native, global::Kassyi.GSharp.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_WarpShuffleExtremaOptions(ref global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleExtremaOptions host, ref AotContexts.WarpShuffleExtremaOptions native, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.WarpShuffleExtremaOptions, global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleExtremaOptions>(ref native);
 }
