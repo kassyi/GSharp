@@ -105,9 +105,11 @@ internal static class HeldArrayGate
         // Whether the user struct type (or Nullable of one) holds, in a field at any depth of struct fields, a T[] (whose
         // element is element when given), or with ofHolders an array-like field whose elements hold a T[]; with an
         // element, the elements of an array-like field are walked as well (the array the kernel assigns may be held
-        // there). A view field (Memory<T>, ArraySegment<T>) of the element type does not count: its marshaling makes
-        // a copy of its own on the CPU and the device (ArrayViewFieldEmitter) instead of looking up the launch's
-        // arrays, so pinning the argument early would not let it share the argument's shadow
+        // there). Without ofHolders only a T[] field matches, not a view field (Memory<T>, ArraySegment<T>); for the
+        // element query (IsHeldByAnother) that is because a view's marshaling makes a copy of its own on the CPU and
+        // the device (ArrayViewFieldEmitter) instead of looking up the launch's arrays, so pinning the argument early
+        // would not let it share the argument's shadow. With ofHolders, a writable view whose elements hold a T[]
+        // (Memory<Holder>) still counts, and the element query still walks the elements of a view
         public bool HoldsArray(ITypeSymbol type, ITypeSymbol? element, bool ofHolders)
         {
             _plain.Clear();
