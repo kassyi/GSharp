@@ -70,6 +70,11 @@ internal static class ManagedNameQualifier
                 .WithTriviaFrom(node);
         }
 
+        if (TryRewriteBlockCall(node, visitor, semanticModel) is { } blockCall)
+        {
+            return blockCall;
+        }
+
         if (!TryGetExtensionCall(node, semanticModel, out var receiver, out var name, out var extension))
         {
             return null;
@@ -87,6 +92,30 @@ internal static class ManagedNameQualifier
             ),
             arguments.WithArguments(arguments.Arguments.Insert(0, receiverArgument))
         ).WithTriviaFrom(node);
+    }
+
+    // A call of a static member of an extension block (int.Twice(a)) as the exact call of the static method of its class
+    // (ExtensionBlockCalls); a member that the rewriter routes to a generated form (the stack form of a function that
+    // reaches a warp collective) keeps that callee, whose parameters are the member's own
+    private static ExpressionSyntax? TryRewriteBlockCall(InvocationExpressionSyntax node,
+        CSharpSyntaxVisitor<SyntaxNode?> visitor, SemanticModel semanticModel)
+    {
+        if (!ExtensionBlockCalls.IsBlockCall(node, semanticModel, out var method) ||
+            semanticModel.GetOriginalNode(node) is not InvocationExpressionSyntax ||
+            node.Expression is not MemberAccessExpressionSyntax access)
+        {
+            return null;
+        }
+
+        var visited = visitor.Visit(node.ArgumentList) as ArgumentListSyntax ?? node.ArgumentList;
+        if (visitor.Visit(node.Expression) is MemberAccessExpressionSyntax routed &&
+            routed.Name.Identifier.ValueText != access.Name.Identifier.ValueText)
+        {
+            return SyntaxFactory.InvocationExpression(routed, visited).WithTriviaFrom(node);
+        }
+
+        var name = visitor.Visit(access.Name) as SimpleNameSyntax ?? access.Name;
+        return ExtensionBlockCalls.BuildCall(node, method, visited.Arguments, name, semanticModel);
     }
 
     // An extension method call in its reduced form: x.Ext(a) (receiver x), or ?.Ext(a) on the receiver of a
@@ -314,6 +343,9 @@ internal static class ManagedNameQualifier
 
         public override SyntaxNode? VisitGenericName(GenericNameSyntax node) =>
             QualifyName(node, base.VisitGenericName(node), semanticModel);
+
+        public override SyntaxNode? VisitMemberAccessExpression(MemberAccessExpressionSyntax node) =>
+            ExtensionBlockCalls.TryRewriteMethodGroup(node, semanticModel) ?? base.VisitMemberAccessExpression(node);
 
         public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node) =>
             TryRewriteInvocation(node, this, semanticModel) ?? base.VisitInvocationExpression(node);

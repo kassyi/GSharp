@@ -165,6 +165,20 @@ async function checkTurnShare(assert: AssertModule): Promise<void> {
       "--gpu-exclusive overrides plugin shareReason",
     );
     forcedReasoned.drop();
+    const timed = await startRun(
+      scheduler,
+      8,
+      runOptions({ gpuExclusive: true, exclusiveReason: "timing" }),
+      false,
+      true,
+      reasonedHost,
+    );
+    assert.deepStrictEqual(
+      [timed.registration.share, timed.registration.shareReason],
+      ["exclusive", "forced-exclusive:timing"],
+      "--exclusive-reason reaches the scheduler in the share reason",
+    );
+    timed.drop();
   } finally {
     scheduler.close();
   }

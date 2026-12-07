@@ -254,13 +254,19 @@ the build step, with the resource `{ name: "gpu", forcedExclusive }` (`--gpu-exc
 decides, `"timeout"`, `"error"`, `"invalid"`, or `"stale"` after `stillValid` fails; sanitized to
 `/^[a-z0-9:_-]{1,64}$/`, with `"shared"` banned on exclusive reasons) with `request` and `adopt`. The scheduler sets
 two reasons of its own: `"downgrade"` for a `downgrade` that carries none, and `"rebind"` for a shared turn that
-registers again as exclusive without a reason. The repository's plugin gives, among others, `not-language` (used on `--gpu-exclusive` turns outside the allow-listed
+registers again as exclusive without a reason. `--gpu-exclusive` makes the share `"exclusive"` with reason `forced-exclusive`, or
+`forced-exclusive:<word>` with `--exclusive-reason <word>` (`^[a-z0-9_-]{1,40}$`, a usage error without `--gpu-exclusive`).
+Before it queues anything, `run --gpu-exclusive` without a reason asks the plugins' classify as a plain `--gpu` run would
+(`PluginHost.forcedExclusiveRefusal`, after the build split): when the answer is `"shared"`, or there is none while a
+plugin has a `checkShare`, the run is refused with exit 2 (queue it with `--gpu`, or add `--exclusive-reason` for a
+measurement that needs the GPU alone); a command that is exclusive anyway (outside the share language, an exclusive
+category) is accepted, which keeps the hook's rewrite to `--gpu-exclusive` working. The repository's plugin gives, among others, `not-language` (used on `--gpu-exclusive` turns outside the allow-listed
 command language in `../job-queue-henicos/command-language.ts`; plain `--gpu` refuses outside-language commands before
 queueing with a `parseSharedCommand`-validated example preserving in-language items in order, listing dropped tokens,
 and noting any split CPU build step before the test position), `categories`, `shared-recipe`, `mutate-config`, `mutate-config-unreadable`, `mutate-filter-categories`,
 `exclusive-recipe`, `binary-test`, `no-filter`, `filter-categories`,
 `exclusive-category`, `exclusive-env`, `list:<n>` (the exclusive tests the name-filter list found), `list-timeout`
-(the list job was stopped on its time limit), `list-spawn-error` (it could not be started), `list-failed` (it exited
+(the list run was stopped on its time limit), `list-spawn-error` (it could not be started), `list-failed` (it exited
 non-zero) and `list-no-marker` (its output did not say that no test matches). Without plugins it sends no `share` or
 `shareReason`; the GPU
 holder and a job without a turn send neither. The scheduler logs `share=shared(<reason>)` or `share=exclusive(<reason>)`
@@ -294,20 +300,24 @@ The henicos plugin answers for a `dotnet test` in the allow-listed command langu
 prefixes (bash `NAME=value ` or PowerShell `$env:NAME='value';` / `"value";`, never bare values or smart quotes) are
 accepted by the grammar and stripped when building the list command; the command must pass `--no-build`, name one
 `.csproj` or a directory with exactly one `.csproj` and no solution, and use only known safe options. It runs
-`dotnet test <project> --no-build --list-tests --filter "(<names>)&(Category=<each exclusive category>)"` as a CPU job
-of the queue (`job-queue.js run`, without `--gpu`, output read from its standard output) and answers `"shared"` only for
+`dotnet test <project> --no-build --list-tests --filter "(<names>)&(Category=<each exclusive category>)"` run by the
+client itself in the caller's shell (no job of the queue and no slot: a few seconds of CPU, with the job markers removed
+from its environment; output read from its standard output) and answers `"shared"` only for
 exit code 0, the runner's `No test matches the given testcase filter` line and no test name in the output. Anything else
 (a failure, a missing build, a time out) is exclusive. The assemblies are the `Test run for <path> (<framework>)` lines
 of the output, one per target
-framework: none named, one missing, one written after the list job started, or one that is not among the
-`<project name>.dll` files under the project's `bin` that were hashed before the list job started (or whose hash changed
+framework: none named, one missing, one written after the list run started, or one that is not among the
+`<project name>.dll` files under the project's `bin` that were hashed before the list run started (or whose hash changed
 since: MSBuild copies a build from `obj` to `bin` and keeps the compile time, so the time alone does not show a copy
 that lands during the list; a custom assembly name is not in that snapshot either) is exclusive;
 otherwise the SHA-256 of each is the fingerprint, and the `stillValid` of the answer hashes them again, so a rebuild
 while the turn waited sends it back as exclusive. The list runner and the files are parameters of `nameFilterShare`, so
-the self-test never starts a real `dotnet test` and stays offline. The list job's process tree is killed on a time out
-(`ProcessTable.killTree`), and a command whose every test step is a `--list-tests` takes the normal memory budget, not
-the stress one. For a command `nameFilterCheck` reads, the henicos `classify` has no opinion on the share, so only
+the self-test never starts a real `dotnet test` and stays offline. The client runs the list command itself, without a
+slot of the queue, and gives it 170 s. It answers 500 ms after the command has exited, so a build server or node that
+inherited its output does not hold the answer back; its environment sets `MSBUILDDISABLENODEREUSE=1` and
+`DOTNET_CLI_USE_MSBUILD_SERVER=0`. Its process tree is killed (`ProcessTable.killTree`) on a time out and when the
+client process exits (normally, or by a signal the client handles). A command whose every test step is a
+`--list-tests` takes the normal memory budget, not the stress one. For a command `nameFilterCheck` reads, the henicos `classify` has no opinion on the share, so only
 `checkShare` judges it.
 
 ## Job records
@@ -373,7 +383,14 @@ record has a phase (`waiting`, `running`, or `ended` with a provisional outcome)
 
 ## State on disk
 
-The scheduler runs in `tmp/job-queue` of the main checkout (never a worktree, so that it holds none open):
+The scheduler runs in `tmp/job-queue` of the main checkout (never a worktree, so that it holds none open), and a client
+starts it from the main checkout's `scripts/human/job-queue.js` and `job-queue.config.json`, whichever worktree the
+client runs in: otherwise a client of an old branch would bring an old scheduler back each time the shared one exits
+idle. A client with a state directory of its own (`GSHARP_JOB_QUEUE_STATE_DIR`, as the self-test sets), a config path
+other than its checkout's default or the main checkout's, or a main checkout without the script starts its own files
+instead. The client passes `--slots` and `--memory-mb` only when it was given them (option or environment); the
+scheduler works out the rest from its own code and config. Updating the scheduler is then: pull the main checkout, and
+stop the running scheduler.
 
 | File                         | Content                                                                                                                                                                                                                                                                                                                                                                                         |
 | :--------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
