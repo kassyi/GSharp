@@ -84,12 +84,12 @@ internal static class CudaTwoFormsLaunchEmitter
             var className = kernel.Host.ClassQualifiedName;
             var byAddressField = KernelHostNames.GetFunctionPointerFieldName(kernel.MemberKey) + kernel.Host.TwoFormsPlan.ByAddressFieldSuffix;
             writer.Append($"{GSharpInternalNames.Launcher.FunctionHandle} = ");
-            writer.Append($"{className}.{KernelHostNames.GetFunctionExpression(byAddressField)}.Resolve");
+            writer.Append($"{KernelHostNames.GetFunctionExpression(className, byAddressField)}.Resolve");
             using (writer.Parentheses())
             {
                 if (!kernel.ErrorSites.IsDefaultOrEmpty)
                 {
-                    writer.Append($"{className}.{KernelHostNames.ErrorSitesExpression}");
+                    writer.Append(KernelHostNames.GetErrorSitesExpression(className));
                 }
             }
             writer.AppendLine(";");

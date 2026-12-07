@@ -89,7 +89,9 @@ namespace Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics
 {
 public partial class UnsafeMallocWarningKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp
+{
+internal static class Sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -97,10 +99,11 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1718736387u, "UnsafeMalloc
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1203625769u, "UnsafeMallocWarning.cs", 31, 9, "SuppressedMalloc", "G#: a null array is read"),
 };
 }
-internal static partial class __gsharp_functions
+internal static partial class Functions
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_MallocInKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__TestCases__Diagnostics__UnsafeMallocWarningKernels__MallocInKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_SuppressedMalloc = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__TestCases__Diagnostics__UnsafeMallocWarningKernels__SuppressedMalloc", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -115,7 +118,7 @@ __gsharp_array_at(__gsharp_id_0_output, (int)threadIdx.x, 1718736387u)=1;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerMallocInKernel() => global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp_functions.__gsharp_hfunc_MallocInKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerMallocInKernel() => global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp.Functions.__gsharp_hfunc_MallocInKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -131,7 +134,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp_functions.__gsharp_hfunc_MallocInKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp.Functions.__gsharp_hfunc_MallocInKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UnsafeMallocWarningKernels.MallocInKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -195,7 +198,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UnsafeMallocWarningKernels.MallocInKernel", "LaunchMallocInKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchMallocInKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp_functions.__gsharp_hfunc_MallocInKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp.Functions.__gsharp_hfunc_MallocInKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UnsafeMallocWarningKernels.MallocInKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -232,7 +235,7 @@ __gsharp_array_at(__gsharp_id_0_output, (int)threadIdx.x, 1203625769u)=2;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerSuppressedMalloc() => global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp_functions.__gsharp_hfunc_SuppressedMalloc.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerSuppressedMalloc() => global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp.Functions.__gsharp_hfunc_SuppressedMalloc.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -248,7 +251,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp_functions.__gsharp_hfunc_SuppressedMalloc.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp.Functions.__gsharp_hfunc_SuppressedMalloc.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UnsafeMallocWarningKernels.SuppressedMalloc");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -312,7 +315,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UnsafeMallocWarningKernels.SuppressedMalloc", "LaunchSuppressedMallocPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSuppressedMalloc");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp_functions.__gsharp_hfunc_SuppressedMalloc.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp.Functions.__gsharp_hfunc_SuppressedMalloc.Resolve(global::Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics.UnsafeMallocWarningKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UnsafeMallocWarningKernels.SuppressedMalloc");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

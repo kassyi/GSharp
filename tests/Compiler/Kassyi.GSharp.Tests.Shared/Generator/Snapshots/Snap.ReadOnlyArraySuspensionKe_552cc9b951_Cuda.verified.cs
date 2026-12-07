@@ -155,7 +155,9 @@ namespace Kassyi.GSharp.Tests.Shared.Core
 {
 public partial class ReadOnlyArraySuspensionKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp
+{
+internal static class Sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -170,12 +172,13 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1150368579u, "ReadOnlyArra
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(52645472u, "ReadOnlyArraySuspensionKernels.cs", 59, 21, "WritableLocalKernel", "G#: a null array is read"),
 };
 }
-internal static partial class __gsharp_functions
+internal static partial class Functions
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_FieldArgumentKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__FieldArgumentKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_HoistedLocalKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__HoistedLocalKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ChainedLocalKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__ChainedLocalKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_WritableLocalKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__WritableLocalKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -366,7 +369,7 @@ __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels_
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerFieldArgumentKernel() => global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_functions.__gsharp_hfunc_FieldArgumentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerFieldArgumentKernel() => global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Functions.__gsharp_hfunc_FieldArgumentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -376,7 +379,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ReadOnlyArraySuspensionKernels.FieldArgumentKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_functions.__gsharp_hfunc_FieldArgumentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Functions.__gsharp_hfunc_FieldArgumentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ReadOnlyArraySuspensionKernels.FieldArgumentKernel");
 global::Kassyi.GSharp.Runtime.Interop.DeviceArrayRegions __gsharp_device_arrays = new();
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -418,7 +421,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ReadOnlyArraySuspensionKernels.FieldArgumentKernel", "LaunchFieldArgumentKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchFieldArgumentKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_functions.__gsharp_hfunc_FieldArgumentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Functions.__gsharp_hfunc_FieldArgumentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ReadOnlyArraySuspensionKernels.FieldArgumentKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -452,7 +455,7 @@ __gsharp_array_at(__gsharp_id_1_output, __gsharp_id_3_tid, 1624369655u)=__gsharp
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerHoistedLocalKernel() => global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_functions.__gsharp_hfunc_HoistedLocalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerHoistedLocalKernel() => global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Functions.__gsharp_hfunc_HoistedLocalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -462,7 +465,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ReadOnlyArraySuspensionKernels.HoistedLocalKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_functions.__gsharp_hfunc_HoistedLocalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Functions.__gsharp_hfunc_HoistedLocalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ReadOnlyArraySuspensionKernels.HoistedLocalKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -562,7 +565,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ReadOnlyArraySuspensionKernels.HoistedLocalKernel", "LaunchHoistedLocalKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchHoistedLocalKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_functions.__gsharp_hfunc_HoistedLocalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Functions.__gsharp_hfunc_HoistedLocalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ReadOnlyArraySuspensionKernels.HoistedLocalKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -620,7 +623,7 @@ __gsharp_array_at(__gsharp_id_1_output, __gsharp_id_4_tid, 221066151u)=__gsharp_
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerChainedLocalKernel() => global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_functions.__gsharp_hfunc_ChainedLocalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerChainedLocalKernel() => global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Functions.__gsharp_hfunc_ChainedLocalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -630,7 +633,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ReadOnlyArraySuspensionKernels.ChainedLocalKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_functions.__gsharp_hfunc_ChainedLocalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Functions.__gsharp_hfunc_ChainedLocalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ReadOnlyArraySuspensionKernels.ChainedLocalKernel");
 global::Kassyi.GSharp.Runtime.Interop.DeviceArrayRegions __gsharp_device_arrays = new();
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -704,7 +707,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ReadOnlyArraySuspensionKernels.ChainedLocalKernel", "LaunchChainedLocalKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchChainedLocalKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_functions.__gsharp_hfunc_ChainedLocalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Functions.__gsharp_hfunc_ChainedLocalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ReadOnlyArraySuspensionKernels.ChainedLocalKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -744,7 +747,7 @@ __gsharp_array_at(__gsharp_id_1_view, __gsharp_id_2_tid, 1150368579u)=__gsharp_m
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerWritableLocalKernel() => global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_functions.__gsharp_hfunc_WritableLocalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerWritableLocalKernel() => global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Functions.__gsharp_hfunc_WritableLocalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -754,7 +757,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ReadOnlyArraySuspensionKernels.WritableLocalKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_functions.__gsharp_hfunc_WritableLocalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Functions.__gsharp_hfunc_WritableLocalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ReadOnlyArraySuspensionKernels.WritableLocalKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -818,7 +821,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ReadOnlyArraySuspensionKernels.WritableLocalKernel", "LaunchWritableLocalKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchWritableLocalKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_functions.__gsharp_hfunc_WritableLocalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Functions.__gsharp_hfunc_WritableLocalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ReadOnlyArraySuspensionKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ReadOnlyArraySuspensionKernels.WritableLocalKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

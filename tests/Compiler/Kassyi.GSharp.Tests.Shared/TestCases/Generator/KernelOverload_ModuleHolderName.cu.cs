@@ -3,8 +3,8 @@ namespace OverloadTest
 {
     public static partial class ModuleHolderNameKernels
     {
-        // __gsharp_modules is the nested class of a class with [CudaImport] or YAML module launchers, not of a kernel
-        // class; the name is still rejected as a kernel name
+        // A class with [CudaImport] or YAML module launchers holds its module fields in __gsharp.Modules; the old
+        // name __gsharp_modules is still rejected as a kernel name by GSH0055
         [GpuKernel]
         [SkipSnapshotConsistency("Generator case")]
         public static void __gsharp_modules(int[] data, int index) { data[index] = 1; }

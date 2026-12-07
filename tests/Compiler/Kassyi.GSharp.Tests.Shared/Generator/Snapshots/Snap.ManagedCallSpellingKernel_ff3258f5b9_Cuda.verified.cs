@@ -161,7 +161,9 @@ namespace Kassyi.GSharp.Tests.Shared.Core
 {
 public partial class ManagedCallSpellingKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp
+{
+internal static class Sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -174,10 +176,11 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(335818951u, "ManagedCallSp
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(454417418u, "ManagedCallSpellingKernels.cs", 75, 9, "TargetTypedSlotKernel", "G#: a null array is read"),
 };
 }
-internal static partial class __gsharp_functions
+internal static partial class Functions
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_InReceiverKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__ManagedCallSpellingKernels__InReceiverKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_TargetTypedSlotKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__ManagedCallSpellingKernels__TargetTypedSlotKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -215,7 +218,7 @@ __gsharp_array_at(__gsharp_id_2_result, __gsharp_id_3_tid, 667237370u)=__gsharp_
 ";
 private static bool __gsharp_layout_checked_InReceiverKernel;
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerInReceiverKernel() => global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp_functions.__gsharp_hfunc_InReceiverKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerInReceiverKernel() => global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp.Functions.__gsharp_hfunc_InReceiverKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -247,7 +250,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp_functions.__gsharp_hfunc_InReceiverKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp.Functions.__gsharp_hfunc_InReceiverKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ManagedCallSpellingKernels.InReceiverKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -387,7 +390,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedCallSpellingKernels.InReceiverKernel", "LaunchInReceiverKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInReceiverKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp_functions.__gsharp_hfunc_InReceiverKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp.Functions.__gsharp_hfunc_InReceiverKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ManagedCallSpellingKernels.InReceiverKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -463,7 +466,7 @@ __gsharp_array_at(__gsharp_id_1_result, __gsharp_id_2_lane, 454417418u)=__gsharp
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerTargetTypedSlotKernel() => global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp_functions.__gsharp_hfunc_TargetTypedSlotKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerTargetTypedSlotKernel() => global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp.Functions.__gsharp_hfunc_TargetTypedSlotKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -473,7 +476,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedCallSpellingKernels.TargetTypedSlotKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp_functions.__gsharp_hfunc_TargetTypedSlotKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp.Functions.__gsharp_hfunc_TargetTypedSlotKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ManagedCallSpellingKernels.TargetTypedSlotKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -573,7 +576,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedCallSpellingKernels.TargetTypedSlotKernel", "LaunchTargetTypedSlotKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchTargetTypedSlotKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp_functions.__gsharp_hfunc_TargetTypedSlotKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp.Functions.__gsharp_hfunc_TargetTypedSlotKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.ManagedCallSpellingKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ManagedCallSpellingKernels.TargetTypedSlotKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

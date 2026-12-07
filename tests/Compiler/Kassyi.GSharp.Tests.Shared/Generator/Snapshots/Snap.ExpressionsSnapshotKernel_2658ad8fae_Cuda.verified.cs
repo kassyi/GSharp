@@ -85,16 +85,19 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax
 {
 public partial class ExpressionsSnapshotKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp
+{
+internal static class Sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(272829492u, "ExpressionsSnapshotKernels.cs", 30, 9, "BasicExpressionsKernel", "G#: a null array is read"),
 };
 }
-internal static partial class __gsharp_functions
+internal static partial class Functions
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_BasicExpressionsKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ExpressionsSnapshotKernels__BasicExpressionsKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -114,7 +117,7 @@ __gsharp_array_at(__gsharp_id_0_output, __gsharp_id_8_tidX, 272829492u)=__gsharp
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerBasicExpressionsKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.ExpressionsSnapshotKernels.__gsharp_functions.__gsharp_hfunc_BasicExpressionsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ExpressionsSnapshotKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerBasicExpressionsKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.ExpressionsSnapshotKernels.__gsharp.Functions.__gsharp_hfunc_BasicExpressionsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ExpressionsSnapshotKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -132,7 +135,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ExpressionsSnapshotKernels.__gsharp_functions.__gsharp_hfunc_BasicExpressionsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ExpressionsSnapshotKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ExpressionsSnapshotKernels.__gsharp.Functions.__gsharp_hfunc_BasicExpressionsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ExpressionsSnapshotKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ExpressionsSnapshotKernels.BasicExpressionsKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -200,7 +203,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ExpressionsSnapshotKernels.BasicExpressionsKernel", "LaunchBasicExpressionsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchBasicExpressionsKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ExpressionsSnapshotKernels.__gsharp_functions.__gsharp_hfunc_BasicExpressionsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ExpressionsSnapshotKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ExpressionsSnapshotKernels.__gsharp.Functions.__gsharp_hfunc_BasicExpressionsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ExpressionsSnapshotKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ExpressionsSnapshotKernels.BasicExpressionsKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

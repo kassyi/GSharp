@@ -105,6 +105,7 @@ public class CudaImportGenerator : IIncrementalGenerator
             GlobalCppNames.GetHintName(containingType, HintNameExtension),
             containingType.ContainingNamespace.GetCsharpNamespaceName(),
             CreateTypeDeclarations(containingType),
+            containingType.GetFullyQualifiedCsharpName(),
             GetTopLevelTypeName(containingType),
             CudaImportPlanner.GetMessageName(methodSymbol),
             moduleName,
@@ -175,7 +176,7 @@ public class CudaImportGenerator : IIncrementalGenerator
     }
 
     // One field per module and class (named by the module, AotModuleNames.GetModuleFieldName) in the nested class
-    // __gsharp_modules, unless a YAML binding of the class declares it, then the methods
+    // __gsharp.Modules, unless a YAML binding of the class declares it, then the methods
     private static void WriteMembers(SourceWriter writer, CudaImportClassModel classGroup,
         EquatableArray<YamlModuleClass> yamlModuleClasses)
     {
@@ -227,8 +228,8 @@ public class CudaImportGenerator : IIncrementalGenerator
         {
             if (plan.CanLaunch)
             {
-                ModuleKernelLaunchEmitter.EmitLaunchBody(writer, moduleField, method.EntryPoint, method.MessageName,
-                    plan, contextTypeName);
+                ModuleKernelLaunchEmitter.EmitLaunchBody(writer, method.QualifiedTypeName, moduleField,
+                    method.EntryPoint, method.MessageName, plan, contextTypeName);
             }
             else
             {

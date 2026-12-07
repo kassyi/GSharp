@@ -90,7 +90,9 @@ namespace Kassyi.GSharp.Tests.Shared.Differential
 {
 public partial class ConditionalAccessTwinKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp
+{
+internal static class Sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -99,9 +101,10 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(503070525u, "ConditionalAc
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1466804849u, "ConditionalAccessTwinFirstKernels.cs", 34, 13, "TwinFirstFileKernel", "G#: a null array is read"),
 };
 }
-internal static partial class __gsharp_functions
+internal static partial class Functions
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_TwinFirstFileKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__ConditionalAccessTwinKernels__TwinFirstFileKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -131,7 +134,7 @@ return __gsharp_coalesce_tmp.HasValue ? __gsharp_coalesce_tmp.Value : (-1);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerTwinFirstFileKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.ConditionalAccessTwinKernels.__gsharp_functions.__gsharp_hfunc_TwinFirstFileKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ConditionalAccessTwinKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerTwinFirstFileKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.ConditionalAccessTwinKernels.__gsharp.Functions.__gsharp_hfunc_TwinFirstFileKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ConditionalAccessTwinKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -141,7 +144,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ConditionalAccessTwinKernels.TwinFirstFileKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ConditionalAccessTwinKernels.__gsharp_functions.__gsharp_hfunc_TwinFirstFileKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ConditionalAccessTwinKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ConditionalAccessTwinKernels.__gsharp.Functions.__gsharp_hfunc_TwinFirstFileKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ConditionalAccessTwinKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ConditionalAccessTwinKernels.TwinFirstFileKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -241,7 +244,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ConditionalAccessTwinKernels.TwinFirstFileKernel", "LaunchTwinFirstFileKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchTwinFirstFileKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ConditionalAccessTwinKernels.__gsharp_functions.__gsharp_hfunc_TwinFirstFileKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ConditionalAccessTwinKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.ConditionalAccessTwinKernels.__gsharp.Functions.__gsharp_hfunc_TwinFirstFileKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.ConditionalAccessTwinKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ConditionalAccessTwinKernels.TwinFirstFileKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

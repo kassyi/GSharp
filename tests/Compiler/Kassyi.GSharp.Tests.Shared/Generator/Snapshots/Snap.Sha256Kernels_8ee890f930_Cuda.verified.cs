@@ -165,9 +165,12 @@ namespace Henicos.Benchmarks.ComputeBenchmarks
 {
 public partial class Sha256Kernels
 {
-internal static partial class __gsharp_functions
+internal static partial class __gsharp
+{
+internal static partial class Functions
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_Sha256Kernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__Sha256Kernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -190,7 +193,7 @@ __gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__ComputeBlock(
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerSha256Kernel() => global::Henicos.Benchmarks.ComputeBenchmarks.Sha256Kernels.__gsharp_functions.__gsharp_hfunc_Sha256Kernel.Resolve();
+public static void WarmupFunctionPointerSha256Kernel() => global::Henicos.Benchmarks.ComputeBenchmarks.Sha256Kernels.__gsharp.Functions.__gsharp_hfunc_Sha256Kernel.Resolve();
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -208,7 +211,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Henicos.Benchmarks.ComputeBenchmarks.Sha256Kernels.__gsharp_functions.__gsharp_hfunc_Sha256Kernel.Resolve();
+global::System.IntPtr __gsharp_hfunc = global::Henicos.Benchmarks.ComputeBenchmarks.Sha256Kernels.__gsharp.Functions.__gsharp_hfunc_Sha256Kernel.Resolve();
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "Sha256Kernels.Sha256Kernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -298,7 +301,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("Sha256Kernels.Sha256Kernel", "LaunchSha256KernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSha256Kernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Henicos.Benchmarks.ComputeBenchmarks.Sha256Kernels.__gsharp_functions.__gsharp_hfunc_Sha256Kernel.Resolve();
+global::System.IntPtr __gsharp_hfunc = global::Henicos.Benchmarks.ComputeBenchmarks.Sha256Kernels.__gsharp.Functions.__gsharp_hfunc_Sha256Kernel.Resolve();
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "Sha256Kernels.Sha256Kernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

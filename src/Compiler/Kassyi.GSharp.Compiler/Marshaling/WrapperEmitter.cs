@@ -163,14 +163,21 @@ internal static class WrapperEmitter
         !kernel.IsIndistinguishable && !kernel.Host.HasReservedLaunchParameterName &&
         kernel.Host.LauncherUnavailableReason is null;
 
-    // The error site table, the function fields (CUDA), AotContexts and the host members of each kernel
+    // The root class with the error site table and the function fields (CUDA), AotContexts and the host members of each kernel
     private static void WriteClassMembers(SourceWriter writer, in KernelClassModel model, GeneratorConfig config,
         string moduleName)
     {
-        WriteErrorSiteTableField(writer, model.ErrorSites);
-        if (config.IsCuda)
+        var hasFunctions = config.IsCuda && CudaHostLaunchEmitter.HasFunctionFields(model.Kernels);
+        if (!model.ErrorSites.IsDefaultOrEmpty || hasFunctions)
         {
-            CudaHostLaunchEmitter.WriteFunctionHolder(writer, model.Kernels, moduleName);
+            using (KernelHostNames.OpenRoot(writer))
+            {
+                WriteErrorSiteTableField(writer, model.ErrorSites);
+                if (hasFunctions)
+                {
+                    CudaHostLaunchEmitter.WriteFunctionHolder(writer, model.Kernels, moduleName);
+                }
+            }
         }
 
         writer.AppendGeneratedCodeAttributes();
@@ -443,7 +450,7 @@ internal static class WrapperEmitter
         // initialized when its field is first read (ECMA-335 II.10.5.3.1, beforefieldinit), by an initializer that
         // names nothing of the outer class.
         const string ErrorSiteType = "global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite";
-        writer.AppendLine($"private static class {KernelHostNames.ErrorSitesClassName}");
+        writer.AppendLine($"internal static class {KernelHostNames.ErrorSitesClassName}");
         using (writer.Scope())
         {
             writer.AppendLine(

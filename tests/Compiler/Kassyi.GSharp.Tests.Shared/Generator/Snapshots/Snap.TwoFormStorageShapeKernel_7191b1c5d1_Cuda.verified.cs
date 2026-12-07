@@ -91,7 +91,9 @@ namespace Kassyi.GSharp.Tests.TestCases.Emission
 {
 public partial class TwoFormStorageShapeKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp
+{
+internal static class Sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -99,12 +101,13 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(894929635u, "TwoFormStorag
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(386567679u, "TwoFormStorageShapeKernels.cs", 36, 9, "TwoSharedMemoryLiftsKernel", "G#: a null array is read"),
 };
 }
-internal static partial class __gsharp_functions
+internal static partial class Functions
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_TwoDiscardsKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__TestCases__Emission__TwoFormStorageShapeKernels__TwoDiscardsKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_TwoDiscardsKernel__gsharp_by_address = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__TestCases__Emission__TwoFormStorageShapeKernels__TwoDiscardsKernel__gsharp_in_by_address", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_TwoSharedMemoryLiftsKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__TestCases__Emission__TwoFormStorageShapeKernels__TwoSharedMemoryLiftsKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_TwoSharedMemoryLiftsKernel__gsharp_by_address = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__TestCases__Emission__TwoFormStorageShapeKernels__TwoSharedMemoryLiftsKernel__gsharp_in_by_address", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -129,7 +132,7 @@ __gsharp_array_at(__gsharp_id_1_output, 0, 894929635u)=(*__gsharp_id_0_value);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerTwoDiscardsKernel() => global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp_functions.__gsharp_hfunc_TwoDiscardsKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerTwoDiscardsKernel() => global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp.Functions.__gsharp_hfunc_TwoDiscardsKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -149,7 +152,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp_functions.__gsharp_hfunc_TwoDiscardsKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp.Functions.__gsharp_hfunc_TwoDiscardsKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "TwoFormStorageShapeKernels.TwoDiscardsKernel");
 global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
@@ -183,7 +186,7 @@ __gsharp_aliases.CopyToDevice(new global::System.ReadOnlySpan<global::System.Int
 bool __gsharp_in_aliased = __gsharp_aliases?.IsMember(0) == true;
 if (__gsharp_in_aliased)
 {
-__gsharp_hfunc = global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp_functions.__gsharp_hfunc_TwoDiscardsKernel__gsharp_by_address.Resolve(global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp_sites.Table);
+__gsharp_hfunc = global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp.Functions.__gsharp_hfunc_TwoDiscardsKernel__gsharp_by_address.Resolve(global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp.Sites.Table);
 }
 global::System.Int32 __gsharp_in_val_0 = value;
 if (__gsharp_in_aliased)
@@ -297,7 +300,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("TwoFormStorageShapeKernels.TwoDiscardsKernel", "LaunchTwoDiscardsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchTwoDiscardsKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp_functions.__gsharp_hfunc_TwoDiscardsKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp.Functions.__gsharp_hfunc_TwoDiscardsKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "TwoFormStorageShapeKernels.TwoDiscardsKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -346,7 +349,7 @@ __gsharp_array_at(__gsharp_id_1_output, 0, 386567679u)=(*__gsharp_id_0_value);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerTwoSharedMemoryLiftsKernel() => global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp_functions.__gsharp_hfunc_TwoSharedMemoryLiftsKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerTwoSharedMemoryLiftsKernel() => global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp.Functions.__gsharp_hfunc_TwoSharedMemoryLiftsKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -356,7 +359,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("TwoFormStorageShapeKernels.TwoSharedMemoryLiftsKernel", "it reaches SharedMemory<T>, and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp_functions.__gsharp_hfunc_TwoSharedMemoryLiftsKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp.Functions.__gsharp_hfunc_TwoSharedMemoryLiftsKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "TwoFormStorageShapeKernels.TwoSharedMemoryLiftsKernel");
 global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
@@ -390,7 +393,7 @@ __gsharp_aliases.CopyToDevice(new global::System.ReadOnlySpan<global::System.Int
 bool __gsharp_in_aliased = __gsharp_aliases?.IsMember(0) == true;
 if (__gsharp_in_aliased)
 {
-__gsharp_hfunc = global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp_functions.__gsharp_hfunc_TwoSharedMemoryLiftsKernel__gsharp_by_address.Resolve(global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp_sites.Table);
+__gsharp_hfunc = global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp.Functions.__gsharp_hfunc_TwoSharedMemoryLiftsKernel__gsharp_by_address.Resolve(global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp.Sites.Table);
 }
 global::System.Int32 __gsharp_in_val_0 = value;
 if (__gsharp_in_aliased)
@@ -504,7 +507,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("TwoFormStorageShapeKernels.TwoSharedMemoryLiftsKernel", "LaunchTwoSharedMemoryLiftsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchTwoSharedMemoryLiftsKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp_functions.__gsharp_hfunc_TwoSharedMemoryLiftsKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp.Functions.__gsharp_hfunc_TwoSharedMemoryLiftsKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "TwoFormStorageShapeKernels.TwoSharedMemoryLiftsKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

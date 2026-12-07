@@ -7,30 +7,33 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 internal static class CudaHostLaunchEmitter
 {
 
+    /// <summary>Whether a kernel of <paramref name="kernels"/> gets a launcher (<see cref="WrapperEmitter.GetsLauncher"/>).</summary>
+    public static bool HasFunctionFields(EquatableArray<KernelEmission> kernels)
+    {
+        foreach (var kernel in kernels)
+        {
+            if (WrapperEmitter.GetsLauncher(kernel))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>
-    /// Emits the nested class that holds the function fields of the kernels of <paramref name="kernels"/> that get a
-    /// launcher (<see cref="WrapperEmitter.GetsLauncher"/>), or nothing when there are none.
+    /// Emits the leaf class that holds the function fields of the kernels of <paramref name="kernels"/> that get a
+    /// launcher (<see cref="HasFunctionFields"/>), inside the root class (<see cref="KernelHostNames.OpenRoot"/>).
     /// </summary>
     // [WHY] A class of its own, not fields of the user's class: C# runs the static field initializers of a partial type
     // in syntax tree order and the generated tree comes after the user's, so a static initializer of the user's that
     // calls a launcher would read a null field. A nested class without a static constructor is initialized when its
     // field is first read (ECMA-335 II.10.5.3.1, beforefieldinit), by initializers that name nothing of the outer
     // class. It is partial so that a second generated part of the class cannot declare it twice.
-    // internal static partial class __gsharp_functions { internal static readonly CudaKernelFunction <field> = ...; }
+    // internal static partial class Functions { internal static readonly CudaKernelFunction <field> = ...; }
     public static void WriteFunctionHolder(SourceWriter writer, EquatableArray<KernelEmission> kernels,
         string moduleName)
     {
-        var hasLauncher = false;
-        foreach (var kernel in kernels)
-        {
-            hasLauncher |= WrapperEmitter.GetsLauncher(kernel);
-        }
-
-        if (!hasLauncher)
-        {
-            return;
-        }
-
         writer.AppendLine($"internal static partial class {KernelHostNames.FunctionsClassName}");
         using (writer.Scope())
         {
@@ -142,17 +145,17 @@ internal static class CudaHostLaunchEmitter
 
     // The function is resolved per launch: a CUfunction belongs to the context its module was loaded in (#1307). Both
     // names are class-qualified, so a kernel parameter of the same name cannot shadow them.
-    // <class>.__gsharp_functions.<field>.Resolve(<class>.__gsharp_sites.Table)
+    // <class>.__gsharp.Functions.<field>.Resolve(<class>.__gsharp.Sites.Table)
     private static void WriteResolveFunction(SourceWriter writer, in KernelEmission kernel)
     {
         var className = kernel.Host.ClassQualifiedName;
         var field = KernelHostNames.GetFunctionPointerFieldName(kernel.MemberKey);
-        writer.Append($"{className}.{KernelHostNames.GetFunctionExpression(field)}.Resolve");
+        writer.Append($"{KernelHostNames.GetFunctionExpression(className, field)}.Resolve");
         using (writer.Parentheses())
         {
             if (!kernel.ErrorSites.IsDefaultOrEmpty)
             {
-                writer.Append($"{className}.{KernelHostNames.ErrorSitesExpression}");
+                writer.Append(KernelHostNames.GetErrorSitesExpression(className));
             }
         }
     }

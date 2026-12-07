@@ -245,7 +245,9 @@ namespace Kassyi.GSharp.Tests.Shared.Differential
 {
 public partial class UsingIteratorExitDifferentialKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp
+{
+internal static class Sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -290,7 +292,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2055839901u, "UsingIterato
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1763473549u, "UsingIteratorExitDifferentialKernels.cs", 311, 9, "NormalCompletionWithoutReturnFromIterator", "G#: a null array is read"),
 };
 }
-internal static partial class __gsharp_functions
+internal static partial class Functions
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_UsingStatementReturnFromIterator = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__UsingIteratorExitDifferentialKernels__UsingStatementReturnFromIterator", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_UsingDeclarationReturnFromIterator = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__UsingIteratorExitDifferentialKernels__UsingDeclarationReturnFromIterator", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -298,6 +300,7 @@ internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_BreakContinueAndGotoOutsideUsingFromIterator = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__UsingIteratorExitDifferentialKernels__BreakContinueAndGotoOutsideUsingFromIterator", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_NestedUsingsReturnFromIterator = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__UsingIteratorExitDifferentialKernels__NestedUsingsReturnFromIterator", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_NormalCompletionWithoutReturnFromIterator = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__UsingIteratorExitDifferentialKernels__NormalCompletionWithoutReturnFromIterator", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -391,7 +394,7 @@ __gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_5_slot,1), 21218
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerUsingStatementReturnFromIterator() => global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_functions.__gsharp_hfunc_UsingStatementReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerUsingStatementReturnFromIterator() => global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Functions.__gsharp_hfunc_UsingStatementReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -408,7 +411,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_functions.__gsharp_hfunc_UsingStatementReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Functions.__gsharp_hfunc_UsingStatementReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UsingIteratorExitDifferentialKernels.UsingStatementReturnFromIterator");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -508,7 +511,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UsingIteratorExitDifferentialKernels.UsingStatementReturnFromIterator", "LaunchUsingStatementReturnFromIteratorPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchUsingStatementReturnFromIterator");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_functions.__gsharp_hfunc_UsingStatementReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Functions.__gsharp_hfunc_UsingStatementReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UsingIteratorExitDifferentialKernels.UsingStatementReturnFromIterator");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -630,7 +633,7 @@ __gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_5_slot,1), 54778
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerUsingDeclarationReturnFromIterator() => global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_functions.__gsharp_hfunc_UsingDeclarationReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerUsingDeclarationReturnFromIterator() => global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Functions.__gsharp_hfunc_UsingDeclarationReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -647,7 +650,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_functions.__gsharp_hfunc_UsingDeclarationReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Functions.__gsharp_hfunc_UsingDeclarationReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UsingIteratorExitDifferentialKernels.UsingDeclarationReturnFromIterator");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -747,7 +750,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UsingIteratorExitDifferentialKernels.UsingDeclarationReturnFromIterator", "LaunchUsingDeclarationReturnFromIteratorPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchUsingDeclarationReturnFromIterator");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_functions.__gsharp_hfunc_UsingDeclarationReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Functions.__gsharp_hfunc_UsingDeclarationReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UsingIteratorExitDifferentialKernels.UsingDeclarationReturnFromIterator");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -799,7 +802,7 @@ __gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_5_slot,1), 78733
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerDeviceFunctionReturnFromIterator() => global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_functions.__gsharp_hfunc_DeviceFunctionReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerDeviceFunctionReturnFromIterator() => global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Functions.__gsharp_hfunc_DeviceFunctionReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -816,7 +819,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_functions.__gsharp_hfunc_DeviceFunctionReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Functions.__gsharp_hfunc_DeviceFunctionReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UsingIteratorExitDifferentialKernels.DeviceFunctionReturnFromIterator");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -916,7 +919,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UsingIteratorExitDifferentialKernels.DeviceFunctionReturnFromIterator", "LaunchDeviceFunctionReturnFromIteratorPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchDeviceFunctionReturnFromIterator");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_functions.__gsharp_hfunc_DeviceFunctionReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Functions.__gsharp_hfunc_DeviceFunctionReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UsingIteratorExitDifferentialKernels.DeviceFunctionReturnFromIterator");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -1084,7 +1087,7 @@ __gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_4_slot,1), 15028
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerBreakContinueAndGotoOutsideUsingFromIterator() => global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_functions.__gsharp_hfunc_BreakContinueAndGotoOutsideUsingFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerBreakContinueAndGotoOutsideUsingFromIterator() => global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Functions.__gsharp_hfunc_BreakContinueAndGotoOutsideUsingFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1101,7 +1104,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_functions.__gsharp_hfunc_BreakContinueAndGotoOutsideUsingFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Functions.__gsharp_hfunc_BreakContinueAndGotoOutsideUsingFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UsingIteratorExitDifferentialKernels.BreakContinueAndGotoOutsideUsingFromIterator");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -1201,7 +1204,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UsingIteratorExitDifferentialKernels.BreakContinueAndGotoOutsideUsingFromIterator", "LaunchBreakContinueAndGotoOutsideUsingFromIteratorPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchBreakContinueAndGotoOutsideUsingFromIterator");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_functions.__gsharp_hfunc_BreakContinueAndGotoOutsideUsingFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Functions.__gsharp_hfunc_BreakContinueAndGotoOutsideUsingFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UsingIteratorExitDifferentialKernels.BreakContinueAndGotoOutsideUsingFromIterator");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -1386,7 +1389,7 @@ __gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_5_slot,1), 19969
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerNestedUsingsReturnFromIterator() => global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_functions.__gsharp_hfunc_NestedUsingsReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerNestedUsingsReturnFromIterator() => global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Functions.__gsharp_hfunc_NestedUsingsReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1403,7 +1406,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_functions.__gsharp_hfunc_NestedUsingsReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Functions.__gsharp_hfunc_NestedUsingsReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UsingIteratorExitDifferentialKernels.NestedUsingsReturnFromIterator");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -1503,7 +1506,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UsingIteratorExitDifferentialKernels.NestedUsingsReturnFromIterator", "LaunchNestedUsingsReturnFromIteratorPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNestedUsingsReturnFromIterator");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_functions.__gsharp_hfunc_NestedUsingsReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Functions.__gsharp_hfunc_NestedUsingsReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UsingIteratorExitDifferentialKernels.NestedUsingsReturnFromIterator");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -1678,7 +1681,7 @@ __gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_4_slot,1), 17634
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerNormalCompletionWithoutReturnFromIterator() => global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_functions.__gsharp_hfunc_NormalCompletionWithoutReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerNormalCompletionWithoutReturnFromIterator() => global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Functions.__gsharp_hfunc_NormalCompletionWithoutReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1695,7 +1698,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_functions.__gsharp_hfunc_NormalCompletionWithoutReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Functions.__gsharp_hfunc_NormalCompletionWithoutReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UsingIteratorExitDifferentialKernels.NormalCompletionWithoutReturnFromIterator");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -1795,7 +1798,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UsingIteratorExitDifferentialKernels.NormalCompletionWithoutReturnFromIterator", "LaunchNormalCompletionWithoutReturnFromIteratorPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNormalCompletionWithoutReturnFromIterator");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_functions.__gsharp_hfunc_NormalCompletionWithoutReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Functions.__gsharp_hfunc_NormalCompletionWithoutReturnFromIterator.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.UsingIteratorExitDifferentialKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UsingIteratorExitDifferentialKernels.NormalCompletionWithoutReturnFromIterator");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

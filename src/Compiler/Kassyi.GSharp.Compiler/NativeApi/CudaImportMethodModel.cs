@@ -11,6 +11,7 @@ namespace Kassyi.GSharp.Compiler.NativeApi;
 /// <param name="TypeDeclarations">
 /// The partial declarations of the containing class and of the types that contain it, outermost first.
 /// </param>
+/// <param name="QualifiedTypeName">The <c>global::</c>-qualified C# name of the containing class.</param>
 /// <param name="TopLevelTypeName">
 /// The metadata name of the containing class when a YAML binding can extend it too (not nested, not generic).
 /// </param>
@@ -24,6 +25,7 @@ internal readonly record struct CudaImportMethodModel(
     string HintName,
     string NamespaceName,
     EquatableArray<string> TypeDeclarations,
+    string QualifiedTypeName,
     string? TopLevelTypeName,
     string MessageName,
     string ModuleName,

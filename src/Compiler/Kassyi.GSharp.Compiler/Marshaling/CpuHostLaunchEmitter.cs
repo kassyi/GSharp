@@ -148,7 +148,7 @@ internal static class CpuHostLaunchEmitter
 
     // <delegate> __gsharp_hfunc =
     //     CpuKernelLoader.LoadAotKernel<<delegate>>(
-    //         "<export>", __gsharp_module.NativeLibraryPath[, __gsharp_sites.Table]);
+    //         "<export>", __gsharp_module.NativeLibraryPath[, <class>.__gsharp.Sites.Table]);
     private static void WriteCpuDelegateGetOrCompile(SourceWriter writer, in KernelEmission kernel)
     {
         var delegateType = KernelHostNames.GetDelegateTypeName(kernel);
@@ -158,13 +158,14 @@ internal static class CpuHostLaunchEmitter
     }
 
     // ("<export>", __gsharp_module.NativeLibraryPath);                      (a kernel without error sites)
-    // ("<export>", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);    (the load registers the table, as
+    // ("<export>", __gsharp_module.NativeLibraryPath, <class>.__gsharp.Sites.Table);    (the load registers the table, as
     // RegisterErrorSites does)
     // [WHY] Whether the class has error sites is known here, so no launch tests the length of the table
     internal static void WriteLoadArguments(SourceWriter writer, in KernelEmission kernel)
     {
         writer.Append($"(\"{kernel.Host.LaunchExportName}\", {ModulePathExpression}");
-        writer.AppendIf(!kernel.ErrorSites.IsDefaultOrEmpty, $", {KernelHostNames.ErrorSitesExpression}");
+        writer.AppendIf(!kernel.ErrorSites.IsDefaultOrEmpty,
+            $", {KernelHostNames.GetErrorSitesExpression(kernel.Host.ClassQualifiedName)}");
         writer.AppendLine(");");
     }
 

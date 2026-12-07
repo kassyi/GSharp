@@ -142,7 +142,9 @@ namespace Kassyi.GSharp.Tests.Shared.Core
 {
 public partial class GridSyncPhaseKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp
+{
+internal static class Sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -164,7 +166,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(353873749u, "GridSyncPhase
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1221113397u, "GridSyncPhaseKernels.cs", 124, 9, "LaneExitsBeforeGridSyncActiveMaskOnlyKernel", "G#: a null array is read"),
 };
 }
-internal static partial class __gsharp_functions
+internal static partial class Functions
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_SharedMemoryAcrossGridSyncKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__GridSyncPhaseKernels__SharedMemoryAcrossGridSyncKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ShuffleBeforeGridSyncKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__GridSyncPhaseKernels__ShuffleBeforeGridSyncKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -173,6 +175,7 @@ internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_NotCooperativeKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__GridSyncPhaseKernels__NotCooperativeKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_LaneExitsBeforeGridSyncKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__GridSyncPhaseKernels__LaneExitsBeforeGridSyncKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_LaneExitsBeforeGridSyncActiveMaskOnlyKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__GridSyncPhaseKernels__LaneExitsBeforeGridSyncActiveMaskOnlyKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -206,7 +209,7 @@ __gsharp_array_at(__gsharp_id_1_output, __gsharp_id_5_tid, 2137500311u)=__gsharp
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerSharedMemoryAcrossGridSyncKernel() => global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_functions.__gsharp_hfunc_SharedMemoryAcrossGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerSharedMemoryAcrossGridSyncKernel() => global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Functions.__gsharp_hfunc_SharedMemoryAcrossGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -216,7 +219,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GridSyncPhaseKernels.SharedMemoryAcrossGridSyncKernel", "it reaches SharedMemory<T>, and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_functions.__gsharp_hfunc_SharedMemoryAcrossGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Functions.__gsharp_hfunc_SharedMemoryAcrossGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "GridSyncPhaseKernels.SharedMemoryAcrossGridSyncKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -317,7 +320,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GridSyncPhaseKernels.SharedMemoryAcrossGridSyncKernel", "LaunchSharedMemoryAcrossGridSyncKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSharedMemoryAcrossGridSyncKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_functions.__gsharp_hfunc_SharedMemoryAcrossGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Functions.__gsharp_hfunc_SharedMemoryAcrossGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "GridSyncPhaseKernels.SharedMemoryAcrossGridSyncKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false, __gsharp_hfunc);
 try
@@ -369,7 +372,7 @@ __gsharp_array_at(__gsharp_id_1_output, __gsharp_id_4_gid, 2094314749u)=__gsharp
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerShuffleBeforeGridSyncKernel() => global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_functions.__gsharp_hfunc_ShuffleBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerShuffleBeforeGridSyncKernel() => global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Functions.__gsharp_hfunc_ShuffleBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -379,7 +382,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GridSyncPhaseKernels.ShuffleBeforeGridSyncKernel", "it reaches Warp.ShuffleDownSync(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_functions.__gsharp_hfunc_ShuffleBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Functions.__gsharp_hfunc_ShuffleBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "GridSyncPhaseKernels.ShuffleBeforeGridSyncKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -478,7 +481,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GridSyncPhaseKernels.ShuffleBeforeGridSyncKernel", "LaunchShuffleBeforeGridSyncKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchShuffleBeforeGridSyncKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_functions.__gsharp_hfunc_ShuffleBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Functions.__gsharp_hfunc_ShuffleBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "GridSyncPhaseKernels.ShuffleBeforeGridSyncKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false, __gsharp_hfunc);
 try
@@ -524,7 +527,7 @@ __gsharp_array_at(__gsharp_id_0_a, __gsharp_add_i32(__gsharp_mul_i32((int)blockI
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerBlockFinishesBeforeGridSyncKernel() => global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_functions.__gsharp_hfunc_BlockFinishesBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerBlockFinishesBeforeGridSyncKernel() => global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Functions.__gsharp_hfunc_BlockFinishesBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -534,7 +537,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GridSyncPhaseKernels.BlockFinishesBeforeGridSyncKernel", "it reaches Gpu.SyncGrid(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_functions.__gsharp_hfunc_BlockFinishesBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Functions.__gsharp_hfunc_BlockFinishesBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "GridSyncPhaseKernels.BlockFinishesBeforeGridSyncKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true, __gsharp_hfunc);
@@ -597,7 +600,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GridSyncPhaseKernels.BlockFinishesBeforeGridSyncKernel", "LaunchBlockFinishesBeforeGridSyncKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchBlockFinishesBeforeGridSyncKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_functions.__gsharp_hfunc_BlockFinishesBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Functions.__gsharp_hfunc_BlockFinishesBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "GridSyncPhaseKernels.BlockFinishesBeforeGridSyncKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false, __gsharp_hfunc);
 try
@@ -638,7 +641,7 @@ __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_1_tid, 776312874u)=2;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerRepresentativeFinishesBeforeGridSyncKernel() => global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_functions.__gsharp_hfunc_RepresentativeFinishesBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerRepresentativeFinishesBeforeGridSyncKernel() => global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Functions.__gsharp_hfunc_RepresentativeFinishesBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -648,7 +651,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GridSyncPhaseKernels.RepresentativeFinishesBeforeGridSyncKernel", "it reaches Gpu.SyncGrid(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_functions.__gsharp_hfunc_RepresentativeFinishesBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Functions.__gsharp_hfunc_RepresentativeFinishesBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "GridSyncPhaseKernels.RepresentativeFinishesBeforeGridSyncKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true, __gsharp_hfunc);
@@ -711,7 +714,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GridSyncPhaseKernels.RepresentativeFinishesBeforeGridSyncKernel", "LaunchRepresentativeFinishesBeforeGridSyncKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRepresentativeFinishesBeforeGridSyncKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_functions.__gsharp_hfunc_RepresentativeFinishesBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Functions.__gsharp_hfunc_RepresentativeFinishesBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "GridSyncPhaseKernels.RepresentativeFinishesBeforeGridSyncKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false, __gsharp_hfunc);
 try
@@ -748,7 +751,7 @@ __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_1_tid, 1987690058u)=2;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerNotCooperativeKernel() => global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_functions.__gsharp_hfunc_NotCooperativeKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerNotCooperativeKernel() => global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Functions.__gsharp_hfunc_NotCooperativeKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -758,7 +761,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GridSyncPhaseKernels.NotCooperativeKernel", "it reaches Gpu.SyncGrid(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_functions.__gsharp_hfunc_NotCooperativeKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Functions.__gsharp_hfunc_NotCooperativeKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "GridSyncPhaseKernels.NotCooperativeKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true, __gsharp_hfunc);
@@ -822,7 +825,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GridSyncPhaseKernels.NotCooperativeKernel", "LaunchNotCooperativeKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNotCooperativeKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_functions.__gsharp_hfunc_NotCooperativeKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Functions.__gsharp_hfunc_NotCooperativeKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "GridSyncPhaseKernels.NotCooperativeKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false, __gsharp_hfunc);
 try
@@ -867,7 +870,7 @@ __gsharp_array_at(__gsharp_id_0_result, __gsharp_add_i32(__gsharp_mul_i32((int)b
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerLaneExitsBeforeGridSyncKernel() => global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_functions.__gsharp_hfunc_LaneExitsBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerLaneExitsBeforeGridSyncKernel() => global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Functions.__gsharp_hfunc_LaneExitsBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -877,7 +880,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GridSyncPhaseKernels.LaneExitsBeforeGridSyncKernel", "it reaches Gpu.SyncWarp(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_functions.__gsharp_hfunc_LaneExitsBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Functions.__gsharp_hfunc_LaneExitsBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "GridSyncPhaseKernels.LaneExitsBeforeGridSyncKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true, __gsharp_hfunc);
@@ -940,7 +943,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GridSyncPhaseKernels.LaneExitsBeforeGridSyncKernel", "LaunchLaneExitsBeforeGridSyncKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchLaneExitsBeforeGridSyncKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_functions.__gsharp_hfunc_LaneExitsBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Functions.__gsharp_hfunc_LaneExitsBeforeGridSyncKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "GridSyncPhaseKernels.LaneExitsBeforeGridSyncKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false, __gsharp_hfunc);
 try
@@ -980,7 +983,7 @@ __gsharp_array_at(__gsharp_id_0_result, __gsharp_add_i32(__gsharp_mul_i32((int)b
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerLaneExitsBeforeGridSyncActiveMaskOnlyKernel() => global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_functions.__gsharp_hfunc_LaneExitsBeforeGridSyncActiveMaskOnlyKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerLaneExitsBeforeGridSyncActiveMaskOnlyKernel() => global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Functions.__gsharp_hfunc_LaneExitsBeforeGridSyncActiveMaskOnlyKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -990,7 +993,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GridSyncPhaseKernels.LaneExitsBeforeGridSyncActiveMaskOnlyKernel", "it reaches Gpu.SyncGrid(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_functions.__gsharp_hfunc_LaneExitsBeforeGridSyncActiveMaskOnlyKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Functions.__gsharp_hfunc_LaneExitsBeforeGridSyncActiveMaskOnlyKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "GridSyncPhaseKernels.LaneExitsBeforeGridSyncActiveMaskOnlyKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true, __gsharp_hfunc);
@@ -1053,7 +1056,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GridSyncPhaseKernels.LaneExitsBeforeGridSyncActiveMaskOnlyKernel", "LaunchLaneExitsBeforeGridSyncActiveMaskOnlyKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchLaneExitsBeforeGridSyncActiveMaskOnlyKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_functions.__gsharp_hfunc_LaneExitsBeforeGridSyncActiveMaskOnlyKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Functions.__gsharp_hfunc_LaneExitsBeforeGridSyncActiveMaskOnlyKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.GridSyncPhaseKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "GridSyncPhaseKernels.LaneExitsBeforeGridSyncActiveMaskOnlyKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false, __gsharp_hfunc);
 try

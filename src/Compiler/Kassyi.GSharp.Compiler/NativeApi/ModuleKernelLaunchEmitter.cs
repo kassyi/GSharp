@@ -38,15 +38,15 @@ internal static class ModuleKernelLaunchEmitter
         GSharpInternalNames.Launcher.NativeContextTypePrefix + index.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>
-    /// Emits the nested class that holds the fields of the modules (<see cref="EmitModuleCacheField"/>), and nothing
-    /// when there is no module.
+    /// Emits the root class (<see cref="KernelHostNames.OpenRoot"/>) with the leaf class that holds the fields of the
+    /// modules (<see cref="EmitModuleCacheField"/>), and nothing when there is no module.
     /// </summary>
     // [WHY] A class of its own, not fields of the user's class: C# runs the static field initializers of a partial type
     // in syntax tree order and the generated tree comes after the user's, so a static initializer of the user's that
     // calls a launcher would read a null field. A nested class without a static constructor is initialized when its
     // field is first read (ECMA-335 II.10.5.3.1, beforefieldinit). A [CudaImport] part and a YAML part can both
-    // declare fields in the same class, so it is partial, with the same modifiers in every part.
-    // internal static partial class __gsharp_modules { <fields> }
+    // declare fields in the same class, so the leaf and the root are partial, with the same modifiers in every part.
+    // internal static partial class __gsharp { internal static partial class Modules { <fields> } }
     public static void EmitModuleHolder(SourceWriter writer,
         ImmutableArray<(string FieldName, string ModuleName)> modules)
     {
@@ -55,12 +55,15 @@ internal static class ModuleKernelLaunchEmitter
             return;
         }
 
-        writer.AppendLine($"internal static partial class {KernelHostNames.ModulesClassName}");
-        using (writer.Scope())
+        using (KernelHostNames.OpenRoot(writer))
         {
-            foreach (var (fieldName, moduleName) in modules)
+            writer.AppendLine($"internal static partial class {KernelHostNames.ModulesClassName}");
+            using (writer.Scope())
             {
-                EmitModuleCacheField(writer, fieldName, moduleName);
+                foreach (var (fieldName, moduleName) in modules)
+                {
+                    EmitModuleCacheField(writer, fieldName, moduleName);
+                }
             }
         }
 
@@ -97,6 +100,7 @@ internal static class ModuleKernelLaunchEmitter
     /// Emits the statements of a launcher body (without the enclosing braces).
     /// </summary>
     /// <param name="writer">The destination source writer.</param>
+    /// <param name="classQualifiedName">The <c>global::</c>-qualified class that the launcher is a member of.</param>
     /// <param name="moduleField">
     /// The field that holds the bytes of the module (<see cref="AotModuleNames.GetModuleFieldName"/>).
     /// </param>
@@ -109,6 +113,7 @@ internal static class ModuleKernelLaunchEmitter
     /// </param>
     public static void EmitLaunchBody(
         SourceWriter writer,
+        string classQualifiedName,
         string moduleField,
         string entryPoint,
         string launcherName,
@@ -122,22 +127,22 @@ internal static class ModuleKernelLaunchEmitter
 
         WriteNullChecks(writer, plan.Arguments);
         WriteLaunchLimitCheck(writer, launcherName, plan.Launch);
-        EmitFunctionLoad(writer, moduleField, entryPoint, launcherName, plan.Launch);
+        EmitFunctionLoad(writer, classQualifiedName, moduleField, entryPoint, launcherName, plan.Launch);
         EmitArgumentsAndLaunch(writer, contextTypeName, plan);
     }
 
     // using CudaContextScope __gsharp_cuda_context_scope = new();
-    // IntPtr __gsharp_hfunc = GpuKernelLoader.LoadAotKernel(__gsharp_modules.<module>.Value, "<entry point>");
+    // IntPtr __gsharp_hfunc = GpuKernelLoader.LoadAotKernel(<class>.__gsharp.Modules.<module>.Value, "<entry point>");
     // [DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, <sharedMemBytes>, "<launcher>");]
-    private static void EmitFunctionLoad(SourceWriter writer, string moduleField, string entryPoint,
-        string launcherName, ModuleLaunchConfiguration launch)
+    private static void EmitFunctionLoad(SourceWriter writer, string classQualifiedName, string moduleField,
+        string entryPoint, string launcherName, ModuleLaunchConfiguration launch)
     {
         // [WHY] Every launcher local has an explicit type: in a class named 'var', 'var' names that class
         writer.AppendLine(
             $"using {HostTypeNames.CudaContextScope} {CudaContextScope} = new();");
         var entryPointLiteral = Literal(entryPoint);
         writer.AppendLine($"{HostTypeNames.IntPtr} {FunctionHandle} = {HostTypeNames.GpuKernelLoader}.LoadAotKernel(" +
-            $"{KernelHostNames.ModulesClassName}.{moduleField}.Value, {entryPointLiteral});");
+            $"{KernelHostNames.GetModuleExpression(classQualifiedName, moduleField)}.Value, {entryPointLiteral});");
 
         // [WHY] sharedMemBytes above 48 KB needs the function's opt-in, and a request the device cannot hold is
         // rejected with the launcher's name instead of the driver's bare CUDA_ERROR_INVALID_VALUE, as in

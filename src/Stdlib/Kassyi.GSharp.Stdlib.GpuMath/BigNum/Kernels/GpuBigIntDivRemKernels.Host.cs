@@ -9,7 +9,7 @@ public static partial class GpuBigIntDivRemKernels
     internal static IntPtr ResolveReciprocalNewtonRaphsonMegaKernel()
     {
         WarmupFunctionPointerReciprocalNewtonRaphsonMegaKernel();
-        return __gsharp_functions.__gsharp_hfunc_ReciprocalNewtonRaphsonMegaKernel.Resolve();
+        return __gsharp.Functions.__gsharp_hfunc_ReciprocalNewtonRaphsonMegaKernel.Resolve();
     }
 
     /// <summary>
@@ -19,6 +19,6 @@ public static partial class GpuBigIntDivRemKernels
     internal static IntPtr ResolveModPowNttMegaKernel()
     {
         WarmupFunctionPointerModPowNttMegaKernel();
-        return __gsharp_functions.__gsharp_hfunc_ModPowNttMegaKernel.Resolve();
+        return __gsharp.Functions.__gsharp_hfunc_ModPowNttMegaKernel.Resolve();
     }
 }

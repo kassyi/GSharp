@@ -320,15 +320,6 @@ Launcher:
     # The using alias of the module context class (AotModuleNames.GetModuleContextName) in a CPU build, which holds the
     # path of the native library for the whole assembly
     ModuleContext: __gsharp_module
-    # The nested class of a kernel class that holds its error site table: a class of its own, so that its initialization
-    # does not wait for the static initializers of the user's class
-    ErrorSiteHolder: __gsharp_sites
-    # The nested class of a kernel class that holds the CudaKernelFunction fields (__gsharp_hfunc_*) of its CUDA
-    # launchers, for the same reason
-    FunctionHolder: __gsharp_functions
-    # The nested class of a class with [CudaImport] or YAML module launchers that holds the Lazy fields of the module
-    # bytes (__gsharp_module_*), for the same reason
-    ModuleHolder: __gsharp_modules
     PinnedHandle: __gsharp_handle
     ContextIndex: __gsharp_context_index
     ThreadAtBlockBarrier: __gsharp_thread_at_block_barrier

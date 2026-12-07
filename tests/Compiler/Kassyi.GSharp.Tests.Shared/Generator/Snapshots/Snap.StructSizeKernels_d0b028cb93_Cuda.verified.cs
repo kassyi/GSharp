@@ -81,7 +81,9 @@ namespace Kassyi.GSharp.Tests.Shared.Core
 {
 public partial class StructSizeKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp
+{
+internal static class Sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -103,12 +105,13 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1257542093u, "StructSizeKe
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1355529498u, "StructSizeKernels.cs", 75, 9, "ReadPaddedByValueKernel", "G#: a null array is read"),
 };
 }
-internal static partial class __gsharp_functions
+internal static partial class Functions
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ReadSecondPaddedKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__StructSizeKernels__ReadSecondPaddedKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ReadSecondOddKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__StructSizeKernels__ReadSecondOddKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ReadSecondPackedKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__StructSizeKernels__ReadSecondPackedKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ReadPaddedByValueKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__StructSizeKernels__ReadPaddedByValueKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -173,7 +176,7 @@ __gsharp_array_at(__gsharp_id_1_o, 1, 945110105u)=(int)((unsigned char*)(__gshar
 ";
 private static bool __gsharp_layout_checked_ReadSecondPaddedKernel;
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerReadSecondPaddedKernel() => global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_functions.__gsharp_hfunc_ReadSecondPaddedKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerReadSecondPaddedKernel() => global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Functions.__gsharp_hfunc_ReadSecondPaddedKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -199,7 +202,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_functions.__gsharp_hfunc_ReadSecondPaddedKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Functions.__gsharp_hfunc_ReadSecondPaddedKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructSizeKernels.ReadSecondPaddedKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -299,7 +302,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StructSizeKernels.ReadSecondPaddedKernel", "LaunchReadSecondPaddedKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadSecondPaddedKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_functions.__gsharp_hfunc_ReadSecondPaddedKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Functions.__gsharp_hfunc_ReadSecondPaddedKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructSizeKernels.ReadSecondPaddedKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -358,7 +361,7 @@ __gsharp_array_at(__gsharp_id_1_o, 1, 1860495025u)=(int)((unsigned char*)(__gsha
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerReadSecondOddKernel() => global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_functions.__gsharp_hfunc_ReadSecondOddKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerReadSecondOddKernel() => global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Functions.__gsharp_hfunc_ReadSecondOddKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -375,7 +378,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_functions.__gsharp_hfunc_ReadSecondOddKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Functions.__gsharp_hfunc_ReadSecondOddKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructSizeKernels.ReadSecondOddKernel");
 byte[]? __gsharp_shadow_0 = null;
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
@@ -490,7 +493,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StructSizeKernels.ReadSecondOddKernel", "LaunchReadSecondOddKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadSecondOddKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_functions.__gsharp_hfunc_ReadSecondOddKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Functions.__gsharp_hfunc_ReadSecondOddKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructSizeKernels.ReadSecondOddKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -554,7 +557,7 @@ __gsharp_array_at(__gsharp_id_1_o, 1, 1257542093u)=(int)((unsigned char*)(__gsha
 ";
 private static bool __gsharp_layout_checked_ReadSecondPackedKernel;
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerReadSecondPackedKernel() => global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_functions.__gsharp_hfunc_ReadSecondPackedKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerReadSecondPackedKernel() => global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Functions.__gsharp_hfunc_ReadSecondPackedKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -581,7 +584,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_functions.__gsharp_hfunc_ReadSecondPackedKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Functions.__gsharp_hfunc_ReadSecondPackedKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructSizeKernels.ReadSecondPackedKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -681,7 +684,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StructSizeKernels.ReadSecondPackedKernel", "LaunchReadSecondPackedKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadSecondPackedKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_functions.__gsharp_hfunc_ReadSecondPackedKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Functions.__gsharp_hfunc_ReadSecondPackedKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructSizeKernels.ReadSecondPackedKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -735,7 +738,7 @@ __gsharp_array_at(__gsharp_id_1_o, 0, 1355529498u)=__gsharp_id_0_value.__gsharp_
 ";
 private static bool __gsharp_layout_checked_ReadPaddedByValueKernel;
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerReadPaddedByValueKernel() => global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_functions.__gsharp_hfunc_ReadPaddedByValueKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerReadPaddedByValueKernel() => global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Functions.__gsharp_hfunc_ReadPaddedByValueKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -761,7 +764,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_functions.__gsharp_hfunc_ReadPaddedByValueKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Functions.__gsharp_hfunc_ReadPaddedByValueKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructSizeKernels.ReadPaddedByValueKernel");
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -827,7 +830,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StructSizeKernels.ReadPaddedByValueKernel", "LaunchReadPaddedByValueKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadPaddedByValueKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_functions.__gsharp_hfunc_ReadPaddedByValueKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Functions.__gsharp_hfunc_ReadPaddedByValueKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.StructSizeKernels.__gsharp.Sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "StructSizeKernels.ReadPaddedByValueKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
