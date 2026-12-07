@@ -22,7 +22,7 @@ public class AsyncDeviceCodeGeneratorTests
     [
         "EmptyBuilderFunction", "StartedFunction", "ValueFunction", "ValueActiveMaskFunction", "ActiveMaskFunction",
         "BarrierFunction", "ValueTaskFunction", "AsyncVoidActiveMaskFunction", "AsyncVoidFunction", "AsyncKernel",
-        "MacroFunction", "PartialSuspendingFunction", "PartialPlainFunction", "GridSyncFunction", "AwaitFunction",
+        "MacroFunction", "PartialSuspendingFunction", "PartialPlainFunction", "PartialMacroFunction", "GridSyncFunction", "AwaitFunction",
         "PragmaSuspendingFunction", "PragmaPlainFunction", "LocalFunctionKernel", "LambdaKernel"
     ];
 
@@ -116,8 +116,8 @@ public class AsyncDeviceCodeGeneratorTests
             .Order()
             .ToList();
 
-        // The 17 places the analyzer reports and the two behind the pragma
-        Assert.Equal(19, failures.Count);
+        // The 18 places the analyzer reports and the two behind the pragma
+        Assert.Equal(20, failures.Count);
     }
 
     // A function that suspends and is async keeps its state machine, with the reason AsyncMethod (not the failure of a
@@ -134,6 +134,13 @@ public class AsyncDeviceCodeGeneratorTests
             Assert.Matches($"// managed\t[^\r\n]*{name}Function\tAsyncMethod", generated);
             Assert.Matches($"// managed\t[^\r\n]*{name}Kernel\tAsyncMethod", generated);
             Assert.Matches($"// native\t[^\r\n]*{name}Kernel\tAsyncMethod", generated);
+        }
+
+        // A kernel that is async itself, or holds an async local function or lambda, is left out the same way on the managed
+        // path (the native text of such a kernel is the #error itself)
+        foreach (var kernel in new[] { "AsyncKernel", "LocalFunctionKernel", "LambdaKernel" })
+        {
+            Assert.Matches($"// managed\t[^\r\n]*{kernel}\tAsyncMethod", generated);
         }
     }
 }

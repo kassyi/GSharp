@@ -228,5 +228,18 @@ namespace Kassyi.GSharp.Tests.TestCases
 
         [GpuKernel]
         public static void PlainKernel(int[] o) { int t = ThreadIndex.X; o[t] = PlainFunction(t); }
+
+        [GpuDeviceFunction]
+        public static partial StartedTask PartialMacroFunction(int t);
+
+        public static async partial StartedTask PartialMacroFunction(int t)
+        {
+            MacroVector a = new MacroVector(1), b = new MacroVector(2);
+            MacroVector c = default;
+            c = a + b;
+        }
+
+        [GpuKernel]
+        public static void PartialMacroKernel(int[] o) { int t = ThreadIndex.X; o[t] = PartialMacroFunction(t).Started; }
     }
 }

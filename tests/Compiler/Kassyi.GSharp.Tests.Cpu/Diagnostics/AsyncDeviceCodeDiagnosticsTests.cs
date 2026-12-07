@@ -34,6 +34,7 @@ public class AsyncDeviceCodeDiagnosticsTests
         (Analyzer, 188, 50, 188, 70),
         (Analyzer, 195, 39, 195, 55),
         (Analyzer, 201, 42, 201, 55),
+        (Analyzer, 235, 49, 235, 69),
     ];
 
     private static void AssertValidCSharp()
