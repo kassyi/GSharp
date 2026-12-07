@@ -246,38 +246,16 @@ internal sealed partial class ManagedExecutionRewriter
     {
         if (visited is not (InvocationExpressionSyntax or BaseObjectCreationExpressionSyntax) ||
             semanticModel.GetSymbol(node) is not IMethodSymbol method ||
-            !ManagedCallForms.AddsCallerInfo(method))
+            ManagedCallForms.CreateCallerInfoArguments(method, node, semanticModel) is not { Count: > 0 } added)
         {
             return visited;
         }
 
-        var list = visited switch
+        return visited switch
         {
-            InvocationExpressionSyntax call => call.ArgumentList,
-            BaseObjectCreationExpressionSyntax creation => creation.ArgumentList,
-            _ => null
-        };
-        var added = false;
-        foreach (var parameter in method.Parameters)
-        {
-            if (CallerInfoArgument.GetValue(parameter, node, semanticModel) is not { } value)
-            {
-                continue;
-            }
-
-            // <parameter name>: <value>
-            list = (list ?? SyntaxFactory.ArgumentList()).AddArguments(SyntaxFactory.Argument(
-                SyntaxFactory.NameColon(parameter.Name.ToCSharpIdentifier()),
-                default,
-                CallerInfoArgument.CreateLiteral(value)
-            ));
-            added = true;
-        }
-
-        return (added, visited, list) switch
-        {
-            (true, InvocationExpressionSyntax call, { } arguments) => call.WithArgumentList(arguments),
-            (true, BaseObjectCreationExpressionSyntax creation, { } arguments) => creation.WithArgumentList(arguments),
+            InvocationExpressionSyntax call => call.AddArgumentListArguments([.. added]),
+            BaseObjectCreationExpressionSyntax creation => creation.WithArgumentList(
+                (creation.ArgumentList ?? SyntaxFactory.ArgumentList()).AddArguments([.. added])),
             _ => visited
         };
     }

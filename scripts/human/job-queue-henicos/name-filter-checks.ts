@@ -3,11 +3,14 @@
 
 import type { AssertModule, ClientContext, ShareMode } from "../job-queue/plugin-api.ts";
 import * as path from "node:path";
+import { CommandShell } from "../job-queue/shell.ts";
+import { JobVariable, MarkVariable, OuterMarksVariable } from "../job-queue/constants.ts";
 import {
   assembliesOf,
   listCommandOf,
   listVerdict,
   nameFilterShare,
+  runListJob,
   type AssemblyFiles,
   type ListResult,
   type ListRun,
@@ -403,6 +406,64 @@ export async function checkNameFilter(assert: AssertModule): Promise<void> {
     1,
     "the same assembly of two lines counts once",
   );
+
+  // The real runner runs the command itself: a queued job carries GSHARP_JOB_QUEUE_JOB, so a command that finds it
+  // absent was not run through `job-queue.js run`. The markers of a job in the environment passed in are removed, and
+  // the language is English although the environment says French.
+  const shell = CommandShell.resolve("").name;
+  const insideJob: NodeJS.ProcessEnv = {
+    ...process.env,
+    DOTNET_CLI_UI_LANGUAGE: "fr",
+    [MarkVariable]: "47117:j1",
+    [OuterMarksVariable]: "47117:j2,47117:j3",
+  };
+  delete insideJob[JobVariable];
+  const direct = await runListJob(
+    "node -p \"[process.env.GSHARP_JOB_QUEUE_JOB,process.env.GSHARP_JOB_QUEUE_MARK,process.env.GSHARP_JOB_QUEUE_OUTER_MARKS,process.env.DOTNET_CLI_UI_LANGUAGE].join('|')\"",
+    { ...contextWith(insideJob), shell },
+  );
+  assert.deepStrictEqual(
+    [direct.ended, direct.exitCode, direct.output.trim()],
+    ["exit", 0, "|||en"],
+    "the list runs in the client (no job), without the job markers, in English",
+  );
+
+  // A process that the command started keeps the output open after the command has exited: the answer must not wait
+  // for the output to close
+  const holder =
+    "require('child_process').spawn(process.execPath,['-e','setTimeout(()=>{},15000)']," +
+    "{detached:true,stdio:['ignore','inherit','ignore']}).unref()";
+  const started = Date.now();
+  const holding = await runListJob(`node -e "${holder}"`, { ...contextWith(insideJob), shell });
+  assert.deepStrictEqual([holding.ended, holding.exitCode], ["exit", 0], "a list whose child holds the output");
+  assert.ok(Date.now() - started < 10_000, `answered in ${Date.now() - started} ms, not when the output closed`);
+
+  // Windows without PowerShell 7: a PATH that holds only Windows PowerShell makes pwsh fail to start, and the list runs
+  // in powershell instead, as CommandShell.run does
+  if (process.platform === "win32") {
+    const windowsPowerShell = path.join(
+      process.env.SystemRoot ?? "C:\\Windows",
+      "System32",
+      "WindowsPowerShell",
+      "v1.0",
+    );
+    const onlyWindowsPowerShell: NodeJS.ProcessEnv = { ...insideJob };
+    for (const key of Object.keys(onlyWindowsPowerShell)) {
+      if (key.toLowerCase() === "path") {
+        delete onlyWindowsPowerShell[key];
+      }
+    }
+    onlyWindowsPowerShell.PATH = windowsPowerShell;
+    const fallback = await runListJob("Write-Output fallback", {
+      ...contextWith(onlyWindowsPowerShell),
+      shell: "pwsh",
+    });
+    assert.deepStrictEqual(
+      [fallback.ended, fallback.exitCode, fallback.output.trim()],
+      ["exit", 0, "fallback"],
+      "without pwsh the list runs in Windows PowerShell",
+    );
+  }
 }
 
 /** The assemblies of the project tests/X that the fake files hold, for two target frameworks. */

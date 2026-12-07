@@ -256,7 +256,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
     private static string FormatName(ISymbol symbol) => symbol switch
     {
         IMethodSymbol { MethodKind: MethodKind.Constructor } constructor => constructor.ContainingType.Name,
-        IMethodSymbol method when method.ContainingType != null => method.ContainingType.Name + "." + method.Name,
+        IMethodSymbol method when method.ContainingType != null => ExtensionBlocks.GetHostTypeName(method) + "." + method.Name,
         _ => symbol.Name
     };
 

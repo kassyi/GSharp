@@ -184,6 +184,12 @@ internal static class CSharpTypeNameWriter
     // With keywords, primitives use their keyword, Nullable<T> becomes T? and a nullable reference type keeps its ?
     private static void AppendTypeName(in SourceWriter writer, ITypeSymbol type, bool useKeywords)
     {
+        // An extension block has no name that C# source can write: its members are members of the class around it
+        if (type is INamedTypeSymbol { TypeKind: TypeKind.Extension } block)
+        {
+            type = ExtensionBlocks.GetHostType(block);
+        }
+
         switch (type)
         {
             case IArrayTypeSymbol arrayType:
