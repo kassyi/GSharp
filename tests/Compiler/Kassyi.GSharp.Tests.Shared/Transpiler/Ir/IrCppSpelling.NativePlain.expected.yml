@@ -14,8 +14,8 @@
 #   its counts can only fail on the spelling of the type. The real checks of null are the NullSpelling
 #   difference in IrCppRouteDifferences.NativePlain.expected.yml and the native run of IrNullSpellingTests.
 keys:
-  - {key: "NativePlain:IrConstant/Literal", compared: 17944, matched: 17944, legacyFailed: 0, unobservable: 216}
+  - {key: "NativePlain:IrConstant/Literal", compared: 17978, matched: 17978, legacyFailed: 0, unobservable: 216}
   - {key: "NativePlain:IrConstant/Null", compared: 18, matched: 18, legacyFailed: 0, unobservable: 7}
   - {key: "NativePlain:IrConstant/Value", compared: 628, matched: 628, legacyFailed: 0, unobservable: 63}
-  - {key: "NativePlain:IrVariableReference/Local", compared: 19377, matched: 19377, legacyFailed: 0, unobservable: 528}
-  - {key: "NativePlain:IrVariableReference/Parameter", compared: 15463, matched: 15463, legacyFailed: 0, unobservable: 476}
+  - {key: "NativePlain:IrVariableReference/Local", compared: 19400, matched: 19400, legacyFailed: 0, unobservable: 528}
+  - {key: "NativePlain:IrVariableReference/Parameter", compared: 15487, matched: 15487, legacyFailed: 0, unobservable: 476}
