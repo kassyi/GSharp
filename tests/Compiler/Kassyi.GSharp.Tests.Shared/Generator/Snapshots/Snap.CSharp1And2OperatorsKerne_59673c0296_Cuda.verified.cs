@@ -286,6 +286,30 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
 public partial class BitwiseOpsKernels
 {
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static long __gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOps(int t, int[] a)
+{
+int x = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[2], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOps) + t;
+long r = (x & t) | (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[4], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOps + 1) ^ ~t);
+uint u = (uint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[3], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOps + 2) + (uint)t;
+r += u & 0xF0F0F0F0u | ~u;
+long l = (long)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[4], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOps + 3) * 3 + t;
+r += l ^ ~l & 0x7FFFFFFFFFFFFFFFL;
+ulong ul = ulong.MaxValue - (ulong)t;
+r += (long)(ul ^ 0xFFFFUL);
+byte b = (byte)(t * 9);
+r += (b & (byte)0xF0) + (b | (byte)0x0F) + (~b);
+return r;
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOps = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp1And2OperatorsKernels.cs", 260, 21, "BitwiseOps", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp1And2OperatorsKernels.cs", 262, 33, "BitwiseOps", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp1And2OperatorsKernels.cs", 263, 28, "BitwiseOps", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp1And2OperatorsKernels.cs", 265, 28, "BitwiseOps", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOps = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOps);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __gsharp_frame_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOpsAfterBarrier {
 internal int __gsharp_state;
 internal uint __gsharp_warp_path;
@@ -308,7 +332,7 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-__gsharp_ctx.x = __gsharp_ctx.a[2] + __gsharp_ctx.t;
+__gsharp_ctx.x = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.a[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOpsAfterBarrier) + __gsharp_ctx.t;
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __gsharp_ctx.__gsharp_state = 1;
 return false;
@@ -316,10 +340,10 @@ return false;
 
 case 1:
 {
-long r = (__gsharp_ctx.x & __gsharp_ctx.t) | (__gsharp_ctx.a[4] ^ ~__gsharp_ctx.t);
-uint u = (uint)__gsharp_ctx.a[3] + (uint)__gsharp_ctx.t;
+long r = (__gsharp_ctx.x & __gsharp_ctx.t) | (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.a[4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOpsAfterBarrier + 1) ^ ~__gsharp_ctx.t);
+uint u = (uint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.a[3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOpsAfterBarrier + 2) + (uint)__gsharp_ctx.t;
 r += u & 0xF0F0F0F0u | ~u;
-long l = (long)__gsharp_ctx.a[4] * 3 + __gsharp_ctx.t;
+long l = (long)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.a[4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOpsAfterBarrier + 3) * 3 + __gsharp_ctx.t;
 r += l ^ ~l & 0x7FFFFFFFFFFFFFFFL;
 ulong ul = ulong.MaxValue - (ulong)__gsharp_ctx.t;
 r += (long)(ul ^ 0xFFFFUL);
@@ -335,16 +359,24 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOpsAfterBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp1And2OperatorsKernels.cs", 295, 21, "BitwiseOpsAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp1And2OperatorsKernels.cs", 297, 33, "BitwiseOpsAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp1And2OperatorsKernels.cs", 298, 28, "BitwiseOpsAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp1And2OperatorsKernels.cs", 300, 28, "BitwiseOpsAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOpsAfterBarrier = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOpsAfterBarrier);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static long __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOpsAfterBarrier(int t, int[] a)
 {
-int x = a[2] + t;
+int x = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[2], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOpsAfterBarrier) + t;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
-long r = (x & t) | (a[4] ^ ~t);
-uint u = (uint)a[3] + (uint)t;
+long r = (x & t) | (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[4], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOpsAfterBarrier + 1) ^ ~t);
+uint u = (uint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[3], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOpsAfterBarrier + 2) + (uint)t;
 r += u & 0xF0F0F0F0u | ~u;
-long l = (long)a[4] * 3 + t;
+long l = (long)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[4], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOpsAfterBarrier + 3) * 3 + t;
 r += l ^ ~l & 0x7FFFFFFFFFFFFFFFL;
 ulong ul = ulong.MaxValue - (ulong)t;
 r += (long)(ul ^ 0xFFFFUL);
@@ -352,6 +384,14 @@ byte b = (byte)(t * 9);
 r += (b & (byte)0xF0) + (b | (byte)0x0F) + (~b);
 return r;
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOpsAfterBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp1And2OperatorsKernels.cs", 295, 21, "BitwiseOpsAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp1And2OperatorsKernels.cs", 297, 33, "BitwiseOpsAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp1And2OperatorsKernels.cs", 298, 28, "BitwiseOpsAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp1And2OperatorsKernels.cs", 300, 28, "BitwiseOpsAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOpsAfterBarrier = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOpsAfterBarrier);
 
 }
 }
@@ -2517,6 +2557,25 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
 public partial class UnaryOpsKernels
 {
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnaryOpsKernels__UnaryOps(int t, int[] a)
+{
+int m = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[3], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnaryOpsKernels__UnaryOps);
+int r = -t + +t - ~t + (t == 0 ? 0 : 1);
+r += -m;
+r += ~m;
+bool b = !(t > 3);
+r += b ? 1000 : 2000;
+uint u = (uint)t;
+r += (int)-(long)u;
+return r;
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnaryOpsKernels__UnaryOps = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp1And2OperatorsKernels.cs", 153, 21, "UnaryOps", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnaryOpsKernels__UnaryOps = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnaryOpsKernels__UnaryOps);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __gsharp_frame_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnaryOpsKernels__UnaryOpsAfterBarrier {
 internal int __gsharp_state;
 internal uint __gsharp_warp_path;
@@ -2539,7 +2598,7 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-__gsharp_ctx.m = __gsharp_ctx.a[3];
+__gsharp_ctx.m = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.a[3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnaryOpsKernels__UnaryOpsAfterBarrier);
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __gsharp_ctx.__gsharp_state = 1;
 return false;
@@ -2564,11 +2623,16 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnaryOpsKernels__UnaryOpsAfterBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp1And2OperatorsKernels.cs", 184, 21, "UnaryOpsAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnaryOpsKernels__UnaryOpsAfterBarrier = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnaryOpsKernels__UnaryOpsAfterBarrier);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnaryOpsKernels__UnaryOpsAfterBarrier(int t, int[] a)
 {
-int m = a[3];
+int m = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[3], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnaryOpsKernels__UnaryOpsAfterBarrier);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
 int r = -t + +t - ~t + (t == 0 ? 0 : 1);
 r += -m;
@@ -2579,6 +2643,11 @@ uint u = (uint)t;
 r += (int)-(long)u;
 return r;
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnaryOpsKernels__UnaryOpsAfterBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp1And2OperatorsKernels.cs", 184, 21, "UnaryOpsAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnaryOpsKernels__UnaryOpsAfterBarrier = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnaryOpsKernels__UnaryOpsAfterBarrier);
 
 }
 }

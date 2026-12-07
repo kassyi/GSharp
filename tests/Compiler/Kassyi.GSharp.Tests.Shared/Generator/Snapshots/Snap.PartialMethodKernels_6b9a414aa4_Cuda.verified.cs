@@ -118,7 +118,7 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-__gsharp_ctx.shared[__gsharp_ctx.i] = __gsharp_ctx.i + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.shared[__gsharp_ctx.i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__PartialMethodKernels__AddAfterBarrier) = __gsharp_ctx.i + 1;
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __gsharp_ctx.__gsharp_state = 1;
 return false;
@@ -127,7 +127,7 @@ return false;
 case 1:
 {
 {
-__gsharp_result = __gsharp_ctx.shared[(__gsharp_ctx.i + 1) % __gsharp_ctx.shared.Length];
+__gsharp_result = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.shared[(__gsharp_ctx.i + 1) % __gsharp_ctx.shared.Length], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__PartialMethodKernels__AddAfterBarrier + 1);
 __gsharp_ctx.__gsharp_state = 0;
 return true;
 }
@@ -136,14 +136,39 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__PartialMethodKernels__AddAfterBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("PartialMethodKernels.cs", 36, 9, "AddAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("PartialMethodKernels.cs", 38, 16, "AddAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__PartialMethodKernels__AddAfterBarrier = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__PartialMethodKernels__AddAfterBarrier);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__PartialMethodKernels__Bump(int[] data, int i)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref data[i], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__PartialMethodKernels__Bump) += 100;
+return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[i], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__PartialMethodKernels__Bump + 1);
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__PartialMethodKernels__Bump = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("PartialMethodKernels.cs", 57, 9, "Bump", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("PartialMethodKernels.cs", 58, 16, "Bump", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__PartialMethodKernels__Bump = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__PartialMethodKernels__Bump);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__PartialMethodKernels__AddAfterBarrier(int[] shared, int i)
 {
-shared[i] = i + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref shared[i], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__PartialMethodKernels__AddAfterBarrier) = i + 1;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
-return shared[(i + 1) % shared.Length];
+return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in shared[(i + 1) % shared.Length], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__PartialMethodKernels__AddAfterBarrier + 1);
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Syntax__PartialMethodKernels__AddAfterBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("PartialMethodKernels.cs", 36, 9, "AddAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("PartialMethodKernels.cs", 38, 16, "AddAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__PartialMethodKernels__AddAfterBarrier = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Syntax__PartialMethodKernels__AddAfterBarrier);
 
 }
 }

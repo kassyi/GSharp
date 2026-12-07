@@ -2193,6 +2193,21 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
 public partial class ThrowNotTakenKernels
 {
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ThrowNotTakenKernels__ThrowNotTaken(int t, int[] a)
+{
+int r = t;
+if (t > 1000)
+throw new global::System.InvalidOperationException("never");
+r += global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[2], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ThrowNotTakenKernels__ThrowNotTaken);
+return r;
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ThrowNotTakenKernels__ThrowNotTaken = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp1And2ControlFlowKernels.cs", 74, 18, "ThrowNotTaken", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ThrowNotTakenKernels__ThrowNotTaken = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ThrowNotTakenKernels__ThrowNotTaken);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __gsharp_frame_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ThrowNotTakenKernels__ThrowNotTakenAfterBarrier {
 internal int __gsharp_state;
 internal uint __gsharp_warp_path;
@@ -2225,7 +2240,7 @@ case 1:
 {
 if (__gsharp_ctx.t > 1000)
 throw new global::System.InvalidOperationException("never");
-__gsharp_ctx.r += __gsharp_ctx.a[2];
+__gsharp_ctx.r += global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.a[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ThrowNotTakenKernels__ThrowNotTakenAfterBarrier);
 {
 __gsharp_result = __gsharp_ctx.r;
 __gsharp_ctx.__gsharp_state = 0;
@@ -2236,6 +2251,11 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ThrowNotTakenKernels__ThrowNotTakenAfterBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp1And2ControlFlowKernels.cs", 95, 18, "ThrowNotTakenAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ThrowNotTakenKernels__ThrowNotTakenAfterBarrier = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ThrowNotTakenKernels__ThrowNotTakenAfterBarrier);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ThrowNotTakenKernels__ThrowNotTakenAfterBarrier(int t, int[] a)
@@ -2244,9 +2264,14 @@ int r = t;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
 if (t > 1000)
 throw new global::System.InvalidOperationException("never");
-r += a[2];
+r += global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[2], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ThrowNotTakenKernels__ThrowNotTakenAfterBarrier);
 return r;
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ThrowNotTakenKernels__ThrowNotTakenAfterBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp1And2ControlFlowKernels.cs", 95, 18, "ThrowNotTakenAfterBarrier", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ThrowNotTakenKernels__ThrowNotTakenAfterBarrier = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ThrowNotTakenKernels__ThrowNotTakenAfterBarrier);
 
 }
 }

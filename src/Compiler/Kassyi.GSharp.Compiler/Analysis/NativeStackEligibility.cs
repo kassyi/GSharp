@@ -258,7 +258,7 @@ internal static class NativeStackEligibility
     private static bool HasSuspendingCycle(
         IMethodSymbol method,
         Compilation compilation,
-        CycleStep? caller,
+        CallPathStep? caller,
         HashSet<IMethodSymbol> visiting,
         HashSet<IMethodSymbol> acyclic)
     {
@@ -267,7 +267,7 @@ internal static class NativeStackEligibility
             return false;
         }
 
-        if (StopsPolymorphicRecursion(method, caller, compilation) || !visiting.Add(method))
+        if (CallPathStep.StopsPolymorphicRecursion(method, caller, compilation) || !visiting.Add(method))
         {
             return true;
         }
@@ -278,7 +278,7 @@ internal static class NativeStackEligibility
                     GenericExpansion.GetCanonicalDefinition(method), compilation, out var declaration) &&
                 declaration.GetBodyNode() is { } body)
             {
-                var nextCaller = new CycleStep(method, caller);
+                var nextCaller = new CallPathStep(method, caller);
                 foreach (var site in DirectCallees.Of([body], TypeArgumentMap.Of(method), compilation))
                 {
                     if (IsSuspendingDeviceFunctionSite(site, compilation) &&
@@ -296,39 +296,6 @@ internal static class NativeStackEligibility
         {
             visiting.Remove(method);
         }
-    }
-
-    private sealed class CycleStep(IMethodSymbol function, CycleStep? caller)
-    {
-        public IMethodSymbol Function { get; } = function;
-
-        public CycleStep? Caller { get; } = caller;
-    }
-
-    private static bool StopsPolymorphicRecursion(IMethodSymbol function, CycleStep? caller, Compilation compilation)
-    {
-        if (caller is null)
-        {
-            return false;
-        }
-
-        var definition = GenericExpansion.GetCanonicalDefinition(function);
-        if (!GenericExpansion.GetExpandingCallees(GenericExpansion.GetCanonicalDefinition(caller.Function), compilation)
-                .AsStackEnumerable()
-                .Any(definition, static (callee, own) => callee.IsEqualTo(own)))
-        {
-            return false;
-        }
-
-        for (var enclosing = caller; enclosing != null; enclosing = enclosing.Caller)
-        {
-            if (GenericExpansion.GetCanonicalDefinition(enclosing.Function).IsEqualTo(definition))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     // The facts of the body of method, read once per compilation; a declaration without a symbol is read every time

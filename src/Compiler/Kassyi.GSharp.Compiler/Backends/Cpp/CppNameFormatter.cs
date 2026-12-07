@@ -58,4 +58,11 @@ internal static class CppNameFormatter
         writer.Append(symbol.Name);
         return ref writer;
     }
+
+    /// <summary>
+    /// Whether <paramref name="c"/> can appear in a C++ identifier that G# writes: an ASCII letter, a digit or
+    /// <c>_</c>. Used to find a name in generated text as a whole word.
+    /// </summary>
+    public static bool IsIdentifierChar(char c) =>
+        c is '_' or (>= '0' and <= '9') or (>= 'a' and <= 'z') or (>= 'A' and <= 'Z');
 }

@@ -42,7 +42,7 @@ internal static class IrCategories
     public static IrCategory ForReceiver(IOperation receiver, IMethodSymbol? accessor)
     {
         if (receiver.Type is not { IsValueType: true } type ||
-            IsSpanType(type) ||
+            type.IsSpanOrReadOnlySpan() ||
             !receiver.IsVariable())
         {
             return ForRead(receiver.Type);
@@ -50,14 +50,6 @@ internal static class IrCategories
 
         return accessor is { IsReadOnly: true } ? IrCategory.ReadOnlyLocation : IrCategory.Location;
     }
-
-    private static bool IsSpanType(ITypeSymbol type) =>
-        type is INamedTypeSymbol
-        {
-            IsGenericType: true,
-            Name: TypeConstants.SpanType or TypeConstants.ReadOnlySpanType
-        } named &&
-        named.ContainingNamespace.IsSystemNamespace();
 
     /// <summary>
     /// The receiver of a field: the value of a reference type; for a struct variable the category of the field itself

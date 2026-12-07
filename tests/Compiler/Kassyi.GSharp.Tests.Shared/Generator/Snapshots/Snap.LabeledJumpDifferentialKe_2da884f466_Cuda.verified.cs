@@ -136,7 +136,7 @@ return false;
 
 case 1:
 {
-__gsharp_ctx.r[__gsharp_ctx.tid] += __gsharp_ctx.step;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref __gsharp_ctx.r[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LabeledJumpDifferentialKernels__SuspendingStep) += __gsharp_ctx.step;
 {
 __gsharp_ctx.__gsharp_state = 0;
 return true;
@@ -146,13 +146,23 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__LabeledJumpDifferentialKernels__SuspendingStep = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LabeledJumpDifferentialKernels.cs", 702, 9, "SuspendingStep", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__LabeledJumpDifferentialKernels__SuspendingStep = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__LabeledJumpDifferentialKernels__SuspendingStep);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__LabeledJumpDifferentialKernels__SuspendingStep(int[] r, int tid, int step)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
-r[tid] += step;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref r[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__LabeledJumpDifferentialKernels__SuspendingStep) += step;
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__LabeledJumpDifferentialKernels__SuspendingStep = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LabeledJumpDifferentialKernels.cs", 702, 9, "SuspendingStep", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__LabeledJumpDifferentialKernels__SuspendingStep = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__LabeledJumpDifferentialKernels__SuspendingStep);
 
 }
 }

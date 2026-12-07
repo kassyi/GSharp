@@ -56,18 +56,8 @@ internal static class DeviceFunctionBodies
     private static bool IsFunctionWithBody(IMethodSymbol method, SyntaxNode syntax) =>
         (syntax is LocalFunctionStatementSyntax && method.MethodKind == MethodKind.LocalFunction) ||
         (syntax is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or ArrowExpressionClauseSyntax &&
-         (HasDeviceFunctionAttribute(method) ||
+         (SuspensionAnalysis.HasDeviceFunctionAttribute(method) ||
           (method.ContainingType is { } type && EmittedUserTypes.IsEmittedUserType(type))));
-
-    private static bool HasDeviceFunctionAttribute(IMethodSymbol method)
-    {
-        var original = (method.ReducedFrom ?? method).OriginalDefinition;
-        return original.HasAttribute(KnownAttributes.GpuDeviceFunction) ||
-               (original.PartialImplementationPart is { } implementation &&
-                implementation.HasAttribute(KnownAttributes.GpuDeviceFunction)) ||
-               (original.PartialDefinitionPart is { } definition &&
-                definition.HasAttribute(KnownAttributes.GpuDeviceFunction));
-    }
 
     internal static void AddStructInstanceInitializers(INamedTypeSymbol type, Compilation compilation,
         ImmutableArray<SyntaxNode>.Builder builder)

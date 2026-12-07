@@ -194,16 +194,16 @@ int* block = (int*)global::Kassyi.GSharp.Core.Gpu.Unsafe.Malloc(16);
 #pragma warning restore GSH0029
 for (int i = 0; i < 4; i++)
 {
-block[i] = tid * 10 + i;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref block[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__UnsafeMallocKernels__MallocRoundTripKernel) = tid * 10 + i;
 }
 
 int sum = 0;
 for (int i = 0; i < 4; i++)
 {
-sum += block[i];
+sum += global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in block[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__UnsafeMallocKernels__MallocRoundTripKernel + 1);
 }
 
-output[tid] = sum;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__UnsafeMallocKernels__MallocRoundTripKernel + 2) = sum;
 global::Kassyi.GSharp.Core.Gpu.Unsafe.Free(block);
 __gsharp_ctx->__gsharp_state = -1;
 return;
@@ -212,6 +212,13 @@ return;
 }
 }
 #pragma warning restore CS8500
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__UnsafeMallocKernels__MallocRoundTripKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("UnsafeMallocKernels.cs", 17, 13, "MallocRoundTripKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("UnsafeMallocKernels.cs", 23, 20, "MallocRoundTripKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("UnsafeMallocKernels.cs", 26, 9, "MallocRoundTripKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__UnsafeMallocKernels__MallocRoundTripKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__UnsafeMallocKernels__MallocRoundTripKernel);
 #pragma warning restore GSH0029
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
