@@ -1537,8 +1537,10 @@ public class ActiveMaskIterationPlanTests
             string kernelBody,
             int firstCounter = 0,
             string methodSignature = "public static void TestKernel(uint[] result, int n)",
-            bool isDeviceFunction = false)
+            bool isDeviceFunction = false,
+            bool isExpressionBody = false)
     {
+        var methodBody = isExpressionBody ? $"=> {kernelBody};" : $"{{ {kernelBody} }}";
         var source = $$"""
             using Kassyi.GSharp.Core;
 
@@ -1548,9 +1550,7 @@ public class ActiveMaskIterationPlanTests
             {
                 {{(isDeviceFunction ? "[GpuDeviceFunction]" : "[GpuKernel]")}}
                 {{methodSignature}}
-                {
-                    {{kernelBody}}
-                }
+                {{methodBody}}
             }
             """;
 
@@ -1665,6 +1665,100 @@ public class ActiveMaskIterationPlanTests
 
         var keyedLoop = Assert.Single(plan.KeyedLoops);
         Assert.Equal(IterationKeyKind.Counter, keyedLoop.Kind);
+        Assert.True(plan.TryGetKeys(Assert.Single(calls), out _));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void PlanNested_BoundWrittenInTheLambdaItself_KeysTheLoop()
+    {
+        var (plan, calls, _) = PlanNested(
+            """
+            int t = ThreadIndex.X;
+            int n = 4;
+            System.Action run = () =>
+            {
+                for (int i = 0; i < n; i++)
+                {
+                    result[t + 32 * i] = Warp.ActiveMask();
+                }
+
+                n = (t & 3) + 1;
+            };
+
+            run();
+            run();
+            """);
+
+        Assert.Equal(IterationKeyKind.Counter, Assert.Single(plan.KeyedLoops).Kind);
+        Assert.True(plan.TryGetKeys(Assert.Single(calls), out _));
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("bound.Item1 = (t & 3) + 1;")]
+    [InlineData("bound.Item1++;")]
+    [InlineData("Set(ref bound.Item1);")]
+    public void PlanNested_FieldOfAStructLocalWrittenAfterTheLambda_KeysTheLoop(string write)
+    {
+        var (plan, calls, _) = PlanNested(
+            "int t = ThreadIndex.X; (int, int) bound = (4, 0); System.Action run = () => " +
+            "{ for (int i = 0; i < bound.Item1; i++) { result[t + 32 * i] = Warp.ActiveMask(); } }; " + write + " run(); " +
+            "static void Set(ref int x) { x = 1; }");
+
+        Assert.Single(plan.KeyedLoops);
+        Assert.True(plan.TryGetKeys(Assert.Single(calls), out _));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void PlanNested_BoundWrittenThroughARefLocalAfterTheLambda_KeysTheLoop()
+    {
+        var (plan, calls, _) = PlanNested(
+            """
+            int t = ThreadIndex.X;
+            int n = 4;
+            ref int alias = ref n;
+            System.Action run = () =>
+            {
+                for (int i = 0; i < n; i++)
+                {
+                    result[t + 32 * i] = Warp.ActiveMask();
+                }
+            };
+
+            alias = (t & 3) + 1;
+            run();
+            """);
+
+        Assert.Single(plan.KeyedLoops);
+        Assert.True(plan.TryGetKeys(Assert.Single(calls), out _));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void PlanNested_LambdaOfAnExpressionBodiedMethod_PlansItsLoops()
+    {
+        var (plan, calls, scope) = PlanNested(
+            """
+            ((System.Action)(() =>
+            {
+                int t = ThreadIndex.X;
+                for (int i = 0; i < 4; i++)
+                {
+                    result[t + 32 * i] = Warp.ActiveMask();
+                    if (i == (t & 3))
+                    {
+                        break;
+                    }
+                }
+            }))()
+            """,
+            methodSignature: "public static void TestKernel(uint[] result)",
+            isExpressionBody: true);
+
+        Assert.Null(scope.Declaration.Body);
+        Assert.Single(plan.KeyedLoops);
         Assert.True(plan.TryGetKeys(Assert.Single(calls), out _));
     }
 

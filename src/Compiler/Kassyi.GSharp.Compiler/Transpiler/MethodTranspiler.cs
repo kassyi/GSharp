@@ -594,7 +594,7 @@ public static class MethodTranspiler
                 {
                     irBody.WriteBody(ref context);
                 }
-                else if (plan.Declaration.Body != null)
+                else if (plan.Declaration.Body != null || plan.Declaration.ExpressionBody != null)
                 {
                     var previousIterations = context.Emitter.ActiveMaskIterations;
                     var previousScope = context.Emitter.ActiveMaskScope;
@@ -602,26 +602,41 @@ public static class MethodTranspiler
                     var previousNestedPlans = context.Emitter.NestedIterationPlans;
                     try
                     {
+                        // A method of a single expression has no loop of its own; its lambdas are nested bodies that plan
+                        // their loops in the scope. Nothing of another method stays set when this one is not planned
+                        context.Emitter.ActiveMaskScope = null;
+                        context.Emitter.NextIterationCounter = 0;
+                        context.Emitter.NestedIterationPlans = null;
                         if (context.Emitter.Dialect.IsCuda && plan.Symbol != null)
                         {
                             var scope = new ActiveMaskPlanScope(
                                 plan.Declaration,
                                 isDeviceFunction: plan.Kind != MethodEmissionKind.Kernel);
-                            var iterationPlan = ActiveMaskIterationPlanner.Plan(
-                                plan.Declaration.Body,
-                                scope,
-                                context.Query.SemanticModel,
-                                context.Emitter.Dialect,
-                                firstCounter: 0,
-                                isNested: false);
-                            context.Emitter.ActiveMaskIterations = iterationPlan;
                             context.Emitter.ActiveMaskScope = scope;
-                            context.Emitter.NextIterationCounter = iterationPlan.FirstCounter + iterationPlan.CounterCount;
-                            context.Emitter.NestedIterationPlans = null;
-                            ActiveMaskIterationEmitter.EmitDeclarations(iterationPlan, ref context);
+                            if (plan.Declaration.Body is { } methodBody)
+                            {
+                                var iterationPlan = ActiveMaskIterationPlanner.Plan(
+                                    methodBody,
+                                    scope,
+                                    context.Query.SemanticModel,
+                                    context.Emitter.Dialect,
+                                    firstCounter: 0,
+                                    isNested: false);
+                                context.Emitter.ActiveMaskIterations = iterationPlan;
+                                context.Emitter.NextIterationCounter =
+                                    iterationPlan.FirstCounter + iterationPlan.CounterCount;
+                                ActiveMaskIterationEmitter.EmitDeclarations(iterationPlan, ref context);
+                            }
                         }
 
-                        context.Visitor.Visit(plan.Declaration.Body);
+                        if (plan.Declaration.Body is { } body)
+                        {
+                            context.Visitor.Visit(body);
+                        }
+                        else if (plan.Declaration.ExpressionBody is { } expressionBody)
+                        {
+                            WriteExpressionBody(in plan, expressionBody, ref context);
+                        }
                     }
                     finally
                     {
@@ -630,10 +645,6 @@ public static class MethodTranspiler
                         context.Emitter.NextIterationCounter = previousNextCounter;
                         context.Emitter.NestedIterationPlans = previousNestedPlans;
                     }
-                }
-                else if (plan.Declaration.ExpressionBody != null)
-                {
-                    WriteExpressionBody(in plan, plan.Declaration.ExpressionBody, ref context);
                 }
             }
         }

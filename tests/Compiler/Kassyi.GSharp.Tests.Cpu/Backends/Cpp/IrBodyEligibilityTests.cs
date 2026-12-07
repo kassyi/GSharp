@@ -177,7 +177,8 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
     }
 
     // The iteration plan of a local function body (#2449) is made where the transpiler writes a body; the IR route writes
-    // none, so a device function with a local function that reads Warp.ActiveMask() must stay off it on CUDA
+    // none, so a device function with a local function that reads Warp.ActiveMask() must stay off it on CUDA. The
+    // local function statement is what keeps it off: the builder holds it opaque, whatever the local function reads
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void Eligibility_CudaDeviceFunctionWithMaskReadingLocalFunction_TakesNoIrRoute()
@@ -187,7 +188,8 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
             static entry => entry.Method.Method == "WarpActiveMaskDifferentialKernels.RunGotoLoopInLocalFunction");
 
         Assert.True(entry.InPopulation);
-        Assert.NotEqual(IrBodyIneligibility.None, entry.Reason);
+        Assert.Equal(IrBodyIneligibility.OpaqueNode, entry.Reason);
+        Assert.Contains("LocalFunctionStatement", entry.Detail);
     }
 
     [Fact]

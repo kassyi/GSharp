@@ -19,6 +19,11 @@ internal static class WarpActiveMaskClassicMasks
             .Concat(Lanes(32, static _ => true, 0xFFFFFFFFu))
             .ToArray();
 
+    // A loop without a break whose lane leaves it after (t & 3) + 1 iterations; slots 0..3 per iteration
+    public static uint[] VariantBoundLoop() =>
+        BreakBlockInConstantLoop().Take(128).ToArray();
+
+
     // The GPU result must hold the calling lane and no lane that the classic value lacks, in the slots from
     // classicBoundsFrom to classicBoundsTo (exclusive); the other slots must match classic exactly
     public static void AssertWithinClassicBounds(uint[] output, uint[] classic, Func<int, int> lane,

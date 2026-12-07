@@ -369,10 +369,10 @@ public partial class EmissionShapeTests
         Assert.Equal(2, CountOccurrences(kernel, "++__gsharp_iteration_1;"));
         Assert.Equal(2, CountOccurrences(
             kernel, "(__match_any_sync(__activemask(),__gsharp_iteration_1)&__gsharp_iteration_mask)"));
-        Assert.Contains(
-            "unsigned int __gsharp_seq_8 = __match_any_sync(__activemask(),__gsharp_iteration_0);",
-            kernel,
-            StringComparison.Ordinal);
+        // After the call of the last local function, the kernel's own loop is keyed by counter 0 and reads no hidden mask
+        var afterSecond = kernel[(kernel.IndexOf("_Second(0xFFFFFFFFu);", StringComparison.Ordinal) + 1)..];
+        Assert.Contains("__match_any_sync(__activemask(),__gsharp_iteration_0)", afterSecond, StringComparison.Ordinal);
+        Assert.DoesNotContain("__gsharp_iteration_mask", afterSecond, StringComparison.Ordinal);
         Assert.Equal(1, CountOccurrences(kernel, "++__gsharp_iteration_0;"));
     }
 

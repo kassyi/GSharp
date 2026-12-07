@@ -2,6 +2,11 @@ using Kassyi.GSharp.Core;
 
 namespace Kassyi.GSharp.Tests.Shared.Differential;
 
+public struct ActiveMaskLoopBound
+{
+    public int N;
+}
+
 [SkipSnapshotConsistency("Differential execution kernels; the iteration counters of a nested body are checked by EmissionShapeTests")]
 public static partial class WarpActiveMaskDifferentialKernels
 {
@@ -364,4 +369,105 @@ public static partial class WarpActiveMaskDifferentialKernels
             result[t + 160] = Warp.ActiveMask();
         }
     }
+
+    // A lambda that writes its own captured bound: the first call runs the loop with the same bound on every lane, the
+    // second with a bound per lane, so a lane leaves the loop after (t & 3) + 1 iterations
+    [GpuKernel]
+    public static void VariantBoundWrittenInLambdaCalledTwiceKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        int n = 4;
+        int offset = 0;
+        System.Action run = () =>
+        {
+            for (int i = 0; i < n; i++)
+            {
+                result[t + offset + 32 * i] = Warp.ActiveMask();
+            }
+
+            n = (t & 3) + 1;
+            offset = 128;
+        };
+
+        run();
+        run();
+    }
+
+    // The bound is a field of a struct local that the kernel writes after it creates the lambda
+    [GpuKernel]
+    public static void VariantBoundFieldWrittenAfterLambdaKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        var bound = new ActiveMaskLoopBound { N = 4 };
+        System.Action run = () =>
+        {
+            for (int i = 0; i < bound.N; i++)
+            {
+                result[t + 32 * i] = Warp.ActiveMask();
+            }
+        };
+
+        bound.N = (t & 3) + 1;
+        run();
+    }
+
+    // The bound is written through a ref local of the captured variable
+    [GpuKernel]
+    public static void VariantBoundWrittenThroughRefLocalAfterLambdaKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        int n = 4;
+        ref int alias = ref n;
+        System.Action run = () =>
+        {
+            for (int i = 0; i < n; i++)
+            {
+                result[t + 32 * i] = Warp.ActiveMask();
+            }
+        };
+
+        alias = (t & 3) + 1;
+        run();
+    }
+
+    // The loop of BreakBlockInConstantLoopInLambdaKernel in a lambda of an expression-bodied kernel
+    [GpuKernel]
+    public static void BreakBlockInConstantLoopInLambdaOfExpressionBodyKernel(uint[] result) =>
+        ((System.Action)(() =>
+        {
+            int t = ThreadIndex.X;
+            for (int i = 0; i < 4; i++)
+            {
+                result[t + 32 * i] = Warp.ActiveMask();
+                if (i == (t & 3))
+                {
+                    result[t + 128] = Warp.ActiveMask();
+                    break;
+                }
+            }
+
+            result[t + 160] = Warp.ActiveMask();
+        }))();
+
+    [GpuDeviceFunction]
+    public static void RunBreakBlockInLambdaOfExpressionBody(uint[] result, int t) =>
+        ((System.Action)(() =>
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                result[t + 32 * i] = Warp.ActiveMask();
+                if (i == (t & 3))
+                {
+                    result[t + 128] = Warp.ActiveMask();
+                    break;
+                }
+            }
+
+            result[t + 160] = Warp.ActiveMask();
+        }))();
+
+    // The same, in an expression-bodied device function
+    [GpuKernel]
+    public static void BreakBlockInConstantLoopInLambdaOfExpressionBodyDeviceFunctionKernel(uint[] result) =>
+        RunBreakBlockInLambdaOfExpressionBody(result, ThreadIndex.X);
 }

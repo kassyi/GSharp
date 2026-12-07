@@ -41,7 +41,8 @@ internal sealed class ActiveMaskPlanScope(MethodDeclarationSyntax declaration, b
     /// </summary>
     public bool IsUniformityTrusted(BlockSyntax nestedBody, SemanticModel semanticModel)
     {
-        if (nestedBody.Parent is not AnonymousFunctionExpressionSyntax lambda || Declaration.Body is not { } body)
+        SyntaxNode? body = Declaration.Body ?? (SyntaxNode?)Declaration.ExpressionBody;
+        if (nestedBody.Parent is not AnonymousFunctionExpressionSyntax lambda || body is null)
         {
             return true;
         }
@@ -65,13 +66,9 @@ internal sealed class ActiveMaskPlanScope(MethodDeclarationSyntax declaration, b
             return true;
         }
 
+        // The lambda's own writes count too: a second call of the lambda reads what the first call wrote
         foreach (var node in body.DescendantNodes())
         {
-            if (lambda.Span.Contains(node.Span))
-            {
-                continue;
-            }
-
             var written = node switch
             {
                 AssignmentExpressionSyntax assignment => assignment.Left,
@@ -96,7 +93,8 @@ internal sealed class ActiveMaskPlanScope(MethodDeclarationSyntax declaration, b
         return true;
     }
 
-    // Only a write to the variable itself counts; a write to an element or a field leaves the variable's own value
+    // A write to the variable itself counts, so does a write to a field of a value type variable, or through a ref local
+    // (which may alias it). A write to an element or to a field of a reference type leaves the variable's own value
     private static bool WritesCaptured(ExpressionSyntax target, HashSet<ISymbol> captured, SemanticModel semanticModel)
     {
         switch (target)
@@ -114,7 +112,11 @@ internal sealed class ActiveMaskPlanScope(MethodDeclarationSyntax declaration, b
 
                 return false;
             case IdentifierNameSyntax name:
-                return semanticModel.GetSymbolInfo(name).Symbol is { } symbol && captured.Contains(symbol);
+                return semanticModel.GetSymbolInfo(name).Symbol is { } symbol &&
+                       (captured.Contains(symbol) || symbol is ILocalSymbol { RefKind: not RefKind.None });
+            case MemberAccessExpressionSyntax member:
+                return semanticModel.GetTypeInfo(member.Expression).Type is { IsValueType: true } &&
+                       WritesCaptured(member.Expression, captured, semanticModel);
             default:
                 return false;
         }
