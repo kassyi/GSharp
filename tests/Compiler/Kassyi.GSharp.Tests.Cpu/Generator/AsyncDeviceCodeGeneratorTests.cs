@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Kassyi.GSharp.Compiler.Instantiation;
 using Kassyi.GSharp.Compiler.Transpiler;
 using Kassyi.GSharp.Tests.Shared.Helpers;
 
@@ -142,5 +143,25 @@ public class AsyncDeviceCodeGeneratorTests
         {
             Assert.Matches($"// managed\t[^\r\n]*{kernel}\tAsyncMethod", generated);
         }
+    }
+
+    // A call binds to the defining part of a partial method, and the declaration with the async modifier is the
+    // implementing part: both parts give the same answer
+    [Theory]
+    [InlineData("PartialPlainFunction")]
+    [InlineData("PartialSuspendingFunction")]
+    [InlineData("PartialMacroFunction")]
+    [Scenario(TestScenario.Boundary)]
+    public void IsLeftOut_BothPartsOfAPartialAsyncMethod_AreLeftOut(string name)
+    {
+        var source = RoslynTestUtility.ReadTestCase(TestCase);
+        var compilation = RoslynTestUtility.CreateCompilationAt(TestCase, source);
+        var type = Assert.IsAssignableFrom<INamedTypeSymbol>(
+            compilation.GetTypeByMetadataName("Kassyi.GSharp.Tests.TestCases.AsyncDeviceCodeCases"));
+        var definition = Assert.Single(type.GetMembers(name).OfType<IMethodSymbol>());
+        var implementation = Assert.IsAssignableFrom<IMethodSymbol>(definition.PartialImplementationPart);
+
+        Assert.True(AsyncDefinitions.IsLeftOut(definition, compilation));
+        Assert.True(AsyncDefinitions.IsLeftOut(implementation, compilation));
     }
 }
