@@ -125,6 +125,31 @@ public sealed class ArrayReferenceLaunchTests
         Assert.Same(original, dst);
     }
 
+    // [WHY] The launcher finds the launch's abort word at the epoch modulo the number of words, which it takes from the
+    // size of the module's global as the device does: the epoch 0x80000000 | 0x7FFFF805 gives index 2053 of 4096, but
+    // 5 for a count of 2048 and 14341 for 16384, where the launch wrote nothing
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignThenFail_SharedRecordConsumedElsewhereAtAHighWordIndex_ThrowsAndKeepsTheArray()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        int[] src = [1, 2, 3, 4];
+        int[] dst = [5, 6];
+        var original = dst;
+
+        (Exception? Thrown, GSharpDeviceErrorSlot? Consumed, uint Epoch) taken;
+        using (LaunchErrorRecords.SharedEpochsAfterForTest(0x7FFFF804u))
+        {
+            taken = LaunchWhileRecordIsTaken(() =>
+                ArrayReferenceLaunchKernels.LaunchAssignThenFailKernel(FailingKeys(), src, ref dst,
+                    new int[BlockSize], blockDimX: BlockSize));
+        }
+
+        Assert.Equal(0xFFFFF805u, taken.Epoch);
+        AssertFailureTakenElsewhere(taken.Thrown, taken.Consumed, taken.Epoch);
+        Assert.Same(original, dst);
+    }
+
     // [WHY] A launch of the shared range clears its abort word before it runs: a word that an earlier failed launch of
     // the same epoch left (the counter wraps around after 2^31 epochs, and live graphs share the words) must not make
     // a healthy launch throw
@@ -136,18 +161,26 @@ public sealed class ArrayReferenceLaunchTests
         return Task.Run(() =>
         {
             using var held = LaunchErrorRecords.HoldEveryRecordForTest();
+            var epochs = new List<uint>();
+            using var read = LaunchErrorRecords.BeforeSharedRecordReadForTest(epochs.Add);
             int[] dst = [5, 6];
             var original = dst;
-            // The counter wraps from int.MaxValue to int.MinValue: both launches take the epoch 0x80000000
-            LaunchErrorRecords.SetLastSharedEpochForTest(int.MaxValue);
-            Assert.Throws<SwitchExpressionException>(() => ArrayReferenceLaunchKernels.LaunchAssignThenFailKernel(
-                FailingKeys(), [1, 2, 3, 4], ref dst, new int[BlockSize], blockDimX: BlockSize));
-            Assert.Same(original, dst);
+            // The counter passes 2^31 - 1, as when it wraps around: both launches take the epoch 0x80000000
+            using (LaunchErrorRecords.SharedEpochsAfterForTest(int.MaxValue))
+            {
+                Assert.Throws<SwitchExpressionException>(() => ArrayReferenceLaunchKernels.LaunchAssignThenFailKernel(
+                    FailingKeys(), [1, 2, 3, 4], ref dst, new int[BlockSize], blockDimX: BlockSize));
+            }
 
-            LaunchErrorRecords.SetLastSharedEpochForTest(int.MaxValue);
+            Assert.Same(original, dst);
             int[] src = [7, 8, 9];
-            ArrayReferenceLaunchKernels.LaunchAssignThenFailKernel(new int[BlockSize], src, ref dst,
-                new int[BlockSize], blockDimX: BlockSize);
+            using (LaunchErrorRecords.SharedEpochsAfterForTest(int.MaxValue))
+            {
+                ArrayReferenceLaunchKernels.LaunchAssignThenFailKernel(new int[BlockSize], src, ref dst,
+                    new int[BlockSize], blockDimX: BlockSize);
+            }
+
+            Assert.Equal([0x80000000u, 0x80000000u], epochs);
             Assert.Same(src, dst);
         }).WaitAsync(TimeSpan.FromSeconds(60));
     }

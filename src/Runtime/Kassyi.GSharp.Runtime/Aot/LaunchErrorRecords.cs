@@ -243,7 +243,9 @@ public static unsafe class LaunchErrorRecords
     // other's word.
     private static uint TakeSharedEpoch(IntPtr stream, IntPtr function)
     {
-        var counter = unchecked((uint)Interlocked.Increment(ref s_lastSharedEpoch));
+        var counter = t_sharedCounterSetForTest
+            ? unchecked(++t_sharedCounterForTest)
+            : unchecked((uint)Interlocked.Increment(ref s_lastSharedEpoch));
         var epoch = CaptureEpochBit | (counter & ~CaptureEpochBit);
         if (function == IntPtr.Zero)
         {
@@ -267,9 +269,27 @@ public static unsafe class LaunchErrorRecords
         return epoch;
     }
 
-    // Tests: the next epoch with bit 31 set is the one after <counter>, so that a test can take an epoch again, as
-    // after the counter wrapped around
-    internal static void SetLastSharedEpochForTest(int counter) => Volatile.Write(ref s_lastSharedEpoch, counter);
+    // Tests: SharedEpochsAfterForTest
+    [ThreadStatic]
+    private static bool t_sharedCounterSetForTest;
+    [ThreadStatic]
+    private static uint t_sharedCounterForTest;
+
+    // Tests: the launches of the calling thread take the epochs with bit 31 set that follow <counter>, from a counter
+    // of their own, so that a test can take an epoch again, as after the counter wrapped around, or one whose word
+    // index it chooses, until the result is disposed. [WHY] Of the calling thread only: the epochs of other threads
+    // stay unique, and none of them comes between the test's launches.
+    internal static IDisposable SharedEpochsAfterForTest(uint counter)
+    {
+        t_sharedCounterForTest = counter;
+        t_sharedCounterSetForTest = true;
+        return new SharedEpochsRestored();
+    }
+
+    private sealed class SharedEpochsRestored : IDisposable
+    {
+        public void Dispose() => t_sharedCounterSetForTest = false;
+    }
 
     // Tests: the launches of the calling thread take an epoch with bit 31 set, as while every record is owned, until
     // the result is disposed
