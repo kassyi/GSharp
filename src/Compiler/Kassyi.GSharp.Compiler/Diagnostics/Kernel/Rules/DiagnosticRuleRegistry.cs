@@ -7,6 +7,7 @@ internal static class DiagnosticRuleRegistry
         CopyAsyncRule.Instance,
         CppReservedIdentifierRule.Instance,
         DeviceStringRule.Instance,
+        ExtensionBlockCallRule.Instance,
         FileLocalTypeRule.Instance,
         ForEachNotSupportedRule.Instance,
         GpuFinalizerRule.Instance,
