@@ -163,12 +163,12 @@ public static unsafe partial class CSharp10To12SyntaxFeatureKernels
         o[t + 32] = Joined.Length * 1000 + LengthOf(Joined) * 100 + Joined[2] + LengthOf(Split) + LengthOf(RawInterpolated) + t;
     }
 
-    // The closing delimiter of the multi-line literals sits in column 0, so the generated files stay left-aligned
+    // The closing delimiter of the multi-line literals sits in column 0, so the generated files stay left-aligned. Each
+    // multi-line literal has one content line, so its value holds no line break and does not depend on the checkout
     [GpuDeviceFunction]
     public static int RawStrings(int t) =>
         LengthOf("""a"b""") + LengthOf("""
 ab
-cd
 """) + t;
 
     [GpuKernel]
@@ -178,7 +178,6 @@ cd
         o[t] = RawStrings(t);
         o[t + 32] = LengthOf("""a"b""") + LengthOf("""
 ab
-cd
 """) + t;
     }
 
