@@ -1,8 +1,8 @@
 namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-// The launches of the tableless row, transpose and fused middle passes. Every launch works on the three primes at
-// once: the grid has three rows and the blocks of row Y transform the buffer of prime Y + 1, so a transform takes as
-// many launches as one prime did.
+// The launches of the tableless row, transpose and fused middle passes. A row or fused middle launch works on the three
+// primes at once: the grid has three rows and the blocks of row Y transform the buffer of prime Y + 1. A transpose is
+// one launch per prime.
 internal static partial class Ntt35ConvolutionLauncher
 {
     // The grid rows of a launch: one per prime.
@@ -155,6 +155,8 @@ internal static partial class Ntt35ConvolutionLauncher
             sharedMemBytes: sharedMemBytes, hStream: workspace.Stream);
     }
 
+    // One launch per prime: the three 32 x 32 tile transposes of a batched launch took far longer than three launches
+    // of one matrix each.
     private static void LaunchTransposeResidues(
         GpuWorkspace workspace,
         GpuBigUInt[] input,
@@ -162,22 +164,12 @@ internal static partial class Ntt35ConvolutionLauncher
         int width,
         int height)
     {
-        var gridDimX = (uint)((width + 31) / 32);
-        var gridDimY = (uint)((height + 31) / 32);
-        GpuBigIntMulKernels.LaunchMultiplyNttTransposeResiduesKernelPtr(
-            new GpuBigIntMulKernels.AotContexts.NttTransposeResidues
-            {
-                Residue1 = BuildTranspose(input[0], output[0], width, height),
-                Residue2 = BuildTranspose(input[1], output[1], width, height),
-                Residue3 = BuildTranspose(input[2], output[2], width, height)
-            },
-            gridDimX: gridDimX * gridDimY, gridDimY: PrimeRows, blockDimX: 256, blockDimY: 1,
-            sharedMemBytes: 32 * 33 * 4, hStream: workspace.Stream);
+        for (var i = 0; i < input.Length; i++)
+        {
+            KernelAdvancedMathHandler.LaunchTranspose(
+                workspace, input[i].ToProxy(), output[i].ToProxy(), width, height);
+        }
     }
-
-    private static GpuBigIntMulKernels.AotContexts.NttTranspose BuildTranspose(
-        GpuBigUInt input, GpuBigUInt output, int width, int height) =>
-        new() { Input = input.ToProxy(), Output = output.ToProxy(), Width = width, Height = height };
 
     // The first pass of a transform multiplies by powers of the root of the whole transform after its rows
     // (applyTwiddleAfter), every other pass by none.
@@ -193,36 +185,23 @@ internal static partial class Ntt35ConvolutionLauncher
         var primes = PrimeModulusSpec.All;
         return new Ntt35TablelessKernels.AotContexts.NttTablelessRowResidues
         {
-            Residue1 = BuildRow(primes[0], input[0], output[0], transformLength, currentL, maxBlocks, isInverse,
-                applyTwiddleAfter),
-            Residue2 = BuildRow(primes[1], input[1], output[1], transformLength, currentL, maxBlocks, isInverse,
-                applyTwiddleAfter),
-            Residue3 = BuildRow(primes[2], input[2], output[2], transformLength, currentL, maxBlocks, isInverse,
-                applyTwiddleAfter)
-        };
-    }
-
-    private static Ntt35TablelessKernels.AotContexts.NttTablelessRow BuildRow(
-        PrimeModulusSpec spec,
-        GpuBigUInt input,
-        GpuBigUInt output,
-        int transformLength,
-        int currentL,
-        int maxBlocks,
-        bool isInverse,
-        bool applyTwiddleAfter) =>
-        new()
-        {
-            InputBuffer = input.ToProxy(),
-            OutputBuffer = output.ToProxy(),
-            RowRoot = spec.RootForLength(currentL, isInverse),
-            RootM = applyTwiddleAfter ? spec.RootForLength(transformLength, isInverse) : 1u,
-            P = spec.Prime,
-            Pm = spec.BarrettMagic,
+            InputBuffer1 = input[0].ToProxy(),
+            InputBuffer2 = input[1].ToProxy(),
+            InputBuffer3 = input[2].ToProxy(),
+            OutputBuffer1 = output[0].ToProxy(),
+            OutputBuffer2 = output[1].ToProxy(),
+            OutputBuffer3 = output[2].ToProxy(),
+            RowRoot1 = primes[0].RootForLength(currentL, isInverse),
+            RowRoot2 = primes[1].RootForLength(currentL, isInverse),
+            RowRoot3 = primes[2].RootForLength(currentL, isInverse),
+            RootM1 = applyTwiddleAfter ? primes[0].RootForLength(transformLength, isInverse) : 1u,
+            RootM2 = applyTwiddleAfter ? primes[1].RootForLength(transformLength, isInverse) : 1u,
+            RootM3 = applyTwiddleAfter ? primes[2].RootForLength(transformLength, isInverse) : 1u,
             ApplyTwiddleAfter = applyTwiddleAfter,
             MaxBlocks = maxBlocks,
             CurrentL = currentL
         };
+    }
 
     // The fused middle pass transforms forward and then inverse: its row root is the forward root of the row length
     // and the twiddle after its inverse half uses the inverse root of the whole transform.
@@ -237,35 +216,23 @@ internal static partial class Ntt35ConvolutionLauncher
         var primes = PrimeModulusSpec.All;
         return new Ntt35TablelessKernels.AotContexts.NttFusedMiddleSquareResidues
         {
-            Residue1 = BuildFusedMiddleSquare(primes[0], input[0], output[0], transformLength, currentL, maxBlocks,
-                applyTwiddleAfter),
-            Residue2 = BuildFusedMiddleSquare(primes[1], input[1], output[1], transformLength, currentL, maxBlocks,
-                applyTwiddleAfter),
-            Residue3 = BuildFusedMiddleSquare(primes[2], input[2], output[2], transformLength, currentL, maxBlocks,
-                applyTwiddleAfter)
-        };
-    }
-
-    private static Ntt35TablelessKernels.AotContexts.NttFusedMiddleSquare BuildFusedMiddleSquare(
-        PrimeModulusSpec spec,
-        GpuBigUInt input,
-        GpuBigUInt output,
-        int transformLength,
-        int currentL,
-        int maxBlocks,
-        bool applyTwiddleAfter) =>
-        new()
-        {
-            InputBuffer = input.ToProxy(),
-            OutputBuffer = output.ToProxy(),
-            RowForwardRoot = spec.RootForLength(currentL, isInverse: false),
-            InverseRootM = applyTwiddleAfter ? spec.RootForLength(transformLength, isInverse: true) : 1u,
-            P = spec.Prime,
-            Pm = spec.BarrettMagic,
+            InputBuffer1 = input[0].ToProxy(),
+            InputBuffer2 = input[1].ToProxy(),
+            InputBuffer3 = input[2].ToProxy(),
+            OutputBuffer1 = output[0].ToProxy(),
+            OutputBuffer2 = output[1].ToProxy(),
+            OutputBuffer3 = output[2].ToProxy(),
+            RowForwardRoot1 = primes[0].RootForLength(currentL, isInverse: false),
+            RowForwardRoot2 = primes[1].RootForLength(currentL, isInverse: false),
+            RowForwardRoot3 = primes[2].RootForLength(currentL, isInverse: false),
+            InverseRootM1 = applyTwiddleAfter ? primes[0].RootForLength(transformLength, isInverse: true) : 1u,
+            InverseRootM2 = applyTwiddleAfter ? primes[1].RootForLength(transformLength, isInverse: true) : 1u,
+            InverseRootM3 = applyTwiddleAfter ? primes[2].RootForLength(transformLength, isInverse: true) : 1u,
             ApplyTwiddleAfter = applyTwiddleAfter,
             MaxBlocks = maxBlocks,
             CurrentL = currentL
         };
+    }
 
     private static Ntt35TablelessKernels.AotContexts.NttFusedMiddleMultiplyResidues BuildFusedMiddleMultiplyResidues(
         GpuBigUInt[] input,
@@ -279,35 +246,24 @@ internal static partial class Ntt35ConvolutionLauncher
         var primes = PrimeModulusSpec.All;
         return new Ntt35TablelessKernels.AotContexts.NttFusedMiddleMultiplyResidues
         {
-            Residue1 = BuildFusedMiddleMultiply(primes[0], input[0], output[0], rightTransformed[0], transformLength,
-                currentL, maxBlocks, applyTwiddleAfter),
-            Residue2 = BuildFusedMiddleMultiply(primes[1], input[1], output[1], rightTransformed[1], transformLength,
-                currentL, maxBlocks, applyTwiddleAfter),
-            Residue3 = BuildFusedMiddleMultiply(primes[2], input[2], output[2], rightTransformed[2], transformLength,
-                currentL, maxBlocks, applyTwiddleAfter)
-        };
-    }
-
-    private static Ntt35TablelessKernels.AotContexts.NttFusedMiddleMultiply BuildFusedMiddleMultiply(
-        PrimeModulusSpec spec,
-        GpuBigUInt input,
-        GpuBigUInt output,
-        GpuBigUInt rightTransformed,
-        int transformLength,
-        int currentL,
-        int maxBlocks,
-        bool applyTwiddleAfter) =>
-        new()
-        {
-            InputBuffer = input.ToProxy(),
-            OutputBuffer = output.ToProxy(),
-            RightTransformed = rightTransformed.ToProxy(),
-            RowForwardRoot = spec.RootForLength(currentL, isInverse: false),
-            InverseRootM = applyTwiddleAfter ? spec.RootForLength(transformLength, isInverse: true) : 1u,
-            P = spec.Prime,
-            Pm = spec.BarrettMagic,
+            InputBuffer1 = input[0].ToProxy(),
+            InputBuffer2 = input[1].ToProxy(),
+            InputBuffer3 = input[2].ToProxy(),
+            OutputBuffer1 = output[0].ToProxy(),
+            OutputBuffer2 = output[1].ToProxy(),
+            OutputBuffer3 = output[2].ToProxy(),
+            RightTransformed1 = rightTransformed[0].ToProxy(),
+            RightTransformed2 = rightTransformed[1].ToProxy(),
+            RightTransformed3 = rightTransformed[2].ToProxy(),
+            RowForwardRoot1 = primes[0].RootForLength(currentL, isInverse: false),
+            RowForwardRoot2 = primes[1].RootForLength(currentL, isInverse: false),
+            RowForwardRoot3 = primes[2].RootForLength(currentL, isInverse: false),
+            InverseRootM1 = applyTwiddleAfter ? primes[0].RootForLength(transformLength, isInverse: true) : 1u,
+            InverseRootM2 = applyTwiddleAfter ? primes[1].RootForLength(transformLength, isInverse: true) : 1u,
+            InverseRootM3 = applyTwiddleAfter ? primes[2].RootForLength(transformLength, isInverse: true) : 1u,
             ApplyTwiddleAfter = applyTwiddleAfter,
             MaxBlocks = maxBlocks,
             CurrentL = currentL
         };
+    }
 }

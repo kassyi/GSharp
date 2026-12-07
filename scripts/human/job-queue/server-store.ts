@@ -32,6 +32,7 @@ export class JobStore {
     return {
       ...describeJob(job),
       spawnedAt: job.spawnedAt,
+      ...(job.mark !== undefined ? { mark: job.mark } : {}),
       turn: job.turn,
       ...(job.places !== undefined ? { places: job.places } : {}),
       ...(job.keys !== undefined ? { keys: job.keys } : {}),
