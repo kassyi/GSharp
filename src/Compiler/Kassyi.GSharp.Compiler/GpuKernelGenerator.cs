@@ -396,7 +396,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
         if (AsyncDefinitions.IsLeftOut(methodSymbol, context.SemanticModel.Compilation))
         {
             var errorSource = NativeModuleAssembler.FormatTranspileFailures(
-                AsyncDefinitions.CreateFailures(methodSymbol)
+                DeviceMethodResults.CreateAsyncFailures(methodSymbol)
                     .AsStackEnumerable()
                     .Select(static failure => failure.Format())
                     .ToArray());

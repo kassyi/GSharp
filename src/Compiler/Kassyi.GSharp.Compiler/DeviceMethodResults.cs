@@ -29,8 +29,19 @@ internal static class DeviceMethodResults
     /// never runs without its builder.
     /// </summary>
     public static TranspiledDeviceMethodResult LeftOutAsync(IMethodSymbol methodSymbol, Compilation compilation) =>
-        NotTranspiled(methodSymbol, compilation, AsyncDefinitions.CreateFailures(methodSymbol),
+        NotTranspiled(methodSymbol, compilation, CreateAsyncFailures(methodSymbol),
             CreateFailedFunctionRecord(methodSymbol, ""));
+
+    /// <summary>The failures of the left-out async <paramref name="method"/>: GSH0046 at each of <see cref="AsyncDefinitions.FindLocations"/>.</summary>
+    public static ImmutableArray<TranspileFailure> CreateAsyncFailures(IMethodSymbol method)
+    {
+        var failures = ImmutableArray.CreateBuilder<TranspileFailure>();
+        AsyncDefinitions.FindLocations(method)
+            .AsStackEnumerable()
+            .Select(static location => new TranspileFailure(GSharpDiagnostics.AsyncYieldInKernelProhibited, location, []))
+            .AddTo(failures);
+        return failures.ToImmutable();
+    }
 
     /// <summary>
     /// A device function that is not transpiled: both dialects state <paramref name="failure"/> as <c>#error</c>.

@@ -5,12 +5,16 @@ namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
 /// <summary>
 /// An async kernel or device function, or an async local function or lambda in one, is reported once at its name (at the
 /// <c>async</c> keyword of a lambda) by the analyzer in both dialects; the generator states each place as <c>#error</c>.
-/// The expected ranges are (start line, start column, end line, end column) in <c>AsyncDeviceCodeCases.cs</c>.
+/// The expected ranges are (start line, start column, end line, end column) in <c>Generator/Cases/AsyncDeviceCodeCases.cs</c>.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class AsyncDeviceCodeDiagnosticsTests
 {
-    private const string TestCase = "Generator/AsyncDeviceCodeCases.cs";
+    private const string TestCase = "Generator/Cases/AsyncDeviceCodeCases.cs";
+
+    private static string ReadCases() =>
+        File.ReadAllText(RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Cpu", "Generator", "Cases",
+            "AsyncDeviceCodeCases.cs"));
 
     // Every form in the file that G# leaves out, in order: a method at its name, a local function at its name and a
     // lambda at its async keyword. Nothing for the pragma forms (the analyzer's diagnostic is hidden), the host
@@ -39,7 +43,7 @@ public class AsyncDeviceCodeDiagnosticsTests
 
     private static void AssertValidCSharp()
     {
-        var source = RoslynTestUtility.ReadTestCase(TestCase);
+        var source = ReadCases();
         var compilation = RoslynTestUtility.CreateCompilationAt(TestCase, source);
         Assert.Empty(compilation.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
     }
@@ -55,7 +59,7 @@ public class AsyncDeviceCodeDiagnosticsTests
     {
         AssertValidCSharp();
 
-        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
+        var diagnostics = await KernelDiagnostics.RunAsync(ReadCases(), dialect);
 
         Assert.Equal(s_expected, diagnostics.Ranges(GSharpDiagnostics.AsyncYieldInKernelProhibited.Id));
     }
@@ -67,7 +71,7 @@ public class AsyncDeviceCodeDiagnosticsTests
     [Scenario(TestScenario.Boundary)]
     public async Task AwaitFunction_NotSuspending_ReportsGsh0046OnlyAtTheName(string dialect)
     {
-        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
+        var diagnostics = await KernelDiagnostics.RunAsync(ReadCases(), dialect);
 
         Assert.Equal(
             [(Analyzer, 201, 42, 201, 55)],
@@ -83,7 +87,7 @@ public class AsyncDeviceCodeDiagnosticsTests
     [Scenario(TestScenario.Boundary)]
     public async Task Pragma_DisablingGsh0046_KeepsTheStatedFailure(string dialect)
     {
-        var source = RoslynTestUtility.ReadTestCase(TestCase);
+        var source = ReadCases();
         var compilation = RoslynTestUtility.CreateCompilationAt(TestCase, source);
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
 
@@ -104,7 +108,7 @@ public class AsyncDeviceCodeDiagnosticsTests
     [Scenario(TestScenario.Boundary)]
     public async Task StatedFailures_AreReportedByTheAnalyzer_ExceptBehindAPragma(string dialect)
     {
-        var source = RoslynTestUtility.ReadTestCase(TestCase);
+        var source = ReadCases();
         var compilation = RoslynTestUtility.CreateCompilationAt(TestCase, source);
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
 

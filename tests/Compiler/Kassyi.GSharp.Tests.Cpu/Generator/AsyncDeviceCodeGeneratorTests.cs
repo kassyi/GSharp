@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Kassyi.GSharp.Compiler.Instantiation;
 using Kassyi.GSharp.Compiler.Transpiler;
@@ -16,7 +17,11 @@ namespace Kassyi.GSharp.Tests.Cpu.Generator;
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class AsyncDeviceCodeGeneratorTests
 {
-    private const string TestCase = "Generator/AsyncDeviceCodeCases.cs";
+    private const string TestCase = "Generator/Cases/AsyncDeviceCodeCases.cs";
+
+    private static string ReadCases() =>
+        File.ReadAllText(RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Cpu", "Generator", "Cases",
+            "AsyncDeviceCodeCases.cs"));
 
     // The device functions and kernels that are left out, by name
     private static readonly string[] s_leftOut =
@@ -51,7 +56,7 @@ public class AsyncDeviceCodeGeneratorTests
             options["build_property.GSharpNativeBarrierModel"] = nativeModel;
         }
 
-        var source = RoslynTestUtility.ReadTestCase(TestCase);
+        var source = ReadCases();
         var compilation = RoslynTestUtility.CreateCompilationAt(TestCase, source);
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect, options);
         var inputTrees = run.Input.SyntaxTrees.ToHashSet();
@@ -154,7 +159,7 @@ public class AsyncDeviceCodeGeneratorTests
     [Scenario(TestScenario.Boundary)]
     public void IsLeftOut_BothPartsOfAPartialAsyncMethod_AreLeftOut(string name)
     {
-        var source = RoslynTestUtility.ReadTestCase(TestCase);
+        var source = ReadCases();
         var compilation = RoslynTestUtility.CreateCompilationAt(TestCase, source);
         var type = Assert.IsAssignableFrom<INamedTypeSymbol>(
             compilation.GetTypeByMetadataName("Kassyi.GSharp.Tests.TestCases.AsyncDeviceCodeCases"));

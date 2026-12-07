@@ -74,17 +74,6 @@ internal static class AsyncDefinitions
         return locations.ToImmutable();
     }
 
-    /// <summary>The failures of the left-out <paramref name="method"/>, one for each of <see cref="FindLocations"/>.</summary>
-    public static ImmutableArray<TranspileFailure> CreateFailures(IMethodSymbol method)
-    {
-        var failures = ImmutableArray.CreateBuilder<TranspileFailure>();
-        FindLocations(method)
-            .AsStackEnumerable()
-            .Select(static location => new TranspileFailure(GSharpDiagnostics.AsyncYieldInKernelProhibited, location, []))
-            .AddTo(failures);
-        return failures.ToImmutable();
-    }
-
     // For the defining part of a partial method, the implementing declaration, which has the modifiers and the body
     private static bool TryGetDeclaration(IMethodSymbol definition,
         [NotNullWhen(true)] out MethodDeclarationSyntax? declaration) =>
