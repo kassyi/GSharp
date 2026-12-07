@@ -187,14 +187,16 @@ public class IrCppRouteTests(ITestOutputHelper output)
 
         // The writer ran (observed at its Write stage) for each of them, but for a method whose return type the
         // session refuses: the generation stops before the body, in the syntax route as well. Ext.Missing (object) and
-        // Ext.Stamp (DateTime) are extension block members of a case whose types are not device types on purpose
+        // Ext.Stamp (DateTime) are extension block members of a case whose types are not device types on purpose, and
+        // ArrayAsEnumerable and NoYield (IEnumerable<int>) belong to diagnostic cases that return a sequence on purpose
         var stoppedBeforeTheBody = s_scan.Value.DeviceFunctions
             .Where(static result => result.UsesIr &&
                                     result.Comparison?.Legacy.Source.StartsWith(SessionFailure,
                                         StringComparison.Ordinal) == true)
             .Select(static result => result.Method.ToString())
             .ToArray();
-        Assert.Equal(["Ext.Missing", "Ext.Stamp", "SiteOracleKernels.Pick", "SiteOracleKernels.PickH"],
+        Assert.Equal(["CSharp1And2Forms.ArrayAsEnumerable", "Ext.Missing", "Ext.Stamp",
+                "IteratorConsumptionSadPathKernels.NoYield", "SiteOracleKernels.Pick", "SiteOracleKernels.PickH"],
             s_scan.Value.DeviceFunctions
                 .Where(result => stoppedBeforeTheBody.Contains(result.Method.ToString()))
                 .Select(static result => result.Method.Method)
