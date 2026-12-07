@@ -21,11 +21,26 @@ internal struct ExtensionBlockPoint
     public int Y;
 }
 
-internal struct ExtensionBlockHolder
+[InlineArray(4)]
+internal struct ExtensionBlockFour
+{
+    private int _element;
+}
+
+internal unsafe struct ExtensionBlockFixed
+{
+    public fixed int B[4];
+}
+
+internal partial struct ExtensionBlockHolder
 {
     public ExtensionBlockPoint Inner;
 
     public ExtensionBlockPoint Prop => Inner;
+
+    // this and a field of this are variables inside a method of a struct
+    [GpuDeviceFunction]
+    public int ThroughThis() => int.ByRefHolder(this) + int.ByRefInt(Inner.X);
 }
 
 internal static partial class ExtensionBlockDeviceFunctions
@@ -77,6 +92,13 @@ internal static partial class ExtensionBlockDeviceFunctions
         [GpuDeviceFunction]
         public static int ByReference(in int x) => (x & 0x3FF) + 500;
 
+        // Next to by-value overloads of the class: a call that does not pass the argument by reference binds the class's
+        [GpuDeviceFunction]
+        public static int ByRefInt(in int x) => (x & 0x3FF) + 900;
+
+        [GpuDeviceFunction]
+        public static int ByRefHolder(in ExtensionBlockHolder h) => h.Inner.X * 3 + 1;
+
         // Reaches a barrier: called through the resume protocol, and run by a managed state machine
         [GpuDeviceFunction]
         public static int SyncAdd(int x)
@@ -116,6 +138,12 @@ internal static partial class ExtensionBlockDeviceFunctions
 
     [GpuDeviceFunction]
     public static int Chain(int x) => int.Twice(x) + 1;
+
+    [GpuDeviceFunction]
+    public static int ByRefInt(int x) => (x & 0x3FF) + 5000;
+
+    [GpuDeviceFunction]
+    public static int ByRefHolder(ExtensionBlockHolder h) => h.Inner.X * 30 + 1;
 
     [GpuDeviceFunction]
     public static ExtensionBlockPoint MakePoint(int x) => new ExtensionBlockPoint { X = x, Y = x + 1 };
@@ -174,6 +202,40 @@ public static partial class ExtensionBlockDeviceFunctionDifferentialKernels
         // The field of a returned value is a copy: passed by value
         r[o + 5] = int.ByReference(ExtensionBlockDeviceFunctions.MakePoint(x).X);
         r[o + 6] = int.ByReference(h.Prop.X);
+    }
+
+    public static readonly string[] UnsafeColumns = ["this_of_struct", "inline_array_element", "pointer_indirection", "pointer_element", "fixed_buffer_element"];
+
+    // Each argument is a variable that C# passes by reference to the in parameter, next to a by-value overload of the class
+    [GpuKernel]
+    public static unsafe void ExtensionBlockUnsafeKernel(int[] xs, int[] r)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (tid >= xs.Length) return;
+        int x = xs[tid] & 0x3FF;
+        int o = tid * 5;
+        ExtensionBlockHolder h = default;
+        h.Inner.X = x;
+        ExtensionBlockFour four = default;
+        four[1] = x;
+        int* p = &x;
+        ExtensionBlockFixed fixedBuffer = default;
+        fixedBuffer.B[1] = x;
+        r[o + 0] = h.ThroughThis();
+        r[o + 1] = int.ByRefInt(four[1]);
+        r[o + 2] = int.ByRefInt(*p);
+        r[o + 3] = int.ByRefInt(p[0]);
+        r[o + 4] = int.ByRefInt(fixedBuffer.B[1]);
+    }
+
+    // The local lives in the context of the managed state machine across the barrier
+    [GpuKernel]
+    public static void ExtensionBlockSuspendingInKernel(int[] xs, int[] r)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        int v = xs[tid] & 0x3FF;
+        Gpu.SyncThreads();
+        r[tid] = int.ByRefInt(v);
     }
 
     [GpuKernel]

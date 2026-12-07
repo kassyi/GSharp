@@ -5,6 +5,15 @@ using Kassyi.GSharp.Core;
 
 namespace ExtensionBlockArgumentsCase;
 
+public enum Small : byte { A = 1, B = 2 }
+
+public enum Big : long { A = 1L << 40 }
+
+[Flags]
+public enum Bits { A = 1, B = 2 }
+
+public enum Negative { A = -1 }
+
 public static partial class Ext
 {
     extension(int value)
@@ -27,6 +36,18 @@ public static partial class Ext
 
         [GpuDeviceFunction]
         public static DateTime Stamp([Optional, DateTimeConstant(5)] DateTime d) => d;
+
+        [GpuDeviceFunction]
+        public static int Defaults(int? n = 5, double? d = double.NaN, Small s = Small.B, Big b = Big.A,
+            Bits f = (Bits)3, Small? e = Small.A, nint ni = 5, nuint nu = 7, Negative g = Negative.A,
+            long lm = long.MinValue) => 1;
+
+        // C# passes a wrapper object for these, which has no constant to write
+        [GpuDeviceFunction]
+        public static int Unknown([Optional, IUnknownConstant] object o) => 1;
+
+        [GpuDeviceFunction]
+        public static int Dispatch([Optional, IDispatchConstant] object o) => 1;
 
         [GpuDeviceFunction]
         public static object Missing([Optional] object o) => o;
@@ -55,4 +76,10 @@ public static partial class Kern
 
     [GpuKernel]
     public static void MissingKernel(int[] data) => data[0] = int.Missing() is null ? 1 : 2;
+
+    [GpuKernel]
+    public static void DefaultsKernel(int[] data) => data[0] = int.Defaults();
+
+    [GpuKernel]
+    public static void WrapperKernel(int[] data) => data[0] = int.Unknown() + int.Dispatch();
 }

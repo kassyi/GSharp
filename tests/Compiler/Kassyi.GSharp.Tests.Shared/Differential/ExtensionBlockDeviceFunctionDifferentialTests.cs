@@ -40,6 +40,42 @@ public class ExtensionBlockDeviceFunctionDifferentialTests
         inputName: "xs",
         outputName: "r");
 
+    internal static readonly DifferentialCase s_unsafeMembers = DiffCases.Create(
+        ExtensionBlockDeviceFunctionDifferentialKernels.LaunchExtensionBlockUnsafeKernel,
+        inputs: static (rng, rows) =>
+        {
+            var (xs, _) = DiffValues.Int32Pairs(rng, rows);
+            return new DiffBuffers()
+                .In("xs", xs)
+                .Out<int>("r", rows, ExtensionBlockDeviceFunctionDifferentialKernels.UnsafeColumns, OutputPolicy.Exact);
+        },
+        shape: LaunchShape.ForRows(Rows, blockX: 64),
+        inputName: "xs",
+        outputName: "r");
+
+    // The oracle cannot run barriers; the reference is ByRefInt(v) = v + 900
+    internal static readonly DifferentialCase s_suspendingInArgument = DiffCases.Create(
+        ExtensionBlockDeviceFunctionDifferentialKernels.LaunchExtensionBlockSuspendingInKernel,
+        inputs: static (rng, rows) =>
+        {
+            var (xs, _) = DiffValues.Int32Pairs(rng, rows);
+            return new DiffBuffers()
+                .In("xs", xs)
+                .Out<int>("r", rows, OutputPolicy.Exact);
+        },
+        shape: LaunchShape.ForRows(Rows, blockX: 64),
+        inputName: "xs",
+        outputName: "r",
+        reference: static (b, _) =>
+        {
+            var xs = b.Get<int>("xs");
+            var r = b.Get<int>("r");
+            for (int tid = 0; tid < xs.Length; tid++)
+            {
+                r[tid] = (xs[tid] & 0x3FF) + 900;
+            }
+        });
+
     // The oracle cannot run barriers; the reference is SyncAdd(x) = x + 1
     internal static readonly DifferentialCase s_suspendingMember = DiffCases.Create(
         ExtensionBlockDeviceFunctionDifferentialKernels.LaunchExtensionBlockSuspendingKernel,
@@ -70,6 +106,14 @@ public class ExtensionBlockDeviceFunctionDifferentialTests
     [SkippableFact]
     public void ExtensionBlockBindingKernel_ArgumentsDefaultsAndInVariables_MatchTheOracleOnEveryPath() =>
         DifferentialRunner.Run(s_bindingMembers);
+
+    [SkippableFact]
+    public void ExtensionBlockUnsafeKernel_VariablesPassedToAnInParameter_MatchTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_unsafeMembers);
+
+    [SkippableFact]
+    public void ExtensionBlockSuspendingInKernel_LocalAcrossABarrierPassedToAnInParameter_MatchesTheReferenceOnEveryPath() =>
+        DifferentialRunner.Run(s_suspendingInArgument);
 
     [SkippableFact]
     public void ExtensionBlockSuspendingKernel_MemberThatReachesABarrier_MatchesTheReferenceOnEveryPath() =>

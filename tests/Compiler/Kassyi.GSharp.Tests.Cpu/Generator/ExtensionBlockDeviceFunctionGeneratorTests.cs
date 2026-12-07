@@ -1,5 +1,6 @@
 using Kassyi.GSharp.Compiler;
 using Kassyi.GSharp.Compiler.Marshaling;
+using Kassyi.GSharp.Compiler.Semantics;
 using Kassyi.GSharp.Compiler.Transpiler;
 using Kassyi.GSharp.Tests.Shared.Helpers;
 
@@ -595,6 +596,69 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         Assert.Equal(2, output.GetDiagnostics().Count(static d => d.Severity == DiagnosticSeverity.Error));
     }
 
+    // Nullable, enum (also a flags value with no member, a long base) and native integer defaults are exact constants too
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Generator_OmittedNullableEnumAndNativeIntegerDefaults_AreWrittenAsExactConstants()
+    {
+        var (result, output, _) = Run("ExtensionBlockCallArguments", "Cpu");
+        var kernel = GetSource(result, "ExtensionBlockArgumentsCase__Kern.g.cs");
+
+        Assert.Contains("Defaults(n: (int? )(5), d: (double? )(double.NaN)", kernel, StringComparison.Ordinal);
+        Assert.Contains("f: (global::ExtensionBlockArgumentsCase.Bits)((global::ExtensionBlockArgumentsCase.Bits)3)",
+            kernel, StringComparison.Ordinal);
+        Assert.Contains("b: (global::ExtensionBlockArgumentsCase.Big)((global::ExtensionBlockArgumentsCase.Big)1099511627776L)",
+            kernel, StringComparison.Ordinal);
+        Assert.Contains("ni: (global::System.IntPtr)((nint)5L)", kernel, StringComparison.Ordinal);
+        Assert.Contains("lm: (long)(-9223372036854775808L))", kernel, StringComparison.Ordinal);
+        foreach (var name in new[] { "n", "d", "s", "b", "f", "e", "ni", "nu", "g", "lm" })
+        {
+            Assert.DoesNotContain(" " + name + ": default(", kernel, StringComparison.Ordinal);
+        }
+
+        Assert.True(GetErrors(output).Length == 0, GetErrors(output));
+    }
+
+    // C# passes a wrapper object for these parameters: no constant of the written call is the same value, so the call is
+    // reported instead of being written with another one
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Analyzers_DefaultThatIsAWrapperObject_ReportsGSH0003OnTheCall()
+    {
+        var run = await KernelDiagnostics.RunCompilationAsync(CreateCompilation("ExtensionBlockCallArguments"), "Cpu");
+
+        var lines = run.Analyzer
+            .Where(static d => d.Id == "GSH0003" &&
+                               d.GetMessage(System.Globalization.CultureInfo.InvariantCulture)
+                                   .Contains("extension block member", StringComparison.Ordinal))
+            .Select(static d => d.Location.GetLineSpan().StartLinePosition.Line + 1)
+            .ToArray();
+        Assert.Equal([84, 84], lines);
+    }
+
+    // A variable is passed by reference to an in parameter wherever C# classifies it as one: this of a struct and a field of
+    // it (the analyzer reports no call, and the value test runs them), an element of an inline array, a pointer
+    // indirection and element, a fixed-size buffer element, and a local that the managed state machine keeps in its context
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task Generator_VariablesPassedToAnInParameter_AreWrittenWithIn()
+    {
+        var compilation = CreateCompilation("ExtensionBlockInForms");
+        var (result, output, _) = RunCompilation(compilation, "Cpu");
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu");
+        var sources = GetAllSources(result);
+
+        Assert.DoesNotContain(run.Analyzer, static d => d.Id == "GSH0003" &&
+            d.GetMessage(System.Globalization.CultureInfo.InvariantCulture)
+                .Contains("extension block member", StringComparison.Ordinal));
+        Assert.Contains("Ext.PickI(in f[1])", sources, StringComparison.Ordinal);
+        Assert.Contains("Ext.PickI(in *p)", sources, StringComparison.Ordinal);
+        Assert.Contains("Ext.PickI(in p[0])", sources, StringComparison.Ordinal);
+        Assert.Contains("Ext.PickI(in fx.B[1])", sources, StringComparison.Ordinal);
+        Assert.Contains("Ext.PickI(in __gsharp_ctx.v)", sources, StringComparison.Ordinal);
+        Assert.True(GetErrors(output).Length == 0, GetErrors(output));
+    }
+
     // A method group of a block member is written through its class, cast to the delegate type
     [Fact]
     [Scenario(TestScenario.Boundary)]
@@ -606,6 +670,30 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         Assert.Contains("(global::System.Func<int, int>)global::ExtensionBlockGroupCase.Ext.Twice",
             GetSource(result, "ExtensionBlockGroupCase__Kern.g.cs"), StringComparison.Ordinal);
         Assert.True(GetErrors(output).Length == 0, GetErrors(output));
+    }
+
+    // No caller changes the number of arguments, and a call written with another number would give them to other
+    // parameters: it is an internal error (GSH0048), not a silently different call
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void BuildCall_ArgumentsOfAnotherNumberThanTheCalls_ThrowsAnInternalError()
+    {
+        var compilation = CreateCompilation("ExtensionBlockDeviceFunctions");
+        var tree = compilation.SyntaxTrees.Single();
+        var model = compilation.GetSemanticModel(tree);
+        var call = tree.GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>()
+            .First(node => ExtensionBlockCalls.IsBlockCall(node, model, out _));
+        if (!ExtensionBlockCalls.IsBlockCall(call, model, out var method))
+        {
+            throw new InvalidOperationException("The call was found as a block call.");
+        }
+
+        var name = ((MemberAccessExpressionSyntax)call.Expression).Name;
+
+        var exception = Assert.Throws<InvalidOperationException>(() => ExtensionBlockCalls.BuildCall(
+            call, method, default, name, model));
+
+        Assert.Contains("to 0 arguments", exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -1,5 +1,3 @@
-using Microsoft.CodeAnalysis.Operations;
-
 namespace Kassyi.GSharp.Compiler.Semantics;
 
 /// <summary>
@@ -43,9 +41,27 @@ internal static class ExtensionBlockCalls
     /// made of them.
     /// </param>
     /// <param name="name">The name as the call wrote it (its identifier token is kept, escapes included).</param>
+    /// <exception cref="InvalidOperationException">
+    /// <paramref name="arguments"/> are not as many as the arguments of <paramref name="node"/>: no caller changes the
+    /// number, and the written call would pass them to other parameters.
+    /// </exception>
     public static InvocationExpressionSyntax BuildCall(InvocationExpressionSyntax node, IMethodSymbol method,
-        SeparatedSyntaxList<ArgumentSyntax> arguments, SimpleNameSyntax name, SemanticModel semanticModel)
+        SeparatedSyntaxList<ArgumentSyntax> arguments, SimpleNameSyntax name, SemanticModel semanticModel) =>
+        BuildCall(node, method, arguments, name, semanticModel, out _);
+
+    // exact is false when an omitted default has no C# constant: the call then passes default(<type>) for it and binds
+    // the member with a value that C# did not pass
+    private static InvocationExpressionSyntax BuildCall(InvocationExpressionSyntax node, IMethodSymbol method,
+        SeparatedSyntaxList<ArgumentSyntax> arguments, SimpleNameSyntax name, SemanticModel semanticModel,
+        out bool exact)
     {
+        if (arguments.Count != node.ArgumentList.Arguments.Count)
+        {
+            throw new InvalidOperationException(
+                $"G#: internal error: the call of {MessageText.Name(method)} was rewritten from " +
+                $"{node.ArgumentList.Arguments.Count} to {arguments.Count} arguments (please report this G# bug)");
+        }
+
         var typeArguments = method.ContainingType.TypeArguments.AddRange(method.TypeArguments);
         if (typeArguments.IsEmpty)
         {
@@ -69,7 +85,8 @@ internal static class ExtensionBlockCalls
                 SyntaxFactory.ParseExpression(
                     ExtensionBlocks.GetHostType(method.ContainingType).GetFullyQualifiedCsharpName()),
                 name),
-            SyntaxFactory.ArgumentList(BindArguments(node.ArgumentList.Arguments, arguments, method, semanticModel))
+            SyntaxFactory.ArgumentList(
+                BindArguments(node.ArgumentList.Arguments, arguments, method, semanticModel, out exact))
         ).WithTriviaFrom(node);
     }
 
@@ -121,7 +138,7 @@ internal static class ExtensionBlockCalls
     /// <summary>
     /// Whether the call that <see cref="BuildCall"/> writes for <paramref name="node"/>, bound where the user wrote
     /// it, resolves to the method that C# compiles <paramref name="method"/> to. A form that cannot be written exactly
-    /// (an <c>in</c> argument that is not a variable, a parameter default that has no literal) does not.
+    /// (an <c>in</c> argument that is not a variable, a parameter default that has no constant) does not.
     /// </summary>
     public static bool BindsToImplementation(InvocationExpressionSyntax node, IMethodSymbol method,
         SemanticModel semanticModel)
@@ -133,9 +150,9 @@ internal static class ExtensionBlockCalls
         }
 
         var name = ((MemberAccessExpressionSyntax)node.Expression).Name;
-        var call = BuildCall(node, method, node.ArgumentList.Arguments, name, semanticModel);
+        var call = BuildCall(node, method, node.ArgumentList.Arguments, name, semanticModel, out var exact);
         var info = semanticModel.GetSpeculativeSymbolInfo(node.SpanStart, call, SpeculativeBindingOption.BindAsExpression);
-        return info.Symbol is IMethodSymbol bound &&
+        return exact && info.Symbol is IMethodSymbol bound &&
                SymbolEqualityComparer.Default.Equals(
                    bound.OriginalDefinition, ExtensionBlocks.GetImplementation(method).OriginalDefinition);
     }
@@ -143,15 +160,16 @@ internal static class ExtensionBlockCalls
     // Every parameter passed, each exactly typed. <written> are the arguments to write; <original> the call's own, which
     // the semantic model gives the types of
     private static SeparatedSyntaxList<ArgumentSyntax> BindArguments(SeparatedSyntaxList<ArgumentSyntax> original,
-        SeparatedSyntaxList<ArgumentSyntax> written, IMethodSymbol method, SemanticModel semanticModel)
+        SeparatedSyntaxList<ArgumentSyntax> written, IMethodSymbol method, SemanticModel semanticModel, out bool exact)
     {
+        exact = true;
         // A node of <written> may not be replaced inside the list after the first replacement (it is no longer in it), so
         // the arguments are collected in a list of their own
         var result = new List<ArgumentSyntax>(written.Count + method.Parameters.Length);
         var matched = new bool[method.Parameters.Length];
         for (var i = 0; i < written.Count; i++)
         {
-            var parameter = written.Count == original.Count ? method.FindParameter(original, i) : null;
+            var parameter = method.FindParameter(original, i);
             if (parameter is null)
             {
                 result.Add(written[i]);
@@ -171,7 +189,8 @@ internal static class ExtensionBlockCalls
 
             // <name>: <value>, whatever the call wrote: an omitted caller-info parameter (the rewriter adds its value by name
             // later) or a parameter that comes before one makes the position of a bare value another parameter
-            result.Add(SyntaxFactory.Argument(CreateDefaultValue(parameter))
+            exact &= TryCreateDefaultValue(parameter, out var value);
+            result.Add(SyntaxFactory.Argument(value)
                 .WithNameColon(SyntaxFactory.NameColon(parameter.Name.ToCSharpIdentifier())));
         }
 
@@ -192,7 +211,7 @@ internal static class ExtensionBlockCalls
         var sameType = type is not null && type.IsEqualTo(parameter.Type);
         if (parameter.RefKind is RefKind.In or RefKind.RefReadOnlyParameter)
         {
-            return sameType && IsVariable(semanticModel.GetSafeOperation(original))
+            return sameType && semanticModel.GetSafeOperation(original).IsVariable()
                 ? argument.WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.InKeyword))
                 : sameType ? argument : Cast(argument, parameter);
         }
@@ -210,23 +229,6 @@ internal static class ExtensionBlockCalls
             parameter.Type.ToCsharpTypeSyntax(),
             SyntaxFactory.ParenthesizedExpression(argument.Expression.WithoutTrivia())));
 
-    // Whether C# can pass the operation by reference (<c>in x</c>): a local, a parameter, an array element, a ref-returning
-    // call, property or indexer (an element of a Span<T>), or a field of a class, a static field, or a field of a struct that
-    // is itself a variable. A field of a value that a call or a property returns is a copy, and <c>in</c> on it is an error
-    private static bool IsVariable(IOperation? operation) =>
-        operation switch
-        {
-            ILocalReferenceOperation local => !local.Local.IsConst,
-            IParameterReferenceOperation => true,
-            IArrayElementReferenceOperation => true,
-            IFieldReferenceOperation { Field.IsConst: true } => false,
-            IFieldReferenceOperation { Field.IsStatic: true } => true,
-            IFieldReferenceOperation field => field.Field.ContainingType.IsReferenceType || IsVariable(field.Instance),
-            IInvocationOperation invocation => invocation.TargetMethod.RefKind is RefKind.Ref or RefKind.RefReadOnly,
-            IPropertyReferenceOperation property => property.Property.RefKind is RefKind.Ref or RefKind.RefReadOnly,
-            _ => false
-        };
-
     private static bool IsCallerInfo(IParameterSymbol parameter) =>
         parameter.GetAttributes()
             .AsStackEnumerable()
@@ -234,15 +236,26 @@ internal static class ExtensionBlockCalls
                 or "CallerMemberNameAttribute" or "CallerArgumentExpressionAttribute" });
 
     // The value that C# passes for an omitted optional parameter: (<type>)(<constant>), where the constant is the exact C#
-    // literal of the value; default(<type>) when it has none or is null; Missing.Value for an [Optional] object
-    private static ExpressionSyntax CreateDefaultValue(IParameterSymbol parameter)
+    // literal of the value; default(<type>) when it has none or is null; Missing.Value for an [Optional] object. False
+    // (and default(<type>)) where C# passes something that has no constant: the wrapper of an [IUnknownConstant] or an
+    // [IDispatchConstant] parameter, or a value that no writer takes
+    private static bool TryCreateDefaultValue(IParameterSymbol parameter, out ExpressionSyntax value)
     {
         var type = parameter.Type.ToCsharpTypeSyntax();
+        value = SyntaxFactory.DefaultExpression(type);
+        if (HasWrapperConstant(parameter))
+        {
+            return false;
+        }
+
         if (!parameter.HasExplicitDefaultValue)
         {
-            return parameter.Type.SpecialType == SpecialType.System_Object
-                ? SyntaxFactory.ParseExpression("global::System.Reflection.Missing.Value")
-                : SyntaxFactory.DefaultExpression(type);
+            if (parameter.Type.SpecialType == SpecialType.System_Object)
+            {
+                value = SyntaxFactory.ParseExpression("global::System.Reflection.Missing.Value");
+            }
+
+            return true;
         }
 
         var text = parameter.ExplicitDefaultValue switch
@@ -252,12 +265,27 @@ internal static class ExtensionBlockCalls
             decimal number => number.ToString(CultureInfo.InvariantCulture) + "m",
             DateTime moment => "new global::System.DateTime(" + moment.Ticks.ToString(CultureInfo.InvariantCulture) + "L)",
             string characters => SymbolDisplay.FormatLiteral(characters, quote: true),
-            var value when Backends.Cpp.ConstexprLiteral.TryFormatConstant(parameter.Type, value, out var literal) =>
+            var constant when Backends.Cpp.ConstexprLiteral.TryFormatConstant(parameter.Type, constant, out var literal) =>
                 literal.CSharp,
-            _ => null
+            _ => string.Empty
         };
-        return text is null
-            ? SyntaxFactory.DefaultExpression(type)
-            : SyntaxFactory.CastExpression(type, SyntaxFactory.ParenthesizedExpression(SyntaxFactory.ParseExpression(text)));
+        if (text is null)
+        {
+            // A default of null is default(<type>), exactly
+            return true;
+        }
+
+        if (text.Length == 0)
+        {
+            return false;
+        }
+
+        value = SyntaxFactory.CastExpression(type, SyntaxFactory.ParenthesizedExpression(SyntaxFactory.ParseExpression(text)));
+        return true;
     }
+
+    private static bool HasWrapperConstant(IParameterSymbol parameter) =>
+        parameter.GetAttributes()
+            .AsStackEnumerable()
+            .Any(static a => a.AttributeClass is { Name: "IUnknownConstantAttribute" or "IDispatchConstantAttribute" });
 }
