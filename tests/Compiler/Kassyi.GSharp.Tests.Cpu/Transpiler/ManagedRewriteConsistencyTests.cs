@@ -47,7 +47,8 @@ public class ManagedRewriteConsistencyTests
                 .Visit(body);
             var qualifiedNode = ManagedNameQualifier.Qualify(body, model);
             var isEquivalent = SyntaxFactory.AreEquivalent(rewrittenNode, qualifiedNode);
-            if (ManagedVersionAnalysis.Needs(method, compilation))
+            if (ManagedVersionAnalysis.Needs(method, compilation) ||
+                ManagedVersionAnalysis.NeedsRaceReports(method, compilation))
             {
                 versions++;
                 if (isEquivalent)

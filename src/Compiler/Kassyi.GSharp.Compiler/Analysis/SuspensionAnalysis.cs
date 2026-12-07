@@ -481,9 +481,9 @@ internal static class SuspensionAnalysis
     // where it is called. The answer for the queried function does not depend on that order: a walk that stops at a
     // function already on the path leaves the rest of that function to the walk that is still running
     private static bool ReachesBarrier(IMethodSymbol method, BarrierQuery query, Compilation compilation,
-        ReachStep? caller, HashSet<IMethodSymbol> visited)
+        CallPathStep? caller, HashSet<IMethodSymbol> visited)
     {
-        if (StopsPolymorphicRecursion(method, caller, compilation) || !visited.Add(method))
+        if (CallPathStep.StopsPolymorphicRecursion(method, caller, compilation) || !visited.Add(method))
         {
             return false;
         }
@@ -512,7 +512,7 @@ internal static class SuspensionAnalysis
             }
         }
 
-        var nextCaller = new ReachStep(method, caller);
+        var nextCaller = new CallPathStep(method, caller);
         foreach (var site in DirectCallees.Of(bodies, TypeArgumentMap.Of(method), compilation))
         {
             var callee = ToCanonicalDefinitionPart(site.Callee.GetConstructedReducedFrom() ?? site.Callee);
@@ -529,7 +529,7 @@ internal static class SuspensionAnalysis
     private static bool ReachesRecursionCore(
         IMethodSymbol method,
         Compilation compilation,
-        ReachStep? caller,
+        CallPathStep? caller,
         HashSet<IMethodSymbol> visiting,
         HashSet<IMethodSymbol> acyclic)
     {
@@ -538,7 +538,7 @@ internal static class SuspensionAnalysis
             return false;
         }
 
-        if (StopsPolymorphicRecursion(method, caller, compilation) || !visiting.Add(method))
+        if (CallPathStep.StopsPolymorphicRecursion(method, caller, compilation) || !visiting.Add(method))
         {
             return true;
         }
@@ -575,7 +575,7 @@ internal static class SuspensionAnalysis
                 }
             }
 
-            var nextCaller = new ReachStep(method, caller);
+            var nextCaller = new CallPathStep(method, caller);
             var typeArguments = TypeArgumentMap.Of(method);
             foreach (var site in DirectCallees.Of(bodies, typeArguments, compilation))
             {
@@ -651,7 +651,7 @@ internal static class SuspensionAnalysis
         EmittedUserTypes.IsEmittedUserType(type) &&
         !IsSystemNamespaceHierarchy(type.ContainingNamespace) &&
         !type.ContainingNamespace.IsCoreNamespace() &&
-        !IsStackLinqNamespace(type.ContainingNamespace) &&
+        !StackLinqSymbols.IsStackLinqNamespace(type.ContainingNamespace) &&
         type.ContainingAssembly is { } assembly &&
         !string.Equals(assembly.Name, TypeConstants.CoreNamespace, StringComparison.Ordinal) &&
         !string.Equals(assembly.Name, RuntimeAssemblyName, StringComparison.Ordinal) &&
@@ -667,50 +667,6 @@ internal static class SuspensionAnalysis
             }
 
             ns = ns.ContainingNamespace;
-        }
-
-        return false;
-    }
-
-    private static bool IsStackLinqNamespace(INamespaceSymbol? ns) =>
-        ns is
-        {
-            Name: "Linq",
-            ContainingNamespace:
-            {
-                Name: "ZeroAlloc",
-                ContainingNamespace: { Name: "Kassyi", ContainingNamespace.IsGlobalNamespace: true }
-            }
-        };
-
-    private sealed class ReachStep(IMethodSymbol function, ReachStep? caller)
-    {
-        public IMethodSymbol Function { get; } = function;
-
-        public ReachStep? Caller { get; } = caller;
-    }
-
-    private static bool StopsPolymorphicRecursion(IMethodSymbol function, ReachStep? caller, Compilation compilation)
-    {
-        if (caller is null)
-        {
-            return false;
-        }
-
-        var definition = GenericExpansion.GetCanonicalDefinition(function);
-        if (!GenericExpansion.GetExpandingCallees(GenericExpansion.GetCanonicalDefinition(caller.Function), compilation)
-                .AsStackEnumerable()
-                .Any(definition, static (callee, own) => callee.IsEqualTo(own)))
-        {
-            return false;
-        }
-
-        for (var enclosing = caller; enclosing != null; enclosing = enclosing.Caller)
-        {
-            if (GenericExpansion.GetCanonicalDefinition(enclosing.Function).IsEqualTo(definition))
-            {
-                return true;
-            }
         }
 
         return false;

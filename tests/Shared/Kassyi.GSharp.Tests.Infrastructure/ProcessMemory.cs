@@ -26,6 +26,8 @@ namespace Kassyi.GSharp.Tests.Infrastructure;
 /// one. Linux keeps no high-water mark of the private memory: <see cref="ReadBytes"/> returns its current value, and the
 /// watchdog keeps the maximum of its samples (every 250 ms and at the start and end of every test), so a spike shorter
 /// than a sample can be missed.
+/// The sampler takes no sample while it runs a garbage collection (1-2 s, see
+/// <see cref="MemoryWatchdog.CollectGarbageIfNeeded"/>), so native allocations of that window are not seen on Linux.
 /// </remarks>
 public static class ProcessMemory
 {
@@ -62,6 +64,40 @@ public static class ProcessMemory
 
         using var process = Process.GetCurrentProcess();
         return process.PeakWorkingSet64;
+    }
+
+    /// <summary>
+    /// Reads the memory the process holds now, in the unit of <see cref="ReadBytes"/>: the current commit charge
+    /// (<c>PagefileUsage</c>) on Windows, which falls when memory is freed, whereas the peak does not.
+    /// </summary>
+    /// <returns>The memory in bytes.</returns>
+    /// <remarks>
+    /// The watchdog decides from this value when a garbage collection is worth its cost: collecting only helps while
+    /// the process still holds the garbage. On Linux, where <see cref="ReadBytes"/> already reads the current private
+    /// resident memory, this is <see cref="ReadBytes"/>; on the other systems, where <see cref="ReadBytes"/> is the peak
+    /// working set, this is the current working set.
+    /// </remarks>
+    /// <exception cref="IOException"><c>/proc/self/status</c> could not be read (Linux).</exception>
+    public static long ReadCurrentBytes()
+    {
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        {
+            var counters = new ProcessMemoryCounters { Cb = (uint)Marshal.SizeOf<ProcessMemoryCounters>() };
+            if (GetProcessMemoryInfo(GetCurrentProcess(), ref counters, counters.Cb))
+            {
+                return (long)counters.PagefileUsage.ToUInt64();
+            }
+
+            return ReadBytes();
+        }
+
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+        {
+            return ReadBytes();
+        }
+
+        using var process = Process.GetCurrentProcess();
+        return process.WorkingSet64;
     }
 
     /// <summary>

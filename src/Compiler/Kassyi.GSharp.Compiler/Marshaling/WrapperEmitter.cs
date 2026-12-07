@@ -336,7 +336,27 @@ internal static class WrapperEmitter
     // An out array keeps its value until the C# execution of the kernel is past (WriteOutArraysCleared): in C# the
     // kernel assigns the caller's variable itself, and a kernel that stops before it does leaves the variable as it was.
     internal static void WriteOutParametersAssigned(SourceWriter writer, in KernelHostModel kernel,
-        in LaunchAliasPlan aliases)
+        in LaunchAliasPlan aliases) =>
+        WriteOutParameters(writer, kernel, aliases, skip: true, clear: true);
+
+    // Unsafe.SkipInit(out <name>);   for each out parameter, at the start of a launcher that clears them later
+    // (WriteOutParametersCleared)
+    // [WHY] The CUDA launcher of a kernel with a ref / out array slot rejects a stream that is being captured into a
+    // CUDA graph (ArrayReferenceWriteBack.WriteCudaCaptureCheck): a rejected launch leaves the caller's variables as they
+    // were, as a call that was never made would. The C# execution assigns them through the kernel's own body.
+    internal static void WriteOutParametersSkipped(SourceWriter writer, in KernelHostModel kernel,
+        in LaunchAliasPlan aliases) =>
+        WriteOutParameters(writer, kernel, aliases, skip: true, clear: false);
+
+    // The clearing lines of WriteOutParametersAssigned alone, after WriteOutParametersSkipped
+    internal static void WriteOutParametersCleared(SourceWriter writer, in KernelHostModel kernel,
+        in LaunchAliasPlan aliases) =>
+        WriteOutParameters(writer, kernel, aliases, skip: false, clear: true);
+
+    // skip: the SkipInit lines; clear: the lines that write default, which replace the SkipInit of their parameter when
+    // both are written
+    private static void WriteOutParameters(SourceWriter writer, in KernelHostModel kernel, in LaunchAliasPlan aliases,
+        bool skip, bool clear)
     {
         for (var i = 0; i < kernel.Parameters.Length; i++)
         {
@@ -346,15 +366,27 @@ internal static class WrapperEmitter
                 continue;
             }
 
+            var skipInit = $"{HostTypeNames.Unsafe}.SkipInit(out {p.Identifier});";
             if (ArrayReferenceWriteBack.HasUnassignedSlot(p))
             {
-                ArrayReferenceWriteBack.WriteOutArrayPrior(writer, p);
+                // Cleared after the C# execution (WriteOutArraysCleared), so that only the prior value is kept here
+                if (skip)
+                {
+                    ArrayReferenceWriteBack.WriteOutArrayPrior(writer, p);
+                }
+
                 continue;
             }
 
-            writer.AppendLine((p.HasArrayFields && aliases.MemberIndexOf(i) < 0) || p.IsArray
-                ? $"{p.Identifier} = default;"
-                : $"{HostTypeNames.Unsafe}.SkipInit(out {p.Identifier});");
+            if ((p.HasArrayFields && aliases.MemberIndexOf(i) < 0) || p.IsArray)
+            {
+                writer.AppendLineIf(clear, $"{p.Identifier} = default;");
+                writer.AppendLineIf(skip && !clear, skipInit);
+            }
+            else
+            {
+                writer.AppendLineIf(skip, skipInit);
+            }
         }
     }
 

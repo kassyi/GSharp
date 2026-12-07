@@ -243,13 +243,13 @@ case 0:
 __gsharp_ctx.tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 if (__gsharp_ctx.tid < 256)
 {
-intSmem[__gsharp_ctx.tid] = __gsharp_ctx.tid * 3;
-floatSmem[__gsharp_ctx.tid] = __gsharp_ctx.tid * 1.5f;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref intSmem[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__MemoryAndFixedArraysKernels__SharedMemoryStaticKernel) = __gsharp_ctx.tid * 3;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref floatSmem[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__MemoryAndFixedArraysKernels__SharedMemoryStaticKernel + 1) = __gsharp_ctx.tid * 1.5f;
 }
 
 if (__gsharp_ctx.tid < 64)
 {
-pointSmem[__gsharp_ctx.tid] = new global::Kassyi.GSharp.Tests.Shared.Syntax.CustomPoint
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref pointSmem[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__MemoryAndFixedArraysKernels__SharedMemoryStaticKernel + 2) = new global::Kassyi.GSharp.Tests.Shared.Syntax.CustomPoint
 {
 X = __gsharp_ctx.tid * 1.0f,
 Y = __gsharp_ctx.tid * 2.0f
@@ -265,9 +265,9 @@ case 1:
 {
 if (__gsharp_ctx.tid == 0)
 {
-__gsharp_ctx.intOutput[0] = intSmem[10];
-__gsharp_ctx.floatOutput[0] = floatSmem[10];
-__gsharp_ctx.pointOutput[0] = pointSmem[5];
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.intOutput, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in intSmem[10], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__MemoryAndFixedArraysKernels__SharedMemoryStaticKernel + 4), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__MemoryAndFixedArraysKernels__SharedMemoryStaticKernel + 3);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<float>(__gsharp_ctx.floatOutput, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in floatSmem[10], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__MemoryAndFixedArraysKernels__SharedMemoryStaticKernel + 6), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__MemoryAndFixedArraysKernels__SharedMemoryStaticKernel + 5);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<global::Kassyi.GSharp.Tests.Shared.Syntax.CustomPoint>(__gsharp_ctx.pointOutput, 0, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in pointSmem[5], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__MemoryAndFixedArraysKernels__SharedMemoryStaticKernel + 8), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__MemoryAndFixedArraysKernels__SharedMemoryStaticKernel + 7);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -276,6 +276,19 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__MemoryAndFixedArraysKernels__SharedMemoryStaticKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("MemoryAndFixedArraysKernels.cs", 24, 13, "SharedMemoryStaticKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("MemoryAndFixedArraysKernels.cs", 25, 13, "SharedMemoryStaticKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("MemoryAndFixedArraysKernels.cs", 30, 13, "SharedMemoryStaticKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("MemoryAndFixedArraysKernels.cs", 37, 13, "SharedMemoryStaticKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("MemoryAndFixedArraysKernels.cs", 37, 28, "SharedMemoryStaticKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("MemoryAndFixedArraysKernels.cs", 38, 13, "SharedMemoryStaticKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("MemoryAndFixedArraysKernels.cs", 38, 30, "SharedMemoryStaticKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("MemoryAndFixedArraysKernels.cs", 39, 13, "SharedMemoryStaticKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("MemoryAndFixedArraysKernels.cs", 39, 30, "SharedMemoryStaticKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__MemoryAndFixedArraysKernels__SharedMemoryStaticKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__MemoryAndFixedArraysKernels__SharedMemoryStaticKernel);
 
 private static bool __gsharp_layout_checked_SharedMemoryStaticKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]

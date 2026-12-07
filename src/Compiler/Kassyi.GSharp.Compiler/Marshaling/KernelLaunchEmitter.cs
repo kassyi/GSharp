@@ -87,12 +87,14 @@ internal static class KernelLaunchEmitter
         // [WHY] Taken before anything is allocated: it throws the unconsumed error of an earlier launch whose record
         // this launch reuses. A kernel that waits at a barrier counting a fixed number of arrivals passes its function,
         // so that a launch captured into a CUDA graph gets an abort word that a node of the graph clears before every
-        // replay
+        // replay. A kernel with a ref / out array slot passes it as well: a launch that finds no free record gets a
+        // cleared abort word, which tells its launcher that it failed when another synchronization took its record
+        // (UsesAbortWord)
         writer.Append($"uint {LaunchEpoch} = {LaunchErrorRecordsType}.NextLaunchEpoch");
         using (writer.Parentheses())
         {
             writer.Append($"hStream, {(readsOwnRecord ? "true" : "false")}");
-            writer.AppendIf(kernel.WaitsForArrivals, $", {FunctionHandle}");
+            writer.AppendIf(kernel.WaitsForArrivals || UsesAbortWord(kernel), $", {FunctionHandle}");
         }
 
         writer.AppendLine(";");
@@ -103,8 +105,6 @@ internal static class KernelLaunchEmitter
         in ArraySharingPlan plan, bool isDevicePtr, bool isCheckedBuild = false)
     {
         var kernelParamCount = WriteKernelParamsDeclaration(writer, kernel.Host);
-        // [WHY] Before the groups of overlapping arguments, which allocate and copy on the stream
-        ArrayReferenceWriteBack.WriteCudaCaptureCheck(writer, kernel.Host);
         AliasGroupEmitter.WriteCudaGroups(writer, plan);
         if (!isDevicePtr && CudaTwoFormsLaunchEmitter.HasTwoForms(kernel.Host))
         {
@@ -132,8 +132,7 @@ internal static class KernelLaunchEmitter
         // kernel that failed reports its own error, not an array it did not finish assigning, and what it assigned
         // before is what the caller's variable holds when that error is thrown (a ref parameter is an alias in C#)
         ArrayReferenceWriteBack.WriteCudaReadBack(writer, kernel.Host);
-        WritePostLaunchRead(writer, DecidePostLaunchRead(isDevicePtr, isCheckedBuild, kernel.Host),
-            ArrayReferenceWriteBack.HasSlots(kernel.Host));
+        WritePostLaunchRead(writer, DecidePostLaunchRead(isDevicePtr, isCheckedBuild, kernel.Host), kernel.Host);
         ArrayReferenceWriteBack.WriteCudaAssignments(writer, kernel.Host, isDevicePtr);
     }
 
@@ -166,47 +165,56 @@ internal static class KernelLaunchEmitter
         : CopyBackAlwaysSynchronizes(kernel) ? PostLaunchRead.ReadRecord
         : PostLaunchRead.SynchronizeAndReadRecord;
 
+    // Whether the launcher also reads the abort word of a launch that recorded into the shared record
+    // (LaunchErrorRecords.TakeLaunchError with the function): a launcher that hands back the array a kernel assigned
+    // must not hand back the assignment of a failed launch whose record another synchronization took
+    private static bool UsesAbortWord(in KernelHostModel kernel) => ArrayReferenceWriteBack.HasSlots(kernel);
+
     // A launcher with slots takes the error without throwing it (ArrayReferenceWriteBack.WriteCudaFailure): it throws
     // it after it has given the caller what the kernel assigned
-    private static void WritePostLaunchRead(SourceWriter writer, PostLaunchRead read, bool hasSlots)
+    private static void WritePostLaunchRead(SourceWriter writer, PostLaunchRead read, in KernelHostModel kernel)
     {
         const string SynchronizeLine =
             $"{CudaExceptionType}.ThrowIfError({CudaDriverApiType}.cuStreamSynchronize(hStream));";
-        const string ReadRecordLine = $"{LaunchErrorRecordsType}.ThrowIfLaunchError({LaunchEpoch});";
-        const string CheckedLine =
-            $"{LaunchErrorRecordsType}.SynchronizeAndThrowIfLaunchError(hStream, {LaunchEpoch});";
-        const string TakeRecord = $"{LaunchErrorRecordsType}.TakeLaunchError({LaunchEpoch})";
-        const string CheckedTake =
-            $"{LaunchErrorRecordsType}.SynchronizeAndTakeLaunchError(hStream, {LaunchEpoch})";
+        const string ReadRecord = "ThrowIfLaunchError";
+        const string Checked = "SynchronizeAndThrowIfLaunchError";
         switch (read)
         {
             case PostLaunchRead.None:
                 break;
             case PostLaunchRead.ReadRecord:
-                WriteReadOrTake(writer, hasSlots, ReadRecordLine, TakeRecord);
+                WriteRecordRead(writer, ReadRecord, passesStream: true, kernel);
                 break;
             case PostLaunchRead.SynchronizeAndReadRecord:
                 writer.AppendLine(SynchronizeLine);
-                WriteReadOrTake(writer, hasSlots, ReadRecordLine, TakeRecord);
+                WriteRecordRead(writer, ReadRecord, passesStream: true, kernel);
                 break;
             case PostLaunchRead.CheckedSynchronizeAndRead:
-                WriteReadOrTake(writer, hasSlots, CheckedLine, CheckedTake);
+                WriteRecordRead(writer, Checked, passesStream: false, kernel);
                 break;
             default:
                 throw new InvalidOperationException("The post-launch read has no emission.");
         }
     }
 
-    private static void WriteReadOrTake(SourceWriter writer, bool hasSlots, string throwLine, string takeCall)
+    // LaunchErrorRecords.<method>(<epoch>);   or, for a launcher that reads the abort word, the call that takes the error:
+    // Exception? __gsharp_launch_failure = LaunchErrorRecords.<Take method>(<epoch>[, hStream], __gsharp_hfunc, "<kernel>");
+    // (the checked build's call passes the stream first: SynchronizeAndTakeLaunchError(hStream, <epoch>, ...))
+    private static void WriteRecordRead(SourceWriter writer, string throwMethod, bool passesStream,
+        in KernelHostModel kernel)
     {
-        if (hasSlots)
+        if (!UsesAbortWord(kernel))
         {
-            ArrayReferenceWriteBack.WriteCudaFailure(writer, takeCall);
+            var arguments = passesStream ? LaunchEpoch : $"hStream, {LaunchEpoch}";
+            writer.AppendLine($"{LaunchErrorRecordsType}.{throwMethod}({arguments});");
+            return;
         }
-        else
-        {
-            writer.AppendLine(throwLine);
-        }
+
+        var function = $"{FunctionHandle}, {SymbolDisplay.FormatLiteral(kernel.MessageName, quote: true)}";
+        var takeCall = passesStream
+            ? $"{LaunchErrorRecordsType}.TakeLaunchError({LaunchEpoch}, hStream, {function})"
+            : $"{LaunchErrorRecordsType}.SynchronizeAndTakeLaunchError(hStream, {LaunchEpoch}, {function})";
+        ArrayReferenceWriteBack.WriteCudaFailure(writer, takeCall);
     }
 
     // Whether the copy-back of the managed-array launcher synchronizes the stream in every launch: a ref / out scalar,

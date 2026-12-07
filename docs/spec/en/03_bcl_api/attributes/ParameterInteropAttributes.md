@@ -40,10 +40,14 @@ public static void VectorAdd([In] float[] a, [In] float[] b, [Out] float[] c, in
   one of them yet). A parameter is an alias of the caller's variable in C#, so a kernel that fails (a run-time error)
   has assigned what it assigned before: the caller's variable holds it when the exception arrives, on every path, and
   the exception is the kernel's own (an array that is none of the arguments leaves the variable as it was instead of
-  throwing the exception above). An `out` parameter that the kernel never assigned keeps the value the variable had
+  throwing the exception above). This holds when one thread assigns the parameter, or every thread assigns the same
+  array: several threads assigning different arrays are a race, with or without an exception, and the result is not
+  defined. A failure that the driver reports, and a failure whose error record another synchronization took, are
+  thrown before the assignments: a `ref` variable keeps the caller's array and an `out` variable its prior value. An `out` parameter that the kernel never assigned keeps the value the variable had
   before the call. Several empty arrays among the arguments stay apart: the caller gets the empty array the kernel
   assigned. A launch on a CUDA stream that is being captured into a graph throws `InvalidOperationException`
-  before it starts, because the launcher synchronizes to read the slot back. A stack array assigned to such a parameter is
+  before it starts, because the launcher synchronizes to read the slot back; the rejected launch adds no node to the
+  graph and leaves the caller's variables, `out` ones included, as they were. A stack array assigned to such a parameter is
   [GSH0091](../diagnostics/GSH0091.md).
   `Launch{Kernel}Ptr` takes such a parameter as `ref GSharpArrayProxy` and gives back the proxy the kernel left, also when the kernel failed. One proxy variable passed there for two such parameters whose types differ (`int[]` and `Span<int>`,
   `int[]` and `float[]`), which C# cannot pass one variable for, throws `ArgumentException` before the launch.

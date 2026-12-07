@@ -429,7 +429,7 @@ internal sealed class StatementFlow
                     break;
                 case GotoStatementSyntax gotoCase when gotoCase.IsKind(SyntaxKind.GotoCaseStatement) ||
                                                        gotoCase.IsKind(SyntaxKind.GotoDefaultStatement):
-                    if (FindEnclosingSwitch(gotoCase) is { } enclosingSwitch &&
+                    if (ReconvergenceSyntax.EnclosingSwitch(gotoCase) is { } enclosingSwitch &&
                         (pending.Container == null || !ReconvergenceSyntax.IsInside(enclosingSwitch, pending.Container)) &&
                         _switchSections.TryGetValue(enclosingSwitch, out var entries))
                     {
@@ -455,25 +455,6 @@ internal sealed class StatementFlow
 
                     break;
             }
-        }
-
-        private static SwitchStatementSyntax? FindEnclosingSwitch(SyntaxNode node)
-        {
-            for (var current = node.Parent; current != null; current = current.Parent)
-            {
-                if (current is SwitchStatementSyntax switchStatement)
-                {
-                    return switchStatement;
-                }
-
-                if (current is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax
-                    or MemberDeclarationSyntax)
-                {
-                    return null;
-                }
-            }
-
-            return null;
         }
 
         private void AddEdge(FlowNode from, FlowNode to)

@@ -30,11 +30,22 @@ internal static class CudaHostLaunchEmitter
         WrapperEmitter.WriteLaunchMethodSignature(writer, kernel, isDevicePtr, accessibility);
         using (writer.Scope())
         {
+            // [WHY] A launcher with a slot may reject the launch (WriteCudaCaptureCheck), so it clears its out
+            // parameters only once that check has passed
+            var hasSlots = ArrayReferenceWriteBack.HasSlots(kernel.Host);
+            LaunchAliasPlan aliases = default;
             if (!isDevicePtr)
             {
                 WrapperEmitter.WriteLayoutGuards(writer, kernel.Host.CudaLayoutGuards, kernel.MemberKey);
-                var aliases = ArraySharingPlan.ForCuda(kernel.Host, isDevicePtr: false).Aliases;
-                WrapperEmitter.WriteOutParametersAssigned(writer, kernel.Host, aliases);
+                aliases = ArraySharingPlan.ForCuda(kernel.Host, isDevicePtr: false).Aliases;
+                if (hasSlots)
+                {
+                    WrapperEmitter.WriteOutParametersSkipped(writer, kernel.Host, aliases);
+                }
+                else
+                {
+                    WrapperEmitter.WriteOutParametersAssigned(writer, kernel.Host, aliases);
+                }
             }
             else
             {
@@ -42,12 +53,23 @@ internal static class CudaHostLaunchEmitter
             }
 
             LaunchLimitEmitter.WriteCudaCheck(writer, kernel.Host);
-            AutoResultEmitter.WriteAllocation(writer, kernel.Host);
+            // [WHY] The capture check of a slot launcher comes before the auto result too, so that a rejected launch
+            // allocates nothing and reports the capture rather than a result length that does not fit; the C# branch
+            // then allocates its own, without CUDA
+            var resultAfterCaptureCheck = hasSlots && kernel.Host.ReturnsValue;
+            if (!resultAfterCaptureCheck)
+            {
+                AutoResultEmitter.WriteAllocation(writer, kernel.Host);
+            }
+
             CSharpExecutionEmitter.WriteBranch(writer,
-                CSharpExecutionPlan.CreateForCuda(kernel.Host, isDevicePtr, targetLimits));
+                CSharpExecutionPlan.CreateForCuda(kernel.Host, isDevicePtr, targetLimits),
+                allocatesResult: resultAfterCaptureCheck);
             if (!isDevicePtr)
             {
-                // After the C# execution, which assigns the caller's out variables itself
+                // After the C# execution, which assigns the caller's out variables itself. A launch that the capture
+                // check rejects below gives them their value back (WriteOutPendingTry), so the caller sees them as they
+                // were
                 WrapperEmitter.WriteOutArraysCleared(writer, kernel.Host);
             }
 
@@ -59,6 +81,20 @@ internal static class CudaHostLaunchEmitter
                     $"using ({HostTypeNames.CudaContextScope} {GSharpInternalNames.Launcher.CudaContextScope} = new())");
                 using (writer.Scope())
                 {
+                    // [WHY] First in the context: a rejected launch leaves the capture and the caller's variables as
+                    // they were, so the check comes before the epoch (whose abort word a kernel node of the capture
+                    // would clear), before any allocation or copy, and before the other out parameters are cleared
+                    ArrayReferenceWriteBack.WriteCudaCaptureCheck(writer, kernel.Host);
+                    if (resultAfterCaptureCheck)
+                    {
+                        AutoResultEmitter.WriteAllocation(writer, kernel.Host);
+                    }
+
+                    if (!isDevicePtr && hasSlots)
+                    {
+                        WrapperEmitter.WriteOutParametersCleared(writer, kernel.Host, aliases);
+                    }
+
                     WriteCudaKernelCompilationCall(writer, kernel);
                     var sharing = ArraySharingPlan.ForCuda(kernel.Host, isDevicePtr);
                     var readsOwnRecord = KernelLaunchEmitter.ReadsOwnRecord(isDevicePtr, isCheckedBuild, kernel.Host);
@@ -77,6 +113,11 @@ internal static class CudaHostLaunchEmitter
                     {
                         KernelLaunchEmitter.WriteCleanup(writer, kernel.Host, sharing, isDevicePtr, readsOwnRecord);
                     }
+
+                    if (resultAfterCaptureCheck)
+                    {
+                        AutoResultEmitter.WriteReturn(writer, kernel.Host);
+                    }
                 }
             }
 
@@ -85,7 +126,10 @@ internal static class CudaHostLaunchEmitter
                 ArrayReferenceWriteBack.WriteOutPendingCatch(writer, kernel.Host);
             }
 
-            AutoResultEmitter.WriteReturn(writer, kernel.Host);
+            if (!resultAfterCaptureCheck)
+            {
+                AutoResultEmitter.WriteReturn(writer, kernel.Host);
+            }
         }
     }
 

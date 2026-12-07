@@ -23,16 +23,20 @@ public partial class EmissionShapeTests
 
         // The checked build synchronizes and reads in one call, which does neither while the stream is captured; every
         // launcher with a slot declares the failure that the resolution and the rethrow name, in either build
+        // and reads the abort word of its launch with the function (LaunchErrorRecords.TakeLaunchError)
+        const string Function = "__gsharp_hfunc, \"RefArrayLaunchShapeKernels.SlotKernel\"";
         var takeCall = isCheckedBuild
-            ? "SynchronizeAndTakeLaunchError(hStream, __gsharp_epoch)"
-            : "TakeLaunchError(__gsharp_epoch)";
+            ? $"SynchronizeAndTakeLaunchError(hStream, __gsharp_epoch, {Function})"
+            : $"TakeLaunchError(__gsharp_epoch, hStream, {Function})";
         var take = $"global::System.Exception? {Failure} = {Records}{takeCall};";
         var rethrow = $"if ({Failure} is not null) throw {Failure};";
         Assert.Contains(take, launcher, StringComparison.Ordinal);
         Assert.Contains(rethrow, launcher, StringComparison.Ordinal);
         Assert.DoesNotContain("ThrowIfLaunchError", launcher, StringComparison.Ordinal);
-        Assert.True(launcher.IndexOf("cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_back_", StringComparison.Ordinal)
-            < launcher.IndexOf(take, StringComparison.Ordinal), "The error is taken before the slots are read back.");
+        var readBack = launcher.IndexOf("cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_back_", StringComparison.Ordinal);
+        Assert.True(readBack >= 0, "The launcher does not copy the slots back.");
+        Assert.True(readBack < launcher.IndexOf(take, StringComparison.Ordinal),
+            "The error is taken before the slots are read back.");
         var assigned = launcher.IndexOf(assignment, launcher.IndexOf(take, StringComparison.Ordinal), StringComparison.Ordinal);
         Assert.True(assigned >= 0 && assigned < launcher.IndexOf(rethrow, StringComparison.Ordinal),
             "The error is thrown before the caller's variable is assigned.");

@@ -108,7 +108,7 @@ case 0:
 s = new global::Kassyi.GSharp.Core.SharedMemory<int>(__gsharp_ctx.count, 0x78590bc00341a113UL, "SharedMemoryLimitKernels.cs(87,17)");
 if (__gsharp_ctx.tid < __gsharp_ctx.count)
 {
-s[__gsharp_ctx.tid] = __gsharp_ctx.tid + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion) = __gsharp_ctx.tid + 1;
 }
 
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
@@ -119,7 +119,7 @@ return false;
 case 1:
 {
 {
-__gsharp_result = __gsharp_ctx.tid < __gsharp_ctx.count ? s[__gsharp_ctx.tid] : 0;
+__gsharp_result = __gsharp_ctx.tid < __gsharp_ctx.count ? global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion + 1) : 0;
 __gsharp_ctx.__gsharp_state = 0;
 return true;
 }
@@ -128,6 +128,12 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 90, 13, "FirstRegion", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 94, 30, "FirstRegion", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion(int count, int tid)
@@ -135,12 +141,18 @@ public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Core__Share
 var s = new global::Kassyi.GSharp.Core.SharedMemory<int>(count, 0x78590bc00341a113UL, "SharedMemoryLimitKernels.cs(87,17)");
 if (tid < count)
 {
-s[tid] = tid + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion) = tid + 1;
 }
 
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
-return tid < count ? s[tid] : 0;
+return tid < count ? global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion + 1) : 0;
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 90, 13, "FirstRegion", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 94, 30, "FirstRegion", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion);
 
 }
 }
@@ -337,7 +349,7 @@ case 0:
 s = new global::Kassyi.GSharp.Core.SharedMemory<int>(__gsharp_ctx.n, 0xecc626cdde7f7467UL, "SharedMemoryLimitKernels.cs(18,17)");
 for (__gsharp_ctx.i = global::Kassyi.GSharp.Core.ThreadIndex.X; __gsharp_ctx.i < __gsharp_ctx.n; __gsharp_ctx.i += global::Kassyi.GSharp.Core.BlockDimension.X)
 {
-s[__gsharp_ctx.i] = __gsharp_ctx.i + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s[__gsharp_ctx.i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FillKernel) = __gsharp_ctx.i + 1;
 }
 
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
@@ -349,7 +361,7 @@ case 1:
 {
 for (int i = global::Kassyi.GSharp.Core.ThreadIndex.X; i < __gsharp_ctx.n; i += global::Kassyi.GSharp.Core.BlockDimension.X)
 {
-__gsharp_ctx.output[i] = s[global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_rem_i32((i + 1), __gsharp_ctx.n)];
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.output, i, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s[global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_rem_i32((i + 1), __gsharp_ctx.n)], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FillKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FillKernel + 1);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -358,6 +370,13 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FillKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 21, 13, "FillKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 27, 13, "FillKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 27, 25, "FillKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FillKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FillKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_FillKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy output, global::System.Int32 n);
@@ -627,8 +646,8 @@ case 0:
 var s = new global::Kassyi.GSharp.Core.SharedMemory<int>(n, 0x6803bea60603c5b6UL, "SharedMemoryLimitKernels.cs(35,17)");
 for (int i = global::Kassyi.GSharp.Core.ThreadIndex.X; i < n; i += global::Kassyi.GSharp.Core.BlockDimension.X)
 {
-s[i] = 2 * i;
-output[i] = s[i];
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FillWithoutBarrierKernel) = 2 * i;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, i, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s[i], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FillWithoutBarrierKernel + 2), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FillWithoutBarrierKernel + 1);
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -637,6 +656,13 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FillWithoutBarrierKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 38, 13, "FillWithoutBarrierKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 39, 13, "FillWithoutBarrierKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 39, 25, "FillWithoutBarrierKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FillWithoutBarrierKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FillWithoutBarrierKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_FillWithoutBarrierKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy output, global::System.Int32 n);
@@ -943,12 +969,12 @@ first = new global::Kassyi.GSharp.Core.SharedMemory<int>(__gsharp_ctx.a, 0xc6fa9
 second = new global::Kassyi.GSharp.Core.SharedMemory<double>(__gsharp_ctx.b, 0xc6fa9b003ca4adcdUL, "SharedMemoryLimitKernels.cs(50,22)");
 if (__gsharp_ctx.tid < __gsharp_ctx.a)
 {
-first[__gsharp_ctx.tid] = __gsharp_ctx.tid + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref first[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__TwoRegionsKernel) = __gsharp_ctx.tid + 1;
 }
 
 if (__gsharp_ctx.tid < __gsharp_ctx.b)
 {
-second[__gsharp_ctx.tid] = __gsharp_ctx.tid + 0.5;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref second[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__TwoRegionsKernel + 1) = __gsharp_ctx.tid + 0.5;
 }
 
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
@@ -958,13 +984,22 @@ return;
 
 case 1:
 {
-__gsharp_ctx.output[__gsharp_ctx.tid] = (__gsharp_ctx.tid < __gsharp_ctx.a ? first[__gsharp_ctx.tid] : 0) + (__gsharp_ctx.tid < __gsharp_ctx.b ? (int)(second[__gsharp_ctx.tid] * 2) : 0);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.output, __gsharp_ctx.tid, (__gsharp_ctx.tid < __gsharp_ctx.a ? global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in first[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__TwoRegionsKernel + 3) : 0) + (__gsharp_ctx.tid < __gsharp_ctx.b ? (int)(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in second[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__TwoRegionsKernel + 4) * 2) : 0), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__TwoRegionsKernel + 2);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__TwoRegionsKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 53, 13, "TwoRegionsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 58, 13, "TwoRegionsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 62, 9, "TwoRegionsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 62, 34, "TwoRegionsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 62, 69, "TwoRegionsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__TwoRegionsKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__TwoRegionsKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_TwoRegionsKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy output, global::System.Int32 a, global::System.Int32 b);
@@ -1259,7 +1294,7 @@ __gsharp_ctx.n = 4 + 4 * (global::Kassyi.GSharp.Core.BlockIndex.X % 2);
 a = new global::Kassyi.GSharp.Core.SharedMemory<int>(__gsharp_ctx.n, 0xd90fdd0a7254bddaUL, "SharedMemoryLimitKernels.cs(72,17)");
 if (__gsharp_ctx.tid < __gsharp_ctx.n)
 {
-a[__gsharp_ctx.tid] = __gsharp_ctx.tid + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref a[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__HoistedCountKernel) = __gsharp_ctx.tid + 1;
 }
 
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
@@ -1269,13 +1304,20 @@ return;
 
 case 1:
 {
-__gsharp_ctx.output[global::Kassyi.GSharp.Core.BlockIndex.X * global::Kassyi.GSharp.Core.BlockDimension.X + __gsharp_ctx.tid] = __gsharp_ctx.tid < __gsharp_ctx.n ? a[global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_rem_i32((__gsharp_ctx.tid + 1), __gsharp_ctx.n)] : 0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.output, global::Kassyi.GSharp.Core.BlockIndex.X * global::Kassyi.GSharp.Core.BlockDimension.X + __gsharp_ctx.tid, __gsharp_ctx.tid < __gsharp_ctx.n ? global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_rem_i32((__gsharp_ctx.tid + 1), __gsharp_ctx.n)], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__HoistedCountKernel + 2) : 0, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__HoistedCountKernel + 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__HoistedCountKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 75, 13, "HoistedCountKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 79, 9, "HoistedCountKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 79, 67, "HoistedCountKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__HoistedCountKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__HoistedCountKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_HoistedCountKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy output);
@@ -1604,7 +1646,7 @@ __gsharp_ctx.first = __gsharp_ctx.__gsharp_call_temp_0;
 second = new global::Kassyi.GSharp.Core.SharedMemory<double>(__gsharp_ctx.b, 0x9418ed423d4a4ffbUL, "SharedMemoryLimitKernels.cs(102,22)");
 if (__gsharp_ctx.tid < __gsharp_ctx.b)
 {
-second[__gsharp_ctx.tid] = __gsharp_ctx.tid + 0.5;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref second[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__RegionOrderKernel) = __gsharp_ctx.tid + 0.5;
 }
 
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
@@ -1614,13 +1656,20 @@ return;
 
 case 2:
 {
-__gsharp_ctx.output[__gsharp_ctx.tid] = __gsharp_ctx.first + (__gsharp_ctx.tid < __gsharp_ctx.b ? (int)(second[__gsharp_ctx.tid] * 2) : 0);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.output, __gsharp_ctx.tid, __gsharp_ctx.first + (__gsharp_ctx.tid < __gsharp_ctx.b ? (int)(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in second[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__RegionOrderKernel + 2) * 2) : 0), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__RegionOrderKernel + 1);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__RegionOrderKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 105, 13, "RegionOrderKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 109, 9, "RegionOrderKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 109, 48, "RegionOrderKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__RegionOrderKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__RegionOrderKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_RegionOrderKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy output, global::System.Int32 a, global::System.Int32 b);
@@ -2027,154 +2076,301 @@ case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 var s00 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xa938d4d5963bfe20UL);
-s00[tid % 4] = 0;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s00[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel) = 0;
 var s01 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xa938d5d5963bffd3UL);
-s01[tid % 4] = 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s01[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 1) = 1;
 var s02 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xa938d6d5963c0186UL);
-s02[tid % 4] = 2;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s02[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 2) = 2;
 var s03 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xa938d7d5963c0339UL);
-s03[tid % 4] = 3;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s03[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 3) = 3;
 var s04 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xa938d8d5963c04ecUL);
-s04[tid % 4] = 4;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s04[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 4) = 4;
 var s05 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xa938d9d5963c069fUL);
-s05[tid % 4] = 5;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s05[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 5) = 5;
 var s06 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xa938dad5963c0852UL);
-s06[tid % 4] = 6;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s06[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 6) = 6;
 var s07 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xa938dbd5963c0a05UL);
-s07[tid % 4] = 7;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s07[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 7) = 7;
 var s08 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xa938dcd5963c0bb8UL);
-s08[tid % 4] = 8;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s08[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 8) = 8;
 var s09 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xa938ddd5963c0d6bUL);
-s09[tid % 4] = 9;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s09[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 9) = 9;
 var s10 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7933cee47f3ceb9UL);
-s10[tid % 4] = 10;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s10[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 10) = 10;
 var s11 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7933bee47f3cd06UL);
-s11[tid % 4] = 11;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s11[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 11) = 11;
 var s12 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7933aee47f3cb53UL);
-s12[tid % 4] = 12;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s12[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 12) = 12;
 var s13 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc79339ee47f3c9a0UL);
-s13[tid % 4] = 13;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s13[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 13) = 13;
 var s14 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc79340ee47f3d585UL);
-s14[tid % 4] = 14;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s14[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 14) = 14;
 var s15 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7933fee47f3d3d2UL);
-s15[tid % 4] = 15;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s15[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 15) = 15;
 var s16 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7933eee47f3d21fUL);
-s16[tid % 4] = 16;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s16[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 16) = 16;
 var s17 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7933dee47f3d06cUL);
-s17[tid % 4] = 17;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s17[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 17) = 17;
 var s18 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc79344ee47f3dc51UL);
-s18[tid % 4] = 18;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s18[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 18) = 18;
 var s19 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc79343ee47f3da9eUL);
-s19[tid % 4] = 19;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s19[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 19) = 19;
 var s20 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc796c2ee47f6e842UL);
-s20[tid % 4] = 20;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s20[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 20) = 20;
 var s21 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc796c3ee47f6e9f5UL);
-s21[tid % 4] = 21;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s21[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 21) = 21;
 var s22 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc796c0ee47f6e4dcUL);
-s22[tid % 4] = 22;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s22[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 22) = 22;
 var s23 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc796c1ee47f6e68fUL);
-s23[tid % 4] = 23;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s23[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 23) = 23;
 var s24 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc796beee47f6e176UL);
-s24[tid % 4] = 24;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s24[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 24) = 24;
 var s25 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc796bfee47f6e329UL);
-s25[tid % 4] = 25;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s25[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 25) = 25;
 var s26 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc796bcee47f6de10UL);
-s26[tid % 4] = 26;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s26[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 26) = 26;
 var s27 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc796bdee47f6dfc3UL);
-s27[tid % 4] = 27;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s27[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 27) = 27;
 var s28 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc796caee47f6f5daUL);
-s28[tid % 4] = 28;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s28[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 28) = 28;
 var s29 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc796cbee47f6f78dUL);
-s29[tid % 4] = 29;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s29[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 29) = 29;
 var s30 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc799c8ee47f9284bUL);
-s30[tid % 4] = 30;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s30[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 30) = 30;
 var s31 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc799c7ee47f92698UL);
-s31[tid % 4] = 31;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s31[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 31) = 31;
 var s32 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc799caee47f92bb1UL);
-s32[tid % 4] = 32;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s32[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 32) = 32;
 var s33 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc799c9ee47f929feUL);
-s33[tid % 4] = 33;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s33[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 33) = 33;
 var s34 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc799ccee47f92f17UL);
-s34[tid % 4] = 34;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s34[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 34) = 34;
 var s35 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc799cbee47f92d64UL);
-s35[tid % 4] = 35;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s35[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 35) = 35;
 var s36 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc799ceee47f9327dUL);
-s36[tid % 4] = 36;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s36[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 36) = 36;
 var s37 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc799cdee47f930caUL);
-s37[tid % 4] = 37;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s37[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 37) = 37;
 var s38 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc799c0ee47f91ab3UL);
-s38[tid % 4] = 38;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s38[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 38) = 38;
 var s39 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc799bfee47f91900UL);
-s39[tid % 4] = 39;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s39[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 39) = 39;
 var s40 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc79d4eee47fc41d4UL);
-s40[tid % 4] = 40;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s40[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 40) = 40;
 var s41 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc79d4fee47fc4387UL);
-s41[tid % 4] = 41;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s41[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 41) = 41;
 var s42 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc79d50ee47fc453aUL);
-s42[tid % 4] = 42;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s42[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 42) = 42;
 var s43 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc79d51ee47fc46edUL);
-s43[tid % 4] = 43;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s43[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 43) = 43;
 var s44 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc79d4aee47fc3b08UL);
-s44[tid % 4] = 44;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s44[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 44) = 44;
 var s45 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc79d4bee47fc3cbbUL);
-s45[tid % 4] = 45;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s45[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 45) = 45;
 var s46 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc79d4cee47fc3e6eUL);
-s46[tid % 4] = 46;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s46[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 46) = 46;
 var s47 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc79d4dee47fc4021UL);
-s47[tid % 4] = 47;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s47[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 47) = 47;
 var s48 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc79d46ee47fc343cUL);
-s48[tid % 4] = 48;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s48[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 48) = 48;
 var s49 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc79d47ee47fc35efUL);
-s49[tid % 4] = 49;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s49[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 49) = 49;
 var s50 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7a0d4ee47ff5b5dUL);
-s50[tid % 4] = 50;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s50[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 50) = 50;
 var s51 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7a0d3ee47ff59aaUL);
-s51[tid % 4] = 51;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s51[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 51) = 51;
 var s52 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7a0d2ee47ff57f7UL);
-s52[tid % 4] = 52;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s52[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 52) = 52;
 var s53 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7a0d1ee47ff5644UL);
-s53[tid % 4] = 53;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s53[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 53) = 53;
 var s54 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7a0d0ee47ff5491UL);
-s54[tid % 4] = 54;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s54[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 54) = 54;
 var s55 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7a0cfee47ff52deUL);
-s55[tid % 4] = 55;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s55[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 55) = 55;
 var s56 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7a0ceee47ff512bUL);
-s56[tid % 4] = 56;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s56[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 56) = 56;
 var s57 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7a0cdee47ff4f78UL);
-s57[tid % 4] = 57;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s57[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 57) = 57;
 var s58 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7a0ccee47ff4dc5UL);
-s58[tid % 4] = 58;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s58[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 58) = 58;
 var s59 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7a0cbee47ff4c12UL);
-s59[tid % 4] = 59;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s59[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 59) = 59;
 var s60 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7a43aee48023e86UL);
-s60[tid % 4] = 60;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s60[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 60) = 60;
 var s61 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7a43bee48024039UL);
-s61[tid % 4] = 61;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s61[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 61) = 61;
 var s62 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7a438ee48023b20UL);
-s62[tid % 4] = 62;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s62[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 62) = 62;
 var s63 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7a439ee48023cd3UL);
-s63[tid % 4] = 63;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s63[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 63) = 63;
 var s64 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7a43eee48024552UL);
-s64[tid % 4] = 64;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s64[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 64) = 64;
 var s65 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7a43fee48024705UL);
-s65[tid % 4] = 65;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s65[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 65) = 65;
 var s66 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7a43cee480241ecUL);
-s66[tid % 4] = 66;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s66[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 66) = 66;
 var s67 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7a43dee4802439fUL);
-s67[tid % 4] = 67;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s67[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 67) = 67;
 var s68 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7a442ee48024c1eUL);
-s68[tid % 4] = 68;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s68[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 68) = 68;
 var s69 = new global::Kassyi.GSharp.Core.SharedMemory<int>(4, 0xc7a443ee48024dd1UL);
-s69[tid % 4] = 69;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s69[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 69) = 69;
 var d = new global::Kassyi.GSharp.Core.SharedMemory<int>(n, 0xc7a7c0ee4805580fUL, "SharedMemoryLimitKernels.cs(259,17)");
-d[tid] = tid;
-output[tid] = d[tid] + s00[tid % 4] + s01[tid % 4] + s02[tid % 4] + s03[tid % 4] + s04[tid % 4] + s05[tid % 4] + s06[tid % 4] + s07[tid % 4] + s08[tid % 4] + s09[tid % 4] + s10[tid % 4] + s11[tid % 4] + s12[tid % 4] + s13[tid % 4] + s14[tid % 4] + s15[tid % 4] + s16[tid % 4] + s17[tid % 4] + s18[tid % 4] + s19[tid % 4] + s20[tid % 4] + s21[tid % 4] + s22[tid % 4] + s23[tid % 4] + s24[tid % 4] + s25[tid % 4] + s26[tid % 4] + s27[tid % 4] + s28[tid % 4] + s29[tid % 4] + s30[tid % 4] + s31[tid % 4] + s32[tid % 4] + s33[tid % 4] + s34[tid % 4] + s35[tid % 4] + s36[tid % 4] + s37[tid % 4] + s38[tid % 4] + s39[tid % 4] + s40[tid % 4] + s41[tid % 4] + s42[tid % 4] + s43[tid % 4] + s44[tid % 4] + s45[tid % 4] + s46[tid % 4] + s47[tid % 4] + s48[tid % 4] + s49[tid % 4] + s50[tid % 4] + s51[tid % 4] + s52[tid % 4] + s53[tid % 4] + s54[tid % 4] + s55[tid % 4] + s56[tid % 4] + s57[tid % 4] + s58[tid % 4] + s59[tid % 4] + s60[tid % 4] + s61[tid % 4] + s62[tid % 4] + s63[tid % 4] + s64[tid % 4] + s65[tid % 4] + s66[tid % 4] + s67[tid % 4] + s68[tid % 4] + s69[tid % 4];
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref d[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 70) = tid;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in d[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 72) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s00[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 73) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s01[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 74) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s02[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 75) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s03[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 76) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s04[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 77) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s05[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 78) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s06[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 79) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s07[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 80) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s08[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 81) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s09[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 82) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s10[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 83) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s11[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 84) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s12[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 85) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s13[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 86) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s14[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 87) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s15[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 88) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s16[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 89) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s17[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 90) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s18[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 91) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s19[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 92) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s20[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 93) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s21[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 94) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s22[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 95) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s23[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 96) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s24[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 97) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s25[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 98) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s26[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 99) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s27[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 100) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s28[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 101) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s29[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 102) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s30[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 103) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s31[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 104) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s32[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 105) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s33[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 106) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s34[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 107) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s35[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 108) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s36[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 109) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s37[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 110) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s38[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 111) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s39[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 112) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s40[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 113) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s41[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 114) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s42[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 115) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s43[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 116) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s44[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 117) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s45[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 118) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s46[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 119) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s47[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 120) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s48[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 121) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s49[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 122) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s50[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 123) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s51[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 124) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s52[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 125) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s53[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 126) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s54[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 127) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s55[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 128) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s56[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 129) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s57[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 130) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s58[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 131) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s59[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 132) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s60[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 133) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s61[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 134) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s62[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 135) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s63[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 136) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s64[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 137) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s65[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 138) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s66[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 139) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s67[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 140) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s68[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 141) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s69[tid % 4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 142), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel + 71);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 120, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 122, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 124, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 126, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 128, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 130, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 132, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 134, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 136, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 138, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 140, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 142, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 144, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 146, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 148, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 150, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 152, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 154, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 156, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 158, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 160, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 162, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 164, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 166, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 168, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 170, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 172, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 174, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 176, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 178, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 180, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 182, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 184, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 186, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 188, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 190, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 192, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 194, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 196, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 198, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 200, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 202, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 204, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 206, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 208, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 210, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 212, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 214, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 216, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 218, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 220, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 222, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 224, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 226, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 228, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 230, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 232, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 234, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 236, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 238, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 240, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 242, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 244, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 246, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 248, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 250, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 252, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 254, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 256, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 258, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 260, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 9, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 23, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 32, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 45, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 58, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 71, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 84, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 97, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 110, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 123, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 136, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 149, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 162, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 175, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 188, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 201, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 214, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 227, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 240, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 253, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 266, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 279, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 292, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 305, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 318, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 331, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 344, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 357, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 370, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 383, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 396, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 409, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 422, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 435, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 448, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 461, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 474, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 487, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 500, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 513, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 526, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 539, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 552, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 565, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 578, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 591, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 604, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 617, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 630, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 643, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 656, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 669, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 682, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 695, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 708, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 721, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 734, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 747, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 760, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 773, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 786, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 799, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 812, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 825, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 838, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 851, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 864, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 877, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 890, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 903, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 916, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 261, 929, "ManyStaticDeclarationsKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__ManyStaticDeclarationsKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_ManyStaticDeclarationsKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy output, global::System.Int32 n);
@@ -2469,8 +2665,8 @@ case 0:
 first = new global::Kassyi.GSharp.Core.SharedMemory<int>(__gsharp_ctx.n + global::Kassyi.GSharp.Core.BlockIndex.X, 0x59bccf8bd2e6ee5bUL, "SharedMemoryLimitKernels.cs(270,21)");
 second = new global::Kassyi.GSharp.Core.SharedMemory<int>(__gsharp_ctx.n, 0x59bcce8bd2e6eca8UL, "SharedMemoryLimitKernels.cs(271,22)");
 __gsharp_ctx.tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-first[__gsharp_ctx.tid] = __gsharp_ctx.tid + global::Kassyi.GSharp.Core.BlockIndex.X;
-second[__gsharp_ctx.tid] = 2 * __gsharp_ctx.tid;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref first[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__PerBlockCountKernel) = __gsharp_ctx.tid + global::Kassyi.GSharp.Core.BlockIndex.X;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref second[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__PerBlockCountKernel + 1) = 2 * __gsharp_ctx.tid;
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __gsharp_ctx.__gsharp_state = 1;
 return;
@@ -2478,13 +2674,22 @@ return;
 
 case 1:
 {
-__gsharp_ctx.output[global::Kassyi.GSharp.Core.BlockIndex.X * global::Kassyi.GSharp.Core.BlockDimension.X + __gsharp_ctx.tid] = first[__gsharp_ctx.tid] + second[(__gsharp_ctx.tid + 1) % global::Kassyi.GSharp.Core.BlockDimension.X];
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(__gsharp_ctx.output, global::Kassyi.GSharp.Core.BlockIndex.X * global::Kassyi.GSharp.Core.BlockDimension.X + __gsharp_ctx.tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in first[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__PerBlockCountKernel + 3) + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in second[(__gsharp_ctx.tid + 1) % global::Kassyi.GSharp.Core.BlockDimension.X], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__PerBlockCountKernel + 4), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__PerBlockCountKernel + 2);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__PerBlockCountKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 273, 9, "PerBlockCountKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 274, 9, "PerBlockCountKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 276, 9, "PerBlockCountKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 276, 57, "PerBlockCountKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SharedMemoryLimitKernels.cs", 276, 70, "PerBlockCountKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__PerBlockCountKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__PerBlockCountKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_PerBlockCountKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy output, global::System.Int32 n);

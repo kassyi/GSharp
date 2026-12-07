@@ -165,6 +165,21 @@ public class WideArrayIndexTests : TranspilerTestBase
         Assert.Equal([-1], o);
     }
 
+    // The addition in the index is not in the checked context of the conversion: it wraps as the user's code says
+    // mutant: the index expression inside checked((long)(...)) overflows in the addition
+    [Scenario(TestScenario.Boundary)]
+    [SkippableTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WrappedULongIndexAddition_WithAValueThatMayThrow_StoresAtTheWrappedIndex(bool forceManaged)
+    {
+        int[] a = [10, 20, 30];
+
+        Run(forceManaged, () => WideArrayIndexKernels.LaunchWriteWrappedULongIndexKernel(a, ulong.MaxValue, 1));
+
+        Assert.Equal([5, 20, 30], a);
+    }
+
     [Scenario(TestScenario.HappyPath)]
     [SkippableTheory]
     [InlineData(false)]

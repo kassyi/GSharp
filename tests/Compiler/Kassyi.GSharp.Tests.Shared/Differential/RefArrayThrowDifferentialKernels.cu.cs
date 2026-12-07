@@ -36,8 +36,8 @@ public static partial class RefArrayThrowDifferentialKernels
     }
 
     /// <summary>
-    /// Stops before it assigns the nullable <c>out</c> parameter when <paramref name="fail"/> is not 0, otherwise
-    /// assigns <see langword="null"/> (<paramref name="fail"/> is -1) or a slice of <paramref name="other"/>.
+    /// Stops before it assigns the nullable <c>out</c> parameter when <paramref name="fail"/> is positive, assigns
+    /// <see langword="null"/> when it is negative, and a slice of <paramref name="other"/> when it is 0.
     /// </summary>
     [GpuKernel]
     public static void OutNullableStopBeforeAssignKernel(Memory<int> other, out Memory<int>? m, int fail)
