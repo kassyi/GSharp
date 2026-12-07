@@ -38,6 +38,7 @@ internal static class UnalignedReceiverScenarios
         nameof(MutatingGetter),
         nameof(ReadOnlyMember),
         nameof(PackTwo),
+        nameof(PaddedMember),
         nameof(AlignedControl),
         nameof(SeparateMemoryArgument),
     ];
@@ -112,6 +113,9 @@ internal static class UnalignedReceiverScenarios
                 break;
             case nameof(PackTwo):
                 PackTwo(run);
+                break;
+            case nameof(PaddedMember):
+                PaddedMember(run);
                 break;
             case nameof(AlignedControl):
                 AlignedControl(run);
@@ -374,6 +378,20 @@ internal static class UnalignedReceiverScenarios
         run(() => UnalignedReceiverKernels.LaunchPackTwoKernel(d, r, blockDimX: 1));
         Assert.Equal(22, r[0]);
         Assert.Equal((-2, 22, 7), (d[0].S, d[0].Inner.X, d[0].Inner.Y));
+    }
+
+    // The padding bytes of Inner (offsets 2 to 4 of the outer struct) hold 0xAB before the call and after it: the copy
+    // stores back only the bytes the call changed
+    private static void PaddedMember(Action<Action> run)
+    {
+        var d = new UnalignedPaddedOuter[1];
+        System.Runtime.InteropServices.MemoryMarshal.AsBytes(d.AsSpan()).Fill(0xAB);
+        d[0].A = 1;
+        d[0].Inner.B = 2;
+        d[0].Inner.I = 0x01020304;
+        run(() => UnalignedReceiverKernels.LaunchPaddedMemberKernel(d, blockDimX: 1));
+        Assert.Equal((1, 5, 0x01020304), (d[0].A, d[0].Inner.B, d[0].Inner.I));
+        Assert.Equal([0xAB, 0xAB, 0xAB], System.Runtime.InteropServices.MemoryMarshal.AsBytes(d.AsSpan()).Slice(2, 3).ToArray());
     }
 
     private static void AlignedControl(Action<Action> run)

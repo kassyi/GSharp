@@ -1,5 +1,6 @@
 #nullable enable
 using System.Linq;
+using Kassyi.GSharp.Compiler.Analysis;
 using Kassyi.GSharp.Compiler.Semantics;
 using Kassyi.GSharp.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
@@ -230,5 +231,87 @@ public class UnalignedReceiverPlanTests
 
         Assert.True(planned);
         Assert.False(plan.WritesBack);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("ElementBarrierRead")] // a readonly member with a barrier: the effect analysis says it writes memory
+    [InlineData("ElementGpuFencedRead")] // Gpu.ThreadFence, matched only by its kind
+    [InlineData("ElementVolatileReadCall")] // Volatile.Read
+    [InlineData("ElementFencedRead")] // Thread.MemoryBarrier
+    [InlineData("ElementGpuAtomic")] // Gpu.AtomicAdd, which SyncIntrinsicClassifier gives no kind
+    [InlineData("ElementNestedVolatileRead")] // a volatile field of a struct field
+    public void TryPlanCall_ExchangeWithOtherThreadsOnElement_IsNotCopied(string name)
+    {
+        // mutant: s_communicating does not match a synchronization intrinsic (ElementGpuFencedRead; Gpu.SyncThreads of
+        // ElementBarrierRead is also matched by the Sync prefix of IsMemoryIntrinsic)
+        // mutant: IsThreadingMember matches Interlocked only (ElementVolatileReadCall, ElementFencedRead)
+        // mutant: s_communicating ignores IsMemoryIntrinsic (ElementGpuAtomic)
+        // mutant: HasVolatileField does not look into struct fields (ElementNestedVolatileRead)
+        var (planned, _) = PlanCall(name);
+
+        Assert.False(planned);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("ElementAtomicGetter", false)] // the atomic would be on the copy
+    [InlineData("LocalAtomicGetter", true)] // no other thread sees a local
+    public void TryPlanGetter_AtomicGetter_IsCopiedOnlyForALocal(string name, bool expected)
+    {
+        // mutant: IsAccessorIsolated ignores MayCommunicate of the getter (ElementAtomicGetter)
+        var (planned, _) = PlanGetter(name);
+
+        Assert.Equal(expected, planned);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("LocalImported", false)] // a device function of another assembly may take an address
+    [InlineData("LocalDelegated", false)] // so may the target of a delegate
+    [InlineData("ValuePointerOut", false)] // an out pointer may point into the copy
+    [InlineData("LocalAddressOfCopy", false)] // &
+    [InlineData("LocalAddressThroughUnsafe", false)] // Unsafe.AsPointer
+    [InlineData("LocalFixedBuffer", false)] // fixed over a fixed-size buffer, without &
+    [InlineData("LocalExtensionParams", true)] // the arrays bind the params parameter; an array never points at a local
+    public void TryPlanCall_AddressThatMayOutliveTheCopy_IsNotCopied(string name, bool expected)
+    {
+        // mutant: s_addressTaking answers false for a device function of another assembly (LocalImported)
+        // mutant: CallsUnknownTarget is false (LocalDelegated)
+        // mutant: HasEscapingParameter is false (ValuePointerOut)
+        // mutant: s_addressTaking ignores & (LocalAddressOfCopy), fixed (LocalFixedBuffer), Unsafe (LocalAddressThroughUnsafe)
+        // mutant: ParameterAt returns null past the last parameter (LocalExtensionParams)
+        var (planned, _) = PlanCall(name);
+
+        Assert.Equal(expected, planned);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void TryPlanAccessor_AccessorTakingAnAddress_IsNotCopied()
+    {
+        // mutant: TryPlanGetter ignores MayKeepAnAddress (LocalAddressGetter)
+        // mutant: TryPlanSetter ignores MayKeepAnAddress (LocalAddressSetter)
+        Assert.False(PlanGetter("LocalAddressGetter").Planned);
+        Assert.False(PlanSetter("LocalAddressSetter").Planned);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Mu", true, true)] // a device function of another assembly: its record does not say
+    [InlineData("Delegated", true, true)] // a delegate: its target is not known
+    [InlineData("Bump", false, false)]
+    public void SuspensionAnalysis_UnseenCallees_AreTakenAsCommunicatingAndTakingAnAddress(string member,
+        bool communicates, bool takesAnAddress)
+    {
+        // mutant: s_communicating answers false for a device function of another assembly (Mu)
+        // mutant: s_communicating ignores CallsUnknownTarget (Delegated)
+        var model = Find("ElementBump").Model;
+        var type = model.Compilation.GetTypeByMetadataName(
+            "Kassyi.GSharp.Tests.Shared.TestCases.Layout.UnalignedCaseInner") ?? throw new System.InvalidOperationException();
+        var method = type.GetMembers(member).OfType<IMethodSymbol>().Single();
+
+        Assert.Equal(communicates, SuspensionAnalysis.ReachesCommunication(method, model.Compilation));
+        Assert.Equal(takesAnAddress, SuspensionAnalysis.ReachesAddressTaking(method, model.Compilation));
     }
 }

@@ -1,7 +1,10 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
+using Kassyi.GSharp.Core;
+using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
 
 namespace Kassyi.GSharp.Tests.Shared.TestCases.Layout;
 
@@ -57,6 +60,76 @@ public struct UnalignedCaseInner
 
     public unsafe int* AddressProperty => null;
 
+    // A barrier between reads: another thread's write before it must be seen after it
+    public readonly int BarrierRead()
+    {
+        Gpu.SyncThreads();
+        return X;
+    }
+
+    // A fence, which no name prefix of IsMemoryIntrinsic matches
+    public readonly int GpuFencedRead()
+    {
+        Gpu.ThreadFence();
+        return X;
+    }
+
+    public int VolatileRead() => Volatile.Read(ref X);
+
+    public readonly int FencedRead()
+    {
+        Thread.MemoryBarrier();
+        return X;
+    }
+
+    public void GpuAtomicBump() => Gpu.AtomicAdd(ref X, 1);
+
+    public int AtomicCount => Interlocked.Increment(ref X);
+
+    // A device function of another assembly, whose body is not seen here
+    public readonly uint Mu() => CooperativeMath.ComputeMontgomeryMu((uint)X | 1u);
+
+    // A delegate, whose target is not known here
+    public void Delegated()
+    {
+        Func<int, int> step = static value => value + 1;
+        X = step(X);
+    }
+
+    // The address of a field leaves as an out pointer, or as a number that no type in the signature shows
+    public unsafe void AddressOut(out int* address) => address = null;
+
+    public unsafe long AddressOfCopy()
+    {
+        var copy = this;
+        return (long)&copy.X;
+    }
+
+    public unsafe long AddressThroughUnsafe() => (long)Unsafe.AsPointer(ref X);
+
+    public unsafe long AddressGetter
+    {
+        get
+        {
+            fixed (int* address = &X)
+            {
+                return (long)address;
+            }
+        }
+    }
+
+    public unsafe long AddressSetter
+    {
+        get => 0;
+        set
+        {
+            fixed (int* address = &X)
+            {
+                X = (int)((long)address ^ value);
+            }
+        }
+    }
+
     [UnscopedRef]
     public ref int Field() => ref X;
 }
@@ -81,6 +154,28 @@ public struct UnalignedCaseHolder
     }
 }
 
+// A fixed-size buffer: fixed takes the address of a field without &
+public unsafe struct UnalignedCaseBuffered
+{
+    public fixed int Buffer[2];
+
+    public long Address()
+    {
+        fixed (int* address = Buffer)
+        {
+            return (long)address;
+        }
+    }
+}
+
+// A volatile field one struct further down
+public struct UnalignedCaseFlaggedHolder
+{
+    public UnalignedCaseFlagged Flagged;
+
+    public readonly int ReadFlag() => Flagged.Flag;
+}
+
 // A volatile field: a member may wait for another thread's write of it
 public struct UnalignedCaseFlagged
 {
@@ -93,6 +188,9 @@ public static class UnalignedCaseExtensions
 {
     // The array argument binds d, the third parameter of the static method
     public static void Ext(this ref UnalignedCaseInner self, int a, UnalignedCasePacked[] d) => self.X += a + d.Length;
+
+    // The second array of the expanded form binds the params parameter past the end
+    public static void ExtParams(this ref UnalignedCaseInner self, params int[][] arrays) => self.X += arrays.Length;
 }
 
 public readonly struct UnalignedCaseFrozen
@@ -110,6 +208,8 @@ public struct UnalignedCasePacked
     public UnalignedCaseHolder Holder;
     public UnalignedCaseFrozen Frozen;
     public UnalignedCaseFlagged Flagged;
+    public UnalignedCaseFlaggedHolder FlaggedHolder;
+    public UnalignedCaseBuffered Buffered;
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 4)]
@@ -190,6 +290,40 @@ public static class UnalignedReceiverCalls
         local.Inner.AtomicBump();
         // ElementVolatileRead
         d[0].Flagged.ReadFlag();
+        // ElementNestedVolatileRead
+        d[0].FlaggedHolder.ReadFlag();
+        // ElementBarrierRead
+        d[0].Inner.BarrierRead();
+        // ElementGpuFencedRead
+        d[0].Inner.GpuFencedRead();
+        // ElementVolatileReadCall
+        d[0].Inner.VolatileRead();
+        // ElementFencedRead
+        d[0].Inner.FencedRead();
+        // ElementGpuAtomic
+        d[0].Inner.GpuAtomicBump();
+        // ElementAtomicGetter
+        _ = d[0].Inner.AtomicCount;
+        // LocalAtomicGetter
+        _ = local.Inner.AtomicCount;
+        // LocalImported
+        local.Inner.Mu();
+        // LocalDelegated
+        local.Inner.Delegated();
+        // ValuePointerOut
+        Make().Inner.AddressOut(out _);
+        // LocalAddressOfCopy
+        local.Inner.AddressOfCopy();
+        // LocalAddressThroughUnsafe
+        local.Inner.AddressThroughUnsafe();
+        // LocalFixedBuffer
+        local.Buffered.Address();
+        // LocalAddressGetter
+        _ = local.Inner.AddressGetter;
+        // LocalAddressSetter
+        local.Inner.AddressSetter = 1;
+        // LocalExtensionParams
+        local.Inner.ExtParams(values, values);
         // ElementSetter
         d[0].Inner.Scaled = 30;
         // ElementArraySetter

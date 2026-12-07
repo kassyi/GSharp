@@ -166,6 +166,23 @@ public struct UnalignedDeep
     public UnalignedHolder Holder;
 }
 
+// A struct with 3 bytes of padding after B: a call on a copy must leave them as they were
+public partial struct UnalignedPadded
+{
+    public byte B;
+    public int I;
+
+    [GpuDeviceFunction]
+    public void SetB(byte b) => B = b;
+}
+
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public struct UnalignedPaddedOuter
+{
+    public byte A;
+    public UnalignedPadded Inner;
+}
+
 // UnalignedInner at offset 2, which a 4-byte alignment does not divide either
 [StructLayout(LayoutKind.Sequential, Pack = 2)]
 public struct UnalignedPackTwo
@@ -395,6 +412,12 @@ public static partial class UnalignedReceiverKernels
     {
         d[0].Inner.Bump();
         r[0] = d[0].Inner.Plus(0);
+    }
+
+    [GpuKernel]
+    public static void PaddedMemberKernel(UnalignedPaddedOuter[] d)
+    {
+        d[0].Inner.SetB(5);
     }
 
     [GpuKernel]
