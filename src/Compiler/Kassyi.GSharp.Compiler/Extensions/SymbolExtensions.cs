@@ -94,6 +94,15 @@ internal static class SymbolExtensions
             }
         };
 
+    /// <summary>Whether <paramref name="type"/> is <c>System.Span&lt;T&gt;</c> or <c>System.ReadOnlySpan&lt;T&gt;</c>.</summary>
+    public static bool IsSpanOrReadOnlySpan(this ITypeSymbol? type) =>
+        type is INamedTypeSymbol
+        {
+            IsGenericType: true,
+            Name: TypeConstants.SpanType or TypeConstants.ReadOnlySpanType
+        } named &&
+        named.ContainingNamespace.IsSystemNamespace();
+
     /// <summary>
     /// Attempts to get the element type of an array-like type (T[], Span, ReadOnlySpan, Memory, ReadOnlyMemory, ArraySegment, ImmutableArray).
     /// </summary>

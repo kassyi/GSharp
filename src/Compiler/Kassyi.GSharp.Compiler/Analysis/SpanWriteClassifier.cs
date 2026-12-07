@@ -44,7 +44,7 @@ internal static class SpanWriteClassifier
             return ClassifyWritableSpanMethod(original);
         }
 
-        if (IsSpan(owner))
+        if (owner.IsSpanOrReadOnlySpan())
         {
             return ClassifyReadOnlySpanMethod(original);
         }
@@ -79,7 +79,7 @@ internal static class SpanWriteClassifier
             return SpanPropertyKind.None;
         }
 
-        if (IsSpan(owner))
+        if (owner.IsSpanOrReadOnlySpan())
         {
             return property.Name switch
             {
@@ -262,10 +262,6 @@ internal static class SpanWriteClassifier
 
     private static bool IsWritableSpan(ITypeSymbol? type) =>
         type is INamedTypeSymbol { IsGenericType: true, Name: TypeConstants.SpanType } named &&
-        named.ContainingNamespace.IsSystemNamespace();
-
-    private static bool IsSpan(ITypeSymbol? type) =>
-        type is INamedTypeSymbol { IsGenericType: true, Name: TypeConstants.SpanType or TypeConstants.ReadOnlySpanType } named &&
         named.ContainingNamespace.IsSystemNamespace();
 
     /// <summary>

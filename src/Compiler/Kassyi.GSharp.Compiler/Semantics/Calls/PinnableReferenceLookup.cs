@@ -24,7 +24,7 @@ internal static class PinnableReferenceLookup
             !model.TryGetOriginalNode(initializer, out var original, out var originalModel) ||
             originalModel.GetTypeInfo(original).Type is not
                 INamedTypeSymbol { SpecialType: not SpecialType.System_String } type ||
-            IsSpanType(type))
+            type.IsSpanOrReadOnlySpan())
         {
             return null;
         }
@@ -38,10 +38,6 @@ internal static class PinnableReferenceLookup
                    .AsStackEnumerable()
                    .FirstOrDefault(static symbol => IsPinnable(symbol, extension: true)) as IMethodSymbol;
     }
-
-    private static bool IsSpanType(INamedTypeSymbol type) =>
-        type is { TypeArguments.Length: 1, Name: TypeConstants.SpanType or TypeConstants.ReadOnlySpanType } &&
-        type.ContainingNamespace.IsSystemNamespace();
 
     // A parameterless method that returns by reference: an instance method, or the reduced form of an extension method
     private static bool IsPinnable(ISymbol symbol, bool extension) =>

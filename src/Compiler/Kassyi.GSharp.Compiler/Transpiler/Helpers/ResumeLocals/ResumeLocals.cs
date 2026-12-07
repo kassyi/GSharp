@@ -52,7 +52,7 @@ internal static class ResumeLocals
         var elementType = type switch
         {
             IPointerTypeSymbol pointer => pointer.PointedAtType,
-            INamedTypeSymbol { TypeArguments.Length: 1 } span when IsSpan(span) => span.TypeArguments[0],
+            INamedTypeSymbol { TypeArguments.Length: 1 } span when span.IsSpanOrReadOnlySpan() => span.TypeArguments[0],
             _ => null
         };
         if (field.Initializer?.Value is not { } value)
@@ -183,11 +183,6 @@ internal static class ResumeLocals
     // int* p = stackalloc int[n];
     private static bool IsStackAllocPointer(VariableDeclaratorSyntax field, ITypeSymbol type) =>
         type is IPointerTypeSymbol && field.Initializer?.Value is { } value && ContainsStackAlloc(value);
-
-#pragma warning disable HNT0003 // The namespace is checked in the same expression
-    private static bool IsSpan(INamedTypeSymbol type) =>
-        type.Name is TypeConstants.SpanType or TypeConstants.ReadOnlySpanType && type.ContainingNamespace.IsSystemNamespace();
-#pragma warning restore HNT0003
 
     private static ImmutableArray<ExpressionSyntax>? GetElements(ExpressionSyntax value)
     {
