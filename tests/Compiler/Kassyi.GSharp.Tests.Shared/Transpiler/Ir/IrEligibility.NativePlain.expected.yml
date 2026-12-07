@@ -10,53 +10,55 @@
 #   occurrences:  every node the C++ writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 4701
-  DeviceFunction: 1399
+  Kernel: 4757
+  DeviceFunction: 1448
   SuspendingDeviceFunction: 468
   Iterator: 121
 reasons:
-  None: 117
+  None: 118
   IrNotBuilt: 0
   StrykerMutant: 1
   SplitCall: 11
-  OpaqueNode: 183
+  OpaqueNode: 204
   RemovedCall: 3
   Macro: 6
   SharedMemoryLocal: 27
-  UnsupportedForm: 994
+  UnsupportedForm: 1019
 opaque:
-  - {key: "UnsupportedOperation/ForStatement", count: 21}
+  - {key: "UnsupportedOperation/ForStatement", count: 23}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 19}
-  - {key: "UnsupportedOperation/SwitchExpression", count: 13}
+  - {key: "UnsupportedOperation/SwitchExpression", count: 14}
   - {key: "UnsupportedOperation/ElementAccessExpression", count: 12}
-  - {key: "UnsupportedOperation/ForEachStatement", count: 11}
+  - {key: "UnsupportedOperation/ForEachStatement", count: 12}
   - {key: "UnsupportedOperation/LocalDeclarationStatement", count: 11}
+  - {key: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 11}
   - {key: "UnsupportedOperation/CoalesceAssignmentExpression", count: 8}
-  - {key: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 7}
+  - {key: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 8}
   - {key: "UnsupportedOperation/SwitchStatement", count: 7}
   - {key: "UnsupportedOperation/ThrowStatement", count: 7}
-  - {key: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 6}
   - {key: "UnsupportedOperation/YieldReturnStatement", count: 6}
   - {key: "UnsupportedOperation/ConditionalAccessExpression", count: 5}
   - {key: "UnsupportedOperation/PointerIndirectionExpression", count: 5}
+  - {key: "UnsupportedOperation/WithExpression", count: 5}
+  - {key: "UnsupportedShape/IsPatternExpression", count: 5}
   - {key: "Invalid/InvocationExpression", count: 4}
+  - {key: "UnsupportedOperation/CollectionExpression", count: 4}
+  - {key: "UnsupportedOperation/IdentifierName", count: 4}
   - {key: "UnsupportedOperation/LocalFunctionStatement", count: 4}
   - {key: "UnsupportedShape/InvocationExpression", count: 4}
-  - {key: "UnsupportedShape/IsPatternExpression", count: 4}
-  - {key: "UnsupportedOperation/IdentifierName", count: 3}
   - {key: "UnsupportedOperation/UsingStatement", count: 3}
   - {key: "Invalid/ObjectCreationExpression", count: 2}
+  - {key: "UnsupportedOperation/AwaitExpression", count: 2}
   - {key: "UnsupportedOperation/FixedStatement", count: 2}
   - {key: "UnsupportedOperation/SimpleMemberAccessExpression", count: 2}
   - {key: "UnsupportedOperation/ThrowExpression", count: 2}
-  - {key: "UnsupportedOperation/WithExpression", count: 2}
   - {key: "UnsupportedShape/ElementAccessExpression", count: 2}
   - {key: "UnsupportedShape/IdentifierName", count: 2}
   - {key: "Invalid/SimpleMemberAccessExpression", count: 1}
-  - {key: "UnsupportedOperation/AwaitExpression", count: 1}
   - {key: "UnsupportedOperation/InterpolatedStringExpression", count: 1}
   - {key: "UnsupportedOperation/InvocationExpression", count: 1}
   - {key: "UnsupportedOperation/RangeExpression", count: 1}
+  - {key: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
   - {key: "UnsupportedOperation/TryStatement", count: 1}
   - {key: "UnsupportedOperation/TupleExpression", count: 1}
   - {key: "UnsupportedShape/ObjectCreationExpression", count: 1}
@@ -66,15 +68,15 @@ split:
   - {key: "SuspendingCall", count: 3}
   - {key: "WarpShuffle", count: 1}
 firstHit:
-  - {key: "NativePlain:IrBinary/-", count: 341}
+  - {key: "NativePlain:IrBinary/-", count: 354}
   - {key: "NativePlain:IrAssignment/-", count: 193}
-  - {key: "NativePlain:IrCompoundAssignment/-", count: 104}
-  - {key: "NativePlain:IrCall/DeviceFunction", count: 43}
-  - {key: "NativePlain:IrConversion/Transparent", count: 37}
+  - {key: "NativePlain:IrCompoundAssignment/-", count: 105}
+  - {key: "NativePlain:IrStructCreation/-", count: 45}
+  - {key: "NativePlain:IrCall/DeviceFunction", count: 44}
+  - {key: "NativePlain:IrConversion/Transparent", count: 38}
   - {key: "NativePlain:IrIncrement/-", count: 37}
-  - {key: "NativePlain:IrStructCreation/-", count: 37}
   - {key: "NativePlain:IrConditional/-", count: 28}
-  - {key: "NativePlain:IrFieldReference/-", count: 18}
+  - {key: "NativePlain:IrFieldReference/-", count: 19}
   - {key: "NativePlain:IrPropertyReference/Other", count: 17}
   - {key: "NativePlain:IrElementReference/NullChecked", count: 16}
   - {key: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 16}
@@ -99,45 +101,45 @@ firstHit:
   - {key: "NativePlain:IrUnary/-", count: 1}
   - {key: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
 occurrences:
-  - {key: "NativePlain:IrBinary/-", count: 1280}
-  - {key: "NativePlain:IrFieldReference/-", count: 604}
-  - {key: "NativePlain:IrAssignment/-", count: 553}
-  - {key: "NativePlain:IrVariableReference/Ref", count: 476}
+  - {key: "NativePlain:IrBinary/-", count: 1366}
+  - {key: "NativePlain:IrFieldReference/-", count: 643}
+  - {key: "NativePlain:IrAssignment/-", count: 571}
+  - {key: "NativePlain:IrVariableReference/Ref", count: 481}
   - {key: "NativePlain:IrElementReference/NullChecked", count: 368}
-  - {key: "NativePlain:IrConversion/Transparent", count: 343}
-  - {key: "NativePlain:IrCall/DeviceFunction", count: 186}
-  - {key: "NativePlain:IrCompoundAssignment/-", count: 134}
-  - {key: "NativePlain:IrStructCreation/-", count: 122}
+  - {key: "NativePlain:IrConversion/Transparent", count: 354}
+  - {key: "NativePlain:IrCall/DeviceFunction", count: 198}
+  - {key: "NativePlain:IrCompoundAssignment/-", count: 141}
+  - {key: "NativePlain:IrStructCreation/-", count: 135}
+  - {key: "NativePlain:IrPropertyReference/Other", count: 99}
   - {key: "NativePlain:IrConditional/-", count: 97}
-  - {key: "NativePlain:IrPropertyReference/Other", count: 84}
   - {key: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 81}
   - {key: "NativePlain:IrElementReference/None", count: 69}
+  - {key: "NativePlain:IrConversion/Cast", count: 64}
+  - {key: "NativePlain:IrInitializedObject/-", count: 62}
   - {key: "NativePlain:IrVariableReference/This", count: 61}
   - {key: "NativePlain:IrIncrement/-", count: 58}
-  - {key: "NativePlain:IrConversion/Cast", count: 53}
-  - {key: "NativePlain:IrInitializedObject/-", count: 47}
   - {key: "NativePlain:IrCall/TargetNull", count: 44}
   - {key: "NativePlain:IrPropertyReference/Getter", count: 33}
-  - {key: "NativePlain:IrUnary/-", count: 31}
-  - {key: "NativePlain:IrDefaultValue/Default", count: 26}
+  - {key: "NativePlain:IrUnary/-", count: 33}
+  - {key: "NativePlain:IrDefaultValue/Default", count: 27}
+  - {key: "NativePlain:IrConstant/NonDeviceValue", count: 26}
   - {key: "NativePlain:IrPropertyReference/ArrayMember", count: 26}
   - {key: "NativePlain:IrConversion/FloatToInteger", count: 22}
+  - {key: "NativePlain:IrVariableReference/Type:String", count: 22}
   - {key: "NativePlain:IrConversion/Unsupported", count: 21}
   - {key: "NativePlain:IrSequence/-", count: 20}
-  - {key: "NativePlain:IrVariableReference/Type:String", count: 19}
-  - {key: "NativePlain:IrConstant/NonDeviceValue", count: 14}
   - {key: "NativePlain:IrCall/DialectIntrinsic", count: 13}
   - {key: "NativePlain:IrConstant/Unwritten", count: 12}
   - {key: "NativePlain:IrArrayCreation/-", count: 8}
   - {key: "NativePlain:IrLogical/-", count: 7}
   - {key: "NativePlain:IrCall/UnsupportedIntrinsic", count: 6}
   - {key: "NativePlain:IrNullTest/-", count: 5}
+  - {key: "NativePlain:IrConversion/Folded", count: 3}
   - {key: "NativePlain:IrCoalesce/-", count: 2}
-  - {key: "NativePlain:IrConversion/Folded", count: 2}
   - {key: "NativePlain:IrCall/BclIntrinsicMap", count: 1}
   - {key: "NativePlain:IrLocalDeclaration/Const", count: 1}
   - {key: "NativePlain:IrLocalDeclaration/Ref", count: 1}
   - {key: "NativePlain:IrLocalDeclaration/Type:String", count: 1}
   - {key: "NativePlain:IrVariableReference/Declaration", count: 1}
   - {key: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
-eligible: 117
+eligible: 118
