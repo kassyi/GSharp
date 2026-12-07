@@ -235,13 +235,18 @@ return;
 
 case 1:
 {
-dst = __gsharp_ctx.src;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_out(out dst, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__PickAfterGridSyncKernel) = __gsharp_ctx.src;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__PickAfterGridSyncKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ArrayReferenceLaunchKernels.cs", 19, 9, "PickAfterGridSyncKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__PickAfterGridSyncKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__PickAfterGridSyncKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_PickAfterGridSyncKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy src, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy* dst);
@@ -564,22 +569,29 @@ case 0:
 int tid = global::Kassyi.GSharp.Core.BlockIndex.X * global::Kassyi.GSharp.Core.BlockDimension.X + global::Kassyi.GSharp.Core.ThreadIndex.X;
 if (tid == 0)
 {
-dst = src;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref dst, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__AssignThenFailKernel) = src;
 }
 
-int value = keys[tid] switch
+int value = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in keys[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__AssignThenFailKernel + 1) switch
 {
 0 => tid,
 1 => -tid,
 var __gsharp_unmatched => throw new global::System.Runtime.CompilerServices.SwitchExpressionException(__gsharp_unmatched),
 };
-result[tid] = value;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__AssignThenFailKernel + 2) = value;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__AssignThenFailKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ArrayReferenceLaunchKernels.cs", 30, 13, "AssignThenFailKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ArrayReferenceLaunchKernels.cs", 33, 21, "AssignThenFailKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ArrayReferenceLaunchKernels.cs", 34, 9, "AssignThenFailKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__AssignThenFailKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__AssignThenFailKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_AssignThenFailKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy keys, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy src, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy* dst, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy result);
@@ -878,7 +890,7 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-dst = src;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_out(out dst, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__PickAndCountKernel) = src;
 {
 __gsharp_auto_result = 1;
 __gsharp_ctx.__gsharp_state = -1;
@@ -891,6 +903,11 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__PickAndCountKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("ArrayReferenceLaunchKernels.cs", 42, 9, "PickAndCountKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__PickAndCountKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__PickAndCountKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_PickAndCountKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy src, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy* dst, global::System.Int32* __gsharp_auto_result);

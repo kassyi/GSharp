@@ -239,24 +239,24 @@ case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 // Interlocked.Add
-global::System.Threading.Interlocked.Add(ref intBuf[0], 1);
-global::System.Threading.Interlocked.Add(ref longBuf[0], 2L);
+global::System.Threading.Interlocked.Add(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref intBuf[0], out var __gsharp_race_stage_0), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_value<int>(__gsharp_race_stage_0, 1, 0, false, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__InterlockedKernel));
+global::System.Threading.Interlocked.Add(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref longBuf[0], out var __gsharp_race_stage_1), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_value<long>(__gsharp_race_stage_1, 2L, 0, false, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__InterlockedKernel + 1));
 // Interlocked.Exchange
 if (tid == 0)
 {
-global::System.Threading.Interlocked.Exchange(ref intBuf[1], 100);
-global::System.Threading.Interlocked.Exchange(ref uintBuf[1], 200u);
-global::System.Threading.Interlocked.Exchange(ref longBuf[1], 300L);
-global::System.Threading.Interlocked.Exchange(ref ulongBuf[1], 400ul);
+global::System.Threading.Interlocked.Exchange(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref intBuf[1], out var __gsharp_race_stage_2), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_value<int>(__gsharp_race_stage_2, 100, 10, false, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__InterlockedKernel + 2));
+global::System.Threading.Interlocked.Exchange(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref uintBuf[1], out var __gsharp_race_stage_3), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_value<uint>(__gsharp_race_stage_3, 200u, 10, false, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__InterlockedKernel + 3));
+global::System.Threading.Interlocked.Exchange(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref longBuf[1], out var __gsharp_race_stage_4), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_value<long>(__gsharp_race_stage_4, 300L, 10, false, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__InterlockedKernel + 4));
+global::System.Threading.Interlocked.Exchange(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref ulongBuf[1], out var __gsharp_race_stage_5), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_value<ulong>(__gsharp_race_stage_5, 400ul, 10, false, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__InterlockedKernel + 5));
 }
 
 // Interlocked.CompareExchange
 if (tid == 0)
 {
-global::System.Threading.Interlocked.CompareExchange(ref intBuf[2], 500, 0);
-global::System.Threading.Interlocked.CompareExchange(ref uintBuf[2], 600u, 0u);
-global::System.Threading.Interlocked.CompareExchange(ref longBuf[2], 700L, 0L);
-global::System.Threading.Interlocked.CompareExchange(ref ulongBuf[2], 800ul, 0ul);
+global::System.Threading.Interlocked.CompareExchange(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref intBuf[2], out var __gsharp_race_stage_6), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_first<int>(500, out var __gsharp_race_first_6), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_compare<int>(__gsharp_race_stage_6, __gsharp_race_first_6, 0, false, false, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__InterlockedKernel + 6));
+global::System.Threading.Interlocked.CompareExchange(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref uintBuf[2], out var __gsharp_race_stage_7), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_first<uint>(600u, out var __gsharp_race_first_7), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_compare<uint>(__gsharp_race_stage_7, __gsharp_race_first_7, 0u, false, false, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__InterlockedKernel + 7));
+global::System.Threading.Interlocked.CompareExchange(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref longBuf[2], out var __gsharp_race_stage_8), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_first<long>(700L, out var __gsharp_race_first_8), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_compare<long>(__gsharp_race_stage_8, __gsharp_race_first_8, 0L, false, false, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__InterlockedKernel + 8));
+global::System.Threading.Interlocked.CompareExchange(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref ulongBuf[2], out var __gsharp_race_stage_9), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_first<ulong>(800ul, out var __gsharp_race_first_9), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_compare<ulong>(__gsharp_race_stage_9, __gsharp_race_first_9, 0ul, false, false, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__InterlockedKernel + 9));
 }
 
 __gsharp_ctx.__gsharp_state = -1;
@@ -265,6 +265,20 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__InterlockedKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 27, 9, "InterlockedKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 28, 9, "InterlockedKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 33, 13, "InterlockedKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 34, 13, "InterlockedKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 35, 13, "InterlockedKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 36, 13, "InterlockedKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 42, 13, "InterlockedKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 43, 13, "InterlockedKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 44, 13, "InterlockedKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 45, 13, "InterlockedKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__InterlockedKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__InterlockedKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_InterlockedKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy intBuf, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy uintBuf, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy longBuf, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy ulongBuf);
@@ -561,17 +575,25 @@ case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 // 配列要素: ref array[tid]
-global::System.Threading.Interlocked.Add(ref array[tid], 10);
+global::System.Threading.Interlocked.Add(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref array[tid], out var __gsharp_race_stage_0), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_value<int>(__gsharp_race_stage_0, 10, 0, false, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__InterlockedEdgeCasesKernel));
 // 構造体フィールド: ref structArray[tid].ValueI, ValueU, ValueL
-global::System.Threading.Interlocked.Add(ref structArray[tid].ValueI, 1);
-global::System.Threading.Interlocked.Exchange(ref structArray[tid].ValueU, 42u);
-global::System.Threading.Interlocked.CompareExchange(ref structArray[tid].ValueL, 99L, 0L);
+global::System.Threading.Interlocked.Add(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref structArray[tid].ValueI, out var __gsharp_race_stage_1), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_value<int>(__gsharp_race_stage_1, 1, 0, false, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__InterlockedEdgeCasesKernel + 1));
+global::System.Threading.Interlocked.Exchange(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref structArray[tid].ValueU, out var __gsharp_race_stage_2), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_value<uint>(__gsharp_race_stage_2, 42u, 10, false, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__InterlockedEdgeCasesKernel + 2));
+global::System.Threading.Interlocked.CompareExchange(ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref structArray[tid].ValueL, out var __gsharp_race_stage_3), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_first<long>(99L, out var __gsharp_race_first_3), global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_compare<long>(__gsharp_race_stage_3, __gsharp_race_first_3, 0L, false, false, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__InterlockedEdgeCasesKernel + 3));
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__InterlockedEdgeCasesKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 56, 9, "InterlockedEdgeCasesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 59, 9, "InterlockedEdgeCasesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 60, 9, "InterlockedEdgeCasesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 61, 9, "InterlockedEdgeCasesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Atomic),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__InterlockedEdgeCasesKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__InterlockedEdgeCasesKernel);
 
 private static bool __gsharp_layout_checked_InterlockedEdgeCasesKernel;
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
@@ -875,33 +897,57 @@ case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 // Double (System.Math) -> sin, cos, clamp, max, min, abs, exp, sqrt, log
-double dVal = doubleInputs[tid];
-doubleOutputs[0] = global::System.Math.Sin(dVal);
-doubleOutputs[1] = global::System.Math.Cos(dVal);
-doubleOutputs[2] = global::System.Math.Clamp(dVal, 0.0, 10.0);
-doubleOutputs[3] = global::System.Math.Max(dVal, 5.0);
-doubleOutputs[4] = global::System.Math.Min(dVal, 5.0);
-doubleOutputs[5] = global::System.Math.Abs(dVal);
-doubleOutputs[6] = global::System.Math.Exp(dVal);
-doubleOutputs[7] = global::System.Math.Sqrt(global::System.Math.Abs(dVal)); // Ensure no domain error for general test
-doubleOutputs[8] = global::System.Math.Log(global::System.Math.Abs(dVal) + 1.0); // Ensure no domain error
+double dVal = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in doubleInputs[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref doubleOutputs[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel + 1) = global::System.Math.Sin(dVal);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref doubleOutputs[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel + 2) = global::System.Math.Cos(dVal);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref doubleOutputs[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel + 3) = global::System.Math.Clamp(dVal, 0.0, 10.0);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref doubleOutputs[3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel + 4) = global::System.Math.Max(dVal, 5.0);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref doubleOutputs[4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel + 5) = global::System.Math.Min(dVal, 5.0);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref doubleOutputs[5], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel + 6) = global::System.Math.Abs(dVal);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref doubleOutputs[6], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel + 7) = global::System.Math.Exp(dVal);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref doubleOutputs[7], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel + 8) = global::System.Math.Sqrt(global::System.Math.Abs(dVal)); // Ensure no domain error for general test
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref doubleOutputs[8], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel + 9) = global::System.Math.Log(global::System.Math.Abs(dVal) + 1.0); // Ensure no domain error
 // Float (System.MathF) -> sinf, cosf, maxf, minf, absf, expf, sqrtf, logf; Math.Clamp for float
-float fVal = floatInputs[tid];
-floatOutputs[0] = global::System.MathF.Sin(fVal);
-floatOutputs[1] = global::System.MathF.Cos(fVal);
-floatOutputs[2] = global::System.Math.Clamp(fVal, 0.0f, 10.0f);
-floatOutputs[3] = global::System.MathF.Max(fVal, 5.0f);
-floatOutputs[4] = global::System.MathF.Min(fVal, 5.0f);
-floatOutputs[5] = global::System.MathF.Abs(fVal);
-floatOutputs[6] = global::System.MathF.Exp(fVal);
-floatOutputs[7] = global::System.MathF.Sqrt(global::System.MathF.Abs(fVal));
-floatOutputs[8] = global::System.MathF.Log(global::System.MathF.Abs(fVal) + 1.0f);
+float fVal = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in floatInputs[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel + 10);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref floatOutputs[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel + 11) = global::System.MathF.Sin(fVal);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref floatOutputs[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel + 12) = global::System.MathF.Cos(fVal);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref floatOutputs[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel + 13) = global::System.Math.Clamp(fVal, 0.0f, 10.0f);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref floatOutputs[3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel + 14) = global::System.MathF.Max(fVal, 5.0f);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref floatOutputs[4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel + 15) = global::System.MathF.Min(fVal, 5.0f);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref floatOutputs[5], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel + 16) = global::System.MathF.Abs(fVal);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref floatOutputs[6], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel + 17) = global::System.MathF.Exp(fVal);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref floatOutputs[7], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel + 18) = global::System.MathF.Sqrt(global::System.MathF.Abs(fVal));
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref floatOutputs[8], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel + 19) = global::System.MathF.Log(global::System.MathF.Abs(fVal) + 1.0f);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 73, 23, "MathKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 74, 9, "MathKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 75, 9, "MathKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 76, 9, "MathKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 77, 9, "MathKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 78, 9, "MathKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 79, 9, "MathKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 80, 9, "MathKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 81, 9, "MathKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 82, 9, "MathKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 85, 22, "MathKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 86, 9, "MathKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 87, 9, "MathKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 88, 9, "MathKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 89, 9, "MathKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 90, 9, "MathKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 91, 9, "MathKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 92, 9, "MathKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 93, 9, "MathKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 94, 9, "MathKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_MathKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy doubleInputs, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy doubleOutputs, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy floatInputs, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy floatOutputs);
@@ -1193,27 +1239,45 @@ case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 // Float NaN / Infinity / Extremes
-float f = floatSpecialInputs[tid];
-floatSpecialResults[0] = global::System.MathF.Abs(f);
-floatSpecialResults[1] = global::System.MathF.Max(f, 0.0f);
-floatSpecialResults[2] = global::System.MathF.Min(f, 0.0f);
-floatSpecialResults[3] = global::System.MathF.Exp(f);
-floatSpecialResults[4] = global::System.MathF.Sqrt(f);
-floatSpecialResults[5] = global::System.MathF.Log(f);
+float f = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in floatSpecialInputs[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathEdgeCasesKernel);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref floatSpecialResults[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathEdgeCasesKernel + 1) = global::System.MathF.Abs(f);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref floatSpecialResults[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathEdgeCasesKernel + 2) = global::System.MathF.Max(f, 0.0f);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref floatSpecialResults[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathEdgeCasesKernel + 3) = global::System.MathF.Min(f, 0.0f);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref floatSpecialResults[3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathEdgeCasesKernel + 4) = global::System.MathF.Exp(f);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref floatSpecialResults[4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathEdgeCasesKernel + 5) = global::System.MathF.Sqrt(f);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref floatSpecialResults[5], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathEdgeCasesKernel + 6) = global::System.MathF.Log(f);
 // Double NaN / Infinity / Extremes
-double d = doubleSpecialInputs[tid];
-doubleSpecialResults[0] = global::System.Math.Abs(d);
-doubleSpecialResults[1] = global::System.Math.Max(d, 0.0);
-doubleSpecialResults[2] = global::System.Math.Min(d, 0.0);
-doubleSpecialResults[3] = global::System.Math.Exp(d);
-doubleSpecialResults[4] = global::System.Math.Sqrt(d);
-doubleSpecialResults[5] = global::System.Math.Log(d);
+double d = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in doubleSpecialInputs[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathEdgeCasesKernel + 7);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref doubleSpecialResults[0], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathEdgeCasesKernel + 8) = global::System.Math.Abs(d);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref doubleSpecialResults[1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathEdgeCasesKernel + 9) = global::System.Math.Max(d, 0.0);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref doubleSpecialResults[2], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathEdgeCasesKernel + 10) = global::System.Math.Min(d, 0.0);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref doubleSpecialResults[3], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathEdgeCasesKernel + 11) = global::System.Math.Exp(d);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref doubleSpecialResults[4], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathEdgeCasesKernel + 12) = global::System.Math.Sqrt(d);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref doubleSpecialResults[5], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathEdgeCasesKernel + 13) = global::System.Math.Log(d);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathEdgeCasesKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 106, 19, "MathEdgeCasesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 107, 9, "MathEdgeCasesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 108, 9, "MathEdgeCasesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 109, 9, "MathEdgeCasesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 110, 9, "MathEdgeCasesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 111, 9, "MathEdgeCasesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 112, 9, "MathEdgeCasesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 115, 20, "MathEdgeCasesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 116, 9, "MathEdgeCasesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 117, 9, "MathEdgeCasesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 118, 9, "MathEdgeCasesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 119, 9, "MathEdgeCasesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 120, 9, "MathEdgeCasesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("InvocationAndIntrinsicsKernels.cs", 121, 9, "MathEdgeCasesKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathEdgeCasesKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__InvocationAndIntrinsicsKernels__MathEdgeCasesKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_MathEdgeCasesKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy floatSpecialInputs, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy floatSpecialResults, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy doubleSpecialInputs, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy doubleSpecialResults);
