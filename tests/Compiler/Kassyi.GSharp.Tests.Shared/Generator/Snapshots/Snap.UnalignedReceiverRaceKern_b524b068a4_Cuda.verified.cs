@@ -123,6 +123,7 @@ inline __device__ void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__RaceIn
 }
 
 inline __device__ void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__RaceInner__Spin(long long __gsharp_id_0_cycles){
+__threadfence_block();
 unsigned long long __gsharp_id_1_start = __gsharp_clock64();
 while((long long)(__gsharp_clock64()-__gsharp_id_1_start)<__gsharp_id_0_cycles)
 {
@@ -156,12 +157,12 @@ private static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(30673410u, "UnalignedReceiverRaceKernels.cs", 78, 21, "SiblingWriteDuringCallKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(144477186u, "UnalignedReceiverRaceKernels.cs", 81, 21, "SiblingWriteDuringCallKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(810426930u, "UnalignedReceiverRaceKernels.cs", 84, 21, "SiblingWriteDuringCallKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1459649592u, "UnalignedReceiverRaceKernels.cs", 84, 28, "SiblingWriteDuringCallKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1376421478u, "UnalignedReceiverRaceKernels.cs", 93, 17, "SiblingWriteDuringCallKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(78908318u, "UnalignedReceiverRaceKernels.cs", 97, 17, "SiblingWriteDuringCallKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1187265726u, "UnalignedReceiverRaceKernels.cs", 87, 21, "SiblingWriteDuringCallKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1410150580u, "UnalignedReceiverRaceKernels.cs", 87, 28, "SiblingWriteDuringCallKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1300904462u, "UnalignedReceiverRaceKernels.cs", 96, 17, "SiblingWriteDuringCallKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1831008554u, "UnalignedReceiverRaceKernels.cs", 100, 17, "SiblingWriteDuringCallKernel", "G#: a null array is read"),
 };
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
@@ -220,9 +221,9 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 ([&]() {
-auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 30673410u);
+auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 144477186u);
 auto __gsharp_seq_1 = __gsharp_unaligned_copy(__gsharp_seq_0.__gsharp_mb_Inner);
-auto __gsharp_seq_2 = __gsharp_seq_1;
+auto __gsharp_seq_2 = __gsharp_unaligned_copy(__gsharp_seq_1);
 auto __gsharp_seq_3 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_0.__gsharp_mb_Inner,__gsharp_seq_1,__gsharp_seq_2);
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__RaceInner__SlowBump(&__gsharp_seq_2);
 __gsharp_seq_3.__gsharp_store();
@@ -233,10 +234,10 @@ case 1:
 __gsharp_switch_1_state_1:
 {
 ([&]() {
-auto&& __gsharp_seq_4 = __gsharp_array_at(__gsharp_id_0_d, 0, 144477186u);
+auto&& __gsharp_seq_4 = __gsharp_array_at(__gsharp_id_0_d, 0, 810426930u);
 int __gsharp_seq_5 = 30;
 auto __gsharp_seq_6 = __gsharp_unaligned_copy(__gsharp_seq_4.__gsharp_mb_Inner);
-auto __gsharp_seq_7 = __gsharp_seq_6;
+auto __gsharp_seq_7 = __gsharp_unaligned_copy(__gsharp_seq_6);
 auto __gsharp_seq_8 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_4.__gsharp_mb_Inner,__gsharp_seq_6,__gsharp_seq_7);
 __gsharp_seq_7.__gsharp_mb_SlowScaled(__gsharp_seq_5);
 __gsharp_seq_8.__gsharp_store();
@@ -246,10 +247,10 @@ break;
 default:
 __gsharp_switch_1_state_default:
 {
-__gsharp_array_at(__gsharp_id_1_r, 0, 810426930u)=([&]() {
-auto&& __gsharp_seq_9 = __gsharp_array_at(__gsharp_id_0_d, 0, 1459649592u);
+__gsharp_array_at(__gsharp_id_1_r, 0, 1187265726u)=([&]() {
+auto&& __gsharp_seq_9 = __gsharp_array_at(__gsharp_id_0_d, 0, 1410150580u);
 auto __gsharp_seq_10 = __gsharp_unaligned_copy(__gsharp_seq_9.__gsharp_mb_Inner);
-auto __gsharp_seq_11 = __gsharp_seq_10;
+auto __gsharp_seq_11 = __gsharp_unaligned_copy(__gsharp_seq_10);
 auto __gsharp_seq_12 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_9.__gsharp_mb_Inner,__gsharp_seq_10,__gsharp_seq_11);
 auto __gsharp_seq_13 = __gsharp_seq_11.__gsharp_mb_SlowCounted();
 __gsharp_seq_12.__gsharp_store();
@@ -266,15 +267,15 @@ if(__gsharp_id_4_tid==32)
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__RaceInner__Spin(400000);
 if(__gsharp_id_3_form==0)
 {
-__gsharp_array_at(__gsharp_id_0_d, 0, 1376421478u).__gsharp_mb_Inner.__gsharp_mb_Y=5;
+__gsharp_array_at(__gsharp_id_0_d, 0, 1300904462u).__gsharp_mb_Inner.__gsharp_mb_Y=5;
 }
 else
 {
 ([&]() {
-auto&& __gsharp_seq_14 = __gsharp_array_at(__gsharp_id_0_d, 0, 78908318u);
+auto&& __gsharp_seq_14 = __gsharp_array_at(__gsharp_id_0_d, 0, 1831008554u);
 int __gsharp_seq_15 = 5;
 auto __gsharp_seq_16 = __gsharp_unaligned_copy(__gsharp_seq_14.__gsharp_mb_Inner);
-auto __gsharp_seq_17 = __gsharp_seq_16;
+auto __gsharp_seq_17 = __gsharp_unaligned_copy(__gsharp_seq_16);
 auto __gsharp_seq_18 = __gsharp_unaligned_store_back((void*)&__gsharp_seq_14.__gsharp_mb_Inner,__gsharp_seq_16,__gsharp_seq_17);
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__RaceInner__SetY(&__gsharp_seq_17,__gsharp_seq_15);
 __gsharp_seq_18.__gsharp_store();
