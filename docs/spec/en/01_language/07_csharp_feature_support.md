@@ -109,7 +109,7 @@ Not listed yet.
 
 ## C# 10 to 12
 
-The compiler accepts `record struct`, `with`, lambdas with natural types, `required` members and the other forms below as C# defines them. A form that is listed as not supported yet is reported by the compiler (or fails the build, where the row says so) and is tracked by the issue named in the row.
+The compiler accepts `record struct`, `with`, lambdas with natural types, `required` members and the other forms below as C# defines them. A form that is listed as not supported yet is reported by the compiler and tracked by the issue named in the row.
 
 | Feature | C# | Status |
 | :--- | :--- | :--- |
@@ -154,13 +154,13 @@ The compiler accepts `record struct`, `with`, lambdas with natural types, `requi
 | Auto-default struct (a constructor that leaves fields unassigned) | 11 | Supported |
 | `operator checked +` and the other checked user-defined operators | 11 | Not supported yet: [GSH0060](../03_bcl_api/diagnostics/GSH0060.md) (#900) |
 | `checked(a + b)` and `checked { }` | 1, 11 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#723) |
-| UTF-8 string literal (`"abc"u8`) | 11 | Not supported yet: build fails without a diagnostic (#2499) |
+| UTF-8 string literal (`"abc"u8`) | 11 | Broken: build fails, no diagnostic (#2499) |
 | `>>>` and `>>>=` on integer types | 11 | Supported |
 | User-defined `operator >>>` and `operator <<(S, S)` with a struct count | 11 | Not supported yet: [GSH0060](../03_bcl_api/diagnostics/GSH0060.md) (#900) |
-| Ref field of a ref struct (also `ref readonly`) | 11 | Not supported yet: build fails without a diagnostic (#2500) |
+| Ref field of a ref struct (also `ref readonly`) | 11 | Broken: build fails, no diagnostic (#2500) |
 | Ref struct with a ref field held across `Gpu.SyncThreads()` | 11 | Not supported yet: [GSH0039](../03_bcl_api/diagnostics/GSH0039.md) (#921) |
 | `scoped` parameter (`scoped Span<int>`, `scoped ref int`) | 11 | Supported |
-| `scoped` local (`scoped Span<int> s = ...;`) | 11 | Not supported yet: build fails without a diagnostic (#2501) |
+| `scoped` local (`scoped Span<int> s = ...;`) | 11 | Broken: build fails, no diagnostic (#2501) |
 | `file` types | 11 | Supported |
 | Generic attribute (`[Marker<int>(3)]`) | 11 | Supported |
 | Numeric `IntPtr` and `UIntPtr` (C# 11); `nint` and `nuint` (C# 9) arithmetic, parameters and fields, also above 2^32 | 11 | Supported |
@@ -178,7 +178,7 @@ The compiler accepts `record struct`, `with`, lambdas with natural types, `requi
 | Collection expression for a `[CollectionBuilder]` type | 12 | Supported (a builder that reaches a barrier: #1900) |
 | Collection expression for a struct with an `Add` method | 12 | Broken: build fails, no diagnostic (#1984) |
 | `[InlineArray]` struct: indexing, struct elements, as a struct field | 12 | Supported |
-| `[InlineArray]` struct converted to `Span<T>` or `ReadOnlySpan<T>` | 12 | Not supported yet: build fails without a diagnostic (#2502) |
+| `[InlineArray]` struct converted to `Span<T>` or `ReadOnlySpan<T>` | 12 | Broken: build fails, no diagnostic (#2502) |
 | `[InlineArray]` struct indexed from the end (`b[^1]`) or by a range | 12 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2511) |
 | Default parameter values on a lambda | 12 | Supported |
 | `params` array on a lambda | 12 | Not supported: [GSH0034](../03_bcl_api/diagnostics/GSH0034.md) - a `params` call creates a heap array |
