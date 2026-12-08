@@ -412,7 +412,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Function pointer type and indirect call (`delegate*<int, int> fp = ...; fp(v)`) | 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2534) |
 | Address of a device function (`&Twice`) | 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2534); the IR of the address also breaks an invariant (#2557) |
 | Attributes on local functions, their parameters and return value | 9 | Supported |
-| Extern local function (`[DllImport] static extern int F();`) | 9 | Broken: native and CUDA builds fail, no diagnostic (#2497) |
+| Extern local function (`[DllImport] static extern int F();`) | 9 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - an external call has no body to run on the device |
 | Target-typed `new()` as a local initializer, an argument, a return value, an array element, a conditional branch and a nested initializer | 9 | Supported |
 | Target-typed conditional with a nullable target (`int? n = c ? v : null`, `long? l = c ? null : 1`, `S? p = c ? null : new S { ... }`) | 9 | Supported |
 | `[MemberNotNull]` | 9 | Not probed: the attribute is ambiguous in the test projects, which reference the compiler assembly that declares it |

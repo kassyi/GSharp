@@ -381,6 +381,10 @@ internal static class GpuCodeConstraints
     public const string FixedStringWrite =
         "write through the pointer of a fixed statement over a string (the device holds a string as a read-only constant)";
 
+    /// <summary>The GSH0003 text for a local function declared <c>extern</c>, which has no body to run on the device.</summary>
+    public const string ExternLocalFunction =
+        "extern local function (an external call cannot run on the device; declare the function with a body)";
+
     /// <summary>The GSH0003 text for a stack array whose size is not a constant.</summary>
     public const string DynamicArraySize = "dynamic array size";
 
