@@ -85,6 +85,30 @@ public sealed partial class ArrayArgumentNullEmptyDifferentialTests
         }
     }
 
+    // The first element of a segment: a default segment and an empty one, over an empty array or at the end of an
+    // array, throw ArgumentOutOfRangeException as the C# indexer does; a segment with elements reads its first one.
+    // The release CUDA build does not check a segment index (the semantics charter, section 3), so a segment without
+    // elements is run there only in the checked build: the unchecked read of a default segment goes through a null
+    // pointer and leaves the CUDA context unusable for the tests that follow
+    private static IEnumerable<DifferentialCase> CreateSegmentIndexCases()
+    {
+        foreach (var (valueName, create) in ((string, Func<ArraySegment<int>>)[])
+                 [
+                     ("Default", static () => default),
+                     ("EmptyArray", static () => new ArraySegment<int>([])),
+                     ("EmptyAtEnd", static () => new ArraySegment<int>([1, 2], 2, 0)),
+                     ("One", static () => new ArraySegment<int>([7])),
+                     ("OneAtOffset", static () => new ArraySegment<int>([1, 2, 3], 1, 2)),
+                 ])
+        {
+            yield return Create(nameof(ArrayArgumentNullEmptyDifferentialKernels.SegmentIndexKernel), valueName,
+                ArrayArgumentRead.Element,
+                (o, s) => ArrayArgumentNullEmptyDifferentialKernels.LaunchSegmentIndexKernel(
+                    create(), o, gridDimX: s.GridX, blockDimX: s.BlockX),
+                skippedPaths: valueName is "One" or "OneAtOffset" || DiffPaths.IsCudaCheckedBuild ? null : s_uncheckedSegmentIndex);
+        }
+    }
+
     // The nullable views: null, a default value, a value over an empty array, a value over an array with elements
     private static IEnumerable<DifferentialCase> CreateNullableViewCases()
     {
