@@ -390,7 +390,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Switch expression on a `const` field, on a `Nullable<int>` with a `null` arm, with a `throw` arm and with arms of different types | 8, 9 | Supported |
 | Switch expression arm with `when` | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
 | Relational, logical (`or`, `and`, `not`) and type patterns in a switch expression arm | 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
-| `null` constant arm of a switch expression on a pointer | 8 | Broken: native and CUDA builds fail, no diagnostic (#2498) |
+| `null` constant arm of a switch expression on a pointer | 8 | Supported |
 | Switch expression and switch statement on a `string` | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2510) |
 | `@$"..."` and `$@"..."` as a constant exception message | 8 | Supported |
 | `@$"..."` assigned to a `string` local | 8 | Not supported: [GSH0002](../03_bcl_api/diagnostics/GSH0002.md) - an interpolated string creates a new string |

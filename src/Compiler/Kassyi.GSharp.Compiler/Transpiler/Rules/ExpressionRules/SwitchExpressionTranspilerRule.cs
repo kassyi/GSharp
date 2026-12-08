@@ -5,8 +5,8 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
 /// Transpiles C# 8+ switch expressions (<c>expr switch { ... }</c>) into immediately invoked C++ lambdas containing a
-/// <c>switch</c> statement, or a chain of comparisons for a <see langword="float"/>, <see langword="double"/> or
-/// <c>Nullable&lt;T&gt;</c> input.
+/// <c>switch</c> statement, or a chain of comparisons for a <see langword="float"/>, <see langword="double"/>,
+/// pointer or <c>Nullable&lt;T&gt;</c> input.
 /// </summary>
 /// <remarks>
 /// <para><b>Thread Safety:</b> This rule is stateless and thread-safe.</para>
@@ -114,11 +114,10 @@ public sealed class SwitchExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             : null;
         var valueType = underlying ?? governingType;
         var comparesValues = underlying != null ||
-                             valueType?.SpecialType is SpecialType.System_Single or SpecialType.System_Double;
+                             valueType?.SpecialType is SpecialType.System_Single or SpecialType.System_Double ||
+                             valueType?.TypeKind == TypeKind.Pointer;
         return new SwitchExpressionPlan(
             comparesValues ? governingType : null,
-            comparesValues ? valueType : null,
-            underlying != null,
             operation,
             PlanNoMatchTrap(node, ref context)
         );
@@ -225,12 +224,12 @@ public sealed class SwitchExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         }
     }
 
-    // t==<constant converted to the input type>, t!=t for NaN; for a Nullable<T> input t.HasValue&&t.Value==<constant>,
-    // and !t.HasValue for null
+    // The test of a constant pattern on the temporary (ConstantPatternTest): t==<constant converted to the input type>,
+    // t!=t for NaN, t==nullptr for a pointer; for a Nullable<T> input t.HasValue&&t.Value==<constant>, and !t.HasValue
+    // for null
     private static void AppendComparison(ConstantPatternSyntax pattern, in SwitchExpressionPlan plan, int input,
         ref TranspileContext context)
     {
-        var writer = context.Emitter.Writer;
         var model = context.Query.SemanticModel;
         var constant = model.GetSafeOperation(pattern) is IConstantPatternOperation
         {
@@ -238,54 +237,18 @@ public sealed class SwitchExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         }
             ? converted
             : model.GetSafeConstantValue(pattern.Expression);
-        if (!constant.HasValue || plan.ValueType is not { } valueType)
+        var test = ConstantPatternTest.Plan(plan.InputType, constant.Value, constant.HasValue);
+        if (test.Form == ConstantPatternForm.Unsupported)
         {
             // Roslyn binds a constant pattern only to a constant; a pattern it cannot bind is the C# compiler's error
-            AppendValue(writer, input, plan.IsNullableInput);
-            writer.Append("==");
+            ConstantPatternInput.OfTemp(input).Append(ref context);
+            context.Emitter.Writer.Append("==");
             context.Visitor.Visit(pattern.Expression);
             return;
         }
 
-        if (constant.Value is not { } value)
-        {
-            writer.Append('!');
-            EvaluationOrder.AppendTempName(writer, input);
-            writer.Append(".HasValue");
-            return;
-        }
-
-        if (plan.IsNullableInput)
-        {
-            EvaluationOrder.AppendTempName(writer, input);
-            writer.Append(".HasValue&&");
-        }
-
-        AppendValue(writer, input, plan.IsNullableInput);
-        if (IsNaN(value))
-        {
-            writer.Append("!=");
-            AppendValue(writer, input, plan.IsNullableInput);
-            return;
-        }
-
-        writer.Append("==");
-        writer.Append(ConstexprLiteral.FormatCppConstant(valueType, value));
+        ConstantPatternTest.Append(in test, ConstantPatternInput.OfTemp(input), ref context);
     }
-
-    // __gsharp_seq_<n>, or __gsharp_seq_<n>.Value for a Nullable<T> input
-    private static void AppendValue(SourceWriter writer, int input, bool isNullableInput)
-    {
-        EvaluationOrder.AppendTempName(writer, input);
-        writer.AppendIf(isNullableInput, ".Value");
-    }
-
-    private static bool IsNaN(object constant) => constant switch
-    {
-        double number => double.IsNaN(number),
-        float single => float.IsNaN(single),
-        _ => false
-    };
 
     // return <the arm, written as GetArmConversion decided>;
     private static void AppendReturn(SwitchExpressionArmSyntax arm, int index, in SwitchExpressionPlan plan,
@@ -360,14 +323,9 @@ public sealed class SwitchExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
     /// <summary>The form of a switch expression, decided before it is written.</summary>
     /// <param name="InputType">
     /// The type of the input when it is compared with each constant in order (a <see langword="float"/>,
-    /// <see langword="double"/> or <c>Nullable&lt;T&gt;</c> input, which a C++ <c>switch</c> cannot take);
+    /// <see langword="double"/>, pointer or <c>Nullable&lt;T&gt;</c> input, which a C++ <c>switch</c> cannot take);
     /// <see langword="null"/> for a C++ <c>switch</c>.
     /// </param>
-    /// <param name="ValueType">
-    /// The type the constants are converted to (the input type, or <c>T</c> of <c>Nullable&lt;T&gt;</c>), when the input
-    /// is compared.
-    /// </param>
-    /// <param name="IsNullableInput">Whether the input is a <c>Nullable&lt;T&gt;</c>, whose <c>HasValue</c> is tested first.</param>
     /// <param name="Operation">
     /// The bound switch expression, whose arms carry the conversions C# applies to them (<see cref="GetArmConversion"/>);
     /// <see langword="null"/> when it is not bound.
@@ -375,8 +333,6 @@ public sealed class SwitchExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
     /// <param name="NoMatch">The trap after the arms, or <see langword="null"/> when a discard arm matches every input.</param>
     internal readonly record struct SwitchExpressionPlan(
         ITypeSymbol? InputType,
-        ITypeSymbol? ValueType,
-        bool IsNullableInput,
         ISwitchExpressionOperation? Operation,
         ErrorSiteArgument? NoMatch);
 
