@@ -393,7 +393,7 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
         {
             if (symbol is ILocalSymbol local && StackArrayLocals.IsStackArray(local, out var declarator))
             {
-                storages.Add(new Storage(CppScopes.GetScope(declarator), local.Name));
+                storages.Add(new Storage(CppScopes.GetScope(declarator), local.Name, ViaClosure: true));
             }
             else if (CppScopes.InstanceScope(symbol) is { } scope)
             {
@@ -402,7 +402,11 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
 
             if (symbol is not IMethodSymbol && held.TryGetValue(symbol, out var heldStorages))
             {
-                storages.AddRange(heldStorages);
+                // What the captured variable holds is reached through the closure as well
+                foreach (var heldStorage in heldStorages)
+                {
+                    storages.Add(heldStorage.IsCaptured ? heldStorage : heldStorage with { ViaClosure = true });
+                }
             }
         }
 

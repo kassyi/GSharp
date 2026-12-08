@@ -123,6 +123,7 @@ The G# compiler and Roslyn analyzers enforce GPU safety and memory management ru
 | [GSH0121](GSH0121.md) | Error | A goto reaches the inner label of chained labels from another state |
 | [GSH0122](GSH0122.md) | Error | Math.Clamp is called with a constant min greater than its constant max |
 | [GSH0123](GSH0123.md) | Error | A generic device function cannot be compiled for the GPU |
+| [GSH0127](GSH0127.md) | Error | A captured variable outlives the scope that declares it |
 | [SLQ0001](SLQ0001.md) | Error | StackLinq method chain is too deep |
 | [RS0030](RS0030.md) | Error | Banned API used (G# repository builds only) |
 

@@ -1,4 +1,7 @@
 #nullable enable
+using Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
 
 namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
@@ -40,9 +43,32 @@ public class LambdaCaptureDiagnosticsTests
                 (Analyzer, 258, 21, 258, 34),
                 (Analyzer, 352, 17, 352, 28),
                 (Analyzer, 372, 13, 372, 26),
-                (Analyzer, 390, 17, 390, 36)
+                (Analyzer, 390, 17, 390, 36),
+                (Analyzer, 418, 13, 418, 24),
+                (Analyzer, 438, 13, 438, 24),
+                (Analyzer, 479, 13, 479, 24),
+                (Analyzer, 495, 13, 495, 24),
+                (Analyzer, 515, 21, 515, 32),
+                (Analyzer, 566, 17, 566, 28),
+                (Analyzer, 593, 13, 593, 26)
             ],
             diagnostics.Ranges(GSharpDiagnostics.CapturedVariableOutlivesScope.Id));
+    }
+
+    // A device function cannot return a delegate, so a parameter that a returned lambda captures is GSH0004 and never a
+    // capture of a copy (a value of a type that is passed by address is a parameter of a kernel, which a lambda cannot capture)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task CapturedParameter_ReturnedLambdaOfDeviceFunction_ReportsGsh0004NotGsh0127(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(Forms, dialect);
+
+        Assert.Contains(diagnostics, static d => d.Id == GSharpDiagnostics.KernelReturnMustBeVoidOrBlittable.Id &&
+                                                 d.StartLine == 543);
+        Assert.DoesNotContain(diagnostics, static d => d.Id == GSharpDiagnostics.CapturedVariableOutlivesScope.Id &&
+                                                       d.StartLine == 543);
     }
 
     // The message names the variable and why the copy would differ, so that the user sees which rule applies
@@ -80,6 +106,46 @@ public class LambdaCaptureDiagnosticsTests
         var ranges = diagnostics.Ranges(GSharpDiagnostics.CapturedVariableOutlivesScope.Id);
         Assert.Equal(expected, ranges.Count);
         Assert.All(ranges, static range => Assert.Equal((Analyzer, 21, 13, 21, 24), range));
+    }
+
+    // A context without barrier models (a caller that does not know them) and a body that does not bind (no liveness) are
+    // unknown, and unknown is the state machine: the copy is not made, so the pair is reported
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void CapturedVariable_BarrierModelsUnknown_ReportsLikeTheStateMachine()
+    {
+        var reported = RunRuleOnStateMachineCase(RoslynTestUtility.ReadTestCase(StateMachine));
+
+        var diagnostic = Assert.Single(reported);
+        Assert.Equal(GSharpDiagnostics.CapturedVariableOutlivesScope.Id, diagnostic.Id);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void CapturedVariable_BodyDoesNotBind_ReportsLikeTheStateMachine()
+    {
+        var source = RoslynTestUtility.ReadTestCase(StateMachine)
+            .Replace("int j = e + t;", "int j = e + t + undefinedName;", StringComparison.Ordinal);
+
+        var reported = RunRuleOnStateMachineCase(source);
+
+        Assert.Single(reported);
+    }
+
+    private static List<Diagnostic> RunRuleOnStateMachineCase(string source)
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        var tree = compilation.SyntaxTrees[0];
+        var model = compilation.GetSemanticModel(tree);
+        var method = tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()
+            .First(static m => m.Identifier.ValueText == "BarrierInLoopKernel");
+        var symbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(method));
+        var reported = new List<Diagnostic>();
+        var context = new ValidationContext(model, symbol, reported.Add);
+
+        CapturedVariableOutlivesScopeRule.Instance.Analyze(method, ref context);
+
+        return reported;
     }
 
     private static async Task<ImmutableArray<ReportedDiagnostic>> RunStateMachineCaseAsync(

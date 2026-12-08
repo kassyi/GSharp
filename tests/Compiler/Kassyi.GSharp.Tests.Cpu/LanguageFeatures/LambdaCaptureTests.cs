@@ -268,6 +268,41 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
         Assert.Equal(8, output[0]);
     }
 
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void BlockReenteredByGotoCapture_LambdaKeptPastBlock_ReadsTheFirstVariable(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = HostValues(LambdaCaptureKernels.BlockReenteredByGoto);
+
+        Run(managed, () => LambdaCaptureKernels.LaunchBlockReenteredByGotoKernel(output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+        // The second pass makes a new variable with t + 1; the lambda made in the first pass keeps t
+        Assert.Equal(0, output[0]);
+        Assert.Equal(5, output[5]);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void CapturedHolderOfLambda_ShownByAnotherLambda_ReadsTheLastIteration(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = HostValues(LambdaCaptureKernels.CapturedHolderOfLambda);
+
+        Run(managed, () => LambdaCaptureKernels.LaunchCapturedHolderOfLambdaKernel(output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+        // The last iteration: e = 1, j = 2
+        Assert.Equal(2, output[0]);
+    }
+
 #if GSHARP_BOTH_STACKS
     // Built with both barrier models set to Stack, which makes the delegate and the captured variable real locals across
     // the barrier (just test-native-stack, just test-managed-stack)

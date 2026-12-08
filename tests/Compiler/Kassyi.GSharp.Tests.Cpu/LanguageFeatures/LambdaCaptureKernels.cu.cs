@@ -38,14 +38,14 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
         [GpuDeviceFunction]
         public static int ForeachVariableKeptPastIteration(int t)
         {
-        int[] src = [t, t + 1, t + 2];
-        Func<int> k = () => -1;
-        foreach (int e in src)
-        {
-            if (e == t + 1)
+            int[] src = [t, t + 1, t + 2];
+            Func<int> k = () => -1;
+            foreach (int e in src)
             {
-                k = () => e * 100 + 20;
-            }
+                if (e == t + 1)
+                {
+                    k = () => e * 100 + 20;
+                }
         }
 
         return k();
@@ -61,14 +61,14 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
         [GpuDeviceFunction]
         public static int LoopBodyLocalKeptPastIteration(int t)
         {
-        Func<int> k = () => -1;
-        for (int i = 0; i < 3; i++)
-        {
-            int j = 10 + t + i;
-            if (i == 1)
+            Func<int> k = () => -1;
+            for (int i = 0; i < 3; i++)
             {
-                k = () => j;
-            }
+                int j = 10 + t + i;
+                if (i == 1)
+                {
+                    k = () => j;
+                }
         }
 
         return k();
@@ -85,11 +85,11 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
         [GpuDeviceFunction]
         public static int BlockLocalKeptPastBlock(int t)
         {
-        Func<int> k = () => -1;
-        {
-            int j = 3 * t;
-            j += 1;
-            k = () => j;
+            Func<int> k = () => -1;
+            {
+                int j = 3 * t;
+                j += 1;
+                k = () => j;
         }
 
         return k();
@@ -105,15 +105,15 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
         [GpuDeviceFunction]
         public static int LocalFunctionConvertedKeptPastIteration(int t)
         {
-        Func<int> k = () => -1;
-        for (int i = 0; i < 3; i++)
-        {
-            int j = 10 + t + i;
-            int F() => j;
-            if (i == 1)
+            Func<int> k = () => -1;
+            for (int i = 0; i < 3; i++)
             {
-                k = F;
-            }
+                int j = 10 + t + i;
+                int F() => j;
+                if (i == 1)
+                {
+                    k = F;
+                }
         }
 
         return k();
@@ -130,14 +130,14 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
         [GpuDeviceFunction]
         public static int ForeachStructVariableReadonlyCall(int t)
         {
-        LambdaCaptureBox[] src = [new LambdaCaptureBox { X = t }, new LambdaCaptureBox { X = t + 1 }];
-        Func<int> k = () => -1;
-        foreach (LambdaCaptureBox b in src)
-        {
-            if (b.X == t + 1)
+            LambdaCaptureBox[] src = [new LambdaCaptureBox { X = t }, new LambdaCaptureBox { X = t + 1 }];
+            Func<int> k = () => -1;
+            foreach (LambdaCaptureBox b in src)
             {
-                k = () => b.Twice();
-            }
+                if (b.X == t + 1)
+                {
+                    k = () => b.Twice();
+                }
         }
 
         return k();
@@ -154,15 +154,15 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
         [GpuDeviceFunction]
         public static int TwoCapturedLocalsKeptPastIteration(int t)
         {
-        Func<int> k = () => -1;
-        for (int e = 0; e < 3; e++)
-        {
-            int a = e + t;
-            int b = e * 10;
-            if (e == 1)
+            Func<int> k = () => -1;
+            for (int e = 0; e < 3; e++)
             {
-                k = () => a + b;
-            }
+                int a = e + t;
+                int b = e * 10;
+                if (e == 1)
+                {
+                    k = () => a + b;
+                }
         }
 
         return k();
@@ -178,15 +178,15 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
         [GpuDeviceFunction]
         public static int DelegateCapturingDelegateKeptPastIteration(int t)
         {
-        Func<int> k = () => -1;
-        for (int i = 0; i < 3; i++)
-        {
-            int j = 10 * (i + 1) + t;
-            Func<int> g = () => j;
-            if (i == 1)
+            Func<int> k = () => -1;
+            for (int i = 0; i < 3; i++)
             {
-                k = () => g() + 1;
-            }
+                int j = 10 * (i + 1) + t;
+                Func<int> g = () => j;
+                if (i == 1)
+                {
+                    k = () => g() + 1;
+                }
         }
 
         return k();
@@ -202,18 +202,18 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
         [GpuDeviceFunction]
         public static int NestedLambdaKeptPastIteration(int t)
         {
-        Func<int> k = () => -1;
-        for (int i = 0; i < 3; i++)
-        {
-            int j = 10 * (i + 1) + t;
-            if (i == 1)
+            Func<int> k = () => -1;
+            for (int i = 0; i < 3; i++)
             {
-                k = () =>
+                int j = 10 * (i + 1) + t;
+                if (i == 1)
                 {
-                    Func<int> h = () => j;
-                    return h();
-                };
-            }
+                    k = () =>
+                    {
+                        Func<int> h = () => j;
+                        return h();
+                    };
+                }
         }
 
         return k();
@@ -230,16 +230,16 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
         [GpuDeviceFunction]
         public static int AccumulatorFrozenBeforeLambda(int t)
         {
-        Func<int> k = () => -1;
-        {
-            int acc = 0;
-            int[] eSource = [t, 2, 3];
-            foreach (int e in eSource)
+            Func<int> k = () => -1;
             {
-                acc += e;
-            }
+                int acc = 0;
+                int[] eSource = [t, 2, 3];
+                foreach (int e in eSource)
+                {
+                    acc += e;
+                }
 
-            k = () => acc;
+                k = () => acc;
         }
 
         return k();
@@ -255,19 +255,19 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
         [GpuDeviceFunction]
         public static int IfElseAssignedBeforeLambda(int t)
         {
-        Func<int> k = () => -1;
-        {
-            int j;
-            if (t % 2 == 0)
+            Func<int> k = () => -1;
             {
-                j = 1;
-            }
-            else
-            {
-                j = 2;
-            }
+                int j;
+                if (t % 2 == 0)
+                {
+                    j = 1;
+                }
+                else
+                {
+                    j = 2;
+                }
 
-            k = () => j;
+                k = () => j;
         }
 
         return k();
@@ -284,20 +284,20 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
         [GpuDeviceFunction]
         public static int WhileConditionOutVariableKeptPastIteration(int t)
         {
-        Func<int> k0 = () => -1;
-        Func<int> k1 = () => -1;
-        int i = 0;
-        while (TryNext(ref i, out int j))
-        {
-            if (i == 1)
+            Func<int> k0 = () => -1;
+            Func<int> k1 = () => -1;
+            int i = 0;
+            while (TryNext(ref i, out int j))
             {
-                k0 = () => j;
-            }
+                if (i == 1)
+                {
+                    k0 = () => j;
+                }
 
-            if (i == 2)
-            {
-                k1 = () => j;
-            }
+                if (i == 2)
+                {
+                    k1 = () => j;
+                }
         }
 
         return k0() + k1() * 100 + t;
@@ -313,19 +313,19 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
         [GpuDeviceFunction]
         public static int ForConditionOutVariableKeptPastIteration(int t)
         {
-        Func<int> k0 = () => -1;
-        Func<int> k1 = () => -1;
-        for (int q = 0; q < 3 && TryAt(q, t, out int v); q++)
-        {
-            if (q == 0)
+            Func<int> k0 = () => -1;
+            Func<int> k1 = () => -1;
+            for (int q = 0; q < 3 && TryAt(q, t, out int v); q++)
             {
-                k0 = () => v;
-            }
+                if (q == 0)
+                {
+                    k0 = () => v;
+                }
 
-            if (q == 1)
-            {
-                k1 = () => v;
-            }
+                if (q == 1)
+                {
+                    k1 = () => v;
+                }
         }
 
         return k0() * 1000 + k1();
@@ -342,14 +342,14 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
         [GpuDeviceFunction]
         public static int LocalFunctionCalledFromKeptLambdaNoCapture(int t)
         {
-        Func<int> k = () => -1;
-        for (int i = 0; i < 3; i++)
-        {
-            int F() => 7;
-            if (i == 1)
+            Func<int> k = () => -1;
+            for (int i = 0; i < 3; i++)
             {
-                k = () => F() + t;
-            }
+                int F() => 7;
+                if (i == 1)
+                {
+                    k = () => F() + t;
+                }
         }
 
         return k();
@@ -366,13 +366,13 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
         [GpuDeviceFunction]
         public static int LambdaInLoopHolderInsideScope(int t)
         {
-        int sum = 0;
-        for (int i = 0; i < 3; i++)
-        {
-            int j = 10 + t + i;
-            Func<int> k = () => j;
-            j += 1;
-            sum += k();
+            int sum = 0;
+            for (int i = 0; i < 3; i++)
+            {
+                int j = 10 + t + i;
+                Func<int> k = () => j;
+                j += 1;
+                sum += k();
         }
 
         return sum;
@@ -411,6 +411,60 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
         {
             int t = ThreadIndex.X;
             o[t] = IfConditionOutVariableWrittenAfterIf(t);
+        }
+
+        // A goto that enters the block again makes a new variable that nothing writes: the lambda keeps the first one
+        [GpuDeviceFunction]
+        public static int BlockReenteredByGoto(int t)
+        {
+            Func<int> k = () => 0;
+            int n = 0;
+        Again:
+            {
+                int j = n++ + t;
+                if (j == t)
+                {
+                    k = () => j;
+                }
+
+                if (n < 2)
+                {
+                    goto Again;
+                }
+            }
+
+            return k();
+        }
+
+        [GpuKernel]
+        public static void BlockReenteredByGotoKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = BlockReenteredByGoto(t);
+        }
+
+        // Another lambda calls the delegate that keeps the closure: the closure holds the variable of the last iteration
+        [GpuDeviceFunction]
+        public static int CapturedHolderOfLambda(int t)
+        {
+            Func<int> k = () => 0;
+            Func<int> show = () => k();
+            int[] eSource = [t, 1];
+            foreach (int e in eSource)
+            {
+                int j = e;
+                j += 1;
+                k = () => j;
+            }
+
+            return show();
+        }
+
+        [GpuKernel]
+        public static void CapturedHolderOfLambdaKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = CapturedHolderOfLambda(t);
         }
 
 #if GSHARP_BOTH_STACKS

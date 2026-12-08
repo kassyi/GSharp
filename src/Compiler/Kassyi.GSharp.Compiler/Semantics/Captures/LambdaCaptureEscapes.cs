@@ -33,19 +33,30 @@ internal static class LambdaCaptureEscapes
     {
         foreach (var ancestor in function.Ancestors())
         {
-            switch (ancestor)
+            if (BodyOf(ancestor) is { } body)
             {
-                case BaseMethodDeclarationSyntax method:
-                    return (SyntaxNode?)method.Body ?? method.ExpressionBody;
-                case AccessorDeclarationSyntax accessor:
-                    return (SyntaxNode?)accessor.Body ?? accessor.ExpressionBody;
-                case ArrowExpressionClauseSyntax { Parent: PropertyDeclarationSyntax or IndexerDeclarationSyntax } arrow:
-                    return arrow;
+                return body;
+            }
+
+            if (ancestor is ArrowExpressionClauseSyntax { Parent: PropertyDeclarationSyntax or IndexerDeclarationSyntax } arrow)
+            {
+                return arrow;
             }
         }
 
         return null;
     }
+
+    /// <summary>
+    /// The body of a method, constructor, operator or accessor, which <see cref="Analyze"/> takes as a whole; null for any
+    /// other node. Every member kind that has a body is analyzed, and so is reported (GSH0127).
+    /// </summary>
+    public static SyntaxNode? BodyOf(SyntaxNode member) => member switch
+    {
+        BaseMethodDeclarationSyntax method => (SyntaxNode?)method.Body ?? method.ExpressionBody,
+        AccessorDeclarationSyntax accessor => (SyntaxNode?)accessor.Body ?? accessor.ExpressionBody,
+        _ => null
+    };
 
     /// <summary>The plan set of the member body <paramref name="root"/> (see <see cref="FindRoot"/>).</summary>
     public static LambdaCapturePlanSet Analyze(SyntaxNode root, Compilation compilation)
@@ -56,7 +67,7 @@ internal static class LambdaCaptureEscapes
             return known;
         }
 
-        return plans.GetOrAdd(root, AnalyzeCore(root, compilation));
+        return plans.GetOrAdd(root, body => AnalyzeCore(body, compilation));
     }
 
     private static LambdaCapturePlanSet AnalyzeCore(SyntaxNode root, Compilation compilation)
@@ -67,13 +78,13 @@ internal static class LambdaCaptureEscapes
         }
 
         var model = compilation.GetCachedSemanticModel(root.SyntaxTree);
-        var analysis = new StackArrayEscapeAnalysis(model);
+        var analysis = StackArrayEscapeAnalysis.Analyze(root, compilation);
         var findings = ImmutableArray.CreateBuilder<CaptureFinding>();
         var copies = ImmutableArray.CreateBuilder<CaptureCopy>();
         var byValue = new Dictionary<SyntaxNode, ImmutableArray<ISymbol>.Builder>();
         var escaping = new HashSet<SyntaxNode>();
 
-        foreach (var finding in analysis.Run(root))
+        foreach (var finding in analysis.Findings)
         {
             if (finding.Captured is not { Variable: { } variable, Function: { } function } captured)
             {
@@ -109,7 +120,7 @@ internal static class LambdaCaptureEscapes
             else if (CanCopy(variable, function, finding.Node, compilation, model))
             {
                 AddByValue(byValue, function, variable);
-                copies.Add(new CaptureCopy(finding.Node, variable, function, finding.Holder));
+                copies.Add(new CaptureCopy(finding.Node, variable, finding.Holder));
             }
             else
             {

@@ -137,6 +137,16 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
             return sum(box);
         }
 
+        // A kernel parameter taken with in is the one kind of value parameter that the generated code passes by address; an
+        // implicitly typed lambda parameter is never one, so the struct is passed to it by value
+        [GpuKernel]
+        public static void WideStructInKernel(in WideBox box, int[] o)
+        {
+            int t = ThreadIndex.X;
+            WideReader sum = b => b.A + b.B + b.C + b.D + b.E + b.F + b.G + b.H;
+            o[t] = sum(box) + t;
+        }
+
         [GpuKernel]
         public static void WideStructKernel(int[] o)
         {

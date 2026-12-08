@@ -144,6 +144,22 @@ public class LambdaParameterTypeTests : SpanKernelPathTestBase
         Assert.Equal(28, output[0]);
     }
 
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void ImplicitlyTypedLargeStructParameter_ArgumentPassedByAddress_ReadsTheStruct(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var box = new WideBox { A = 1, B = 2, C = 3, D = 4, E = 5, F = 6, G = 7, H = 8 };
+
+        Run(managed, () => LambdaParameterTypeKernels.LaunchWideStructInKernel(box, output, blockDimX: ThreadCount));
+
+        Assert.Equal(36, output[0]);
+        Assert.Equal(36 + 31, output[31]);
+    }
+
     private static int[] HostValues(Func<int, int> function)
     {
         var values = new int[ThreadCount];

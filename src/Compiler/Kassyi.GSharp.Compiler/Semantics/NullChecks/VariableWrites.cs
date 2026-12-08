@@ -204,9 +204,32 @@ internal static class VariableWrites
 
         var isUsing = declaration.Parent is LocalDeclarationStatementSyntax { UsingKeyword.RawKind: not 0 } or UsingStatementSyntax;
         return isUsing &&
-               type.GetMembers("Dispose")
-                   .AsStackEnumerable()
-                   .Any(static m => m is IMethodSymbol { Parameters.Length: 0, IsStatic: false, IsReadOnly: false });
+               (type.GetMembers("Dispose")
+                    .AsStackEnumerable()
+                    .Any(static m => m is IMethodSymbol { Parameters.Length: 0, IsStatic: false, IsReadOnly: false }) ||
+                IsDisposeImplementedWithoutReadonly(type));
+    }
+
+    // The explicit implementation of IDisposable.Dispose is named after the interface, so the members above miss it
+    private static bool IsDisposeImplementedWithoutReadonly(ITypeSymbol type)
+    {
+        foreach (var contract in type.AllInterfaces)
+        {
+            if (contract.SpecialType != SpecialType.System_IDisposable)
+            {
+                continue;
+            }
+
+            foreach (var member in contract.GetMembers("Dispose"))
+            {
+                if (type.FindImplementationForInterfaceMember(member) is IMethodSymbol { IsReadOnly: false })
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     // Whether target is the variable or a chain of fields from it (a tuple names each of its elements)

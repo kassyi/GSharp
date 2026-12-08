@@ -13,7 +13,11 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 /// </remarks>
 internal sealed class StackArrayEscapeAnalysis
 {
+    // One analysis for each body of a compilation: the GSH0091 rule and the capture analysis of GSH0127 read the same one
+    private static readonly ConditionalWeakTable<Compilation, ConcurrentDictionary<SyntaxNode, StackArrayEscapeAnalysis>> s_analyses = new();
+
     private readonly SemanticModel _model;
+    private SyntaxNode? _root;
 
     // The storages that a local or a value parameter may point into
     private readonly Dictionary<ISymbol, ImmutableArray<Storage>.Builder> _held = new(SymbolEqualityComparer.Default);
@@ -38,8 +42,29 @@ internal sealed class StackArrayEscapeAnalysis
     /// <summary>What each lambda or local function of the analyzed body captures.</summary>
     public StorageGatherer Gatherer => _gatherer;
 
+    /// <summary>The uses that let a storage outlive its scope, found by <see cref="Analyze"/>.</summary>
+    public ImmutableArray<Finding> Findings { get; private set; }
+
+    /// <summary>
+    /// The analysis of <paramref name="body"/>, run once for the compilation. The result is read by one body at a time: the
+    /// <see cref="Gatherer"/> keeps a cache that is not safe to share between threads.
+    /// </summary>
+    public static StackArrayEscapeAnalysis Analyze(SyntaxNode body, Compilation compilation)
+    {
+        var analyses = s_analyses.GetValue(compilation, static _ => new ConcurrentDictionary<SyntaxNode, StackArrayEscapeAnalysis>());
+        return analyses.GetOrAdd(
+            body,
+            root =>
+            {
+                var analysis = new StackArrayEscapeAnalysis(compilation.GetCachedSemanticModel(root.SyntaxTree));
+                analysis.Findings = analysis.Run(root);
+                return analysis;
+            });
+    }
+
     public ImmutableArray<Finding> Run(SyntaxNode body)
     {
+        _root = body;
         Collect(body);
         Propagate();
 
@@ -57,9 +82,13 @@ internal sealed class StackArrayEscapeAnalysis
         foreach (var value in _returns)
         {
             var storages = _gatherer.StorageOf(value);
-            if (StorageGatherer.TryFirst(storages, out var storage))
+            foreach (var stackArray in storages)
             {
-                findings.Add(new Finding(value, storage.Name, StackArrayEscapeRule.Returned));
+                if (!stackArray.IsCaptured && (!stackArray.ViaClosure || ReturnLeavesStackArray(value, stackArray)))
+                {
+                    findings.Add(new Finding(value, stackArray.Name, StackArrayEscapeRule.Returned));
+                    break;
+                }
             }
 
             foreach (var captured in storages)
@@ -284,15 +313,14 @@ internal sealed class StackArrayEscapeAnalysis
                 continue;
             }
 
-            if (_gatherer.IsCarrier(_gatherer.TypeOf(argument.Expression)))
+            if (!_gatherer.IsCarrier(_gatherer.TypeOf(argument.Expression)))
             {
-                AddCapturedFindings(argument, StoragesOfArguments(arguments, except: argument), argument.Expression,
-                    findings);
+                continue;
             }
 
-            if (_gatherer.IsCarrier(_gatherer.TypeOf(argument.Expression)) &&
-                TryFindOutlived(StoragesOfArguments(arguments, except: argument),
-                    CppScopes.TargetScope(argument.Expression, _model, _gatherer), out var storage))
+            var passed = StoragesOfArguments(arguments, except: argument);
+            AddCapturedFindings(argument, passed, argument.Expression, findings);
+            if (TryFindOutlived(passed, CppScopes.TargetScope(argument.Expression, _model, _gatherer), out var storage))
             {
                 findings.Add(new Finding(argument, storage.Name, StackArrayEscapeRule.PassedWithLongerLivedReference));
             }
@@ -352,7 +380,9 @@ internal sealed class StackArrayEscapeAnalysis
                 scopeKnown = true;
             }
 
-            var holderStays = targetScope != null && HolderStays(holder, storage);
+            // A variable that lives as long as the member is outlived by nothing but a value that leaves the member, which the
+            // returns judge: a holder that something else may read stays inside the member as well
+            var holderStays = targetScope != null && (storage.Scope == _root || HolderStays(holder, storage));
 
             if (targetScope == null || !holderStays || CppScopes.IsProperAncestor(targetScope, storage.Scope))
             {
@@ -399,6 +429,17 @@ internal sealed class StackArrayEscapeAnalysis
                (storage.Variable is { DeclaringSyntaxReferences.Length: > 0 } variable &&
                 variable.DeclaringSyntaxReferences[0].SyntaxTree == function.SyntaxTree &&
                 function.Span.Contains(variable.DeclaringSyntaxReferences[0].Span));
+    }
+
+    // Whether a value returned from the function around it hands out the stack array of storage that a closure captured: an
+    // array declared outside the returning lambda or local function is handed on to its caller, which uses it while it lives
+    private static bool ReturnLeavesStackArray(ExpressionSyntax value, Storage storage)
+    {
+        var function = value.Ancestors()
+            .AsStackEnumerable()
+            .FirstOrDefault(static a => a is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax);
+        return function == null ||
+               (function.SyntaxTree == storage.Scope.SyntaxTree && function.Span.Contains(storage.Scope.Span));
     }
 
     // The variable that a write to target changes: the local or value parameter itself, or the struct local whose field

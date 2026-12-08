@@ -60,7 +60,7 @@ internal sealed class StackArrayEscapeRule : ISyntaxValidationRule<MethodDeclara
             return;
         }
 
-        foreach (var finding in new StackArrayEscapeAnalysis(context.SemanticModel).Run(body))
+        foreach (var finding in StackArrayEscapeAnalysis.Analyze(body, context.SemanticModel.Compilation).Findings)
         {
             // The captured variables are the capture rule's
             if (finding.Captured == null)

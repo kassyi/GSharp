@@ -396,4 +396,203 @@ public static partial class LambdaCaptureFormsKernels
 
         return k();
     }
+
+    private static void Touch(ref Func<int> f)
+    {
+    }
+
+    private static ref int Alias(in int x) => ref Unsafe.AsRef(in x);
+
+    private static int Apply(Func<int> f) => f();
+
+    // Reported: the holder is declared in the scope of the variable, but its reference is taken, so it is not known to stay
+    [GpuDeviceFunction]
+    public static int HolderReferenceTaken(int t)
+    {
+        int total = 0;
+        int[] eSource = [t, 1];
+        foreach (int e in eSource)
+        {
+            int j = e;
+            Func<int> k = () => 0;
+            k = () => j;
+            j += 1;
+            Touch(ref k);
+            total += k();
+        }
+
+        return total;
+    }
+
+    // Reported: the holder is declared in the scope of the variable, but another lambda captures it
+    [GpuDeviceFunction]
+    public static int HolderCapturedByLambda(int t)
+    {
+        int total = 0;
+        int[] eSource = [t, 1];
+        foreach (int e in eSource)
+        {
+            int j = e;
+            Func<int> k = () => 0;
+            Func<int> show = () => k();
+            k = () => j;
+            j += 1;
+            total += show();
+        }
+
+        return total;
+    }
+
+    // Not reported: the variable and the holder both live as long as the method, so nothing outlives the variable
+    [GpuDeviceFunction]
+    public static int HolderCapturedAtMethodScope(int t)
+    {
+        int acc = t;
+        Func<int> k = () => 0;
+        Func<int> show = () => k();
+        k = () => acc;
+        acc = 5;
+        return show();
+    }
+
+    // Not reported: the same with the reference of the holder taken
+    [GpuDeviceFunction]
+    public static int HolderReferenceTakenAtMethodScope(int t)
+    {
+        int acc = t;
+        Func<int> k = () => 0;
+        k = () => acc;
+        Touch(ref k);
+        acc = 5;
+        return k();
+    }
+
+    // Reported: a callee that returns the reference of an in argument writes the variable after the lambda is made
+    [GpuDeviceFunction]
+    public static int AliasWrittenAfterCapture(int t)
+    {
+        Func<int> k = () => 0;
+        int[] eSource = [t, 1];
+        foreach (int e in eSource)
+        {
+            int v = e;
+            k = () => v;
+            Alias(in v) = 7;
+        }
+
+        return k();
+    }
+
+    // Reported: Unsafe.AsRef writes the variable through the reference of an in argument
+    [GpuDeviceFunction]
+    public static int UnsafeAsRefAfterCapture(int t)
+    {
+        Func<int> k = () => 0;
+        int[] eSource = [t, 1];
+        foreach (int e in eSource)
+        {
+            int v = e;
+            k = () => v;
+            Unsafe.AsRef(in v) = 7;
+        }
+
+        return k();
+    }
+
+    // Reported: a goto case runs the declaration of a variable of the switch again, which writes the one variable that the
+    // lambda captured
+    [GpuDeviceFunction]
+    public static int GotoCaseRunsDeclarationAgain(int t)
+    {
+        Func<int> k = () => 0;
+        int n = 0;
+        switch (t)
+        {
+            case 0:
+                int j = n++ + t;
+                if (n == 1)
+                {
+                    k = () => j;
+                    goto case 0;
+                }
+
+                break;
+        }
+
+        return k();
+    }
+
+    // Not reported: a delegate that is passed to a call does not outlive the iteration
+    [GpuDeviceFunction]
+    public static int DelegatePassedAsArgument(int t)
+    {
+        int total = 0;
+        int[] eSource = [t, 1];
+        foreach (int e in eSource)
+        {
+            int j = e;
+            total += Apply(() => j);
+            j += 1;
+        }
+
+        return total;
+    }
+
+    // GSH0004, not GSH0127: a device function cannot return a delegate that captures its parameter
+    [GpuDeviceFunction]
+    public static Func<int> ReturnsParameterCapture(CaptureWide b) => () => b.A;
+}
+
+public partial struct CaptureWide
+{
+    public int A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P;
+}
+
+// Reported: an accessor that is GPU code is checked like a method
+public partial struct CaptureAccessorHolder
+{
+    public int Seed;
+
+    public int Value
+    {
+        [GpuDeviceFunction]
+        get
+        {
+            Func<int> k = () => 0;
+            int[] eSource = [Seed, 1];
+            foreach (int e in eSource)
+            {
+                int j = e;
+                k = () => j;
+                j += 1000;
+            }
+
+            return k();
+        }
+    }
+}
+
+public partial struct CaptureExplicitDisposable : IDisposable
+{
+    public int S;
+
+    [GpuDeviceFunction]
+    void IDisposable.Dispose() => S = 0;
+}
+
+// Reported: an explicit implementation of IDisposable.Dispose writes the using variable at the end of its block
+[SkipSnapshotConsistency("Analyzer test case: LambdaCaptureDiagnosticsTests")]
+public static partial class LambdaCaptureExplicitDisposeKernels
+{
+    [GpuDeviceFunction]
+    public static int ExplicitDisposeAfterCapture(int t)
+    {
+        Func<int> k = () => 0;
+        {
+            using var r = new CaptureExplicitDisposable { S = t };
+            k = () => r.S;
+        }
+
+        return k();
+    }
 }

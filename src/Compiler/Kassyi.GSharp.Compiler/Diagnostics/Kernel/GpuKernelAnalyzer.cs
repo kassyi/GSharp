@@ -40,7 +40,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
                     reportedOutside),
                 SyntaxKind.MethodDeclaration);
             // An operator or an accessor that is GPU code is a method of its type as well: that type is reopened too
-            start.RegisterSyntaxNodeAction(context => AnalyzeOtherMember(context, reportedTypes),
+            start.RegisterSyntaxNodeAction(context => AnalyzeOtherMember(context, dialect, exports, targetLimits, models, reportedTypes),
                 SyntaxKind.OperatorDeclaration,
                 SyntaxKind.ConversionOperatorDeclaration,
                 SyntaxKind.GetAccessorDeclaration,
@@ -76,15 +76,19 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
     private static bool IsReopenedDeclaration(SyntaxNode? node) =>
         node is ClassDeclarationSyntax or StructDeclarationSyntax or RecordDeclarationSyntax;
 
-    // An operator or an accessor marked as GPU code: only the types that hold it must be partial
-    private static void AnalyzeOtherMember(SyntaxNodeAnalysisContext context,
-        ConcurrentDictionary<TypeDeclarationSyntax, byte> reportedTypes)
+    // An operator or an accessor marked as GPU code: the types that hold it must be partial, and the lambdas of its body are
+    // emitted as those of a method, so their captures are checked as well (GSH0127)
+    private static void AnalyzeOtherMember(SyntaxNodeAnalysisContext context, ITranspilerDialect dialect, bool exports,
+        in TargetLimits targetLimits, CpuBarrierModels models, ConcurrentDictionary<TypeDeclarationSyntax, byte> reportedTypes)
     {
         if (context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(context.Node) is { } symbol &&
             GpuExecutionSpace.IsGpuFunction(symbol))
         {
             ReportNonPartialTypes(context, context.Node, symbol, reportedTypes);
             ReportInstanceAccessorOfExtensionBlock(context, symbol);
+            var validationContext = new ValidationContext(context.SemanticModel, symbol, context.ReportDiagnostic, dialect,
+                exports, targetLimits, models.BothOnStacks, models);
+            CapturedVariableOutlivesScopeRule.Instance.AnalyzeMember(context.Node, ref validationContext);
         }
     }
 

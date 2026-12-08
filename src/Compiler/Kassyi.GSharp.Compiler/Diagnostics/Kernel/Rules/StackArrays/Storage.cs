@@ -18,12 +18,18 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 /// Whether <paramref name="Variable"/> is captured by a local function that <paramref name="Function"/> calls, not by
 /// <paramref name="Function"/> itself.
 /// </param>
+/// <param name="ViaClosure">
+/// Whether this stack array is reached through a lambda or local function that captures it, not by naming it: a value
+/// that is returned from inside such a function hands it on to the caller of that function, which uses it while the
+/// array lives when the array is declared outside the function.
+/// </param>
 internal readonly record struct Storage(
     SyntaxNode Scope,
     string Name,
     ISymbol? Variable = null,
     SyntaxNode? Function = null,
-    bool ViaLocalFunction = false)
+    bool ViaLocalFunction = false,
+    bool ViaClosure = false)
 {
     /// <summary>Whether this is a variable captured by a closure.</summary>
     public bool IsCaptured => Variable != null;

@@ -12,6 +12,7 @@ namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
 public class StackArrayDiagnosticsTests
 {
     private const string Escapes = "Analyzers/StackArrays/StackArrayEscapes.cu.cs";
+    private const string LambdaCaptures = "Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs";
     private const string Shapes = "Analyzers/StackArrays/StackArrayShapes.cu.cs";
     private const string MultidimensionalParameters = "Analyzers/MultidimensionalArrayParameters.cu.cs";
     private const string MultiArgumentIndexerCase = "Analyzers/MultiArgumentIndexer.cu.cs";
@@ -97,6 +98,21 @@ public class StackArrayDiagnosticsTests
         Assert.Contains(
             diagnostics.Ranges(GSharpDiagnostics.StackArrayEscapes.Id, messagePart),
             range => range.StartLine == line);
+    }
+
+    // A lambda refers to the stack arrays it captures, so a delegate kept after their block is a use that outlives them; a
+    // delegate that is returned from a lambda or passed to a call is used while the array lives
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task StackArrayCapture_LambdaKeptPastBlock_ReportsGsh0091AtTheStoreOnly(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(LambdaCaptures, dialect);
+
+        Assert.Equal(
+            [(Analyzer, 19, 13, 19, 29)],
+            diagnostics.Ranges(GSharpDiagnostics.StackArrayEscapes.Id));
     }
 
     // The launcher gives the caller the array a ref or out parameter holds after the kernel, whose C++ scope has ended
