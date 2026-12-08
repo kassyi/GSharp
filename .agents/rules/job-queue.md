@@ -21,8 +21,11 @@ node scripts/human/job-queue.js status [<id>]               # the jobs ahead and
   form it accepts, which selects no test the command would not. When it prints `No accepted form` and a reason, queue
   the command with `--gpu-exclusive`, or change it into one of the documented shared forms (the `just test` filter, a
   name filter, or the leading name group); do not reshape a filter by hand to fit. Also use `--gpu-exclusive` for a
-  benchmark, `just test-category` or a timing measurement. Never add `--gpu-exclusive` to be safe: it holds the GPU from
-  every other job. A CPU suite under `--gpu` keeps the GPU from the jobs that need it. `just fuzz-diff` and
+  benchmark, `just test-category` or a timing measurement. A command that `--gpu` would share or judge (the `just test`
+  filter, a name filter) is not queued with `--gpu-exclusive`: queue it with `--gpu`; a run that needs the GPU alone on
+  purpose (a timing measurement, a profiler) adds `--exclusive-reason <word>` (`timing`, `profile`), which the queue
+  logs. Never add `--gpu-exclusive` to be safe: it holds the GPU from every other job. A CPU suite under `--gpu` keeps
+  the GPU from the jobs that need it. `just fuzz-diff` and
   `fuzz-differential.js` take the GPU lock themselves: queue them without `--gpu`. `just long-checks`
   (`scripts/human/long-checks.js`) is a slot-free orchestrator that queues each step through `job-queue.js` itself: run
   it directly without wrapping it in `run`.
