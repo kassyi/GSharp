@@ -37,7 +37,8 @@ internal static class DeviceIntrinsicEffects
     /// <c>ref struct</c> parameter can be given an address: a <c>Span&lt;T&gt;</c> made by <c>new Span&lt;T&gt;(ref x)</c>
     /// or <c>MemoryMarshal.CreateSpan(ref x, n)</c> carries the address of <c>x</c>, which is not address taking until
     /// it reaches such a member. A type parameter that <c>allows ref struct</c> counts too: inside a generic device
-    /// function the callee is constructed with it, not with the span.
+    /// function the callee is constructed with it, not with the span. Callers pass the constructed method of the call
+    /// (SuspensionAnalysis reads it from the invocation), so a parameter shows the type argument when one is known.
     /// </summary>
 #pragma warning disable HNT0003 // The Gpu type is checked with its namespace
     internal static bool IsAddressIntrinsic(IMethodSymbol method) =>

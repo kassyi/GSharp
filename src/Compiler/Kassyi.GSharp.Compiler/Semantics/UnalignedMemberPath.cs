@@ -100,7 +100,8 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
     // accessor of its own is a call, which a member name cannot express: the location is not a path. The accessor then
     // runs with the address of the struct as it lies, which is a misaligned address when the struct sits at an odd
     // offset of a packed struct (the same as any member function called on such a struct). A ref field is not one
-    // either: the packing places the reference, and the struct it refers to keeps its own alignment
+    // either: the packing places the reference; where the struct it refers to lies is decided where the ref was taken,
+    // which may be an unaligned member as well (left to #877)
     private static bool IsInstanceMember(ISymbol symbol) => symbol switch
     {
         IFieldSymbol { IsStatic: false, IsConst: false, RefKind: RefKind.None } => true,

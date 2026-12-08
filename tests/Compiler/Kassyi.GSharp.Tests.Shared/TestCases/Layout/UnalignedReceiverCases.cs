@@ -295,7 +295,8 @@ public struct UnalignedCasePacked
     public UnalignedCaseBarrier Barrier;
 }
 
-// A ref field at an odd offset: the pointer is packed, the struct it points to is not
+// A ref field at an odd offset: the packing places the reference; where the struct it refers to lies is decided where
+// the ref was taken
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
 public ref struct UnalignedCaseRefHolder
 {
@@ -310,8 +311,7 @@ public struct UnalignedCaseAligned
     public UnalignedCaseInner Inner;
 }
 
-// unsafe: some rows call members with pointers in their signature
-public static unsafe class UnalignedReceiverCalls
+public static class UnalignedReceiverCalls
 {
     public static UnalignedCasePacked Make() => default;
 
@@ -326,6 +326,9 @@ public static unsafe class UnalignedReceiverCalls
         d[0].Inner.Bump();
         // RefFieldBump
         refHolder.Target.Bump();
+        var toElement = new UnalignedCaseRefHolder { Target = ref d[0].Inner };
+        // RefFieldToElementBump
+        toElement.Target.Bump();
         // AlignedBump
         a[0].Inner.Bump();
         // ElementArray
@@ -370,10 +373,16 @@ public static unsafe class UnalignedReceiverCalls
         local.Inner.WriteArray(values);
         // ElementReadOnlyStructMethod
         d[0].Frozen.Plus(1);
-        // ElementPointerReturn
-        _ = d[0].Inner.Address();
-        // ElementPointerGetter
-        _ = d[0].Inner.AddressProperty;
+        // unsafe blocks only around the members with pointers in their signature: an unsafe context changes how some
+        // forms bind (stackalloc), and the other rows keep the safe one
+        unsafe
+        {
+            // ElementPointerReturn
+            _ = d[0].Inner.Address();
+            // ElementPointerGetter
+            _ = d[0].Inner.AddressProperty;
+        }
+
         // ElementExtensionArray
         d[0].Inner.Ext(1, d);
         // LocalExtensionArray
@@ -408,8 +417,12 @@ public static unsafe class UnalignedReceiverCalls
         local.Inner.Mu();
         // LocalDelegated
         local.Inner.Delegated();
-        // ValuePointerOut
-        Make().Inner.AddressOut(out _);
+        unsafe
+        {
+            // ValuePointerOut
+            Make().Inner.AddressOut(out _);
+        }
+
         // LocalAddressOfCopy
         local.Inner.AddressOfCopy();
         // LocalAddressThroughUnsafe

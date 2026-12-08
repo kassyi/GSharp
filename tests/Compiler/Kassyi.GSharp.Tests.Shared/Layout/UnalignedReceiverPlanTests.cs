@@ -48,7 +48,7 @@ public class UnalignedReceiverPlanTests
     [Scenario(TestScenario.HappyPath)]
     public void Cases_TestCaseCompilation_HasNoErrors()
     {
-        // mutant: the class of the calls is not unsafe (CS9363 on the members with pointers in their signature)
+        // mutant: an unsafe block around a member with pointers in its signature is removed (CS9363)
         var (compilation, _, _) = RoslynTestUtility.GetTestCaseContext("Layout/UnalignedReceiverCases.cs");
         Assert.DoesNotContain(compilation.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
     }
@@ -63,6 +63,16 @@ public class UnalignedReceiverPlanTests
 
         Assert.False(UnalignedMemberPath.TryFind(access.Expression, model, s_cudaDialect, out _));
         Assert.False(PlanCall("RefFieldBump").Planned);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void TryPlanCall_RefFieldToAnUnalignedElement_IsNotPlanned()
+    {
+        // The ref field refers to d[0].Inner, which lies at an odd offset: the call runs on that address as it is, a
+        // fault left to #877 (an unaligned location reached through a ref), not a copy of the referent
+        // mutant: a ref field counts as a member of the path
+        Assert.False(PlanCall("RefFieldToElementBump").Planned);
     }
 
     // The plan of the call of a method, as the transpiler asks for it for a variable passed by address
