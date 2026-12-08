@@ -20,7 +20,9 @@ namespace Kassyi.GSharp.Tests.Shared.Layout;
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class UnalignedReceiverPlanTests
 {
-    // The statement of Calls that follows the comment "// <name>"
+    // The statement of Calls that follows the comment "// <name>", at any depth (inside an unsafe block too). The comment
+    // must equal it, and Single throws unless exactly one statement has it: a missing row, a doubled one or one whose
+    // name only contains another (ElementBump in RefFieldToElementBump) fails instead of passing
     private static (SemanticModel Model, ExpressionStatementSyntax Statement) Find(string name)
     {
         var (_, tree, model) = RoslynTestUtility.GetTestCaseContext("Layout/UnalignedReceiverCases.cs");

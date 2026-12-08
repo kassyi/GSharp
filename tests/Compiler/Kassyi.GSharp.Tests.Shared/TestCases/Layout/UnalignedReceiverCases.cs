@@ -311,6 +311,8 @@ public struct UnalignedCaseAligned
     public UnalignedCaseInner Inner;
 }
 
+// Not an unsafe class: the rows bind in a safe context, as user code does, and only the calls with pointers in their
+// signature sit in unsafe blocks
 public static class UnalignedReceiverCalls
 {
     public static UnalignedCasePacked Make() => default;
