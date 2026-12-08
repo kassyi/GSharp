@@ -21,4 +21,14 @@ public static partial class Ntt35TablelessKernels
         WarmupFunctionPointerMultiplyNttFusedMiddleSquareRowResiduesKernel();
         return __gsharp_hfunc_MultiplyNttFusedMiddleSquareRowResiduesKernel.Resolve();
     }
+
+    /// <summary>
+    /// Warms up the module error sites and resolves the <c>CUfunction</c> handle for
+    /// <see cref="MultiplyNttFusedMiddleMultiplyRowResiduesKernel"/> in the active CUDA context.
+    /// </summary>
+    internal static IntPtr ResolveMultiplyNttFusedMiddleMultiplyRowResiduesKernel()
+    {
+        WarmupFunctionPointerMultiplyNttFusedMiddleMultiplyRowResiduesKernel();
+        return __gsharp_hfunc_MultiplyNttFusedMiddleMultiplyRowResiduesKernel.Resolve();
+    }
 }
