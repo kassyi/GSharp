@@ -29,6 +29,10 @@ internal sealed class CapturedVariableOutlivesScopeRule : ISyntaxValidationRule<
 {
     public static readonly CapturedVariableOutlivesScopeRule Instance = new();
 
+    // The models of a context that was built without them: neither path is known to run on stacks
+    private static readonly CpuBarrierModels s_unknownModels =
+        new(NativeBarrierModel.StateMachine, ManagedBarrierModel.StateMachine, BuildsCpuPaths: true);
+
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
         ImmutableArray.Create(GSharpDiagnostics.CapturedVariableOutlivesScope);
 
@@ -46,7 +50,7 @@ internal sealed class CapturedVariableOutlivesScopeRule : ISyntaxValidationRule<
         var plans = ReportFindings(body, ref context);
         if (!plans.Copies.IsEmpty)
         {
-            ReportStateMachineCopies(node, plans, context.BarrierModels ?? default, ref context);
+            ReportStateMachineCopies(node, plans, context.BarrierModels ?? s_unknownModels, ref context);
         }
     }
 

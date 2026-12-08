@@ -137,8 +137,9 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
             return sum(box);
         }
 
-        // A kernel parameter taken with in is the one kind of value parameter that the generated code passes by address; an
-        // implicitly typed lambda parameter is never one, so the struct is passed to it by value
+        // A kernel parameter taken with in is the one kind of value parameter that the generated code passes by address, of any
+        // size (the native entry point takes a const pointer, and the by-address form on CUDA); an implicitly typed lambda
+        // parameter is never one (its containing symbol is not the kernel), so the struct is passed to it by value
         [GpuKernel]
         public static void WideStructInKernel(in WideBox box, int[] o)
         {

@@ -596,3 +596,95 @@ public static partial class LambdaCaptureExplicitDisposeKernels
         return k();
     }
 }
+
+
+public partial struct CaptureOperatorHolder
+{
+    public int Seed;
+
+    // Reported: an operator that is GPU code is checked like a method
+    [GpuDeviceFunction]
+    public static CaptureOperatorHolder operator +(CaptureOperatorHolder a, CaptureOperatorHolder b)
+    {
+        Func<int> k = () => 0;
+        int[] eSource = [a.Seed, b.Seed];
+        foreach (int e in eSource)
+        {
+            int j = e;
+            k = () => j;
+            j += 1000;
+        }
+
+        return new CaptureOperatorHolder { Seed = k() };
+    }
+}
+
+public partial struct CaptureGenericHolder<T>
+{
+    private T _f;
+
+    [GpuDeviceFunction]
+    public void Set(T f) => _f = f;
+
+    [GpuDeviceFunction]
+    public T Get() => _f;
+}
+
+[SkipSnapshotConsistency("Analyzer test case: LambdaCaptureDiagnosticsTests")]
+public static partial class LambdaCaptureLeavingKernels
+{
+    private static ref int Alias(in int x) => ref Unsafe.AsRef(in x);
+
+    // Reported: a delegate stored in an out parameter leaves the member, so the variable it captures cannot be shared
+    [GpuDeviceFunction]
+    public static void MakeOut(int t, out Func<int> f)
+    {
+        int acc = t;
+        f = () => acc;
+        acc = 5;
+    }
+
+    // Reported: the same through a ref parameter
+    [GpuDeviceFunction]
+    public static void MakeRef(int t, ref Func<int> f)
+    {
+        int acc = t;
+        f = () => acc;
+        acc = 5;
+    }
+
+    // Reported: the reference of the variable is taken into a ref local by a call that passes it as an implicit in argument, and the
+    // ref local writes the variable after the lambda is made
+    [GpuDeviceFunction]
+    public static int RefLocalWrittenAfterCapture(int t)
+    {
+        Func<int> k = () => 0;
+        int[] eSource = [t, 1];
+        foreach (int e in eSource)
+        {
+            int v = e;
+            ref int r = ref Alias(v);
+            k = () => v;
+            r = 7;
+        }
+
+        return k();
+    }
+
+    // GSH0078, not GSH0127: a struct with a delegate field cannot be laid out on the device, so a delegate cannot be kept in
+    // a struct that a call receives as its implicit reference
+    [GpuDeviceFunction]
+    public static int GenericHolderKeepsDelegate(int t)
+    {
+        CaptureGenericHolder<Func<int>> h = default;
+        int[] eSource = [t, 1];
+        foreach (int e in eSource)
+        {
+            int j = e;
+            h.Set(() => j);
+            j += 1;
+        }
+
+        return h.Get()();
+    }
+}

@@ -38,4 +38,69 @@ public static partial class StackArrayLambdaCaptureKernels
         int[] arr = [t];
         return Apply(() => arr[0]);
     }
+
+    // Reported: the array dies when the outer lambda returns, and the lambda that it returns outlives it
+    [GpuDeviceFunction]
+    public static int ReturnedFromTheLambdaOfTheArray(int t)
+    {
+        Func<Func<int>> make = () =>
+        {
+            int[] arr = [t];
+            return () => arr[0];
+        };
+        return make()();
+    }
+
+    // Reported: the delegate that the call of a lambda returns keeps the array after its block
+    [GpuDeviceFunction]
+    public static int RoundTripKeptPastBlock(int t)
+    {
+        Func<int> k = () => 0;
+        {
+            int[] arr = [t];
+            Func<Func<int>> make = () => () => arr[0];
+            k = make();
+        }
+
+        return k();
+    }
+}
+
+// Reported: an accessor that is GPU code is checked like a method
+public partial struct StackArrayAccessorHolder
+{
+    public int Seed;
+
+    public int Value
+    {
+        [GpuDeviceFunction]
+        get
+        {
+            Func<int> k = () => 0;
+            {
+                int[] arr = [Seed];
+                k = () => arr[0];
+            }
+
+            return k();
+        }
+    }
+}
+
+// Reported: an operator that is GPU code is checked like a method
+public partial struct StackArrayOperatorHolder
+{
+    public int Seed;
+
+    [GpuDeviceFunction]
+    public static StackArrayOperatorHolder operator +(StackArrayOperatorHolder a, StackArrayOperatorHolder b)
+    {
+        Func<int> k = () => 0;
+        {
+            int[] arr = [a.Seed + b.Seed];
+            k = () => arr[0];
+        }
+
+        return new StackArrayOperatorHolder { Seed = k() };
+    }
 }

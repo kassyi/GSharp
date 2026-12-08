@@ -303,7 +303,62 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
         Assert.Equal(2, output[0]);
     }
 
+    // The variable and the holder both live as long as the member, so the write after the lambda is made is the value that
+    // C# reads (a copy would read t). The forms report nothing, so they must run as C# does; CUDA cannot keep the reassigned
+    // delegate (#2251)
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void CapturedHolderAtMethodScope_VariableWrittenAfterLambda_SeesTheWrite(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = HostValues(LambdaCaptureKernels.HolderCapturedAtMethodScope);
+
+        Run(managed, () => LambdaCaptureKernels.LaunchHolderCapturedAtMethodScopeKernel(output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+        // A copy made when the lambda is made would read t
+        Assert.Equal(5, output[0]);
+        Assert.Equal(5, output[7]);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void ReferenceTakenHolderAtMethodScope_VariableWrittenAfterLambda_SeesTheWrite(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = HostValues(LambdaCaptureKernels.HolderReferenceTakenAtMethodScope);
+
+        Run(managed, () => LambdaCaptureKernels.LaunchHolderReferenceTakenAtMethodScopeKernel(output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+        Assert.Equal(5, output[0]);
+        Assert.Equal(5, output[7]);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void StackArrayCapture_LambdaPassedAsArgument_ReadsTheArray(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = HostValues(LambdaCaptureKernels.StackArrayLambdaPassedAsArgument);
+
+        Run(managed, () => LambdaCaptureKernels.LaunchStackArrayLambdaPassedAsArgumentKernel(output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+        Assert.Equal(7, output[7]);
+    }
+
 #if GSHARP_BOTH_STACKS
+    // Built with both barrier models set to Stack#if GSHARP_BOTH_STACKS
     // Built with both barrier models set to Stack, which makes the delegate and the captured variable real locals across
     // the barrier (just test-native-stack, just test-managed-stack)
     [SkippableTheory]

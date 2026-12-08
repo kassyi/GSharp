@@ -100,5 +100,21 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
             int t = ThreadIndex.X;
             o[t] = LambdaReturningLambdaWrittenLater(t);
         }
+
+        // The lambda that the outer lambda returns is used while the stack array of the method lives
+        [GpuDeviceFunction]
+        public static int NestedReturnedLambdaOfStackArray(int t)
+        {
+            int[] arr = [t];
+            CaptureThunkSource make = () => () => arr[0];
+            return make()();
+        }
+
+        [GpuKernel]
+        public static void NestedReturnedLambdaOfStackArrayKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = NestedReturnedLambdaOfStackArray(t);
+        }
     }
 }

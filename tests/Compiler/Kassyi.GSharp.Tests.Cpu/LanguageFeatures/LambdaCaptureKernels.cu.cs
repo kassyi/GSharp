@@ -47,9 +47,9 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
                 {
                     k = () => e * 100 + 20;
                 }
-        }
+            }
 
-        return k();
+            return k();
         }
 
         [GpuKernel]
@@ -70,9 +70,9 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
                 {
                     k = () => j;
                 }
-        }
+            }
 
-        return k();
+            return k();
         }
 
         [GpuKernel]
@@ -91,9 +91,9 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
                 int j = 3 * t;
                 j += 1;
                 k = () => j;
-        }
+            }
 
-        return k();
+            return k();
         }
 
         [GpuKernel]
@@ -115,9 +115,9 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
                 {
                     k = F;
                 }
-        }
+            }
 
-        return k();
+            return k();
         }
 
         [GpuKernel]
@@ -139,9 +139,9 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
                 {
                     k = () => b.Twice();
                 }
-        }
+            }
 
-        return k();
+            return k();
         }
 
         [GpuKernel]
@@ -164,9 +164,9 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
                 {
                     k = () => a + b;
                 }
-        }
+            }
 
-        return k();
+            return k();
         }
 
         [GpuKernel]
@@ -188,9 +188,9 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
                 {
                     k = () => g() + 1;
                 }
-        }
+            }
 
-        return k();
+            return k();
         }
 
         [GpuKernel]
@@ -215,9 +215,9 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
                         return h();
                     };
                 }
-        }
+            }
 
-        return k();
+            return k();
         }
 
         [GpuKernel]
@@ -241,9 +241,9 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
                 }
 
                 k = () => acc;
-        }
+            }
 
-        return k();
+            return k();
         }
 
         [GpuKernel]
@@ -269,9 +269,9 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
                 }
 
                 k = () => j;
-        }
+            }
 
-        return k();
+            return k();
         }
 
         [GpuKernel]
@@ -299,9 +299,9 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
                 {
                     k1 = () => j;
                 }
-        }
+            }
 
-        return k0() + k1() * 100 + t;
+            return k0() + k1() * 100 + t;
         }
 
         [GpuKernel]
@@ -327,9 +327,9 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
                 {
                     k1 = () => v;
                 }
-        }
+            }
 
-        return k0() * 1000 + k1();
+            return k0() * 1000 + k1();
         }
 
         [GpuKernel]
@@ -351,9 +351,9 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
                 {
                     k = () => F() + t;
                 }
-        }
+            }
 
-        return k();
+            return k();
         }
 
         [GpuKernel]
@@ -374,9 +374,9 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
                 Func<int> k = () => j;
                 j += 1;
                 sum += k();
-        }
+            }
 
-        return sum;
+            return sum;
         }
 
         [GpuKernel]
@@ -466,6 +466,68 @@ namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
         {
             int t = ThreadIndex.X;
             o[t] = CapturedHolderOfLambda(t);
+        }
+
+        [GpuDeviceFunction]
+        private static void Touch(ref Func<int> f)
+        {
+        }
+
+        [GpuDeviceFunction]
+        private static int Apply(Func<int> f) => f();
+
+        // The variable and the holder both live as long as the member: another lambda that calls the holder reads the last
+        // delegate made, which reads the variable itself, so the write after the lambda is seen
+        [GpuDeviceFunction]
+        public static int HolderCapturedAtMethodScope(int t)
+        {
+            int acc = t;
+            Func<int> k = () => 0;
+            Func<int> show = () => k();
+            k = () => acc;
+            acc = 5;
+            return show();
+        }
+
+        [GpuKernel]
+        public static void HolderCapturedAtMethodScopeKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = HolderCapturedAtMethodScope(t);
+        }
+
+        // The same with the reference of the holder taken by a call
+        [GpuDeviceFunction]
+        public static int HolderReferenceTakenAtMethodScope(int t)
+        {
+            int acc = t;
+            Func<int> k = () => 0;
+            k = () => acc;
+            Touch(ref k);
+            acc = 5;
+            return k();
+        }
+
+        [GpuKernel]
+        public static void HolderReferenceTakenAtMethodScopeKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = HolderReferenceTakenAtMethodScope(t);
+        }
+
+        // A delegate that is passed to a call is used while the stack array it captures lives
+        [GpuDeviceFunction]
+        public static int StackArrayLambdaPassedAsArgument(int t)
+        {
+            int[] arr = [t];
+            return Apply(() => arr[0]);
+        }
+
+        [GpuKernel]
+        public static void StackArrayLambdaPassedAsArgumentKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = StackArrayLambdaPassedAsArgument(t);
         }
 
 #if GSHARP_BOTH_STACKS

@@ -23,7 +23,7 @@ namespace Kassyi.GSharp.Compiler.Semantics;
 /// </remarks>
 internal static class LambdaCaptureEscapes
 {
-    private static readonly ConditionalWeakTable<Compilation, ConcurrentDictionary<SyntaxNode, LambdaCapturePlanSet>> s_plans = new();
+    private static readonly ConditionalWeakTable<Compilation, ConcurrentDictionary<SyntaxNode, Lazy<LambdaCapturePlanSet>>> s_plans = new();
 
     /// <summary>
     /// The member (method, constructor, accessor, ...) around <paramref name="function"/>, whose body is analyzed as a
@@ -61,13 +61,15 @@ internal static class LambdaCaptureEscapes
     /// <summary>The plan set of the member body <paramref name="root"/> (see <see cref="FindRoot"/>).</summary>
     public static LambdaCapturePlanSet Analyze(SyntaxNode root, Compilation compilation)
     {
-        var plans = s_plans.GetValue(compilation, static _ => new ConcurrentDictionary<SyntaxNode, LambdaCapturePlanSet>());
+        var plans = s_plans.GetValue(compilation, static _ => new ConcurrentDictionary<SyntaxNode, Lazy<LambdaCapturePlanSet>>());
         if (plans.TryGetValue(root, out var known))
         {
-            return known;
+            return known.Value;
         }
 
-        return plans.GetOrAdd(root, body => AnalyzeCore(body, compilation));
+        // The plan of a body is computed by one thread: it reads the Gatherer of the shared stack array analysis, which keeps
+        // caches that are not safe to share, and a concurrent dictionary may run a factory twice
+        return plans.GetOrAdd(root, body => new Lazy<LambdaCapturePlanSet>(() => AnalyzeCore(body, compilation))).Value;
     }
 
     private static LambdaCapturePlanSet AnalyzeCore(SyntaxNode root, Compilation compilation)

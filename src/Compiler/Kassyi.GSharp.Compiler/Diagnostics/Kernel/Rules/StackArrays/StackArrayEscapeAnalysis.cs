@@ -46,8 +46,9 @@ internal sealed class StackArrayEscapeAnalysis
     public ImmutableArray<Finding> Findings { get; private set; }
 
     /// <summary>
-    /// The analysis of <paramref name="body"/>, run once for the compilation. The result is read by one body at a time: the
-    /// <see cref="Gatherer"/> keeps a cache that is not safe to share between threads.
+    /// The analysis of <paramref name="body"/>, run once for the compilation. <see cref="Findings"/> can be read from any
+    /// thread; the <see cref="Gatherer"/> keeps a cache that is not safe to share, so one caller (the capture plan of the
+    /// body, <see cref="Semantics.LambdaCaptureEscapes"/>) reads it.
     /// </summary>
     public static StackArrayEscapeAnalysis Analyze(SyntaxNode body, Compilation compilation)
     {
@@ -62,7 +63,7 @@ internal sealed class StackArrayEscapeAnalysis
             });
     }
 
-    public ImmutableArray<Finding> Run(SyntaxNode body)
+    private ImmutableArray<Finding> Run(SyntaxNode body)
     {
         _root = body;
         Collect(body);

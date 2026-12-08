@@ -55,11 +55,27 @@ internal sealed class StackArrayEscapeRule : ISyntaxValidationRule<MethodDeclara
 
     public void Analyze(MethodDeclarationSyntax node, ref ValidationContext context)
     {
-        if (node.GetBodyNode() is not { } body)
+        if (node.GetBodyNode() is { } body)
         {
-            return;
+            Report(body, ref context);
         }
+    }
 
+    /// <summary>
+    /// Reports the stack arrays that the lambdas of an accessor or an operator keep beyond their block, as
+    /// <see cref="Analyze"/> does for a method. The rule is registered for methods only, so the analyzer calls this for the
+    /// other members that are GPU code.
+    /// </summary>
+    public void AnalyzeMember(SyntaxNode member, ref ValidationContext context)
+    {
+        if (LambdaCaptureEscapes.BodyOf(member) is { } body)
+        {
+            Report(body, ref context);
+        }
+    }
+
+    private static void Report(SyntaxNode body, ref ValidationContext context)
+    {
         foreach (var finding in StackArrayEscapeAnalysis.Analyze(body, context.SemanticModel.Compilation).Findings)
         {
             // The captured variables are the capture rule's

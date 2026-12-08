@@ -50,7 +50,11 @@ public class LambdaCaptureDiagnosticsTests
                 (Analyzer, 495, 13, 495, 24),
                 (Analyzer, 515, 21, 515, 32),
                 (Analyzer, 566, 17, 566, 28),
-                (Analyzer, 593, 13, 593, 26)
+                (Analyzer, 593, 13, 593, 26),
+                (Analyzer, 614, 13, 614, 24),
+                (Analyzer, 643, 9, 643, 22),
+                (Analyzer, 652, 9, 652, 22),
+                (Analyzer, 666, 13, 666, 24)
             ];
         var actual = diagnostics.Ranges(GSharpDiagnostics.CapturedVariableOutlivesScope.Id);
 
@@ -74,6 +78,20 @@ public class LambdaCaptureDiagnosticsTests
                                                  d.StartLine == 543);
         Assert.DoesNotContain(diagnostics, static d => d.Id == GSharpDiagnostics.CapturedVariableOutlivesScope.Id &&
                                                        d.StartLine == 543);
+    }
+
+    // A delegate stored in a struct that a call receives as its implicit reference cannot happen: the struct cannot hold the
+    // delegate (the field has a reference type)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task CapturedVariable_DelegateStoredInGenericStructHolder_ReportsGsh0078NotGsh0127(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(Forms, dialect);
+
+        Assert.Contains(diagnostics, static d => d.Id == GSharpDiagnostics.StructLayoutNotRepresentable.Id &&
+                                                 d.Message.Contains("CaptureGenericHolder<System.Func<int>>", StringComparison.Ordinal));
     }
 
     // The message names the variable and why the copy would differ, so that the user sees which rule applies
@@ -119,7 +137,7 @@ public class LambdaCaptureDiagnosticsTests
     [Scenario(TestScenario.SadPath)]
     public void CapturedVariable_BarrierModelsUnknown_ReportsLikeTheStateMachine()
     {
-        var reported = RunRuleOnStateMachineCase(RoslynTestUtility.ReadTestCase(StateMachine));
+        var reported = RunRuleOnStateMachineCase(RoslynTestUtility.ReadTestCase(StateMachine), "BarrierInLoopKernel");
 
         var diagnostic = Assert.Single(reported);
         Assert.Equal(GSharpDiagnostics.CapturedVariableOutlivesScope.Id, diagnostic.Id);
@@ -132,18 +150,33 @@ public class LambdaCaptureDiagnosticsTests
         var source = RoslynTestUtility.ReadTestCase(StateMachine)
             .Replace("int j = e + t;", "int j = e + t + undefinedName;", StringComparison.Ordinal);
 
-        var reported = RunRuleOnStateMachineCase(source);
+        var reported = RunRuleOnStateMachineCase(source, "BarrierInLoopKernel");
 
         Assert.Single(reported);
     }
 
-    private static List<Diagnostic> RunRuleOnStateMachineCase(string source)
+    // The loop of this kernel has no barrier, so the variable is not in the frame and nothing is reported while liveness is
+    // known (the first case below); with a body that does not bind, liveness is unknown and the copy counts as in the frame,
+    // which is the only way this kernel reports
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void CapturedVariable_BodyDoesNotBindAndNothingCrossesABarrier_ReportsLikeTheStateMachine()
+    {
+        var source = RoslynTestUtility.ReadTestCase(StateMachine);
+        Assert.Empty(RunRuleOnStateMachineCase(source, "BarrierAfterLoopKernel"));
+
+        var broken = source.Replace("int j = e + t;", "int j = e + t + undefinedName;", StringComparison.Ordinal);
+
+        Assert.Single(RunRuleOnStateMachineCase(broken, "BarrierAfterLoopKernel"));
+    }
+
+    private static List<Diagnostic> RunRuleOnStateMachineCase(string source, string methodName)
     {
         var compilation = RoslynTestUtility.CreateCompilation(source);
         var tree = compilation.SyntaxTrees[0];
         var model = compilation.GetSemanticModel(tree);
         var method = tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()
-            .First(static m => m.Identifier.ValueText == "BarrierInLoopKernel");
+            .First(m => m.Identifier.ValueText == methodName);
         var symbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(method));
         var reported = new List<Diagnostic>();
         var context = new ValidationContext(model, symbol, reported.Add);

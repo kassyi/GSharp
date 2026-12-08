@@ -98,6 +98,22 @@ public class LambdaCaptureScopeTests : SpanKernelPathTestBase
         Assert.Equal(5, output[0]);
     }
 
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void StackArrayCapture_LambdaReturnedFromLambda_ReadsTheArray(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = HostValues(LambdaCaptureScopeKernels.NestedReturnedLambdaOfStackArray);
+
+        Run(managed, () => LambdaCaptureScopeKernels.LaunchNestedReturnedLambdaOfStackArrayKernel(output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+        Assert.Equal(5, output[5]);
+    }
+
     private static int[] HostValues(Func<int, int> function)
     {
         var values = new int[ThreadCount];

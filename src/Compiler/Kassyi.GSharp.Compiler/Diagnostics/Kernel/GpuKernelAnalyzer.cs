@@ -77,7 +77,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
         node is ClassDeclarationSyntax or StructDeclarationSyntax or RecordDeclarationSyntax;
 
     // An operator or an accessor marked as GPU code: the types that hold it must be partial, and the lambdas of its body are
-    // emitted as those of a method, so their captures are checked as well (GSH0127)
+    // emitted as those of a method, so their captures (GSH0127) and the stack arrays they keep (GSH0091) are checked as well
     private static void AnalyzeOtherMember(SyntaxNodeAnalysisContext context, ITranspilerDialect dialect, bool exports,
         in TargetLimits targetLimits, CpuBarrierModels models, ConcurrentDictionary<TypeDeclarationSyntax, byte> reportedTypes)
     {
@@ -89,6 +89,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
             var validationContext = new ValidationContext(context.SemanticModel, symbol, context.ReportDiagnostic, dialect,
                 exports, targetLimits, models.BothOnStacks, models);
             CapturedVariableOutlivesScopeRule.Instance.AnalyzeMember(context.Node, ref validationContext);
+            StackArrayEscapeRule.Instance.AnalyzeMember(context.Node, ref validationContext);
         }
     }
 
