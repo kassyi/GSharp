@@ -12,7 +12,8 @@ Follow these rules whenever you write or edit documentation under `docs/spec/`.
 
 - Keep each paragraph to at most 4 sentences (~80 words).
 - Write short, direct sentences that are easy for non-native English readers to parse. Avoid nested clauses and long chains of parentheticals.
-- Use a table or bullet list whenever you list 3 or more items, conditions, or rules.
+- Use a table or bullet list for 3 or more parallel items of the same kind: names, values, conditions, rules of one line each. Use a numbered list for steps that run in order.
+- Never turn an explanation into a list. If a bullet needs more than one sentence, or the bullets carry bold labels (`**Scope**:`, `**Status**:`) to tell different kinds of content apart, it is prose cut into pieces: write it as short paragraphs, each opening with its point, and add a code example or a table where it shows the point faster.
 - Never write planning or scratch words (such as `Step 1`, `Phase 1`, or `tmp/`) into specification pages.
 
 ## 2. Code-First Explanations

@@ -119,12 +119,30 @@ Each stage lists the folder, the type to open first, what goes in and out, and t
 
 ### Split planning (CPU syntax lowering only; transitional)
 
-- Folder: `Ir/Splitting/`. Open `IrSpillPlanner`. The bridge to the syntax lowering is `IrSplitLoweringPass` in `Lowering/IrBridge/`.
-- For each statement that holds a split point, the planner decides which operands C# evaluates before the split and so must be evaluated into temporaries first. The rule is that of Roslyn's `SpillSequenceSpiller`: everything evaluated before the last split in an operand list is spilled, in C# order. `IrSpillRewriter` applies a plan and `IrLoweredInvariants` checks the result.
-- **Default-build integration**: This is the only IR pass that runs in default builds (without calling any IR writer). `AstLoweringPipeline` registers `IrSplitLoweringPass` for both CPU lowerings (state machine and stack body).
-- **Pass scope**: For methods with a barrier reachable through blocks and `if` statements, it runs `IrBuilder.TryBuild`, `IrClassifier.Classify`, split planning (`IrStayInPlace` via `IrEffects`), and prints back to syntax (`IrLoweredSyntaxPrinter`). Methods without such barriers skip IR building; decide and sequence never run here, and unplannable statements fall back to legacy syntax passes.
-- **Transitional status**: The planner exists for resumable CPU syntax paths (issue 1561 writes no IR state-machine writer, and issue 2105 removes the state machine). `Lowering/` and `Lowering/IrBridge/` stay until IR writers handle warp sites and reconvergence, after which issue 2315 deletes them (whether `Ir/Splitting/` remains afterwards is unsettled).
-- `Ir/Reconverging/` (reconvergence regions around divergent branches, loops and suspending calls) is checked by tests only: no writer or lowering reads it yet. Issue 1561 lists warp sites and reconvergence points in the CPU writers as a later row, which is where it would be used.
+On the CPU paths, a thread that reaches a barrier stops there and resumes later, and the call that splits runs again on every resume. So whatever C# evaluates before that call in the same statement must be computed once, before the split, and kept in a temporary. Split planning decides which operands those are. It is the only IR pass that runs in a default build, and it calls no IR writer.
+
+```csharp
+total = shared[i] + Reduce(v);   // Reduce calls Gpu.SyncThreads
+
+// written out, in effect, as:
+var t0 = shared[i];
+total = t0 + Reduce(v);
+```
+
+C# reads `shared[i]` before `Reduce` starts, but another thread may write `shared[i]` while this one waits at the barrier, so the planner evaluates it first. A constant, or a local that no other name reaches, could not change across the split and stays in place (`IrStayInPlace`). The general rule is the one Roslyn's `SpillSequenceSpiller` uses for `await`: in each list of operands, every operand before the last one that holds a split is evaluated first, in C# order.
+
+`AstLoweringPipeline` adds the bridge, `IrSplitLoweringPass` in `Lowering/IrBridge/`, to both CPU lowerings (the state machine and the stack body). For a method with a barrier reachable through blocks and `if` statements, the bridge does four things in order:
+
+1. Builds and classifies the IR (`IrBuilder.TryBuild`, `IrClassifier.Classify`).
+2. Plans each statement (`IrSpillPlanner` in `Ir/Splitting/`, which reads `IrEffects`).
+3. Applies the plan (`IrSpillRewriter`) and checks the result (`IrLoweredInvariants`).
+4. Prints the statement back as syntax (`IrLoweredSyntaxPrinter`).
+
+A method without such a barrier never builds the IR. Decide and sequence never run here. A statement the planner cannot plan stays with the syntax passes.
+
+The pass is transitional. It exists only because the CPU paths resume after a split: the plan of issue 1561 writes no IR writer for the state machine, and issue 2105 removes the state machine. Issue 2315 deletes `Lowering/` and `Lowering/IrBridge/` once the IR writers handle warp sites and reconvergence. Whether `Ir/Splitting/` stays after that is not decided.
+
+`Ir/Reconverging/` builds reconvergence regions around divergent branches, loops and suspending calls. Only tests read it today. Issue 1561 lists warp sites and reconvergence points in the CPU writers as a later row, and that is where it would be used.
 
 ## 6.4 The node model
 
