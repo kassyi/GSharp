@@ -98,4 +98,68 @@ public class GenericInstantiationExpansionTests
             run.GeneratedTrees,
             static tree => tree.ToString().Contains("PolyKernel", System.StringComparison.Ordinal));
     }
+
+    // A generic device function that calls itself with a larger type argument (polymorphic recursion) ends the
+    // analysis instead of overflowing its stack. The calls with explicit type arguments are not translated yet, so each
+    // one is reported where it is written
+    [Theory]
+    [InlineData("Diagnostics/GenericDeviceFunctionPolymorphicRecursion.cu.cs", "Cpu")]
+    [InlineData("Diagnostics/GenericDeviceFunctionPolymorphicRecursion.cu.cs", "Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Analyze_PolymorphicRecursionOfADeviceFunction_ReportsEachExplicitCall(string path, string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(path, dialect);
+
+        Assert.Equal(
+            [(Analyzer, 9, 70, 9, 81), (Analyzer, 15, 19, 15, 29)],
+            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "GenericName"));
+    }
+
+    // The barrier makes the call graph walks of the state machine (SuspensionAnalysis, NativeStackEligibility) read the
+    // recursion too
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Analyze_PolymorphicRecursionThroughABarrier_ReportsWithoutCrashing(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(
+            "Diagnostics/GenericDeviceFunctionPolymorphicRecursionBarrier.cu.cs",
+            dialect);
+
+        Assert.Equal(
+            [(Analyzer, 12, 24, 12, 35), (Analyzer, 19, 19, 19, 29)],
+            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "GenericName"));
+        Assert.Equal([(Analyzer, 9, 23, 9, 28)], diagnostics.Ranges(GSharpDiagnostics.RecursiveDeviceFunctionBarrierProhibited.Id));
+    }
+
+    // A cycle through two definitions: Ping asks for Pong of a larger type, Pong for Ping again
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Analyze_MutualPolymorphicRecursion_ReportsEachExplicitCall(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(
+            "Diagnostics/GenericDeviceFunctionMutualPolymorphicRecursion.cu.cs",
+            dialect);
+
+        Assert.Equal(
+            [(Analyzer, 9, 69, 9, 79), (Analyzer, 12, 69, 12, 76), (Analyzer, 18, 19, 18, 28)],
+            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "GenericName"));
+    }
+
+    // The type arguments of the containing struct grow at each call; the one definition is compiled once
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.Boundary)]
+    public async Task Analyze_PolymorphicRecursionOfAGenericStructMember_ReportsNothing(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(
+            "Diagnostics/GenericDeviceFunctionPolymorphicStaticMember.cu.cs",
+            dialect);
+
+        Assert.Empty(diagnostics);
+    }
 }

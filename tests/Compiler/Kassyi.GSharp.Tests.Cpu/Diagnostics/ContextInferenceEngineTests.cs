@@ -106,4 +106,40 @@ public class ContextInferenceEngineTests
         Assert.True(ContextInferenceEngine.IsParallelDependent(threadIndex, cache, compilation));
         Assert.False(ContextInferenceEngine.IsParallelDependent(indirectPlain, cache, compilation));
     }
+
+    // A device function that calls itself with a larger type argument (a method that is not partial) once overflowed the
+    // stack of the analyzer: the walk met a new construction at every step
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("0", false)]
+    [InlineData("ThreadIndex.X", true)]
+    public void IsParallelDependent_PolymorphicRecursionOfOrdinaryMethod_Terminates(string leaf, bool expected)
+    {
+        var source = $$"""
+            using Kassyi.GSharp.Core;
+
+            namespace ContextInferencePolyCases;
+
+            public struct PolyWrap<T> where T : unmanaged
+            {
+                public T Value;
+            }
+
+            public static partial class Functions
+            {
+                [GpuDeviceFunction]
+                public static int Depth<T>(int n) where T : unmanaged =>
+                    n > 0 ? Depth<PolyWrap<T>>(n - 1) + 1 : {{leaf}};
+            }
+            """;
+
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        var functions = compilation.GetTypeByMetadataName("ContextInferencePolyCases.Functions")
+            ?? throw new InvalidOperationException("Type 'Functions' not found.");
+        var depth = functions.GetMembers("Depth").OfType<IMethodSymbol>().Single()
+            .Construct(compilation.GetSpecialType(SpecialType.System_Int32));
+        var cache = new ConcurrentDictionary<IMethodSymbol, bool>(SymbolEqualityComparer.Default);
+
+        Assert.Equal(expected, ContextInferenceEngine.IsParallelDependent(depth, cache, compilation));
+    }
 }
