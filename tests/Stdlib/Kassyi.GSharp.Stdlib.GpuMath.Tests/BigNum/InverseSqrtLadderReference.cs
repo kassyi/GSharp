@@ -55,7 +55,7 @@ internal static class InverseSqrtLadderReference
 
     /// <summary>
     /// Runs every level of <paramref name="schedule"/> from <paramref name="seed"/> on
-    /// <paramref name="operand"/> of <paramref name="operandWords"/> words, using only the fields of each row.
+    /// <paramref name="operand"/>, using only the fields of each row.
     /// </summary>
     internal static Trace Run(BigInteger operand, InverseSqrtLadderSchedule schedule, BigInteger seed)
     {
