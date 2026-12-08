@@ -47,3 +47,27 @@ The rules of [`GpuBigUIntView`](GpuBigUIntView.md) apply: the view lives only in
 | Name | Description |
 | --- | --- |
 | `implicit operator GpuBigIntView(GpuBigInt)` | Converts an owned `GpuBigInt` to a view of its buffer without copying. |
+
+## Examples
+
+> [!NOTE]
+> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+
+```csharp
+using System;
+using Kassyi.GSharp.Stdlib.GpuMath;
+using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+
+// Execution Context: Host (CPU)
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var array = new GpuBigIntArray(workspace, length: 2, wordsPerElement: 4);
+using var seed = new GpuBigUInt(workspace, [42u]);
+
+array.Values.GetElement(0).CopyFrom(seed);
+
+// Borrow an element view without allocating or disposing it
+GpuBigIntView view = array.GetElement(0);
+using GpuBigInt ownedCopy = view.ToOwned();
+
+Console.WriteLine($"Value: {view.ToBigInteger()}, Owned bits: {ownedCopy.GetBitLength()}");
+```

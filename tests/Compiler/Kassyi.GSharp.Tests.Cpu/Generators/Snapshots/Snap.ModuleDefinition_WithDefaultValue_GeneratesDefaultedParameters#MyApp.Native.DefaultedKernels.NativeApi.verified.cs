@@ -9,14 +9,20 @@ namespace MyApp.Native;
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class DefaultedKernels
 {
-private static readonly global::System.Lazy<byte[]> __gsharp_module__x00002e_x00002fnative_x00002fdefaulted_x00002efatbin = new(() => global::System.IO.File.ReadAllBytes(global::System.IO.Path.Combine(global::System.AppContext.BaseDirectory, "./native/defaulted.fatbin")));
+internal static partial class __gsharp_host
+{
+internal static partial class __gsharp_modules
+{
+internal static readonly global::System.Lazy<byte[]> __gsharp_module__x00002e_x00002fnative_x00002fdefaulted_x00002efatbin = new(() => global::System.IO.File.ReadAllBytes(global::System.IO.Path.Combine(global::System.AppContext.BaseDirectory, "./native/defaulted.fatbin")));
+}
+}
 public static void Scale(float[] data, float factor = 2.0f)
 {
 if (data is null){
 throw new global::System.ArgumentNullException("data");
 }
 using global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new();
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.LoadAotKernel(__gsharp_module__x00002e_x00002fnative_x00002fdefaulted_x00002efatbin.Value, "Scale");
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::MyApp.Native.DefaultedKernels.__gsharp_host.__gsharp_modules.__gsharp_module__x00002e_x00002fnative_x00002fdefaulted_x00002efatbin.Value, "Scale");
 using global::Kassyi.GSharp.Runtime.GpuBuffer<float> __gsharp_d_0 = new(data.Length);
 __gsharp_d_0.CopyToDevice(data);
 unsafe
