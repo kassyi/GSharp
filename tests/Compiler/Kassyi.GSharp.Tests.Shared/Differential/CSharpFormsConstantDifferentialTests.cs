@@ -29,9 +29,17 @@ public class CSharpFormsConstantDifferentialTests
         CSharpFormsConstantDifferentialKernels.LaunchIsConstantNameKernel,
         CSharpFormsConstantDifferentialKernels.IsConstantColumns);
 
+    internal static readonly DifferentialCase s_optionalDefault = Case(
+        CSharpFormsConstantDifferentialKernels.LaunchOptionalDefaultKernel,
+        CSharpFormsConstantDifferentialKernels.OptionalColumns);
+
     internal static readonly DifferentialCase s_pointerSwitch = Case(
         CSharpFormsConstantDifferentialKernels.LaunchPointerSwitchKernel,
         CSharpFormsConstantDifferentialKernels.PointerSwitchColumns);
+
+    internal static readonly DifferentialCase s_optionalExtra = Case(
+        CSharpFormsConstantDifferentialKernels.LaunchOptionalExtraKernel,
+        CSharpFormsConstantDifferentialKernels.OptionalExtraColumns);
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
@@ -39,9 +47,19 @@ public class CSharpFormsConstantDifferentialTests
         DifferentialRunner.Run(s_isConstantName);
 
     [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void OptionalParameter_OmittedDefaultOfAnyForm_HasTheCSharpValueOnEveryPath() =>
+        DifferentialRunner.Run(s_optionalDefault);
+
+    [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
     public void SwitchExpression_PointerWithNullArm_MatchesOnlyANullPointerOnEveryPath() =>
         DifferentialRunner.Run(s_pointerSwitch);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void OptionalParameter_NullableEnumNegativeZeroAndLocalFunction_HaveTheCSharpValueOnEveryPath() =>
+        DifferentialRunner.Run(s_optionalExtra);
 
     // The oracle runs the same kernel as C#, so a wrong result on all paths would still pass; these values are what C#
     // gives for w = 2 (the constant), 5 and 3 (NaN)
@@ -71,5 +89,19 @@ public class CSharpFormsConstantDifferentialTests
         Assert.Equal(0, dst[(2 * columns) + 0]);
         // w = 0: the operand Step(ref k) is 1 and k is 1, so the column is 1
         Assert.Equal(1, dst[(3 * columns) + 7]);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void OptionalExtraKernel_KnownInputs_GivesTheCSharpValues()
+    {
+        int[] a = [4];
+        var dst = new int[CSharpFormsConstantDifferentialKernels.OptionalExtraColumns.Length];
+
+        CSharpFormsConstantDifferentialKernels.LaunchOptionalExtraKernel(a, dst, a.Length, blockDimX: 1);
+
+        // x = 5: the nullable default is Green (1) and null (-x); -0.0 is negative; ulong.MaxValue is kept; the local
+        // function adds Blue (2) and long.MinValue >> 62 (-2); the library adds Blue, -2 and 15, then Red, -2 and 15
+        Assert.Equal([6, -5, 1, 5, 5, 20 + 18], dst);
     }
 }

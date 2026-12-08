@@ -211,7 +211,7 @@ internal static class ObjectCreationHelper
             }
             else
             {
-                OmittedArgument.Plan(parameter, creation, context.Query.SemanticModel, visitsDefaultSyntax: false)
+                OmittedArgument.Plan(parameter, creation, context.Query.SemanticModel, isMethodCall: false)
                     .Append(parameter, ref context);
             }
         }

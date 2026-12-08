@@ -378,6 +378,6 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
     // [Optional] without one default(T), as C# passes. A params parameter without arguments takes nothing
     private static void AppendOmittedArgument(IParameterSymbol parameter, InvocationExpressionSyntax call,
         ref TranspileContext context) =>
-        OmittedArgument.Plan(parameter, call, context.Query.SemanticModel, visitsDefaultSyntax: true)
+        OmittedArgument.Plan(parameter, call, context.Query.SemanticModel, isMethodCall: true)
             .Append(parameter, ref context);
 }

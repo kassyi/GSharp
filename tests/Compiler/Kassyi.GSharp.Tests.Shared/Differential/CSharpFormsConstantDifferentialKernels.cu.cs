@@ -11,13 +11,32 @@ public enum FormsColor
     Blue
 }
 
+/// <summary>A narrow flags enum, whose default value is a constant expression.</summary>
+[Flags]
+public enum FormsFlags : byte
+{
+    None = 0,
+    First = 1,
+    Second = 2,
+    Third = 4
+}
+
+/// <summary>A struct that an optional parameter takes the default of.</summary>
+public struct FormsPair
+{
+    public int A;
+    public int B;
+}
+
 /// <summary>
 /// Differential kernels for C# forms that the C++ output has to write by its own rule: a constant named in an
-/// <c>is</c> test and a pointer in a switch expression.
+/// <c>is</c> test, the omitted argument of an optional parameter, and a pointer in a switch expression.
 /// </summary>
 public static unsafe partial class CSharpFormsConstantDifferentialKernels
 {
     public const int FieldTwo = 2;
+
+    public const int OptionalScale = 7;
 
     public static readonly string[] IsConstantColumns =
     [
@@ -81,6 +100,59 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
         return k;
     }
 
+    public static readonly string[] OptionalColumns =
+    [
+        "enum_omitted", "enum_given", "long_omitted", "long_given", "expression_omitted", "expression_given",
+        "new_struct", "default_struct", "default_of_struct", "flags_omitted", "flags_given"
+    ];
+
+    [GpuDeviceFunction]
+    public static int OptionalEnum(int t, FormsColor e = FormsColor.Blue) => (t * 10) + (int)e;
+
+    [GpuDeviceFunction]
+    public static long OptionalLong(int t, long c = long.MinValue) => c + t;
+
+    [GpuDeviceFunction]
+    public static int OptionalExpression(int t, int k = OptionalScale * 2) => t + k;
+
+    [GpuDeviceFunction]
+    public static int OptionalNewStruct(int t, FormsPair p = new FormsPair()) => t + p.A + p.B;
+
+    [GpuDeviceFunction]
+    public static int OptionalDefaultStruct(int t, FormsPair p = default) => t + p.A + p.B;
+
+    [GpuDeviceFunction]
+    public static int OptionalDefaultOfStruct(int t, FormsPair p = default(FormsPair)) => t + p.A + p.B;
+
+    [GpuDeviceFunction]
+    public static int OptionalFlags(int t, FormsFlags f = FormsFlags.First | FormsFlags.Third) => t + (int)f;
+
+    /// <summary>An omitted optional argument has the value of the default clause, whatever its form.</summary>
+    [GpuKernel]
+    public static void OptionalDefaultKernel(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int x = a[t] & 255;
+        var given = new FormsPair { A = 3, B = 4 };
+        int col = t * 11;
+        dst[col + 0] = OptionalEnum(x);
+        dst[col + 1] = OptionalEnum(x, FormsColor.Green);
+        dst[col + 2] = (int)(OptionalLong(x) >> 62);
+        dst[col + 3] = (int)(OptionalLong(x, 5) >> 62);
+        dst[col + 4] = OptionalExpression(x);
+        dst[col + 5] = OptionalExpression(x, 1);
+        dst[col + 6] = OptionalNewStruct(x) + (OptionalNewStruct(x, given) * 1000);
+        dst[col + 7] = OptionalDefaultStruct(x) + (OptionalDefaultStruct(x, given) * 1000);
+        dst[col + 8] = OptionalDefaultOfStruct(x) + (OptionalDefaultOfStruct(x, given) * 1000);
+        dst[col + 9] = OptionalFlags(x);
+        dst[col + 10] = OptionalFlags(x, FormsFlags.Second);
+    }
+
     public static readonly string[] PointerSwitchColumns = ["null_arm", "discard_arm"];
 
     [GpuDeviceFunction]
@@ -109,5 +181,44 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
         int col = t * 2;
         dst[col + 0] = PointerSwitch(x);
         dst[col + 1] = PointerSwitch(x + 1);
+    }
+
+    public static readonly string[] OptionalExtraColumns =
+    [
+        "nullable_enum_omitted", "nullable_enum_null", "negative_zero", "ulong_max", "local_function", "other_file"
+    ];
+
+    [GpuDeviceFunction]
+    public static int OptionalNullableEnum(int t, FormsColor? e = FormsColor.Green) => e.HasValue ? t + (int)e.Value : -t;
+
+    [GpuDeviceFunction]
+    public static int OptionalNullableNull(int t, FormsColor? e = null) => e.HasValue ? t + (int)e.Value : -t;
+
+    [GpuDeviceFunction]
+    public static int OptionalNegativeZero(double d = -0.0) => 1 / d < 0 ? 1 : 0;
+
+    [GpuDeviceFunction]
+    public static int OptionalUnsignedMax(int t, ulong u = ulong.MaxValue) => u == ulong.MaxValue ? t : -t;
+
+    /// <summary>An omitted optional argument has the value of the default clause, whatever its form (more forms).</summary>
+    [GpuKernel]
+    public static void OptionalExtraKernel(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int x = (a[t] & 255) + 1;
+        int Local(int v, FormsColor e = FormsColor.Blue, long c = long.MinValue) => v + (int)e + (int)(c >> 62);
+
+        int col = t * 6;
+        dst[col + 0] = OptionalNullableEnum(x);
+        dst[col + 1] = OptionalNullableNull(x);
+        dst[col + 2] = OptionalNegativeZero();
+        dst[col + 3] = OptionalUnsignedMax(x);
+        dst[col + 4] = Local(x);
+        dst[col + 5] = FormsOptionalLibrary.Combine(x) + FormsOptionalLibrary.Combine(x, FormsColor.Red);
     }
 }

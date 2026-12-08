@@ -259,8 +259,8 @@ Each form that can run was run in a device function, inline in a kernel, and wit
 | `dynamic` | 4 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - dynamic dispatch |
 | Named arguments: reordered, with an omitted optional argument, evaluated in the written order | 4 | Supported |
 | Optional parameter with a literal default: negative `int`, `-0.0` (the sign is kept), `float`, `bool`, `char`, `int? = null`; also on a `[GpuKernel]`, with named arguments at the launcher | 4 | Supported |
-| Optional parameter whose default is an enum member, `long.MinValue`, a constant expression (`K * 2`) or `new T()` | 4 | Broken: build fails, no diagnostic (#2487) |
-| Optional parameter of a struct type with `= default` or `= default(T)` | 4 | Broken: internal compiler error GSH0048 (#2487) |
+| Optional parameter whose default is an enum member, `long.MinValue`, a constant expression (`K * 2`) or `new T()` | 4 | Supported |
+| Optional parameter of a struct type with `= default` or `= default(T)` | 4 | Supported |
 | Optional `string` parameter of a device function with a literal or `null` default | 4 | Supported |
 | Struct that implements a generic interface declared with `out T`; its method is called directly on the struct | 4 | Supported |
 | COM interop forms (omitted `ref`, indexed properties, embedded interop types) | 4 | Not applicable: a COM call cannot be made from device code |
