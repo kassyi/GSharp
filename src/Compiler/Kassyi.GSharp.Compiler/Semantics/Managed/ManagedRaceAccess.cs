@@ -73,10 +73,14 @@ internal static class ManagedRaceAccess
             return RaceSiteCheck.Volatile;
         }
 
+        // The receiver may be parenthesized or followed by !, as GetUse looks through them
         SyntaxNode current = expression;
-        while (current.Parent is ParenthesizedExpressionSyntax parenthesized)
+        while (current.Parent is ParenthesizedExpressionSyntax or PostfixUnaryExpressionSyntax
+               {
+                   RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
+               })
         {
-            current = parenthesized;
+            current = current.Parent;
         }
 
         return current.Parent is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } access &&

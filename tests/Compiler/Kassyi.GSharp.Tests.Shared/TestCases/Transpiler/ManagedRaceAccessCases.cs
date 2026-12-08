@@ -334,6 +334,10 @@ public static unsafe class Accesses
 
     public static void PropertyWrite(Pair[] a, int i, int v) => a[i].Prop = v;
 
+    public static int ForgivingPropertyRead(Pair[] a, int i) => a[i]!.Prop;
+
+    public static int ParenthesizedPropertyRead(Pair[] a, int i) => (a[i]).Prop;
+
     public static int VolatileFieldRead(VolatileHolder[] a, int i) => a[i].Flag;
 
     public static void VolatileFieldWrite(VolatileHolder[] a, int i) => a[i].Flag = 1;

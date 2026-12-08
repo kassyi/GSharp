@@ -74,6 +74,46 @@ public static partial class RangeKernels
         a[t] = cells[t].Value;
     }
 
+    // The value has no type of its own (null and constants of a conditional or a switch expression): C# gives it the type
+    // of the target, and so must the helper that stores it
+    [GpuKernel]
+    public static void NullableConditionalKernel(Span<int?> s, int[] a)
+    {
+        int t = ThreadIndex.X;
+        s[t] = Warp.ShuffleXorSync(0xFFFFFFFFu, a[t], 1) > 0 ? null : 1;
+    }
+
+    [GpuKernel]
+    public static void NullableSwitchKernel(Span<int?> s, int[] a)
+    {
+        int t = ThreadIndex.X;
+        s[t] = Warp.ShuffleXorSync(0xFFFFFFFFu, a[t], 1) switch { 0 => null, _ => 1 };
+    }
+
+    // The value converts to the target: byte from a byte conditional, a long from an int
+    [GpuKernel]
+    public static void WideningKernel(Span<long> s, int[] a)
+    {
+        int t = ThreadIndex.X;
+        s[t] = Warp.ShuffleXorSync(0xFFFFFFFFu, a[t], 1);
+    }
+
+    // An out and an in scalar are pinned by the launcher of the state machine
+    [GpuKernel]
+    public static void OutScalarKernel(out int x, int[] a)
+    {
+        int t = ThreadIndex.X;
+        x = 1;
+        a[t] = x;
+    }
+
+    [GpuKernel]
+    public static void InScalarKernel(in int x, int[] a)
+    {
+        int t = ThreadIndex.X;
+        a[t] = x;
+    }
+
     [GpuKernel]
     public static void WaitingAssignmentKernel(Span<int> s, int[] a)
     {

@@ -335,6 +335,8 @@ public class ManagedRaceAccessPlanTests
     [InlineData("PropertyWrite", "AccessorReceiver")]
     [InlineData("PropertyCompound", "AccessorReceiver")]
     [InlineData("PropertyIncrement", "AccessorReceiver")]
+    [InlineData("ForgivingPropertyRead", "AccessorReceiver")]
+    [InlineData("ParenthesizedPropertyRead", "AccessorReceiver")]
     [InlineData("VolatileFieldRead", "Volatile")]
     [InlineData("VolatileFieldWrite", "Volatile")]
     public void Plan_UseThatIsNotChecked_HasItsMark(string name, string expected) =>

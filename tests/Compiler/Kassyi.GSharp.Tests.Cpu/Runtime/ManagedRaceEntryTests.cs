@@ -186,6 +186,7 @@ public class ManagedRaceEntryTests
 
         var capture = Run(() => ManagedRaceEntryKernels.LaunchAddElementsKernel(a, b, blockDimX: Threads));
 
+        Assert.NotEmpty(capture.Reports);
         foreach (var site in capture.Reports.Select(static report => report.Site).Distinct())
         {
             Assert.True(ManagedRaceCapture.TryGetSite(site, out var place));

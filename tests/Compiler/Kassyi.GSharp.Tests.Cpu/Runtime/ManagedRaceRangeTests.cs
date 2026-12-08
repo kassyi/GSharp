@@ -173,6 +173,77 @@ public class ManagedRaceRangeTests
         Assert.NotNull(failure);
     }
 
+    // The write is reported when it happens, in the epoch after the barrier that its value waited at: the first target
+    // after one release, the chained pair after two, the field of the array element after three
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void WaitingValueKernel_ValueThatWaitsAtABarrier_ReportsEachWriteAfterTheBarrier()
+    {
+        var s = new int[Threads];
+        var chained = new int[Threads];
+        var cells = new RaceCell[Threads];
+        var a = Enumerable.Range(0, Threads).ToArray();
+
+        var capture = ManagedRaceCapture.Begin();
+        try
+        {
+            ManagedKernelRun.Run(() =>
+                ManagedRaceRangeKernels.LaunchWaitingValueKernel(s, chained, cells, a, blockDimX: Threads));
+        }
+        finally
+        {
+            capture.Dispose();
+        }
+
+        for (var t = 0; t < Threads; t++)
+        {
+            Assert.Equal(t + 1, s[t]);
+            Assert.Equal(t + 1, chained[t]);
+            Assert.Equal(t + 1, cells[t].Value);
+        }
+
+        var reports = capture.Reports;
+        var releases = capture.ReportReleases;
+        Assert.NotEmpty(reports);
+        var writeReleases = reports.Zip(releases, static (report, release) => (report, release))
+            .Where(static pair => pair.report.Kind == ManagedRaceAccessKind.Write)
+            .Select(static pair => pair.release)
+            .OrderBy(static release => release)
+            .ToArray();
+        Assert.Equal(
+            Enumerable.Repeat(1, Threads).Concat(Enumerable.Repeat(2, 2 * Threads)).Concat(Enumerable.Repeat(3, Threads))
+                .ToArray(),
+            writeReleases);
+    }
+
+    // The unsigned minimum and maximum have their own families, the signed ones keep theirs
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void MinMaxKernel_UnsignedAndSignedExtremes_ReportTheirOwnFamilies()
+    {
+        var u = new uint[2];
+        var i = new int[2];
+
+        var capture = ManagedRaceCapture.Begin();
+        try
+        {
+            ManagedKernelRun.Run(() => ManagedRaceRangeKernels.LaunchMinMaxKernel(u, i, blockDimX: Threads));
+        }
+        finally
+        {
+            capture.Dispose();
+        }
+
+        Assert.Equal(0u, u[0]);
+        Assert.Equal((uint)(Threads - 1), u[1]);
+        Assert.Equal(0, i[0]);
+        var families = capture.Reports.Select(static report => report.Family).Distinct().OrderBy(static f => f).ToArray();
+        Assert.Equal(
+            new[] { ManagedRaceAtomicFamily.Min, ManagedRaceAtomicFamily.MinUnsigned, ManagedRaceAtomicFamily.MaxUnsigned }
+                .OrderBy(static f => f).ToArray(),
+            families);
+    }
+
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void ScalarKernel_OnlyAScalarAndTheOutput_RegistersTheOutputOnly()

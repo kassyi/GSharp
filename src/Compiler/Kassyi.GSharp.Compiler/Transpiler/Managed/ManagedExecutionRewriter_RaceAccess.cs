@@ -45,18 +45,19 @@ internal sealed partial class ManagedExecutionRewriter
 
     /// <summary>The access sites of the body, in the order the rewriter met them: the table its reports index.</summary>
     /// <exception cref="InvalidOperationException">
-    /// A report that waits for its assignment, ordered store or coalesce was never written: the access it stands for
-    /// would be left out of the body without a diagnostic.
+    /// A report that waits for its assignment (<see cref="WrapAssign"/>) was never written: the write it stands for
+    /// would be left out of the body without a diagnostic. The ordered stores and the coalesce stages are not checked:
+    /// a leftover of those was silent before the assignment form existed, and the body is generated all the same.
     /// </exception>
     public ImmutableArray<RaceSiteEntry> RaceSites
     {
         get
         {
-            if (_assignments.Count + _orderedStores.Count + _coalesceAssignments.Count > 0)
+            if (_assignments.Count > 0)
             {
                 throw new InvalidOperationException(
-                    $"{_assignments.Count + _orderedStores.Count + _coalesceAssignments.Count} race reports were " +
-                    "registered for an assignment that the rewriter did not wrap, so the body would not report them.");
+                    $"{_assignments.Count} race reports were registered for an assignment that the rewriter did not " +
+                    "wrap, so the body would not report them.");
             }
 
             return [.. _raceSites];

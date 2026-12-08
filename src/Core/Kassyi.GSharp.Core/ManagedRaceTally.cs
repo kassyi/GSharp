@@ -8,6 +8,7 @@ internal sealed class ManagedRaceTally
 {
     private readonly List<ManagedRaceReport> _reports = [];
     private readonly List<ManagedRaceRange[]> _launches = [];
+    private readonly List<int> _reportReleases = [];
     private int _blockStarts;
     private int _barrierReleases;
 
@@ -26,6 +27,15 @@ internal sealed class ManagedRaceTally
         lock (_reports)
         {
             return [.. _reports];
+        }
+    }
+
+    /// <summary>How many barrier releases had happened when each report arrived, in the order of <see cref="Snapshot"/>.</summary>
+    public int[] ReportReleases()
+    {
+        lock (_reports)
+        {
+            return [.. _reportReleases];
         }
     }
 
@@ -61,6 +71,7 @@ internal sealed class ManagedRaceTally
         lock (_reports)
         {
             _reports.Add(report);
+            _reportReleases.Add(Volatile.Read(ref _barrierReleases));
         }
     }
 }

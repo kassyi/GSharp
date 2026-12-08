@@ -88,7 +88,9 @@ public class ManagedRaceRangeGeneratorTests
         var body = GetLauncherBody(GetKernelFile(barrierModel: "Stack"), "BarrierKernel");
 
         Assert.Contains("\"a\"", body, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_race_ranges, ", body, StringComparison.Ordinal);
+        // The kernel reaches no warp collective and is not cooperative: both flags are false, and the ranges follow them
+        Assert.Contains("\"RangeKernels.BarrierKernel\", false, false, __gsharp_race_ranges, ", body,
+            StringComparison.Ordinal);
     }
 
     // The automatic result is no argument: each range belongs to its own parameter
@@ -140,7 +142,7 @@ public class ManagedRaceRangeGeneratorTests
 
         // s[t] = Warp.ShuffleSync(...) of a span: the write is reported with the value; s[t + 1] = a[t] has no wait; the
         // array element is stored with its value as before
-        Assert.Equal(1, Count(kernelFile, "__gsharp_race_assign("));
+        Assert.Equal(4, Count(kernelFile, "__gsharp_race_assign("));
         Assert.Contains("__gsharp_race_write_ref(ref s[t + 1]", kernelFile, StringComparison.Ordinal);
         Assert.Contains("__gsharp_race_store<", kernelFile, StringComparison.Ordinal);
     }
@@ -161,6 +163,32 @@ public class ManagedRaceRangeGeneratorTests
             depth += body[index] switch { '{' => 1, '}' => -1, _ => 0 };
             Assert.True(depth >= 1, $"the scope of the pins is closed before {marker}");
         }
+    }
+
+    // The target of the assignment is the exact type of the helper, so a value that only converts to it (null or a
+    // constant in a conditional or a switch expression, an int into a long) must compile and carry the target type
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void StackForm_ValueThatConvertsToTheTarget_CompilesWithTheTargetTypeWritten()
+    {
+        var kernelFile = GetKernelFile(barrierModel: "Stack");
+
+        // The three kernels of this test and the shuffle assignment of the next one
+        Assert.Equal(4, Count(kernelFile, "__gsharp_race_assign("));
+    }
+
+    // A launcher of the state machine for the out and in scalars that the other kernels do not have
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void StateMachineLauncher_OutScalarAndInScalar_CompileAndRegisterTheirRanges()
+    {
+        var kernelFile = GetKernelFile(barrierModel: null);
+
+        var outBody = GetLauncherBody(kernelFile, "OutScalarKernel");
+        Assert.Contains("\"x\"", outBody, StringComparison.Ordinal);
+        Assert.Contains("\"a\"", outBody, StringComparison.Ordinal);
+        // An in scalar is registered like a scalar passed by value
+        Assert.Contains("\"x\"", GetLauncherBody(kernelFile, "InScalarKernel"), StringComparison.Ordinal);
     }
 
     private static int Count(string text, string part)

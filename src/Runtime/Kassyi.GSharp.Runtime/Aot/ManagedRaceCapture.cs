@@ -18,6 +18,9 @@ internal sealed class ManagedRaceCapture : IDisposable
     /// <summary>The reports so far, in the order they arrived.</summary>
     public ManagedRaceReport[] Reports => _tally.Snapshot();
 
+    /// <summary>How many barrier releases had happened when each of <see cref="Reports"/> arrived.</summary>
+    public int[] ReportReleases => _tally.ReportReleases();
+
     /// <summary>The ranges the arguments of each grid were registered with, in the order the grids started.</summary>
     public ManagedRaceRange[][] Launches => _tally.LaunchRanges();
 
