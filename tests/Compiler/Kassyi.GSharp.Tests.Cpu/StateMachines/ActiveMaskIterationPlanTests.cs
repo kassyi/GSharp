@@ -1764,6 +1764,28 @@ public class ActiveMaskIterationPlanTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
+    public void PlanNested_UniformLoopInLambdaOfAnExpressionBodiedMethod_LeavesTheLoopUnkeyed()
+    {
+        var (plan, calls, _) = PlanNested(
+            """
+            ((System.Action)(() =>
+            {
+                int t = ThreadIndex.X;
+                for (int i = 0; i < 4; i++)
+                {
+                    result[t + 32 * i] = Warp.ActiveMask();
+                }
+            }))()
+            """,
+            methodSignature: "public static void TestKernel(uint[] result)",
+            isExpressionBody: true);
+
+        Assert.Empty(plan.KeyedLoops);
+        Assert.False(plan.TryGetKeys(Assert.Single(calls), out _));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
     public void PlanNested_BoundOnlyInitializedBeforeTheLambda_LeavesTheLoopUnkeyed()
     {
         var (plan, calls, _) = PlanNested(BoundWrittenAfterLambda + "run();");
