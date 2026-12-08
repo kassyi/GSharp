@@ -158,7 +158,8 @@ public class Ntt35FusedConvolutionPropertyTests
             // MillionPoint are the other tests of this class).
             // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchTablelessSharedRow `gridDimY: PrimeRows` -> `gridDimY: 1` [words 281, 561, 1121, 16384; Carry35, Unpack35, MillionPoint]
             // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchTablelessNttHost `gridDimY: PrimeRows` -> `gridDimY: 1` [words 1, 26, 64, 280]
-            // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchFusedSquareNttHost `gridDimX: 1, gridDimY: PrimeRows` -> `gridDimX: 1, gridDimY: 1` [words 1, 26, 64, 280; Unpack35]
+            // mutant: Ntt35ConvolutionLauncher.Transform.cs LaunchFusedMiddle gridDimY of the square launch set to 1 [Square: words 1 to 16384; Unpack35, MillionPoint]
+            // mutant: Ntt35ConvolutionLauncher.Transform.cs LaunchFusedMiddle gridDimY of the product launch set to 1 [Multiply(x,x): words 1 to 16384; Carry35]
             // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchTransposeResidues `output[i].ToProxy()` -> `output[0].ToProxy()` (the primes share a transpose target) [words 281, 561, 1121, 16384; Carry35, Unpack35, MillionPoint]
             // mutant: Ntt35ConvolutionLauncher.Transform.cs:BuildRowResidues `RowRoot3 = primes[2]` -> `RowRoot3 = primes[1]` (prime 3 uses prime 2's root) [words 26 to 16384; Carry35, Unpack35, MillionPoint]
             // mutant: Ntt35ConvolutionLauncher.Transform.cs:BuildFusedMiddleSquareResidues `RowForwardRoot3 = primes[2]` -> `RowForwardRoot3 = primes[1]` [words 26 to 16384; Unpack35, MillionPoint]
@@ -173,6 +174,16 @@ public class Ntt35FusedConvolutionPropertyTests
         handler.Multiply(workspace, left, right, multiplyResult, scratch);
 
         var expectedProduct = FromWords(randomA) * FromWords(randomB);
+        // P-fused-product-middle-pass: the product of two factors multiplies each row of the left factor's transform by
+        // the same row of the right factor's transform inside the middle pass. Multiply(x,x) cannot tell the factors
+        // apart (the right transform equals the left row after the forward butterflies), so a mutant that squares the
+        // row instead is red only at this assertion; the brackets name the assertion and the inputs that went red.
+        // mutant: Ntt35TablelessKernels.cu.cs:MultiplyAndBitReverseInPlace `ModMul(valK, rightTransformed[rowBase + k], modulus)` -> `ModMul(valK, rightTransformed[k], modulus)` [Multiply(x,x): words 281, 561, 1121, 16384]
+        // mutant: Ntt35TablelessKernels.cu.cs:MultiplyAndBitReverseInPlace `rightTransformed[rowBase + revK]` -> `rightTransformed[rowBase + k]` [Multiply(x,x): words 26 to 16384]
+        // mutant: Ntt35TablelessKernels.cu.cs:MultiplyAndBitReverseInPlace `ModMul(sRow[padK], rightTransformed[rowBase + k], modulus)` -> `ModMul(sRow[padK], sRow[padK], modulus)` [Multiply(A,B): words 1 to 16384; Carry35]
+        // mutant: Ntt35TablelessKernels.Residues.cu.cs:MultiplyNttFusedMiddleMultiplyRowResiduesKernel `BlockIndex.Y == 2` -> `BlockIndex.Y == 3` [Multiply(x,x): words 1 to 16384; Carry35]
+        // mutant: Ntt35ConvolutionLauncher.Transform.cs:BuildFusedMiddleMultiplyResidues `RightTransformed2 = rightTransformed[1]` -> `RightTransformed2 = rightTransformed[0]` [Multiply(x,x): words 1 to 16384]
+        // mutant: Ntt35ConvolutionLauncher.cs:Multiply `LaunchTablelessNttHost(workspace, scratch.OperandB, scratch.TmpBufs, shape, isInverse: false);` removed [Multiply(x,x): words 1 to 16384; Carry35]
         // mutant: NttPrimeArithmetic.cu.cs:ReconstructCrt3 `uint v1Mod3 = v1 >= Prime3 ? v1 - Prime3 : v1;` -> `uint v1Mod3 = v1;`
         Assert.True(expectedProduct == FromWords(multiplyResult.ToHostWords(workspace)),
             $"Multiply(A,B) mismatch: words={words}");
