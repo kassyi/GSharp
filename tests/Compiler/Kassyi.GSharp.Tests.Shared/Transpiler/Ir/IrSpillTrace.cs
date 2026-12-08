@@ -1,5 +1,6 @@
 #nullable enable
 using Kassyi.GSharp.Compiler;
+using Kassyi.GSharp.Compiler.Analysis;
 using Kassyi.GSharp.Compiler.Extensions;
 using Kassyi.GSharp.Compiler.Ir;
 using Kassyi.GSharp.Compiler.Ir.Classifying;
@@ -165,30 +166,79 @@ internal static class IrSpillTrace
     /// <summary>
     /// The operands of <paramref name="statement"/> that the plan evaluates before the split and the syntax-based
     /// passes never do, each with the reason: the array of an element that its own index writes, and the receiver of a
-    /// member that C# calls on a copy of a read-only variable.
+    /// member that C# calls on a copy of a read-only variable. Each is one the plan (<paramref name="steps"/>) really
+    /// spills, and the second under the planner's own condition (the method <paramref name="enclosing"/> is the one the
+    /// call is in, and an argument holds a split or writes the receiver of a call that splits), so that no other spill
+    /// of the same node is taken for it.
     /// </summary>
     public static Dictionary<IrExpression, string> CollectIrOnlySpills(IrStatement statement,
-        Compilation compilation, HashSet<IrExpression> structDeviceReceivers)
+        Compilation compilation, HashSet<IrExpression> structDeviceReceivers, IMethodSymbol enclosing,
+        IEnumerable<IrSpillStep> steps)
     {
+        var spilled = new HashSet<IrExpression>(ReferenceEqualityComparer.Instance);
+        CollectSpilled(steps, spilled);
         var spills = new Dictionary<IrExpression, string>();
         foreach (var node in IrNodeChildren.DescendantsAndSelf(statement))
         {
             switch (node)
             {
                 case IrElementReference { Receiver: var array } element
-                    when IrStayInPlace.WithoutBuiltInImplicitConversions(array) is IrVariableReference &&
+                    when spilled.Contains(array) &&
+                         IrStayInPlace.WithoutBuiltInImplicitConversions(array) is IrVariableReference &&
                          IrEffects.Of(array, compilation)
                              .InterferesWith(IrStayInPlace.EffectsOf(element.Index, compilation)):
                     spills[array] = "#991 the array of an element, which the index of the element writes";
                     break;
                 case IrCall { Receiver: { } receiver } call
-                    when !structDeviceReceivers.Contains(receiver) && IrReadOnlyReceivers.IsCopiedBeforeTheCall(receiver, call.Method, enclosing: null):
+                    when spilled.Contains(receiver) && !structDeviceReceivers.Contains(receiver) &&
+                         IrReadOnlyReceivers.IsCopiedBeforeTheCall(receiver, call.Method, enclosing) &&
+                         ArgumentsReachTheCall(call, receiver, compilation):
                     spills[receiver] = "#991 the copy of a read-only receiver that the method writes";
                     break;
             }
         }
 
         return spills;
+    }
+
+    private static void CollectSpilled(IEnumerable<IrSpillStep> steps, HashSet<IrExpression> spilled)
+    {
+        foreach (var step in steps)
+        {
+            switch (step)
+            {
+                case IrSpillValue:
+                    spilled.Add(step.Node);
+                    break;
+                case IrSpillConditional conditional:
+                    foreach (var branch in conditional.Branches)
+                    {
+                        CollectSpilled(branch, spilled);
+                    }
+
+                    break;
+            }
+        }
+    }
+
+    // As IrSpillPlanner.PlanCall asks: an argument holds a split, by the marks of the call, or the call splits and an
+    // argument writes what the receiver reads
+    private static bool ArgumentsReachTheCall(IrCall call, IrExpression receiver, Compilation compilation)
+    {
+        var marks = IrSplitMarks.Of(call, SemanticModelExtensions.GetSyntaxTrees(compilation)[call.Source.TreeOrdinal]);
+        if (call.Arguments.Any(argument => marks.Holds(argument.Value)))
+        {
+            return true;
+        }
+
+        var arguments = default(ExpressionEffects);
+        foreach (var argument in call.Arguments)
+        {
+            arguments = arguments.Union(IrStayInPlace.EffectsOf(argument.Value, compilation));
+        }
+
+        return call.Classification.Split.IsSplit &&
+               IrStayInPlace.EffectsOf(receiver, compilation).InterferesWith(arguments);
     }
 
     private static bool ContainsUnconditionalSplit(IrNode node)

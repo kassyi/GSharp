@@ -93,7 +93,7 @@ internal sealed class IrSpillEquivalence
         var hoisted = AstLoweringPipeline.HoistSplitPoints(body, !symbol.ReturnsVoid,
             compilation.GetSemanticModel(body.SyntaxTree));
         var syntax = Group(IrSpillTrace.Of(hoisted.Statements, method.Text), method.Root);
-        var (planned, fallbacks, loopConditions) = PlanByStatement(plan, method, compilation);
+        var (planned, fallbacks, loopConditions) = PlanByStatement(plan, method, compilation, symbol);
         foreach (var (key, statement) in planned)
         {
             if (!fallbacks.Contains(key))
@@ -152,7 +152,7 @@ internal sealed class IrSpillEquivalence
 
     // The plans by the statement of the source they belong to (a declaration of several locals has one per local)
     private (Dictionary<TextSpan, StatementPlan> Planned, HashSet<TextSpan> Fallbacks,
-        HashSet<TextSpan> LoopConditions) PlanByStatement(IrSpillPlan plan, MethodContext method, Compilation compilation)
+        HashSet<TextSpan> LoopConditions) PlanByStatement(IrSpillPlan plan, MethodContext method, Compilation compilation, IMethodSymbol enclosing)
     {
         var planned = new Dictionary<TextSpan, StatementPlan>();
         var fallbacks = new HashSet<TextSpan>();
@@ -181,7 +181,8 @@ internal sealed class IrSpillEquivalence
 
             var receivers = IrSpillTrace.CollectStructDeviceReceivers(statementPlan.Statement);
             entry.Full.AddRange(IrSpillTrace.Of(statementPlan.Steps, method.Text));
-            var irOnly = IrSpillTrace.CollectIrOnlySpills(statementPlan.Statement, compilation, receivers);
+            var irOnly = IrSpillTrace.CollectIrOnlySpills(statementPlan.Statement, compilation, receivers, enclosing,
+                statementPlan.Steps);
             entry.Reduced.AddRange(IrSpillTrace.AsSyntaxPassesDo(statementPlan.Steps, method.Text, receivers, irOnly));
             foreach (var (node, reason) in irOnly)
             {

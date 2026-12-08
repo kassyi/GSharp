@@ -516,21 +516,29 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
 
     // Where the declarations of the out variables of a statement go: the list of the statements written so far, at the
     // position the statement starts; each declaration is inserted there, in the order of the calls.
-    // [WHY] The declaration leaves the scope C# gives the out variable (a condition of an if, a branch) for the block
-    // of the statement. When another local of the same name is declared in a nested scope of that block, the block would
-    // declare the name twice (CS0136); the statement is then left to the syntax passes, which keep the declaration where
-    // the source has it
+    // [WHY] The declaration leaves the scope C# gives the out variable for the statement list that holds the statement.
+    // When that list declares the name again in a nested scope (a lambda or local function parameter, which C# lets
+    // shadow, or an input that C# rejects with CS0136), the list would declare it twice; the statement is then left to
+    // the syntax passes, which keep the declaration where the source has it. A statement without a list of its own
+    // (the branch of an if without braces) gets a block of its own, where nothing else is declared. A statement that is
+    // not attached to a tree has no scope to look at, so it is left as well
     private struct OutDeclarationHead(
         ImmutableArray<StatementSyntax>.Builder output, int index, StatementSyntax statement)
     {
+        private bool _scopeRead;
         private HashSet<string>? _namesOfTheScope;
 
         public bool Clashes { get; private set; }
 
         public void Add(StatementSyntax declaration, string name)
         {
-            _namesOfTheScope ??= NamesDeclaredBesides(statement);
-            if (_namesOfTheScope.Contains(name))
+            if (!_scopeRead)
+            {
+                _namesOfTheScope = NamesDeclaredBesides(statement);
+                _scopeRead = true;
+            }
+
+            if (_namesOfTheScope is null || _namesOfTheScope.Contains(name))
             {
                 Clashes = true;
                 return;
@@ -539,16 +547,21 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
             output.Insert(index++, declaration);
         }
 
-        // The locals, parameters and local functions that the scope of the statement declares outside the statement
-        private static HashSet<string> NamesDeclaredBesides(StatementSyntax statement)
+        // The locals, parameters and local functions that the statement list of the statement declares outside it
+        // (null when the statement is not attached to a tree)
+        private static HashSet<string>? NamesDeclaredBesides(StatementSyntax statement)
         {
             var names = new HashSet<string>();
-            var scope = statement.Parent is SwitchSectionSyntax { Parent: { } switchStatement }
-                ? switchStatement
-                : statement.Parent;
+            var scope = statement.Parent switch
+            {
+                BlockSyntax block => block,
+                SwitchSectionSyntax { Parent: { } switchStatement } => switchStatement,
+                null => null,
+                _ => (SyntaxNode?)statement
+            };
             if (scope is null)
             {
-                return names;
+                return null;
             }
 
             foreach (var node in scope.DescendantNodes())

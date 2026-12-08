@@ -355,6 +355,18 @@
     ir:     spill(data[l]) split(SuspendWithOut(out int z))
     syntax: split(SuspendWithOut(out int z))
 #991 an earlier operand of an operation that does not split
+  IrReceiverOrderCases.cs Cases.OutDeclarationInABranchWithoutBraces: data[0] = Pair(data[0], SuspendWithOut(out int z) + z);
+    ir:     spill(data[0]) split(SuspendWithOut(out int z))
+    syntax: split(SuspendWithOut(out int z))
+#991 an earlier operand of an operation that does not split
+  IrReceiverOrderCases.cs Cases.OutDeclarationInAnExpressionBody: => Pair(data[0], SuspendWithOut(out int z) + z)
+    ir:     spill(data[0]) split(SuspendWithOut(out int z))
+    syntax: split(SuspendWithOut(out int z))
+#991 an earlier operand of an operation that does not split
+  IrReceiverOrderCases.cs Cases.OutDeclarationNameShadowedByALambdaLocal: data[l] = Pair(data[l], SuspendWithOut(out int y) + y);
+    ir:     spill(data[l]) split(SuspendWithOut(out int y))
+    syntax: split(SuspendWithOut(out int y))
+#991 an earlier operand of an operation that does not split
   IrSpillPlannerCases.cs Cases.EarlierArgumentOfACallThatDoesNotSplit: result[0] = Pair(a[0], Suspend());
     ir:     spill(a[0]) split(Suspend())
     syntax: split(Suspend())
@@ -390,6 +402,10 @@
   SuspendingCallFrameSadPath.cs SpillOwner.SpillF: => SpillUse(SpillMake(data), SpillWait(data))
     ir:     spill(SpillMake(data)) split(SpillWait(data))
     syntax: split(SpillWait(data))
+#991 an earlier operand of an operation that does not split + #991 the copy of a read-only receiver that the method writes
+  IrReceiverOrderCases.cs Cases.TwoCopiedCallsOnTheSameInReceiver: => Pair(p.AddGet(Suspend()), p.AddGet(SuspendValue(SetXAndReturn(ref alias, 500))))
+    ir:     spill(p) split(Suspend()) spill(p.AddGet(Suspend())) spill(p) spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500)))
+    syntax: split(Suspend()) spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500)))
 #991 an earlier operand of an operation that does not split + #991 the read of a compound assignment target
   IrSpillPlannerCases.cs Cases.CompoundThenReadSameElement: r[l] = Triple(a[l] += Warp.ShuffleSync(0xffffffffu, x, 0), a[l], Warp.ShuffleSync(0xffffffffu, y, 0));
     ir:     spill(a[l]) split(Warp.ShuffleSync(0xffffffffu, x, 0)) spill(a[l] += Warp.ShuffleSync(0xffffffffu, x, 0)) spill(a[l]) split(Warp.ShuffleSync(0xffffffffu, y, 0))
@@ -422,6 +438,10 @@
   IrReceiverOrderCases.cs Cases.InReceiverOfASuspendingMethod: => p.SuspendingAdd(SuspendValue(SetXAndReturn(ref alias, 500)))
     ir:     spill(p) spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500))) split(p.SuspendingAdd(SuspendValue(SetXAndReturn(ref alias, 500))))
     syntax: spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500))) split(p.SuspendingAdd(SuspendValue(SetXAndReturn(ref alias, 500))))
+#991 the copy of a read-only receiver that the method writes
+  IrReceiverOrderCases.cs Cases.InReceiverOfASuspendingMethodWithAPlainArgument: => p.SuspendingAdd(SetXAndReturn(ref alias, 500))
+    ir:     spill(p) spill(SetXAndReturn(ref alias, 500)) split(p.SuspendingAdd(SetXAndReturn(ref alias, 500)))
+    syntax: spill(SetXAndReturn(ref alias, 500)) split(p.SuspendingAdd(SetXAndReturn(ref alias, 500)))
 #991 the copy of a read-only receiver that the method writes
   IrReceiverOrderCases.cs Cases.InReceiverWithEarlierArgument: => p.AddGet(data[0] + SuspendValue(SetXAndReturn(ref alias, 500)))
     ir:     spill(p) spill(data[0]) spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500)))

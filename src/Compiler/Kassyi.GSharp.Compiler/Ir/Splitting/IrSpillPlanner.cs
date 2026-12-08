@@ -205,17 +205,19 @@ internal sealed class IrSpillPlanner
         // receiver is evaluated (C# §12.8.10.2): the copy is the value of the receiver before the arguments, so an
         // argument that writes the variable does not reach the call. A ref struct cannot be copied into a temporary,
         // and a receiver that holds a split is not a location the IR rebuilds: both stay on the syntax passes
-        var copiesReceiver = call.Receiver is { } receiver &&
-                             IrReadOnlyReceivers.IsCopiedBeforeTheCall(receiver, call.Method, _enclosing) &&
-                             HoldsAny(call.Arguments);
-        if (copiesReceiver && (call.Receiver is { Type.IsRefLikeType: true } || _marks.Holds(call.Receiver)))
+        var copied = call.Receiver is { } receiver &&
+                     IrReadOnlyReceivers.IsCopiedBeforeTheCall(receiver, call.Method, _enclosing) &&
+                     (HoldsAny(call.Arguments) ||
+                      (call.Classification.Split.IsSplit && ArgumentsMayWriteReceiver(receiver, call)))
+            ? receiver
+            : null;
+        if (copied is not null && (copied.Type.IsRefLikeType || _marks.Holds(copied)))
         {
             Fail(IrSpillFallback.ReadOnlyVariableReceiver);
             return;
         }
 
         var operands = IrOperandLists.Of(call.Receiver, call.Arguments);
-        var copied = copiesReceiver ? call.Receiver : null;
         if (!call.Classification.Split.IsSplit)
         {
             PlanOperands(operands, IrSpillRole.EarlierOperand, steps, copiedReceiver: copied);
@@ -442,6 +444,15 @@ internal sealed class IrSpillPlanner
             IrCoalesce coalesce => _marks.Holds(coalesce.WhenNull),
             _ => false
         };
+
+    // [WHY] A call that splits evaluates its arguments before it, so an argument that writes the receiver reaches the
+    // call unless the copy of the receiver was taken first
+    private bool ArgumentsMayWriteReceiver(IrExpression receiver, IrCall call)
+    {
+        var arguments = IrOperandLists.EffectsOf(IrOperandLists.Of(null, call.Arguments), Compilation);
+        return IrStayInPlace.EffectsOf(receiver, Compilation)
+            .InterferesWith(IrOperandLists.Union(arguments, 0, arguments.Length));
+    }
 
     private bool HoldsAny(ImmutableArray<IrArgument> arguments) =>
         arguments

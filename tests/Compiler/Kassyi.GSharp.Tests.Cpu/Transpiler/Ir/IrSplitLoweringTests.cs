@@ -94,6 +94,49 @@ public class IrSplitLoweringTests
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
+    public void HoistSplitPointsWithIr_OutVariableNameDeclaredAgainInTheList_LeavesItToTheSyntaxPasses()
+    {
+        var (body, symbol, model) = Method("OutDeclarationNameShadowedByALambdaLocal", ReceiverOrderCases);
+
+        var hoisted = AstLoweringPipeline.HoistSplitPointsWithIr(body, false, model, symbol, out var outcomes);
+
+        Assert.Equal(IrSpillApplySkip.NotMapped, Assert.Single(outcomes).Skip);
+        Assert.DoesNotContain(hoisted.DescendantNodes(),
+            static node => node.HasAnnotations(LoweringAnnotations.IrLoweredAnnotationKind));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void HoistSplitPointsWithIr_OutVariableNameDeclaredOnce_DeclaresItAtTheHeadOfTheStatement()
+    {
+        var (body, symbol, model) = Method("OutDeclarationReadByLaterArguments", ReceiverOrderCases);
+
+        var hoisted = AstLoweringPipeline.HoistSplitPointsWithIr(body, false, model, symbol, out var outcomes);
+
+        Assert.True(Assert.Single(outcomes).IsLowered);
+        var first = Assert.IsType<LocalDeclarationStatementSyntax>(hoisted.Statements[0]);
+        Assert.Equal("x", Assert.Single(first.Declaration.Variables).Identifier.ValueText);
+    }
+
+    // The statement the printer declares the out variable before is attached to the prepared body in every position
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("OutDeclarationInAnExpressionBody")]
+    [InlineData("OutDeclarationInABranchWithoutBraces")]
+    [InlineData("OutDeclarationInAConditionalArgument")]
+    public void HoistSplitPointsWithIr_OutVariableInAnyStatementPosition_IsWrittenByTheIr(string name)
+    {
+        var (body, symbol, model) = Method(name, ReceiverOrderCases);
+
+        AstLoweringPipeline.HoistSplitPointsWithIr(body, name == "OutDeclarationInAnExpressionBody", model, symbol,
+            out var outcomes);
+
+        Assert.NotEmpty(outcomes);
+        Assert.All(outcomes, static outcome => Assert.True(outcome.IsLowered));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
     public void HoistSplitPointsWithIr_OperandWithoutANaturalType_LeavesItToTheSyntaxPasses()
     {
         var (body, symbol, model) = Method("OperandWithoutNaturalType");

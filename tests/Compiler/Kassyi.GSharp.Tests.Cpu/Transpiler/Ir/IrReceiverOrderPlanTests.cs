@@ -60,8 +60,30 @@ public class IrReceiverOrderPlanTests
         "spill[SplitReceiver](p) spill[SplitArgument](SetXAndReturn(ref alias, 500)) " +
         "split(SuspendValue(SetXAndReturn(ref alias, 500))) " +
         "split(p.SuspendingAdd(SuspendValue(SetXAndReturn(ref alias, 500))))")]
+    [InlineData("InReceiverOfASuspendingMethodWithAPlainArgument",
+        "spill[SplitReceiver](p) spill[SplitArgument](SetXAndReturn(ref alias, 500)) " +
+        "split(p.SuspendingAdd(SetXAndReturn(ref alias, 500)))")]
     public void Plan_CopiedReceiverOfAMutatingMethod_IsEvaluatedAsTheCopyBeforeTheArguments(string kernel,
         string expected)
+    {
+        Assert.Equal(expected, PrintLast(kernel));
+    }
+
+    // The copy is the receiver the call has (a field of the in parameter, one of two calls on it), not another node of
+    // the same text
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("ReadonlyFieldReceiver",
+        "spill[EarlierOperand](h.Inner) spill[SplitArgument](SetXAndReturn(ref alias, 500)) " +
+        "split(SuspendValue(SetXAndReturn(ref alias, 500)))")]
+    [InlineData("TwoCallsOnTheSameInReceiver",
+        "spill[EarlierOperand](p) split(Suspend()) spill[LeftOperand](p.AddGet(Suspend())) " +
+        "spill[SplitArgument](SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500)))")]
+    [InlineData("TwoCopiedCallsOnTheSameInReceiver",
+        "spill[EarlierOperand](p) split(Suspend()) spill[EarlierOperand](p.AddGet(Suspend())) " +
+        "spill[EarlierOperand](p) spill[SplitArgument](SetXAndReturn(ref alias, 500)) " +
+        "split(SuspendValue(SetXAndReturn(ref alias, 500)))")]
+    public void Plan_CopiedReceiverThatIsNotAVariable_IsSpilledOnceAsTheCopy(string kernel, string expected)
     {
         Assert.Equal(expected, PrintLast(kernel));
     }
@@ -93,6 +115,19 @@ public class IrReceiverOrderPlanTests
         var plan = PrintLast(".ctor", "IrReceiverOrderCases.ConstructorHolder");
 
         Assert.DoesNotContain("(Inner)", plan);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Cases_Compile_WithoutErrors()
+    {
+        var errors = IrTestCases.Compile(Cases)
+            .GetDiagnostics()
+            .Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            .Select(static diagnostic => diagnostic.ToString())
+            .ToArray();
+
+        Assert.Empty(errors);
     }
 
     private static IrSpillPlan Plan(string kernel, string type = "IrReceiverOrderCases.Cases")

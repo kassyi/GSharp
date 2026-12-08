@@ -204,6 +204,12 @@ public static class Cases
     public static int InReceiverOfASuspendingMethod(in Counter p, ref Counter alias) =>
         p.SuspendingAdd(SuspendValue(SetXAndReturn(ref alias, 500)));
 
+    // The method that is called on the copy splits itself, and no argument holds a split: the argument that writes the
+    // variable is still evaluated after the copy
+    [GpuDeviceFunction]
+    public static int InReceiverOfASuspendingMethodWithAPlainArgument(in Counter p, ref Counter alias) =>
+        p.SuspendingAdd(SetXAndReturn(ref alias, 500));
+
     // The accessor of an indexer is called on a copy too, which the IR leaves to the syntax passes
     [GpuDeviceFunction]
     public static int InReceiverOfAnIndexer(in Counter p, ref Counter alias) =>
@@ -213,6 +219,11 @@ public static class Cases
     [GpuDeviceFunction]
     public static int TwoCallsOnTheSameInReceiver(in Counter p, ref Counter alias) =>
         p.AddGet(Suspend()) + p.ReadGet(SuspendValue(SetXAndReturn(ref alias, 500)));
+
+    // Both calls are copied and both are planned: each takes the copy of its own receiver
+    [GpuDeviceFunction]
+    public static int TwoCopiedCallsOnTheSameInReceiver(in Counter p, ref Counter alias) =>
+        Pair(p.AddGet(Suspend()), p.AddGet(SuspendValue(SetXAndReturn(ref alias, 500))));
 
     // An out declaration that the arguments after it assign and read, before a call that splits
     [GpuKernel]
@@ -247,21 +258,32 @@ public static class Cases
     [GpuDeviceFunction]
     public static int Pair(int a, int b) => a * 1000 + b;
 
-    // The out variable of a condition shares its name with a local of an earlier nested scope: writing its declaration
-    // at the head of the block would declare the name twice, so the statement stays with the syntax passes
+    // The statement of an expression body, which the preparation writes as a statement of its own
+    [GpuDeviceFunction]
+    public static int OutDeclarationInAnExpressionBody(int[] data) =>
+        Pair(data[0], SuspendWithOut(out int z) + z);
+
+    // The statement is the branch of an if without braces: its out variable belongs to the branch
     [GpuKernel]
-    public static void OutDeclarationNameDeclaredInANestedScope(int[] data)
+    public static void OutDeclarationInABranchWithoutBraces(bool c, int[] data)
+    {
+        if (c)
+            data[0] = Pair(data[0], SuspendWithOut(out int z) + z);
+    }
+
+    // The out variable has the name of a local of a lambda in the same statement list, which C# lets shadow it: writing
+    // the declaration at the head of the list would put two locals of one name in the scope the stack form moves them
+    // to, so the statement stays with the syntax passes
+    [GpuKernel]
+    public static void OutDeclarationNameShadowedByALambdaLocal(int[] data)
     {
         int l = ThreadIndex.X;
-        if (l < 0)
+        Func<int, int> twice = v =>
         {
-            int y = 0;
-            data[l] = y;
-        }
-
-        if (data[l] > 0 && SuspendWithOut(out int y) > 0)
-        {
-            data[l] = y;
-        }
+            int y = v * 2;
+            return y;
+        };
+        data[l] = Pair(data[l], SuspendWithOut(out int y) + y);
+        data[l] += twice(1);
     }
 }

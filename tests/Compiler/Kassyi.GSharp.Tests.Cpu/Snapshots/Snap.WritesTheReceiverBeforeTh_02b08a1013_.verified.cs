@@ -223,6 +223,15 @@
     return __gsharp_call_temp_3;
 }
 
+    // => p.SuspendingAdd(SetXAndReturn(ref alias, 500)) -> written by the IR
+    public void InReceiverOfASuspendingMethodWithAPlainArgument()
+{
+    var __gsharp_arg_temp_0 = p;
+    var __gsharp_arg_temp_1 = SetXAndReturn(ref alias, 500);
+    var __gsharp_call_temp_2 = __gsharp_arg_temp_0.SuspendingAdd(__gsharp_arg_temp_1);
+    return __gsharp_call_temp_2;
+}
+
     // => p[SuspendValue(SetXAndReturn(ref alias, 500))] -> fallback ReadOnlyVariableReceiver
     public void InReceiverOfAnIndexer()
 {
@@ -240,6 +249,18 @@
     var __gsharp_arg_temp_3 = SetXAndReturn(ref alias, 500);
     var __gsharp_call_temp_4 = SuspendValue(__gsharp_arg_temp_3);
     return __gsharp_arg_temp_2 + p.ReadGet(__gsharp_call_temp_4);
+}
+
+    // => Pair(p.AddGet(Suspend()), p.AddGet(SuspendValue(SetXAndReturn(ref alias, 500)))) -> written by the IR
+    public void TwoCopiedCallsOnTheSameInReceiver()
+{
+    var __gsharp_arg_temp_0 = p;
+    var __gsharp_call_temp_1 = Suspend();
+    var __gsharp_arg_temp_2 = __gsharp_arg_temp_0.AddGet(__gsharp_call_temp_1);
+    var __gsharp_arg_temp_3 = p;
+    var __gsharp_arg_temp_4 = SetXAndReturn(ref alias, 500);
+    var __gsharp_call_temp_5 = SuspendValue(__gsharp_arg_temp_4);
+    return Pair(__gsharp_arg_temp_2, __gsharp_arg_temp_3.AddGet(__gsharp_call_temp_5));
 }
 
     // WriteOutThenRead(out int x, x = 7, x, SuspendValue(0), result); -> written by the IR
@@ -288,27 +309,39 @@
     result[l] = Pair(__gsharp_arg_temp_0, __gsharp_call_temp_1 + z);
 }
 
-    // if (data[l] > 0 && SuspendWithOut(out int y) > 0) { data[l] = y; } -> skip NotMapped
-    public void OutDeclarationNameDeclaredInANestedScope()
+    // => Pair(data[0], SuspendWithOut(out int z) + z) -> written by the IR
+    public void OutDeclarationInAnExpressionBody()
+{
+    int z;
+    var __gsharp_arg_temp_0 = data[0];
+    var __gsharp_call_temp_1 = SuspendWithOut(out z);
+    return Pair(__gsharp_arg_temp_0, __gsharp_call_temp_1 + z);
+}
+
+    // data[0] = Pair(data[0], SuspendWithOut(out int z) + z); -> written by the IR
+    public void OutDeclarationInABranchWithoutBraces()
+{
+    if (c)
+    {
+        int z;
+        var __gsharp_arg_temp_0 = data[0];
+        var __gsharp_call_temp_1 = SuspendWithOut(out z);
+        data[0] = Pair(__gsharp_arg_temp_0, __gsharp_call_temp_1 + z);
+    }
+}
+
+    // data[l] = Pair(data[l], SuspendWithOut(out int y) + y); -> skip NotMapped
+    public void OutDeclarationNameShadowedByALambdaLocal()
 {
     int l = ThreadIndex.X;
-    if (l < 0)
+    Func<int, int> twice = v =>
     {
-        int y = 0;
-        data[l] = y;
-    }
-
-    var __gsharp_cond_temp_0 = data[l] > 0;
-    if (__gsharp_cond_temp_0)
-    {
-        int y;
-        var __gsharp_call_temp_0 = SuspendWithOut(out y);
-        __gsharp_cond_temp_0 = __gsharp_call_temp_0 > 0;
-    }
-
-    if (__gsharp_cond_temp_0)
-    {
-        data[l] = y;
-    }
+        int y = v * 2;
+        return y;
+    };
+    int y;
+    var __gsharp_call_temp_0 = SuspendWithOut(out y);
+    data[l] = Pair(data[l], __gsharp_call_temp_0 + y);
+    data[l] += twice(1);
 }
 }

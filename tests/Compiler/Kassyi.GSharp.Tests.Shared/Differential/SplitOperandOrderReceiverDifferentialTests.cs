@@ -58,6 +58,23 @@ public class SplitOperandOrderReceiverDifferentialTests
             static (a, b, c) => K.LaunchIndexAssignsArrayOfCompoundWithMaskKernel(a, b, gridDimX: c.GridX,
                 blockDimX: c.BlockX),
             static (data, _, t) => data[t] += 5),
+
+        // The replacement has one element: the range check of the element reads the array the receiver was, so a check
+        // on the replacement fails on the managed path
+        ["IndexCallReplacesArrayByAShorterOne"] = TwoArrays(nameof(K.IndexCallReplacesArrayKernel),
+            static (a, b, c) => K.LaunchIndexCallReplacesArrayKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => data[t] += 1001, replacementLength: 1),
+        ["IndexCallReplacesArrayWithMaskByAShorterOne"] = TwoArrays(nameof(K.IndexCallReplacesArrayWithMaskKernel),
+            static (a, b, c) => K.LaunchIndexCallReplacesArrayWithMaskKernel(a, b, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static (data, _, t) => data[t] += 1001, replacementLength: 1),
+        ["IndexAssignsArrayByAShorterOne"] = TwoArrays(nameof(K.IndexAssignsArrayKernel),
+            static (a, b, c) => K.LaunchIndexAssignsArrayKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => data[t] = 5, replacementLength: 1),
+        ["IndexAssignsArrayOfTargetByAShorterOne"] = TwoArrays(nameof(K.IndexAssignsArrayOfTargetKernel),
+            static (a, b, c) => K.LaunchIndexAssignsArrayOfTargetKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => data[t] = 5, replacementLength: 1),
+
         ["PureIndex"] = TwoArrays(nameof(K.PureIndexKernel),
             static (a, _, c) => K.LaunchPureIndexKernel(a, gridDimX: c.GridX, blockDimX: c.BlockX),
             static (data, _, t) => data[t] = 5),
@@ -101,19 +118,26 @@ public class SplitOperandOrderReceiverDifferentialTests
     public void Kernel_ReceiverBeforeASplit_IsEvaluatedBeforeTheOperandsAfterIt(string name) =>
         DifferentialRunner.Run(s_cases[name]);
 
-    // A kernel on a data array and another one of the same length that the index may replace it with (a shorter one
-    // would make the wrong order write out of range, which the native paths do not check); the reference runs one
-    // thread of it
+    // A kernel on a data array and another one that the index may replace it with; the reference runs one thread of it.
+    // The replacement is as long as the data unless a length is given: with a shorter one the wrong order writes out
+    // of range, which only the managed path reports (#718), so the other paths skip those cases
     private static DifferentialCase TwoArrays(string kernel,
-        Action<int[], int[], LaunchShape> launch, Action<int[], int[], int> thread)
+        Action<int[], int[], LaunchShape> launch, Action<int[], int[], int> thread, int replacementLength = 0)
     {
         return new DifferentialCase($"{nameof(SplitOperandOrderReceiverDifferentialKernels)}.{kernel}")
         {
             Shape = s_shape,
             Seeds = [0, 1],
+            SkippedPaths = replacementLength == 0
+                ? null
+                : new Dictionary<DiffPath, string>
+                {
+                    [DiffPath.Native] = "#718 (an array element out of range is written past the array on native)",
+                    [DiffPath.Cuda] = "#718 (an array element out of range is written past the array on the release CUDA build)",
+                },
             Inputs = (rng, shape) => new DiffBuffers()
                 .In("data", Small(rng, shape.Rows, 1))
-                .In("other", Small(rng, shape.Rows, 2)),
+                .In("other", Small(rng, replacementLength == 0 ? shape.Rows : replacementLength, 2)),
             Launch = (buffers, shape) => launch(buffers.Get<int>("data"), buffers.Get<int>("other"), shape),
             Reference = (buffers, shape) =>
             {
