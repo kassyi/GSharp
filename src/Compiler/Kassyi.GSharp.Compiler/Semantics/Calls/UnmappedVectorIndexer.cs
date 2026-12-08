@@ -10,8 +10,9 @@ namespace Kassyi.GSharp.Compiler.Semantics;
 /// leaves every method that is not <see cref="MethodKind.Ordinary"/>), and the element access is written as a C++
 /// subscript, which the dialect does not define for the vector; the build of the generated C++ failed without a G#
 /// diagnostic. Only the three vectors whose component arrays the dialect maps to <c>float2</c>, <c>float3</c> and
-/// <c>float4</c> are decided here; <c>Vector&lt;T&gt;</c>, <c>Quaternion</c> and <c>Matrix4x4</c> are not. The transpiler (<c>ElementAccessExpressionTranspilerRule</c>) and the analyzer
-/// (<c>CallTargetRule</c>) ask this class, so the decision exists once.
+/// <c>float4</c> are decided here; <c>Vector&lt;T&gt;</c>, <c>Quaternion</c> and <c>Matrix4x4</c> are not. The
+/// transpiler (<c>ElementAccessExpressionTranspilerRule</c>) and the analyzer (<c>CallTargetRule</c>) ask this class,
+/// so the decision exists once.
 /// </remarks>
 internal static class UnmappedVectorIndexer
 {
@@ -26,8 +27,8 @@ internal static class UnmappedVectorIndexer
         if (model.GetSymbol(node) is not IPropertySymbol { IsIndexer: true, IsStatic: false } indexer ||
             indexer.ContainingType is not { } vector ||
             !vector.IsSystemNumericsVector() ||
-            // The G# vectors (Kassyi.GSharp.Core: Float3, Int2, ...) are vectors of this check too, and define their own
-            // device members
+            // The G# vectors (Kassyi.GSharp.Core: Float3, Int2, ...) are vectors of this check too, and define
+            // their own device members
             vector.ContainingNamespace.IsCoreNamespace())
         {
             return null;

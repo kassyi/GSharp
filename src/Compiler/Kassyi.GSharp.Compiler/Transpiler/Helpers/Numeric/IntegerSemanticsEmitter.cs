@@ -222,7 +222,8 @@ internal static class IntegerSemanticsEmitter
             for (var i = 0; i < count; i++)
             {
                 effects[i] = ExpressionEffects.Of(candidates[i].Expression, model);
-                anyWrites |= !effects[i].Writes.IsEmpty || MemberEffects.IsRefPropertyAccess(candidates[i].Expression, model);
+                anyWrites |= !effects[i].Writes.IsEmpty ||
+                             MemberEffects.IsRefPropertyAccess(candidates[i].Expression, model);
             }
 
             if (!anyWrites)

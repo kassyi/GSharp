@@ -44,6 +44,15 @@ public static partial class ParameterValueKernels
     }
 
     [GpuKernel]
+    public static void WriteHeldArrayKernel(ArrayHolderElement[] holders, int[] o)
+    {
+        int t = ThreadIndex.X;
+        holders[t].Values[0] = 7 + t;
+        holders[t].Offset = 9 + t;
+        o[t] = holders[t].Offset;
+    }
+
+    [GpuKernel]
     public static void ValueOnlyRefStructKernel(ValueOnlyRefStruct holder, int[] o)
     {
         int t = ThreadIndex.X;

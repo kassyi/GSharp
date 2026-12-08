@@ -134,4 +134,84 @@ public class RefPropertyFormsTests : SpanKernelPathTestBase
         Assert.Equal([18, 16], output);
         Assert.Equal([16, 0], data);
     }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void RefProperty_NamedWithoutReceiver_RunsTheGetterOncePerStatement(bool managed)
+    {
+        var data = new int[8];
+        var output = new int[2];
+
+        Run(managed, () => RefPropertyFormsKernels.LaunchImplicitThisKernel(data, output, blockDimX: 2));
+
+        // Next += 1 and Next++ each run the getter once: Index moves by 2 and two elements change by 1
+        Assert.Equal([1, 1, 0, 0, 1, 1, 0, 0], data);
+        Assert.Equal([2, 6], output);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void RefProperty_ReturnsAReferenceToItsOwnField_WritesTheField(bool managed)
+    {
+        var output = new int[2];
+
+        Run(managed, () => RefPropertyFormsKernels.LaunchOwnFieldKernel(output, blockDimX: 2));
+
+        Assert.Equal([6, 6], output);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void RefProperty_ReadOperandBeforeAWrite_KeepsTheValueItRead(bool managed)
+    {
+        int[] data = [10, 0, 0, 0];
+        var output = new int[1];
+
+        Run(managed, () => RefPropertyFormsKernels.LaunchReadOperandKernel(data, output, blockDimX: 1));
+
+        // C# reads the left operand (10) before the right operand writes 5
+        Assert.Equal([15], output);
+        Assert.Equal([5, 0, 0, 0], data);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void Property_ComputedReadOperandBeforeAWrite_KeepsTheValueItRead(bool managed)
+    {
+        int[] data = [10, 0, 0, 0];
+        var output = new int[1];
+
+        Run(managed, () => RefPropertyFormsKernels.LaunchComputedOperandKernel(data, output, blockDimX: 1));
+
+        Assert.Equal([15], output);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void RefProperty_InReceiverWithSideEffectGetter_ChangesOnlyTheCopy(bool managed)
+    {
+        int[] data = [5, 0];
+        var output = new int[1];
+
+        Run(managed, () => RefPropertyFormsKernels.LaunchInReceiverSideEffectKernel(data, output, blockDimX: 1));
+
+        // The getter runs on a copy of the in parameter: the caller's Index stays 0 and element 0 gets +1
+        Assert.Equal([6, 0], data);
+        Assert.Equal([0], output);
+    }
 }

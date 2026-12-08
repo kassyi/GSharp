@@ -52,6 +52,27 @@ public class VectorIndexerDiagnosticsTests
             stated);
     }
 
+    // The call C# removes is gone from the analyzer result, from the failures the generator states, and from the
+    // generated sources: no subscript of the vector reaches the build
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.Boundary)]
+    public async Task VectorIndexer_InARemovedCall_LeavesNoSubscriptInTheGeneratedSource(string dialect)
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(
+            RoslynTestUtility.ReadTestCase("Diagnostics/VectorIndexerRemovedCall.cs"));
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
+
+        var generated = string.Concat(run.Output.SyntaxTrees
+            .Where(tree => !run.Input.SyntaxTrees.Contains(tree))
+            .Select(static tree => tree.ToString()));
+        Assert.Empty(KernelDiagnostics.FindStatedFailures(run));
+        // Only the read of the component remains: the removed call leaves no access of the vector array behind
+        var accesses = generated.AsSpan().Count("__gsharp_array_at(__gsharp_id_0_v");
+        Assert.Equal(1, accesses);
+    }
+
     private static string Gsh0109(string accessor, string dialectName) =>
         $"The method '{accessor}' has no implementation in the '{dialectName}' dialect and cannot be called from GPU code";
 }

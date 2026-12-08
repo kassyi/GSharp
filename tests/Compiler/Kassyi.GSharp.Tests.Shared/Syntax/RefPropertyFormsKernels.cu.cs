@@ -1,5 +1,7 @@
 #nullable enable
 using Kassyi.GSharp.Core;
+#pragma warning disable CS0436 // The compiler assemblies also define UnscopedRefAttribute; the source definition below wins
+using System.Diagnostics.CodeAnalysis;
 
 namespace Kassyi.GSharp.Tests.Shared.Syntax;
 
@@ -29,6 +31,26 @@ public struct RefPropertyMixedHolder
     public ref float FloatAt => ref Floats[(int)Floats[0]];
 
     public readonly ref int First => ref Data[0];
+
+    /// <summary>A computed property whose value reads an element of the array.</summary>
+    public int Val => Data[0];
+
+    /// <summary>Names the ref properties without a receiver.</summary>
+    [GpuDeviceFunction]
+    public void Bump()
+    {
+        Next += 1;
+        Next++;
+    }
+}
+
+/// <summary>A struct that returns a reference to its own field.</summary>
+public struct RefPropertyCell
+{
+    public int V;
+
+    [UnscopedRef]
+    public ref int P => ref V;
 }
 
 /// <summary>More forms of a write through a ref-returning struct property.</summary>
@@ -117,6 +139,57 @@ public static partial class RefPropertyFormsKernels
         mixed.First += 10;
         o[1] = data[0];
     }
+
+    [GpuKernel]
+    public static void ImplicitThisKernel(int[] data, int[] o)
+    {
+        int t = ThreadIndex.X;
+        RefPropertyMixedHolder holder = default;
+        holder.Data = data;
+        holder.Index = t * 4;
+        holder.Bump();
+        o[t] = holder.Index;
+    }
+
+    [GpuKernel]
+    public static void OwnFieldKernel(int[] o)
+    {
+        int t = ThreadIndex.X;
+        RefPropertyCell cell = default;
+        cell.P += 5;
+        cell.P++;
+        o[t] = cell.V;
+    }
+
+    [GpuKernel]
+    public static void ReadOperandKernel(int[] data, int[] o)
+    {
+        RefPropertyMixedHolder holder = default;
+        holder.Data = data;
+        holder.Index = 0;
+        o[0] = holder.Pure + (data[0] = 5);
+    }
+
+    [GpuKernel]
+    public static void ComputedOperandKernel(int[] data, int[] o)
+    {
+        RefPropertyMixedHolder holder = default;
+        holder.Data = data;
+        o[0] = holder.Val + (data[0] = 5);
+    }
+
+    [GpuKernel]
+    public static void InReceiverSideEffectKernel(int[] data, int[] o)
+    {
+        RefPropertyMixedHolder holder = default;
+        holder.Data = data;
+        holder.Index = 0;
+        AddViaIn(in holder);
+        o[0] = holder.Index;
+    }
+
+    [GpuDeviceFunction]
+    public static void AddViaIn(in RefPropertyMixedHolder holder) => holder.Next += 1;
 
     [GpuDeviceFunction]
     public static void AddOne(in RefPropertyHolder holder) => holder.Current += 1;

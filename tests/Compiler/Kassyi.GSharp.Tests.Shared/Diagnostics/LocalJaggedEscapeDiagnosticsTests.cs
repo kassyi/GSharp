@@ -18,13 +18,13 @@ public class LocalJaggedEscapeDiagnosticsTests
 
         var reported = diagnostics
             .Where(static d => d.Origin == DiagnosticOrigin.Analyzer &&
-                               d.Id is "GSH0004" or "GSH0091" or "GSH0003")
+                               d.Id is "GSH0004" or "GSH0091" or "GSH0003" or "GSH0001")
             .OrderBy(static d => d.StartLine)
             .ThenBy(static d => d.StartColumn)
             .Select(static d => (d.Id, d.StartLine, d.StartColumn))
             .ToList();
         Assert.Equal(
-            [("GSH0004", 8, 27), ("GSH0091", 8, 82), ("GSH0003", 14, 92)],
+            [("GSH0004", 8, 27), ("GSH0091", 8, 82), ("GSH0003", 14, 92), ("GSH0001", 17, 62), ("GSH0091", 23, 118)],
             reported);
     }
 }

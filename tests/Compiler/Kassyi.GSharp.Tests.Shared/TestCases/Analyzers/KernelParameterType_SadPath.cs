@@ -115,6 +115,24 @@ public static partial class KernelParameterTypeCases
 
     [GpuKernel]
     public static void RefStructWithDeepStruct(KernelParameterDeepHolder holder, int[] o) { o[0] = holder.Chain.Next.Next.Next.Next.Next.Next.Next.Next.Next.Value; }
+
+    // Rows inside a tuple of plain values, and an array of structs with a jagged field
+    [GpuKernel]
+    public static void ArrayOfTupleArrays((int, int)[][] rows, int[] o) { o[0] = rows[0][0].Item1; }
+
+    [GpuKernel]
+    public static void SpanOfTupleArrays(System.Span<(int, int)[]> rows, int[] o) { o[0] = rows[0][0].Item1; }
+
+    [GpuKernel]
+    public static void ArrayOfStructsWithJaggedField(KernelParameterJaggedFieldHolder[] holders, int[] o) { o[0] = holders[0].Rows[0][0]; }
+
+    // Nested value structs within the depth the check follows are accepted
+    [GpuKernel]
+    public static void RefStructWithTwoLevels(KernelParameterTwoLevelHolder holder, int[] o) { o[0] = holder.Outer.Inner.Value; }
+
+    // A generic kernel has no launcher, so a type argument such as int[] is never launched
+    [GpuKernel]
+    public static void GenericArray<T>(T[] values, int[] o) { o[0] = values.Length; }
 }
 
 public ref struct KernelParameterArrayHolder
@@ -162,3 +180,9 @@ public struct KernelParameterChain6 { public KernelParameterChain7 Next; }
 public struct KernelParameterChain7 { public KernelParameterChain8 Next; }
 public struct KernelParameterChain8 { public KernelParameterChain9 Next; }
 public struct KernelParameterChain9 { public int Value; }
+
+public struct KernelParameterJaggedFieldHolder { public int[][] Rows; }
+
+public struct KernelParameterTwoLevelInner { public int Value; }
+public struct KernelParameterTwoLevelOuter { public KernelParameterTwoLevelInner Inner; }
+public ref struct KernelParameterTwoLevelHolder { public KernelParameterTwoLevelOuter Outer; }

@@ -117,7 +117,11 @@ public class KernelDeclarationDiagnosticsTests
                 (114, 43, 114, 76,
                     Gsh0112("holder", ParameterCases + "RefStructWithClass", "KernelParameterClassHolder")),
                 (117, 48, 117, 80,
-                    Gsh0112("holder", ParameterCases + "RefStructWithDeepStruct", "KernelParameterDeepHolder"))
+                    Gsh0112("holder", ParameterCases + "RefStructWithDeepStruct", "KernelParameterDeepHolder")),
+                (121, 43, 121, 62, Gsh0112("rows", ParameterCases + "ArrayOfTupleArrays", "(int, int)[][]")),
+                (124, 42, 124, 72, Gsh0112("rows", ParameterCases + "SpanOfTupleArrays", "Span<(int, int)[]>")),
+                (127, 54, 127, 96,
+                    Gsh0112("holders", ParameterCases + "ArrayOfStructsWithJaggedField", "KernelParameterJaggedFieldHolder[]"))
             ],
             RangesAndMessages(diagnostics, GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id));
     }
@@ -136,7 +140,25 @@ public class KernelDeclarationDiagnosticsTests
                 (100, 43, 100, 50, "The syntax 'dynamic' is not supported in GSharp GPU kernels"),
                 (103, 37, 103, 44, "The syntax 'dynamic' is not supported in GSharp GPU kernels")
             ],
-            RangesAndMessages(diagnostics, GSharpDiagnostics.UnsupportedSyntax.Id));
+            RangesAndMessages(diagnostics, GSharpDiagnostics.UnsupportedSyntax.Id)
+                .Where(static r => r.Item5.Contains("dynamic", StringComparison.Ordinal)));
+    }
+
+    // A generic kernel is not launched, so a type argument such as int[] never reaches a launcher
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task KernelParameter_GenericArray_ReportsTheTypeParameterAtTheParameter(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Analyzers/KernelParameterType_SadPath.cs", dialect);
+
+        var reported = RangesAndMessages(diagnostics, GSharpDiagnostics.UnsupportedSyntax.Id)
+            .Where(static r => r.Item1 == 135)
+            .ToList();
+        var single = Assert.Single(reported);
+        Assert.Equal((135, 37, 135, 38), (single.Item1, single.Item2, single.Item3, single.Item4));
+        Assert.Contains("unsubstituted type parameter", single.Item5, StringComparison.Ordinal);
     }
 
     // Only the kernels that the rules accept get a launcher; the generated C# of both files compiles
@@ -147,7 +169,8 @@ public class KernelDeclarationDiagnosticsTests
         new string[0])]
     [InlineData("Analyzers/KernelParameterType_SadPath.cs",
         new[] { "KernelParameterTypeCases" },
-        new[] { "LaunchDeviceParameters(", "LaunchValueTupleParameter(", "LaunchRefStructOfValues(" },
+        new[] { "LaunchDeviceParameters(", "LaunchValueTupleParameter(", "LaunchRefStructOfValues(",
+            "LaunchRefStructWithTwoLevels(" },
         new[]
         {
             "LaunchClassParameter(", "LaunchStringParameter(", "LaunchArrayOfClass(", "LaunchExtensionReceiver(",
@@ -156,7 +179,8 @@ public class KernelDeclarationDiagnosticsTests
             "LaunchRefStructWithArray(", "LaunchArrayOfTuplesWithArray(", "LaunchImmutableArrayOfArrays(",
             "LaunchRefStructWithTuple(", "LaunchStringJaggedArray(", "LaunchDynamicJaggedArray(", "LaunchDynamicArray(",
             "LaunchRefStructWithRefField(", "LaunchRefStructWithPointer(", "LaunchRefStructWithClass(",
-            "LaunchRefStructWithDeepStruct("
+            "LaunchRefStructWithDeepStruct(", "LaunchArrayOfTupleArrays(", "LaunchSpanOfTupleArrays(",
+            "LaunchArrayOfStructsWithJaggedField(", "LaunchGenericArray("
         })]
     [Scenario(TestScenario.SadPath)]
     public async Task Generator_RejectedKernels_EmitsNothingForThem(
