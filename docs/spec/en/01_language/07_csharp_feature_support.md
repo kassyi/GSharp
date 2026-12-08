@@ -356,7 +356,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Generic struct with `where T : unmanaged`, `struct, Enum` or `Delegate` | 7.3 | Supported |
 | Generic device function with an `unmanaged` or `Enum` constraint | 7.3 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) |
 | Attribute on the backing field (`[field: ...]` on an automatic property) | 7.3 | Supported |
-| Expression variable in a constructor initializer or a struct field initializer | 7.3 | Broken: native build fails, no diagnostic (#2495) |
+| Expression variable in a constructor initializer or a struct field initializer | 7.3 | Supported |
 | Expression variable in a static field initializer read by device code | 7.3 | Not supported: [GSH0065](../03_bcl_api/diagnostics/GSH0065.md) - static fields live in host memory |
 | Expression variable in a query | 7.3 | Not supported: [GSH0008](../03_bcl_api/diagnostics/GSH0008.md) - a query needs `System.Linq` |
 | Improved overload candidates: overloads by `int`, `long`, `float` and struct, a method group converted to a delegate | 7.3 | Supported |

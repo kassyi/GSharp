@@ -33,6 +33,14 @@ public class CSharpFormsDifferentialTests
         CSharpFormsDifferentialKernels.LaunchRefLocalForKernel,
         CSharpFormsDifferentialKernels.RefLocalForColumns);
 
+    internal static readonly DifferentialCase s_outVarInitializer = Case(
+        CSharpFormsDifferentialKernels.LaunchOutVarInitializerKernel,
+        CSharpFormsDifferentialKernels.OutVarInitializerColumns);
+
+    internal static readonly DifferentialCase s_fieldInitializerName = Case(
+        CSharpFormsDifferentialKernels.LaunchFieldInitializerNameKernel,
+        CSharpFormsDifferentialKernels.ConstructorColumns);
+
     internal static readonly DifferentialCase s_scopedRefFor = Case(
         CSharpFormsDifferentialKernels.LaunchScopedRefForKernel,
         CSharpFormsDifferentialKernels.ScopedRefForColumns);
@@ -45,6 +53,16 @@ public class CSharpFormsDifferentialTests
     [Scenario(TestScenario.HappyPath)]
     public void ForStatement_RefLocalRebound_UpdatesEachReferentOnEveryPath() =>
         DifferentialRunner.Run(s_refLocalFor);
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void OutVar_InConstructorAndFieldInitializer_IsDeclaredOnEveryPath() =>
+        DifferentialRunner.Run(s_outVarInitializer);
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void OutVar_FieldInitializerNamedAsAConstructorParameter_IsDeclaredOnEveryPath() =>
+        DifferentialRunner.Run(s_fieldInitializerName);
 
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
