@@ -651,7 +651,7 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 int __gsharp_id_1_t = (int)threadIdx.x;
-System_Action<int> __gsharp_id_2_f = [&](auto __gsharp_id_3_v) {
+System_Action<int> __gsharp_id_2_f = [&](int __gsharp_id_3_v) {
 return __gsharp_array_at(__gsharp_id_0_dst, __gsharp_id_1_t, 1506144490u)=__gsharp_add_i32(__gsharp_id_3_v,1);
 }
 ;

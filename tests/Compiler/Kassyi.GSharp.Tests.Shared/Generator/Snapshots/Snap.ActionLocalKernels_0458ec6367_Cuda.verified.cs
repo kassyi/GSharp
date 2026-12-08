@@ -350,7 +350,7 @@ finally
 public const string ActionOfIntLocalKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ActionLocalKernels__ActionOfIntLocalKernel(GSharpArray<int> __gsharp_id_0_dst, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-auto __gsharp_id_2_f = [&](auto __gsharp_id_3_v) {
+auto __gsharp_id_2_f = [&](int __gsharp_id_3_v) {
 return __gsharp_array_at(__gsharp_id_0_dst, __gsharp_id_1_t, 1506144490u)=__gsharp_add_i32(__gsharp_id_3_v,1);
 }
 ;

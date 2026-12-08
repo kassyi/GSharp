@@ -7492,7 +7492,7 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 __gsharp_ctx->__gsharp_id_1_tid=(int)threadIdx.x;
-__gsharp_ctx->__gsharp_id_5_g=[&](auto __gsharp_id_6_v) {
+__gsharp_ctx->__gsharp_id_5_g=[&](int __gsharp_id_6_v) {
 return __gsharp_add_i32(__gsharp_id_6_v,1);
 }
 ;

@@ -217,7 +217,7 @@ auto __gsharp_id_3_Local = [&](int __gsharp_id_4_x) {
 return __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_4_x,2),__gsharp_id_2_k);
 }
 ;
-System_Func<int, int> __gsharp_id_5_lam = [&](auto __gsharp_id_6_x) {
+System_Func<int, int> __gsharp_id_5_lam = [&](int __gsharp_id_6_x) {
 return __gsharp_sub_i32(__gsharp_id_6_x,1);
 }
 ;
@@ -316,7 +316,7 @@ auto __gsharp_id_6_Local = [&](int __gsharp_id_7_x) {
 return __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_7_x,2),__gsharp_id_5_k);
 }
 ;
-System_Func<int, int> __gsharp_id_8_lam = [&](auto __gsharp_id_9_x) {
+System_Func<int, int> __gsharp_id_8_lam = [&](int __gsharp_id_9_x) {
 return __gsharp_sub_i32(__gsharp_id_9_x,1);
 }
 ;

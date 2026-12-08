@@ -2671,7 +2671,7 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 int __gsharp_id_1_t = (int)threadIdx.x;
-std::function<void(int*)> __gsharp_id_2_increment = [&](auto __gsharp_id_3_x) {
+std::function<void(int*)> __gsharp_id_2_increment = [&](int* __gsharp_id_3_x) {
 return (*__gsharp_id_3_x)=__gsharp_add_i32((*__gsharp_id_3_x),5);
 }
 ;
@@ -2961,11 +2961,11 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 int __gsharp_id_1_t = (int)threadIdx.x;
-std::function<int(int*)> __gsharp_id_2_triple = [&](auto __gsharp_id_3_x) {
+std::function<int(int*)> __gsharp_id_2_triple = [&](const int* __gsharp_id_3_x) {
 return __gsharp_mul_i32((*__gsharp_id_3_x),3);
 }
 ;
-std::function<bool(int, int*)> __gsharp_id_4_step = [&](auto __gsharp_id_5_x, auto __gsharp_id_6_r) {
+std::function<bool(int, int*)> __gsharp_id_4_step = [&](int __gsharp_id_5_x, int* __gsharp_id_6_r) {
 (*__gsharp_id_6_r)=__gsharp_add_i32(__gsharp_id_5_x,1);
 return __gsharp_id_5_x>0;
 }
@@ -3263,7 +3263,7 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 int __gsharp_id_1_t = (int)threadIdx.x;
-std::function<int(int*)> __gsharp_id_2_read = [&](auto __gsharp_id_3_x) {
+std::function<int(int*)> __gsharp_id_2_read = [&](const int* __gsharp_id_3_x) {
 return __gsharp_add_i32((*__gsharp_id_3_x),1);
 }
 ;

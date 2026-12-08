@@ -1245,7 +1245,7 @@ finally
 public const string LambdaRefParameterKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp13To15FeatureKernels__LambdaRefParameterKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-auto __gsharp_id_2_increment = [&](auto __gsharp_id_3_x) {
+auto __gsharp_id_2_increment = [&](int* __gsharp_id_3_x) {
 return (*__gsharp_id_3_x)=__gsharp_add_i32((*__gsharp_id_3_x),5);
 }
 ;
@@ -1367,11 +1367,11 @@ finally
 public const string LambdaInAndOutParameterKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp13To15FeatureKernels__LambdaInAndOutParameterKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-auto __gsharp_id_2_triple = [&](auto __gsharp_id_3_x) {
+auto __gsharp_id_2_triple = [&](const int* __gsharp_id_3_x) {
 return __gsharp_mul_i32((*__gsharp_id_3_x),3);
 }
 ;
-auto __gsharp_id_4_step = [&](auto __gsharp_id_5_x, auto __gsharp_id_6_r) {
+auto __gsharp_id_4_step = [&](int __gsharp_id_5_x, int* __gsharp_id_6_r) {
 (*__gsharp_id_6_r)=__gsharp_add_i32(__gsharp_id_5_x,1);
 return __gsharp_id_5_x>0;
 }
@@ -1495,7 +1495,7 @@ finally
 public const string LambdaRefReadonlyParameterKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp13To15FeatureKernels__LambdaRefReadonlyParameterKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-auto __gsharp_id_2_read = [&](auto __gsharp_id_3_x) {
+auto __gsharp_id_2_read = [&](const int* __gsharp_id_3_x) {
 return __gsharp_add_i32((*__gsharp_id_3_x),1);
 }
 ;

@@ -2060,7 +2060,7 @@ finally
 public const string SortComparerFailsKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__ThreadStopKernels__SortComparerFailsKernel(GSharpArray<int> __gsharp_id_0_data, GSharpArray<int> __gsharp_id_1_dst, int __gsharp_id_2_count, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 __gsharp_array_at(__gsharp_id_1_dst, 0, 1893783112u)=1;
-__gsharp_sort(__gsharp_id_0_data.AsSpan(),[&](auto __gsharp_id_3_a, auto __gsharp_id_4_b) {
+__gsharp_sort(__gsharp_id_0_data.AsSpan(),[&](int __gsharp_id_3_a, int __gsharp_id_4_b) {
 return __gsharp_add_i32((__gsharp_id_3_a<__gsharp_id_4_b?(-1):((__gsharp_id_3_a>__gsharp_id_4_b?1:0))),__gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__ThreadStopKernels__FirstOf(__gsharp_id_0_data,__gsharp_id_2_count));
 }
 );

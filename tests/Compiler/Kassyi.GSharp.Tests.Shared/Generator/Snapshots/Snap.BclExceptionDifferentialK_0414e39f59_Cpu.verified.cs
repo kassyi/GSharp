@@ -5588,7 +5588,7 @@ __gsharp_state = -1;return;
 int __gsharp_id_5_sliceOffset = __gsharp_mul_i32(__gsharp_id_4_t,4);
 GSharpArray<int> __gsharp_id_6_keys = __gsharp_id_0_keysBacking.AsSpan().Slice(__gsharp_id_5_sliceOffset,4, ""G#: index was out of range at BclExceptionDifferentialKernels.cs(448,26)"");
 int __gsharp_id_7_trigger = __gsharp_array_at(__gsharp_id_1_trapTriggers, __gsharp_id_4_t, 1039924050u);
-__gsharp_sort(__gsharp_id_6_keys,[&](auto __gsharp_id_8_a, auto __gsharp_id_9_b) {
+__gsharp_sort(__gsharp_id_6_keys,[&](int __gsharp_id_8_a, int __gsharp_id_9_b) {
 if(__gsharp_id_7_trigger!=0)
 {
 GSharpArray<int> __gsharp_id_10_empty = {};
