@@ -374,14 +374,14 @@ return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_shuffle_
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static long __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Core__WarpShuffleArgumentOrderKernels__WaitAndReturn(long x)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("WarpShuffleArgumentOrderKernels.cs(110,9)");
 return x;
 }
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static void __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Core__WarpShuffleArgumentOrderKernels__AddAfterBarrier(ref int target, int value)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("WarpShuffleArgumentOrderKernels.cs(127,9)");
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref target, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__WarpShuffleArgumentOrderKernels__AddAfterBarrier) += value + 1000;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Core__WarpShuffleArgumentOrderKernels__AddAfterBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]

@@ -653,7 +653,7 @@ public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__Dev
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 var inner = new global::Kassyi.GSharp.Core.SharedMemory<int>(256, 0xe21d3e68069a8087UL);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref inner[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__DoubleThroughSharedMemory) = value * 2;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("DeviceFunctionBarrierEdgeCaseKernels.cs(22,9)");
 return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inner[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__DoubleThroughSharedMemory + 1);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__DoubleThroughSharedMemory = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
@@ -669,9 +669,9 @@ public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__Dev
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 var box = new global::Kassyi.GSharp.Core.SharedMemory<int>(256, 0x2733ce77ca756507UL);
 int previous = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in box[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__SwapThroughDeclaration);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("DeviceFunctionBarrierEdgeCaseKernels.cs(43,9)");
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref box[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__SwapThroughDeclaration + 1) = value;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("DeviceFunctionBarrierEdgeCaseKernels.cs(45,9)");
 return previous;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__SwapThroughDeclaration = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
@@ -718,7 +718,7 @@ int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref value, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__IncrementAcrossBarrier) += 1;
 global::Kassyi.GSharp.Core.SharedMemory<int> shared = new(256, 0x146231c012de8105UL);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref shared[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__IncrementAcrossBarrier + 1) = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in value, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__IncrementAcrossBarrier + 2);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("DeviceFunctionBarrierEdgeCaseKernels.cs(197,9)");
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(published, tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in shared[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__IncrementAcrossBarrier + 4), __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__IncrementAcrossBarrier + 3);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref value, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__IncrementAcrossBarrier + 5) += 10;
 }
@@ -746,9 +746,9 @@ public static void __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__De
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 global::Kassyi.GSharp.Core.SharedMemory<int> shared = new(256, 0x0e83aabf29deca55UL);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref shared[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__SumWithNeighbor) = value;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("DeviceFunctionBarrierEdgeCaseKernels.cs(215,9)");
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_out(out sum, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__SumWithNeighbor + 1) = value + global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in shared[tid ^ 1], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__SumWithNeighbor + 2);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier(); // Every read finishes before the next call overwrites the buffer
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("DeviceFunctionBarrierEdgeCaseKernels.cs(217,9)"); // Every read finishes before the next call overwrites the buffer
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__SumWithNeighbor = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {

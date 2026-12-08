@@ -523,9 +523,9 @@ public static void __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Transpiler
 {
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref a[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Transpiler__SyncGridBodyKernels__Step) = tid + 1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_grid_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_grid_barrier("SyncGridBodyKernels.cs(246,9)");
 global::Kassyi.GSharp.Tests.Shared.Transpiler.SyncGridBodyKernels.__gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Transpiler__SyncGridBodyKernels__ShiftInBlock(c, tid);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_grid_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_grid_barrier("SyncGridBodyKernels.cs(246,9)");
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(b, tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_rem_i32((tid + 1), n)], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Transpiler__SyncGridBodyKernels__Step + 2), __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Transpiler__SyncGridBodyKernels__Step + 1);
 }
 }
@@ -541,11 +541,11 @@ private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests
 public static void __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Transpiler__SyncGridBodyKernels__ShiftInBlock(int[] c, int tid)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref c[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Transpiler__SyncGridBodyKernels__ShiftInBlock) = tid;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SyncGridBodyKernels.cs(259,9)");
 int lane = tid % global::Kassyi.GSharp.Core.BlockDimension.X;
 int next = tid - lane + (lane + 1) % global::Kassyi.GSharp.Core.BlockDimension.X;
 int value = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in c[next], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Transpiler__SyncGridBodyKernels__ShiftInBlock + 1);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SyncGridBodyKernels.cs(263,9)");
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref c[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Transpiler__SyncGridBodyKernels__ShiftInBlock + 2) = value;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Transpiler__SyncGridBodyKernels__ShiftInBlock = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
@@ -560,7 +560,7 @@ private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests
 public static void __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Transpiler__SyncGridBodyKernels__WriteSyncRead(int[] a, int[] b, int tid, int n)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref a[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Transpiler__SyncGridBodyKernels__WriteSyncRead) = tid + 1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_grid_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_grid_barrier("SyncGridBodyKernels.cs(476,9)");
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(b, tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_rem_i32((tid + 1), n)], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Transpiler__SyncGridBodyKernels__WriteSyncRead + 2), __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Transpiler__SyncGridBodyKernels__WriteSyncRead + 1);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Transpiler__SyncGridBodyKernels__WriteSyncRead = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
