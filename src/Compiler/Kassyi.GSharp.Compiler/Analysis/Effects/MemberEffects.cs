@@ -122,6 +122,15 @@ internal static class MemberEffects
     public static bool IsFrameAccess(MemberAccessExpressionSyntax access) =>
         access.Expression is IdentifierNameSyntax { Identifier.ValueText: GSharpInternalNames.StateMachine.Context };
 
+    /// <summary>
+    /// Whether <paramref name="expression"/> reads a property that returns a <c>ref</c>. Its getter may pick the
+    /// location from memory that the other operand of an assignment writes (<c>ref Data[Data[0]]</c>), which the effects
+    /// of the access do not show, so a write through it binds the location once and reads it before the right side runs.
+    /// </summary>
+    public static bool IsRefPropertyAccess(ExpressionSyntax expression, SemanticModel model) =>
+        expression.UnwrapParentheses() is IdentifierNameSyntax or MemberAccessExpressionSyntax &&
+        model.GetSymbol(expression.UnwrapParentheses()) is IPropertySymbol { ReturnsByRef: true };
+
     // A computed property (with accessor bodies) of a user struct that G# defines on the device
     public static bool IsUserAccessorProperty(IPropertySymbol property) =>
         property.ContainingType is { } containingType &&

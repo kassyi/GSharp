@@ -91,6 +91,30 @@ public static partial class KernelParameterTypeCases
 
     [GpuKernel]
     public static void RefStructWithTuple(KernelParameterTupleHolder holder, int[] o) { o[0] = holder.Pair.Item2; }
+
+    // A reference type inside the rows is reported as it is for one row: a string is GSH0112, dynamic is GSH0003
+    [GpuKernel]
+    public static void StringJaggedArray(string[][] rows, int[] o) { o[0] = 1; }
+
+    [GpuKernel]
+    public static void DynamicJaggedArray(dynamic[][] rows, int[] o) { o[0] = 1; }
+
+    [GpuKernel]
+    public static void DynamicArray(dynamic[] rows, int[] o) { o[0] = 1; }
+
+    // A ref struct holds a reference through any field kind: a ref field, a pointer, a class and a struct nested deeper
+    // than the check follows
+    [GpuKernel]
+    public static void RefStructWithRefField(KernelParameterRefFieldHolder holder, int[] o) { o[0] = holder.Slot; }
+
+    [GpuKernel]
+    public static unsafe void RefStructWithPointer(KernelParameterPointerHolder holder, int[] o) { o[0] = *holder.Pointer; }
+
+    [GpuKernel]
+    public static void RefStructWithClass(KernelParameterClassHolder holder, int[] o) { o[0] = holder.Bag.Count; }
+
+    [GpuKernel]
+    public static void RefStructWithDeepStruct(KernelParameterDeepHolder holder, int[] o) { o[0] = holder.Chain.Next.Next.Next.Next.Next.Next.Next.Next.Next.Value; }
 }
 
 public ref struct KernelParameterArrayHolder
@@ -107,3 +131,34 @@ public ref struct KernelParameterTupleHolder
 {
     public (int[], int) Pair;
 }
+
+public ref struct KernelParameterRefFieldHolder
+{
+    public ref int Slot;
+}
+
+public unsafe ref struct KernelParameterPointerHolder
+{
+    public int* Pointer;
+}
+
+public ref struct KernelParameterClassHolder
+{
+    public KernelParameterBag Bag;
+}
+
+public ref struct KernelParameterDeepHolder
+{
+    public KernelParameterChain0 Chain;
+}
+
+public struct KernelParameterChain0 { public KernelParameterChain1 Next; }
+public struct KernelParameterChain1 { public KernelParameterChain2 Next; }
+public struct KernelParameterChain2 { public KernelParameterChain3 Next; }
+public struct KernelParameterChain3 { public KernelParameterChain4 Next; }
+public struct KernelParameterChain4 { public KernelParameterChain5 Next; }
+public struct KernelParameterChain5 { public KernelParameterChain6 Next; }
+public struct KernelParameterChain6 { public KernelParameterChain7 Next; }
+public struct KernelParameterChain7 { public KernelParameterChain8 Next; }
+public struct KernelParameterChain8 { public KernelParameterChain9 Next; }
+public struct KernelParameterChain9 { public int Value; }

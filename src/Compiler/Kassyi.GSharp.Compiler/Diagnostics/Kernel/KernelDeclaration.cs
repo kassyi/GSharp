@@ -101,14 +101,16 @@ internal static class KernelDeclaration
         bool insideArrayLike = false)
     {
         var element = type.UnwrapNullable();
+        ITypeSymbol? arrayOfArrays = null;
         while (true)
         {
             // [WHY] The launcher pins the outer array and passes its elements as they are: the row references of a
             // jagged array are 8-byte managed references, which the device reads as 16-byte views of its own. The same
-            // holds for an array or span of tuples that hold an array
+            // holds for an array or span of tuples that hold an array. A reference type inside the rows (string,
+            // dynamic) is reported first, as for a one-dimensional array of it
             if (isLaunched && insideArrayLike && element.IsArrayLikeType())
             {
-                return element;
+                arrayOfArrays ??= element;
             }
 
             if (!element.TryGetArrayLikeElementType(out var inner))
@@ -136,13 +138,13 @@ internal static class KernelDeclaration
                     (skipDelegates, isLaunched, insideArrayLike),
                     static (field, rules) => FindManagedReference(
                         field.Type, rules.skipDelegates, rules.isLaunched, rules.insideArrayLike))
-                .FirstOrDefault(static reference => reference is not null);
+                .FirstOrDefault(static reference => reference is not null) ?? arrayOfArrays;
         }
 
         return element is { IsReferenceType: true } and not (ITypeParameterSymbol or IErrorTypeSymbol) &&
                !(skipDelegates && element.TypeKind == TypeKind.Delegate)
             ? element
-            : null;
+            : arrayOfArrays;
     }
 
     // Whether an instance field of the struct, or of a struct in it, is a reference type, an array, a span, a ref field

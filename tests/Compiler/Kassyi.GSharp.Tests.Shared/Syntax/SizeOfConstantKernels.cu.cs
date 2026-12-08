@@ -3,7 +3,22 @@ using Kassyi.GSharp.Core;
 
 namespace Kassyi.GSharp.Tests.Shared.Syntax;
 
-/// <summary><c>sizeof</c> of a built-in type is a C# constant wherever it stands: alone, as an argument, an index or a return value.</summary>
+/// <summary>An enum with a one-byte underlying type: its <c>sizeof</c> is the size of the underlying type.</summary>
+public enum SizeOfSmallEnum : byte
+{
+    A
+}
+
+/// <summary>An enum with an eight-byte underlying type.</summary>
+public enum SizeOfWideEnum : long
+{
+    A
+}
+
+/// <summary>
+/// <c>sizeof</c> of a built-in type or an enum is a C# constant wherever it stands: alone, as an argument, an index or a
+/// return value.
+/// </summary>
 public static partial class SizeOfConstantKernels
 {
     [GpuDeviceFunction]
@@ -24,5 +39,7 @@ public static partial class SizeOfConstantKernels
         o[5] = -sizeof(int);
         o[6] = sizeof(char);
         o[7] = sizeof(bool);
+        o[8] = sizeof(SizeOfSmallEnum);
+        o[9] = sizeof(SizeOfWideEnum);
     }
 }

@@ -32,6 +32,26 @@ public class VectorIndexerDiagnosticsTests
             reported);
     }
 
+    // The generator states the same failure as an #error at the access, so no C++ subscript of a vector reaches the build
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task VectorIndexer_ReadAndWrite_GeneratorStatesTheFailureAtTheAccess(string dialect)
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(RoslynTestUtility.ReadTestCase(TestCase));
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
+
+        var stated = KernelDiagnostics.FindStatedFailures(run)
+            .Where(static f => f.Failure.EndsWith("GSH0109", StringComparison.Ordinal))
+            .Select(static f => f.Failure)
+            .ToList();
+
+        Assert.Equal(
+            ["(12,16): GSH0109", "(20,9): GSH0109", "(28,16): GSH0109", "(28,26): GSH0109"],
+            stated);
+    }
+
     private static string Gsh0109(string accessor, string dialectName) =>
         $"The method '{accessor}' has no implementation in the '{dialectName}' dialect and cannot be called from GPU code";
 }

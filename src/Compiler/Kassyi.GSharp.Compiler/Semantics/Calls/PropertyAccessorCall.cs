@@ -54,12 +54,14 @@ internal static class PropertyAccessorCall
     /// Whether the getter of <paramref name="property"/> is a <c>const</c> member function: a <c>readonly</c> getter
     /// (of a <c>readonly</c> struct, or marked <c>readonly</c>), or one that writes nothing the caller can see
     /// (<see cref="DeviceFunctionEffects"/>). Any other getter may change its receiver (#610). A getter that returns a
-    /// <c>ref</c> hands out a writable location, so it counts as writing unless it is <c>readonly</c>.
+    /// <c>ref</c> is const too when it writes nothing: the location it returns is an element of memory the receiver
+    /// refers to (C# does not let a struct return a reference to its own fields), so a write through it needs no copy of
+    /// the receiver.
     /// </summary>
     public static bool IsConstGetter(IPropertySymbol property, Compilation compilation) =>
         property.GetMethod is not { } getter ||
         getter.IsReadOnly ||
-        (!property.ReturnsByRef && DeviceFunctionEffects.Classify(getter, compilation) == DeviceFunctionEffect.None);
+        DeviceFunctionEffects.Classify(getter, compilation) == DeviceFunctionEffect.None;
 
     /// <summary>
     /// The struct type of the copy that <paramref name="node"/> calls the getter of <paramref name="symbol"/> on, or

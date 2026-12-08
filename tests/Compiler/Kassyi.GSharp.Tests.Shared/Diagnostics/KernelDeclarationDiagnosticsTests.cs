@@ -108,9 +108,35 @@ public class KernelDeclarationDiagnosticsTests
                 (90, 47, 90, 102,
                     Gsh0112("rows", ParameterCases + "ImmutableArrayOfArrays", "ImmutableArray<int[]>")),
                 (93, 43, 93, 76,
-                    Gsh0112("holder", ParameterCases + "RefStructWithTuple", "KernelParameterTupleHolder"))
+                    Gsh0112("holder", ParameterCases + "RefStructWithTuple", "KernelParameterTupleHolder")),
+                (97, 42, 97, 57, Gsh0112("rows", ParameterCases + "StringJaggedArray", "string[][]")),
+                (108, 46, 108, 82,
+                    Gsh0112("holder", ParameterCases + "RefStructWithRefField", "KernelParameterRefFieldHolder")),
+                (111, 52, 111, 87,
+                    Gsh0112("holder", ParameterCases + "RefStructWithPointer", "KernelParameterPointerHolder")),
+                (114, 43, 114, 76,
+                    Gsh0112("holder", ParameterCases + "RefStructWithClass", "KernelParameterClassHolder")),
+                (117, 48, 117, 80,
+                    Gsh0112("holder", ParameterCases + "RefStructWithDeepStruct", "KernelParameterDeepHolder"))
             ],
             RangesAndMessages(diagnostics, GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id));
+    }
+
+    // dynamic is GSH0003 wherever it is: as an array, and as the row of an array of arrays (not GSH0112 for the rows)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task KernelParameter_DynamicElements_ReportsGsh0003AndNotGsh0112(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Analyzers/KernelParameterType_SadPath.cs", dialect);
+
+        Assert.Equal(
+            [
+                (100, 43, 100, 50, "The syntax 'dynamic' is not supported in GSharp GPU kernels"),
+                (103, 37, 103, 44, "The syntax 'dynamic' is not supported in GSharp GPU kernels")
+            ],
+            RangesAndMessages(diagnostics, GSharpDiagnostics.UnsupportedSyntax.Id));
     }
 
     // Only the kernels that the rules accept get a launcher; the generated C# of both files compiles
@@ -128,7 +154,9 @@ public class KernelDeclarationDiagnosticsTests
             "LaunchTupleWithReference(", "LaunchNullableMemoryOfReferences(", "LaunchJaggedArray(",
             "LaunchSpanOfArrays(", "LaunchTupleWithJaggedArray(", "LaunchQueryParameter(",
             "LaunchRefStructWithArray(", "LaunchArrayOfTuplesWithArray(", "LaunchImmutableArrayOfArrays(",
-            "LaunchRefStructWithTuple("
+            "LaunchRefStructWithTuple(", "LaunchStringJaggedArray(", "LaunchDynamicJaggedArray(", "LaunchDynamicArray(",
+            "LaunchRefStructWithRefField(", "LaunchRefStructWithPointer(", "LaunchRefStructWithClass(",
+            "LaunchRefStructWithDeepStruct("
         })]
     [Scenario(TestScenario.SadPath)]
     public async Task Generator_RejectedKernels_EmitsNothingForThem(

@@ -222,7 +222,7 @@ internal static class IntegerSemanticsEmitter
             for (var i = 0; i < count; i++)
             {
                 effects[i] = ExpressionEffects.Of(candidates[i].Expression, model);
-                anyWrites |= !effects[i].Writes.IsEmpty;
+                anyWrites |= !effects[i].Writes.IsEmpty || MemberEffects.IsRefPropertyAccess(candidates[i].Expression, model);
             }
 
             if (!anyWrites)
@@ -232,7 +232,8 @@ internal static class IntegerSemanticsEmitter
 
             for (var i = 0; i < count; i++)
             {
-                if (!effects[i].Writes.IsEmpty || InterferesWithLaterWrite(effects, i, count))
+                if (!effects[i].Writes.IsEmpty || MemberEffects.IsRefPropertyAccess(candidates[i].Expression, model) ||
+                    InterferesWithLaterWrite(effects, i, count))
                 {
                     spills.Add(candidates[i]);
                 }
@@ -273,8 +274,8 @@ internal static class IntegerSemanticsEmitter
                 }
 
                 return;
-            // The getter of a ref-returning property runs when the location is found: once, not once per read and write
-            case MemberAccessExpressionSyntax member when model.GetSymbol(member) is IPropertySymbol { ReturnsByRef: true }:
+            // The getter of a ref-returning property finds the location: once, not once per read and write
+            case MemberAccessExpressionSyntax member when MemberEffects.IsRefPropertyAccess(member, model):
                 candidates.Add((target, true));
                 return;
             case MemberAccessExpressionSyntax member:

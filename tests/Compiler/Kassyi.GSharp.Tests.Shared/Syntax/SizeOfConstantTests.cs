@@ -15,13 +15,13 @@ public class SizeOfConstantTests : SpanKernelPathTestBase
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Syntax)]
     [Scenario(TestScenario.HappyPath)]
-    public void SizeOf_BuiltInTypeAlone_IsTheCSharpConstant(bool managed)
+    public void SizeOf_BuiltInTypeOrEnum_IsTheCSharpConstant(bool managed)
     {
-        var output = new int[8];
+        var output = new int[10];
         int[] table = [10, 20, 30];
 
         Run(managed, () => SizeOfConstantKernels.LaunchSizeOfKernel(output, table, blockDimX: 1));
 
-        Assert.Equal([4, 8, 8, 4, 20, -4, 2, 1], output);
+        Assert.Equal([4, 8, 8, 4, 20, -4, 2, 1, 1, 8], output);
     }
 }
