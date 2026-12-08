@@ -545,6 +545,30 @@ public sealed class StructHeldArrayDifferentialTests
         }
     }
 
+    // The out variable held another argument, or the struct's other field, before the call: the launch passes null for
+    // it, so its copy back claims nothing, and the arrays it held get their own writes
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OutOverALaunchArray_OutVariableHeldAnotherArray_EachArrayGetsItsOwnWrite(bool heldTheField)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var holder = new HeldArrayPair { Items = [1], Other = [2] };
+            int[] other = [9];
+            var w = heldTheField ? holder.Other : other;
+            var o = new int[1];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchOutOverALaunchArrayKernel(out w,
+                ref holder.Items, ref holder, other, o, blockDimX: 1));
+            Assert.True(ReferenceEquals(other, w), $"{path.Name}: w is not other");
+            Assert.True(other[0] == 5, $"{path.Name}: other[0] is {other[0]}");
+            Assert.True(holder.Other[0] == 6, $"{path.Name}: holder.Other[0] is {holder.Other[0]}");
+            Assert.True(o[0] == 1, $"{path.Name}: read saw {o[0]}");
+        }
+    }
+
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
     public void AssignFieldFromRefParameter_RefArrayArgument_FieldHoldsIt()

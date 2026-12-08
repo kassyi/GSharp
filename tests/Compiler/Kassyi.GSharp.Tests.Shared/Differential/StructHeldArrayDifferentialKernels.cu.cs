@@ -227,6 +227,20 @@ public static partial class StructHeldArrayDifferentialKernels
         o[0] = read[0];
     }
 
+    /// <summary>
+    /// Assigns <paramref name="other"/> to the <c>out</c> parameter and writes an element of <paramref name="other"/> and
+    /// of the struct's other field: the caller's <c>out</c> variable held one of the launch's arrays before the call.
+    /// </summary>
+    [GpuKernel]
+    public static void OutOverALaunchArrayKernel(out int[] write, ref int[] read, ref HeldArrayPair holder,
+        int[] other, int[] o)
+    {
+        write = other;
+        other[0] = 5;
+        holder.Other[0] = 6;
+        o[0] = read[0];
+    }
+
     /// <summary>Assigns the <c>ref</c> array parameter to the field.</summary>
     [GpuKernel]
     public static void AssignFieldFromRefParameterKernel(ref HeldArrayPair pair, ref int[] a)
