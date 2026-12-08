@@ -619,7 +619,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_0 = (*this);
-auto __gsharp_seq_1 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 return __gsharp_seq_1.__gsharp_mb_Twice();
 }());
 }
@@ -707,7 +707,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_6 = (*this);
-auto __gsharp_seq_7 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_6.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_6.__gsharp_mb_Inner);
+auto __gsharp_seq_7 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_6.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_6.__gsharp_mb_Inner));
 return __gsharp_seq_7.__gsharp_mb_Twice();
 }());
 }
@@ -722,14 +722,14 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 inline void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter__BumpOwn(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter* __gsharp_this){
 ([&]() {
 auto&& __gsharp_seq_0 = (*__gsharp_this);
-auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_2 = __gsharp_seq_1.__gsharp_value();
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_2);
 __gsharp_seq_1.__gsharp_store();
 }());
 ([&]() {
 auto&& __gsharp_seq_3 = (*__gsharp_this);
-auto __gsharp_seq_4 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_3.__gsharp_mb_Inner);
+auto __gsharp_seq_4 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_3.__gsharp_mb_Inner));
 auto&& __gsharp_seq_5 = __gsharp_seq_4.__gsharp_value();
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_5);
 __gsharp_seq_4.__gsharp_store();
@@ -997,7 +997,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_3 = (*this);
-auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_3.__gsharp_mb_Inner);
+auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_3.__gsharp_mb_Inner));
 return __gsharp_seq_4.__gsharp_mb_Twice();
 }());
 }
@@ -1012,7 +1012,7 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 inline void __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__BumpThroughRef(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter* __gsharp_id_0_outer){
 ([&]() {
 auto&& __gsharp_seq_0 = (*__gsharp_id_0_outer);
-auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_2 = __gsharp_seq_1.__gsharp_value();
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_2);
 __gsharp_seq_1.__gsharp_store();
@@ -1090,7 +1090,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_2 = (*this);
-auto __gsharp_seq_3 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_2.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_2.__gsharp_mb_Inner);
+auto __gsharp_seq_3 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_2.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_2.__gsharp_mb_Inner));
 return __gsharp_seq_3.__gsharp_mb_Twice();
 }());
 }
@@ -1105,7 +1105,7 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__Unalig
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__BumpThroughIn(const __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter* __gsharp_id_0_outer){
 ([&]() {
 auto&& __gsharp_seq_0 = (*__gsharp_id_0_outer);
-auto __gsharp_seq_1 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_1);
 }());
 return (*__gsharp_id_0_outer).__gsharp_mb_Inner.__gsharp_mb_X;
@@ -1182,7 +1182,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_6 = (*this);
-auto __gsharp_seq_7 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_6.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_6.__gsharp_mb_Inner);
+auto __gsharp_seq_7 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_6.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_6.__gsharp_mb_Inner));
 return __gsharp_seq_7.__gsharp_mb_Twice();
 }());
 }
@@ -1198,12 +1198,12 @@ inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverK
 return ([&]() {
 auto __gsharp_seq_0 = ([&]() {
 auto&& __gsharp_seq_1 = (*__gsharp_id_0_outer);
-auto __gsharp_seq_2 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_1.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_1.__gsharp_mb_Inner);
+auto __gsharp_seq_2 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_1.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_1.__gsharp_mb_Inner));
 return __gsharp_seq_2.__gsharp_mb_Twice();
 }());
 auto __gsharp_seq_3 = ([&]() {
 auto&& __gsharp_seq_4 = (*__gsharp_id_0_outer);
-auto __gsharp_seq_5 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_4.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_4.__gsharp_mb_Inner);
+auto __gsharp_seq_5 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_4.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_4.__gsharp_mb_Inner));
 return __gsharp_seq_5.__gsharp_mb_Counted();
 }());
 return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_3);
@@ -1674,7 +1674,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_2 = (*this);
-auto __gsharp_seq_3 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_2.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_2.__gsharp_mb_Inner);
+auto __gsharp_seq_3 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_2.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_2.__gsharp_mb_Inner));
 return __gsharp_seq_3.__gsharp_mb_Twice();
 }());
 }
@@ -1704,7 +1704,7 @@ __gsharp_switch_1_state_0:
 {
 __gsharp_array_at(__gsharp_id_1_r, 0, 2125125940u)=([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 2088975143u);
-auto __gsharp_seq_1 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 return __gsharp_seq_1.__gsharp_mb_Twice();
 }());
 __gsharp_state=-1;
@@ -2060,7 +2060,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_3 = (*this);
-auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_3.__gsharp_mb_Inner);
+auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_3.__gsharp_mb_Inner));
 return __gsharp_seq_4.__gsharp_mb_Twice();
 }());
 }
@@ -2091,7 +2091,7 @@ __gsharp_switch_1_state_0:
 __gsharp_array_at(__gsharp_id_1_r, 0, 2054471864u)=([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1469246703u);
 int __gsharp_seq_1 = 4;
-auto __gsharp_seq_2 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_2 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Plus(&__gsharp_seq_2,__gsharp_seq_1);
 }());
 __gsharp_state=-1;
@@ -2446,7 +2446,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_4 = (*this);
-auto __gsharp_seq_5 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_4.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_4.__gsharp_mb_Inner);
+auto __gsharp_seq_5 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_4.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_4.__gsharp_mb_Inner));
 return __gsharp_seq_5.__gsharp_mb_Twice();
 }());
 }
@@ -2477,7 +2477,7 @@ __gsharp_switch_1_state_0:
 ([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 573843780u);
 int __gsharp_seq_1 = 30;
-auto __gsharp_seq_2 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_2 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_3 = __gsharp_seq_2.__gsharp_value();
 __gsharp_seq_3.__gsharp_mb_Scaled(__gsharp_seq_1);
 __gsharp_seq_2.__gsharp_store();
@@ -2838,7 +2838,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_3 = (*this);
-auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_3.__gsharp_mb_Inner);
+auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_3.__gsharp_mb_Inner));
 return __gsharp_seq_4.__gsharp_mb_Twice();
 }());
 }
@@ -2868,7 +2868,7 @@ __gsharp_switch_1_state_0:
 {
 ([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1004622644u);
-auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_2 = __gsharp_seq_1.__gsharp_value();
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_2);
 __gsharp_seq_1.__gsharp_store();
@@ -3228,7 +3228,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_3 = (*this);
-auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_3.__gsharp_mb_Inner);
+auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_3.__gsharp_mb_Inner));
 return __gsharp_seq_4.__gsharp_mb_Twice();
 }());
 }
@@ -3259,7 +3259,7 @@ __gsharp_switch_1_state_0:
 __gsharp_array_at(__gsharp_id_1_r, 0, 1982700860u)=([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 292889721u);
 int __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_d, 0, 1870157057u).__gsharp_mb_Inner.__gsharp_mb_X=5;
-auto __gsharp_seq_2 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_2 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Plus(&__gsharp_seq_2,__gsharp_seq_1);
 }());
 __gsharp_state=-1;
@@ -3615,7 +3615,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_6 = (*this);
-auto __gsharp_seq_7 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_6.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_6.__gsharp_mb_Inner);
+auto __gsharp_seq_7 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_6.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_6.__gsharp_mb_Inner));
 return __gsharp_seq_7.__gsharp_mb_Twice();
 }());
 }
@@ -3646,7 +3646,7 @@ __gsharp_switch_1_state_0:
 __gsharp_array_at(__gsharp_id_1_r, 0, 593701580u)=([&]() {
 auto __gsharp_seq_0 = __gsharp_mul_i32(([&]() {
 auto&& __gsharp_seq_1 = __gsharp_array_at(__gsharp_id_0_d, 0, 1197294375u);
-auto __gsharp_seq_2 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_1.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_1.__gsharp_mb_Inner);
+auto __gsharp_seq_2 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_1.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_1.__gsharp_mb_Inner));
 auto&& __gsharp_seq_3 = __gsharp_seq_2.__gsharp_value();
 auto __gsharp_seq_4 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__BumpGet(&__gsharp_seq_3);
 __gsharp_seq_2.__gsharp_store();
@@ -4008,7 +4008,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_7 = (*this);
-auto __gsharp_seq_8 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_7.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_7.__gsharp_mb_Inner);
+auto __gsharp_seq_8 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_7.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_7.__gsharp_mb_Inner));
 return __gsharp_seq_8.__gsharp_mb_Twice();
 }());
 }
@@ -4039,7 +4039,7 @@ __gsharp_switch_1_state_0:
 int __gsharp_id_2_k = 1;
 ([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, __gsharp_sub_i32((__gsharp_id_2_k=__gsharp_add_i32(__gsharp_id_2_k,1)),1), 2139236104u);
-auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_2 = __gsharp_seq_1.__gsharp_value();
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_2);
 __gsharp_seq_1.__gsharp_store();
@@ -4047,7 +4047,7 @@ __gsharp_seq_1.__gsharp_store();
 ([&]() {
 auto&& __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_0_d, __gsharp_sub_i32((__gsharp_id_2_k=__gsharp_add_i32(__gsharp_id_2_k,1)),1), 1197628868u);
 int __gsharp_seq_4 = 30;
-auto __gsharp_seq_5 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_3.__gsharp_mb_Inner);
+auto __gsharp_seq_5 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_3.__gsharp_mb_Inner));
 auto&& __gsharp_seq_6 = __gsharp_seq_5.__gsharp_value();
 __gsharp_seq_6.__gsharp_mb_Scaled(__gsharp_seq_4);
 __gsharp_seq_5.__gsharp_store();
@@ -4409,7 +4409,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_6 = (*this);
-auto __gsharp_seq_7 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_6.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_6.__gsharp_mb_Inner);
+auto __gsharp_seq_7 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_6.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_6.__gsharp_mb_Inner));
 return __gsharp_seq_7.__gsharp_mb_Twice();
 }());
 }
@@ -4440,7 +4440,7 @@ __gsharp_switch_1_state_0:
 int __gsharp_id_1_tid = (int)threadIdx.x;
 ([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, __gsharp_id_1_tid, 683973780u);
-auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_2 = __gsharp_seq_1.__gsharp_value();
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_2);
 __gsharp_seq_1.__gsharp_store();
@@ -4448,7 +4448,7 @@ __gsharp_seq_1.__gsharp_store();
 __gsharp_array_at(__gsharp_id_0_d, __gsharp_id_1_tid, 1436244816u).__gsharp_mb_Inner.__gsharp_mb_Y=([&]() {
 auto&& __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_0_d, __gsharp_id_1_tid, 1295546937u);
 int __gsharp_seq_4 = __gsharp_id_1_tid;
-auto __gsharp_seq_5 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_3.__gsharp_mb_Inner);
+auto __gsharp_seq_5 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_3.__gsharp_mb_Inner));
 return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Plus(&__gsharp_seq_5,__gsharp_seq_4);
 }());
 __gsharp_state=-1;
@@ -4802,7 +4802,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_5 = (*this);
-auto __gsharp_seq_6 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_5.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_5.__gsharp_mb_Inner);
+auto __gsharp_seq_6 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_5.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_5.__gsharp_mb_Inner));
 return __gsharp_seq_6.__gsharp_mb_Twice();
 }());
 }
@@ -4833,14 +4833,14 @@ __gsharp_switch_1_state_0:
 auto __gsharp_id_2_outer = __gsharp_array_at(__gsharp_id_0_d, 0, 1985235347u);
 ([&]() {
 auto&& __gsharp_seq_0 = __gsharp_id_2_outer;
-auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_2 = __gsharp_seq_1.__gsharp_value();
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_2);
 __gsharp_seq_1.__gsharp_store();
 }());
 __gsharp_array_at(__gsharp_id_1_r, 0, 68272120u)=([&]() {
 auto&& __gsharp_seq_3 = __gsharp_id_2_outer;
-auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_3.__gsharp_mb_Inner);
+auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_3.__gsharp_mb_Inner));
 return __gsharp_seq_4.__gsharp_mb_Twice();
 }());
 __gsharp_array_at(__gsharp_id_0_d, 0, 1808930616u)=__gsharp_id_2_outer;
@@ -5201,7 +5201,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_3 = (*this);
-auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_3.__gsharp_mb_Inner);
+auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_3.__gsharp_mb_Inner));
 return __gsharp_seq_4.__gsharp_mb_Twice();
 }());
 }
@@ -5233,7 +5233,7 @@ __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverKernels__Bum
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedOuter* __gsharp_id_2_outer = &__gsharp_array_at(__gsharp_id_0_d, 0, 2041680122u);
 ([&]() {
 auto&& __gsharp_seq_0 = (*__gsharp_id_2_outer);
-auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_2 = __gsharp_seq_1.__gsharp_value();
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_2);
 __gsharp_seq_1.__gsharp_store();
@@ -5597,7 +5597,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_0 = (*this);
-auto __gsharp_seq_1 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 return __gsharp_seq_1.__gsharp_mb_Twice();
 }());
 }
@@ -6019,14 +6019,14 @@ __gsharp_switch_1_state_0:
 {
 ([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 2126569028u).__gsharp_mb_Middle;
-auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_2 = __gsharp_seq_1.__gsharp_value();
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_2);
 __gsharp_seq_1.__gsharp_store();
 }());
 __gsharp_array_at(__gsharp_id_1_r, 0, 1965204608u)=([&]() {
 auto&& __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_0_d, 0, 2052169589u).__gsharp_mb_Middle;
-auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_3.__gsharp_mb_Inner);
+auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_3.__gsharp_mb_Inner));
 return __gsharp_seq_4.__gsharp_mb_Twice();
 }());
 __gsharp_state=-1;
@@ -6425,7 +6425,7 @@ __gsharp_switch_1_state_0:
 {
 ([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1740546500u);
-auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Holder.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Holder.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Holder.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Holder.__gsharp_mb_Inner));
 auto&& __gsharp_seq_2 = __gsharp_seq_1.__gsharp_value();
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_2);
 __gsharp_seq_1.__gsharp_store();
@@ -6433,7 +6433,7 @@ __gsharp_seq_1.__gsharp_store();
 __gsharp_array_at(__gsharp_id_1_r, 0, 1016624908u)=([&]() {
 auto&& __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_0_d, 0, 1112910137u);
 int __gsharp_seq_4 = __gsharp_array_at(__gsharp_id_0_d, 0, 1538284368u).__gsharp_mb_Holder.__gsharp_mb_K;
-auto __gsharp_seq_5 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Holder.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_3.__gsharp_mb_Holder.__gsharp_mb_Inner);
+auto __gsharp_seq_5 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Holder.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_3.__gsharp_mb_Holder.__gsharp_mb_Inner));
 return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Plus(&__gsharp_seq_5,__gsharp_seq_4);
 }());
 __gsharp_state=-1;
@@ -6796,7 +6796,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_2 = (*this);
-auto __gsharp_seq_3 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_2.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_2.__gsharp_mb_Inner);
+auto __gsharp_seq_3 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_2.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_2.__gsharp_mb_Inner));
 return __gsharp_seq_3.__gsharp_mb_Twice();
 }());
 }
@@ -6826,7 +6826,7 @@ __gsharp_switch_1_state_0:
 {
 __gsharp_array_at(__gsharp_id_1_r, 0, 753448724u)=([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1558505201u);
-auto __gsharp_seq_1 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 return __gsharp_seq_1.__gsharp_mb_Pair();
 }()).__gsharp_mb_Sum();
 __gsharp_state=-1;
@@ -7182,7 +7182,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_26 = (*this);
-auto __gsharp_seq_27 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_26.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_26.__gsharp_mb_Inner);
+auto __gsharp_seq_27 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_26.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_26.__gsharp_mb_Inner));
 return __gsharp_seq_27.__gsharp_mb_Twice();
 }());
 }
@@ -7212,25 +7212,25 @@ __gsharp_switch_1_state_0:
 {
 ([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1824402548u);
-auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_2 = __gsharp_seq_1.__gsharp_value();
 auto __gsharp_seq_3 = __gsharp_seq_2.__gsharp_mb_Scaled();
 __gsharp_seq_1.__gsharp_store();
 auto __gsharp_seq_4 = 3;
 auto __gsharp_seq_5 = (int)__gsharp_add_i32(__gsharp_seq_3,__gsharp_seq_4);
-auto __gsharp_seq_6 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_6 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_7 = __gsharp_seq_6.__gsharp_value();
 __gsharp_seq_7.__gsharp_mb_Scaled(__gsharp_seq_5);
 __gsharp_seq_6.__gsharp_store();
 }());
 __gsharp_array_at(__gsharp_id_1_r, 0, 560438960u)=([&]() {
 auto&& __gsharp_seq_8 = __gsharp_array_at(__gsharp_id_0_d, 0, 1412193051u);
-auto __gsharp_seq_9 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_8.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_8.__gsharp_mb_Inner);
+auto __gsharp_seq_9 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_8.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_8.__gsharp_mb_Inner));
 auto&& __gsharp_seq_10 = __gsharp_seq_9.__gsharp_value();
 auto __gsharp_seq_11 = __gsharp_seq_10.__gsharp_mb_Scaled();
 __gsharp_seq_9.__gsharp_store();
 auto __gsharp_seq_12 = (int)__gsharp_add_i32(__gsharp_seq_11,1);
-auto __gsharp_seq_13 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_8.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_8.__gsharp_mb_Inner);
+auto __gsharp_seq_13 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_8.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_8.__gsharp_mb_Inner));
 auto&& __gsharp_seq_14 = __gsharp_seq_13.__gsharp_value();
 __gsharp_seq_14.__gsharp_mb_Scaled(__gsharp_seq_12);
 __gsharp_seq_13.__gsharp_store();
@@ -7238,12 +7238,12 @@ return __gsharp_seq_12;
 }());
 __gsharp_array_at(__gsharp_id_1_r, 1, 1929258528u)=([&]() {
 auto&& __gsharp_seq_15 = __gsharp_array_at(__gsharp_id_0_d, 0, 2069964213u);
-auto __gsharp_seq_16 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_15.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_15.__gsharp_mb_Inner);
+auto __gsharp_seq_16 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_15.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_15.__gsharp_mb_Inner));
 auto&& __gsharp_seq_17 = __gsharp_seq_16.__gsharp_value();
 auto __gsharp_seq_18 = __gsharp_seq_17.__gsharp_mb_Scaled();
 __gsharp_seq_16.__gsharp_store();
 auto __gsharp_seq_19 = (int)__gsharp_add_i32(__gsharp_seq_18,1);
-auto __gsharp_seq_20 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_15.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_15.__gsharp_mb_Inner);
+auto __gsharp_seq_20 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_15.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_15.__gsharp_mb_Inner));
 auto&& __gsharp_seq_21 = __gsharp_seq_20.__gsharp_value();
 __gsharp_seq_21.__gsharp_mb_Scaled(__gsharp_seq_19);
 __gsharp_seq_20.__gsharp_store();
@@ -7252,7 +7252,7 @@ return __gsharp_seq_18;
 __gsharp_array_at(__gsharp_id_1_r, 2, 1194389012u)=([&]() {
 auto&& __gsharp_seq_22 = __gsharp_array_at(__gsharp_id_0_d, 0, 1895727671u);
 int __gsharp_seq_23 = 60;
-auto __gsharp_seq_24 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_22.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_22.__gsharp_mb_Inner);
+auto __gsharp_seq_24 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_22.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_22.__gsharp_mb_Inner));
 auto&& __gsharp_seq_25 = __gsharp_seq_24.__gsharp_value();
 __gsharp_seq_25.__gsharp_mb_Scaled(__gsharp_seq_23);
 __gsharp_seq_24.__gsharp_store();
@@ -7623,7 +7623,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_26 = (*this);
-auto __gsharp_seq_27 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_26.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_26.__gsharp_mb_Inner);
+auto __gsharp_seq_27 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_26.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_26.__gsharp_mb_Inner));
 return __gsharp_seq_27.__gsharp_mb_Twice();
 }());
 }
@@ -7653,25 +7653,25 @@ __gsharp_switch_1_state_0:
 {
 ([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1783891612u);
-auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_2 = __gsharp_seq_1.__gsharp_value();
 auto __gsharp_seq_3 = __gsharp_seq_2.__gsharp_mb_Tripled();
 __gsharp_seq_1.__gsharp_store();
 auto __gsharp_seq_4 = 3;
 auto __gsharp_seq_5 = (int)__gsharp_add_i32(__gsharp_seq_3,__gsharp_seq_4);
-auto __gsharp_seq_6 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_6 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_7 = __gsharp_seq_6.__gsharp_value();
 __gsharp_seq_7.__gsharp_mb_Tripled(__gsharp_seq_5);
 __gsharp_seq_6.__gsharp_store();
 }());
 __gsharp_array_at(__gsharp_id_1_r, 0, 1864221300u)=([&]() {
 auto&& __gsharp_seq_8 = __gsharp_array_at(__gsharp_id_0_d, 0, 271269681u);
-auto __gsharp_seq_9 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_8.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_8.__gsharp_mb_Inner);
+auto __gsharp_seq_9 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_8.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_8.__gsharp_mb_Inner));
 auto&& __gsharp_seq_10 = __gsharp_seq_9.__gsharp_value();
 auto __gsharp_seq_11 = __gsharp_seq_10.__gsharp_mb_Tripled();
 __gsharp_seq_9.__gsharp_store();
 auto __gsharp_seq_12 = (int)__gsharp_add_i32(__gsharp_seq_11,1);
-auto __gsharp_seq_13 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_8.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_8.__gsharp_mb_Inner);
+auto __gsharp_seq_13 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_8.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_8.__gsharp_mb_Inner));
 auto&& __gsharp_seq_14 = __gsharp_seq_13.__gsharp_value();
 __gsharp_seq_14.__gsharp_mb_Tripled(__gsharp_seq_12);
 __gsharp_seq_13.__gsharp_store();
@@ -7679,12 +7679,12 @@ return __gsharp_seq_12;
 }());
 __gsharp_array_at(__gsharp_id_1_r, 1, 113013412u)=([&]() {
 auto&& __gsharp_seq_15 = __gsharp_array_at(__gsharp_id_0_d, 0, 972461583u);
-auto __gsharp_seq_16 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_15.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_15.__gsharp_mb_Inner);
+auto __gsharp_seq_16 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_15.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_15.__gsharp_mb_Inner));
 auto&& __gsharp_seq_17 = __gsharp_seq_16.__gsharp_value();
 auto __gsharp_seq_18 = __gsharp_seq_17.__gsharp_mb_Tripled();
 __gsharp_seq_16.__gsharp_store();
 auto __gsharp_seq_19 = (int)__gsharp_add_i32(__gsharp_seq_18,1);
-auto __gsharp_seq_20 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_15.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_15.__gsharp_mb_Inner);
+auto __gsharp_seq_20 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_15.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_15.__gsharp_mb_Inner));
 auto&& __gsharp_seq_21 = __gsharp_seq_20.__gsharp_value();
 __gsharp_seq_21.__gsharp_mb_Tripled(__gsharp_seq_19);
 __gsharp_seq_20.__gsharp_store();
@@ -7693,7 +7693,7 @@ return __gsharp_seq_18;
 __gsharp_array_at(__gsharp_id_1_r, 2, 1320240684u)=([&]() {
 auto&& __gsharp_seq_22 = __gsharp_array_at(__gsharp_id_0_d, 0, 376068017u);
 int __gsharp_seq_23 = 60;
-auto __gsharp_seq_24 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_22.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_22.__gsharp_mb_Inner);
+auto __gsharp_seq_24 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_22.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_22.__gsharp_mb_Inner));
 auto&& __gsharp_seq_25 = __gsharp_seq_24.__gsharp_value();
 __gsharp_seq_25.__gsharp_mb_Tripled(__gsharp_seq_23);
 __gsharp_seq_24.__gsharp_store();
@@ -8042,14 +8042,14 @@ __gsharp_switch_1_state_0:
 {
 ([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1486815552u);
-auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_2 = __gsharp_seq_1.__gsharp_value();
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedConstInner__Bump(&__gsharp_seq_2);
 __gsharp_seq_1.__gsharp_store();
 }());
 __gsharp_array_at(__gsharp_id_1_r, 0, 421634928u)=([&]() {
 auto&& __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_0_d, 0, 156884939u);
-auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_3.__gsharp_mb_Inner);
+auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_3.__gsharp_mb_Inner));
 return __gsharp_seq_4.__gsharp_mb_Next();
 }());
 __gsharp_state=-1;
@@ -8406,7 +8406,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_3 = (*this);
-auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_3.__gsharp_mb_Inner);
+auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_3.__gsharp_mb_Inner));
 return __gsharp_seq_4.__gsharp_mb_Twice();
 }());
 }
@@ -8439,7 +8439,7 @@ int __gsharp_id_2_x;
 auto __gsharp_tuple_0 = 30;
 auto __gsharp_tuple_1 = 1;
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 2004282167u);
-auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_2 = __gsharp_seq_1.__gsharp_value();
 __gsharp_seq_2.__gsharp_mb_Scaled(__gsharp_tuple_0);
 __gsharp_seq_1.__gsharp_store();
@@ -8802,7 +8802,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_5 = (*this);
-auto __gsharp_seq_6 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_5.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_5.__gsharp_mb_Inner);
+auto __gsharp_seq_6 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_5.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_5.__gsharp_mb_Inner));
 return __gsharp_seq_6.__gsharp_mb_Twice();
 }());
 }
@@ -8832,14 +8832,14 @@ __gsharp_switch_1_state_0:
 {
 ([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1228707740u);
-auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_2 = __gsharp_seq_1.__gsharp_value();
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInnerExtensions__BumpByRef(&__gsharp_seq_2);
 __gsharp_seq_1.__gsharp_store();
 }());
 __gsharp_array_at(__gsharp_id_1_r, 0, 2116309024u)=([&]() {
 auto&& __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_0_d, 0, 1360402559u);
-auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_3.__gsharp_mb_Inner);
+auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_3.__gsharp_mb_Inner));
 return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInnerExtensions__ReadByIn(&__gsharp_seq_4);
 }());
 __gsharp_state=-1;
@@ -9195,7 +9195,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_4 = (*this);
-auto __gsharp_seq_5 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_4.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_4.__gsharp_mb_Inner);
+auto __gsharp_seq_5 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_4.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_4.__gsharp_mb_Inner));
 return __gsharp_seq_5.__gsharp_mb_Twice();
 }());
 }
@@ -9225,7 +9225,7 @@ __gsharp_switch_1_state_0:
 {
 __gsharp_array_at(__gsharp_id_1_r, 0, 1279208992u)=([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 568676989u);
-auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_2 = __gsharp_seq_1.__gsharp_value();
 auto __gsharp_seq_3 = __gsharp_seq_2.__gsharp_mb_Counted();
 __gsharp_seq_1.__gsharp_store();
@@ -9622,7 +9622,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_7 = (*this);
-auto __gsharp_seq_8 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_7.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_7.__gsharp_mb_Inner);
+auto __gsharp_seq_8 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_7.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_7.__gsharp_mb_Inner));
 return __gsharp_seq_8.__gsharp_mb_Twice();
 }());
 }
@@ -9653,16 +9653,16 @@ __gsharp_switch_1_state_0:
 __gsharp_array_at(__gsharp_id_2_r, 0, 256032940u)=__gsharp_add_i32(([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_h, 0, 1357168865u);
 int __gsharp_seq_1 = 1;
-auto __gsharp_seq_2 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Frozen)>>((const void*)&__gsharp_seq_0.__gsharp_mb_Frozen);
+auto __gsharp_seq_2 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Frozen)>>(static_cast<const void*>(&__gsharp_seq_0.__gsharp_mb_Frozen));
 return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedFrozen__Plus(&__gsharp_seq_2,__gsharp_seq_1);
 }()),([&]() {
 auto&& __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_0_h, 0, 811534705u);
-auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Frozen)>>((const void*)&__gsharp_seq_3.__gsharp_mb_Frozen);
+auto __gsharp_seq_4 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Frozen)>>(static_cast<const void*>(&__gsharp_seq_3.__gsharp_mb_Frozen));
 return __gsharp_seq_4.__gsharp_mb_Twice();
 }()));
 __gsharp_array_at(__gsharp_id_2_r, 1, 1266947964u)=([&]() {
 auto&& __gsharp_seq_5 = __gsharp_array_at(__gsharp_id_1_d, 0, 2042321707u);
-auto __gsharp_seq_6 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_5.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_5.__gsharp_mb_Inner);
+auto __gsharp_seq_6 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_5.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_5.__gsharp_mb_Inner));
 return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__ReadSum(&__gsharp_seq_6);
 }());
 __gsharp_state=-1;
@@ -10057,7 +10057,7 @@ __gsharp_switch_1_state_0:
 {
 ([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 2025499444u);
-auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_2 = __gsharp_seq_1.__gsharp_value();
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_2);
 __gsharp_seq_1.__gsharp_store();
@@ -10065,7 +10065,7 @@ __gsharp_seq_1.__gsharp_store();
 __gsharp_array_at(__gsharp_id_1_r, 0, 1366263372u)=([&]() {
 auto&& __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_0_d, 0, 1668469041u);
 int __gsharp_seq_4 = 0;
-auto __gsharp_seq_5 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_3.__gsharp_mb_Inner);
+auto __gsharp_seq_5 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_3.__gsharp_mb_Inner));
 return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Plus(&__gsharp_seq_5,__gsharp_seq_4);
 }());
 __gsharp_state=-1;
@@ -10758,7 +10758,7 @@ __gsharp_switch_1_state_0:
 ([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 341148420u);
 long long __gsharp_seq_1 = 9;
-auto __gsharp_seq_2 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_2 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_3 = __gsharp_seq_2.__gsharp_value();
 __gsharp_seq_3.__gsharp_mb_Address(__gsharp_seq_1);
 __gsharp_seq_2.__gsharp_store();
@@ -11119,7 +11119,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_11 = (*this);
-auto __gsharp_seq_12 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_11.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_11.__gsharp_mb_Inner);
+auto __gsharp_seq_12 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_11.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_11.__gsharp_mb_Inner));
 return __gsharp_seq_12.__gsharp_mb_Twice();
 }());
 }
@@ -11149,7 +11149,7 @@ __gsharp_switch_1_state_0:
 {
 ([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 356703728u);
-auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_2 = __gsharp_seq_1.__gsharp_value();
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Bump(&__gsharp_seq_2);
 __gsharp_seq_1.__gsharp_store();
@@ -11157,13 +11157,13 @@ __gsharp_seq_1.__gsharp_store();
 __gsharp_array_at(__gsharp_id_0_d, 0, 221935876u).__gsharp_mb_Inner.__gsharp_mb_X=5;
 ([&]() {
 auto&& __gsharp_seq_3 = __gsharp_array_at(__gsharp_id_0_d, 1, 891161940u);
-auto __gsharp_seq_4 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_3.__gsharp_mb_Inner);
+auto __gsharp_seq_4 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_3.__gsharp_mb_Inner));
 auto&& __gsharp_seq_5 = __gsharp_seq_4.__gsharp_value();
 auto __gsharp_seq_6 = __gsharp_seq_5.__gsharp_mb_Mirrored();
 __gsharp_seq_4.__gsharp_store();
 auto __gsharp_seq_7 = 10;
 auto __gsharp_seq_8 = (int)__gsharp_add_i32(__gsharp_seq_6,__gsharp_seq_7);
-auto __gsharp_seq_9 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_3.__gsharp_mb_Inner);
+auto __gsharp_seq_9 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_3.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_3.__gsharp_mb_Inner));
 auto&& __gsharp_seq_10 = __gsharp_seq_9.__gsharp_value();
 __gsharp_seq_10.__gsharp_mb_Mirrored(__gsharp_seq_8);
 __gsharp_seq_9.__gsharp_store();
@@ -11503,7 +11503,7 @@ __gsharp_switch_1_state_0:
 ([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1268248900u);
 unsigned char __gsharp_seq_1 = 5;
-auto __gsharp_seq_2 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_2 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_3 = __gsharp_seq_2.__gsharp_value();
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedPadded__SetB(&__gsharp_seq_3,__gsharp_seq_1);
 __gsharp_seq_2.__gsharp_store();
@@ -12228,7 +12228,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_9 = (*this);
-auto __gsharp_seq_10 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_9.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_9.__gsharp_mb_Inner);
+auto __gsharp_seq_10 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_9.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_9.__gsharp_mb_Inner));
 return __gsharp_seq_10.__gsharp_mb_Twice();
 }());
 }
@@ -12260,7 +12260,7 @@ auto __gsharp_id_2_other = __gsharp_array_at(__gsharp_id_0_d, 1, 627218243u).__g
 ([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 1631396116u);
 auto&& __gsharp_seq_1 = __gsharp_id_2_other;
-auto __gsharp_seq_2 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_2 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_3 = __gsharp_seq_2.__gsharp_value();
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__Absorb(&__gsharp_seq_3,&__gsharp_seq_1);
 __gsharp_seq_2.__gsharp_store();
@@ -12269,7 +12269,7 @@ auto __gsharp_id_3_outer = __gsharp_array_at(__gsharp_id_0_d, 0, 401256097u);
 __gsharp_array_at(__gsharp_id_1_r, 0, 1694447044u)=([&]() {
 auto&& __gsharp_seq_4 = __gsharp_id_3_outer;
 GSharpArray<int> __gsharp_seq_5 = __gsharp_id_1_r;
-auto __gsharp_seq_6 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_4.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_4.__gsharp_mb_Inner);
+auto __gsharp_seq_6 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_4.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_4.__gsharp_mb_Inner));
 auto&& __gsharp_seq_7 = __gsharp_seq_6.__gsharp_value();
 auto __gsharp_seq_8 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__AddFirst(&__gsharp_seq_7,__gsharp_seq_5);
 __gsharp_seq_6.__gsharp_store();
@@ -12637,7 +12637,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_5 = (*this);
-auto __gsharp_seq_6 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_5.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_5.__gsharp_mb_Inner);
+auto __gsharp_seq_6 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_5.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_5.__gsharp_mb_Inner));
 return __gsharp_seq_6.__gsharp_mb_Twice();
 }());
 }
@@ -12686,7 +12686,7 @@ if(__gsharp_id_4_tid==0)
 __gsharp_array_at(__gsharp_id_2_r, 0, 1343570381u)=([&]() {
 auto&& __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_d, 0, 173904183u);
 int __gsharp_seq_1 = __gsharp_id_3_k;
-auto __gsharp_seq_2 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_2 = __gsharp_unaligned_store_back<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 auto&& __gsharp_seq_3 = __gsharp_seq_2.__gsharp_value();
 auto __gsharp_seq_4 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner__BumpThenDivide(&__gsharp_seq_3,__gsharp_seq_1);
 __gsharp_seq_2.__gsharp_store();
@@ -13072,7 +13072,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Layout__UnalignedInner __gsharp_mb_In
 __device__ inline int __gsharp_mb_OwnTwice() const {
 return ([&]() {
 auto&& __gsharp_seq_0 = (*this);
-auto __gsharp_seq_1 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>((const void*)&__gsharp_seq_0.__gsharp_mb_Inner);
+auto __gsharp_seq_1 = __gsharp_unaligned_copy<std::remove_reference_t<decltype(__gsharp_seq_0.__gsharp_mb_Inner)>>(static_cast<const void*>(&__gsharp_seq_0.__gsharp_mb_Inner));
 return __gsharp_seq_1.__gsharp_mb_Twice();
 }());
 }

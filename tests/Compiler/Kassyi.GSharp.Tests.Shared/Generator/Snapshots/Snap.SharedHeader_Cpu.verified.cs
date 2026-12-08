@@ -123,8 +123,9 @@ template <class T> __device__ __host__ inline const T* __gsharp_temp_address(con
 // expression, unlike __gsharp_temp_address which binds a const reference that must not be written.
 template <class T> __device__ __host__ inline T* __gsharp_temp_mutable_address(T&& v) { return &v; }
 // A copy of a struct that may lie at an address its alignment does not divide (a struct member of a packed struct).
-// nvcc reads a copy-constructed one with the struct's alignment when the source is const (CUDA error 716); memcpy reads
-// it byte by byte. T is given explicitly and the source arrives as a void*: a T* or T& to an address T's alignment does
+// nvcc reads a copy-constructed one with the struct's alignment when the source is const (CUDA error 716); memcpy
+// assumes no alignment beyond what the compiler can prove for the address, which for a packed member is 1. T is given
+// explicitly and the source arrives as a void*: a T* or T& to an address T's alignment does
 // not divide is undefined behavior, and would let the compiler assume that alignment for the memcpy.
 // The bytes go to an aligned buffer first: a struct with a const member ([GpuReadOnly]) has no default constructor, so
 // the T is copy-constructed from the buffer (aligned reads). Its padding bytes are not determined; a copy that is stored
@@ -166,9 +167,11 @@ target = nullptr;
 __device__ __host__ inline ~__gsharp_unaligned_store_guard() { __gsharp_store(); }
 };
 
-// T is given explicitly and the location arrives as a void*, as for __gsharp_unaligned_copy
+// T is given explicitly and the location arrives as a void*, as for __gsharp_unaligned_copy. The caller converts the
+// address with static_cast, which cannot remove const: a const location never gets here
 template <class T>
 __device__ __host__ inline __gsharp_unaligned_store_guard<T> __gsharp_unaligned_store_back(void* target) {
+static_assert(!std::is_const<T>::value, ""G#: a const location is never stored back"");
 return __gsharp_unaligned_store_guard<T>(target);
 }
 
