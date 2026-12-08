@@ -141,6 +141,7 @@ public class LambdaCaptureDiagnosticsTests
 
         var diagnostic = Assert.Single(reported);
         Assert.Equal(GSharpDiagnostics.CapturedVariableOutlivesScope.Id, diagnostic.Id);
+        Assert.Contains("CPU state machine", diagnostic.GetMessage(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -152,7 +153,8 @@ public class LambdaCaptureDiagnosticsTests
 
         var reported = RunRuleOnStateMachineCase(source, "BarrierInLoopKernel");
 
-        Assert.Single(reported);
+        var diagnostic = Assert.Single(reported);
+        Assert.Contains("CPU state machine", diagnostic.GetMessage(), StringComparison.Ordinal);
     }
 
     // The loop of this kernel has no barrier, so the variable is not in the frame and nothing is reported while liveness is
@@ -168,7 +170,8 @@ public class LambdaCaptureDiagnosticsTests
 
         var broken = source.Replace("int t = ThreadIndex.X;", "int t = ThreadIndex.X; int unbound = undefinedName;", StringComparison.Ordinal);
 
-        Assert.Single(RunRuleOnStateMachineCase(broken, "BarrierAfterLoopKernel"));
+        var diagnostic = Assert.Single(RunRuleOnStateMachineCase(broken, "BarrierAfterLoopKernel"));
+        Assert.Contains("CPU state machine", diagnostic.GetMessage(), StringComparison.Ordinal);
     }
 
     private static List<Diagnostic> RunRuleOnStateMachineCase(string source, string methodName)

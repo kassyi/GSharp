@@ -119,10 +119,15 @@ internal sealed class CapturedVariableOutlivesScopeRule : ISyntaxValidationRule<
         var next = 0;
         foreach (var copy in plans.Copies)
         {
-            var inFrame = live is null || live[next++];
-            if (copy.Holder != null)
+            // Unknown liveness counts as in the frame
+            var inFrame = live is null;
+            if (live is not null)
             {
-                inFrame |= live is null || live[next++];
+                inFrame = live[next++];
+                if (copy.Holder != null)
+                {
+                    inFrame |= live[next++];
+                }
             }
 
             if (inFrame && reported.Add((copy.Node, copy.Variable)))
