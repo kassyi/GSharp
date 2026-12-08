@@ -55,17 +55,17 @@ public readonly struct GpuBigFloat
 }
 ```
 
-- **`Significand` (Mantissa)**: A `GpuBigUInt` holding the significant digits. Its limbs are in GPU device memory
-  allocated from the pool of its `GpuWorkspace` (`GpuWorkspace.MemoryManager`); the length is chosen per value, not
-  fixed by the type.
-- **`Exponent`**: 32-bit signed integer representing the binary power ($2^{\text{Exponent}}$).
-- **`IsNegative`**: Boolean flag indicating numerical sign (`true` for negative, `false` for non-negative).
-- **Memory Ownership**: The structs themselves allocate nothing on the managed heap, but the significand owns a device
-  buffer. `GpuBigUInt`, `GpuBigUFloat` and `GpuBigFloat` implement `IDisposable` (through `IGpuBigNumber<TSelf>`), and
-  `Dispose()` returns the buffer to the workspace pool.
-- **Fixed-Size Integers**: `GpuBigUInt<TSize>` is a different type: a value type whose limbs are an inline array
-  (`TSize`, such as `LimbBuffer4`) in the struct itself, with no device allocation. It backs the fixed-width integers
-  of [§4.1.7.1](#4171-concrete-fixed-size-wrappers) (`GpuUInt128`, `GpuUInt256`, `GpuUInt512`).
+| Field | Meaning |
+| :--- | :--- |
+| `Significand` (mantissa) | A `GpuBigUInt` holding the significant digits |
+| `Exponent` | 32-bit signed integer representing the binary power ($2^{\text{Exponent}}$) |
+| `IsNegative` | Sign flag: `true` for negative, `false` for non-negative |
+
+The limbs of the significand are in GPU device memory, allocated from the pool of its `GpuWorkspace` (`GpuWorkspace.MemoryManager`). The length is chosen per value, not fixed by the type.
+
+The structs themselves allocate nothing on the managed heap, but the significand owns a device buffer. `GpuBigUInt`, `GpuBigUFloat` and `GpuBigFloat` implement `IDisposable` (through `IGpuBigNumber<TSelf>`), and `Dispose()` returns the buffer to the workspace pool.
+
+`GpuBigUInt<TSize>` is a different type. It is a value type whose limbs are an inline array (`TSize`, such as `LimbBuffer4`) in the struct itself, with no device allocation. It backs the fixed-width integers of [§4.1.7.1](#4171-concrete-fixed-size-wrappers) (`GpuUInt128`, `GpuUInt256`, `GpuUInt512`).
 
 ---
 
@@ -79,17 +79,11 @@ $$B = (-1)^{S_B} \cdot M_B \cdot 2^{E_B}$$
 
 #### 4.1.2.1 Alignment Algorithm
 
-1. **Exponent Comparison**:
-   Calculate the exponent difference $\Delta E = |E_A - E_B|$.
-2. **Target Exponent Selection**:
-   Set the common target exponent $E_{\text{common}} = \max(E_A, E_B)$.
-3. **Significand Bit-Shifting**:
-   - The operand with the smaller exponent must have its significand shifted right by $\Delta E$ bits.
-   - If $E_A < E_B$: $M_A' = M_A \gg \Delta E$.
-   - If $E_B < E_A$: $M_B' = M_B \gg \Delta E$.
-4. **Shift Overflow & Sticky Bit Preservation**:
-   - If $\Delta E \ge \text{BitLength}(M)$, the smaller operand's significand shifts completely past the precision window.
-   - Shifted-out bits are collapsed into a **Sticky Bit** ($S$) to preserve rounding accuracy during IEEE 754 ties-to-even evaluation.
+1. Compute the exponent difference $\Delta E = |E_A - E_B|$.
+2. Set the common target exponent $E_{\text{common}} = \max(E_A, E_B)$.
+3. Shift the significand of the operand with the smaller exponent right by $\Delta E$ bits: if $E_A < E_B$, $M_A' = M_A \gg \Delta E$; if $E_B < E_A$, $M_B' = M_B \gg \Delta E$.
+
+If $\Delta E \ge \text{BitLength}(M)$, the smaller operand's significand shifts completely past the precision window. Shifted-out bits are collapsed into a **Sticky Bit** ($S$) to preserve rounding accuracy during IEEE 754 ties-to-even evaluation.
 
 ---
 
@@ -116,9 +110,11 @@ There is one rounding, toward zero, and no rounding mode. A result keeps $p = 32
 
 Because floating-point operations ultimately delegate to integer significand arithmetic (plus exponent manipulation and bit-alignment), the computational time complexity scales with the configured precision ($N$ words):
 
-- **Addition / Subtraction**: $\mathcal{O}(N)$ total work. Involves computing $\Delta E$, shifting the significand ($\mathcal{O}(N)$), performing parallel ripple-carry addition ($\mathcal{O}(N)$), and normalizing ($\mathcal{O}(N)$).
-- **Multiplication**: $\mathcal{O}(N \log N)$ total work. Exponents are added ($\mathcal{O}(1)$), while significands are multiplied utilizing the underlying `GpuBigInt` NTT logic ($\mathcal{O}(N \log N)$).
-- **Division**: $\mathcal{O}(N \log N)$ total work. Exponents are subtracted ($\mathcal{O}(1)$), while significands are divided utilizing Newton-Raphson iteration ($\mathcal{O}(N \log N)$).
+| Operation | Total work | Steps |
+| :--- | :--- | :--- |
+| Addition / Subtraction | $\mathcal{O}(N)$ | Compute $\Delta E$, shift the significand ($\mathcal{O}(N)$), parallel ripple-carry addition ($\mathcal{O}(N)$), normalize ($\mathcal{O}(N)$) |
+| Multiplication | $\mathcal{O}(N \log N)$ | Add exponents ($\mathcal{O}(1)$); multiply significands with the underlying `GpuBigInt` NTT logic ($\mathcal{O}(N \log N)$) |
+| Division | $\mathcal{O}(N \log N)$ | Subtract exponents ($\mathcal{O}(1)$); divide significands with Newton-Raphson iteration ($\mathcal{O}(N \log N)$) |
 
 ---
 
@@ -168,12 +164,9 @@ Traditional C# arrays (`new uint[] { 1, 2 }`) allocate memory on the managed hea
 GpuUInt128 significand = [0xFFFFFFFF, 0x00000000, 0x00000000, 0x00000000];
 ```
 
-This is achieved internally via:
-1. **`[InlineArray]`**: Defining zero-allocation, fixed-size backing buffers (`LimbBuffer4`, `LimbBuffer8`, `LimbBuffer16`).
-2. **`[CollectionBuilder]`**: Decorating the fixed-width integer structs
-   (`[CollectionBuilder(typeof(GpuUInt128), nameof(GpuUInt128.Create))]`) to intercept the `[ ... ]` syntax and safely
-   copy a `ReadOnlySpan<uint>` into the inline limb arrays without ever triggering a heap allocation or relying on boxed
-   `IEnumerable<T>` interfaces.
+Two attributes make this work. `[InlineArray]` defines the zero-allocation, fixed-size backing buffers (`LimbBuffer4`, `LimbBuffer8`, `LimbBuffer16`).
+
+`[CollectionBuilder]` decorates the fixed-width integer structs (`[CollectionBuilder(typeof(GpuUInt128), nameof(GpuUInt128.Create))]`). It intercepts the `[ ... ]` syntax and copies a `ReadOnlySpan<uint>` into the inline limb arrays. This never triggers a heap allocation and does not rely on boxed `IEnumerable<T>` interfaces.
 
 ---
 
@@ -207,9 +200,11 @@ flowchart LR
     Context -->|Fallback| CPU["CSharpCpuBigIntProvider (Native CPU)"]
 ```
 
-1.  **C# GpuBigInt (Host Wrapper)**: A `IDisposable` C# class that manages the `IntPtr` to the GPU device memory. It provides the high-level API for the host application to allocate, copy, and invoke operations.
-2.  **G# Kernels (`GpuExecutionEngine.GSharpAot`)**: Handled via `Providers/GSharpKernelProvider.cs`, this dispatches to compiled G# device kernels natively written in C# using `[GpuKernel]` and compiled Ahead-Of-Time into GPU FATBIN modules.
-3.  **CPU Fallback Backend**: A purely CPU-side fallback (`CSharpCpuBigIntProvider`) for executing identical arithmetic logic deterministically on the host CPU for non-GPU testing and debugging.
+The host wrapper, C# `GpuBigInt`, is an `IDisposable` `readonly struct` that owns a `GpuBigUInt` (the handle to the GPU device memory) and a sign. It provides the high-level API for the host application to allocate, copy, and invoke operations.
+
+The G# kernel engine (`GpuExecutionEngine.GSharpAot`) is handled by `Providers/GSharpKernelProvider.cs`. It dispatches to compiled G# device kernels, written in C# with `[GpuKernel]` and compiled Ahead-Of-Time into GPU FATBIN modules.
+
+The CPU fallback backend (`CSharpCpuBigIntProvider`) runs purely on the CPU. It executes identical arithmetic logic deterministically on the host CPU, for non-GPU testing and debugging.
 
 ### Precision-Doubling Inverse Square Root
 
@@ -227,11 +222,11 @@ Newton's method for $1 / \sqrt{A}$ replaces an approximation $Y$ by a correction
 
 $$p_K = p_y = \max\left(3, \left\lfloor \frac{n}{2} \right\rfloor + 1\right), \qquad p_{k-1} = \left\lceil \frac{p_k}{2} \right\rceil + 1.$$
 
-The one exception is a stage of 3 words, for which the formula would give 3 again: it is preceded by a stage of 2 words. The schedule thus ends at a first stage of $p_1 = 2$ words, whose value comes from an initial guess with about 30 correct bits.
+The one exception is a stage of 3 words, for which the formula would give 3 again: it is preceded by a stage of 2 words. The schedule thus starts at a first stage of $p_1 = 2$ words, whose value comes from an initial guess with about 30 correct bits.
 
 #### One stage in fixed point
 
-Let $p$ be the precision of the stage, $d_w = \max(2, \lceil p / 2 \rceil)$, and $Y_t$ the top $d_w$ words of $Y$. A stage computes, in this order,
+Let $p$ be the precision of the stage and $d_w = \max(2, \lceil p / 2 \rceil)$. The input $Y$ of a stage is the result of the stage before, multiplied by $2^{32(p - p_{k-1})}$, and $Y_t$ is the top $d_w$ words of $Y$. A stage computes, in this order,
 
 $$S = \left\lfloor \frac{Y^2}{2^{32(p - 1)}} \right\rfloor, \qquad A_k = \left\lfloor \frac{A}{2^{32(w - p - 1)}} \right\rfloor,$$
 
@@ -239,33 +234,39 @@ $$D = \left\lfloor \frac{2^{64p + 60} - A_k S}{2^{32p + 60}} \right\rfloor, \qqu
 
 and sets $Y' = Y + \Delta Y$.
 
-Here $S$ is $Y^2$ scaled to $p$ words and $A_k$ is $A$ cut to $p + 1$ words. $D$ is the scaled residual $1 - A Y^2$, which can be negative, and $\Delta Y$ is the Newton correction. These four floors are the only roundings in a stage; every other product is exact.
+Here $S$ is $Y^2$ scaled to $p$ words and $A_k$ is $A$ cut to $p + 1$ words. When $A$ has fewer words than that ($w < p + 1$, only for $n \le 2$), $A_k = A \cdot 2^{32(p + 1 - w)}$ instead, which is exact. $D$ is the scaled residual $1 - A Y^2$, which can be negative, and $\Delta Y$ is the Newton correction. These four floors and the cut of $Y$ to $Y_t$ are the only roundings in a stage; every other product is exact.
 
 #### Error bound
 
-**Proposition.** Let $w \ge 2$, and let the initial guess $x_0$ satisfy $x_0 \le x^\ast$ with an error of at most $5 \cdot 2^{-32}$. Then in every stage
+**Proposition.** Let $w \ge 2$, and let the input $Y_0$ of the first stage satisfy
+
+$$Y_0 \le Y^\ast(2), \qquad \frac{Y^\ast(2) - Y_0}{Y^\ast(2)} \le 5 \cdot 2^{-32}.$$
+
+Then in every stage
 
 $$|D| < 2^{32 d_w - 1},$$
 
 with at least 24 bits to spare, and every stage with $p_k \ge 3$ satisfies
 
-$$\left|Y_k - Y^\ast(p_k)\right| \le \frac{5}{4} + 2^{-21}.$$
+$$-\frac{5}{4} - 2^{-21} < Y_k - Y^\ast(p_k) < 2^{-29}.$$
 
-The assumed error of the initial guess is provable (it is about $2^{-29.678}$).
+The error bound is relative: read as an absolute error, the hypothesis would allow errors four times as large, and the constants above would not hold. The initial guess meets the hypothesis: it is strictly below $Y^\ast(2)$, with a relative error below $5 \cdot 2^{-32} \approx 2^{-29.678}$ (`InitialGuessSquareRootFromLeadingBits`).
+
+Both constants are tight. The 24 spare bits are reached at $p = 3$, and a bound of $1$ in place of $\frac{5}{4}$ fails for $w = 2$, $A = 2^{62} + 1$.
 
 **Corollary.** Let $P = 16w - 2 + 32 p_y = 16n + 14 + 32 p_y$ be the exponent of $Y^\ast(p_y)$, and let $y = Y - 2$, where $Y$ is the value of the last stage. Then
 
 $$0 \le \left\lfloor \frac{2^P}{\sqrt{A}} \right\rfloor - y \le 3,$$
 
-that is, $y$ is never above the true inverse root and at most 3 below it. This is the input of the square root step below.
+that is, $y$ is never above the true inverse root and at most 3 below it. This is the input of the square root step below. The difference is in fact at least 1, and 3 is reached at $A = 2^{32w - 2}$; the step below needs only the bound as stated.
 
 #### Implementation notes
 
 - The host runs the stages with ordinary launches (`GpuBigIntDivRem.InverseSqrtDoubling.cs`); `ApproximateInverseSqrt` always uses the cooperative mega-kernel.
-- The first stage reads `InitialGuess(A, 16w + 62)` directly into its top two words.
+- The first stage reads `InitialGuessSquareRootFromLeadingBits(A, 16w + 62)` directly into its top two words.
 - The device has only unsigned multiplication, shifts and modular addition. $D$ is therefore stored as $D + 2^{32 d_w - 1}$, which is non-negative by the proposition, and the product is formed as $Y_t (D + 2^{32 d_w - 1}) - Y_t \cdot 2^{32 d_w - 1}$ modulo $2^{32(p + d_w + 1)}$. No synchronization is needed for the sign.
 - Debug builds check the bound on $D$ on the device (`BigIntWideOps.CheckFitsBits`); release builds launch nothing for it.
-- The last stage feeds the square root step directly, without a full-width shift of $\tilde{x}$.
+- The last stage feeds the square root step directly, without a full-width shift of $Y$.
 
 ### Karp-Markstein Square Root
 
@@ -283,11 +284,17 @@ Running the precision doubling all the way to full precision would be wasteful. 
 
 #### Constants
 
-The proof needs four exponents $(h, P, u, T)$. The smallest ones that work are $(16n + 1,\ 32n + 7,\ 48n + 7,\ 32n - 1)$. G# rounds them up to word boundaries:
+The step uses three exponents:
 
-$$h = 16(n + 1), \qquad P = 16n + 14 + 32 p_y, \qquad u = 32n - 1 + 32 p_y, \qquad T = 32n - 1,$$
+$$h = 16(n + 1), \qquad P = 16n + 14 + 32 p_y, \qquad T = 32n - 1.$$
 
-so that $u - T = 32 p_y$. The lower-bound proof is monotone in $h$ and in $P - h$, so the rounded constants keep the margin.
+$h$ is the bit length of the half root: $A = \lfloor a / 2^{64n - 2h} \rfloor$ and $s = s_0 \cdot 2^{32n - h}$. $P$ is the scale of $y \approx 2^P / \sqrt{A}$, and $T$ is the shift of the remainder. The shift of the correction then follows:
+
+$$u = P + 32n - h + 1 = T + 32 p_y,$$
+
+so that $2^{P - u} / \sqrt{A} \approx 1 / (2 \sqrt{a})$.
+
+These values put every cut on a word boundary. $A$ is the top $n + 1$ words of $a$, $y$ has $p_y$ words, and $\delta$ is the part of $y\,d'$ above word $p_y$. With them the bound below holds with a margin of about half a unit. Smaller exponents may work, but G# neither uses nor proves them.
 
 #### Algorithm
 
@@ -315,8 +322,8 @@ So `SqrtFloorCorrection` needs at most one step to reach $\lfloor \sqrt{a} \rflo
 
 #### Implementation notes
 
-- Word counts: $A_t$ has $\lceil n / 2 \rceil + 1$ words, $s_0$ has $\lfloor n / 2 \rfloor + 1$, $d'$ has $\lceil n / 2 \rceil$, and $r''$ has $n$.
-- $d_{hi}$ is a checked subtraction, below $2^{16n + 21}$. $d'$ stays below $2^{16n - 10}$, which Debug builds check with `BigIntWideOps.CheckFitsBits`. $r''$ is a checked addition.
+- Word counts: $A_t$ has $\lceil n / 2 \rceil + 1$ words, $s_0$ has $\lfloor n / 2 \rfloor + 1$, $d_{hi}$ has $\lceil n / 2 \rceil + 1$, $d'$ has $\lceil n / 2 \rceil$, and $r''$ has $n$.
+- $d_{hi}$ is a checked subtraction. It stays below $2^{16n + 21}$, and $d'$ below $2^{16n - 10}$; both follow from $2^P / \sqrt{A} - y < \frac{13}{4} + 2^{-21}$, which the Proposition of the previous section gives, and not from the Corollary alone. Debug builds check only that $d'$ fits its $\lceil n / 2 \rceil$ words (`BigIntWideOps.CheckFitsBits`). $r''$ is a checked addition.
 - $\delta$ is the top $\lceil n / 2 \rceil$ words of $y d'$, read in place without a copy.
 - The correction computes $a - r''^2$ from $r''^2$: on this NTT one squaring costs less than the two products of $d - 2 s \delta - \delta^2$.
 
@@ -347,12 +354,11 @@ together):
 | `<= StridedColumnMaxTransformLength` (`2^16`) | `N1 x N2` (row-major, `N2` the smallest power of two with `N2^2 >= M`): the `N2` columns of length `N1` in place, then the `N1` rows of length `N2` | 2 |
 | larger | The same split with two transposes through `TemporaryBuffer` around the rows of length `N1` | 4 |
 
-- **Transform reuse**: operands that stay unchanged across products are transformed once into kept residue slots
-  (`NttConvolutionScratchContext.Kept1`..`Kept3`, each an `NttResidues` of both columns) and combined by pointwise multiplication
-  (`ExecuteNttPointwiseResidues`) without re-running the forward NTT. In `InverseSqrt`, `â` is transformed once before
-  the loop (`Kept2`) and `x̂` once per iteration (`Kept1`); in `Reciprocal`, `b̂` (`Kept2`) and `x̂` (`Kept1`); in
-  `ModPow`, `R̂` (`Kept2`) and `Q̂` (`Kept3`) are transformed once on `StartWord == 0` (persisting across chunked
-  launches) and `x̂Sq` (`Kept1`) once per exponent bit.
+#### Transform reuse
+
+Operands that stay unchanged across products are transformed only once. They go into kept residue slots (`NttConvolutionScratchContext.Kept1`..`Kept3`, each an `NttResidues` of both columns). Products with them use pointwise multiplication (`ExecuteNttPointwiseResidues`) without re-running the forward NTT.
+
+In `InverseSqrt`, `â` is transformed once before the loop (`Kept2`) and `x̂` once per iteration (`Kept1`). In `Reciprocal`, the kept operands are `b̂` (`Kept2`) and `x̂` (`Kept1`). In `ModPow`, `R̂` (`Kept2`) and `Q̂` (`Kept3`) are transformed once on `StartWord == 0` (persisting across chunked launches), and `x̂Sq` (`Kept1`) once per exponent bit.
 
 | Kernel | Transforms per iteration / bit (before) | Transforms per iteration / bit (after) |
 | :--- | ---: | ---: |
@@ -360,44 +366,47 @@ together):
 | `ReciprocalNewtonRaphsonMegaKernel` | 6 (4 forward + 2 inverse) | 4 (2 forward + 2 inverse; final correction 3 → 2) |
 | `ModPowNttMegaKernel` (bit 1 / bit 0) | 18 / 9 | 12 / 6 |
 
-- **Residue columns in one pass**: `ExecuteNttSharedRow` transforms all columns (`NumberTheoreticTransform.ResidueCount`) in one pass without a grid sync between them. Column `k` uses modulus `PrimeModulusAt(k)` with element and twiddle indices starting at `k * M`. Public `NumberTheoreticTransform` kernels keep a single column when `ResidueCount <= 1`.
-  - **Row-space layout selection** (chosen once per launch from uniform values):
+#### Residue columns in one pass
+
+`ExecuteNttSharedRow` transforms all columns (`NumberTheoreticTransform.ResidueCount`) in one pass, without a grid sync between them. Column `k` uses modulus `PrimeModulusAt(k)`, with element and twiddle indices starting at `k * M`. Public `NumberTheoreticTransform` kernels keep a single column when `ResidueCount <= 1`.
+
+The layout of the row space is chosen once per launch from uniform values:
 
 | Layout | When Selected | How Rows Are Distributed |
 | :--- | :--- | :--- |
 | **Combined row space** | `ResidueCount > 1` and `ceil(rows / G) < rowsPerBatch` | All columns form one `ResidueCount * rows` space; block `b` takes global rows `b + kG` and resolves column `g >> log2(rows)` per batch (a warp may span columns when row length `< 64`). Pass time no longer scales with column count. |
 | **Per-column batches** | Otherwise | Each column fills its own batches sequentially with one modulus per block, placing row 0 of column `k` on block `(k * rows) mod G`. |
 
-  - **Transposes and inverse scaling**: `TransposeTileBatches` moves all `matrixCount` matrices in one pass using a single-slot `TemporaryBuffer` (`3M` or `2M` words). Host-precomputed `1 / M` moduli (`Ntt.InverseLength1`..`3`) avoid per-thread modular exponentiation in CRT.
-- **Rows in batches**: `ExecuteNttSharedRow` gives each butterfly one thread, so a block holds
-  `rowsPerBatch = max(1, floor(B / (L / 2)))` rows of `L` points at once and synchronizes once per batch instead of once
-  per row. Block `b` takes rows `b + kG` (counted from the first block of its column, or in the row space of all the columns), `k = 0 .. ceil((rows - b) / G) - 1`;
-  the last batch of a block may be short.
-  Each row is computed exactly as alone, so the result does not depend on `B` or `G`.
-- **Columns in place**: row `x` of the first forward pass (the last inverse pass) is column `x` of the buffer, element
-  `e` at `x + e * N2` (`NumberTheoreticTransform.ColumnStride`). This places the same values in the same words as
-  transposing, transforming row `x` and transposing back, without the two transposes and their two grid syncs.
-- **Tiles in batches**: the transposes (`GpuBigIntFermatKernels.TransposeTileBatches`) move one `32 x 32` tile with every
-  256 threads, so a block moves `min(3, B / 256)` tiles at once. Three, not four: four tiles take 16.5 KB of static
-  shared memory, and with the 34048 bytes of rows of a `2^25`-point transform a block would need more than the 48 KB it
-  gets without opting in. The transpose is called through a function that is not inlined (`TransposeTiles`): inlined,
-  it takes the mega-kernels past 64 registers per thread.
-- **The limits are measured** (both are constants, so another GPU changes one number):
-  - up to 1024 points one row on one SM is faster than the split with blocks of 512 threads or more, and above 1024 the
-    split is faster at every block size;
-  - up to `2^16` points reading the columns in place is faster than transposing them, and from `2^17` transposing is
-    faster, at every block size of 512 threads or more.
-- **Shared memory**: the launcher passes `(R + R / 32) * 4 + 256` bytes of dynamic shared memory with
-  `R = max(2 * 1024, L)` (`L` is the longest row: `M` up to 1024 points, else `max(N1, N2)`), giving 8704 bytes up to `2^22` points,
-  17152 at `2^23`–`2^24`, and 34048 at `2^25`. Kernels add 13072 bytes of static shared memory (12672 for tiles, 400 for other buffers).
-- **Block size (`CooperativeMegaKernelLauncher.ChooseBlockDim`)**: pure function of `M`, SM count, largest fitting block, and candidates (`1024 / 768 / 512 / 256`); results never depend on block size.
-  - **Candidate rule**: picks the smallest fitting candidate `c` with `M <= 2 * SMs * c` (else the largest fitting block). Below this bound every block finishes in one batch (`<= 2c` points per block); above it the grid caps at one block per SM and larger blocks run fewer batches.
-  - **Grid sizing**: the rule evaluates `M` (not `2M`, as columns run sequentially per block), while grid size accounts for columns via `min(max(2, ceil(2M / B)), SMs)` (at least one block per column).
-  - **Single-block `ModPow`**: calls `ChooseBlockDim` with `SMs = 1` (256 threads up to 512 points, 512 at 1024, and the largest fitting block above—768 on `sm_86` at 78 registers/thread).
-- **Registers**: a block of 1024 threads fits an SM only with at most 64 registers per thread (61 for the inverse square
-  root, and 64 for the reciprocal: exactly the limit, with no margin). The occupancy test (`MegaKernelOccupancyTests`) asks the driver whether each mega-kernel
-  fits with 1024 threads (ModPow with 768) at the least and the most shared memory, since the launcher otherwise
-  takes 768 threads without a word.
+`TransposeTileBatches` moves all `matrixCount` matrices in one pass, using a single-slot `TemporaryBuffer` (`3M` or `2M` words). Host-precomputed `1 / M` moduli (`Ntt.InverseLength1`..`3`) avoid per-thread modular exponentiation in CRT.
+
+#### Rows, columns and tiles
+
+Rows are transformed in batches. `ExecuteNttSharedRow` gives each butterfly one thread, so a block holds `rowsPerBatch = max(1, floor(B / (L / 2)))` rows of `L` points at once. It synchronizes once per batch instead of once per row. Block `b` takes rows `b + kG`, `k = 0 .. ceil((rows - b) / G) - 1`, counted from the first block of its column, or in the row space of all the columns; the last batch of a block may be short.
+
+Each row is computed exactly as it would be alone, so the result does not depend on `B` or `G`.
+
+Columns are read in place. Row `x` of the first forward pass (the last inverse pass) is column `x` of the buffer, with element `e` at `x + e * N2` (`NumberTheoreticTransform.ColumnStride`). This places the same values in the same words as transposing, transforming row `x` and transposing back. It saves the two transposes and their two grid syncs.
+
+Tiles are moved in batches. The transposes (`GpuBigIntFermatKernels.TransposeTileBatches`) move one `32 x 32` tile with every 256 threads, so a block moves `min(3, B / 256)` tiles at once. The limit is three, not four: four tiles take 16.5 KB of static shared memory. With the 34048 bytes of rows of a `2^25`-point transform, a block would then need more than the 48 KB it gets without opting in.
+
+The transpose is called through a function that is not inlined (`TransposeTiles`). Inlined, it takes the mega-kernels past 64 registers per thread.
+
+#### Measured limits
+
+The two shape limits are measured. Both are constants, so another GPU changes one number:
+
+- Up to 1024 points, one row on one SM is faster than the split with blocks of 512 threads or more; above 1024 the split is faster at every block size.
+- Up to `2^16` points, reading the columns in place is faster than transposing them; from `2^17`, transposing is faster, at every block size of 512 threads or more.
+
+#### Shared memory, block size and registers
+
+The launcher passes `(R + R / 32) * 4 + 256` bytes of dynamic shared memory, with `R = max(2 * 1024, L)`. `L` is the longest row: `M` up to 1024 points, else `max(N1, N2)`. This gives 8704 bytes up to `2^22` points, 17152 at `2^23`–`2^24`, and 34048 at `2^25`. Kernels add 13072 bytes of static shared memory (12672 for tiles, 400 for other buffers).
+
+The block size comes from `CooperativeMegaKernelLauncher.ChooseBlockDim`. It is a pure function of `M`, the SM count, the largest fitting block, and the candidates (`1024 / 768 / 512 / 256`); results never depend on block size. The rule picks the smallest fitting candidate `c` with `M <= 2 * SMs * c`, else the largest fitting block. Below this bound every block finishes in one batch (`<= 2c` points per block); above it the grid caps at one block per SM, and larger blocks run fewer batches.
+
+The rule evaluates `M`, not `2M`, because columns run sequentially per block. The grid size accounts for columns via `min(max(2, ceil(2M / B)), SMs)`, which gives at least one block per column. The single-block `ModPow` calls `ChooseBlockDim` with `SMs = 1`: 256 threads up to 512 points, 512 at 1024, and the largest fitting block above (768 on `sm_86` at 78 registers/thread).
+
+A block of 1024 threads fits an SM only with at most 64 registers per thread. The inverse square root uses 61, and the reciprocal 64: exactly the limit, with no margin. The occupancy test (`MegaKernelOccupancyTests`) asks the driver whether each mega-kernel fits with 1024 threads (ModPow with 768) at the least and the most shared memory. This matters because, when 1024 threads do not fit, the launcher takes 768 threads without a word.
 
 ### Standalone NTT Products (`Mul`)
 
@@ -412,7 +421,7 @@ slower than three launches, since the tiles of the three matrices compete for th
 transpose target (`NttProductScratch.TmpBufs`, three buffers of `M` words).
 
 | Product | Transform of `M > 512` points | Launches before | Launches now |
-| :- | :- | -: | -: |
+| :--- | :--- | ---: | ---: |
 | `Mul(a, b)` | unpack, forward `b` (row, 3 transposes, row), forward `a` (row, 3 transposes), fused middle pass with the pointwise product, 3 transposes, inverse row, CRT and carries (2) | 31 | 17 |
 | `Mul(a, a)` | unpack, forward row, 3 transposes, fused middle pass, 3 transposes, inverse row, CRT and carries (2) | 18 | 12 |
 
@@ -433,10 +442,9 @@ flowchart TD
     Pool --> Engine["GSharpKernelProvider"]
 ```
 
-The context routes execution to the specified engine and performs the following roles:
-- **Buffer Pooling**: Pre-allocates working buffers within the workspace memory manager to avoid `cudaMalloc` overhead during computation.
-- **RentTemp Object Pool**: Handles intermediate values (`GpuBigIntExpr`) dynamically without creating garbage. A rented buffer is owned and returns to the pool when it is disposed; buffers freed while a CUDA graph is captured stay with the graph until it is disposed.
-- **Kernel Fusion**: Dispatches fused MegaKernels to minimize global memory bandwidth.
+The context routes execution to the specified engine. It pre-allocates working buffers within the workspace memory manager, to avoid `cudaMalloc` overhead during computation. It also dispatches fused MegaKernels to minimize global memory bandwidth.
+
+Intermediate values (`GpuBigIntExpr`) come from the `RentTemp` object pool, so they create no garbage. A rented buffer is owned and returns to the pool when it is disposed. Buffers freed while a CUDA graph is captured stay with the graph until it is disposed.
 
 ### GPU Debugging Best Practices (CPU-First / TDD Workflow)
 
@@ -451,16 +459,17 @@ flowchart LR
     D -- No --> F["Success"]
 ```
 
-1. **CPU Reference Implementation**: Implement the mathematical logic entirely in standard C# within a temporary CPU-side scratch project.
-2. **NVCC Logs Verification**: If a GPU test fails or hangs unexpectedly, check the background `ask-xxx.log` (NVCC compilation logs) to ensure the transpiler hasn't silently dropped a method.
-3. **Migrate to Device Code**: Once the CPU code is mathematically sound and unit-tested, introduce `[GpuDeviceFunction]` / `[GpuKernel]` attributes and deploy it to the GPU.
+1. Implement the mathematical logic entirely in standard C# within a temporary CPU-side scratch project, as a CPU reference.
+2. Once the CPU code is mathematically sound and unit-tested, add the `[GpuDeviceFunction]` / `[GpuKernel]` attributes and deploy it to the GPU.
+3. If a GPU test fails or hangs unexpectedly, check the background `ask-xxx.log` (NVCC compilation logs) to make sure the transpiler has not silently dropped a method.
 
 ### Zero-Allocation BigInt Building (`GpuBigUIntBuilder` and `LimbBuffer`)
 
 To construct large constant values or intermediate configurations natively inside GPU kernels (e.g., setting up initial states) without allocating memory on the managed heap, G# provides the `GpuBigUIntBuilder` and `LimbBuffer` structures.
 
-* **`LimbBuffer`**: A memory-safe, generic abstraction leveraging the C# 12 `[System.Runtime.CompilerServices.InlineArray]` feature to allocate fixed-size limb arrays (e.g., 8, 16, or 32 words) directly on the local execution stack (registers/local memory).
-* **`GpuBigUIntBuilder`**: A mutating builder struct that wraps a `LimbBuffer`. It provides host-like API methods (such as `Add`, `ShiftLeft`, `SetBit`) to safely construct and manipulate small-to-medium arbitrary precision integers directly on the device before writing the final result to global memory.
+`LimbBuffer` is a memory-safe, generic abstraction over the C# 12 `[System.Runtime.CompilerServices.InlineArray]` feature. It allocates fixed-size limb arrays (e.g., 8, 16, or 32 words) directly on the local execution stack (registers/local memory).
+
+`GpuBigUIntBuilder` is a mutating builder struct that wraps a `LimbBuffer`. It provides host-like API methods (such as `Add`, `ShiftLeft`, `SetBit`) to construct and manipulate small-to-medium arbitrary precision integers directly on the device. The final result is then written to global memory.
 
 ```csharp
 // Execution Context: G# Kernel (GPU)
