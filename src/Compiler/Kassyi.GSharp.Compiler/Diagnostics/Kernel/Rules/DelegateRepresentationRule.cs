@@ -93,6 +93,12 @@ internal sealed class DelegateRepresentationRule :
             return;
         }
 
+        // A field or property that holds a delegate is an escape out of the kernel (GSH0065), not a reassigned local
+        if (model.GetSymbol(node.Left.UnwrapParentheses()) is IFieldSymbol or IPropertySymbol)
+        {
+            return;
+        }
+
         if (HoldsOnlyStaticMethods(node.Left, model) && IsStaticMethodGroup(node.Right, model))
         {
             return;
