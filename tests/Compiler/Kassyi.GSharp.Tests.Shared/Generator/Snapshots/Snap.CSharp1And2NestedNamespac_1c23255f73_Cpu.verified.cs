@@ -197,7 +197,7 @@ global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.OuterNs.InnerNs2
 {
 X = 5
 };
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2NestedNamespaceKernels.cs(47,13)");
 return a1.X + a2.X;
 }
 

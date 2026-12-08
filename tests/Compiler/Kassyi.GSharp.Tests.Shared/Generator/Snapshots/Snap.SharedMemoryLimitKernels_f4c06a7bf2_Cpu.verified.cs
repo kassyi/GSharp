@@ -144,7 +144,7 @@ if (tid < count)
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion) = tid + 1;
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SharedMemoryLimitKernels.cs(93,9)");
 return tid < count ? global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion + 1) : 0;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion = new global::Kassyi.GSharp.Core.ManagedRaceSite[]

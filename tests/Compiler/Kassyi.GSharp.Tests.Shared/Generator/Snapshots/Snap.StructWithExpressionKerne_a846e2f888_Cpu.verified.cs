@@ -240,7 +240,7 @@ var q = p with
 {
 Y = tid + 1
 };
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("StructWithExpressionKernels.cs(270,9)");
 return (q with
 {
 Z = 5

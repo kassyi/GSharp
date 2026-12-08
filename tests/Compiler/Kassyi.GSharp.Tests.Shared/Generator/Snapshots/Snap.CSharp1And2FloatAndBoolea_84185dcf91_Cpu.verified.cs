@@ -361,7 +361,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BoolCompoundKernels__BoolCompoundAfterBarrier(int t, int[] a)
 {
 bool b = t > 3;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2FloatAndBooleanKernels.cs(189,13)");
 b &= (t & 1) == 0;
 b |= t > 20;
 b ^= true;
@@ -1111,7 +1111,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 public static double __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__FloatArithDoubleKernels__FloatArithDoubleAfterBarrier(int t, int[] a)
 {
 double x = (t - 16) * 0.5;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2FloatAndBooleanKernels.cs(41,13)");
 double r = x * x - x;
 r += x % 0.75;
 r += 1.0 / (t - 16);
@@ -1864,7 +1864,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__LogicalShortCircuitKernels__LogicalShortCircuitAfterBarrier(int t, int[] a)
 {
 int c = 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2FloatAndBooleanKernels.cs(139,13)");
 bool b = (t > 5 && ++c > 0) || (++c > 100);
 bool b2 = (t & 1) == 0 | (++c > 0);
 bool b3 = (t > 8) & (c++ > 5);
@@ -2610,7 +2610,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__PrecShiftBitwiseKernels__PrecShiftBitwiseAfterBarrier(int t, int[] a)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2FloatAndBooleanKernels.cs(229,13)");
 int r = 1 + 2 * 3 - 4 / 2 % 3 << 1 & 7 | 8 ^ t;
 return r;
 }
@@ -3349,7 +3349,7 @@ public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFea
 {
 double x = t == 5 ? double.NaN : (t == 6 ? double.PositiveInfinity : t - 16.5);
 float f = t == 7 ? float.NaN : (t == 8 ? float.NegativeInfinity : (t - 16) * 0.5f);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2FloatAndBooleanKernels.cs(90,13)");
 int r = (x < 0 ? 1 : 0) | (x == x ? 2 : 0) | (x != x ? 4 : 0) | (!(x >= 0) ? 8 : 0) | (x <= 100 ? 16 : 0);
 r |= (f < 0 ? 32 : 0) | (f == f ? 64 : 0) | (f != f ? 128 : 0) | (!(f > 0) ? 256 : 0) | (x > f ? 512 : 0) | (x > double.MaxValue ? 1024 : 0) | (f < float.MinValue ? 2048 : 0);
 return r;

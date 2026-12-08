@@ -25,6 +25,10 @@ internal sealed class ManagedStackThread(bool useKernelSignalAndWait = false)
 
     internal bool AtGridSync { get; set; }
 
+    // The place of the barrier that the thread waits at (read only while AtBlockBarrier or AtGridSync is set; written
+    // before either is, so that the scheduler names it when the block cannot go on)
+    internal string WaitPlace { get; set; } = string.Empty;
+
     // Waits at a warp collective until the scheduler finds the lanes of its mask met there (WarpCanRun)
     internal bool AtWarp { get; set; }
 

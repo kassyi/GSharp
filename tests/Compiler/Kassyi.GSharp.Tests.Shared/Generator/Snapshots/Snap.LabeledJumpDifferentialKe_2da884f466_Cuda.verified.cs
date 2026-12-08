@@ -155,7 +155,7 @@ private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__S
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__LabeledJumpDifferentialKernels__SuspendingStep(int[] r, int tid, int step)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("LabeledJumpDifferentialKernels.cs(701,9)");
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref r[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__LabeledJumpDifferentialKernels__SuspendingStep) += step;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__LabeledJumpDifferentialKernels__SuspendingStep = new global::Kassyi.GSharp.Core.ManagedRaceSite[]

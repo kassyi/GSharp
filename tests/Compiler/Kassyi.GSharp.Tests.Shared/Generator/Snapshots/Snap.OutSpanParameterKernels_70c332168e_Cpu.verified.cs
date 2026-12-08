@@ -229,7 +229,7 @@ private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__S
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterBarrier(int[] buffer, global::System.Span<int> s)
 {
 s = s.Slice(1);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("OutSpanParameterKernels.cs(34,9)");
 global::Kassyi.GSharp.Tests.Shared.Syntax.OutSpanParameterKernels.Fill(buffer, out s);
 return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s[0], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__OutSpanParameterKernels__ReassignedAfterBarrier);
 }

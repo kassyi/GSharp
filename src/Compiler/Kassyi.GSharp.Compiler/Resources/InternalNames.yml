@@ -98,9 +98,9 @@ StackModel:
     # (__gsharp_stackaccessor_<path>_<n>). A prefix of its own, so that the stubs of a function's stack form and of its
     # managed version never share a name.
     AccessorPrefix: __gsharp_stackaccessor_
-    # The block barrier of a stack form: the GPU thread waits in it until the scheduler runs it again.
+    # The block barrier of a stack form: the GPU thread waits in it until the scheduler runs it again. It takes the place of the barrier in the source.
     BlockBarrier: { Value: __gsharp_stack_block_barrier, Managed: ManagedGpuContext.Stack.cs }
-    # The grid barrier of a stack form: the GPU thread waits in it until every block reaches the end of the phase.
+    # The grid barrier of a stack form: the GPU thread waits in it until every block reaches the end of the phase. It takes the place of the grid sync in the source.
     GridBarrier: { Value: __gsharp_stack_grid_barrier, Managed: ManagedGpuContext.Stack.cs }
 
 RaceAccess:

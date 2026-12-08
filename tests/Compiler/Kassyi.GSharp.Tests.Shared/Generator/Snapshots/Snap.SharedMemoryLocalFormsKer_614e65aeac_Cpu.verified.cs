@@ -167,7 +167,7 @@ public static global::Kassyi.GSharp.Core.SharedMemory<int> __gsharp_stackmodel_K
 {
 var memory = new global::Kassyi.GSharp.Core.SharedMemory<int>(8, 0x805cb449d9c113c8UL);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref memory[index], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier) = 100 + index;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SharedMemoryLocalFormsKernels.cs(38,9)");
 return memory;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]

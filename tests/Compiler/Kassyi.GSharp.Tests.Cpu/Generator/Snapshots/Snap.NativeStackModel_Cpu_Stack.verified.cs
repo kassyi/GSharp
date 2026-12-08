@@ -991,7 +991,7 @@ public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Cpu__Core__NativeSt
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref scratch[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Cpu__Core__NativeStackKernels__ExchangeWithNeighbour) = value;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("NativeStackKernels.cu.cs(38,9)");
 return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in scratch[(tid + 1) % global::Kassyi.GSharp.Core.BlockDimension.X], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Cpu__Core__NativeStackKernels__ExchangeWithNeighbour + 1);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Cpu__Core__NativeStackKernels__ExchangeWithNeighbour = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
@@ -1005,9 +1005,9 @@ private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Cpu__Core__NativeStackKernels__OuterExchangeAndBias(int[] scratch, int value, int bias)
 {
 int neighbour = global::Kassyi.GSharp.Tests.Cpu.Core.NativeStackKernels.__gsharp_stackmodel_Kassyi__GSharp__Tests__Cpu__Core__NativeStackKernels__ExchangeWithNeighbour(scratch, value);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("NativeStackKernels.cu.cs(46,9)");
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref scratch[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Cpu__Core__NativeStackKernels__OuterExchangeAndBias) = neighbour + bias;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("NativeStackKernels.cu.cs(48,9)");
 return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in scratch[(global::Kassyi.GSharp.Core.ThreadIndex.X + 2) % global::Kassyi.GSharp.Core.BlockDimension.X], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Cpu__Core__NativeStackKernels__OuterExchangeAndBias + 1);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Cpu__Core__NativeStackKernels__OuterExchangeAndBias = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
@@ -1028,7 +1028,7 @@ public static void __gsharp_stackmodel_Kassyi__GSharp__Tests__Cpu__Core__NativeS
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref log[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Cpu__Core__NativeStackKernels__SuspendingWithUsingAfterBarrier) = 1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("NativeStackKernels.cu.cs(63,9)");
 if (tid == 1)
 {
 using (var recorder = new global::Kassyi.GSharp.Tests.Cpu.Core.NativeStackRecorder

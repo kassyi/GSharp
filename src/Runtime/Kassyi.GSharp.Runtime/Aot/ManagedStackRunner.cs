@@ -627,16 +627,31 @@ public static class ManagedStackRunner
                 throw ManagedGpuContext.WarpStall(threadsPerBlock);
             }
 
-            var anyActive = launch.AnyActive;
-            if (!anyActive)
+            return launch.AnyActive || ReleaseBlockBarrier(workerOffset);
+        }
+
+        // Called by the scheduler only, when no thread of the block can run. Releases the threads that wait at the block
+        // barrier and returns true, or returns false when none waits there (the block's part of the phase ends).
+        // [WHY] A block barrier that some threads of the block wait at while others wait at a grid sync is undefined on
+        // the GPU (every thread of a block must wait at the same barrier; the grid barrier waits at __syncthreads
+        // inside, which the user's barrier would pair with), so it is an error, as the semantics charter requires
+        // (#2421). The threads named are the lowest of each kind in the block, so that the report does not depend on the
+        // order in which the threads stopped
+        private bool ReleaseBlockBarrier(int workerOffset)
+        {
+            ManagedStackThread? atBarrier = null;
+            ManagedStackThread? atGridSync = null;
+            for (var t = 0; t < threadsPerBlock; t++)
             {
-                for (var t = 0; t < threadsPerBlock; t++)
+                var w = workers[workerOffset + t];
+                if (w.AtBlockBarrier)
                 {
-                    if (workers[workerOffset + t].AtBlockBarrier)
-                    {
-                        workers[workerOffset + t].AtBlockBarrier = false;
-                        anyActive = true;
-                    }
+                    atBarrier ??= w;
+                    w.AtBlockBarrier = false;
+                }
+                else if (w.AtGridSync)
+                {
+                    atGridSync ??= w;
                 }
 
                 // The threads that waited at the barrier are released: what follows is ordered after what came before
@@ -646,7 +661,15 @@ public static class ManagedStackRunner
                 }
             }
 
-            return anyActive;
+            if (atBarrier is not null && atGridSync is not null)
+            {
+                var c = atBarrier.Context;
+                throw ManagedGpuContext.BlockBarrierWhileGridSync(launch.KernelName, c.BlockIdxX, c.BlockIdxY,
+                    c.BlockIdxZ, (uint)c.BlockDimX, (uint)c.BlockDimY, atBarrier.ThreadIndexInBlock,
+                    atBarrier.WaitPlace, atGridSync.ThreadIndexInBlock, atGridSync.WaitPlace);
+            }
+
+            return atBarrier is not null;
         }
 
         // The warp rendezvous reads the block dimensions of the calling thread (WarpCanRun, WarpStall): the scheduler

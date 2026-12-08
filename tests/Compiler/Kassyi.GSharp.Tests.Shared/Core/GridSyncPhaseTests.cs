@@ -131,6 +131,71 @@ public partial class GridSyncPhaseTests : TranspilerTestBase
         }
     }
 
+    // Each block is uniform (block 0 waits at a block barrier before the grid sync, the others do not): valid on the GPU,
+    // so every path completes
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void BlockBarrierInOneBlockOnly_BeforeGridSync_EveryThreadWrites(bool forceManaged)
+    {
+        var a = new int[8];
+
+        Run(forceManaged, () => BarrierSplitKernels.LaunchBarrierInOneBlockKernel(a, gridDimX: 2, blockDimX: 4));
+
+        Assert.All(a, static value => Assert.Equal(1, value));
+    }
+
+    // A thread that has finished is not counted at the block barrier of the second phase, though it waited at the grid sync
+    // of the first
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void BlockBarrierAfterGridSync_WithAFinishedLane_WritesTheValuesOfTheOtherLanes(bool forceManaged)
+    {
+        var a = new int[8];
+
+        // A stale grid-sync mark of the finished lane would make the scheduler wait for it forever: the managed launch
+        // runs on its own thread and the test fails when it does not end
+        void Launch() => Run(forceManaged, () => BarrierSplitKernels.LaunchBarrierAfterGridSyncWithFinishedLaneKernel(a, gridDimX: 2, blockDimX: 4));
+        if (forceManaged)
+        {
+            RunWithin(TimeSpan.FromSeconds(60), Launch);
+        }
+        else
+        {
+            Launch();
+        }
+
+        Assert.Equal([20, 20, 20, 10, 20, 20, 20, 10], a);
+    }
+
+    private static void RunWithin(TimeSpan limit, Action action)
+    {
+        Exception? error = null;
+        var thread = new System.Threading.Thread(() =>
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception ex)
+            {
+                error = ex;
+            }
+        })
+        {
+            IsBackground = true
+        };
+        thread.Start();
+        Assert.True(thread.Join(limit), "The launch did not end within the limit");
+        if (error is not null)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error).Throw();
+        }
+    }
+
     // The managed path exists only on the CPU dialects
     private void Run(bool forceManaged, Action launch)
     {
