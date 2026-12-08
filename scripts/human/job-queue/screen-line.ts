@@ -22,11 +22,12 @@ const StyleCodes: Record<Exclude<Style, "">, string> = {
 const SelectedBackground = "48;5;237";
 
 /**
- * The emoji and symbols below U+2E80 that East Asian Width gives W (Unicode 16 EastAsianWidth.txt), as [first, last]. A terminal
- * draws them in two cells; counted as one, a line holding one (a chat question with ✅) wraps and pushes the header off
- * the top of the screen.
+ * The characters that Unicode 16 East Asian Width (EastAsianWidth.txt) gives W or F, as sorted [first, last] ranges,
+ * with planes 2 and 3 taken whole as the standard defaults them to W. A terminal draws them in two cells; counted as
+ * one, a line holding one (a chat question with ✅) wraps and pushes the header off the top of the screen.
  */
-const WideSymbols: readonly (readonly [number, number])[] = [
+const WideRanges: readonly (readonly [number, number])[] = [
+  [0x1100, 0x115f],
   [0x231a, 0x231b],
   [0x2329, 0x232a],
   [0x23e9, 0x23ec],
@@ -63,30 +64,112 @@ const WideSymbols: readonly (readonly [number, number])[] = [
   [0x2b1b, 0x2b1c],
   [0x2b50, 0x2b50],
   [0x2b55, 0x2b55],
+  [0x2e80, 0x2e99],
+  [0x2e9b, 0x2ef3],
+  [0x2f00, 0x2fd5],
+  [0x2ff0, 0x303e],
+  [0x3041, 0x3096],
+  [0x3099, 0x30ff],
+  [0x3105, 0x312f],
+  [0x3131, 0x318e],
+  [0x3190, 0x31e5],
+  [0x31ef, 0x321e],
+  [0x3220, 0x3247],
+  [0x3250, 0xa48c],
+  [0xa490, 0xa4c6],
+  [0xa960, 0xa97c],
+  [0xac00, 0xd7a3],
+  [0xf900, 0xfaff],
+  [0xfe10, 0xfe19],
+  [0xfe30, 0xfe52],
+  [0xfe54, 0xfe66],
+  [0xfe68, 0xfe6b],
+  [0xff01, 0xff60],
+  [0xffe0, 0xffe6],
+  [0x16fe0, 0x16fe4],
+  [0x16ff0, 0x16ff1],
+  [0x17000, 0x187f7],
+  [0x18800, 0x18cd5],
+  [0x18cff, 0x18d08],
+  [0x1aff0, 0x1aff3],
+  [0x1aff5, 0x1affb],
+  [0x1affd, 0x1affe],
+  [0x1b000, 0x1b122],
+  [0x1b132, 0x1b132],
+  [0x1b150, 0x1b152],
+  [0x1b155, 0x1b155],
+  [0x1b164, 0x1b167],
+  [0x1b170, 0x1b2fb],
+  [0x1d300, 0x1d356],
+  [0x1d360, 0x1d376],
+  [0x1f004, 0x1f004],
+  [0x1f0cf, 0x1f0cf],
+  [0x1f18e, 0x1f18e],
+  [0x1f191, 0x1f19a],
+  [0x1f200, 0x1f202],
+  [0x1f210, 0x1f23b],
+  [0x1f240, 0x1f248],
+  [0x1f250, 0x1f251],
+  [0x1f260, 0x1f265],
+  [0x1f300, 0x1f320],
+  [0x1f32d, 0x1f335],
+  [0x1f337, 0x1f37c],
+  [0x1f37e, 0x1f393],
+  [0x1f3a0, 0x1f3ca],
+  [0x1f3cf, 0x1f3d3],
+  [0x1f3e0, 0x1f3f0],
+  [0x1f3f4, 0x1f3f4],
+  [0x1f3f8, 0x1f43e],
+  [0x1f440, 0x1f440],
+  [0x1f442, 0x1f4fc],
+  [0x1f4ff, 0x1f53d],
+  [0x1f54b, 0x1f54e],
+  [0x1f550, 0x1f567],
+  [0x1f57a, 0x1f57a],
+  [0x1f595, 0x1f596],
+  [0x1f5a4, 0x1f5a4],
+  [0x1f5fb, 0x1f64f],
+  [0x1f680, 0x1f6c5],
+  [0x1f6cc, 0x1f6cc],
+  [0x1f6d0, 0x1f6d2],
+  [0x1f6d5, 0x1f6d7],
+  [0x1f6dc, 0x1f6df],
+  [0x1f6eb, 0x1f6ec],
+  [0x1f6f4, 0x1f6fc],
+  [0x1f7e0, 0x1f7eb],
+  [0x1f7f0, 0x1f7f0],
+  [0x1f90c, 0x1f93a],
+  [0x1f93c, 0x1f945],
+  [0x1f947, 0x1f9ff],
+  [0x1fa70, 0x1fa7c],
+  [0x1fa80, 0x1fa89],
+  [0x1fa8f, 0x1fac6],
+  [0x1face, 0x1fadc],
+  [0x1fadf, 0x1fae9],
+  [0x1faf0, 0x1faf8],
+  [0x20000, 0x2fffd],
+  [0x30000, 0x3fffd],
 ];
 
-/**
- * East Asian wide and fullwidth characters take two cells in a terminal. Above the Basic Multilingual Plane the emoji
- * blocks and the CJK extensions count as wide as a whole: a narrow symbol among them counted as two only leaves a cell
- * blank at the end of the line, while a wide one counted as one wraps it.
- */
+/** Two cells for an East Asian wide or fullwidth character, emoji included; one for any other. */
 function charWidth(code: number): number {
-  const wide =
-    (code >= 0x1100 && code <= 0x115f) ||
-    WideSymbols.some(([first, last]) => code >= first && code <= last) ||
-    (code >= 0x2e80 && code <= 0xa4cf) ||
-    (code >= 0xa960 && code <= 0xa97c) ||
-    (code >= 0xac00 && code <= 0xd7a3) ||
-    (code >= 0xf900 && code <= 0xfaff) ||
-    (code >= 0xfe10 && code <= 0xfe19) ||
-    (code >= 0xfe30 && code <= 0xfe6b) ||
-    (code >= 0xff00 && code <= 0xff60) ||
-    (code >= 0xffe0 && code <= 0xffe6) ||
-    (code >= 0x16fe0 && code <= 0x1b2ff) ||
-    (code >= 0x1d300 && code <= 0x1d376) ||
-    (code >= 0x1f000 && code <= 0x1faff) ||
-    (code >= 0x20000 && code <= 0x3fffd);
-  return wide ? 2 : 1;
+  if (code < 0x1100) {
+    return 1;
+  }
+  let low = 0;
+  let high = WideRanges.length - 1;
+  while (low <= high) {
+    const middle = (low + high) >> 1;
+    const [first, last] = WideRanges[middle] as readonly [number, number];
+    if (code < first) {
+      high = middle - 1;
+    } else if (code > last) {
+      low = middle + 1;
+    } else {
+      return 2;
+    }
+  }
+  return 1;
 }
 
 export function displayWidth(text: string): number {
