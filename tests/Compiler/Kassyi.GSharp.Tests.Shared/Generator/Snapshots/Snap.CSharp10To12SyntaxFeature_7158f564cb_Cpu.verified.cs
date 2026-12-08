@@ -101,7 +101,7 @@ return __gsharp_add_i32(__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_1_f(__gsha
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp10To12SyntaxFeatureKernels__MethodGroupNaturalType(int __gsharp_id_0_t){
 auto __gsharp_id_1_f = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp10To12SyntaxFeatureKernels__Twice;
-System_Func<int, int> __gsharp_id_2_g = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp10To12SyntaxFeatureKernels__Twice;
+std::function<int(int)> __gsharp_id_2_g = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp10To12SyntaxFeatureKernels__Twice;
 return ([&]() {
 auto __gsharp_seq_0 = __gsharp_mul_i32(__gsharp_id_1_f(__gsharp_sub_i32(__gsharp_id_0_t,16)),1000);
 auto __gsharp_seq_1 = __gsharp_id_2_g(__gsharp_id_0_t);
@@ -130,7 +130,7 @@ auto __gsharp_id_1_f = [&](int __gsharp_id_2_x) {
 return __gsharp_id_2_x*3000000000ll;
 }
 ;
-System_Func<int, long long> __gsharp_id_3_g = [&](int __gsharp_id_4_x) {
+std::function<long long(int)> __gsharp_id_3_g = [&](int __gsharp_id_4_x) {
 return __gsharp_add_i32(__gsharp_id_4_x,1);
 }
 ;
@@ -605,9 +605,9 @@ bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_o;
 int __gsharp_id_1_t;
-System_Func<int, int> __gsharp_id_2_f;
-System_Func<int, int, int> __gsharp_id_4_g;
-System_Func<int> __gsharp_id_7_h;
+std::function<int(int)> __gsharp_id_2_f;
+std::function<int(int, int)> __gsharp_id_4_g;
+std::function<int()> __gsharp_id_7_h;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp10To12SyntaxFeatureKernels__LambdaNaturalTypeKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp10To12SyntaxFeatureKernels__LambdaNaturalTypeKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
@@ -946,7 +946,7 @@ __gsharp_switch_1_state_0:
 int __gsharp_id_1_t = (int)threadIdx.x;
 __gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 669750511u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp10To12SyntaxFeatureKernels__MethodGroupNaturalType(__gsharp_id_1_t);
 auto __gsharp_id_2_f = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp10To12SyntaxFeatureKernels__Twice;
-System_Func<int, int> __gsharp_id_3_g = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp10To12SyntaxFeatureKernels__Twice;
+std::function<int(int)> __gsharp_id_3_g = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp10To12SyntaxFeatureKernels__Twice;
 ([&]() {
 auto __gsharp_seq_0 = __gsharp_id_0_o;
 auto __gsharp_seq_1 = __gsharp_add_i32(__gsharp_id_1_t,32);
@@ -1549,7 +1549,7 @@ auto __gsharp_id_2_f = [&](int __gsharp_id_3_x) {
 return __gsharp_id_3_x*3000000000ll;
 }
 ;
-System_Func<int, long long> __gsharp_id_4_g = [&](int __gsharp_id_5_x) {
+std::function<long long(int)> __gsharp_id_4_g = [&](int __gsharp_id_5_x) {
 return __gsharp_add_i32(__gsharp_id_5_x,1);
 }
 ;

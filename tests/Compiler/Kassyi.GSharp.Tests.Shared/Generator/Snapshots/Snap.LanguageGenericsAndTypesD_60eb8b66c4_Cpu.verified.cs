@@ -2852,7 +2852,7 @@ if(__gsharp_id_3_tid>=__gsharp_array_ref(__gsharp_id_0_xs, 806322987u).length)
 {
 __gsharp_state = -1;return;
 }
-System_Func<int, int, int> __gsharp_id_4_staticFn = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__CombineStaticForDelegate;
+std::function<int(int, int)> __gsharp_id_4_staticFn = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__LanguageGenericsAndTypesDifferentialKernels__CombineStaticForDelegate;
 ([&]() {
 auto __gsharp_seq_0 = __gsharp_id_2_r;
 auto __gsharp_seq_1 = __gsharp_id_3_tid;
@@ -3160,7 +3160,7 @@ if(__gsharp_id_3_tid>=__gsharp_array_ref(__gsharp_id_0_xs, 252158395u).length)
 __gsharp_state = -1;return;
 }
 GSharpArray<int> __gsharp_id_4_receiverArr = __gsharp_id_0_xs;
-System_Func<int, int> __gsharp_id_5_boundExtFn = [__gsharp_id_0_arr = (__gsharp_id_4_receiverArr)](int __gsharp_id_1_index) { return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__AddOffsetFromArray(__gsharp_id_0_arr, __gsharp_id_1_index); };
+std::function<int(int)> __gsharp_id_5_boundExtFn = [__gsharp_id_0_arr = (__gsharp_id_4_receiverArr)](int __gsharp_id_1_index) { return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__DiffGenBoxExtensions__AddOffsetFromArray(__gsharp_id_0_arr, __gsharp_id_1_index); };
 __gsharp_id_4_receiverArr=__gsharp_id_1_ys;
 ([&]() {
 auto __gsharp_seq_0 = __gsharp_id_2_r;

@@ -64,7 +64,7 @@ return __gsharp_mul_i32(__gsharp_id_0_x,__gsharp_id_0_x);
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompare(int __gsharp_id_0_t, GSharpArray<int> __gsharp_id_1_a){
 std::function<int(int)> __gsharp_id_2_f = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__Sq;
 int __gsharp_id_3_r = ([&]() {
-auto __gsharp_seq_0 = __gsharp_add_i32((__gsharp_id_2_f!=nullptr?1:0),(__gsharp_id_2_f==nullptr?10:0));
+auto __gsharp_seq_0 = __gsharp_add_i32(((!__gsharp_delegate_is_null(__gsharp_id_2_f))?1:0),((__gsharp_delegate_is_null(__gsharp_id_2_f))?10:0));
 auto __gsharp_seq_1 = __gsharp_id_2_f(__gsharp_id_0_t);
 return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
 }());
@@ -76,7 +76,7 @@ return __gsharp_mul_i32(__gsharp_id_0_x,__gsharp_id_0_x);
 }
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFunc(int __gsharp_id_0_t, GSharpArray<int> __gsharp_id_1_a){
-System_Func<int, int> __gsharp_id_2_f = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__Sq;
+std::function<int(int)> __gsharp_id_2_f = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__Sq;
 int __gsharp_id_3_r = __gsharp_id_2_f(__gsharp_sub_i32(__gsharp_id_0_t,16));
 return __gsharp_id_3_r;
 }
@@ -85,7 +85,7 @@ struct __gsharp_frame_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1An
 int __gsharp_state = 0;
 int __gsharp_id_0_t;
 GSharpArray<int> __gsharp_id_1_a;
-System_Func<int, int> __gsharp_id_2_f;
+std::function<int(int)> __gsharp_id_2_f;
 };
 template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncAfterBarrier(int __gsharp_in___gsharp_id_0_t, GSharpArray<int> __gsharp_in___gsharp_id_1_a, __gsharp_frame_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncAfterBarrier* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
@@ -140,11 +140,11 @@ return __gsharp_id_4_r;
 }
 
 inline long long __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFunc(int __gsharp_id_0_t, GSharpArray<int> __gsharp_id_1_a){
-System_Func<int, long long> __gsharp_id_2_f = [&](int __gsharp_id_3_x) {
+std::function<long long(int)> __gsharp_id_2_f = [&](int __gsharp_id_3_x) {
 return (long long)__gsharp_id_3_x*3;
 }
 ;
-System_Action<int> __gsharp_id_4_g = [&](int __gsharp_id_5_x) {
+std::function<void(int)> __gsharp_id_4_g = [&](int __gsharp_id_5_x) {
 }
 ;
 __gsharp_id_4_g(__gsharp_id_0_t);
@@ -156,8 +156,8 @@ struct __gsharp_frame_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1An
 int __gsharp_state = 0;
 int __gsharp_id_0_t;
 GSharpArray<int> __gsharp_id_1_a;
-System_Func<int, long long> __gsharp_id_2_f;
-System_Action<int> __gsharp_id_4_g;
+std::function<long long(int)> __gsharp_id_2_f;
+std::function<void(int)> __gsharp_id_4_g;
 };
 template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncAfterBarrier(int __gsharp_in___gsharp_id_0_t, GSharpArray<int> __gsharp_in___gsharp_id_1_a, __gsharp_frame_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncAfterBarrier* __gsharp_ctx, TRoot* __gsharp_root, long long* __gsharp_result){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
@@ -200,7 +200,7 @@ return false;
 }
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasic(int __gsharp_id_0_t, GSharpArray<int> __gsharp_id_1_a){
-System_Func<int, int> __gsharp_id_2_f = [&](int __gsharp_id_3_x) {
+std::function<int(int)> __gsharp_id_2_f = [&](int __gsharp_id_3_x) {
 return __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_3_x,2),1);
 }
 ;
@@ -212,7 +212,7 @@ struct __gsharp_frame_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1An
 int __gsharp_state = 0;
 int __gsharp_id_0_t;
 GSharpArray<int> __gsharp_id_1_a;
-System_Func<int, int> __gsharp_id_2_f;
+std::function<int(int)> __gsharp_id_2_f;
 };
 template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicAfterBarrier(int __gsharp_in___gsharp_id_0_t, GSharpArray<int> __gsharp_in___gsharp_id_1_a, __gsharp_frame_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicAfterBarrier* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
@@ -252,7 +252,7 @@ return false;
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCapture(int __gsharp_id_0_t, GSharpArray<int> __gsharp_id_1_a){
 int __gsharp_id_2_k = 1;
-System_Func<int> __gsharp_id_3_f = [&]() {
+std::function<int()> __gsharp_id_3_f = [&]() {
 return __gsharp_add_i32(__gsharp_id_2_k,__gsharp_id_0_t);
 }
 ;
@@ -268,7 +268,7 @@ int __gsharp_state = 0;
 int __gsharp_id_0_t;
 GSharpArray<int> __gsharp_id_1_a;
 int __gsharp_id_2_k;
-System_Func<int> __gsharp_id_3_f;
+std::function<int()> __gsharp_id_3_f;
 };
 template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureAfterBarrier(int __gsharp_in___gsharp_id_0_t, GSharpArray<int> __gsharp_in___gsharp_id_1_a, __gsharp_frame_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureAfterBarrier* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
@@ -498,7 +498,7 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 int __gsharp_id_2_t = (int)threadIdx.x;
-System_Func<int, int> __gsharp_id_3_f = [&](int __gsharp_id_4_x) {
+std::function<int(int)> __gsharp_id_3_f = [&](int __gsharp_id_4_x) {
 return __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_4_x,2),1);
 }
 ;
@@ -1232,7 +1232,7 @@ __gsharp_switch_1_state_0:
 {
 int __gsharp_id_2_t = (int)threadIdx.x;
 int __gsharp_id_3_k = 1;
-System_Func<int> __gsharp_id_4_f = [&]() {
+std::function<int()> __gsharp_id_4_f = [&]() {
 return __gsharp_add_i32(__gsharp_id_3_k,__gsharp_id_2_t);
 }
 ;
@@ -2719,7 +2719,7 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 int __gsharp_id_2_t = (int)threadIdx.x;
-System_Func<int, int> __gsharp_id_3_f = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__Sq;
+std::function<int(int)> __gsharp_id_3_f = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__Sq;
 int __gsharp_id_4_r = __gsharp_id_3_f(__gsharp_sub_i32(__gsharp_id_2_t,16));
 __gsharp_array_at(__gsharp_id_0_o, __gsharp_id_2_t, 2020899796u)=__gsharp_id_4_r;
 __gsharp_state=-1;
@@ -3981,7 +3981,7 @@ __gsharp_switch_1_state_0:
 int __gsharp_id_2_t = (int)threadIdx.x;
 std::function<int(int)> __gsharp_id_3_f = __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__Sq;
 int __gsharp_id_4_r = ([&]() {
-auto __gsharp_seq_0 = __gsharp_add_i32((__gsharp_id_3_f!=nullptr?1:0),(__gsharp_id_3_f==nullptr?10:0));
+auto __gsharp_seq_0 = __gsharp_add_i32(((!__gsharp_delegate_is_null(__gsharp_id_3_f))?1:0),((__gsharp_delegate_is_null(__gsharp_id_3_f))?10:0));
 auto __gsharp_seq_1 = __gsharp_id_3_f(__gsharp_id_2_t);
 return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
 }());
@@ -4676,11 +4676,11 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 int __gsharp_id_2_t = (int)threadIdx.x;
-System_Func<int, long long> __gsharp_id_3_f = [&](int __gsharp_id_4_x) {
+std::function<long long(int)> __gsharp_id_3_f = [&](int __gsharp_id_4_x) {
 return (long long)__gsharp_id_4_x*3;
 }
 ;
-System_Action<int> __gsharp_id_5_g = [&](int __gsharp_id_6_x) {
+std::function<void(int)> __gsharp_id_5_g = [&](int __gsharp_id_6_x) {
 }
 ;
 __gsharp_id_5_g(__gsharp_id_2_t);

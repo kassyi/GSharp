@@ -2387,7 +2387,7 @@ GSharpArray<int> __gsharp_id_0_o;
 int __gsharp_id_1_t;
 unsigned char __gsharp_id_2_b;
 short __gsharp_id_3_sh;
-System_Func<int, int> __gsharp_id_4_f;
+std::function<int(int)> __gsharp_id_4_f;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp7MemberKernels__OverloadCandidatesKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp7MemberKernels__OverloadCandidatesKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state

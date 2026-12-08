@@ -5266,7 +5266,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__FailingResource __gsharp_tmp{};
 ());
 try
 {
-System_Func<int, int> __gsharp_id_7_pick = [&](auto __gsharp_id_8_v) {
+std::function<int(int)> __gsharp_id_7_pick = [&](auto __gsharp_id_8_v) {
 {
 int __gsharp_using_return{};
 auto __gsharp_id_9_q = ([&]() {

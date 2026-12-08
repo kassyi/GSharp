@@ -172,7 +172,7 @@ return __gsharp_add_i32(__gsharp_add_i32(__gsharp_id_1_bag.__gsharp_mb_Sum,7),__
 }
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp3To6ValueKernels__ExpressionLambda(int __gsharp_id_0_t){
-System_Func<int, int> __gsharp_id_1_f = [&](auto __gsharp_id_2_x) {
+std::function<int(int)> __gsharp_id_1_f = [&](auto __gsharp_id_2_x) {
 return __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_2_x,2),1);
 }
 ;
@@ -180,7 +180,7 @@ return __gsharp_id_1_f(__gsharp_sub_i32(__gsharp_id_0_t,16));
 }
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp3To6ValueKernels__StatementLambda(int __gsharp_id_0_t){
-System_Func<int, int, int> __gsharp_id_1_g = [&](auto __gsharp_id_2_a, auto __gsharp_id_3_b) {
+std::function<int(int, int)> __gsharp_id_1_g = [&](auto __gsharp_id_2_a, auto __gsharp_id_3_b) {
 int __gsharp_id_4_s = __gsharp_id_2_a;
 __gsharp_id_4_s=__gsharp_add_i32(__gsharp_id_4_s,__gsharp_id_3_b);
 return __gsharp_mul_i32(__gsharp_id_4_s,__gsharp_id_4_s);
@@ -191,7 +191,7 @@ return __gsharp_id_1_g(__gsharp_id_0_t,(-3));
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp3To6ValueKernels__CaptureChangedLocal(int __gsharp_id_0_t){
 int __gsharp_id_1_k = __gsharp_id_0_t;
-System_Func<int, int> __gsharp_id_2_f = [&](auto __gsharp_id_3_x) {
+std::function<int(int)> __gsharp_id_2_f = [&](auto __gsharp_id_3_x) {
 return __gsharp_add_i32(__gsharp_id_3_x,__gsharp_id_1_k);
 }
 ;
@@ -201,7 +201,7 @@ return __gsharp_id_2_f(1);
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp3To6ValueKernels__CaptureMutation(int __gsharp_id_0_t){
 int __gsharp_id_1_c = 0;
-System_Action<> __gsharp_id_2_inc = [&]() {
+std::function<void()> __gsharp_id_2_inc = [&]() {
 return __gsharp_id_1_c=__gsharp_add_i32(__gsharp_id_1_c,__gsharp_sub_i32(__gsharp_id_0_t,16));
 }
 ;
@@ -220,11 +220,11 @@ return __gsharp_id_1_op(__gsharp_id_0_t);
 
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp3To6ValueKernels__DelegateCallSyntax(int __gsharp_id_0_t){
 int __gsharp_id_1_acc = 0;
-System_Action<int> __gsharp_id_2_add = [&](auto __gsharp_id_3_v) {
+std::function<void(int)> __gsharp_id_2_add = [&](auto __gsharp_id_3_v) {
 return __gsharp_id_1_acc=__gsharp_add_i32(__gsharp_id_1_acc,__gsharp_id_3_v);
 }
 ;
-System_Func<int, int> __gsharp_id_4_sq = [&](auto __gsharp_id_5_v) {
+std::function<int(int)> __gsharp_id_4_sq = [&](auto __gsharp_id_5_v) {
 return __gsharp_mul_i32(__gsharp_id_5_v,__gsharp_id_5_v);
 }
 ;
@@ -1984,10 +1984,10 @@ bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_o;
 int __gsharp_id_1_t;
 int __gsharp_id_2_k;
-System_Func<int, int> __gsharp_id_3_f;
+std::function<int(int)> __gsharp_id_3_f;
 int __gsharp_id_5_c;
-System_Action<> __gsharp_id_6_inc;
-System_Func<int, int, int> __gsharp_id_7_g;
+std::function<void()> __gsharp_id_6_inc;
+std::function<int(int, int)> __gsharp_id_7_g;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp3To6ValueKernels__LambdaAcrossBarrierKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp3To6ValueKernels__LambdaAcrossBarrierKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state

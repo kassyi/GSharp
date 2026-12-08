@@ -1626,7 +1626,7 @@ __gsharp_fusion_res += __gsharp_val_1;
 }
 return __gsharp_sum_i32(__gsharp_fusion_res);
 }());
-System_Func<int, int> __gsharp_id_5_addTen = [__gsharp_id_0_x = (__gsharp_id_4_x)](int __gsharp_id_1_a) { return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__RouteGroupExtensions__AddElement(__gsharp_id_0_x, __gsharp_id_1_a); };
+std::function<int(int)> __gsharp_id_5_addTen = [__gsharp_id_0_x = (__gsharp_id_4_x)](int __gsharp_id_1_a) { return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__RouteGroupExtensions__AddElement(__gsharp_id_0_x, __gsharp_id_1_a); };
 __gsharp_id_4_x=__gsharp_id_2_ninetyNine;
 __gsharp_array_at(__gsharp_id_3_result, 1, 1855333979u)=([&]() -> auto {
 auto&& __gsharp_fusion_src = __gsharp_source_argument(__gsharp_id_0_values, 1315330526u);

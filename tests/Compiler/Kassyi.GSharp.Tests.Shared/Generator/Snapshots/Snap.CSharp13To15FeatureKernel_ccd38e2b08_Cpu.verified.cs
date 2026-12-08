@@ -1439,7 +1439,7 @@ bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_o;
 int __gsharp_id_1_t;
-System_Func<int, int> __gsharp_id_2_f;
+std::function<int(int)> __gsharp_id_2_f;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp13To15FeatureKernels__MethodGroupNaturalTypeKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp13To15FeatureKernels__MethodGroupNaturalTypeKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state

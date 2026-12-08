@@ -1062,7 +1062,7 @@ return __gsharp_mul_i32(__gsharp_id_7_concept,3);
 }
 ;
 __gsharp_id_2_total=__gsharp_add_i32(__gsharp_id_2_total,__gsharp_id_6_requires(2));
-System_Func<int, int> __gsharp_id_8_constexpr = [&](auto __gsharp_id_9_xor) {
+std::function<int(int)> __gsharp_id_8_constexpr = [&](auto __gsharp_id_9_xor) {
 return __gsharp_add_i32(__gsharp_id_9_xor,4);
 }
 ;

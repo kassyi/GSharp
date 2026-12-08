@@ -1365,7 +1365,7 @@ auto __gsharp_id_3_Factorial = [=](int __gsharp_id_4_n) -> int
 return __gsharp_lf_impl___gsharp_id_3_Factorial(__gsharp_lf_impl___gsharp_id_3_Factorial, __gsharp_id_4_n);
 }
 ;
-System_Func<int, int> __gsharp_id_2_pick = __gsharp_id_3_Factorial;
+std::function<int(int)> __gsharp_id_2_pick = __gsharp_id_3_Factorial;
 ([&]() {
 auto __gsharp_seq_0 = __gsharp_id_0_data;
 auto __gsharp_seq_1 = __gsharp_id_1_tid;

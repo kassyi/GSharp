@@ -136,8 +136,8 @@ if(__gsharp_id_2_tid>=__gsharp_array_ref(__gsharp_id_0_inputs, 1017256018u).leng
 {
 __gsharp_state = -1;return;
 }
-auto __gsharp_id_3_cast = (System_Func<int, int>)__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__MethodGroupCastDifferentialKernels__Bump;
-System_Func<int, int> __gsharp_id_4_assigned = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__MethodGroupCastDifferentialKernels__Bump;
+auto __gsharp_id_3_cast = (std::function<int(int)>)__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__MethodGroupCastDifferentialKernels__Bump;
+std::function<int(int)> __gsharp_id_4_assigned = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__MethodGroupCastDifferentialKernels__Bump;
 ([&]() {
 auto __gsharp_seq_0 = __gsharp_id_1_r;
 auto __gsharp_seq_1 = __gsharp_id_2_tid;
@@ -452,7 +452,7 @@ int __gsharp_id_6_step = 3;
 int __gsharp_id_8_doubled;
 int __gsharp_id_7_result = __gsharp_id_4_accumulate(&__gsharp_id_5_total,&__gsharp_id_8_doubled,&__gsharp_id_6_step);
 auto __gsharp_id_9_missing = (std::function<int(int*, int*, int*)>)nullptr;
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 2116537758u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_7_result,__gsharp_mul_i32(__gsharp_id_5_total,3)),__gsharp_id_8_doubled),(__gsharp_id_9_missing==nullptr?1000:0)),(__gsharp_id_4_accumulate!=nullptr?5000:0));
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 2116537758u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_7_result,__gsharp_mul_i32(__gsharp_id_5_total,3)),__gsharp_id_8_doubled),((__gsharp_delegate_is_null(__gsharp_id_9_missing))?1000:0)),((!__gsharp_delegate_is_null(__gsharp_id_4_accumulate))?5000:0));
 __gsharp_state=-1;
 return;
 }

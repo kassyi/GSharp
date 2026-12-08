@@ -183,11 +183,11 @@ auto __gsharp_id_1_f = [&](int __gsharp_id_2_x) {
 return __gsharp_id_2_x*3000000000ll;
 }
 ;
-auto __gsharp_id_3_g = [&](int __gsharp_id_4_x) {
+auto __gsharp_id_3_g = [&](int __gsharp_id_4_x) -> long long {
 return __gsharp_add_i32(__gsharp_id_4_x,1);
 }
 ;
-auto __gsharp_id_5_h = [&](int __gsharp_id_6_x) {
+auto __gsharp_id_5_h = [&](int __gsharp_id_6_x) -> System_Nullable<int> {
 return (__gsharp_id_6_x>0?System_Nullable<int>(__gsharp_id_6_x):System_Nullable<int>());
 }
 ;
@@ -1067,11 +1067,11 @@ auto __gsharp_id_2_f = [&](int __gsharp_id_3_x) {
 return __gsharp_id_3_x*3000000000ll;
 }
 ;
-auto __gsharp_id_4_g = [&](int __gsharp_id_5_x) {
+auto __gsharp_id_4_g = [&](int __gsharp_id_5_x) -> long long {
 return __gsharp_add_i32(__gsharp_id_5_x,1);
 }
 ;
-auto __gsharp_id_6_h = [&](int __gsharp_id_7_x) {
+auto __gsharp_id_6_h = [&](int __gsharp_id_7_x) -> System_Nullable<int> {
 return (__gsharp_id_7_x>0?System_Nullable<int>(__gsharp_id_7_x):System_Nullable<int>());
 }
 ;

@@ -79,7 +79,7 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 int __gsharp_id_1_t = (int)threadIdx.x;
-System_Action<> __gsharp_id_2_f = [&]() {
+std::function<void()> __gsharp_id_2_f = [&]() {
 return __gsharp_array_at(__gsharp_id_0_dst, __gsharp_id_1_t, 1477968090u)=__gsharp_add_i32(__gsharp_id_1_t,1);
 }
 ;
@@ -368,7 +368,7 @@ auto __gsharp_id_3_Set = [&]() {
 return __gsharp_array_at(__gsharp_id_0_dst, __gsharp_id_1_t, 633849360u)=__gsharp_add_i32(__gsharp_id_1_t,3);
 }
 ;
-System_Action<> __gsharp_id_2_f = __gsharp_id_3_Set;
+std::function<void()> __gsharp_id_2_f = __gsharp_id_3_Set;
 __gsharp_id_2_f();
 __gsharp_state=-1;
 return;
@@ -651,7 +651,7 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 int __gsharp_id_1_t = (int)threadIdx.x;
-System_Action<int> __gsharp_id_2_f = [&](auto __gsharp_id_3_v) {
+std::function<void(int)> __gsharp_id_2_f = [&](auto __gsharp_id_3_v) {
 return __gsharp_array_at(__gsharp_id_0_dst, __gsharp_id_1_t, 1506144490u)=__gsharp_add_i32(__gsharp_id_3_v,1);
 }
 ;
@@ -926,7 +926,7 @@ bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_dst;
 int __gsharp_id_1_t;
-System_Action<> __gsharp_id_2_f;
+std::function<void()> __gsharp_id_2_f;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ActionLocalKernels__ActionAcrossBarrierKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_dst, __gsharp_context_Kassyi__GSharp__Tests__Shared__Syntax__ActionLocalKernels__ActionAcrossBarrierKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state

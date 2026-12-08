@@ -344,8 +344,8 @@ int __gsharp_id_5_total = __gsharp_id_3_v;
 int __gsharp_id_6_step = 3;
 int __gsharp_id_8_doubled;
 int __gsharp_id_7_result = __gsharp_id_4_accumulate(&__gsharp_id_5_total,&__gsharp_id_8_doubled,&__gsharp_id_6_step);
-auto __gsharp_id_9_missing = nullptr;
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 2116537758u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_7_result,__gsharp_mul_i32(__gsharp_id_5_total,3)),__gsharp_id_8_doubled),(__gsharp_id_9_missing==nullptr?1000:0)),(__gsharp_id_4_accumulate!=nullptr?5000:0));
+auto __gsharp_id_9_missing = __gsharp_null_delegate<int>{};
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 2116537758u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_7_result,__gsharp_mul_i32(__gsharp_id_5_total,3)),__gsharp_id_8_doubled),((__gsharp_delegate_is_null(__gsharp_id_9_missing))?1000:0)),((!__gsharp_delegate_is_null(__gsharp_id_4_accumulate))?5000:0));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

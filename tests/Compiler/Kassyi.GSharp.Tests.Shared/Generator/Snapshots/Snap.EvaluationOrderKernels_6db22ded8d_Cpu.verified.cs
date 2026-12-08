@@ -5609,7 +5609,7 @@ return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderKernels
 }());
 return __gsharp_array_at(__gsharp_seq_2, __gsharp_seq_3, 1881622885u) = __gsharp_seq_4;
 }());
-System_Func<int> __gsharp_id_6_bumpQ = [&]() {
+std::function<int()> __gsharp_id_6_bumpQ = [&]() {
 __gsharp_id_3_q=__gsharp_add_i32(__gsharp_id_3_q,1);
 return 0;
 }

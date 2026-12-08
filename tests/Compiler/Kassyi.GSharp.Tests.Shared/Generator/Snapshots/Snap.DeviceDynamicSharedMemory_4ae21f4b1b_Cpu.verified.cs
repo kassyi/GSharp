@@ -5041,7 +5041,7 @@ GSharpArray<int> __gsharp_id_0_output;
 int __gsharp_id_1_n;
 int __gsharp_id_2_tid;
 Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_outer;
-System_Func<int> __gsharp_id_6_callNoParameterHelper;
+std::function<int()> __gsharp_id_6_callNoParameterHelper;
 int __gsharp_id_7_plain;
 int __gsharp_id_8_noParameter;
 };
