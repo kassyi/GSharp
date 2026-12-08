@@ -38,10 +38,9 @@ To coordinate this direct hardware exchange safely, every warp shuffle intrinsic
 
 ### 2.1 The Evolution of Warp Execution
 
-Why do we need to explicitly pass a `mask`? It stems from how modern GPUs schedule threads:
+Why do we need to explicitly pass a `mask`? It stems from how modern GPUs schedule threads.
 
-- **Pre-Volta GPUs (Kepler, Pascal):** All 32 threads shared a single program counter (PC). Threads were physically forced to execute together.
-- **Modern GPUs (Volta, Ampere, Hopper, Blackwell+):** Introduced **Independent Thread Scheduling (ITS)**. Each thread has its own PC and can execute `if-else` branches at different times.
+On pre-Volta GPUs (Kepler, Pascal), all 32 threads shared a single program counter (PC), so the threads were physically forced to execute together. Modern GPUs (Volta, Ampere, Hopper, Blackwell+) introduced **Independent Thread Scheduling (ITS)**. Each thread has its own PC and can execute `if-else` branches at different times.
 
 Because threads can now arrive at a shuffle instruction independently, the hardware requires an explicit "participant roster" to know who to wait for:
 
@@ -159,9 +158,16 @@ public static void DivergentExecution(int val)
 | **GPU (CUDA)** | Guaranteed to contain the calling lane and no exited lane. Under Independent Thread Scheduling (Volta+), lanes on the same path may diverge, so the GPU may return a subset of lanes on the current path. In practice, it returns lanes that followed the same thread-dependent branches since the last reconvergence point (immediate post-dominator) and have not exited. Inside loops with thread-dependent control flow, G# compares per-lane iteration counters (`__match_any_sync`, one warp instruction per call) so only lanes in the same iteration are included; this check is omitted outside loops or in uniform loops. A loop written inside a local function or lambda is not separated by iteration, so a call in such a loop can see lanes of different iterations ([Semantics §6.5](../01_language/06_semantics.md#65-the-cpu-paths)). |
 | **CPU Dialects (Native C++ / Managed)** | Returns the classic reconverged mask: all lanes of the warp that reach the call in the same launcher round. Any kernel or device function that reaches `Warp.ActiveMask()` synchronizes its lanes at the end of thread-dependent branches and loops so they reconverge for the next call, matching GPU behavior. |
 
-- **Practical examples on GPU**: `0x0000000F` inside `if (t < 4)`; `0x0000000F` and `0xFFFFFFF0` from the same device function called on both sides of an `if`/`else`; all lanes after a branch or thread-dependent loop; and the remaining lanes in the final round of `Gpu.GridStrideLoop` (`0x0000FFFF` for 80 elements in a 64-thread block).
-- **Portability**: Within those bounds the exact subset is unspecified (similar to approximate math accuracy), so a kernel that depends on which subset it receives is not portable across GPUs. Use `Warp.ActiveMask()` as the mask for a collective over the lanes running together—never as a lane count.
-- **Target-independent mask**: Compute the mask before entering the branch with `Warp.BallotSync`:
+In practice, on the GPU, `Warp.ActiveMask()` returns these masks:
+
+- `0x0000000F` inside `if (t < 4)`.
+- `0x0000000F` and `0xFFFFFFF0` from the same device function called on both sides of an `if`/`else`.
+- All lanes after a branch or thread-dependent loop.
+- The remaining lanes in the final round of `Gpu.GridStrideLoop` (`0x0000FFFF` for 80 elements in a 64-thread block).
+
+Within those bounds, the exact subset is unspecified, similar to approximate math accuracy. A kernel that depends on which subset it receives is therefore not portable across GPUs. Use `Warp.ActiveMask()` as the mask for a collective over the lanes running together, never as a lane count.
+
+For a mask that is the same on every target, compute it before entering the branch with `Warp.BallotSync`:
 
 ```csharp
 // Execution Context: G# Kernel (GPU or CPU)
@@ -215,8 +221,7 @@ Think of the `mask` as an attendance roster presented to the hardware at the exa
 | **GPU (Release CUDA)** | Unchecked; waiting threads hang indefinitely (deadlock / TDR). | Ignored by vote, reduction, match, and `Gpu.SyncWarp`; reading an exited lane in a shuffle produces an undefined value (unchecked). |
 | **CPU Dialects (Native C++ / Managed)** | Fails immediately with `InvalidOperationException` naming the call, source location, and the lanes that never arrived. | Ignored by vote, reduction, match, and `Gpu.SyncWarp` (matching GPU); a shuffle that reads an exited lane fails with `InvalidOperationException`. |
 
-- **Strict roster matching on CPU**: A lane proceeds from a shuffle, vote, reduction, match, or `Gpu.SyncWarp` only after every non-exited lane in `mask` reaches the exact same source call, via the same device-function call stack, on the same loop iteration.
-- **Mismatch causes caught on CPU**: Taking a different branch, waiting at another call or barrier, or calling the same device function from a different call site all trigger `InvalidOperationException` instead of hanging.
+The CPU dialects match the roster strictly. A lane proceeds from a shuffle, vote, reduction, match, or `Gpu.SyncWarp` only after every non-exited lane in `mask` reaches the exact same source call, via the same device-function call stack, on the same loop iteration. Taking a different branch, waiting at another call or barrier, or calling the same device function from a different call site all throw `InvalidOperationException` on the CPU instead of hanging.
 
 ### Dangerous Antipattern:
 

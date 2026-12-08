@@ -18,10 +18,9 @@ The syntax transpiler ([2.1](01_aot_transpiler.md)) reads Roslyn syntax nodes an
 
 The IR makes those decisions once, on a tree built from Roslyn's `IOperation`, and the writers only spell what was decided. The model is Roslyn itself: the compiler binds the source, lowers the bound tree, and only then does the code generator write IL, deciding nothing. Here `IOperation` is the bound tree, the IR passes are the lowering, and a writer is the code generator.
 
-Two things that the IR is not:
+The IR is a tree, not a list of instructions like IL. Loops and `if` keep their structure; there are no basic blocks and no jumps.
 
-- It is a tree, not a list of instructions like IL. Loops and `if` keep their structure; there are no basic blocks and no jumps.
-- It lives inside one transform. Nodes hold symbols and syntax, so the tree is never part of an incremental pipeline model, never kept in a static field, and never outlives the generator or analyzer callback that built it. Within one transform it is shared: the method's emission plan holds an `IrBodyCache` (6.3), so the front stages run once per method, whichever routes ask for the body.
+The IR also lives inside one transform. Nodes hold symbols and syntax, so the tree is never part of an incremental pipeline model, never kept in a static field, and never outlives the generator or analyzer callback that built it. Within one transform it is shared: the method's emission plan holds an `IrBodyCache` (6.3), so the front stages run once per method, whichever routes ask for the body.
 
 ## 6.2 The pipeline
 
@@ -61,61 +60,93 @@ Today the IR writer is opt-in, and the syntax transpiler remains the default for
 
 ## 6.3 The stages
 
-Each stage lists the folder, the type to open first, what goes in and out, and the check that guards it.
+Each stage names the folder and the type to open first, then says what goes in and out and which check guards it.
 
 ### Build
 
-- Folder: `Ir/Building/`. Open `IrBuilder.TryBuild` first.
-- In: the method symbol and the compilation. Out: an `IrMethod`, or null for a method without a body in source.
-- It makes the decisions that C# itself defines: which argument goes to which parameter and in what order they are evaluated (`IrArgument.EvaluationIndex`), default values, explicit conversion nodes, one statement per declared local, and the value category of each expression (6.4).
-- It keeps a constant expression as written (`1 + 2` stays a binary node); whether to fold it is decided later.
-- A construct it has no node for yet becomes an opaque node (`IrOpaqueExpression`, `IrOpaqueStatement`) that holds the syntax and the reason (`IrOpaqueReason`). Nothing below an opaque node is decided on the IR.
-- Check: `IrInvariants.Verify` (positions, value categories, arguments, variables, scopes). Only the tests run it; no pass does.
+Folder: `Ir/Building/`. Open `IrBuilder.TryBuild` first.
+
+The builder takes the method symbol and the compilation and returns an `IrMethod`. It returns null for a method without a body in source.
+
+The builder makes the decisions that C# itself defines. It decides which argument goes to which parameter and in what order they are evaluated (`IrArgument.EvaluationIndex`). It also fills in default values, adds explicit conversion nodes, makes one statement per declared local, and sets the value category of each expression (6.4). It keeps a constant expression as written (`1 + 2` stays a binary node); whether to fold it is decided later.
+
+A construct the builder has no node for yet becomes an opaque node (`IrOpaqueExpression`, `IrOpaqueStatement`). The node holds the syntax and the reason (`IrOpaqueReason`). Nothing below an opaque node is decided on the IR.
+
+The check is `IrInvariants.Verify`, which covers positions, value categories, arguments, variables and scopes. Only the tests run it; no pass does.
 
 ### Classify
 
-- Folder: `Ir/Classifying/`. Open `IrClassifier.Classify`.
-- In: the built tree. Out: the same tree where every `IrCall` carries an `IrCallClassification`: whether the call is a split point of the CPU paths (a barrier, a warp operation, a suspending device function; `IrSplitClassifier`) and what it may write (`DeviceFunctionEffects`). Opaque nodes record whether their syntax holds a split (`IrOpaqueSplit`).
-- Later passes read the classification from the node and never ask the symbol again. A call that reaches a later pass unclassified is an internal error.
-- `IrEffects` and `IrTraps` answer, for any expression, what it reads, writes, and whether it may raise a run-time error (a null check, a bounds check, a division). Sequencing uses them.
+Folder: `Ir/Classifying/`. Open `IrClassifier.Classify`.
+
+The classifier takes the built tree and returns the same tree, where every `IrCall` carries an `IrCallClassification`. The classification says whether the call is a split point of the CPU paths: a barrier, a warp operation or a suspending device function (`IrSplitClassifier`). It also says what the call may write (`DeviceFunctionEffects`). Opaque nodes record whether their syntax holds a split (`IrOpaqueSplit`).
+
+Later passes read the classification from the node and never ask the symbol again. A call that reaches a later pass unclassified is an internal error.
+
+Two helpers answer questions about any expression: `IrEffects` and `IrTraps` say what it reads and writes, and whether it may raise a run-time error (a null check, a bounds check, a division). Sequencing uses them.
 
 ### Scan and eligibility
 
-- Folder: `Ir/Bodies/`. Open `IrBodyFronts.Create`, then `IrBodyScan.Scan`.
-- The scan walks the classified tree once and collects dialect-independent facts. `IrBodyScanResult.Reason` turns them into the first `IrBodyIneligibility` value that applies, under the route's `IrSplitPolicy`. A method with a reason takes no IR route. Read the enum for the current list of reasons.
+Folder: `Ir/Bodies/`. Open `IrBodyFronts.Create`, then `IrBodyScan.Scan`.
+
+The scan walks the classified tree once and collects dialect-independent facts. `IrBodyScanResult.Reason` turns them into the first `IrBodyIneligibility` value that applies, under the route's `IrSplitPolicy`. A method with a reason takes no IR route. Read the enum for the current list of reasons.
 
 ### Decide
 
-- Folder: `Ir/Decisions/`. Open `IrDecisions.Decide`, then `IrDecider`.
-- In: the classified tree and an `IrDecisionContext` (which holds the route's dialect). Out: the same tree shape, where each node of a kind listed in `IrDecisionKinds` holds an `IrDecision` of the matching type, read through a typed property such as `IrCall.Decided`.
-- The deciders are grouped by topic: `IrNumericDecider` (integer semantics, conversions, constants), `IrNullDecider` (null representation and checks), `IrCallDecider` (call target and argument forms), `IrAccessorDecider` (property and indexer accessors). Each decision says what to write, not how to spell it.
-- Check: `IrDecisionInvariants.Verify` (a node holds the decision of its own kind, and the decision obeys the rules of its fields). Accessor, call and null decisions have their own checks in `Ir/Decisions/Invariants/`.
+Folder: `Ir/Decisions/`. Open `IrDecisions.Decide`, then `IrDecider`.
+
+This pass takes the classified tree and an `IrDecisionContext`, which holds the route's dialect. It returns a tree of the same shape. Each node of a kind listed in `IrDecisionKinds` now holds an `IrDecision` of the matching type, read through a typed property such as `IrCall.Decided`.
+
+The deciders are grouped by topic. Each decision says what to write, not how to spell it.
+
+| Decider | Topic |
+| :--- | :--- |
+| `IrNumericDecider` | Integer semantics, conversions, constants |
+| `IrNullDecider` | Null representation and checks |
+| `IrCallDecider` | Call target and argument forms |
+| `IrAccessorDecider` | Property and indexer accessors |
+
+The check is `IrDecisionInvariants.Verify`: a node holds the decision of its own kind, and the decision obeys the rules of its fields. Accessor, call and null decisions have their own checks in `Ir/Decisions/Invariants/`.
 
 ### Sequence
 
-- Folder: `Ir/Sequencing/`. Open `IrSequencer.Sequence`.
-- C# evaluates operands left to right; a C++ expression does not promise that, and C++17 evaluates the right side of an assignment first. The pass finds operands whose C# order would be lost and moves them into an `IrSequence` node: temporaries declared and assigned in order, then the value. Operands that do not interfere are left in place, so the output stays as dense as the source.
-- Example. `a[i++] = f(i);` must run `a`, then `i++`, then `f(i)` (which sees the new `i`), then the store. Because the target writes `i` and the value reads it, the pass evaluates the operands that would otherwise run out of order into temporaries, in C# order, and then stores. `a[i] = f(j);` has no interference and is untouched.
-- The pass reads a decided tree and makes no decision of its own. Whether two operands interfere comes from the effects of the original operands, by the rule the syntax path uses (`OperandEvaluationOrder.LastSpilledOperand`, reached through `IrSequenceGate`), so the IR holds no second copy of it.
-- Check: `IrSequenceInvariants.Verify` (each temporary is declared once, in order, with the type of its initializer; the shapes a writer reads).
+Folder: `Ir/Sequencing/`. Open `IrSequencer.Sequence`.
+
+This pass keeps the C# order of evaluation in the C++ output. C# evaluates operands left to right; a C++ expression does not promise that, and C++17 evaluates the right side of an assignment first. The pass finds operands whose C# order would be lost and moves them into an `IrSequence` node: temporaries declared and assigned in order, then the value. Operands that do not interfere are left in place, so the output stays as dense as the source.
+
+For example, `a[i++] = f(i);` must run `a`, then `i++`, then `f(i)` (which sees the new `i`), then the store. The target writes `i` and the value reads it. So the pass evaluates the operands that would otherwise run out of order into temporaries, in C# order, and then stores. `a[i] = f(j);` has no interference and is untouched.
+
+The pass reads a decided tree and makes no decision of its own. Whether two operands interfere comes from the effects of the original operands. It uses the rule of the syntax path (`OperandEvaluationOrder.LastSpilledOperand`, reached through `IrSequenceGate`), so the IR holds no second copy of it.
+
+The check is `IrSequenceInvariants.Verify`: each temporary is declared once, in order, with the type of its initializer, and the tree has the shapes a writer reads.
 
 ### Lower for a route, and the support check
 
-- Folder: `Backends/Cpp/`. Open `IrBodyLowering.TryLower`.
-- It runs the route stages in order: apply the split policy to the scan, decide, verify, sequence, verify, then `IrCppSupport.Check`, returning an `IrBodyResult` (`IrBody` or ineligibility reason).
-- `IrBodyCache` holds the shared front and one result per route inside `MethodEmissionPlan.Create` (only when an IR route is requested), so it lives for one transform of one method and is dropped with the plan.
-- The support check is the table of node shapes the writer can spell (`Backends/Cpp/Support/`). A node it does not answer for makes the method ineligible with the shape of the first such node, so a method never reaches the writer with a form the writer cannot spell. This table is what grows when a writer learns a form.
-- `CppBodyProfile.For` is the one place that looks at the dialect's capability flags and picks a route and a split policy. The writer reads the profile and never asks which dialect it is on.
+Folder: `Backends/Cpp/`. Open `IrBodyLowering.TryLower`.
+
+`IrBodyLowering.TryLower` runs the route stages and returns an `IrBodyResult`, which holds an `IrBody` or an ineligibility reason. The stages run in this order:
+
+1. Apply the split policy to the scan.
+2. Decide, then verify.
+3. Sequence, then verify.
+4. Run the support check, `IrCppSupport.Check`.
+
+`IrBodyCache` holds the shared front and one result per route. It is made inside `MethodEmissionPlan.Create`, only when an IR route is requested. So it lives for one transform of one method and is dropped with the plan.
+
+The support check is the table of node shapes the writer can spell (`Backends/Cpp/Support/`). A node it does not answer for makes the method ineligible, with the shape of the first such node as the reason. So a method never reaches the writer with a form the writer cannot spell. This table is what grows when a writer learns a form.
+
+`CppBodyProfile.For` is the one place that looks at the dialect's capability flags. It picks a route and a split policy. The writer reads the profile and never asks which dialect it is on.
 
 ### Write
 
-- Folder: `Backends/Cpp/`. Open `IrCppBodyWriter.Write`, then `IrCppStatementWriter`.
-- In: an `IrCppContext` (environment, plan of names `IrCppNames`, output tables `IrEmissionOutputs`, the body, the form of `return`). Out: the C++ text of the statements, in the dense form of the syntax transpiler. The writer decides nothing: names are planned before it starts, and it gets no semantic model.
-- The writer reaches the legacy transpiler only through the `IIrCppEnvironment` interface (type spelling, used structs, counters). The glue is in `Transpiler/IrCppMethodBodies.cs`, and `MethodEmissionPlan.GetIrBodyFor` decides per method whether to take the route.
+Folder: `Backends/Cpp/`. Open `IrCppBodyWriter.Write`, then `IrCppStatementWriter`.
+
+The writer takes an `IrCppContext` and returns the C++ text of the statements, in the dense form of the syntax transpiler. The context holds the environment, the plan of names (`IrCppNames`), the output tables (`IrEmissionOutputs`), the body and the form of `return`. The writer decides nothing: names are planned before it starts, and it gets no semantic model.
+
+The writer reaches the legacy transpiler only through the `IIrCppEnvironment` interface (type spelling, used structs, counters). The glue is in `Transpiler/IrCppMethodBodies.cs`, and `MethodEmissionPlan.GetIrBodyFor` decides per method whether to take the route.
 
 ### Switch
 
-- `IrRouteSwitch.RequestedRoutes` reads the request: a test asks in its own flow of execution (`IrRouteSwitch.Request`), a project asks through parse-option features that `GSharpIrCpp=true` sets in `build/Kassyi.GSharp.Compiler.targets`. The plan is made once and keeps its routes.
+`IrRouteSwitch.RequestedRoutes` reads which routes are requested. A test asks in its own flow of execution (`IrRouteSwitch.Request`). A project asks through parse-option features that `GSharpIrCpp=true` sets in `build/Kassyi.GSharp.Compiler.targets`. The plan is made once and keeps its routes.
 
 ### Split planning (CPU syntax lowering only; transitional)
 
@@ -146,12 +177,17 @@ The pass is transitional. It exists only because the CPU paths resume after a sp
 
 ## 6.4 The node model
 
-- `IrMethod` holds the symbol, the parameters, `this` and the body (`IrBlock`).
-- Statements (`Ir/Statements/`) are few: block, local declaration, expression statement, `if`, `while`, `return`, and the opaque statement. Expressions (`Ir/Expressions/`) cover operators, conversions, calls, element and member references, assignments, creations, and the nodes passes add (`IrSequence`, `IrRuntimeCall`). Read the two folders for the current set.
-- Every `IrExpression` has a type, an `IrCategory` (`Value`, `Location`, `ReadOnlyLocation`, `Pointer`) and an optional constant value. The category is how the holder uses the expression, as Roslyn keeps the ref kind on the use: an assignment target is a `Location`, an argument of an `in` parameter is a `ReadOnlyLocation`.
-- A variable is an `IrVariable` with a kind: local, parameter, `this` or temporary. Identity is the instance: one symbol in one inlined-copy region is one variable. `this` is an `IrVariable` of kind `This` (a reference for a struct) that `IrMethod.This` holds. A temporary is made by a pass with `IrVariable.CreateTemporary` and has no C++ name; the writer gets one from `IrCppNames`.
-- Nodes are immutable and compared by reference. A pass is an `IrRewriter` that rebuilds a node through `Update` only when a child changed.
-- `IrPrinter` writes a tree as text for tests and for looking at what the builder made. It is never compiler output.
+An `IrMethod` holds the symbol, the parameters, `this` and the body (`IrBlock`).
+
+Statements (`Ir/Statements/`) are few: block, local declaration, expression statement, `if`, `while`, `return`, and the opaque statement. Expressions (`Ir/Expressions/`) cover operators, conversions, calls, element and member references, assignments, creations, and the nodes passes add (`IrSequence`, `IrRuntimeCall`). Read the two folders for the current set.
+
+Every `IrExpression` has a type, an `IrCategory` and an optional constant value. The category is one of `Value`, `Location`, `ReadOnlyLocation` and `Pointer`. It says how the holder uses the expression, as Roslyn keeps the ref kind on the use: an assignment target is a `Location`, and an argument of an `in` parameter is a `ReadOnlyLocation`.
+
+A variable is an `IrVariable` with a kind: local, parameter, `this` or temporary. Identity is the instance: one symbol in one inlined-copy region is one variable. `this` is an `IrVariable` of kind `This` (a reference for a struct) that `IrMethod.This` holds. A pass makes a temporary with `IrVariable.CreateTemporary`; it has no C++ name, and the writer gets one from `IrCppNames`.
+
+Nodes are immutable and compared by reference. A pass is an `IrRewriter` that rebuilds a node through `Update` only when a child changed.
+
+`IrPrinter` writes a tree as text for tests and for looking at what the builder made. It is never compiler output.
 
 ### Where a node comes from
 

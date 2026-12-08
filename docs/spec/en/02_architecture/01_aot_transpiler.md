@@ -61,19 +61,29 @@ Named arguments written out of parameter order are evaluated in written order vi
 
 G# computes both CLR host layout and C++ device layout from a single ordered member list: instance fields, auto-property backing fields, `fixed` buffers, `[InlineArray(N)]` elements, captured primary-constructor hidden fields, and field-like event backing fields (rejected as [GSH0078](../03_bcl_api/diagnostics/GSH0078.md) because delegates have no device representation).
 
-- **Referenced Assemblies (ECMA-335 Metadata)**: Because `[StructLayout]` and `[FieldOffset]` are pseudo-custom attributes omitted by Roslyn's `GetAttributes()` on metadata symbols, G# reads layout kind, `Pack`, `Size`, and field offsets directly from the referenced assembly's ECMA-335 `TypeDef`, `ClassLayout`, and `FieldLayout` metadata tables.
-- **C++ Layout Emission**: `Pack > 0` wraps the C++ struct in `#pragma pack(push, Pack)` / `#pragma pack(pop)` (CUDA `__align__` vector types ignore `#pragma pack` in nvcc, causing host/device divergence). `LayoutKind.Explicit` emits shared-offset fields as anonymous `union`s and fills gaps with padding arrays. `StructLayout.Size` emits trailing padding rounded up to `alignof`, checked at C++ compile time via `static_assert` on `sizeof`, `alignof`, and every field's `offsetof`.
-- **Identical (Block Copy) & `LayoutGuard`**: When layout is statically known (`Sequential` or `Explicit`, no array or reference fields), size and every member offset/size match on host and device, and all nested structs are identical, G# block-copies the struct. At first launch, the generated launcher runs `LayoutGuard` once per kernel (`Unsafe.SizeOf<T>()` and `Unsafe.ByteOffset` per accessible non-pointer field), throwing `InvalidOperationException` if CLR layout diverges.
-- **Converted (`AotContexts`) & Mirror Structs**: When host and device layouts differ (vector alignment padding, `Size` rounding, `LayoutKind.Auto`, or array fields), G# emits a `LayoutKind.Explicit` shadow struct in `AotContexts` (§1.4.4). To copy hidden primary-constructor fields, `field`-keyword backing fields, or inaccessible (`private` / cross-assembly `internal`) fields without invoking accessors, the launcher uses a generated mirror struct (matching layout kind, `Pack`, `Size`, and `[FieldOffset]`) after verifying its size and field offsets against the original struct. Arrays of converted structs marshal through pooled `ArrayPool<byte>` buffers and report [GSH0080](../03_bcl_api/diagnostics/GSH0080.md).
+For a struct from a referenced assembly, G# reads the layout from ECMA-335 metadata. `[StructLayout]` and `[FieldOffset]` are pseudo-custom attributes, and Roslyn's `GetAttributes()` omits them on metadata symbols. So G# reads layout kind, `Pack`, `Size`, and field offsets directly from the referenced assembly's `TypeDef`, `ClassLayout`, and `FieldLayout` metadata tables.
+
+The C++ struct follows these layout settings:
+
+| C# layout | Emitted C++ |
+| :--- | :--- |
+| `Pack > 0` | The struct is wrapped in `#pragma pack(push, Pack)` / `#pragma pack(pop)` |
+| `LayoutKind.Explicit` | Shared-offset fields become anonymous `union`s; gaps are filled with padding arrays |
+| `StructLayout.Size` | Trailing padding, rounded up to `alignof`, checked at C++ compile time via `static_assert` on `sizeof`, `alignof`, and every field's `offsetof` |
+
+CUDA `__align__` vector types ignore `#pragma pack` in nvcc, which causes host/device divergence.
+
+A struct whose layout is the same on host and device is block-copied ("identical"). This needs a statically known layout (`Sequential` or `Explicit`, no array or reference fields), a matching size and member offset/size on host and device, and identical nested structs. At first launch, the generated launcher runs `LayoutGuard` once per kernel (`Unsafe.SizeOf<T>()` and `Unsafe.ByteOffset` per accessible non-pointer field). It throws `InvalidOperationException` if the CLR layout diverges.
+
+A struct whose host and device layouts differ is converted through `AotContexts`. The causes are vector alignment padding, `Size` rounding, `LayoutKind.Auto`, or array fields. G# then emits a `LayoutKind.Explicit` shadow struct in `AotContexts` (§1.4.4). Arrays of converted structs marshal through pooled `ArrayPool<byte>` buffers and report [GSH0080](../03_bcl_api/diagnostics/GSH0080.md).
+
+For a converted struct, the launcher copies some fields without invoking accessors: hidden primary-constructor fields, `field`-keyword backing fields, and inaccessible (`private` / cross-assembly `internal`) fields. To copy them, it uses a generated mirror struct with matching layout kind, `Pack`, `Size`, and `[FieldOffset]`, after verifying its size and field offsets against the original struct.
 
 ### 1.2.2 Parameter Filtering
 
-The transpiler analyzes parameter attributes during signature generation.
+The transpiler analyzes parameter attributes during signature generation. Kernel parameters are not turned into C++ `#define` macros; every parameter appears in the generated signature.
 
-- Kernel parameters are not turned into C++ `#define` macros; every parameter appears in the generated signature.
-- The `[GpuConstexpr]` attribute (`GpuConstexprAttribute`) marks a kernel parameter with candidate constant values,
-  but the candidates are not used yet: the parameter is passed as an ordinary run-time argument. A later release
-  emits one entry point per value, in which the parameter is a C++ `constexpr`.
+The `[GpuConstexpr]` attribute (`GpuConstexprAttribute`) marks a kernel parameter with candidate constant values. The candidates are not used yet: the parameter is passed as an ordinary run-time argument. A later release emits one entry point per value, in which the parameter is a C++ `constexpr`.
 
 ### 1.2.3 Transpiler Dialect Architecture (Two-Tier Design)
 
@@ -81,23 +91,15 @@ A defining and powerful feature of the G# Transpiler is its "Two-Tier Architectu
 
 This separation of concerns is achieved through the `ITranspilerDialect` interface. The `RoslynToCudaVisitor` does not hardcode C++ strings directly; instead, it delegates syntax formatting to the active Dialect.
 
-- **Yaml Dialect Generation**: Dialects are not manually implemented in C#. Instead, the transpiler uses a data-driven YAML generation system (`YamlDialectGenerator`). Dialects are defined via `.yml` files (specifying the Backend, Capabilities, Types, and Intrinsics) which are compiled into `ITranspilerDialect` C# classes (e.g., `GSharpCudaDialect.g.cs`) at build-time.
+Dialects are not manually implemented in C#. Instead, the transpiler uses a data-driven YAML generation system (`YamlDialectGenerator`). Dialects are defined in `.yml` files that specify the Backend, Capabilities, Types, and Intrinsics. These files are compiled into `ITranspilerDialect` C# classes (e.g., `GSharpCudaDialect.g.cs`) at build time.
 
-- **Current Implementation**: The transpiler utilizes two distinct dialects during the build process:
-    1. **`StandardCppDialect` (CPU paths)**: Transpiles C# into standard C++17, compiled as a shared library for the
-       native CPU path, which reproduces the GPU result to check it. OpenMP (`#pragma omp parallel for`) runs the
-       blocks of the grid in parallel, and the threads of each block run in turn inside its iteration, as state
-       machines that stop at each barrier when the kernel has barriers or warp operations.
-       Barrier synchronization (`Gpu.SyncThreads()`) and warp shuffle operations (`Warp.ShuffleSync`) are supported
-       via `StateMachineLowerer` and `WarpInstructionRewriter`.
-    2. **`GSharpCudaDialect` (Hardware Execution)**: Layers G# over NVIDIA's CUDA C++. It handles the translation of
-       C# syntax into valid CUDA C++ equivalents, maps mathematical built-ins to fast PTX hardware intrinsics (e.g.,
-       `__expf`), and manages execution grid dimensions. The compiled CUDA Fatbin payload is signed with a trailing
-       64-byte Ed25519 digital signature.
+Today the transpiler uses two dialects during the build process. Both share core responsibilities like converting C# `ref` to C++ pointers, pointer-arithmetic array accesses, and resolving custom struct dependencies.
 
-Both dialects share core responsibilities like converting C# `ref` to C++ pointers, pointer-arithmetic array accesses, and resolving custom struct dependencies.
+`StandardCppDialect` serves the CPU paths. It transpiles C# into standard C++17, compiled as a shared library for the native CPU path, which reproduces the GPU result to check it. OpenMP (`#pragma omp parallel for`) runs the blocks of the grid in parallel. The threads of each block run in turn inside its iteration, as state machines that stop at each barrier when the kernel has barriers or warp operations. This is the default model; `GSharpNativeBarrierModel=Stack` (§1.5.5) runs each GPU thread on its own native stack instead. Barrier synchronization (`Gpu.SyncThreads()`) and warp shuffle operations (`Warp.ShuffleSync`) are supported via `StateMachineLowerer` and `WarpInstructionRewriter`.
 
-- **Future-Proof Extensibility**: Because of this decoupling, G# can easily "speak" different languages. By simply defining a new dialect (e.g., `OpenCLDialect`, `MetalDialect`, or `HlslDialect`) and swapping the `ITranspilerDialect` implementation, the exact same C# kernel can be natively compiled for AMD, Apple Silicon, or DirectX backends without rewriting the core AST transpilation engine.
+`GSharpCudaDialect` serves hardware execution and layers G# over NVIDIA's CUDA C++. It translates C# syntax into valid CUDA C++ equivalents, maps mathematical built-ins to fast PTX hardware intrinsics (e.g., `__expf`), and manages execution grid dimensions. The compiled CUDA Fatbin payload is signed with a trailing 64-byte Ed25519 digital signature.
+
+Because of this decoupling, G# can "speak" other languages. By defining a new dialect (e.g., `OpenCLDialect`, `MetalDialect`, or `HlslDialect`) and swapping the `ITranspilerDialect` implementation, the exact same C# kernel can be natively compiled for AMD, Apple Silicon, or DirectX backends without rewriting the core AST transpilation engine.
 
 ### 1.2.4 Structural Macro Expansion (`MacroTranspiler`)
 
@@ -111,13 +113,25 @@ Instead of translating AST nodes directly into literal C++ function calls, the `
 
 ### 1.2.5 Call-Site Argument Normalization and Constant Default Synthesis
 
-In C++, function call syntax strictly requires arguments to match the declaration parameter order, and omitting optional arguments depends on default values present in the C++ declaration header. To ensure full compatibility with modern C# call-site ergonomics without violating static determinism, `InvocationExpressionTranspilerRule` performs compile-time argument normalization:
+In C++, function call syntax strictly requires arguments to match the declaration parameter order, and omitting optional arguments depends on default values present in the C++ declaration header. To ensure full compatibility with modern C# call-site ergonomics without violating static determinism, `InvocationExpressionTranspilerRule` performs compile-time argument normalization in these steps:
 
-1. **Semantic Symbol Resolution**: During AST traversal of an `InvocationExpressionSyntax`, the rule queries `IMethodSymbol.Parameters` from Roslyn's `SemanticModel`.
-2. **Positional and Named Binding**: Each parameter declared in the method signature is sequentially bound. Named arguments (`NameColonSyntax`) are mapped by parameter name and normalized into their declaration sequence, regardless of caller order (e.g., `Method(b: 2, a: 1)` emits `Method(1, 2)`).
-3. **Default Constant Synthesis**: If an optional parameter is omitted by the caller (`IParameterSymbol.HasExplicitDefaultValue`), the transpiler synthesizes the compile-time default constant literal directly into the argument list (e.g., `Method(10)` emits `Method(10, 0)`). Default expressions are extracted from the declaring syntax (`ParameterSyntax.Default`) or formatted deterministically from `ExplicitDefaultValue` into C++ literal syntax (with appropriate type suffixes and `nullptr` mapping).
-4. **Variadic `params` Support**: For methods with `params` array arguments, trailing positional arguments are emitted sequentially without loss of caller ordering.
-5. **Evaluation Order**: C# evaluates the arguments in the written order; C++ evaluates them in an unspecified order. When an argument changes what another reads (a `ref` argument, an increment, a call that writes memory), or a constructor's arguments are written in another order than its parameters, the call is emitted as an immediately invoked lambda that stores the arguments in `__gsharp_seq_<n>` temporaries in the written order and then calls the function (§1.6).
+1. During AST traversal of an `InvocationExpressionSyntax`, query `IMethodSymbol.Parameters` from Roslyn's `SemanticModel`.
+2. Bind each parameter declared in the method signature in sequence, from positional and named arguments.
+3. Synthesize the compile-time default constant for each optional parameter the caller omits.
+4. Emit trailing positional arguments of a `params` array in sequence.
+
+```csharp
+Method(b: 2, a: 1);  // emits Method(1, 2)
+Method(10);          // emits Method(10, 0), where b has the default 0
+```
+
+Named arguments (`NameColonSyntax`) are mapped by parameter name and normalized into their declaration sequence, regardless of caller order.
+
+For an omitted optional parameter (`IParameterSymbol.HasExplicitDefaultValue`), the transpiler writes the default constant literal directly into the argument list. Default expressions are extracted from the declaring syntax (`ParameterSyntax.Default`) or formatted deterministically from `ExplicitDefaultValue` into C++ literal syntax, with appropriate type suffixes and `nullptr` mapping.
+
+For `params` array arguments, the trailing positional arguments keep the caller's order.
+
+The written order of evaluation is kept. C# evaluates the arguments in the written order; C++ evaluates them in an unspecified order. When an argument changes what another reads (a `ref` argument, an increment, a call that writes memory), or a constructor's arguments are written in another order than its parameters, the call is emitted as an immediately invoked lambda. The lambda stores the arguments in `__gsharp_seq_<n>` temporaries in the written order and then calls the function (§1.6).
 
 ### 1.2.6 Identifier Naming (`CppNameResolver`)
 
@@ -139,13 +153,21 @@ The ordinal keeps distinct symbols distinct even when lowering flattens their sc
 
 #### Global names
 
-Types, device functions and kernels share one C++ scope, so their names encode the whole C# path of the declaration, and two different declarations never get the same name:
+Types, device functions and kernels share one C++ scope. So their names encode the whole C# path of the declaration, and two different declarations never get the same name.
 
-- The path is the namespaces, the containing types and the declaration itself, joined with `__` (`N1.Outer.Inner` becomes `N1__Outer__Inner`; a device function `Math.Clamp` becomes `__gsharp_fn_Math__Clamp`).
-- Inside one segment, `_` is written as `_u` and any character other than an ASCII letter or digit as `_x` followed by six hexadecimal digits, so `A.B_C` (`A__B_uC`) and `A.B.C` (`A__B__C`) stay apart.
-- A segment may carry markers after the name: `_a{n}` for a generic arity (`G<T>` and `G<T, U>` differ), `_f{n}` for a `file` type (its position among same-named `file` types, ordered by file path), and `_o{n}` for an overloaded method (its position in declaration order among the methods with that name in the type). Each overload therefore has its own C++ name, and the overload that C# selected is the one that runs; C++ overload resolution, which differs from C# (an `int` argument is ambiguous between `long` and `double`), never applies.
-- A constructed generic struct uses the name of its definition; the type arguments become C++ template arguments.
-- A name longer than 200 characters is cut and ends with `_h` and a 10-digit hash of the whole name.
+The path is the namespaces, the containing types and the declaration itself, joined with `__`. `N1.Outer.Inner` becomes `N1__Outer__Inner`, and a device function `Math.Clamp` becomes `__gsharp_fn_Math__Clamp`. Inside one segment, `_` is written as `_u`, and any character other than an ASCII letter or digit as `_x` followed by six hexadecimal digits. So `A.B_C` (`A__B_uC`) and `A.B.C` (`A__B__C`) stay apart.
+
+A segment may carry markers after the name:
+
+| Marker | Meaning |
+| :--- | :--- |
+| `_a{n}` | Generic arity (`G<T>` and `G<T, U>` differ) |
+| `_f{n}` | A `file` type: its position among same-named `file` types, ordered by file path |
+| `_o{n}` | An overloaded method: its position in declaration order among the methods with that name in the type |
+
+Each overload therefore has its own C++ name, and the overload that C# selected is the one that runs. C++ overload resolution, which differs from C# (an `int` argument is ambiguous between `long` and `double`), never applies.
+
+A constructed generic struct uses the name of its definition; the type arguments become C++ template arguments. A name longer than 200 characters is cut and ends with `_h` and a 10-digit hash of the whole name.
 
 The generated wrapper source of a kernel class is added under the encoded path of the class (`N1__K.g.cs`), so kernel classes with the same name in different namespaces can coexist.
 
@@ -155,22 +177,22 @@ C# names written inside a `Gpu.InlinePtx` string literal are not renamed; refere
 
 ## 1.3 Output Buffer Contract & Auto-Allocation
 
-Traditionally, standard C# methods can return arbitrary values, while GPU kernels are required to return `void`. G# bridges this gap by offering two approaches to outputting data:
+Traditionally, standard C# methods can return arbitrary values, while GPU kernels are required to return `void`. G# bridges this gap by offering two approaches to outputting data.
 
-**1. Explicit Output Buffer Contract (`void` kernels)**
-This is the recommended approach for strict Zero-Allocation environments:
+The first is an explicit output buffer, for `void` kernels. This is the recommended approach for strict zero-allocation environments:
 
 1. Allocate an output array (e.g., `float[] results`) on the host.
 2. Pass it directly into the generated `Launch` wrapper.
-3. The transpiler seamlessly maps this array to a device pointer and copies the mutated data back to the host after execution.
+3. The transpiler maps this array to a device pointer and copies the mutated data back to the host after execution.
 
-**2. Auto-Allocated Returns (Value/Array returning kernels)**
-For developer ergonomics, `[GpuKernel]` methods can return unmanaged value types or single-dimensional arrays. When a kernel specifies a non-void return type:
+The second is an auto-allocated return, for developer ergonomics. `[GpuKernel]` methods can return unmanaged value types or single-dimensional arrays. When a kernel specifies a non-void return type:
 
 1. The `Launch` method dynamically allocates an output array of size `gridDim * blockDim` on the host.
 2. Under the hood, the transpiler injects an implicit `__gsharp_auto_result` device pointer into the kernel signature.
 3. Each thread evaluates the `return` statement and assigns the result directly into `__gsharp_auto_result[tid]`.
-4. The populated array is returned directly by the `Launch` wrapper. When the returned struct lays out differently on the device ([GSH0080](../03_bcl_api/diagnostics/GSH0080.md)), the device writes it in its own layout into a shadow array, which the launcher converts back element by element (`Unmarshal_`) before returning.
+4. The `Launch` wrapper returns the populated array.
+
+When the returned struct lays out differently on the device ([GSH0080](../03_bcl_api/diagnostics/GSH0080.md)), the device writes it in its own layout into a shadow array. The launcher converts it back element by element (`Unmarshal_`) before returning.
 
 ## 1.4 Stub Emission (`GpuKernelGenerator`)
 
@@ -178,15 +200,29 @@ Once the CUDA C++ string is constructed, `GpuKernelGenerator` injects a launcher
 
 ### 1.4.1 Generated Host API Specifications
 
-The transpiler strictly adheres to the following naming conventions and rules when emitting the host launcher:
+The generator emits the host launcher into the user's kernel class. The class must be declared with the `partial` modifier (enforced by `GSH0036`). The Source Generator adds launcher methods and nested interop contexts directly into `[ContainingType]` (e.g., `MyKernels`).
 
-1. **Partial Class Injection**: The Source Generator enhances the user's kernel class (which must be declared with the `partial` modifier, enforced by `GSH0036`) by emitting additional launcher methods and nested interop contexts directly into `[ContainingType]` (e.g., `MyKernels`).
-2. **Method Prefix**: The generated method name is always `Launch` followed by the original kernel name (e.g., `Launch[KernelName]`). For raw pointer / device-memory dispatch, a companion overload `Launch[KernelName]Ptr` is generated.
-    - **Both dialects**: the CUDA and the CPU dialect emit the same launchers with the same signatures and accessibility (`Launch[KernelName]`, `Launch[KernelName]Ptr`, and the typed `Launch[KernelName]Ptr` of an overloaded kernel), so code that calls them builds with either dialect. On the CPU dialect, `Launch[KernelName]Ptr` takes host addresses and calls the native CPU launcher through an unmanaged function pointer (`delegate* unmanaged[Cdecl]`, from `CpuKernelLoader.LoadAotKernelPtr`). It runs only on the native CPU path for now: on the managed path (`KernelExecution.Managed`, or no native library) it throws `NotSupportedException`, and under `KernelExecution.CSharp` it throws as the CUDA one does.
-    - **Overloaded kernels**: `Launch[KernelName]` stays a C# overload with the kernel's own parameter types. Because the `IntPtr` form of `Launch[KernelName]Ptr` would erase the element types, an overloaded kernel's public `Launch[KernelName]Ptr` takes each array-like and `ref` / `out` parameter as a typed `GpuBuffer<T>` and forwards to a private `IntPtr` implementation. The other per-kernel host members are keyed `[KernelName]__o{n}`. Kernels whose launch wrappers or warmup methods still get the same name and parameter types (overloads such as `int[]` and `ref int`, or `Scale(ref S)` and `ScalePtr(nint)`, whose `LaunchScalePtr` both take an `IntPtr`) are reported as [GSH0059](../03_bcl_api/diagnostics/GSH0059.md).
-3. **Trailing Execution Dimensions and Configuration**: The generator appends eight implicit trailing parameters to every launcher method to control CUDA execution dimensions, dynamic shared memory, and compile-time macro definitions (`gridDimX/Y/Z` and `blockDimX/Y/Z` defaulting to 1, `sharedMemBytes` defaulting to 0, `hStream` defaulting to `default`, and `macros` of type `ReadOnlySpan<KeyValuePair<string, string>>` defaulting to `default`).
-4. **Return Value Array Mapping**: If the kernel returns `void`, the launcher returns `void`. If the kernel returns a value type `T`, the launcher returns an array `T[]` allocated to the size of `gridDim * blockDim`.
-5. **Parameter Default Values Preservation**: If a kernel entry point (`[GpuKernel]`) defines default parameter values (e.g., `int stride = 1`), `WrapperEmitter` preserves those default values in the generated host launcher method signature. Callers on the CPU host can invoke the kernel without providing trailing optional arguments or using C# named arguments directly.
+The generated method name is always `Launch` followed by the original kernel name (e.g., `Launch[KernelName]`). For raw pointer / device-memory dispatch, a companion overload `Launch[KernelName]Ptr` is generated.
+
+The CUDA and the CPU dialect emit the same launchers with the same signatures and accessibility: `Launch[KernelName]`, `Launch[KernelName]Ptr`, and the typed `Launch[KernelName]Ptr` of an overloaded kernel. So code that calls them builds with either dialect. On the CPU dialect, `Launch[KernelName]Ptr` takes host addresses and calls the native CPU launcher through an unmanaged function pointer (`delegate* unmanaged[Cdecl]`, from `CpuKernelLoader.LoadAotKernelPtr`). It runs only on the native CPU path for now. On the managed path (`KernelExecution.Managed`, or no native library) it throws `NotSupportedException`, and under `KernelExecution.CSharp` it throws as the CUDA one does.
+
+For an overloaded kernel, `Launch[KernelName]` stays a C# overload with the kernel's own parameter types. The `IntPtr` form of `Launch[KernelName]Ptr` would erase the element types. So an overloaded kernel's public `Launch[KernelName]Ptr` takes each array-like and `ref` / `out` parameter as a typed `GpuBuffer<T>` and forwards to a private `IntPtr` implementation. The other per-kernel host members are keyed `[KernelName]__o{n}`.
+
+Kernels whose launch wrappers or warmup methods still get the same name and parameter types are reported as [GSH0059](../03_bcl_api/diagnostics/GSH0059.md). Examples are overloads such as `int[]` and `ref int`, or the kernels `Scale(ref S)` and `ScalePtr(nint)`, whose `LaunchScalePtr` both take an `IntPtr`.
+
+The generator appends eight implicit trailing parameters to every launcher method. They control CUDA execution dimensions, dynamic shared memory, and compile-time macro definitions:
+
+| Parameter | Type | Default |
+| :--- | :--- | :--- |
+| `gridDimX`, `gridDimY`, `gridDimZ` | `uint` | 1 |
+| `blockDimX`, `blockDimY`, `blockDimZ` | `uint` | 1 |
+| `sharedMemBytes` | `uint` | 0 |
+| `hStream` | `IntPtr` | `default` |
+| `macros` | `ReadOnlySpan<KeyValuePair<string, string>>` | `default` |
+
+If the kernel returns `void`, the launcher returns `void`. If the kernel returns a value type `T`, the launcher returns an array `T[]` allocated to the size of `gridDim * blockDim`.
+
+If a kernel entry point (`[GpuKernel]`) defines default parameter values (e.g., `int stride = 1`), `WrapperEmitter` keeps those default values in the generated host launcher method signature. Callers on the CPU host can then invoke the kernel without the trailing optional arguments, or with C# named arguments.
 
 ```csharp
 // Original Kernel Signature
@@ -225,22 +261,21 @@ The managed path stores per-thread contexts in one array, so a launch with more 
 
 #### Dynamic Shared Memory Opt-In
 
-- **CUDA path (`DynamicSharedMemoryOptIn`)**: Checks `sharedMemBytes` against the real device. For kernels with `AllowOversizedSharedMemory`, the launcher calls `DynamicSharedMemoryOptIn.Prepare` with `allowsOversizedSharedMemory: true`, setting `CU_FUNC_ATTRIBUTE_SHARED_MEMORY_MODE` to `ALLOW_OVERSIZED_SHARED_MEMORY` once per function when the device reports a sufficient `CuDeviceAttribute.MaxOversizedSharedMemoryPerBlock`.
-- **CPU paths (`LaunchLimits.CheckTargetSharedMemory` / `CheckCpuLaunch`)**: Native, managed, and C# execution launchers check `sharedMemBytes` plus static shared memory (currently 0) against the smallest opt-in limit over the target GPUs in `GSharpTargetArchitectures` (§1.5.1), throwing `ArgumentOutOfRangeException` (`ParamName: sharedMemBytes`) before any thread runs.
-- **`AllowOversizedSharedMemory` on CPU**: Uses each target GPU's oversized limit when available (334848 bytes on compute capability 10.7), raising the CPU constant only when every target GPU supports it. Kernels without the property keep the standard limit and name the property in the error message whenever the two limits differ.
+The CUDA path (`DynamicSharedMemoryOptIn`) checks `sharedMemBytes` against the real device. For kernels with `AllowOversizedSharedMemory`, the launcher calls `DynamicSharedMemoryOptIn.Prepare` with `allowsOversizedSharedMemory: true`. This sets `CU_FUNC_ATTRIBUTE_SHARED_MEMORY_MODE` to `ALLOW_OVERSIZED_SHARED_MEMORY` once per function when the device reports a sufficient `CuDeviceAttribute.MaxOversizedSharedMemoryPerBlock`.
+
+The CPU paths check against the target GPUs instead (`LaunchLimits.CheckTargetSharedMemory` / `CheckCpuLaunch`). Native, managed, and C# execution launchers check `sharedMemBytes` plus static shared memory (currently 0) against the smallest opt-in limit over the target GPUs in `GSharpTargetArchitectures` (§1.5.1). They throw `ArgumentOutOfRangeException` (`ParamName: sharedMemBytes`) before any thread runs.
+
+With `AllowOversizedSharedMemory`, the CPU check uses each target GPU's oversized limit when available (334848 bytes on compute capability 10.7). It raises the CPU constant only when every target GPU supports it. Kernels without the property keep the standard limit, and name the property in the error message whenever the two limits differ.
 
 ### 1.4.2 Ahead-Of-Time (AOT) Fatbin Loading
 
-The generated launcher method does **not** dynamically construct or compile C++ strings at runtime. Instead, it utilizes an Ahead-Of-Time (AOT) loading strategy:
-
-1. The launcher invokes `GpuKernelLoader.LoadAotKernel` to load a pre-compiled `.fatbin` or `.dll` payload directly from disk.
-2. The `macros` argument in the launcher signature (intended for dynamic `#define` injections) is unused in the current AOT implementation.
+The generated launcher method does **not** dynamically construct or compile C++ strings at runtime. Instead, it uses an Ahead-Of-Time (AOT) loading strategy: the launcher invokes `GpuKernelLoader.LoadAotKernel` to load a pre-compiled `.fatbin` or `.dll` payload directly from disk. The `macros` argument in the launcher signature (intended for dynamic `#define` injections) is unused in the current AOT implementation.
 
 ### 1.4.3 Zero-Allocation Pointer Marshaling
 
 The launcher generates `unsafe` memory marshaling code to construct the kernel parameters array. To achieve zero-allocation kernel dispatch, the launcher allocates the parameter array on the stack using `stackalloc void*[N]`, completely bypassing the garbage collector (GC) and eliminating heap allocation overhead.
 
-- **Array Marshaling**: If a parameter is an array, the launcher automatically computes its byte size, allocates GPU memory (`cuMemAlloc_v2`), pins the host array (`GCHandle.Alloc`), and copies the data Host-to-Device (`cuMemcpyHtoD_v2`).
+If a parameter is an array, the launcher computes its byte size, allocates GPU memory (`cuMemAlloc_v2`), pins the host array (`GCHandle.Alloc`), and copies the data Host-to-Device (`cuMemcpyHtoD_v2`).
 
 ### 1.4.4 Deep Struct Marshaling & `AotContexts` Architecture
 
@@ -274,10 +309,13 @@ namespace UserNamespace
 }
 ```
 
-- **Shadow Structures (`AotContexts.<Name>`)**: Each converted struct is emitted as a `LayoutKind.Explicit` shadow struct named after the C# struct with any trailing `Context` suffix, namespace, and type arguments stripped (name collisions report [GSH0058](../03_bcl_api/diagnostics/GSH0058.md)). Every `T[]` field becomes a 16-byte `GSharpArrayProxy` (device pointer, length, and flags) on the host and a 16-byte `GSharpArray<T>` in emitted C++.
-- **CUDA Deep Marshaling & `DeviceArrayRegions` Aliasing**: `Marshal_<Key>` tracks host arrays by reference in the launch's `DeviceArrayRegions` table so aliased fields across struct members or arguments share one device buffer. It allocates via `cuMemAllocAsync`, pins each host array with `GCHandle.Alloc(..., GCHandleType.Pinned)` around `cuMemcpyHtoDAsync_v2` (and `cuMemcpyDtoHAsync_v2` in `Unmarshal_<Key>`), and frees all device regions in the launcher's `finally` block via `DeviceArrayRegions.Free`. Arrays of structs containing array fields warn [GSH0081](../03_bcl_api/diagnostics/GSH0081.md).
-- **Native CPU Marshaling**: `Marshal_<Key>` pins each non-null host array (or converted element shadow array) with `GCHandle.Alloc(..., GCHandleType.Pinned)`, records the handle in a per-argument `List<IntPtr>`, passes the pinned address in place, and frees every handle in `finally`.
-- **Internal Encapsulation vs. Low-Level Interop**: Most callers use `Launch*` and never touch `AotContexts`. Advanced callers using `Launch*Ptr`, direct `cuLaunchKernel`, or zero-copy VRAM buffers can reference `MyKernels.AotContexts.<Name>` directly.
+Each converted struct is emitted as a `LayoutKind.Explicit` shadow struct (`AotContexts.<Name>`). The name is that of the C# struct with any trailing `Context` suffix, namespace, and type arguments stripped; name collisions report [GSH0058](../03_bcl_api/diagnostics/GSH0058.md). Every `T[]` field becomes a 16-byte `GSharpArrayProxy` (device pointer, length, and flags) on the host and a 16-byte `GSharpArray<T>` in emitted C++.
+
+On CUDA, `Marshal_<Key>` tracks host arrays by reference in the launch's `DeviceArrayRegions` table, so aliased fields across struct members or arguments share one device buffer. It allocates via `cuMemAllocAsync` and pins each host array with `GCHandle.Alloc(..., GCHandleType.Pinned)` around `cuMemcpyHtoDAsync_v2` (and `cuMemcpyDtoHAsync_v2` in `Unmarshal_<Key>`). It frees all device regions in the launcher's `finally` block via `DeviceArrayRegions.Free`. Arrays of structs containing array fields warn [GSH0081](../03_bcl_api/diagnostics/GSH0081.md).
+
+On the native CPU path, `Marshal_<Key>` pins each non-null host array (or converted element shadow array) with `GCHandle.Alloc(..., GCHandleType.Pinned)`. It records the handle in a per-argument `List<IntPtr>`, passes the pinned address in place, and frees every handle in `finally`.
+
+Most callers use `Launch*` and never touch `AotContexts`. Advanced callers using `Launch*Ptr`, direct `cuLaunchKernel`, or zero-copy VRAM buffers can reference `MyKernels.AotContexts.<Name>` directly.
 
 > [!IMPORTANT]
 > Implicit deep marshaling applies **only to the standard `Launch*` (host-array) path**. The zero-allocation
@@ -310,9 +348,14 @@ MyKernels.LaunchProcess(ref ctx);
 MyKernels.LaunchProcessPtr(ctx);
 ```
 
-- **Scalar Marshaling**: Primitive types are passed directly using zero-allocation pointer pinning via the `fixed` statement (e.g., `fixed (float* p = &val)`), avoiding heap allocations such as `Marshal.AllocHGlobal`.
-- **Execution & Cleanup**: The launcher invokes `CpuKernelLoader.LoadAotKernel` or `GpuKernelLoader.LoadAotKernel`, dispatches the kernel (e.g., `cuLaunchKernel`), copies mutated arrays back Device-to-Host (`cuMemcpyDtoH_v2`), and frees allocated device memory.
-- **Compile-time Constants**: Parameters marked with `[GpuConstexpr]` (`GpuConstexprAttribute`) are marshaled as ordinary arguments: candidate values are not yet specialized into separate entry points.
+Primitive types are passed directly using zero-allocation pointer pinning via the `fixed` statement (e.g., `fixed (float* p = &val)`), avoiding heap allocations such as `Marshal.AllocHGlobal`. Parameters marked with `[GpuConstexpr]` (`GpuConstexprAttribute`) are marshaled as ordinary arguments: candidate values are not yet specialized into separate entry points.
+
+For execution and cleanup, the launcher runs these steps:
+
+1. Invoke `CpuKernelLoader.LoadAotKernel` or `GpuKernelLoader.LoadAotKernel`.
+2. Dispatch the kernel (e.g., `cuLaunchKernel`).
+3. Copy mutated arrays back Device-to-Host (`cuMemcpyDtoH_v2`).
+4. Free allocated device memory.
 
 ### 1.4.5 CPU Launcher Generation (`WriteCpuLauncher`)
 
@@ -334,12 +377,18 @@ directly invoked from C# via P/Invoke on CPU-only machines without modifying the
 
 The `GpuKernelGenerator` reads several MSBuild properties via `AnalyzerConfigOptions` to control the compilation pipeline. These properties must be prefixed with `build_property.` when accessed:
 
-- `GSharpTargetDialect`: Specifies the target transpilation dialect (e.g., `Cuda` or `Cpu`).
-- `GSharpEmitSource`: If `true`, the compiler embeds the generated C++ source in the assembly as string constants (`{Kernel}_Source` and the shared `Source` of the prelude and device code classes). A user who needs the whole translation unit concatenates the shared prelude, the shared device code and `{Kernel}_Source`. Defaults to `false` when unset.
-- `IntermediateOutputPath`: Used to determine where to output generated artifacts and intermediate files.
-- `GSharpExportDeviceCode`: If `false`, the assembly writes no device code records for other assemblies and no managed state machines for them (§1.7). Defaults to `true` when unset. Set it to `false` in an application or a test assembly that no other assembly calls into; a library keeps the default.
-- `GSharpNativeBarrierModel`: Selects how the native CPU path executes kernels that reach block barriers or warp collectives: `StateMachine` (default) or `Stack` (§1.5.5).
-- `GSharpNativeStackBytes`: Per-GPU-thread reserved stack size in bytes when `GSharpNativeBarrierModel=Stack` (§1.5.5; integer multiple of `65536` from `131072` to `1073741824`, default `1048576`).
+| Property | Meaning | Default when unset |
+| :--- | :--- | :--- |
+| `GSharpTargetDialect` | The target transpilation dialect (e.g., `Cuda` or `Cpu`) |  |
+| `GSharpEmitSource` | If `true`, the compiler embeds the generated C++ source in the assembly as string constants | `false` |
+| `IntermediateOutputPath` | Where to output generated artifacts and intermediate files |  |
+| `GSharpExportDeviceCode` | If `false`, the assembly writes no device code records for other assemblies and no managed state machines for them (§1.7) | `true` |
+| `GSharpNativeBarrierModel` | How the native CPU path executes kernels that reach block barriers or warp collectives: `StateMachine` or `Stack` (§1.5.5) | `StateMachine` |
+| `GSharpNativeStackBytes` | Per-GPU-thread reserved stack size in bytes when `GSharpNativeBarrierModel=Stack` (§1.5.5; integer multiple of `65536` from `131072` to `1073741824`) | `1048576` |
+
+`GSharpEmitSource` embeds the constants `{Kernel}_Source` and the shared `Source` of the prelude and device code classes. A user who needs the whole translation unit concatenates the shared prelude, the shared device code and `{Kernel}_Source`.
+
+Set `GSharpExportDeviceCode` to `false` in an application or a test assembly that no other assembly calls into; a library keeps the default.
 
 ### 1.5.1 Target GPU Architectures (`GSharpTargetArchitectures`)
 
@@ -415,9 +464,11 @@ An older nvcc is not only unsupported: in the reported runs with CUDA 12.0, the 
 
 ### 1.5.5 Native CPU Barrier Model and Stack Sizing (`GSharpNativeBarrierModel`, `GSharpNativeStackBytes`)
 
-- **`GSharpNativeBarrierModel`**: Accepts `StateMachine` (default) or `Stack` (validated before `CoreCompile` by `GSharpValidateNativeBarrierModel`). Under `Stack` on the CPU dialect, each GPU thread in a block runs its body on its own native stack (Windows Fibers on Windows; `mmap` with `MAP_NORESERVE` and a 64 KiB `PROT_NONE` guard page on x86-64 Linux, compiled with `-fstack-clash-protection` on GCC/Clang). Ignored on the CUDA dialect.
-- **`GSharpNativeStackBytes`**: Sets the virtual address space reserved per GPU thread stack (in bytes) when `GSharpNativeBarrierModel=Stack` on the CPU dialect. Defaults to `1048576` (1 MiB, `#define __GSHARP_STACK_RESERVE_BYTES (1024u * 1024u)`). Must be an integer multiple of `65536` from `131072` (128 KiB) to `1073741824` (1 GiB) on all OSes (validated before `CoreCompile` by `GSharpValidateNativeStackBytes` in `Kassyi.GSharp.Compiler.targets`; Linux places a 64 KiB `PROT_NONE` guard region at the low end of every stack, so `131072` is the minimum on every OS).
-- **Stack overflow reporting**: A GPU thread that hits its stack guard on the native CPU stack model records `GSharpErrorCode.InsufficientExecutionStack` and ends without terminating the process; the remaining threads of the block continue, and the host launcher throws `InsufficientExecutionStackException` naming the thread, block, kernel, reserved stack size in KiB, and `GSharpNativeStackBytes`.
+`GSharpNativeBarrierModel` accepts `StateMachine` (default) or `Stack`; `GSharpValidateNativeBarrierModel` validates it before `CoreCompile`. Under `Stack` on the CPU dialect, each GPU thread in a block runs its body on its own native stack. On Windows the stacks are Windows Fibers. On x86-64 Linux they use `mmap` with `MAP_NORESERVE` and a 64 KiB `PROT_NONE` guard page, compiled with `-fstack-clash-protection` on GCC/Clang. The property is ignored on the CUDA dialect.
+
+`GSharpNativeStackBytes` sets the virtual address space reserved per GPU thread stack (in bytes) when `GSharpNativeBarrierModel=Stack` on the CPU dialect. It defaults to `1048576` (1 MiB, `#define __GSHARP_STACK_RESERVE_BYTES (1024u * 1024u)`). It must be an integer multiple of `65536` from `131072` (128 KiB) to `1073741824` (1 GiB) on all OSes. `GSharpValidateNativeStackBytes` in `Kassyi.GSharp.Compiler.targets` validates it before `CoreCompile`. Linux places a 64 KiB `PROT_NONE` guard region at the low end of every stack, so `131072` is the minimum on every OS.
+
+A stack overflow ends only the thread that overflows. A GPU thread that hits its stack guard on the native CPU stack model records `GSharpErrorCode.InsufficientExecutionStack` and ends without terminating the process. The remaining threads of the block continue. The host launcher then throws `InsufficientExecutionStackException` naming the thread, block, kernel, reserved stack size in KiB, and `GSharpNativeStackBytes`.
 
 ## 1.6 Expression Lowering (IIFE)
 
@@ -484,18 +535,23 @@ A kernel can call a `[GpuDeviceFunction]` of a referenced assembly and use its s
 | **Versioning** | Each record carries a hash of the preludes, `InternalNames.yml`, and record format. Records from another G# version or failed dialect transpilations are skipped. |
 | **Diagnostics** | Unimportable transitive uses report at the call/use site: missing record ([GSH0088](../03_bcl_api/diagnostics/GSH0088.md)), version mismatch or dialect failure ([GSH0089](../03_bcl_api/diagnostics/GSH0089.md)), duplicate C++ name across assemblies ([GSH0090](../03_bcl_api/diagnostics/GSH0090.md)), or cross-assembly iterator ([GSH0003](../03_bcl_api/diagnostics/GSH0003.md)). |
 
-- **Managed fallback (suspending functions)**: The library emits a managed state machine in the declaring `partial` class with the function's accessibility (`public` if all enclosing types are `public`, else `internal`). If the frame holds a `private` nested type, the frame stays `private` and the library exports `__gsharp_number_frame_` and `__gsharp_enter_` entry points (`PrivateManagedFrame`), letting consumers hold the frame as `object?`.
-- **Managed fallback (omissions & operator macros)**: State machines are omitted (and consumers needing them report [GSH0089](../03_bcl_api/diagnostics/GSH0089.md)) if a containing type is non-`partial`, a file-local type appears in the body or frame, or a suspending callee lacks one. Non-suspending functions that expand an operator macro emit `__gsharp_managed_{path}` (`ManagedVersion`) for managed callers.
+For the managed fallback, the library emits a managed state machine for each suspending function. It goes in the declaring `partial` class, with the function's accessibility (`public` if all enclosing types are `public`, else `internal`). If the frame holds a `private` nested type, the frame stays `private`. The library then exports `__gsharp_number_frame_` and `__gsharp_enter_` entry points (`PrivateManagedFrame`), which let consumers hold the frame as `object?`.
+
+A state machine is omitted if a containing type is non-`partial`, a file-local type appears in the body or frame, or a suspending callee lacks one. Consumers that need it then report [GSH0089](../03_bcl_api/diagnostics/GSH0089.md). Non-suspending functions that expand an operator macro emit `__gsharp_managed_{path}` (`ManagedVersion`) for managed callers.
 
 ## 1.8 Build Properties (`GSharpCheckedBuild`)
 
-The MSBuild property `<GSharpCheckedBuild>true</GSharpCheckedBuild>` configures the transpiler and launcher stubs for synchronized device assertion and exception checking:
+The MSBuild property `<GSharpCheckedBuild>true</GSharpCheckedBuild>` configures the transpiler and launcher stubs for synchronized device assertion and exception checking.
 
-- **Immediate Launch Synchronization**: In checked builds, the CUDA launcher calls `LaunchErrorRecords.SynchronizeAndThrowIfLaunchError(hStream, epoch)` right after launch to synchronize the stream and throw any device error as a .NET exception before returning.
-- **CUDA Graph Capture**: While a stream is capturing, the launch has not executed, so the launcher neither synchronizes nor reads a record; replay errors throw on post-graph synchronization (as in release builds). Owned launch epochs are only acquired outside capture, so only launches without one query `cuStreamIsCapturing`.
-- **Header Preprocessor Macro**: The compiler automatically defines `#define GSHARP_CHECKED 1` at the beginning of the emitted native module prelude, enabling device-side bounds checks and assertions.
-- **On-demand prelude headers**: A type of the base class library that only some modules use (a `string`, held as a view of UTF-16 code units) is defined in its own header, which is appended to the prelude of a module only when the module's device code names that type. A module that does not use it compiles not one byte more.
-- **Scope Division with Issue #716**: The device error channel (#729) provides the core runtime exception channel, slot recording, block coordinate decoding, error site registration, and standard .NET exception mapping plumbing. Issue #716 builds upon this foundation by adding comprehensive device-side invariant assertions and structured bounds diagnostics across standard library math and collection primitives.
+In checked builds, the CUDA launcher synchronizes right after launch. It calls `LaunchErrorRecords.SynchronizeAndThrowIfLaunchError(hStream, epoch)` to synchronize the stream and throw any device error as a .NET exception before returning.
+
+During CUDA graph capture, the launch has not executed while the stream is capturing. So the launcher neither synchronizes nor reads a record; replay errors throw on post-graph synchronization (as in release builds). Owned launch epochs are only acquired outside capture, so only launches without one query `cuStreamIsCapturing`.
+
+The compiler defines `#define GSHARP_CHECKED 1` at the beginning of the emitted native module prelude. This enables device-side bounds checks and assertions.
+
+Some prelude headers are added on demand. A type of the base class library that only some modules use (a `string`, held as a view of UTF-16 code units) is defined in its own header. The header is appended to the prelude of a module only when the module's device code names that type. A module that does not use it compiles not one byte more.
+
+The device error channel (#729) and issue #716 divide the work. The device error channel provides the core runtime exception channel, slot recording, block coordinate decoding, error site registration, and standard .NET exception mapping plumbing. Issue #716 builds upon this foundation by adding comprehensive device-side invariant assertions and structured bounds diagnostics across standard library math and collection primitives.
 
 ## See also
 

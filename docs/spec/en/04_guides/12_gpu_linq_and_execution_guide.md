@@ -13,9 +13,10 @@ description: "A comprehensive guide bridging standard C# LINQ concepts to GPU SI
 Standard C# (`IEnumerable<T>` and LINQ) completely abstracts the underlying execution hardware (CPU registers, cache lines, SIMD intrinsics, and multi-threading), embracing the philosophy that "all data pipelines look uniform."
 
 However, enforcing this total abstraction on GPUs leads to catastrophic performance degradation. In GPU computing, three physical realities govern performance:
-1. **Thread Count & Coordination**: Whether an operation is performed by a single thread, distributed across SIMT lanes, or cooperatively aggregated via shared memory.
-2. **Memory Coalescing**: Whether consecutive threads access contiguous global memory words simultaneously.
-3. **Kernel Launch Latency**: The CPU-to-GPU PCIe dispatch overhead incurred when issuing individual device kernels.
+
+- Thread count and coordination: whether an operation is performed by a single thread, distributed across SIMT lanes, or cooperatively aggregated via shared memory.
+- Memory coalescing: whether consecutive threads access contiguous global memory words simultaneously.
+- Kernel launch latency: the CPU-to-GPU PCIe dispatch overhead incurred when issuing individual device kernels.
 
 G# retains the familiarity of C# LINQ syntax while intentionally separating APIs into specialized pipelines and execution strategies. This allows developers to explicitly select the optimal hardware execution model.
 
@@ -38,8 +39,8 @@ The first stage of designing a GPU query is deciding how elements are accessed a
 Different GPU pipelines enforce specific constraints driven by hardware physics (such as warp divergence and coalesced memory access).
 
 ### 3.1 Scalar Sequential Aggregation (`AsStackEnumerable`)
-* **Capabilities**: Supports arbitrary, complex filtering (`Where`) and projections (`Select`) via compile-time AST transpilation.
-* **Constraints**: Executes on a single GPU thread by default; not intended for massive datasets without parallelization.
+
+`AsStackEnumerable()` accepts any filter (`Where`) and projection (`Select`), however complex, because the compiler transpiles the lambdas from the syntax tree at compile time. The price is that the pipeline runs on a single GPU thread by default. It is not meant for massive datasets unless you parallelize it (§3.2).
 
 ```csharp
 // Supported: Filters even numbers, doubles them, and sums sequentially on a single GPU thread
@@ -57,8 +58,7 @@ GpuBigInt result = sumExpr.Evaluate();
 > [!NOTE]
 > This section and the table of §2 describe the GpuMath expressions on the host. Inside a kernel, `AsParallel().Sum()` gives every calling thread the sum of the whole sequence; the threads of a block share the work when they can, and [GSH0099](../03_bcl_api/diagnostics/GSH0099.md) reports a call that each thread computes on its own. See [ParallelStackEnumerable](../03_bcl_api/linq/ParallelStackEnumerable.md).
 
-* **Capabilities**: Drastically accelerates reductions (`Sum`, `Max`, `Min`, `Aggregate`) over massive collections using shared memory.
-* **Constraints**: Intermediate transformations (`Where`, `Select`) must precede `.AsParallel()`. The pipeline following `.AsParallel()` must be terminated with a reduction.
+`.AsParallel()` makes reductions (`Sum`, `Max`, `Min`, `Aggregate`) over massive collections much faster by using shared memory. Put every intermediate transformation (`Where`, `Select`) before `.AsParallel()`. After `.AsParallel()`, the pipeline must end with a reduction.
 
 ```csharp
 // Supported: Filters even numbers, then executes parallel shared-memory reduction across the GPU grid
@@ -72,12 +72,17 @@ GpuBigInt result = parallelSumExpr.Evaluate();
 ```
 
 ### 3.3 Vectorized Batch Operations (`AsVectorizedEnumerable`)
-* **Capabilities**: Enforces coalesced memory streaming for high-throughput batch operations on both `GpuBigIntArray` (`IGpuBigIntVectorExpression`) and `GpuBigFloatArray` (`IGpuBigFloatVectorExpression`), writing into result buffers that the expression keeps and lends as a view (or into a `targetResult`):
-  * **Scalar batch projections**: `SelectAdd`, `SelectSubtract`, `SelectMultiply`, `SelectDivide`, and `SelectModulo` (on `GpuBigIntArray`).
-  * **Element-wise zip operations**: `ZipAdd`, `ZipSubtract`, `ZipMultiply`, `ZipDivide`, and `ZipModulo` (on `GpuBigIntArray`).
-  * **Slicing and stream compaction**: `Skip`, `Take`, and `Where` (on both types).
-  * **Full-vector reductions**: `Sum`, `Max`, `Min`, `Average`, and `Count`.
-  * **`Where` device-count behavior**: The number of selected elements is computed on the device without blocking the host. Downstream reductions, `Any` / `All`, `Skip` / `Take`, and element-wise operations process only the selected elements. `Length` throws (use `Capacity`, `TryGetLength`, or `Count`), and `Evaluate` reads the count once and returns exactly the selected elements.
+
+`AsVectorizedEnumerable()` streams memory in coalesced form, for high-throughput batch operations on both `GpuBigIntArray` (`IGpuBigIntVectorExpression`) and `GpuBigFloatArray` (`IGpuBigFloatVectorExpression`). The result goes into buffers that the expression keeps and lends as a view, or into a `targetResult`. The operations fall into four groups:
+
+| Group | Operations | Types |
+| :--- | :--- | :--- |
+| Scalar batch projections | `SelectAdd`, `SelectSubtract`, `SelectMultiply`, `SelectDivide`, `SelectModulo` | `GpuBigIntArray` |
+| Element-wise zip operations | `ZipAdd`, `ZipSubtract`, `ZipMultiply`, `ZipDivide`, `ZipModulo` | `GpuBigIntArray` |
+| Slicing and stream compaction | `Skip`, `Take`, `Where` | Both types |
+| Full-vector reductions | `Sum`, `Max`, `Min`, `Average`, `Count` | Both types, except `Average` (`GpuBigFloatArray` only) |
+
+After a `Where`, the device computes the number of selected elements without blocking the host. Downstream reductions, `Any` / `All`, `Skip` / `Take`, and element-wise operations process only the selected elements. `Length` throws, so use `Capacity`, `TryGetLength`, or `Count` instead. `Evaluate` reads the count once and returns exactly the selected elements.
 
 ```csharp
 // Supported: Multiplies or divides each element by a scalar value in parallel (SIMD)
@@ -96,8 +101,10 @@ GpuBigInt total = vectorSumExpr.Evaluate();
 Empty vectors follow `System.Linq` for both `GpuBigIntArray` and `GpuBigFloatArray`: `Max`, `Min` and (floating-point) `Average` throw `InvalidOperationException` before anything is launched (an empty vector is not evaluated), while `Sum` returns +0 and `Count` returns 0.
 
 ### 3.4 Vectorized Boolean Evaluation and Logical Aggregation
-* **Capabilities**: Vectorized comparison methods (`IsGreaterThan`, `IsEqualTo`, etc.) generate `IGpuBoolVectorExpression` without branching. These boolean vectors can then be combined using logical operators (`.And()`, `.Or()`, `.Not()`) and reduced via `.Any()` or `.All()` into a single `GpuBoolExpr`.
-* **Constraints**: While `Where` on `IGpuBigIntVectorExpression` performs multi-pass stream compaction using `IGpuBoolVectorExpression` masks, arbitrary C# lambda predicates are reserved for `AsStackEnumerable()`.
+
+Vectorized comparison methods (`IsGreaterThan`, `IsEqualTo`, etc.) produce an `IGpuBoolVectorExpression` without branching. You can combine these boolean vectors with the logical operators `.And()`, `.Or()` and `.Not()`. `.Any()` or `.All()` then reduces them to a single `GpuBoolExpr`.
+
+`Where` on `IGpuBigIntVectorExpression` uses these `IGpuBoolVectorExpression` masks for multi-pass stream compaction. Arbitrary C# lambda predicates are reserved for `AsStackEnumerable()`.
 
 ```csharp
 // Evaluate comparisons across a vector to produce a boolean vector mask
@@ -113,10 +120,13 @@ bool result = hasValidElements.Evaluate();
 ### 3.5 Memory Layout Tricks for Vector Reductions (Max / Min)
 When performing GPU reductions (such as `.Min()` or `.Max()`) on arrays of signed Big Integers (Sign-Magnitude representation), the GPU's native atomic operations and unsigned comparisons cannot inherently process mixed-sign evaluations accurately.
 
-To achieve branchless, high-throughput comparisons, G# leverages **Offset Binary** memory transformations:
-1. **Pre-Processing (Offset Binary)**: Before launching the parallel reduction kernel, the input vector is transformed. Values are converted from Sign-Magnitude to Two's Complement with **one word more than the elements** (N + 1 words for N-word elements), and the Most Significant Bit (MSB) of the top word is flipped (XOR with `0x80000000`). The extra word keeps a magnitude whose top bit is set positive, and the flip aligns signed integers so that `-x < 0 < +x` evaluates correctly using standard unsigned binary comparators on the GPU.
-2. **Reduction**: The grid-level Min/Max reduction is performed efficiently using unsigned comparison operations.
-3. **Post-Processing (Finalize kernel)**: A single-block finalize kernel flips the MSB back, decodes the Two's Complement value into the sign and the magnitude, and writes the magnitude directly into the destination buffer. The host reads back only two words: the sign and overflow bits, and the number of reduced elements.
+To compare without branches and at high throughput, G# transforms the values into **Offset Binary** first. The reduction runs in three steps:
+
+1. Pre-processing: before the parallel reduction kernel starts, each value is converted from Sign-Magnitude to Two's Complement with **one word more than the elements** (N + 1 words for N-word elements), and the Most Significant Bit (MSB) of the top word is flipped (XOR with `0x80000000`).
+2. Reduction: the grid-level Min/Max reduction uses unsigned comparison operations.
+3. Post-processing: a single-block finalize kernel flips the MSB back, decodes the Two's Complement value into the sign and the magnitude, and writes the magnitude directly into the destination buffer.
+
+The extra word keeps a magnitude whose top bit is set positive. The MSB flip orders signed integers so that `-x < 0 < +x` holds under the standard unsigned binary comparators of the GPU. After the finalize kernel, the host reads back only two words: the sign and overflow bits, and the number of reduced elements.
 
 For `.Sum()` aggregations, the pre-processing step converts the elements to (N + 1)-word **Two's Complement** (without the Offset Binary MSB flip). The extra word holds every sum of fewer than 2^31 elements exactly, so intermediate sums may leave the element width. The finalize kernel reports a final sum that does not fit back into N words, and `Sum` throws `OverflowException`. Only the final sum counts: unlike the checked sum of `System.Linq`, a running sum that leaves N words and comes back does not throw.
 
@@ -136,16 +146,14 @@ Once an expression tree is constructed, developers choose how and when to dispat
 
 ## 5. Developer Decision Guide
 
-When writing GPU LINQ queries in G#, follow this decision workflow:
+When writing GPU LINQ queries in G#, go through these questions in order, from the top row down:
 
-1. **Need a transformed array as output?**
-   * Use `AsVectorizedEnumerable()`. It maintains maximum memory bandwidth and outputs a `GpuBigIntArray`.
-2. **Need to filter or transform elements into a single scalar?**
-   * Start with `AsStackEnumerable()` and define the logic using `Where` and `Select`.
-3. **Reducing a large collection to a scalar?**
-   * Always chain `.AsParallel()` before `.Sum()`, `.Max()`, etc. to utilize GPU shared-memory reduction.
-4. **Calling the expression inside a loop?**
-   * Refactor from `.Evaluate()` to `.CompileToGraph()` outside the loop and call `.Execute()` inside the loop to eliminate CPU driver overhead.
+| If you need to | Use |
+| :--- | :--- |
+| Output a transformed array | `AsVectorizedEnumerable()`. It keeps memory bandwidth at its maximum and outputs a `GpuBigIntArray`. |
+| Filter or transform elements into a single scalar | `AsStackEnumerable()`, with the logic in `Where` and `Select`. |
+| Reduce a large collection to a scalar | `.AsParallel()` before `.Sum()`, `.Max()`, etc., always, so that the GPU reduces in shared memory. |
+| Call the expression inside a loop | `.CompileToGraph()` outside the loop instead of `.Evaluate()`, and `.Execute()` inside it, to remove the CPU driver overhead. |
 
 ---
 
@@ -154,6 +162,8 @@ When writing GPU LINQ queries in G#, follow this decision workflow:
 The design philosophy of G# GPU LINQ guarantees that "Anything `AsStackEnumerable` can do, `AsVectorizedEnumerable` or `AsParallel` can do, unless physically constrained by hardware limits."
 
 ### Vectorized Division and Modulo (`SelectDivide`, `SelectModulo`, `ZipDivide`, `ZipModulo`)
-Operations `SelectDivide`, `SelectModulo`, `ZipDivide`, and `ZipModulo` are supported across `AsVectorizedEnumerable()`, `AsStackEnumerable()`, and `AsStackEnumerable().AsParallel()`:
-- **Warp-Cooperative Division Kernel**: In `AsVectorizedEnumerable()`, each vector element is assigned to a dedicated warp (`blockDimX = 32`), executing binary long division with warp-level parallel prefix borrow/carry propagation (`WarpScanGp`) and warp-wide comparison ballots (`Warp.AnySync`) without shared memory contention.
-- **Warp-Cooperative Montgomery Reduction (`CooperativeMath`)**: For modular multiplication and exponentiation over odd moduli, `CooperativeMath.MontgomeryReduceWarpSync` and `CooperativeMath.MontgomeryMultiplyWarpSync` perform Coarsely Integrated Operand Scanning (CIOS) entirely in warp registers using `Warp.ShuffleSync`, `Warp.ShuffleDownSync`, `Gpu.MultiplyWide`, and `WarpScanGp`.
+Operations `SelectDivide`, `SelectModulo`, `ZipDivide`, and `ZipModulo` are supported across `AsVectorizedEnumerable()`, `AsStackEnumerable()`, and `AsStackEnumerable().AsParallel()`.
+
+In `AsVectorizedEnumerable()`, division runs in a warp-cooperative kernel: each vector element gets a warp of its own (`blockDimX = 32`). The warp performs binary long division. It propagates borrows and carries with a warp-level parallel prefix (`WarpScanGp`) and compares with warp-wide ballots (`Warp.AnySync`), so the lanes never contend for shared memory.
+
+Modular multiplication and exponentiation over odd moduli use warp-cooperative Montgomery reduction (`CooperativeMath`). `CooperativeMath.MontgomeryReduceWarpSync` and `CooperativeMath.MontgomeryMultiplyWarpSync` perform Coarsely Integrated Operand Scanning (CIOS) entirely in warp registers. They use `Warp.ShuffleSync`, `Warp.ShuffleDownSync`, `Gpu.MultiplyWide`, and `WarpScanGp`.

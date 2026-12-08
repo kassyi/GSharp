@@ -133,25 +133,31 @@ c += a + b; // Write: t = a + b; c = c + t;
 
 #### Overload Resolution
 
-When `TargetMethod` is overloaded, G# selects the best overload using C# overload resolution rules (using the operator's return type for the result and its parameter types for operands), not declaration order:
+When `TargetMethod` is overloaded, G# selects the best overload by the C# overload resolution rules, not by declaration order. The operator's return type stands for the result, and its parameter types stand for the operands.
 
-- **Candidates**: Static, non-generic `[GpuDeviceFunction]` methods of that name with one parameter per result and operand (optionally preceded by the context).
-- **Parameter matching**: Value parameters accept implicit conversions (including user-defined conversions). `ref`, `out`, `in`, and `ref readonly` parameters require an exact type match, and only the result parameter may be `ref` or `out`.
-- **Better function member**: The winning candidate must have no operand that converts better to another candidate and at least one operand that converts better to it. Exact type matches win; otherwise, the better conversion target wins (implicit conversion one way only, or signed integral over unsigned integral). Built-in conversions do not beat user-defined ones (`Shl(uint[], uint[], long)` vs `Shl(uint[], uint[], ShiftCount)` for an `int` shift is ambiguous). For equal types, a value parameter beats `in` / `ref readonly`.
-- **Errors**: No applicable overload, an ambiguity (such as identical signatures with and without a context), or an assignment target that does not convert to the result parameter reports [GSH0003](../diagnostics/GSH0003.md).
+The candidates are the static, non-generic `[GpuDeviceFunction]` methods of that name with one parameter per result and operand, optionally preceded by the context. Value parameters accept implicit conversions, user-defined conversions included. `ref`, `out`, `in`, and `ref readonly` parameters require an exact type match, and only the result parameter may be `ref` or `out`.
+
+The winning candidate must have no operand that converts better to another candidate, and at least one operand that converts better to it. An exact type match wins. Otherwise the better conversion target wins: implicit conversion one way only, or signed integral over unsigned integral. For equal types, a value parameter beats `in` / `ref readonly`.
+
+Built-in conversions do not beat user-defined ones. So for an `int` shift, `Shl(uint[], uint[], long)` against `Shl(uint[], uint[], ShiftCount)` is ambiguous.
+
+No applicable overload, an ambiguity (such as identical signatures with and without a context), or an assignment target that does not convert to the result parameter reports [GSH0003](../diagnostics/GSH0003.md).
 
 #### Expansion and Nesting Rules
 
-- **Allowed positions**: Only as the right-hand side of an assignment statement (inside parentheses or casts) or as an operand of another operator macro there. Standalone expressions (`++x;`), declaration initializers, and call arguments report [GSH0003](../diagnostics/GSH0003.md).
-- **Nested macros**: A nested macro (`c = c - (a - b)`) evaluates into a temporary in C# evaluation order when its target takes the result as a `ref` or `out` parameter of an unmanaged type (`Combine(ref Value result, Value left, Value right)`). Earlier operands that the call could mutate are saved to temporaries first. Targets that write into existing storage (`Add(uint[] result, ...)`) have no temporary, so nesting them reports [GSH0003](../diagnostics/GSH0003.md).
-- **Short-circuit `&&` and `||`**: When `&` or `|` is an operator macro, `c = a && b` follows C# §12.14.3 (`T.false(a) ? a : T.&(a, b)`) and `c = a || b` follows `T.true(a) ? a : T.|(a, b)`. The left operand evaluates once into a temporary; G# emits `operator true` / `operator false` as device functions. Nested operator macros in the right operand run only when the test fails.
-- **Disallowed forms**: Compound assignments whose operator or right side is a macro (`c += a + b`), increment/decrement macros (`r = ++x`), and lifted nullable operators report [GSH0003](../diagnostics/GSH0003.md).
-- **Target storage**: Unless the target takes the result as `out`, the assignment target must already be assigned before the assignment (`Value c; c = a + b;` and unassigned struct local fields report [GSH0003](../diagnostics/GSH0003.md)).
+An operator macro may appear only on the right-hand side of an assignment statement (inside parentheses or casts are fine), or as an operand of another operator macro there. Standalone expressions (`++x;`), declaration initializers, and call arguments report [GSH0003](../diagnostics/GSH0003.md). So do compound assignments whose operator or right side is a macro (`c += a + b`), increment/decrement macros (`r = ++x`), and lifted nullable operators.
+
+A nested macro (`c = c - (a - b)`) needs a temporary. It gets one, in C# evaluation order, when its target takes the result as a `ref` or `out` parameter of an unmanaged type (`Combine(ref Value result, Value left, Value right)`). Earlier operands that the call could mutate are saved to temporaries first. Targets that write into existing storage (`Add(uint[] result, ...)`) have no temporary, so nesting them reports [GSH0003](../diagnostics/GSH0003.md).
+
+When `&` or `|` is an operator macro, `&&` and `||` short-circuit as in C# §12.14.3. `c = a && b` follows `T.false(a) ? a : T.&(a, b)`, and `c = a || b` follows `T.true(a) ? a : T.|(a, b)`. The left operand evaluates once into a temporary, and G# emits `operator true` / `operator false` as device functions. Nested operator macros in the right operand run only when the test fails.
+
+Unless the target takes the result as `out`, the assignment target must already be assigned before the assignment. `Value c; c = a + b;` and unassigned struct local fields report [GSH0003](../diagnostics/GSH0003.md).
 
 #### Managed CPU Execution and Accessibility
 
-- **Managed path**: Expands each operator macro into the C# call to the chosen overload (casting value operands to match). For any non-suspending `[GpuDeviceFunction]` that expands an operator macro (or calls one that does), G# emits a hidden managed version that managed kernels invoke; direct host calls still run your original method and throw `GpuOnlyException`.
-- **Accessibility**: Target methods need not be accessible at the call site; the managed path calls inaccessible targets via a generated `[UnsafeAccessor]` stub. However, if the declaring `struct` itself is inaccessible (the runtime only supports inaccessible `class` types), G# reports [GSH0003](../diagnostics/GSH0003.md) on the CPU dialect and in libraries exporting device code.
+The managed path expands each operator macro into the C# call to the chosen overload, casting value operands to match. A non-suspending `[GpuDeviceFunction]` that expands an operator macro, or calls one that does, gets a hidden managed version that managed kernels invoke. Direct host calls still run your original method and throw `GpuOnlyException`.
+
+Target methods need not be accessible at the call site: the managed path calls inaccessible targets through a generated `[UnsafeAccessor]` stub. The runtime supports this only for inaccessible `class` types, not `struct` types. So if the declaring `struct` itself is inaccessible, G# reports [GSH0003](../diagnostics/GSH0003.md) on the CPU dialect and in libraries exporting device code.
 
 ## Examples
 

@@ -76,9 +76,16 @@ Thrown when evaluated on the host CPU.
 
 The `Gpu.SyncGrid` method acts as a barrier at which all threads in a cooperative grid must wait before any thread is allowed to proceed. On sm_70 and later it is transpiled to the G# grid barrier of the prelude (`__gsharp_grid_sync();`, or `__gsharp_grid_sync_fast();` for `GridSyncMode.Fast`), which uses the barrier counter of the Cooperative Groups grid workspace; before sm_70 both are `cg::this_grid().sync();`. The barriers that `Gpu.SyncGrid(Action)` inserts are `Deterministic`.
 
-- **Lambda Expression Requirement**: The `Gpu.SyncGrid(Action)` overload strictly requires an inline lambda expression. Passing a delegate variable or method group will result in a compiler error. See [GSH0003](../diagnostics/GSH0003.md) for details.
-- **Cooperative Kernel Requirement**: `SyncGrid` requires the kernel to be launched as a cooperative kernel. Using this method in a non-cooperative kernel will result in a compiler error. See [GSH0030](../diagnostics/GSH0030.md) for details. GSH0030 checks the body of the kernel only; a grid sync that a non-cooperative kernel reaches through a device function is an error at run time on the CPU paths (see [On the CPU Paths](#on-the-cpu-paths)).
-- **Top-Level Execution (Deadlock Prevention)**: `SyncGrid` statements must be executed by all threads in the grid. Divergent control flow will cause GPU deadlocks. Avoid placing `SyncGrid` inside conditional statements (`if`) unless the condition evaluates identically for all threads in the grid, and ensure no threads return early before reaching the barrier. A `return` inside a `Gpu.SyncGrid(() => { ... })` body is different: the thread still takes part in the automatic barriers of the body (see [Return in a Body](#return-in-a-body)).
+The `Gpu.SyncGrid(Action)` overload requires an inline lambda expression. Passing a delegate variable or method group is a compiler error, [GSH0003](../diagnostics/GSH0003.md).
+
+```csharp
+Gpu.SyncGrid(() => { Step1(); Step2(); });   // ✅ inline lambda
+Gpu.SyncGrid(body);                          // ❌ delegate variable (GSH0003)
+```
+
+`SyncGrid` requires the kernel to be launched as a cooperative kernel. Using it in a non-cooperative kernel is a compiler error, [GSH0030](../diagnostics/GSH0030.md). GSH0030 checks the body of the kernel only. A grid sync that a non-cooperative kernel reaches through a device function is an error at run time on the CPU paths (see [On the CPU Paths](#on-the-cpu-paths)).
+
+Every thread in the grid must execute each `SyncGrid` statement; divergent control flow causes GPU deadlocks. Do not place `SyncGrid` inside a conditional statement (`if`) unless the condition evaluates identically for all threads in the grid. Make sure no thread returns early before it reaches the barrier. A `return` inside a `Gpu.SyncGrid(() => { ... })` body is different: the thread still takes part in the automatic barriers of the body (see [Return in a Body](#return-in-a-body)).
 
 ### Runtime Deadlock Traps
 
@@ -179,11 +186,15 @@ When using the delegate-based syntax (`Gpu.SyncGrid(() => { ... })`), the compil
 > [!IMPORTANT]
 > Automatic grid barriers are inserted **only between** consecutive top-level executable statements of the lambda body—never after the final statement, and never inside nested blocks. The one exception is a nested `Gpu.SyncGrid(() => { ... })` that is itself a top-level statement: its statements are flattened into the enclosing body and get barriers too (see [Nested Flattening](#nested-flattening)). Prepare variables outside the block to avoid unintended grid stalls.
 
-1. **No Barrier After the Final Statement**: Synchronization barriers are placed strictly **between** consecutive top-level statements. If downstream code outside the block requires all threads to finish the final statement, invoke an explicit `Gpu.SyncGrid();` immediately after the block.
-2. **A Nested Block Is One Statement**: A `for` or `if` statement, the body of `Gpu.ForUnroll`, `Gpu.GridStrideLoop`, or `Gpu.SingleThread`, and a local function body each count as one statement. Nothing inside them is synchronized automatically, because divergent loops or branches would deadlock; place a nested `Gpu.SyncGrid(() => { ... })` inside a uniform loop instead (Example 4).
-3. **Every Executable Statement Triggers a Barrier**: Local variable declarations (`var args = ...;`) and assignments (`args.Buffer = temp;`) are executable statements and trigger interleaved barriers. Prepare parameter structs and locals outside the block, keeping only GPU calls inside. Empty statements (including labeled `L: ;`) and local function declarations do not run and add no barrier; no automatic barrier is placed next to an explicit `Gpu.SyncGrid();`.
-4. **No Parallel-Dependent Calls Inside Single-Thread Contexts**: Invoking parallel-dependent constructs such as `Gpu.GridStrideLoop` inside a single-thread block triggers [GSH0035](../diagnostics/GSH0035.md).
-5. **CPU Dialects**: On the native and managed CPU paths, each barrier ends a state-machine phase and waits for the whole grid before any thread continues (see [On the CPU Paths](#on-the-cpu-paths)). Barriers occur at the exact same points as on CUDA.
+There is no barrier after the final statement: barriers go strictly **between** consecutive top-level statements. If code outside the block needs all threads to finish the final statement, call `Gpu.SyncGrid();` right after the block (Example 1).
+
+A nested block counts as one statement. This covers a `for` or `if` statement, the body of `Gpu.ForUnroll`, `Gpu.GridStrideLoop`, or `Gpu.SingleThread`, and a local function body. Nothing inside them is synchronized automatically, because divergent loops or branches would deadlock. Place a nested `Gpu.SyncGrid(() => { ... })` inside a uniform loop instead (Example 4).
+
+Every executable statement triggers a barrier. Local variable declarations (`var args = ...;`) and assignments (`args.Buffer = temp;`) are executable statements and trigger interleaved barriers. Prepare parameter structs and locals outside the block, and keep only GPU calls inside (Example 2). Empty statements (including labeled `L: ;`) and local function declarations do not run and add no barrier, and no automatic barrier is placed next to an explicit `Gpu.SyncGrid();`.
+
+Parallel-dependent constructs such as `Gpu.GridStrideLoop` inside a single-thread block trigger [GSH0035](../diagnostics/GSH0035.md) (Example 3).
+
+On the native and managed CPU paths, each barrier ends a state-machine phase and waits for the whole grid before any thread continues (see [On the CPU Paths](#on-the-cpu-paths)). Barriers occur at exactly the same points as on CUDA.
 
 #### Example 1: Terminal Barrier Handling
 
@@ -283,9 +294,11 @@ The compiler supports **nested `SyncGrid` blocks by flattening them**. A `Gpu.Sy
 
 A `return` in the body ends the body for the thread, as it ends the lambda in C#: the thread runs none of the remaining statements of the body, and the kernel continues after the `Gpu.SyncGrid` call. The thread still takes part in the grid synchronizations of the remaining statements, so a `return` whose condition differs between threads does not deadlock at the automatic barriers.
 
-- A `return` in a nested body ends only that body. A `return` in a lambda or a local function inside the body leaves that function, as usual.
-- A local declared after a `return` (also an `out` variable, `Read(out var x);`) stays visible to the statements after it; its initializer does not run on the threads that returned.
-- Reported as [GSH0003](../diagnostics/GSH0003.md): after a `return`, a `ref`, `scoped` or `using` local, a deconstruction (`var (a, b) = ...`), a pattern variable (`if (x is int v)`) that stays in scope after its statement, and a local of a `SharedMemory<T>`, array-like or iterator type; anywhere in the body, a `goto` to a label outside its own statement.
+A `return` in a nested body ends only that body. A `return` in a lambda or a local function inside the body leaves that function, as usual.
+
+A local declared after a `return` stays visible to the statements after it, and so does an `out` variable (`Read(out var x);`). Its initializer does not run on the threads that returned.
+
+Some forms after a `return` are reported as [GSH0003](../diagnostics/GSH0003.md): a `ref`, `scoped` or `using` local, a deconstruction (`var (a, b) = ...`), a pattern variable (`if (x is int v)`) that stays in scope after its statement, and a local of a `SharedMemory<T>`, array-like or iterator type. Anywhere in the body, a `goto` to a label outside its own statement is also reported as GSH0003.
 
 ```csharp
 [GpuKernel(Cooperative = true)]

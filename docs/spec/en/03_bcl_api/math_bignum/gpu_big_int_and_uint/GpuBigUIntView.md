@@ -28,12 +28,22 @@ public readonly ref struct GpuBigUIntView
 | `GpuBigUInt`, `GpuBigUIntArray` (`Dispose` returns the buffer) | a `GpuBigUInt` whose handle does not own the buffer | `GpuBigUIntView`, `GpuBigUIntArrayView` |
 | `T[]`, `IMemoryOwner<T>` | `Memory<T>` | `Span<T>` |
 
-- **Stack only.** The view is a `ref struct`. The compiler rejects storing it in a field of a class or a non-ref struct, capturing it in a lambda or local function, boxing it, using it as a generic type argument (without `allows ref struct`) or an array element, wrapping it in `Nullable<T>`, and using it across an `await`. To keep the value, copy it with `ToOwned()`.
-- **No `Dispose`.** A view does not own its buffer, so `using var v = array.GetElement(0);` and `array.GetElement(0).Dispose()` do not compile. Disposing the owner frees the memory.
-- **Use after free is checked at run time.** C# does not stop code from disposing the owner and then using a view in the same method (it does not for a `Span<T>` over an array returned to a pool either). The view's `DevicePointer` then throws `ObjectDisposedException`, and so does every member that reads device memory.
-- **Implicit conversion from the owner.** A `GpuBigUInt` converts to a view implicitly, as `T[]` converts to `Span<T>`. The operations of [`GpuBigIntMath`](GpuBigIntMath.md) and [`GpuBigIntDivRem`](GpuBigIntDivRem.md) take views, so they accept owned values and element views alike. The conversion does not apply to the receiver of an extension method, to generic type inference or to `ref` / `out` arguments.
-- **No expression operators.** `a.GetElement(0) + b` does not compile; build expressions from owned values.
-- `ToProxy()` returns the `GSharpArrayProxy` (the raw pointer and length for kernel arguments). The conversion is explicit only, so that `object o = view;` does not compile by boxing the proxy; the proxy is a plain struct outside the ownership rules, like the pointer of a pinned `Memory<T>`.
+The view is stack only, because it is a `ref struct`. The compiler rejects storing it in a field of a class or a non-ref struct, capturing it in a lambda or local function, boxing it, using it as a generic type argument (without `allows ref struct`) or an array element, wrapping it in `Nullable<T>`, and using it across an `await`. To keep the value, copy it with `ToOwned()`.
+
+A view has no `Dispose`, because it does not own its buffer. So `using var v = array.GetElement(0);` and `array.GetElement(0).Dispose()` do not compile. Disposing the owner frees the memory.
+
+```csharp
+using var kept = array.GetElement(0).ToOwned();   // ✅ an owned copy, disposed by the caller
+using var v = array.GetElement(0);                // ❌ CS1674: a view has no Dispose
+```
+
+Use after free is checked at run time. C# does not stop code from disposing the owner and then using a view in the same method; it does not for a `Span<T>` over an array returned to a pool either. The view's `DevicePointer` then throws `ObjectDisposedException`, and so does every member that reads device memory.
+
+A `GpuBigUInt` converts to a view implicitly, as `T[]` converts to `Span<T>`. The operations of [`GpuBigIntMath`](GpuBigIntMath.md) and [`GpuBigIntDivRem`](GpuBigIntDivRem.md) take views, so they accept owned values and element views alike. The conversion does not apply to the receiver of an extension method, to generic type inference or to `ref` / `out` arguments.
+
+A view has no expression operators. `a.GetElement(0) + b` does not compile; build expressions from owned values.
+
+`ToProxy()` returns the `GSharpArrayProxy`: the raw pointer and length for kernel arguments. The conversion is explicit only, so that `object o = view;` does not compile by boxing the proxy. The proxy is a plain struct outside the ownership rules, like the pointer of a pinned `Memory<T>`.
 
 ```csharp
 using var array = new GpuBigUIntArray(workspace, 4, 8);

@@ -436,19 +436,19 @@ public static void EvaluateTo(
 
 ## Behavioral Rules & Constraints
 
-1. **`Length`, `Capacity`, and `TryGetLength` on Filtered Expressions**:
-   When an `IGpuBigFloatVectorExpression` contains a `Where` clause, the number of surviving elements is computed on the device without stalling the host thread. Accessing `Length` throws `InvalidOperationException`; use `Capacity` to query the upper bound without device synchronization, or `TryGetLength(out int length)` to check whether the length is known on the host (`false` when filtered).
-2. **`Count()` vs. `Count(GpuWorkspace)`**:
-   Both give the `System.Linq` count. `Count()` evaluates with the workspace of the expression's arrays when it must evaluate (a `Where`, or an operation that can throw), and throws `InvalidOperationException` only for an expression with no `GpuBigFloatArray`. `Count(GpuWorkspace)` evaluates with the given workspace and reads the compacted device count with one synchronization after a `Where`.
-3. **`EvaluateTo` Rejects Filtered Expressions**:
-   `EvaluateTo(workspace, destination)` checks `TryGetLength` upfront and throws `InvalidOperationException` without modifying `destination` when the expression contains `Where`. To materialize a filtered expression, call `expr.Evaluate(workspace)` to obtain a `GpuBigFloatArrayView` sliced to the exact surviving count.
-4. **Empty Sequences**:
-   When a sequence has `0` elements (either statically via `Take(0)` / `Skip` past the end, or dynamically when `Where` selects `0` elements):
-   - `Max(workspace)`, `Min(workspace)`, and `Average(workspace)` throw `InvalidOperationException` (`"Sequence contains no elements."`).
-   - `Sum(workspace)` returns `+0` (`IsNegative == false`, zero significand of `WordsPerElement` words).
-   - `Count(workspace)` and `Count()` return `0`.
-5. **Combining Filtered Expressions (`Zip*`, Vector `Is*`, and `Where`)**:
-   Combining two separately constructed `Where` expressions element-by-element in `ZipAdd`, `ZipSubtract`, `ZipMultiply`, `ZipDivide`, `ZipPow`, vector-to-vector `Is*` comparisons, or `Where` throws `NotSupportedException` (`"Cannot combine two filtered vector expressions whose lengths are only known at evaluation time."`). Two branches derived from the *same* `Where` node with identical `Skip` and `Take` offsets share the same device count and can be combined safely.
+A filtered expression does not know its length on the host. When an `IGpuBigFloatVectorExpression` contains a `Where` clause, the device computes the number of surviving elements without stalling the host thread. Accessing `Length` then throws `InvalidOperationException`. Use `Capacity` to query the upper bound without device synchronization, or `TryGetLength(out int length)` to check whether the length is known on the host (`false` when filtered).
+
+`Count()` and `Count(GpuWorkspace)` both give the `System.Linq` count. `Count()` evaluates with the workspace of the expression's arrays when it must evaluate (a `Where`, or an operation that can throw). It throws `InvalidOperationException` only for an expression with no `GpuBigFloatArray`. `Count(GpuWorkspace)` evaluates with the given workspace and reads the compacted device count with one synchronization after a `Where`.
+
+`EvaluateTo` rejects filtered expressions. `EvaluateTo(workspace, destination)` checks `TryGetLength` upfront and throws `InvalidOperationException` without modifying `destination` when the expression contains `Where`. To materialize a filtered expression, call `expr.Evaluate(workspace)` to obtain a `GpuBigFloatArrayView` sliced to the exact surviving count.
+
+A sequence can have `0` elements statically (via `Take(0)` or `Skip` past the end) or dynamically (when `Where` selects `0` elements). On an empty sequence:
+
+- `Max(workspace)`, `Min(workspace)`, and `Average(workspace)` throw `InvalidOperationException` (`"Sequence contains no elements."`).
+- `Sum(workspace)` returns `+0` (`IsNegative == false`, zero significand of `WordsPerElement` words).
+- `Count(workspace)` and `Count()` return `0`.
+
+Two separately constructed `Where` expressions cannot be combined element by element. Combining them in `ZipAdd`, `ZipSubtract`, `ZipMultiply`, `ZipDivide`, `ZipPow`, vector-to-vector `Is*` comparisons, or `Where` throws `NotSupportedException` (`"Cannot combine two filtered vector expressions whose lengths are only known at evaluation time."`). Two branches derived from the *same* `Where` node with identical `Skip` and `Take` offsets share the same device count and can be combined safely.
 
 ## Examples
 

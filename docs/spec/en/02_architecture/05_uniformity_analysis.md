@@ -62,12 +62,23 @@ A read takes the variance of the memory; a `SharedMemory<T>` read is never below
 
 ### Calls
 
-A device function with a body is analyzed for its caller, and its summary (`CalleeVariance`) records:
+A device function with a body is analyzed for its caller, and its summary (`CalleeVariance`) records two things.
 
-- for each parameter, the variance of its memory where the function returns, after its own barriers (`MemoryAtExit`), and the same for the memory of the fields of its struct parameters (`FieldMemoryAtExit`);
-- the barrier that every path to its return passes (`BarrierOnEveryPath`): a must value that starts at `Block` and that only barriers lower, so a function that some threads leave early (a `return` before its barrier) does not count as synchronizing.
+The first is the memory at exit. For each parameter, the summary holds the variance of its memory where the function returns, after its own barriers (`MemoryAtExit`). It holds the same for the memory of the fields of its struct parameters (`FieldMemoryAtExit`).
 
-At the call, the caller's memory is first lowered as that barrier lowers it, then the memory of each argument (an array, a span, a `ref` element, the fields of a struct argument or receiver) takes the callee's exit variance. A helper that writes and then waits (a reduction) therefore leaves the memory consistent within the block; a helper that waits and then writes leaves it written. Any other call that may write memory (`DeviceFunctionEffects`) leaves what it reaches written; an intrinsic with a `ref` argument (an atomic) writes that element.
+The second is the barrier that every path to its return passes (`BarrierOnEveryPath`). This is a must value that starts at `Block` and that only barriers lower. So a function that some threads leave early (a `return` before its barrier) does not count as synchronizing.
+
+At the call, the caller's memory is first lowered as that barrier lowers it. Then the memory of each argument (an array, a span, a `ref` element, the fields of a struct argument or receiver) takes the callee's exit variance. A helper that writes and then waits (a reduction) therefore leaves the memory consistent within the block; a helper that waits and then writes leaves it written.
+
+```csharp
+[GpuDeviceFunction]
+static void WriteThenWait(Span<int> s) { s[ThreadIndex.X] = 1; Gpu.SyncThreads(); } // s at exit: Grid
+
+[GpuDeviceFunction]
+static void WaitThenWrite(Span<int> s) { Gpu.SyncThreads(); s[ThreadIndex.X] = 1; } // s at exit: Block
+```
+
+Any other call that may write memory (`DeviceFunctionEffects`) leaves what it reaches written. An intrinsic with a `ref` argument (an atomic) writes that element.
 
 The memory summary does not depend on which arguments vary, so the call takes it with uniform argument masks.
 

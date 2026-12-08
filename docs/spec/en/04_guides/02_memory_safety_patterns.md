@@ -20,9 +20,9 @@ By encoding these rules into Roslyn Diagnostic Analyzers (`DisposableOwnershipAn
 
 Standard C# struggles to enforce strict ownership rules for injected `IDisposable` dependencies (e.g., via constructor injection). If a class receives a `GpuWorkspace`, should it dispose it? Or will the caller dispose it? This ambiguity leads to either memory leaks (missed `.Dispose()`) or double-dispose bugs (both caller and receiver calling `.Dispose()`).
 
-To solve this, G# implements a **Strict Ownership Model** applied strictly to `IDisposable` resources:
+To solve this, G# implements a **Strict Ownership Model** applied strictly to `IDisposable` resources. A resource is either borrowed or moved.
 
-1. **Borrowing (Default)**: By default, when an `IDisposable` resource is passed into a method or constructor, it is **Borrowed**. The receiving class _must not_ call `.Dispose()`. If it does, the analyzer throws `GSH0027` (Double-dispose hazard). Furthermore, holding a borrowed resource does not require the receiving class to implement `IDisposable` (`GSH0020` is suppressed).
+**Borrowing** is the default. When an `IDisposable` resource is passed into a method or constructor, it is borrowed, and the receiving class _must not_ call `.Dispose()`. If it does, the analyzer reports `GSH0027` (Double-dispose hazard). Holding a borrowed resource does not require the receiving class to implement `IDisposable` (`GSH0020` is suppressed).
 
 ```csharp
 // Example: Borrowing
@@ -33,7 +33,9 @@ public class GpuBigIntLeafExpression(GpuBigInt value) : IGpuBigIntExpression
 }
 ```
 
-2. **Moving / Ownership Transfer (`[TakesOwnership]`)**: When ownership must be transferred (e.g., factories, context wrappers), the parameter is marked with `[TakesOwnership]`. This explicit contract dictates that the caller is relinquishing control, and the receiving class is now the sole owner. The analyzer then strongly enforces that the receiving class _must_ implement `IDisposable` (`GSH0020`) and _must_ explicitly call `.Dispose()` on that resource in its own `Dispose()` method (`GSH0022`, `UndisposedGpuScope`; note that `GSH0021` is obsolete and disabled by default).
+**Moving** (ownership transfer) needs `[TakesOwnership]` on the parameter. Use it when ownership must be transferred, for example in factories and context wrappers. This explicit contract says that the caller gives up control and the receiving class is now the sole owner.
+
+The analyzer then enforces two rules on the receiving class. It _must_ implement `IDisposable` (`GSH0020`), and it _must_ explicitly call `.Dispose()` on that resource in its own `Dispose()` method (`GSH0022`, `UndisposedGpuScope`). Note that `GSH0021` is obsolete and disabled by default.
 
 ```csharp
 // Execution Context: G# Kernel (GPU)
@@ -56,8 +58,9 @@ This mental model brings compile-time memory safety guarantees to C# without req
 > **What does `[TakesOwnership]` apply to?**
 > The analyzer strictly triggers on the `IDisposable` interface.
 >
-> - **Value Types (`struct`)**: If a `struct` implements `IDisposable` (e.g., `GpuBigUInt`), `[TakesOwnership]` works perfectly and enforces the ownership rules.
-> - **Primitives & Pointers**: For types that do _not_ implement `IDisposable` (like `int`, `float`, or raw pointers `void*`), the analyzer completely ignores them. Adding `[TakesOwnership]` to a raw pointer is meaningless; pointers must be managed manually in `unsafe` blocks (see Layer 7).
+> Value types count too. If a `struct` implements `IDisposable` (e.g., `GpuBigUInt`), `[TakesOwnership]` works perfectly and enforces the ownership rules.
+>
+> The analyzer completely ignores types that do _not_ implement `IDisposable`, like `int`, `float`, or raw pointers `void*`. Adding `[TakesOwnership]` to a raw pointer is meaningless. Pointers must be managed manually in `unsafe` blocks (see Layer 7).
 
 ---
 
@@ -341,10 +344,7 @@ unsafe {
 
 ## 11.9 Conclusion: Absolute Safety Harmonized with Developer Freedom
 
-By implementing these 7 layers as static Roslyn Diagnostic Analyzers:
-
-1. **Standard Code**: Eliminates human-error VRAM leaks by 100% at compile-time.
-2. **Advanced Systems Code**: Preserves the full expressiveness and power of low-level GPU programming through explicit `unsafe` scopes.
+G# implements these 7 layers as static Roslyn Diagnostic Analyzers. In standard code, they eliminate human-error VRAM leaks by 100% at compile-time. In advanced systems code, explicit `unsafe` scopes preserve the full expressiveness and power of low-level GPU programming.
 
 This achieves a memory management architecture that brings C#'s expressive ergonomics and safety directly to bare-metal CUDA execution.
 

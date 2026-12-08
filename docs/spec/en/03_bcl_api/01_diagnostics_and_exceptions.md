@@ -73,7 +73,9 @@ The class has two static helpers for the bodies of GPU-only members:
 - **Namespace:** `Kassyi.GSharp.Core`
 - **Inherits from:** `System.InvalidOperationException`
 
-Thrown when a kernel launched under [`KernelExecution.CSharp`](execution_context/GpuExecution.md) cannot run one GPU thread at a time: it reaches a barrier, a warp operation, shared memory, or code whose meaning only the generated code gives (an operator macro, a floating-point StackLinq `Sum`). The launcher throws it before any thread runs when the compiler finds such an operation in the kernel or the device functions it calls; an operation reached through a delegate throws it when a thread reaches it. Launch the kernel under `KernelExecution.Default` or `KernelExecution.Managed` instead.
+Thrown when a kernel launched under [`KernelExecution.CSharp`](execution_context/GpuExecution.md) cannot run one GPU thread at a time. This happens when it reaches a barrier, a warp operation, shared memory, or code whose meaning only the generated code gives (an operator macro, a floating-point StackLinq `Sum`).
+
+When the compiler finds such an operation in the kernel or the device functions it calls, the launcher throws before any thread runs. An operation reached through a delegate throws when a thread reaches it. To run such a kernel, launch it under `KernelExecution.Default` or `KernelExecution.Managed` instead.
 
 ```csharp
 try
@@ -106,15 +108,29 @@ Common failure scenarios include (the `CudaException.Result` value of type `CUre
 
 `CudaException` is only surfaced for a real GPU fault, hardware trap, or CUDA Driver API failure. On `sm_70` and later, a check that fails inside G# device code does not trigger a hardware trap: the failing thread records the error and exits so the kernel completes and the context stays usable.
 
-- **Normal case**: the launcher throws the matching .NET exception with no `InnerException`. For an unchecked `Launch{Kernel}Ptr`, the exception surfaces at the next synchronization of the stream instead of at the launch call.
-- **Fault after a recorded error**: when a kernel fault (illegal address, launch failure, trap, ...) comes with an error that G# device code recorded before it stopped, the launcher throws the matching .NET exception with the `CudaException` as its `InnerException`.
-- **No error record**: when the host could not allocate the error record, a failing check executes a hardware trap even on `sm_70` and later; the launch surfaces a `CudaException` and the context becomes unusable.
+Normally the launcher then throws the matching .NET exception, with no `InnerException`. For an unchecked `Launch{Kernel}Ptr`, the exception surfaces at the next synchronization of the stream instead of at the launch call.
+
+A kernel fault (illegal address, launch failure, trap, ...) can come with an error that G# device code recorded before it stopped. In that case the launcher throws the matching .NET exception, with the `CudaException` as its `InnerException`.
+
+The host may fail to allocate the error record. Then a failing check executes a hardware trap, even on `sm_70` and later. The launch surfaces a `CudaException`, and the context becomes unusable.
 
 The .NET exception populates `Exception.Data` (`GSharp.ErrorCode`, `GSharp.ThreadIndex`, `GSharp.BlockIndex`, `GSharp.MemberName`, and `GSharp.SourceLocation`; see [Exceptions raised by device code](#exceptions-raised-by-device-code) and [6.3 Undefined behavior is an error](../01_language/06_semantics.md#63-undefined-behavior-is-an-error)).
 
 ### Exceptions raised by device code
 
-G# does not compile kernels at run time; they are compiled when the project is built. A check that fails in device code (an index out of range, a division by zero, a `checked` overflow, a null reference) records an error code and its source location, and the launcher throws the matching .NET exception on the host: `IndexOutOfRangeException`, `DivideByZeroException`, `OverflowException`, `NullReferenceException`, `ArgumentException`, `ArgumentOutOfRangeException`, `NotSupportedException`, `InvalidOperationException` or `InsufficientExecutionStackException` (when a thread overflows its native stack under `GSharpNativeBarrierModel=Stack`) (`GSharpErrorMapper` in `Kassyi.GSharp.Runtime.Aot`). See the [Exception Handling and Diagnostics Guide](../04_guides/03_exception_handling_guide.md).
+G# does not compile kernels at run time; they are compiled when the project is built. A check that fails in device code (an index out of range, a division by zero, a `checked` overflow, a null reference) records an error code and its source location. The launcher then throws the matching .NET exception on the host. `GSharpErrorMapper` in `Kassyi.GSharp.Runtime.Aot` maps the code to one of these:
+
+- `IndexOutOfRangeException`
+- `DivideByZeroException`
+- `OverflowException`
+- `NullReferenceException`
+- `ArgumentException`
+- `ArgumentOutOfRangeException`
+- `NotSupportedException`
+- `InvalidOperationException`
+- `InsufficientExecutionStackException`, when a thread overflows its native stack under `GSharpNativeBarrierModel=Stack`
+
+See the [Exception Handling and Diagnostics Guide](../04_guides/03_exception_handling_guide.md).
 
 ---
 

@@ -33,13 +33,15 @@ This document defines the C# statements, variables, operators, and control-flow 
 
 Local variables in G# map directly to native C++ variables in GPU registers or thread-local memory.
 
-- **Variable Shadowing**: Follows standard C# scoping rules.
-- **Inline `out var`**: Supported. Using an inline `out var` variable after `Gpu.SyncThreads()` currently stops the managed build (#967).
-- **Target-Typed `new()`**: Supported for value types (`struct`).
-- **Heap Allocation (`new Class()`)**: Prohibited ([GSH0001](../03_bcl_api/diagnostics/GSH0001.md)). All local variables must be primitives or structs.
-- **Array `.Length`**: Folded to a compile-time constant for constant-sized local arrays and `[InlineArray]` structs.
-- **Default Literal (`default`)**: Supported and transpiled to zero-initialization.
-- **Default Parameters and Named Arguments**: Supported across kernels, device functions, and local functions (see [§2.5.5](#255-default-parameters-and-named-arguments)).
+| Feature | Support | Notes |
+| :--- | :--- | :--- |
+| Variable shadowing | Yes | Follows standard C# scoping rules. |
+| Inline `out var` | Yes | Using the variable after `Gpu.SyncThreads()` currently stops the managed build (#967). |
+| Target-typed `new()` | Yes | For value types (`struct`). |
+| Heap allocation (`new Class()`) | No | [GSH0001](../03_bcl_api/diagnostics/GSH0001.md). All local variables must be primitives or structs. |
+| Array `.Length` | Yes | Folded to a compile-time constant for constant-sized local arrays and `[InlineArray]` structs. |
+| Default literal (`default`) | Yes | Transpiled to zero-initialization. |
+| Default parameters and named arguments | Yes | Across kernels, device functions, and local functions (see [§2.5.5](#255-default-parameters-and-named-arguments)). |
 
 ### 2.2.1 Implicit Typing (`var`) and Literal Suffixes
 
@@ -61,9 +63,9 @@ Tuple swaps and deconstructions are supported when the right-hand side is a tupl
 
 `ValueTuple` values can be kernel or device function parameters (including `ref`), array elements (`(int, long)[]`), and struct fields, with named elements (`pair.A`) and 8+ elements (`t.Item9`). Because the CLR lays out tuples automatically, launchers copy tuple elements individually into declaration order on the device.
 
-- Deconstructing a `Deconstruct` method or a `ValueTuple` variable, using a deconstruction's result value, or tuple expressions outside deconstruction (literals, returned tuples, `==` on literals) report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298).
-- A tuple containing a non-array reference type such as `(int, string)` reports [GSH0112](../03_bcl_api/diagnostics/GSH0112.md).
-- `==` / `!=` on two tuple variables is not yet diagnosed and fails native/CUDA builds (#2298); a deconstructed variable used after `Gpu.SyncThreads()` stops the managed build (#967).
+Three tuple forms report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298): deconstructing a `Deconstruct` method or a `ValueTuple` variable, using a deconstruction's result value, and tuple expressions outside deconstruction (literals, returned tuples, `==` on literals). A tuple containing a non-array reference type, such as `(int, string)`, reports [GSH0112](../03_bcl_api/diagnostics/GSH0112.md).
+
+`==` / `!=` on two tuple variables is not yet diagnosed and fails native/CUDA builds (#2298). A deconstructed variable used after `Gpu.SyncThreads()` stops the managed build (#967).
 
 ```csharp
 // Execution Context: Device (GPU)
@@ -79,10 +81,13 @@ var (first, (second, _)) = (x, (y, z));       // ✅ Nested deconstruction with 
 
 A local variable initialized with a constant-size `new T[N]`, `stackalloc`, array initializer, or C# 12 collection expression (`[]`) becomes a thread-local C++ stack array. Zero-filling follows [Type System §3.6](03_type_system.md#36-local-initialization-and-skiplocalsinit).
 
-- **Scope and lifetime**: A stack array lives only until the end of its innermost block, `switch` section, or statement body. Reassigning it, returning it, or storing a view/pointer to it in an outer variable, parameter, or heap/global memory reports [GSH0091](../03_bcl_api/diagnostics/GSH0091.md).
-- **Creation rules**: Creating a `new T[N]` outside a local variable initializer reports [GSH0001](../03_bcl_api/diagnostics/GSH0001.md). A zero-length array (not a span) reports [GSH0003](../03_bcl_api/diagnostics/GSH0003.md); `stackalloc T[0]` or `[]` as a span produces an empty span (and a `null` pointer for `T*`).
-- **Expressions and spans**: `stackalloc` and collection expressions can appear directly in arguments (`Sum([1, 2])`, `Len(stackalloc int[4])`), pointer declarations, or `for` headers. Local arrays pass as `Span<T>`, `ReadOnlySpan<T>`, or `T[]` arguments and work with `Slice`, `Fill`, `AsSpan`, and StackLinq (`AsStackEnumerable()`).
-- **`[CollectionBuilder]` and `fixed`**: Collection expressions targeting a `[CollectionBuilder]` type pass the span to the builder, and `fixed (T* p = s)` calls `GetPinnableReference()` when it is a static `[GpuDeviceFunction]` (other forms report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md#expression-trees-and-implicit-calls-that-device-code-cannot-make)).
+A stack array lives only until the end of its innermost block, `switch` section, or statement body. Reassigning it, returning it, or storing a view or pointer to it in an outer variable, a parameter, or heap/global memory reports [GSH0091](../03_bcl_api/diagnostics/GSH0091.md).
+
+A `new T[N]` is a stack array only as a local variable initializer. Anywhere else it reports [GSH0001](../03_bcl_api/diagnostics/GSH0001.md). A zero-length array (not a span) reports [GSH0003](../03_bcl_api/diagnostics/GSH0003.md). As a span, `stackalloc T[0]` or `[]` produces an empty span (and a `null` pointer for `T*`).
+
+`stackalloc` and collection expressions can also appear directly in arguments (`Sum([1, 2])`, `Len(stackalloc int[4])`), pointer declarations, or `for` headers. Local arrays pass as `Span<T>`, `ReadOnlySpan<T>`, or `T[]` arguments. They work with `Slice`, `Fill`, `AsSpan`, and StackLinq (`AsStackEnumerable()`).
+
+A collection expression that targets a `[CollectionBuilder]` type passes the span to the builder. `fixed (T* p = s)` calls `GetPinnableReference()` when that method is a static `[GpuDeviceFunction]`; other forms report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md#expression-trees-and-implicit-calls-that-device-code-cannot-make).
 
 ```csharp
 // Execution Context: Device (GPU)
@@ -131,22 +136,35 @@ public static partial class MathExtensions
 
 Standard C# operators map to CUDA C++ with identical precedence and associativity:
 
-- **Arithmetic**: `+`, `-`, `*`, `/`, `%`. Floating-point `%` and `%=` use C `fmod` semantics to match C#. Signed integer arithmetic (`+`, `-`, `*`, unary `-`, `++`, `--`) wraps using C# two's complement semantics where overflow is possible, avoiding C++ undefined behavior.
-- **Bitwise**: `&`, `|`, `^`, `~`, `<<`, `>>`, `>>>`. Shift counts are masked per C# rules (`& 31` for 32-bit, `& 63` for 64-bit).
-- **Logical & Relational**: `&&`, `||`, `!` (with short-circuiting), `==`, `!=`, `<`, `>`, `<=`, `>=`.
-- **Assignment**: `=`, `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=`, `>>=`, `>>>=`. Computed struct properties support compound assignment, increment/decrement, and chained assignment (`x = s.P = v`); user-defined/lifted operators or `??=` on computed properties report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md).
-- **Conditional & Null-Coalescing**: `? :`, `??`, `??=` are supported with zero-allocation branching.
-- **Pointer Operators**: `*`, `&`, `->`, `ptr++`, `ptr--` inside `unsafe` methods or blocks.
-- **`sizeof(T)`**: Standalone `sizeof(int)`, `sizeof(nint)`, and `sizeof(MyStruct)` report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2507, #2526). Built-in `sizeof` inside a larger constant expression (`sizeof(int) * 10`) or `const` initializer (`const int Size = sizeof(int);`) is accepted.
-- **Order of Evaluation**: Operands, arguments, and assignment targets are evaluated left to right as in C#. When one operand modifies state read by another (such as `F(Next(ref i), Next(ref i))`), the transpiler evaluates operands into temporaries in C# order; non-interfering expressions are emitted as written.
+| Category | Operators |
+| :--- | :--- |
+| Arithmetic | `+`, `-`, `*`, `/`, `%` |
+| Bitwise | `&`, `\|`, `^`, `~`, `<<`, `>>`, `>>>` |
+| Logical and relational | `&&`, `\|\|`, `!` (with short-circuiting), `==`, `!=`, `<`, `>`, `<=`, `>=` |
+| Assignment | `=`, `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `\|=`, `^=`, `<<=`, `>>=`, `>>>=` |
+| Conditional and null-coalescing | `? :`, `??`, `??=`, with zero-allocation branching |
+| Pointer (inside `unsafe` methods or blocks) | `*`, `&`, `->`, `ptr++`, `ptr--` |
+
+Floating-point `%` and `%=` use C `fmod` semantics to match C#. Signed integer arithmetic (`+`, `-`, `*`, unary `-`, `++`, `--`) wraps with C# two's complement semantics where overflow is possible, which avoids C++ undefined behavior. Shift counts are masked per C# rules (`& 31` for 32-bit, `& 63` for 64-bit).
+
+Computed struct properties support compound assignment, increment/decrement, and chained assignment (`x = s.P = v`). User-defined or lifted operators and `??=` on computed properties report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md).
+
+Built-in `sizeof` is accepted inside a larger constant expression (`sizeof(int) * 10`) or a `const` initializer (`const int Size = sizeof(int);`). Standalone `sizeof(int)`, `sizeof(nint)`, and `sizeof(MyStruct)` report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2507, #2526).
+
+Operands, arguments, and assignment targets are evaluated left to right, as in C#. When one operand modifies state that another reads (such as `F(Next(ref i), Next(ref i))`), the transpiler evaluates the operands into temporaries in C# order. Expressions that do not interfere are emitted as written.
 
 ### 2.3.1 Null-Conditional Access (`?.`, `?[]`, `?[]=`)
 
 G# supports `a?.Length` and `a?[i]` on arrays, `s?.Field` on `Nullable<T>` structs, and C# 14 null-conditional element assignment (`a?[i] = v`, `a?[i] += v`) on arrays. The receiver is evaluated once; indices, arguments, and right-hand values run only when the receiver is non-null.
 
-- `?[]` on `Nullable<T>`, `?.` on a nullable array view or vector (`Vector2?`, `Float2?`), and `void` extension methods called via `?.` in a `for` header report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md).
-- Calling a suspending method (barrier or warp collective) inside a null-conditional access reports [GSH0062](../03_bcl_api/diagnostics/GSH0062.md).
-- Calling an unmapped method on a primitive nullable (`int? x; x?.GetHashCode()`) reports [GSH0109](../03_bcl_api/diagnostics/GSH0109.md) (#2522); an instance method call on `Nullable<struct>` (`n?.Add(3)`) currently fails native/CUDA builds without a diagnostic (#2486).
+| Form | Result |
+| :--- | :--- |
+| `?[]` on `Nullable<T>` | [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) |
+| `?.` on a nullable array view or vector (`Vector2?`, `Float2?`) | [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) |
+| A `void` extension method called via `?.` in a `for` header | [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) |
+| A suspending method (barrier or warp collective) inside a null-conditional access | [GSH0062](../03_bcl_api/diagnostics/GSH0062.md) |
+| An unmapped method on a primitive nullable (`int? x; x?.GetHashCode()`) | [GSH0109](../03_bcl_api/diagnostics/GSH0109.md) (#2522) |
+| An instance method call on `Nullable<struct>` (`n?.Add(3)`) | Currently fails native/CUDA builds without a diagnostic (#2486) |
 
 ```csharp
 // Execution Context: Device (GPU)
@@ -173,9 +191,11 @@ Kernel parameters are not turned into C++ `#define` macros. `[GpuConstexpr]` ([`
 
 Both `switch` statements and `switch` expressions support constant patterns (literals, `const` fields, enum members, and `null` on nullable values) plus `default` / discard (`_`) arms. Other patterns (relational, logical, type, property) and `when` clauses report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508).
 
-- **`switch` statement scoping**: As in C#, a `switch` block shares one scope across sections, and barriers/warp collectives inside a section work on both CUDA and CPU paths. However, declaring a local that requires initialization at its declaration (such as a stack array, `SharedMemory<T>`, or a span over a stack array) in one section and using it in another reports [GSH0003](../03_bcl_api/diagnostics/GSH0003.md).
-- **`switch` expression matching**: Inputs (`int`, `float`, `double`, `enum`, `Nullable<T>`, and similar) are evaluated once and compared in order using C# equality (`double.NaN` matches NaN, `0.0` matches `-0.0`, `null` matches a null nullable). If no arm matches, every path throws `SwitchExpressionException` (the check remains in release CUDA builds unless a `_` arm is present; `UnmatchedValue` is not set on native/CUDA paths).
-- **`ref switch`**: C# does not support `ref switch` expressions; use `if`/`else` or `ref ? :` instead.
+A `switch` statement shares one scope across its sections, as in C#. Barriers and warp collectives inside a section work on both CUDA and CPU paths. One case is not supported: a local that requires initialization at its declaration (such as a stack array, `SharedMemory<T>`, or a span over a stack array), declared in one section and used in another, reports [GSH0003](../03_bcl_api/diagnostics/GSH0003.md).
+
+A `switch` expression evaluates its input once (`int`, `float`, `double`, `enum`, `Nullable<T>`, and similar). It compares the input with the arms in order, using C# equality: `double.NaN` matches NaN, `0.0` matches `-0.0`, and `null` matches a null nullable. If no arm matches, every path throws `SwitchExpressionException`. The check remains in release CUDA builds unless a `_` arm is present, and `UnmatchedValue` is not set on native/CUDA paths.
+
+C# does not support `ref switch` expressions. Use `if`/`else` or `ref ? :` instead.
 
 **Example: Constant Pattern Matching**
 
@@ -222,8 +242,7 @@ public static void LocalMathKernel(int[] data, int factor)
 
 A static `[GpuDeviceFunction]` returning `IEnumerable<T>` (where `T` is a value type) can use `yield return`. G# inlines the iterator body directly into each consuming `foreach` loop with zero allocation.
 
-- `yield return` is prohibited inside `[GpuKernel]` ([GSH0046](../03_bcl_api/diagnostics/GSH0046.md)).
-- Iterator shape, consumption, barrier, and expansion-size rules are enforced by [GSH0070](../03_bcl_api/diagnostics/GSH0070.md)–[GSH0073](../03_bcl_api/diagnostics/GSH0073.md). With analyzers disabled, a barrier in a `foreach` over a device iterator fails the managed build (#2197), and a `ref` local in an iterator fails native/CUDA builds (#2504).
+`yield return` is prohibited inside `[GpuKernel]` ([GSH0046](../03_bcl_api/diagnostics/GSH0046.md)). [GSH0070](../03_bcl_api/diagnostics/GSH0070.md)–[GSH0073](../03_bcl_api/diagnostics/GSH0073.md) enforce the rules for iterator shape, consumption, barriers, and expansion size. With analyzers disabled, a barrier in a `foreach` over a device iterator fails the managed build (#2197), and a `ref` local in an iterator fails native/CUDA builds (#2504).
 
 ```csharp
 // Execution Context: Device (GPU)

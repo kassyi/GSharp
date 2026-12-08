@@ -83,10 +83,7 @@ G# supports custom C# `struct` types (including `readonly struct`, `record struc
 
 ### 3.2.2 Inline Arrays and Fixed Buffers
 
-G# supports fixed-size, stack-allocated arrays inside structs for fast local memory access:
-
-- **`[InlineArray(N)]`**: Supported with device-side indexing (`arr[i]`).
-- **`unsafe fixed` buffers**: Declarations such as `public fixed uint Buffer[16];` map to fixed-size C++ arrays and support indexing and pointer arithmetic.
+G# supports fixed-size, stack-allocated arrays inside structs for fast local memory access. An `[InlineArray(N)]` struct supports device-side indexing (`arr[i]`). An `unsafe fixed` buffer such as `public fixed uint Buffer[16];` maps to a fixed-size C++ array and supports indexing and pointer arithmetic.
 
 ### 3.2.3 Struct Instantiation, `with`, and `field` Properties
 
@@ -150,11 +147,13 @@ public static void InvalidUsage(BadStruct s)
 
 ### 3.2.4 Struct Layout and Host-Device Transfer
 
-G# supports `[StructLayout]` with `LayoutKind.Sequential` (default), `LayoutKind.Explicit` (with `[FieldOffset]`), and `LayoutKind.Auto`, as well as `Pack` and `Size`:
+G# supports `[StructLayout]` with `LayoutKind.Sequential` (default), `LayoutKind.Explicit` (with `[FieldOffset]`), and `LayoutKind.Auto`, as well as `Pack` and `Size`.
 
-- **`Pack`**: Caps field alignment on both host and device, except for CUDA vector types (`Float2`, `Float4`, `Double2`, and similar), whose alignment `nvcc` does not lower under `#pragma pack`.
-- **`[FieldOffset]`**: Fields sharing an offset map to a C++ `union`. Partially overlapping fields, misaligned offsets, union arms with mismatched host/device layouts, and non-array reference fields report [GSH0078](../03_bcl_api/diagnostics/GSH0078.md); unsupported field types report [GSH0079](../03_bcl_api/diagnostics/GSH0079.md).
-- **`Size`**: Sets a minimum byte size; on the device, total size is rounded up to a multiple of the struct's alignment.
+`Pack` caps field alignment on both host and device. CUDA vector types (`Float2`, `Float4`, `Double2`, and similar) are the exception: `nvcc` does not lower their alignment under `#pragma pack`.
+
+With `[FieldOffset]`, fields that share an offset map to a C++ `union`. Partially overlapping fields, misaligned offsets, union arms with mismatched host/device layouts, and non-array reference fields report [GSH0078](../03_bcl_api/diagnostics/GSH0078.md). Unsupported field types report [GSH0079](../03_bcl_api/diagnostics/GSH0079.md).
+
+`Size` sets a minimum byte size. On the device, the total size is rounded up to a multiple of the struct's alignment.
 
 When a struct crosses between host and device, G# selects one of two transfer strategies:
 
@@ -192,11 +191,16 @@ For compiler-internal details on layout verification, shadow structs, and metada
 
 G# maps vector structs in `Kassyi.GSharp.Core` (`Float2/3/4`, `Int2/3/4`, `UInt2/3/4`, `Double2/3/4`, `Long2/3/4`, `ULong2/3/4`) and `System.Numerics` (`Vector2`, `Vector3`, `Vector4`) directly to native CUDA vector types (`float2`, `float4`, `double4`, and so on) for wide coalesced memory loads and stores.
 
-C# uppercase fields (`.X`, `.Y`, `.Z`, `.W`) map to CUDA lowercase fields (`.x`, `.y`, `.z`, `.w`). Device alignment follows the target dialect:
+C# uppercase fields (`.X`, `.Y`, `.Z`, `.W`) map to CUDA lowercase fields (`.x`, `.y`, `.z`, `.w`). Device alignment follows the target dialect. A 2-component vector aligns to its total size, a 3-component vector to its element size, and a 4-component vector to 16 bytes:
 
-- **2-component vectors**: Align to total size (`Float2`/`Vector2`/`Int2`/`UInt2`: 8 bytes, 8-byte aligned; `Double2`/`Long2`/`ULong2`: 16 bytes, 16-byte aligned).
-- **3-component vectors**: Align to element size (`Float3`/`Vector3`/`Int3`/`UInt3`: 12 bytes, 4-byte aligned; `Double3`/`Long3`/`ULong3`: 24 bytes, 8-byte aligned).
-- **4-component vectors**: Align to 16 bytes (`Float4`/`Vector4`/`Int4`/`UInt4`: 16 bytes, 16-byte aligned; `Double4`/`Long4`/`ULong4`: 32 bytes, 16-byte aligned).
+| Vector types | Size (bytes) | Device alignment (bytes) |
+| :--- | :--- | :--- |
+| `Float2`, `Vector2`, `Int2`, `UInt2` | 8 | 8 |
+| `Double2`, `Long2`, `ULong2` | 16 | 16 |
+| `Float3`, `Vector3`, `Int3`, `UInt3` | 12 | 4 |
+| `Double3`, `Long3`, `ULong3` | 24 | 8 |
+| `Float4`, `Vector4`, `Int4`, `UInt4` | 16 | 16 |
+| `Double4`, `Long4`, `ULong4` | 32 | 16 |
 
 On the CLR host, sequentially laid-out vectors align to their scalar element size (4 or 8 bytes). Place 2-component and 4-component vectors at naturally aligned offsets (such as offset 0) to keep enclosing structs block-copied.
 
@@ -258,11 +262,7 @@ public static void SafeArrayCheck(int[]? data, int[] output)
 
 ### 3.3.2 Modifiers (`ref` and `out`)
 
-C# parameter modifiers map to pointer semantics in device code:
-
-- **`ref T` and `out T`**: Both transpile to `T*`. C# compiler rules still enforce definite assignment for `out`.
-- **Automatic pointer cascading**: Passing a `ref` or `out` parameter to another device function preserves the pointer directly without creating `T**`.
-- **Member access**: Accessing fields on a `ref` or `out` struct automatically emits `->` in C++.
+C# parameter modifiers map to pointer semantics in device code. Both `ref T` and `out T` transpile to `T*`, and C# compiler rules still enforce definite assignment for `out`. Passing a `ref` or `out` parameter on to another device function passes the same pointer, without creating `T**`. Accessing fields on a `ref` or `out` struct emits `->` in C++.
 
 ### 3.3.3 Pointer Mathematics and `unsafe` Native Pointers
 
@@ -271,11 +271,14 @@ Explicit pointer variables (`int* ptr`) inside `unsafe` blocks are supported for
 ## 3.4 Implicit Typing (`var`)
 
 > [!WARNING]
-> **Literal Initialization Constraints**: To prevent silent signedness or precision bugs in C++ `auto` inference, G# prohibits initializing `var` with untyped bare numeric literals ([GSH0009](../03_bcl_api/diagnostics/GSH0009.md)). Always include a decimal point, exponent, or explicit type suffix.
+> G# prohibits initializing `var` with untyped bare numeric literals ([GSH0009](../03_bcl_api/diagnostics/GSH0009.md)). This prevents silent signedness or precision bugs in C++ `auto` inference. Always include a decimal point, an exponent, or a `u`/`U`/`l`/`L` suffix (`2f` alone still reports GSH0009).
 >
-> - ❌ `var count = 0;` (Compilation error `GSH0009`)
-> - ✅ `var count = 0u;` (Explicitly `uint`)
-> - ✅ `var magnitude = 1.0f;` (Explicitly `float`)
+> ```csharp
+> var count = 0;         // ❌ GSH0009
+> var limit = 0u;        // ✅ Explicitly uint
+> var magnitude = 1.0f;  // ✅ Explicitly float
+> var scale = 2f;        // ❌ GSH0009: no decimal point or exponent
+> ```
 
 G# supports `var` for local variables and maps it to C++ `auto`.
 
@@ -287,11 +290,15 @@ var distance = origin.X;
 
 ## 3.5 Prohibited Allocations
 
-The following memory operations are prohibited inside device code:
+Device code cannot allocate on the heap. `new` cannot instantiate classes or other reference types (for example, `new List<int>()`). Use `stackalloc` with `Span<T>`, an `[InlineArray]` struct with a count, `SharedMemory<T>`, struct instantiation, or a constant-size local array instead. A constant-size local array (`int[] a = new int[10];`) becomes a thread-local stack array; see [§3.6](#36-local-initialization-and-skiplocalsinit).
 
-1. **Heap Allocation**: `new` cannot instantiate classes or other reference types (for example, `new List<int>()`). Use `stackalloc` with `Span<T>`, an `[InlineArray]` struct with a count, `SharedMemory<T>`, struct instantiation, or a constant-size local array (`int[] a = new int[10];`, which becomes a thread-local stack array; see [§3.6](#36-local-initialization-and-skiplocalsinit)).
-2. **String Creation and Manipulation**: `string` is a managed reference type and cannot be allocated or concatenated on the device.
-3. **Boxing and Unboxing**: Casting value types to `object` or interfaces is prohibited.
+```csharp
+// Execution Context: Device (GPU)
+var list = new List<int>();   // ❌ GSH0001: reference-type allocation
+int[] a = new int[10];        // ✅ Thread-local stack array
+```
+
+Strings and boxing are prohibited for the same reason. `string` is a managed reference type, so device code cannot allocate or concatenate it. Casting value types to `object` or to interfaces (boxing and unboxing) is prohibited.
 
 Perform all dynamic heap allocations on the host before launching the kernel.
 
@@ -308,12 +315,11 @@ int[] a = new int[4];                     // zero-filled: int a[4]{};
 
 `[SkipLocalsInit]` omits the zero fill for `stackalloc T[N]` without an initializer (`int s[4];`). Reading an element before writing it is undefined behavior in emitted C++, so initialize every element before reading. G# checks for `[SkipLocalsInit]` on the same scopes as Roslyn: the method, property, enclosing method of a local function or lambda, containing types, and module.
 
-- `new T[N]` is always zeroed, even under `[SkipLocalsInit]`.
-- `ReadOnlySpan<T>` over `stackalloc` emits a `const` C++ array and is always zeroed.
-- A `stackalloc` inside a loop body is zeroed on every iteration (matching CA2014). Declare it before the loop if one allocation is enough.
-- A `stackalloc` in an expression (argument, pointer declaration, or loop condition) is zeroed on each evaluation unless `[SkipLocalsInit]` applies.
+Two forms are always zeroed, even under `[SkipLocalsInit]`: `new T[N]`, and `ReadOnlySpan<T>` over `stackalloc`, which emits a `const` C++ array.
 
-**Performance:** `nvcc` keeps compile-time-indexed arrays in registers and eliminates dead zero stores. Dynamically indexed arrays live in local memory and pay for zero stores on every evaluation; add `[SkipLocalsInit]` when every element is written before being read.
+A `stackalloc` inside a loop body is zeroed on every iteration (matching CA2014). Declare it before the loop if one allocation is enough. A `stackalloc` in an expression (an argument, a pointer declaration, or a loop condition) is zeroed on each evaluation unless `[SkipLocalsInit]` applies.
+
+The cost of the zero fill depends on how the array is indexed. `nvcc` keeps compile-time-indexed arrays in registers and eliminates dead zero stores. Dynamically indexed arrays live in local memory and pay for zero stores on every evaluation. Add `[SkipLocalsInit]` when every element is written before being read.
 
 Explicit initializers (`Pair p = default;`, `default(Pair)`, `new Pair()`, `new()`, `new(1, 2)`, and object initializers) always keep their C# value under `[SkipLocalsInit]`. An uninitialized local (`Pair p;`) emits no initializer and avoids zero-fill overhead for large structs in local memory.
 
@@ -321,9 +327,11 @@ Explicit initializers (`Pair p = default;`, `default(Pair)`, `new Pair()`, `new(
 
 G# supports `const` fields and local variables by evaluating compile-time constant values during transpilation:
 
-1. **`const` Fields**: Class or struct `const` fields (such as `public const uint MyConst = 42;`) are substituted directly as literals in the generated C++ code.
-2. **Local `const`**: Local constants (such as `const int offset = 5;`) transpile to `const` variables in C++, enabling standard `nvcc` constant folding.
-3. **`[GpuReadOnly]` Attribute**: Struct fields marked `[GpuReadOnly]` emit a `const` qualifier in the generated C++ struct definition.
+| C# form | Generated C++ |
+| :--- | :--- |
+| Class or struct `const` field (`public const uint MyConst = 42;`) | Substituted directly as a literal |
+| Local constant (`const int offset = 5;`) | A `const` variable, which enables standard `nvcc` constant folding |
+| Struct field marked `[GpuReadOnly]` | A `const` qualifier in the generated C++ struct definition |
 
 ## See also
 

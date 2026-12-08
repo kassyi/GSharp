@@ -8,7 +8,7 @@ If you are an AI Assistant (such as Claude, ChatGPT, or Gemini) generating GShar
 
 AI agents often indiscriminately apply the `unsafe` keyword to kernels.
 
-- **Rule**: You only need `unsafe` if the kernel explicitly accepts raw pointers (e.g., `float*`). If the kernel accepts standard managed arrays (`float[]`), do **NOT** use `unsafe`.
+You only need `unsafe` if the kernel explicitly accepts raw pointers (e.g., `float*`). If the kernel accepts standard managed arrays (`float[]`), do **NOT** use `unsafe`.
 
 **✅ Correct Definition:**
 
@@ -26,8 +26,9 @@ public static partial class MyKernels
 
 AI agents often assume `Span<T>` cannot be used in kernel parameters, or attempt to pass multi-dimensional arrays `float[,]` and reference collections like `List<T>`.
 
-- **Rule**: In device code and kernel signatures, 1D managed arrays (`T[]`), `Span<T>`, and `ReadOnlySpan<T>` (along with `Memory<T>`, `ReadOnlyMemory<T>`, `ArraySegment<T>`, and `ImmutableArray<T>`) ARE supported with runtime bounds checks.
-- **Prohibited in Signatures**: Multi-dimensional arrays `T[,]`, reference-type collections like `List<T>`, `class`, and `string`.
+In device code and kernel signatures, 1D managed arrays (`T[]`), `Span<T>`, and `ReadOnlySpan<T>` ARE supported, with runtime bounds checks. So are `Memory<T>`, `ReadOnlyMemory<T>`, `ArraySegment<T>`, and `ImmutableArray<T>`.
+
+Signatures must not use multi-dimensional arrays `T[,]`, reference-type collections like `List<T>`, `class`, or `string`.
 
 ## 3. Host-Side Launcher Execution
 
@@ -35,7 +36,7 @@ AI agents often assume `Span<T>` cannot be used in kernel parameters, or attempt
 
 AI agents often invent calls like `Gpu.Launch(...)` (ILGPU syntax) or forget to declare the kernel class as `partial`.
 
-- **Rule**: The GSharp Source Generator enhances the user's kernel class using Roslyn `partial class` source generation (enforced by `GSH0036`). Kernel classes MUST be declared with the `partial` modifier (e.g., `public partial class MyKernels`). Always invoke the launcher via `[ClassName].Launch[KernelName](...)`.
+Kernel classes MUST be declared with the `partial` modifier (e.g., `public partial class MyKernels`). The GSharp Source Generator adds the launchers to the user's kernel class through Roslyn `partial class` source generation, and `GSH0036` enforces the modifier. Always invoke the launcher via `[ClassName].Launch[KernelName](...)`.
 
 **✅ Correct Invocation:**
 
@@ -54,7 +55,7 @@ MyKernels.LaunchProcessData(data, gridDimX: 10, blockDimX: 256);
 
 If a kernel has a return type (e.g., `public static float Compute()`), the AI might try to pass an output array explicitly or assign the result to a single `float`.
 
-- **Rule**: If a `[GpuKernel]` returns a type `T`, the generated `Launch` method automatically allocates and returns a `T[]` array of size `gridDim * blockDim` containing the result from every thread.
+If a `[GpuKernel]` returns a type `T`, the generated `Launch` method automatically allocates and returns a `T[]` array of size `gridDim * blockDim` containing the result from every thread.
 
 **✅ Correct Return Type Handling:**
 
@@ -69,7 +70,7 @@ float[] results = MyKernels.LaunchCompute(gridDimX: 10, blockDimX: 256);
 
 AI agents often try to access `array[x, y]`.
 
-- **Rule**: You must manually flatten the indices and include a boundary guard. See the [2D/3D Grid Mapping Guide](09_2d_grid_mapping_and_image_processing.md) for the exact pattern.
+You must manually flatten the indices and include a boundary guard. See the [2D/3D Grid Mapping Guide](09_2d_grid_mapping_and_image_processing.md) for the exact pattern.
 
 ## 5. Threading and Atomics
 
@@ -77,7 +78,7 @@ AI agents often try to access `array[x, y]`.
 
 AI agents often try to use `Interlocked.Add` for floats, which does not exist in standard C#, or assume `Gpu.AtomicAdd` supports `double`.
 
-- **Rule**: Use `System.Threading.Interlocked` for standard integer atomics. Use `Gpu.AtomicAdd` when you need atomic addition on `int`, `uint`, `ulong`, or `float`. Note that `Gpu.AtomicAdd` does **NOT** support `double`.
+Use `System.Threading.Interlocked` for standard integer atomics. Use `Gpu.AtomicAdd` when you need atomic addition on `int`, `uint`, `ulong`, or `float`. Note that `Gpu.AtomicAdd` does **NOT** support `double`.
 
 ## See also
 

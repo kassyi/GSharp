@@ -63,8 +63,10 @@ The results are the C# results on every path: `Add` returns the new value and wr
 > **Interlocked vs Gpu.AtomicAdd**
 > 
 > G# supports both `System.Threading.Interlocked` and `Gpu.AtomicAdd`. How should you choose?
-> - **Use `Interlocked` (Recommended):** For standard integer atomics (e.g., `Interlocked.Add(ref myInt, 1)`). This is the C# standard, making your code highly portable and compatible with CPU fallback modes.
-> - **Use `Gpu.AtomicAdd`:** When you need atomic operations on `float` or `double`. The standard C# `.NET` BCL does not support floating-point atomic additions natively via `Interlocked`, but GPU hardware does. Use `Gpu.AtomicAdd` to unlock hardware-accelerated floating-point atomics.
+>
+> Use `Interlocked` (recommended) for standard integer atomics, such as `Interlocked.Add(ref myInt, 1)`. It is the C# standard, so your code stays portable and works with the CPU fallback modes.
+>
+> Use `Gpu.AtomicAdd` when you need atomic operations on `float` or `double`. The standard .NET BCL does not offer floating-point atomic additions through `Interlocked`, but GPU hardware does. `Gpu.AtomicAdd` gives you those hardware-accelerated floating-point atomics.
 
 ---
 
@@ -97,11 +99,17 @@ _(Note: These functions adhere to IEEE-754 precision. For raw, uncompromised spe
 
 #### NaN, Rounding, and Integer Overloads
 
-- **`Math.Max` / `Math.Min` vs. `MaxNumber` / `MinNumber`**: `Math.Max`, `Math.Min`, `MathF.Max`, `MathF.Min`, `float.Max`, and `double.Max` follow .NET / IEEE 754:2019 `maximum` / `minimum` (returns NaN if either input is NaN; `+0.0 > -0.0`). On sm_80+, `float` uses a single `max.NaN.f32` instruction; `double` adds a NaN check. `float.MaxNumber` / `MinNumber` and `double.MaxNumber` / `MinNumber` map to `fmaxf` / `fmax` (one instruction for both types, ignoring NaN inputs). Use `float.IsNaN` rather than payload equality because CUDA NaN payloads can differ from .NET.
-- **`Math.Clamp`**: Compares against `min` first as .NET does, so `Math.Clamp(float.NaN, 0f, 1f)` is `NaN` and the sign of zero is preserved.
-- **`Math.Round` / `MathF.Round`**: Round half to even (`Math.Round(2.5) == 2`) via `rint` / `rintf` (not `round`). Only single-argument `double` and `float` overloads are supported; overloads taking digits, `MidpointRounding`, or `decimal` report [`GSH0109`](diagnostics/GSH0109.md).
-- **Integer math and constants**: `Math.Min`, `Math.Max`, and `Math.Clamp` also support `sbyte`, `byte`, `short`, `ushort`, `int`, `uint`, `long`, `ulong`, `nint`, and `nuint`. `Math.Abs` (`sbyte`, `short`, `int`, `long`, `nint`) throws `OverflowException` on `MinValue` as in C#. `Math.Sign` supports `sbyte`, `short`, `int`, `long`, and `nint`. Constants (`Math.PI`, `Math.E`, `MathF.PI`) emit their literal values.
-- **Unmapped members**: The C++ dialect maps the same members as CUDA. Any other member or generic math overload (such as `Math.Round(double, int)`, `MathF.Cbrt`, `int.Max`, or `float.Clamp`) reports [`GSH0109`](diagnostics/GSH0109.md).
+`Math.Max`, `Math.Min`, `MathF.Max`, `MathF.Min`, `float.Max`, `float.Min`, `double.Max`, and `double.Min` propagate NaN. They follow the .NET / IEEE 754:2019 `maximum` / `minimum`: the result is NaN if either input is NaN, and `+0.0 > -0.0`. On sm_80+, `float` uses a single `max.NaN.f32` instruction, and `double` adds a NaN check.
+
+`float.MaxNumber` / `MinNumber` and `double.MaxNumber` / `MinNumber` ignore NaN inputs instead. They map to `fmaxf` / `fmax`, one instruction for both types. To test for NaN, use `float.IsNaN` rather than payload equality, because CUDA NaN payloads can differ from .NET.
+
+`Math.Clamp` compares against `min` first, as .NET does. So `Math.Clamp(float.NaN, 0f, 1f)` is `NaN`, and the sign of zero is preserved.
+
+`Math.Round` / `MathF.Round` round half to even (`Math.Round(2.5) == 2`) through `rint` / `rintf`, not `round`. Only the single-argument `double` and `float` overloads are supported. Overloads that take digits, `MidpointRounding`, or `decimal` report [`GSH0109`](diagnostics/GSH0109.md).
+
+`Math.Min`, `Math.Max`, and `Math.Clamp` also support `sbyte`, `byte`, `short`, `ushort`, `int`, `uint`, `long`, `ulong`, `nint`, and `nuint`. `Math.Abs` (`sbyte`, `short`, `int`, `long`, `nint`) throws `OverflowException` on `MinValue`, as in C#. `Math.Sign` supports `sbyte`, `short`, `int`, `long`, and `nint`. Constants (`Math.PI`, `Math.E`, `MathF.PI`) emit their literal values.
+
+The C++ dialect maps the same members as CUDA. Any other member or generic math overload (such as `Math.Round(double, int)`, `MathF.Cbrt`, `int.Max`, or `float.Clamp`) reports [`GSH0109`](diagnostics/GSH0109.md).
 
 ```csharp
 // Execution Context: G# Kernel (GPU)
@@ -118,8 +126,7 @@ float ignored    = float.MaxNumber(a, b); // 3.5f (single fmaxf instruction)
 
 `Sort` sorts a span (and optional paired items) in place on the calling thread. It is **not** a cooperative sort: calling it from every thread on the same span causes a data race. Guard shared-span sorts so only one thread runs them (for example `if ((ThreadIndex.X | ThreadIndex.Y | ThreadIndex.Z | BlockIndex.X | BlockIndex.Y | BlockIndex.Z) == 0)`).
 
-- **Algorithm and determinism**: Both CUDA and CPU dialects use a zero-allocation port of .NET's introsort (`ArraySortHelper`, dotnet/runtime commit `e750854de9`, MIT License; see `THIRD-PARTY-NOTICES.txt`). Every path produces the exact same order as .NET, including equal-key order, NaN keys first, and `-0.0 == 0.0`.
-- **Comparer lifetime**: A comparer struct is copied once and reused for the entire sort, matching .NET 10.
+Both the CUDA and CPU dialects use a zero-allocation port of .NET's introsort (`ArraySortHelper`, dotnet/runtime commit `e750854de9`, MIT License; see `THIRD-PARTY-NOTICES.txt`). Every path produces exactly the same order as .NET, including the order of equal keys, NaN keys first, and `-0.0 == 0.0`. A comparer struct is copied once and reused for the entire sort, matching .NET 10.
 
 ```csharp
 // Execution Context: G# Kernel (GPU)

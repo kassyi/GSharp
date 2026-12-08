@@ -35,10 +35,11 @@ Gets or sets a value indicating whether a launch of this kernel may use an overs
 public bool AllowOversizedSharedMemory { get; set; }
 ```
 
-GPUs of compute capability 10.7 can give one block up to 327 KB of shared memory (static plus dynamic) instead of 227 KB, but only for a kernel that asks for it: while such a launch runs, the kernel has only 8 KB of L1 cache. Setting the property is that request. The amount is still the `sharedMemBytes` of each launch:
+GPUs of compute capability 10.7 can give one block up to 327 KB of shared memory (static plus dynamic) instead of 227 KB, but only for a kernel that asks for it: while such a launch runs, the kernel has only 8 KB of L1 cache. Setting the property is that request. The amount is still the `sharedMemBytes` of each launch.
 
-- On CUDA, a launch whose `sharedMemBytes` fits the normal limit of the GPU makes the same driver calls with or without the property. A larger launch on a GPU that has an oversized configuration sets the kernel's shared memory mode (`CU_FUNC_ATTRIBUTE_SHARED_MEMORY_MODE`) once, before its first such launch. On a GPU without one, the property changes nothing.
-- On the CPU paths (native, managed and `KernelExecution.CSharp`), a launch is checked against the smallest limit among the GPUs that the fatbin of `GSharpTargetArchitectures` may run on. For a kernel with the property, a GPU that has an oversized configuration counts with its oversized limit. The property therefore raises the CPU limit only when every target GPU has an oversized configuration:
+On CUDA, a launch whose `sharedMemBytes` fits the normal limit of the GPU makes the same driver calls with or without the property. A larger launch on a GPU that has an oversized configuration sets the kernel's shared memory mode (`CU_FUNC_ATTRIBUTE_SHARED_MEMORY_MODE`) once, before its first such launch. On a GPU without one, the property changes nothing.
+
+On the CPU paths (native, managed and `KernelExecution.CSharp`), a launch is checked against the smallest limit among the GPUs that the fatbin of `GSharpTargetArchitectures` may run on. For a kernel with the property, a GPU that has an oversized configuration counts with its oversized limit. The property therefore raises the CPU limit only when every target GPU has an oversized configuration:
 
 | `GSharpTargetArchitectures` | GPUs it may run on | Without the property | With the property |
 | :--- | :--- | :--- | :--- |

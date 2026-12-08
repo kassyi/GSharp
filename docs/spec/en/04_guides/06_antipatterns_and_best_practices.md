@@ -186,8 +186,14 @@ public static void ProcessWithAtomics(ref int sharedTotal, int localValue) {
 
 When moving away from CPU `lock` paradigms, it is crucial to understand the distinct purposes of the two primary GPU synchronization primitives:
 
-- **Data Protection (`Interlocked` / `Gpu.AtomicAdd`)**: Use this when multiple threads need to safely update the **same memory address** simultaneously (e.g., incrementing a shared counter or a histogram bin). It ensures the data is not corrupted, but it does _not_ control the order in which threads execute. Think of it as the GPU equivalent of `lock` or `Interlocked`.
-- **Execution Barrier (`Gpu.SyncThreads()`)**: Use this when you need to synchronize **time (execution order)** across all threads in a block. It acts as a barrier where all threads must wait until everyone has arrived. It does _not_ prevent concurrent memory writes. Think of it as the GPU equivalent of `Task.WaitAll()` or a `Barrier`. Use it to prevent Read-After-Write (RAW) hazards, such as waiting for all threads to finish writing to `SharedMemory` before any thread is allowed to read from it.
+|  | Data Protection (`Interlocked` / `Gpu.AtomicAdd`) | Execution Barrier (`Gpu.SyncThreads()`) |
+| :--- | :--- | :--- |
+| Use it when | Multiple threads need to safely update the **same memory address** simultaneously (e.g., a shared counter or a histogram bin). | You need to synchronize **time (execution order)** across all threads in a block. |
+| What it guarantees | The data is not corrupted. | All threads wait until everyone has arrived. |
+| What it does _not_ do | Control the order in which threads execute. | Prevent concurrent memory writes. |
+| CPU equivalent | `lock` or `Interlocked` | `Task.WaitAll()` or a `Barrier` |
+
+Use the barrier to prevent Read-After-Write (RAW) hazards. For example, all threads must finish writing to `SharedMemory` before any thread is allowed to read from it.
 
 ```csharp
 // Execution Context: G# Kernel (GPU)
@@ -238,9 +244,7 @@ The GPU compute cores are incredibly fast, but the PCIe bus connecting the CPU a
 
 **Kernel Fusion & Batching.**
 
-- Send all your data to the GPU in one massive block.
-- Chain your compute operations. If Kernel A produces data needed by Kernel B, do not read it back to the CPU. Leave it in GPU memory and immediately launch Kernel B.
-- Only transfer data back to the CPU when the final, fully processed result is ready for display or disk I/O.
+Send all your data to the GPU in one massive block, and chain your compute operations there. If Kernel A produces data needed by Kernel B, do not read it back to the CPU: leave it in GPU memory and immediately launch Kernel B. Only transfer data back to the CPU when the final, fully processed result is ready for display or disk I/O.
 
 ```csharp
 // Execution Context: Host (CPU)
@@ -288,9 +292,11 @@ NVIDIA GPU cores do not have standard I/O pipes, consoles, or text streams attac
 >
 > If you attempt to invoke `Console.WriteLine`—or **any unmapped third-party library or BCL method**—inside a `[GpuKernel]`, G# will reject the code immediately at **build time (compile time)**. It does *not* wait until runtime to crash on the GPU:
 >
-> - **[GSH0109](../03_bcl_api/diagnostics/GSH0109.md) (A method without a device implementation is called from GPU code)**: Triggered because the method has no device implementation in the target dialect: it is neither a `[GpuDeviceFunction]` nor mapped to a native function. Any unfamiliar method invocation is rejected.
-> - **[GSH0002](../03_bcl_api/diagnostics/GSH0002.md) (String usage not supported in GPU kernels)**: Triggered if string literals or interpolated strings are passed as arguments.
-> - **[RS0030](../03_bcl_api/diagnostics/RS0030.md) (Banned API in GPU kernel)**: Triggered by Roslyn analyzers for prohibited standard .NET runtime APIs.
+> | Diagnostic | Reported when |
+> | :--- | :--- |
+> | [GSH0109](../03_bcl_api/diagnostics/GSH0109.md) (A method without a device implementation is called from GPU code) | The method has no device implementation in the target dialect: it is neither a `[GpuDeviceFunction]` nor mapped to a native function. Any unfamiliar method invocation is rejected. |
+> | [GSH0002](../03_bcl_api/diagnostics/GSH0002.md) (String usage not supported in GPU kernels) | String literals or interpolated strings are passed as arguments. |
+> | [RS0030](../03_bcl_api/diagnostics/RS0030.md) (Banned API in GPU kernel) | Roslyn analyzers find a prohibited standard .NET runtime API. |
 >
 > This enforcement adheres to G#'s **Static Determinism** principle: all code must be fully resolved at compile time, guaranteeing that invalid API calls are highlighted with red squiggles in your IDE before code ever touches the GPU.
 

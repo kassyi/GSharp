@@ -53,14 +53,17 @@ public static void SelectSlice(int[] a, int[] b, bool useSecond, out Span<int> c
 }
 ```
 
-When a kernel may reassign the parameter (`out`, an assignment, passing it as `ref`/`out`, taking a `ref` to it, or aliasing it with an assigned parameter of the same type—excluding shadowed lambda/local-function parameters):
+A kernel may reassign the parameter when it is `out`, when the kernel assigns it, passes it as `ref`/`out`, or takes a `ref` to it, or when it aliases an assigned parameter of the same type. Shadowed lambda and local-function parameters do not count.
 
-- **Slot read-back**: The launcher passes the parameter through a slot and reads it back after element data returns to the host. Parameters sharing one caller variable share one slot, so writes through one are visible through the other.
-- **Allowed values**: Because the device cannot allocate arrays, the assigned value must be `null`, the parameter's own value, or a launch array-like argument of the same element type (or a slice of one). Assigning anything else (including an array stored inside a struct argument) throws `InvalidOperationException` naming the kernel and parameter.
-- **Stack arrays**: Assigning a stack-allocated array to a `ref`/`out` array parameter is compile error [GSH0091](../diagnostics/GSH0091.md).
-- **CUDA Graph capture**: Launching on a stream currently being captured into a CUDA Graph throws `InvalidOperationException` before launch (reading the slot back requires synchronization). No node is added, and caller variables (including `out`) remain unchanged.
-- **`Launch{Kernel}Ptr` overload**: Accepts the parameter as `ref GSharpArrayProxy` and returns the proxy left by the kernel. Passing one proxy variable for two parameters of different types (`int[]` and `Span<int>`, or `int[]` and `float[]`) throws `ArgumentException` before launch.
-- **`in` / `ref readonly` arrays**: Taken by value by launchers, holding the array the caller's variable held at the call.
+Such a parameter goes through a slot. The launcher reads the slot back after the element data returns to the host. Parameters that share one caller variable share one slot, so a write through one is visible through the other.
+
+The device cannot allocate arrays, so the assigned value must be `null`, the parameter's own value, or a launch array-like argument of the same element type (or a slice of one). Assigning anything else, including an array stored inside a struct argument, throws `InvalidOperationException` naming the kernel and parameter. Assigning a stack-allocated array to a `ref`/`out` array parameter is compile error [GSH0091](../diagnostics/GSH0091.md).
+
+Reading the slot back requires synchronization. So a launch on a stream that is being captured into a CUDA Graph throws `InvalidOperationException` before launch. No node is added, and caller variables (including `out`) remain unchanged.
+
+The `Launch{Kernel}Ptr` overload accepts the parameter as `ref GSharpArrayProxy` and returns the proxy left by the kernel. Passing one proxy variable for two parameters of different types (`int[]` and `Span<int>`, or `int[]` and `float[]`) throws `ArgumentException` before launch.
+
+Launchers take `in` and `ref readonly` arrays by value. The kernel gets the array that the caller's variable held at the call.
 
 ### Shared Arrays and Overlapping Memory Aliasing
 
@@ -75,10 +78,13 @@ int[] x = [1, 2, 3, 4];
 Kernels.LaunchK(x, x, gridDimX: 1, blockDimX: 4);
 ```
 
-- **Shared array references**: Every `T[]` argument, struct field, or converted element holding the same array reference (even with different element types, such as `int[]` and `uint[]`) shares one device region. The region copies in once if any holder copies in (no `[Out]`) and copies back once if any holder copies back (no `[In]`, not a read-only container).
-- **CPU path copies for `[In]`**: CPU paths pass the caller's array directly whenever any write-back holder (array argument, struct field at any depth, or element of a write-back array) shares it. They copy an `[In]` array only when every holder is `[In]`, and all `[In]` holders share that copy.
-- **Overlapping views**: Slices (`Span<T>`, `ReadOnlySpan<T>`, `Memory<T>`, `ArraySegment<T>`, `ImmutableArray<T>`), an element `ref` beside its array, one variable passed to two `ref` parameters, or views in struct fields/elements are grouped by overlapping address ranges into one device region addressed by offset. A group copies in if any member copies in and copies back if any member copies back.
-- **Layout conversion**: Views with different element types share raw bytes as on the host. Overlapping members whose host and device layouts differ are converted element-by-element into one device-layout buffer addressed by element offset. Non-overlapping launches allocate and copy normally.
+Every `T[]` argument, struct field, or converted element that holds the same array reference shares one device region, even with different element types such as `int[]` and `uint[]`. The region copies in once if any holder copies in (no `[Out]`). It copies back once if any holder copies back (no `[In]`, not a read-only container).
+
+The CPU paths pass the caller's array directly whenever a write-back holder shares it: an array argument, a struct field at any depth, or an element of a write-back array. They copy an `[In]` array only when every holder is `[In]`, and all `[In]` holders share that copy.
+
+Overlapping views are grouped by address range into one device region addressed by offset. This covers slices (`Span<T>`, `ReadOnlySpan<T>`, `Memory<T>`, `ArraySegment<T>`, `ImmutableArray<T>`), an element `ref` beside its array, one variable passed to two `ref` parameters, and views in struct fields or elements. A group copies in if any member copies in, and copies back if any member copies back.
+
+Views with different element types share raw bytes, as on the host. Overlapping members whose host and device layouts differ are converted element by element into one device-layout buffer addressed by element offset. Launches without overlap allocate and copy normally.
 
 Three overlapping forms cannot share one device region and throw `NotSupportedException` naming the offending arguments:
 
@@ -105,10 +111,13 @@ public static void ReadAliased(in int src, ref int dst)
 }
 ```
 
-- **By-address dispatch**: When a kernel has an `in` / `ref readonly` parameter alongside any parameter with writable memory (`ref`/`out`, writable array/span/view including `[In]` arrays, arrays/views inside a struct or `in` struct at any depth, or a pointer), the kernel receives the `in` parameter by address and re-reads it after every write. Read-only containers (`ReadOnlySpan<T>`, `ReadOnlyMemory<T>`, `ImmutableArray<T>`, `[GpuReadOnly]` arrays) do not count as writable memory.
-- **Runtime alias check**: The launcher compares the `in` argument against other by-reference arguments, copies it in only, and runs the by-address kernel form only when an overlap exists. Without an alias, it runs the by-value form.
-- **Nested arrays in `in` structs**: Writes through an `in` struct to arrays it holds reach the caller's arrays; the struct itself is not written back.
-- **Launcher signature**: Every non-array, non-`ref struct` `in` / `ref readonly` kernel parameter is emitted as `in T` on the launcher regardless of other parameters. Callers may omit `in` (passing a copy for literals, conversions, or properties), but method groups of such launchers do not convert to delegates without `in`.
+A kernel can receive an `in` / `ref readonly` parameter by address. It does so when the kernel also has a parameter with writable memory: `ref`/`out`, a writable array, span or view (`[In]` arrays included), arrays or views inside a struct or `in` struct at any depth, or a pointer. The kernel then re-reads the `in` parameter after every write. Read-only containers (`ReadOnlySpan<T>`, `ReadOnlyMemory<T>`, `ImmutableArray<T>`, `[GpuReadOnly]` arrays) do not count as writable memory.
+
+The launcher decides at run time. It compares the `in` argument against the other by-reference arguments and copies it in only. It runs the by-address kernel form only when an overlap exists; without an alias, it runs the by-value form.
+
+Writes through an `in` struct to arrays it holds reach the caller's arrays. The struct itself is not written back.
+
+On the launcher, every `in` / `ref readonly` kernel parameter that is not an array or a `ref struct` is emitted as `in T`, whatever the other parameters are. Callers may omit `in`, which passes a copy for literals, conversions, or properties. But method groups of such launchers do not convert to delegates without `in`.
 
 ## Examples
 
