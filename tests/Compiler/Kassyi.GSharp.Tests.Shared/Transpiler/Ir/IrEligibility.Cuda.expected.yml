@@ -14,20 +14,20 @@
 #   nativeOnly:   the methods that take the IR route of NativePlain and not of Cuda, and why not (what Cuda
 #                 does with them): the reason, or NotInPopulation and the emission kind
 kinds:
-  Kernel: 5079
-  DeviceFunction: 1788
-  SuspendingDeviceFunction: 571
+  Kernel: 5091
+  DeviceFunction: 1789
+  SuspendingDeviceFunction: 574
   Iterator: 126
 reasons:
   None: 434
   IrNotBuilt: 0
   StrykerMutant: 2
   SplitCall: 0
-  OpaqueNode: 353
+  OpaqueNode: 354
   RemovedCall: 3
   Macro: 13
   SharedMemoryLocal: 24
-  UnsupportedForm: 1445
+  UnsupportedForm: 1447
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 50}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 25}
@@ -49,11 +49,11 @@ opaque:
   - {key: "UnsupportedOperation/WithExpression", count: 6}
   - {key: "UnsupportedShape/IdentifierName", count: 6}
   - {key: "UnsupportedShape/InvocationExpression", count: 6}
+  - {key: "Invalid/InvocationExpression", count: 5}
   - {key: "UnsupportedOperation/ConditionalAccessExpression", count: 5}
   - {key: "UnsupportedOperation/LocalFunctionStatement", count: 5}
   - {key: "UnsupportedShape/IsPatternExpression", count: 5}
   - {key: "UnsupportedShape/ObjectCreationExpression", count: 5}
-  - {key: "Invalid/InvocationExpression", count: 4}
   - {key: "UnsupportedOperation/CollectionExpression", count: 4}
   - {key: "UnsupportedOperation/EmptyStatement", count: 4}
   - {key: "UnsupportedOperation/FixedStatement", count: 3}
@@ -80,7 +80,7 @@ opaque:
 split:
 firstHit:
   - {key: "Cuda:IrAssignment/-", count: 314}
-  - {key: "Cuda:IrCall/DialectIntrinsic", count: 233}
+  - {key: "Cuda:IrCall/DialectIntrinsic", count: 235}
   - {key: "Cuda:IrCall/DeviceFunction", count: 194}
   - {key: "Cuda:IrCompoundAssignment/-", count: 141}
   - {key: "Cuda:IrStructCreation/-", count: 126}
@@ -114,7 +114,7 @@ occurrences:
   - {key: "Cuda:IrFieldReference/-", count: 1036}
   - {key: "Cuda:IrAssignment/-", count: 870}
   - {key: "Cuda:IrElementReference/NullChecked", count: 513}
-  - {key: "Cuda:IrCall/DialectIntrinsic", count: 457}
+  - {key: "Cuda:IrCall/DialectIntrinsic", count: 459}
   - {key: "Cuda:IrCall/DeviceFunction", count: 442}
   - {key: "Cuda:IrCompoundAssignment/-", count: 389}
   - {key: "Cuda:IrStructCreation/-", count: 236}

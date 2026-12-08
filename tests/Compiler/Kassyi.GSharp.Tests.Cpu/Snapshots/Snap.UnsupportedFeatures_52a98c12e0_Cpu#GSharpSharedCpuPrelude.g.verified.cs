@@ -1558,6 +1558,9 @@ constexpr uint8_t __gsharp_block_finished = 2;
 // A block whose threads wait at Gpu.SyncThreads and at Gpu.SyncGrid at once (#2421): on the GPU the grid barrier waits at
 // __syncthreads inside, which the block barrier of the other threads would pair with, so the launch may never complete
 constexpr uint8_t __gsharp_block_barrier_split = 3;
+// A block whose thread 0 finished while its other threads wait at the grid sync: it is reported after the phase too, in
+// block order with the split blocks, so that the lowest block is named whatever the schedule
+constexpr uint8_t __gsharp_block_representative_finished = 4;
 
 // Reports thread 0 of a block that finished while the block's other threads wait at a grid sync
 inline void __gsharp_report_representative_finished(GSharpErrorSlot* error, int32_t bx, int32_t by, int32_t bz,
@@ -1615,11 +1618,13 @@ atGridSync = true;
 return atBarrier && atGridSync;
 }
 
-// Reports the lowest block of the phase that __gsharp_block_barrier_split marks, naming its lowest thread of each kind,
-// unless the launch already failed. The blocks run in parallel, so the report is made after the phase, in block order,
-// as __gsharp_end_grid_phase does; the text is the one of ManagedGpuContext.BlockBarrierWhileGridSync
+// Reports the lowest block of the phase that __gsharp_block_barrier_split or __gsharp_block_representative_finished
+// marks, unless the launch already failed: a split block names its lowest thread of each kind, a block whose thread 0
+// finished names that thread. The blocks run in parallel and the error slot keeps the report that came first in time, so
+// the report is made after the phase, in block order, as __gsharp_end_grid_phase does; the text of a split is the one of
+// ManagedGpuContext.BlockBarrierWhileGridSync
 template <typename TContext>
-inline void __gsharp_report_block_barrier_split(GSharpErrorSlot* error, const uint8_t* status, int64_t totalBlocks,
+inline void __gsharp_report_phase_blocks(GSharpErrorSlot* error, const uint8_t* status, int64_t totalBlocks,
 const TContext* gridContexts, int32_t threadsPerBlock,
 uint32_t gridDimX, uint32_t gridDimY, uint32_t blockDimX,
 uint32_t blockDimY, const char* kernel, const char* barrierPlaces,
@@ -1628,8 +1633,15 @@ if (error->HasError()) {
 return;
 }
 for (int64_t block = 0; block < totalBlocks; block++) {
-if (status[block] != __gsharp_block_barrier_split) {
+if (status[block] != __gsharp_block_barrier_split && status[block] != __gsharp_block_representative_finished) {
 continue;
+}
+int32_t x = (int32_t)(block % gridDimX);
+int32_t y = (int32_t)((block / gridDimX) % gridDimY);
+int32_t z = (int32_t)(block / ((int64_t)gridDimX * gridDimY));
+if (status[block] == __gsharp_block_representative_finished) {
+__gsharp_report_representative_finished(error, x, y, z, kernel);
+return;
 }
 const TContext* contexts = gridContexts + (size_t)block * threadsPerBlock;
 int32_t barrierThread = -1;
@@ -1645,15 +1657,19 @@ gridSyncThread = t;
 }
 uint32_t b = (uint32_t)barrierThread;
 uint32_t g = (uint32_t)gridSyncThread;
-int32_t x = (int32_t)(block % gridDimX);
-int32_t y = (int32_t)((block / gridDimX) % gridDimY);
-int32_t z = (int32_t)(block / ((int64_t)gridDimX * gridDimY));
-char text[1024];
-std::snprintf(text, sizeof(text),
-""G#: thread (%u,%u,%u) of block (%d,%d,%d) of %s waits at Gpu.SyncThreads at %s while thread (%u,%u,%u) of its block waits at Gpu.SyncGrid at %s; every thread of a block must wait at the same barrier, or the GPU may never complete the launch. Move Gpu.SyncThreads out of the branch that depends on the thread; remove it only where Gpu.SyncGrid follows it directly"",
+// The error slot keeps 511 bytes of a message. The advice that ends the text is left out when the text does not
+// fit with it, as ManagedGpuContext.BlockBarrierWhileGridSync does, so that every path words the report alike
+constexpr size_t slotTextBytes = 511;
+const char advice[] = ""; every thread of a block must wait at the same barrier, or the GPU may never complete the launch. Move Gpu.SyncThreads out of the branch that depends on the thread; remove it only where Gpu.SyncGrid follows it directly"";
+char text[2048];
+int head = std::snprintf(text, sizeof(text),
+""G#: thread (%u,%u,%u) of block (%d,%d,%d) of %s waits at Gpu.SyncThreads at %s while thread (%u,%u,%u) of its block waits at Gpu.SyncGrid at %s"",
 b % blockDimX, b / blockDimX % blockDimY, b / (blockDimX * blockDimY), x, y, z, kernel,
 barrierPlaces, g % blockDimX, g / blockDimX % blockDimY, g / (blockDimX * blockDimY),
 gridSyncPlaces);
+if (head >= 0 && (size_t)head + sizeof(advice) - 1 <= slotTextBytes) {
+std::memcpy(text + head, advice, sizeof(advice));
+}
 error->Report(GSharpErrorCode::InvalidOperation, text);
 return;
 }
