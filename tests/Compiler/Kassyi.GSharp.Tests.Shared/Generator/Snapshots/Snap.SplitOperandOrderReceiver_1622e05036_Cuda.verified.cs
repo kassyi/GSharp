@@ -1184,14 +1184,14 @@ return __gsharp_warp_temp_0;
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Reduce5()
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SplitOperandOrderReceiverDifferentialKernels.cs(46,9)");
 return 5;
 }
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__SetAfterBarrier(ref int target, int v)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SplitOperandOrderReceiverDifferentialKernels.cs(53,9)");
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref target, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__SetAfterBarrier) = v;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__SetAfterBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
@@ -1203,7 +1203,7 @@ private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__AddAfterBarrier(ref int target, int v)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SplitOperandOrderReceiverDifferentialKernels.cs(60,9)");
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref target, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__AddAfterBarrier) += 1000 + v;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__AddAfterBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
@@ -1215,7 +1215,7 @@ private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__ReplaceArrayAndReturnZero(ref int[] target, int[] replacement)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SplitOperandOrderReceiverDifferentialKernels.cs(67,9)");
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref target, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__ReplaceArrayAndReturnZero) = replacement;
 return 0;
 }
@@ -1228,7 +1228,7 @@ private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WaitAndReturn(int v)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SplitOperandOrderReceiverDifferentialKernels.cs(82,9)");
 return v;
 }
 
@@ -1236,7 +1236,7 @@ return v;
 public static void __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteOutBeforeBarrierThenRead(out int target, int first, int second, int dummy, int[] result)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_out(out target, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteOutBeforeBarrierThenRead) = 99;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SplitOperandOrderReceiverDifferentialKernels.cs(90,9)");
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteOutBeforeBarrierThenRead + 1) = first * 100 + second;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteOutBeforeBarrierThenRead = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
