@@ -307,7 +307,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | `is` with a declaration pattern (`v is int i`, `n is int v` on a `Nullable`, a struct type), negated, in `while`, `&&`, `\|\|` and `?:` | 7.0 | Supported (not when the pattern variable is used after a barrier: see the row below) |
 | `is null` on a `Nullable<T>` | 7.0 | Supported |
 | `is` with a constant written as a literal (`v is 0`, `v is -16`) | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
-| `is` with a constant written as a name (`v is K`, `c is Color.Blue`) | 7.0 | Broken: always true on the native and CUDA paths, no diagnostic (#2227) |
+| `is` with a constant written as a name (`v is K`, `c is Color.Blue`) | 7.0 | Supported (a comparison with the constant) |
 | `var` pattern (`v is var w`) | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
 | Type pattern on an `object` (`o is int i`) | 7.0 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - a boxed value is a heap object with a run-time type |
 | Pattern variable of an `is` expression used after a barrier | 7.0 | Broken: managed build fails, no diagnostic (#967) |
@@ -382,7 +382,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Positional pattern (`p is (0, var y)`) and tuple patterns (`(a, b) switch { (0, 0) => ... }`) | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2509) |
 | `x is null`, `x is not null` on a `Nullable<int>` and on an array; `n is int m` on a nullable | 7, 8 | Supported |
 | Empty pattern without a designation: `n is { }`, `n is not { }`, `a is { }` | 8 | Supported |
-| Constant pattern written as a name: `c is Color.Green`, `v is Five` (enum member, `const` field) | 7 | Broken: always true on the native CPU and CUDA paths (#2227) |
+| Constant pattern written as a name: `c is Color.Green`, `v is Five` (enum member, `const` field) | 7 | Supported (a comparison with the constant) |
 | Relational, logical (`and`, `or`, `not`) and parenthesized patterns in `is`, also a literal constant combined with `not` or `or` | 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
 | Relational and logical pattern labels in a switch statement (`case < 0`, `case 1 or 2`, `case not 1`); a constant label and an enum label are supported | 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
 | `p is null` and `p is not null` on a pointer; `case null:` on a pointer | 8 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |

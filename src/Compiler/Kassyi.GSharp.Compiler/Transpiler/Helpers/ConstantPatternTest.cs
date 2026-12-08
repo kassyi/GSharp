@@ -1,4 +1,5 @@
 using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
 
@@ -127,6 +128,52 @@ internal static class ConstantPatternTest
             (false, true) => ConstantPatternForm.NullableEquality,
             _ => ConstantPatternForm.Equality
         };
+    }
+
+    /// <summary>
+    /// Decides the test of <c>x is K</c> when the right side of the <see langword="is"/> expression is a constant (a name
+    /// such as a const local, a const field or an enum member) rather than a type; <see cref="ConstantPatternForm.Unsupported"/>
+    /// when it is a type.
+    /// </summary>
+    public static ConstantPatternPlan PlanIsConstant(BinaryExpressionSyntax node, SemanticModel model)
+    {
+        var constant = model.GetSafeConstantValue(node.Right);
+        if (!constant.HasValue)
+        {
+            return new ConstantPatternPlan(ConstantPatternForm.Unsupported, null, null, null);
+        }
+
+        // The constant as C# converts it to the type of the tested value
+        var converted = model.GetSafeOperation(node) is IIsPatternOperation
+        {
+            Pattern: IConstantPatternOperation { Value.ConstantValue: { HasValue: true } value }
+        }
+            ? value
+            : constant;
+        return Plan(model.GetTypeSymbol(node.Left), converted.Value, hasValue: true);
+    }
+
+    /// <summary>
+    /// Writes <c>x is K</c> as the test of <paramref name="plan"/>: where the test reads the tested value once it stands
+    /// in place, otherwise it is evaluated once into a temporary of a sequence.
+    /// </summary>
+    public static void AppendTest(in ConstantPatternPlan plan, ExpressionSyntax operand, ref TranspileContext context)
+    {
+        var writer = context.Emitter.Writer;
+        if (plan.ReadsInputOnce)
+        {
+            using (writer.Parentheses())
+            {
+                Append(in plan, ConstantPatternInput.OfOperand(operand), ref context);
+            }
+
+            return;
+        }
+
+        using var sequence = EvaluationOrder.BeginSequence(writer);
+        var temp = EvaluationOrder.DeclareTemp(ref context, operand, reference: false, plan.InputType);
+        sequence.Return();
+        Append(in plan, ConstantPatternInput.OfTemp(temp), ref context);
     }
 
     /// <summary>Writes the test of <paramref name="plan"/>, reading the tested value from <paramref name="input"/>.</summary>

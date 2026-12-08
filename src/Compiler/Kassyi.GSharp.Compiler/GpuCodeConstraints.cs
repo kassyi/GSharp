@@ -374,6 +374,13 @@ internal static class GpuCodeConstraints
         "generic method that uses default of a type parameter, instantiated with SharedMemory<T> " +
         "(a SharedMemory<T> has no size until it is declared with new SharedMemory<T>(count))";
 
+    /// <summary>
+    /// The GSH0003 text for <c>x is K</c> (a constant <c>K</c>) where the tested value is not a primitive, an enum, a
+    /// string, a pointer or a <c>Nullable&lt;T&gt;</c> of those.
+    /// </summary>
+    public const string ConstantPatternInputNotSupported =
+        "constant pattern on a value that is not a primitive, an enum, a string or a pointer";
+
     /// <summary>The GSH0003 text for a stack array whose size is not a constant.</summary>
     public const string DynamicArraySize = "dynamic array size";
 
