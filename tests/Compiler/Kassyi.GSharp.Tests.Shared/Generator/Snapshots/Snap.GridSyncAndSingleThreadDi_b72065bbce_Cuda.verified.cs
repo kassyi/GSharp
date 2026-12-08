@@ -233,7 +233,7 @@ public static void __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differenti
 {
 int partner = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_rem_i32((gid + 3), total);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(scratch, gid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in phaseBuf[gid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__InnerGridStep + 1) ^ (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in phaseBuf[partner], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__InnerGridStep + 2) + 19), __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__InnerGridStep);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_grid_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_grid_barrier("GridSyncAndSingleThreadDifferentialKernels.cs(67,9)");
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__InnerGridStep = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {

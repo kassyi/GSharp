@@ -113,7 +113,7 @@ The kernel classes are `public static partial class` types in `Kassyi.GSharp.Std
 - **`GpuBigIntWideKernels`**: Kernels whose operands and result each have their own word count; a missing word of an operand reads as zero.
 - **`GpuDomainErrors`**: The domain errors that kernels record in the device status words of a workspace (a result that does not fit in the caller's buffer, an unsigned result below zero); the host throws them as `OverflowException` at the next read of the workspace stream.
 - **`NttPrimeArithmetic`**: The 32-bit NTT prime moduli (`k * 2^25 + 1`), Barrett and Garner CRT3 constants, and modular arithmetic device functions.
-- **`Ntt35CarryKernels`**, **`Ntt35TablelessKernels`**: The 3-prime 35-bit NTT convolution pipeline: limb unpacking, pointwise products, Garner CRT3 reconstruction, carry resolution, and tableless shared-memory row NTTs.
+- **`Ntt35CarryKernels`**, **`Ntt35TablelessKernels`**: The 3-prime 35-bit NTT convolution pipeline: limb unpacking, Garner CRT3 reconstruction, carry resolution, and tableless shared-memory row NTTs with the pointwise product fused into the middle pass.
 - **`GoldilocksArithmetic`**: Constants and modular arithmetic of the 64-bit Goldilocks prime `P = 2^64 - 2^32 + 1`.
 - **`CooperativeMath`**: Warp-synchronous Montgomery reduction and multiplication (`ComputeMontgomeryMu`, `MontgomeryReduceWarpSync`, `MontgomeryMultiplyWarpSync`).
 - **`ParallelAdder`**: Warp-synchronous carry-lookahead addition and subtraction (`WarpScanGpBrentKung`, `AddParallelWarpSync`, `AddSubParallelBrentKung`).
