@@ -142,7 +142,7 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-__gsharp_ctx.s[__gsharp_ctx.tid] += 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref __gsharp_ctx.s[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__NestedAfterReturn) += 1;
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __gsharp_ctx.__gsharp_state = 1;
 return false;
@@ -152,7 +152,7 @@ case 1:
 {
 if (__gsharp_ctx.tid >= 0)
 {
-int r = __gsharp_ctx.s[__gsharp_ctx.tid] + Two();
+int r = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.s[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__NestedAfterReturn + 1) + Two();
 {
 __gsharp_result = r;
 __gsharp_ctx.__gsharp_state = 0;
@@ -172,6 +172,12 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__NestedAfterReturn = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LocalFunctionAcrossStatesKernels.cs", 152, 9, "NestedAfterReturn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LocalFunctionAcrossStatesKernels.cs", 156, 21, "NestedAfterReturn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__NestedAfterReturn = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__NestedAfterReturn);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __gsharp_frame_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__TopLevelAfterReturn {
@@ -196,7 +202,7 @@ switch (__gsharp_ctx.__gsharp_state)
 {
 case 0:
 {
-__gsharp_ctx.s[__gsharp_ctx.tid] += 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref __gsharp_ctx.s[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__TopLevelAfterReturn) += 1;
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __gsharp_ctx.__gsharp_state = 1;
 return false;
@@ -205,7 +211,7 @@ return false;
 case 1:
 {
 {
-__gsharp_result = __gsharp_ctx.s[__gsharp_ctx.tid] + Two();
+__gsharp_result = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.s[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__TopLevelAfterReturn + 1) + Two();
 __gsharp_ctx.__gsharp_state = 0;
 return true;
 }
@@ -214,30 +220,60 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__TopLevelAfterReturn = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LocalFunctionAcrossStatesKernels.cs", 176, 9, "TopLevelAfterReturn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LocalFunctionAcrossStatesKernels.cs", 178, 16, "TopLevelAfterReturn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__TopLevelAfterReturn = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__TopLevelAfterReturn);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__SplitParity(int x, out int rest)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_out(out rest, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__SplitParity) = x % 2;
+return x / 2;
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__SplitParity = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LocalFunctionAcrossStatesKernels.cs", 204, 9, "SplitParity", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__SplitParity = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__SplitParity);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__NestedAfterReturn(int[] s, int tid)
 {
-s[tid] += 1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref s[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__NestedAfterReturn) += 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("LocalFunctionAcrossStatesKernels.cs(153,9)");
 if (tid >= 0)
 {
-int r = s[tid] + Two();
+int r = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__NestedAfterReturn + 1) + Two();
 return r;
 static int Two() => 2;
 }
 
 return 0;
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__NestedAfterReturn = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LocalFunctionAcrossStatesKernels.cs", 152, 9, "NestedAfterReturn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LocalFunctionAcrossStatesKernels.cs", 156, 21, "NestedAfterReturn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__NestedAfterReturn = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__NestedAfterReturn);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__TopLevelAfterReturn(int[] s, int tid)
 {
-s[tid] += 1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
-return s[tid] + Two();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref s[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__TopLevelAfterReturn) += 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("LocalFunctionAcrossStatesKernels.cs(177,9)");
+return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__TopLevelAfterReturn + 1) + Two();
 static int Two() => 2;
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__TopLevelAfterReturn = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LocalFunctionAcrossStatesKernels.cs", 176, 9, "TopLevelAfterReturn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LocalFunctionAcrossStatesKernels.cs", 178, 16, "TopLevelAfterReturn", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__TopLevelAfterReturn = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__TopLevelAfterReturn);
 
 }
 }

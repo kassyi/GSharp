@@ -84,7 +84,28 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
             GpuExecutionSpace.IsGpuFunction(symbol))
         {
             ReportNonPartialTypes(context, context.Node, symbol, reportedTypes);
+            ReportInstanceAccessorOfExtensionBlock(context, symbol);
         }
+    }
+
+    // An instance accessor of an extension block (a property of the receiver, `value.Total`) has the receiver as an
+    // implicit first parameter, which the device function forms have no way to declare or to pass: GSH0066, as for an
+    // instance method of the block (KernelSignatureRule)
+    private static void ReportInstanceAccessorOfExtensionBlock(SyntaxNodeAnalysisContext context, IMethodSymbol symbol)
+    {
+        if (symbol.IsStatic ||
+            symbol.MethodKind is not (MethodKind.PropertyGet or MethodKind.PropertySet) ||
+            !ExtensionBlocks.IsExtensionBlock(symbol.ContainingType))
+        {
+            return;
+        }
+
+        context.ReportDiagnostic(
+            GSharpDiagnostics.InstanceDeviceFunctionNotSupported,
+            ((AccessorDeclarationSyntax)context.Node).Keyword.GetLocation(),
+            ExtensionBlocks.GetHostTypeName(symbol),
+            symbol.AssociatedSymbol?.Name ?? symbol.Name,
+            GpuCodeConstraints.InstanceInExtensionBlockReason);
     }
 
     // The generator adds members to the type that holds GPU code (the managed version of a device function, the
@@ -183,12 +204,22 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
             ).Do(context, static (diagnostic, analysis) => analysis.ReportDiagnostic(diagnostic));
     }
 
-    // What the generator could not emit for the declaration. It does not transpile a generic device function that uses
-    // its type parameters (GenericDefinitions): one diagnostic at its name says so, instead of one for each use of a
-    // type parameter that the transpiler meets
+    // What the generator could not emit for the declaration. It does not transpile an async kernel or device function
+    // (AsyncDefinitions): GSH0046 at each async declaration says so, and what else the transpiler finds in the body is
+    // reported as before. Nor does it transpile a generic device function that uses its type parameters
+    // (GenericDefinitions): one diagnostic at its name says so, instead of one for each use of a type parameter that
+    // the transpiler meets
     private static void AddDeclarationFailures(MethodDeclarationSyntax declaration, IMethodSymbol method,
         SemanticModel model, ImmutableArray<Diagnostic>.Builder diagnostics)
     {
+        if (AsyncDefinitions.IsLeftOut(method, model.Compilation))
+        {
+            AsyncDefinitions.FindLocations(method)
+                .AsStackEnumerable()
+                .Select(static location => Diagnostic.Create(GSharpDiagnostics.AsyncYieldInKernelProhibited, location))
+                .AddTo(diagnostics);
+        }
+
         if (method.HasAttribute(KnownAttributes.GpuDeviceFunction) &&
             GenericDefinitions.IsLeftOut(method, model.Compilation))
         {

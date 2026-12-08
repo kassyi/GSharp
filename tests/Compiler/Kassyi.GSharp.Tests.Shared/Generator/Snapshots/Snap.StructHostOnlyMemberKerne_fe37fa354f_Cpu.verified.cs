@@ -102,7 +102,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 __gsharp_ctx.tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-shared[__gsharp_ctx.tid] = __gsharp_ctx.tag + __gsharp_ctx.tid;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref shared[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate) = __gsharp_ctx.tag + __gsharp_ctx.tid;
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __gsharp_ctx.__gsharp_state = 1;
 return false;
@@ -111,7 +111,7 @@ return false;
 case 1:
 {
 {
-__gsharp_result = shared[__gsharp_ctx.tid ^ 1];
+__gsharp_result = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in shared[__gsharp_ctx.tid ^ 1], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate + 1);
 __gsharp_ctx.__gsharp_state = 0;
 return true;
 }
@@ -120,16 +120,28 @@ return true;
 }
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructHostOnlyMemberKernels.cs", 19, 9, "TaggedRotate", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructHostOnlyMemberKernels.cs", 21, 16, "TaggedRotate", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate(int tag)
 {
 global::Kassyi.GSharp.Core.SharedMemory<int> shared = new(256, 0x29dba61783aa753fUL);
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-shared[tid] = tag + tid;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
-return shared[tid ^ 1];
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref shared[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate) = tag + tid;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("StructHostOnlyMemberKernels.cs(20,9)");
+return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in shared[tid ^ 1], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate + 1);
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructHostOnlyMemberKernels.cs", 19, 9, "TaggedRotate", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructHostOnlyMemberKernels.cs", 21, 16, "TaggedRotate", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate);
 
 }
 }
@@ -303,13 +315,18 @@ var h = new global::Kassyi.GSharp.Tests.Shared.Syntax.HostOnlyMembers
 {
 V = global::Kassyi.GSharp.Core.ThreadIndex.X
 };
-output[global::Kassyi.GSharp.Core.ThreadIndex.X] = h.V + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref output[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__StructHostOnlyMemberKernels__HostOnlyMembersKernel) = h.V + 1;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__StructHostOnlyMemberKernels__HostOnlyMembersKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructHostOnlyMemberKernels.cs", 28, 9, "HostOnlyMembersKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__StructHostOnlyMemberKernels__HostOnlyMembersKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__StructHostOnlyMemberKernels__HostOnlyMembersKernel);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __gsharp_delegate_HostOnlyMembersKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy output);

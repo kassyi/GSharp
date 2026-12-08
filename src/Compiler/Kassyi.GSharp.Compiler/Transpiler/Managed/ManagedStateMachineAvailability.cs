@@ -108,7 +108,7 @@ internal static class ManagedStateMachineAvailability
         {
             if (!frame.ThroughEntry)
             {
-                named = named.WithGenerated(frame.Callee.ContainingType,
+                named = named.WithGenerated(ExtensionBlocks.GetHostType(frame.Callee),
                     GetFrameAccessibility(frame.Callee, compilation));
             }
         }
@@ -124,7 +124,7 @@ internal static class ManagedStateMachineAvailability
             return false;
         }
 
-        for (var type = method.ContainingType; type != null; type = type.ContainingType)
+        for (var type = ExtensionBlocks.GetHostType(method); type != null; type = type.ContainingType)
         {
             if (type.DeclaredAccessibility != Accessibility.Public)
             {
@@ -206,6 +206,7 @@ internal static class ManagedStateMachineAvailability
 
         if (!method.IsStatic ||
             GenericDefinitions.IsLeftOut(method, compilation) ||
+            AsyncDefinitions.IsLeftOut(method, compilation) ||
             !AreContainingTypesPartial(method) ||
             FileLocalNames.BlocksCopy(method, compilation) ||
             !TryGetFrameTypes(method, compilation, out var body, out var frameTypes) ||
@@ -228,17 +229,17 @@ internal static class ManagedStateMachineAvailability
         foreach (var callee in SuspensionAnalysis.GetSuspendingCallees(body, compilation))
         {
             var calleeFrame = Get(callee.OriginalDefinition, compilation, results, visiting);
-            switch (ChooseCallForm(calleeFrame, callee, method.ContainingType))
+            switch (ChooseCallForm(calleeFrame, callee, ExtensionBlocks.GetHostType(method)))
             {
                 case SuspendingCallForm.Unavailable:
                     return Accessibility.NotApplicable;
                 case SuspendingCallForm.Direct:
-                    named = named.WithGenerated(callee.ContainingType, calleeFrame);
+                    named = named.WithGenerated(ExtensionBlocks.GetHostType(callee), calleeFrame);
                     break;
             }
         }
 
-        return GeneratedMemberAccessibility.Narrowest(widest, named.ChooseIn(method.ContainingType));
+        return GeneratedMemberAccessibility.Narrowest(widest, named.ChooseIn(ExtensionBlocks.GetHostType(method)));
     }
 
     // The types the frame of <method> may hold: the return value, the parameters, the locals and the type of every
@@ -312,7 +313,7 @@ internal static class ManagedStateMachineAvailability
 
         if (frame != Accessibility.Public &&
             !AccessibilityConsistency.IsGeneratedAtLeastAsVisibleAs(
-                callee.ContainingType, frame, Accessibility.Private, within))
+                ExtensionBlocks.GetHostType(callee), frame, Accessibility.Private, within))
         {
             return HasEntries(callee, frame)
                 ? SuspendingCallForm.Entry
@@ -367,7 +368,8 @@ internal static class ManagedStateMachineAvailability
     /// </summary>
     internal static bool AreContainingTypesPartial(IMethodSymbol method)
     {
-        for (var type = method.ContainingType; type != null; type = type.ContainingType)
+        // The block of an extension member cannot be partial: the members that G# adds go into the class around it
+        for (var type = ExtensionBlocks.GetHostType(method); type != null; type = type.ContainingType)
         {
             if (!type.DeclaringSyntaxReferences
                     .AsStackEnumerable()

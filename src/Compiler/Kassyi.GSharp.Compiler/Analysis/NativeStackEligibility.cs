@@ -1,3 +1,4 @@
+using Kassyi.GSharp.Compiler.Instantiation;
 namespace Kassyi.GSharp.Compiler.Analysis;
 
 /// <summary>
@@ -29,7 +30,9 @@ internal static class NativeStackEligibility
         // A suspending device function that reaches a warp collective is passed as a method group
         WarpMethodGroup = 128,
         // A struct member reaching a split point (has no stack form yet)
-        StructMemberSplit = 256
+        StructMemberSplit = 256,
+        // The method is async, or holds an async local function or lambda (AsyncDefinitions): it has no copy
+        AsyncMethod = 512
     }
 
     public static bool CanRunOnStack(MethodDeclarationSyntax declaration, SemanticModel semanticModel) =>
@@ -136,6 +139,11 @@ internal static class NativeStackEligibility
             var calleeModel = compilation.GetCachedSemanticModel(calleeDeclaration.SyntaxTree);
             facts |= GetFacts(callee, calleeDeclaration, calleeModel);
             EnqueueSuspendingCallees(callee, calleeDeclaration, compilation, visited, queue);
+        }
+
+        if ((facts & BodyFacts.AsyncMethod) != 0)
+        {
+            return NativeStackObstacle.AsyncMethod;
         }
 
         if ((facts & BodyFacts.GridSync) != 0)
@@ -258,7 +266,7 @@ internal static class NativeStackEligibility
     private static bool HasSuspendingCycle(
         IMethodSymbol method,
         Compilation compilation,
-        CycleStep? caller,
+        CallPathStep? caller,
         HashSet<IMethodSymbol> visiting,
         HashSet<IMethodSymbol> acyclic)
     {
@@ -267,7 +275,7 @@ internal static class NativeStackEligibility
             return false;
         }
 
-        if (StopsPolymorphicRecursion(method, caller, compilation) || !visiting.Add(method))
+        if (CallPathStep.StopsPolymorphicRecursion(method, caller, compilation) || !visiting.Add(method))
         {
             return true;
         }
@@ -278,7 +286,7 @@ internal static class NativeStackEligibility
                     GenericExpansion.GetCanonicalDefinition(method), compilation, out var declaration) &&
                 declaration.GetBodyNode() is { } body)
             {
-                var nextCaller = new CycleStep(method, caller);
+                var nextCaller = new CallPathStep(method, caller);
                 foreach (var site in DirectCallees.Of([body], TypeArgumentMap.Of(method), compilation))
                 {
                     if (IsSuspendingDeviceFunctionSite(site, compilation) &&
@@ -298,46 +306,13 @@ internal static class NativeStackEligibility
         }
     }
 
-    private sealed class CycleStep(IMethodSymbol function, CycleStep? caller)
-    {
-        public IMethodSymbol Function { get; } = function;
-
-        public CycleStep? Caller { get; } = caller;
-    }
-
-    private static bool StopsPolymorphicRecursion(IMethodSymbol function, CycleStep? caller, Compilation compilation)
-    {
-        if (caller is null)
-        {
-            return false;
-        }
-
-        var definition = GenericExpansion.GetCanonicalDefinition(function);
-        if (!GenericExpansion.GetExpandingCallees(GenericExpansion.GetCanonicalDefinition(caller.Function), compilation)
-                .AsStackEnumerable()
-                .Any(definition, static (callee, own) => callee.IsEqualTo(own)))
-        {
-            return false;
-        }
-
-        for (var enclosing = caller; enclosing != null; enclosing = enclosing.Caller)
-        {
-            if (GenericExpansion.GetCanonicalDefinition(enclosing.Function).IsEqualTo(definition))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     // The facts of the body of method, read once per compilation; a declaration without a symbol is read every time
     private static BodyFacts GetFacts(IMethodSymbol? method, MethodDeclarationSyntax declaration,
         SemanticModel semanticModel)
     {
         if (method is null)
         {
-            return ScanBody(declaration, TypeArgumentMap.None, semanticModel);
+            return ScanBody(declaration, TypeArgumentMap.None, semanticModel) | GetAsyncFact(null, declaration, semanticModel);
         }
 
         var bodies = s_bodies.For(semanticModel.Compilation);
@@ -346,7 +321,8 @@ internal static class NativeStackEligibility
             return cached;
         }
 
-        var facts = ScanBody(declaration, TypeArgumentMap.Of(method), semanticModel);
+        var facts = ScanBody(declaration, TypeArgumentMap.Of(method), semanticModel) |
+                    GetAsyncFact(method, declaration, semanticModel);
         if (SuspensionAnalysis.ReachesActiveMaskOnStack(method, semanticModel.Compilation) &&
             !CanLowerForStack(method, declaration, semanticModel))
         {
@@ -355,6 +331,16 @@ internal static class NativeStackEligibility
 
         bodies.TryAdd(method, facts);
         return facts;
+    }
+
+    // An async method has no copy (AsyncDefinitions); a declaration without a symbol is read from its syntax
+    private static BodyFacts GetAsyncFact(IMethodSymbol? method, MethodDeclarationSyntax declaration,
+        SemanticModel semanticModel)
+    {
+        var isAsync = method is null
+            ? AsyncDefinitions.HasAsync(declaration)
+            : AsyncDefinitions.IsLeftOut(method, semanticModel.Compilation);
+        return isAsync ? BodyFacts.AsyncMethod : BodyFacts.None;
     }
 
     // [WHY] The native stack form of a method that reaches Warp.ActiveMask() writes the body that

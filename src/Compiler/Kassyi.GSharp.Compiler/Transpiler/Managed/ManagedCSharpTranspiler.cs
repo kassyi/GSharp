@@ -46,12 +46,14 @@ internal static class ManagedCSharpTranspiler
 
         // A callee without a frame (a file-local type, GSH0119, or the diagnostics of the callee) leaves a body that
         // throws, and no call frames
-        var callFrames = ManagedStateMachineAvailability.PlanCallFrames(callees, methodSymbol.ContainingType,
+        var callFrames = ManagedStateMachineAvailability.PlanCallFrames(callees, ExtensionBlocks.GetHostType(methodSymbol),
             compilation, out var unavailable) ?? ImmutableArray<ManagedCallFrame>.Empty;
+        var raceNames = ManagedRaceSiteNames.Create(ManagedRaceSiteNames.StateMachineTag, methodSymbol);
+        var rewriter = new ManagedExecutionRewriter(semanticModel, ManagedBodyKind.Kernel, accessors, isUnsafe,
+            callFrames) { RaceFirstSiteName = raceNames.FirstSite };
         var bodySource = unavailable is null
             ? CreateBody(lowered, unhoistedLocals, renamedLocals, semanticModel, kernelName,
-                methodSymbol.AreLocalsZeroed(),
-                new ManagedExecutionRewriter(semanticModel, ManagedBodyKind.Kernel, accessors, isUnsafe, callFrames))
+                methodSymbol.AreLocalsZeroed(), rewriter)
             : CreateUnavailableFrameThrow(kernelName, unavailable);
 
         var accessibility = KernelFrameAccessibility.Create(methodSymbol,
@@ -64,6 +66,7 @@ internal static class ManagedCSharpTranspiler
         ManagedStateMachineEmitter.EmitStateMachineMethod(
             writer, contextName, stateMachineName, methodSymbol, plan.HasAutoResult, frame,
             bodySource, accessibility.StateMachine, isUnsafe: isUnsafe);
+        ManagedRaceSiteTable.Write(writer, raceNames, rewriter.RaceSites, kernelName);
         accessors.WriteTo(writer);
         ManagedWarningRestore.Append(writer, ManagedWarningRestore.Create(plan.Declaration));
         return writer.ToString();
@@ -103,7 +106,7 @@ internal static class ManagedCSharpTranspiler
     // throw new global::System.NotSupportedException("<kernel> cannot run on the managed CPU path: ...");
     private static string CreateUnavailableFrameThrow(string methodName, IMethodSymbol callee) =>
         $"throw new global::System.NotSupportedException(\"{methodName} cannot run on the managed CPU path: the " +
-        $"managed state machine of '{callee.ContainingType.Name}.{callee.Name}' is not generated " +
+        $"managed state machine of '{ExtensionBlocks.GetHostTypeName(callee)}.{callee.Name}' is not generated " +
         $"({GSharpDiagnostics.FileLocalTypeInManagedCopy.Id}, or the diagnostics of that function).\");";
 
     // throw new global::System.NotSupportedException("<method> cannot run on the managed CPU path: ...");
@@ -174,13 +177,14 @@ internal static class ManagedCSharpTranspiler
         var accessors = new ManagedAccessorSet(methodSymbol, compilation);
         // The generator emits a state machine only when every callee has a frame (ManagedStateMachineAvailability)
         var callFrames = ManagedStateMachineAvailability.PlanCallFrames(callees,
-                             methodSymbol.ContainingType, compilation, out _)
+                             ExtensionBlocks.GetHostType(methodSymbol), compilation, out _)
                          ?? throw new InvalidOperationException(
                              $"The managed state machine of '{functionName}' calls a function without a frame.");
+        var raceNames = ManagedRaceSiteNames.Create(ManagedRaceSiteNames.StateMachineTag, methodSymbol);
+        var rewriter = new ManagedExecutionRewriter(semanticModel, ManagedBodyKind.SuspendingDeviceFunction, accessors,
+            isUnsafe, callFrames) { RaceFirstSiteName = raceNames.FirstSite };
         var bodySource = CreateBody(lowered, unhoistedLocals, renamedLocals, semanticModel, functionName,
-            methodSymbol.AreLocalsZeroed(),
-            new ManagedExecutionRewriter(semanticModel, ManagedBodyKind.SuspendingDeviceFunction, accessors, isUnsafe,
-                callFrames));
+            methodSymbol.AreLocalsZeroed(), rewriter);
 
         // As visible as the function, narrowed to the types its frame holds: the one answer that every caller uses
         // (ManagedStateMachineAvailability), so the frame, its entries and its callers cannot disagree
@@ -199,6 +203,7 @@ internal static class ManagedCSharpTranspiler
             ManagedStateMachineEmitter.EmitFrameEntries(writer, frameName, stateMachineName, methodSymbol,
                 frame.CopiedParameters, methodSymbol.DeclaredAccessibility, isUnsafe);
         }
+        ManagedRaceSiteTable.Write(writer, raceNames, rewriter.RaceSites, functionName);
         accessors.WriteTo(writer);
         ManagedWarningRestore.Append(writer, ManagedWarningRestore.Create(plan.Declaration));
         return writer.ToString();
@@ -258,7 +263,16 @@ internal static class ManagedCSharpTranspiler
         var warpLayout = bodyKind == ManagedBodyKind.StackBody
             ? ManagedStackWarpLayout.Create(methodSymbol, declaration, semanticModel.Compilation, isKernel)
             : null;
-        var rewriter = new ManagedExecutionRewriter(semanticModel, bodyKind, accessors) { WarpLayout = warpLayout };
+        var raceNames = ManagedRaceSiteNames.Create(
+            bodyKind == ManagedBodyKind.StackBody
+                ? ManagedRaceSiteNames.StackFormTag
+                : ManagedRaceSiteNames.ManagedVersionTag,
+            methodSymbol);
+        var rewriter = new ManagedExecutionRewriter(semanticModel, bodyKind, accessors)
+        {
+            WarpLayout = warpLayout,
+            RaceFirstSiteName = raceNames.FirstSite
+        };
         var stackBody = bodyKind == ManagedBodyKind.StackBody &&
                         SuspensionAnalysis.ReachesActiveMaskOnStack(methodSymbol, semanticModel.Compilation)
             ? GetStackBody(in plan, methodSymbol)
@@ -293,6 +307,7 @@ internal static class ManagedCSharpTranspiler
         writer.AppendLine(ManagedStateMachineEmitter.EditorBrowsableNever);
         writer.AppendLine(ManagedStateMachineEmitter.ToSource(method));
         writer.AppendLine();
+        ManagedRaceSiteTable.Write(writer, raceNames, rewriter.RaceSites, declaration.Identifier.ValueText);
         accessors.WriteTo(writer);
         ManagedWarningRestore.Append(writer, ManagedWarningRestore.Create(plan.Declaration));
         return writer.ToString();

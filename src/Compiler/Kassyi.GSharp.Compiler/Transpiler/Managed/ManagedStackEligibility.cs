@@ -13,6 +13,7 @@ internal static class ManagedStackEligibility
         "the visit counts of its warp collectives cannot be placed (a device function of another assembly or a " +
         "recursive one reaches a collective)";
 
+    private const string AsyncSentence = "it is an async method, which a stack form cannot copy";
     private const string NoBarrierSentence = "it does not reach a barrier or warp collective";
 
     private const string StructMemberSplitSentence =
@@ -36,7 +37,7 @@ internal static class ManagedStackEligibility
             new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default));
 
     private static StateMachineReason? FindFunctionReason(IMethodSymbol function, Compilation compilation,
-        CycleStep? caller, HashSet<IMethodSymbol> visiting)
+        CallPathStep? caller, HashSet<IMethodSymbol> visiting)
     {
         var target = SuspensionAnalysis.ToCanonicalDefinitionPart(function.GetConstructedReducedFrom() ?? function);
         var cache = s_functions.For(compilation);
@@ -46,7 +47,7 @@ internal static class ManagedStackEligibility
         }
 
         // A cycle through method groups (F passes F, F and G pass each other, or polymorphic recursion)
-        if (StopsPolymorphicRecursion(target, caller, compilation) || !visiting.Add(target))
+        if (CallPathStep.StopsPolymorphicRecursion(target, caller, compilation) || !visiting.Add(target))
         {
             return Managed(nameof(NativeStackObstacle.RecursiveSuspendingCall),
                 "it reaches a recursive suspending device function");
@@ -79,6 +80,11 @@ internal static class ManagedStackEligibility
         if (!kernel.IsStatic)
         {
             return Managed("InstanceKernel", "it is an instance kernel");
+        }
+
+        if (AsyncDefinitions.IsLeftOut(kernel, compilation))
+        {
+            return Managed(nameof(NativeStackObstacle.AsyncMethod), AsyncSentence);
         }
 
         if (FindWarpReason(kernel, compilation) is { } warpReason)
@@ -144,7 +150,7 @@ internal static class ManagedStackEligibility
 
     // The reason of the first suspending function that the body calls or names as a method group
     private static StateMachineReason? FindCalleeReason(ImmutableArray<CalleeSite> callees,
-        Compilation compilation, SemanticModel semanticModel, CycleStep? caller, HashSet<IMethodSymbol>? visiting)
+        Compilation compilation, SemanticModel semanticModel, CallPathStep? caller, HashSet<IMethodSymbol>? visiting)
     {
         foreach (var site in callees)
         {
@@ -207,7 +213,7 @@ internal static class ManagedStackEligibility
     }
 
     private static StateMachineReason? ComputeFunctionReason(IMethodSymbol target, Compilation compilation,
-        CycleStep? caller, HashSet<IMethodSymbol> visiting)
+        CallPathStep? caller, HashSet<IMethodSymbol> visiting)
     {
         var suspends = SuspensionAnalysis.IsSuspendingFunction(target, compilation);
         var definition = GenericExpansion.GetCanonicalDefinition(target);
@@ -228,6 +234,11 @@ internal static class ManagedStackEligibility
             return suspends
                 ? Managed("NoMethodBody", "its body is not in this compilation")
                 : Managed(nameof(NativeStackObstacle.NoBlockBarrier), NoBarrierSentence);
+        }
+
+        if (AsyncDefinitions.IsLeftOut(definition, compilation))
+        {
+            return Managed(nameof(NativeStackObstacle.AsyncMethod), AsyncSentence);
         }
 
         if (GenericDefinitions.IsLeftOut(definition, compilation))
@@ -265,40 +276,7 @@ internal static class ManagedStackEligibility
         }
 
         var semanticModel = compilation.GetCachedSemanticModel(declaration.SyntaxTree);
-        return FindCalleeReason(callees, compilation, semanticModel, new CycleStep(target, caller), visiting);
-    }
-
-    private sealed class CycleStep(IMethodSymbol function, CycleStep? caller)
-    {
-        public IMethodSymbol Function { get; } = function;
-
-        public CycleStep? Caller { get; } = caller;
-    }
-
-    private static bool StopsPolymorphicRecursion(IMethodSymbol function, CycleStep? caller, Compilation compilation)
-    {
-        if (caller is null)
-        {
-            return false;
-        }
-
-        var definition = GenericExpansion.GetCanonicalDefinition(function);
-        if (!GenericExpansion.GetExpandingCallees(GenericExpansion.GetCanonicalDefinition(caller.Function), compilation)
-                .AsStackEnumerable()
-                .Any(definition, static (callee, own) => callee.IsEqualTo(own)))
-        {
-            return false;
-        }
-
-        for (var enclosing = caller; enclosing != null; enclosing = enclosing.Caller)
-        {
-            if (GenericExpansion.GetCanonicalDefinition(enclosing.Function).IsEqualTo(definition))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return FindCalleeReason(callees, compilation, semanticModel, new CallPathStep(target, caller), visiting);
     }
 
     // What the function itself has that the managed stack form cannot copy or run

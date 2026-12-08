@@ -185,9 +185,9 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-data[tid] = tid;
-data[tid] += 100;
-data[tid] += 200;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref data[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaNoBarrierKernel) = tid;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref data[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaNoBarrierKernel + 1) += 100;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref data[tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaNoBarrierKernel + 2) += 200;
 #pragma warning disable CS0219 // Variable is assigned but its value is never used
 
 int unused = 42;
@@ -197,6 +197,13 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaNoBarrierKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("TrailingDirectiveKernels.cs", 14, 9, "TrailingPragmaNoBarrierKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("TrailingDirectiveKernels.cs", 16, 9, "TrailingPragmaNoBarrierKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("TrailingDirectiveKernels.cs", 19, 9, "TrailingPragmaNoBarrierKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaNoBarrierKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaNoBarrierKernel);
 #pragma warning restore CS0219
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
@@ -484,7 +491,7 @@ switch (__gsharp_ctx.__gsharp_state)
 case 0:
 {
 __gsharp_ctx.tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-__gsharp_ctx.data[__gsharp_ctx.tid] = __gsharp_ctx.tid + 1;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.data[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaWithBarrierKernel) = __gsharp_ctx.tid + 1;
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __gsharp_ctx.__gsharp_state = 1;
 return;
@@ -493,13 +500,19 @@ return;
 case 1:
 {
 #pragma warning disable CS0219
-int unused = __gsharp_ctx.data[__gsharp_ctx.tid] + 10;
+int unused = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.data[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaWithBarrierKernel + 1) + 10;
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaWithBarrierKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("TrailingDirectiveKernels.cs", 31, 9, "TrailingPragmaWithBarrierKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("TrailingDirectiveKernels.cs", 34, 22, "TrailingPragmaWithBarrierKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaWithBarrierKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaWithBarrierKernel);
 #pragma warning restore CS0219
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
@@ -814,7 +827,7 @@ case 1:
 {
 if (!(__gsharp_ctx.i < 2))
 goto case 4;
-__gsharp_ctx.data[__gsharp_ctx.tid] += __gsharp_ctx.i;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref __gsharp_ctx.data[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaLoopWithBarrierKernel) += __gsharp_ctx.i;
 global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __gsharp_ctx.__gsharp_state = 2;
 return;
@@ -823,7 +836,7 @@ return;
 case 2:
 {
 #pragma warning disable CS0219
-int unused = __gsharp_ctx.data[__gsharp_ctx.tid] + __gsharp_ctx.i;
+int unused = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx.data[__gsharp_ctx.tid], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaLoopWithBarrierKernel + 1) + __gsharp_ctx.i;
 goto case 3;
 }
 
@@ -842,6 +855,12 @@ return;
 }
 }
 }
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaLoopWithBarrierKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("TrailingDirectiveKernels.cs", 45, 13, "TrailingPragmaLoopWithBarrierKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("TrailingDirectiveKernels.cs", 48, 26, "TrailingPragmaLoopWithBarrierKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaLoopWithBarrierKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__TrailingDirectiveKernels__TrailingPragmaLoopWithBarrierKernel);
 #pragma warning restore CS0219
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]

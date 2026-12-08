@@ -1,3 +1,4 @@
+using Kassyi.GSharp.Compiler.Instantiation;
 namespace Kassyi.GSharp.Compiler.Analysis;
 
 /// <summary>
@@ -25,6 +26,10 @@ internal static class ManagedVersionAnalysis
     private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_needs = new();
 
     private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_direct = new();
+
+    private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_needsRace = new();
+
+    private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_directRace = new();
 
     /// <summary>
     /// Whether <paramref name="method"/> is a device function that needs a managed version: one that does not suspend
@@ -67,9 +72,66 @@ internal static class ManagedVersionAnalysis
             return IsImportedWithManagedVersion(definition, compilation);
         }
 
-        return Needs(definition, compilation) &&
-               ManagedStateMachineAvailability.AreContainingTypesPartial(definition) &&
-               !FileLocalNames.BlocksCopy(definition, compilation);
+        // An async device function has no copy (GSH0046)
+        if (!ManagedStateMachineAvailability.AreContainingTypesPartial(definition) ||
+            AsyncDefinitions.IsLeftOut(definition, compilation))
+        {
+            return false;
+        }
+
+        // A function that the managed path must rewrite has a version unless its copy cannot be written. One that only
+        // reports its accesses to the race entries (NeedsRaceReports) runs correctly as the user wrote it, so it has a
+        // version only where a copy can be written without a trace of the file-local types (GSH0119); it never makes a
+        // kernel unavailable
+        return Needs(definition, compilation)
+            ? !FileLocalNames.BlocksCopy(definition, compilation)
+            : NeedsRaceReports(definition, compilation) &&
+              FileLocalNames.FindOwnName(definition, compilation) is null &&
+              !FileLocalNames.BlocksCopy(definition, compilation);
+    }
+
+    /// <summary>
+    /// Whether <paramref name="method"/> is a device function that does not suspend and whose copy would report an
+    /// access to memory that other GPU threads can see to the race entries: its own body holds one
+    /// (<see cref="HasDirectRaceAccess"/>), or it calls (or names as a method group) a device function that has a managed
+    /// version or would. For a function of another assembly, whether its assembly emitted a managed version.
+    /// </summary>
+    /// <remarks>
+    /// Unlike <see cref="Needs"/>, this is not a question of what the function computes: the user's method gives the same
+    /// values, and only the reports are missing from it.
+    /// </remarks>
+    public static bool NeedsRaceReports(IMethodSymbol method, Compilation compilation)
+    {
+        var definition = GetDefinition(method);
+        if (!SuspensionAnalysis.TryGetDeviceFunctionBody(definition, compilation, out _))
+        {
+            return IsImportedWithManagedVersion(definition, compilation);
+        }
+
+        var cache = s_needsRace.For(compilation);
+        return cache.GetOrAdd(definition,
+            m => ReachesRaceAccess(m, compilation, cache, new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default)));
+    }
+
+    /// <summary>
+    /// Whether the body of <paramref name="declaration"/> holds an access that the managed path reports to the race
+    /// entries itself (<see cref="ManagedRaceAccess.IsReported"/>), not counting the functions it calls.
+    /// </summary>
+    public static bool HasDirectRaceAccess(IMethodSymbol method, MethodDeclarationSyntax declaration,
+        Compilation compilation)
+    {
+        var cache = s_directRace.For(compilation);
+        var definition = GetDefinition(method);
+        if (cache.TryGetValue(definition, out var known))
+        {
+            return known;
+        }
+
+        var model = compilation.GetCachedSemanticModel(declaration.SyntaxTree);
+        var found = declaration.DescendantNodes()
+            .AsStackEnumerable()
+            .Any(model, static (node, m) => ManagedRaceAccess.IsReported(node, m));
+        return cache.GetOrAdd(definition, found);
     }
 
     /// <summary>
@@ -148,6 +210,47 @@ internal static class ManagedVersionAnalysis
         foreach (var callee in GetReferencedDeviceFunctions(declaration, model))
         {
             if (Reaches(callee, compilation, cache, visited))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool ReachesRaceAccess(IMethodSymbol method, Compilation compilation,
+        ConcurrentDictionary<IMethodSymbol, bool> cache, HashSet<IMethodSymbol> visited)
+    {
+        if (!visited.Add(method))
+        {
+            return false;
+        }
+
+        if (!SuspensionAnalysis.TryGetDeviceFunctionBody(method, compilation, out var declaration))
+        {
+            return IsImportedWithManagedVersion(method, compilation);
+        }
+
+        // A state machine is rewritten as a whole
+        if (SuspensionAnalysis.IsSuspendingFunction(method, compilation))
+        {
+            return false;
+        }
+
+        if (cache.TryGetValue(method, out var known))
+        {
+            return known;
+        }
+
+        if (HasDirectRaceAccess(method, declaration, compilation) || HasDirectRewrite(method, declaration, compilation))
+        {
+            return true;
+        }
+
+        var model = compilation.GetCachedSemanticModel(declaration.SyntaxTree);
+        foreach (var callee in GetReferencedDeviceFunctions(declaration, model))
+        {
+            if (ReachesRaceAccess(callee, compilation, cache, visited))
             {
                 return true;
             }
