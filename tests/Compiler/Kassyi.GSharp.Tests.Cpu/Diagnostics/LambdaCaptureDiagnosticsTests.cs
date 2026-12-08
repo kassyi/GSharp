@@ -28,7 +28,7 @@ public class LambdaCaptureDiagnosticsTests
         // One range for each store of a lambda that keeps a variable that can differ from a copy: the assignment of the
         // delegate (the argument of the call for FrozenWrittenInCreationStatement). The forms that stay in their scope or
         // whose variable nothing writes after the lambda is made report nothing
-        Assert.Equal(
+        (DiagnosticOrigin, int, int, int, int)[] expected =
             [
                 (Analyzer, 69, 13, 69, 24),
                 (Analyzer, 84, 13, 84, 26),
@@ -51,8 +51,13 @@ public class LambdaCaptureDiagnosticsTests
                 (Analyzer, 515, 21, 515, 32),
                 (Analyzer, 566, 17, 566, 28),
                 (Analyzer, 593, 13, 593, 26)
-            ],
-            diagnostics.Ranges(GSharpDiagnostics.CapturedVariableOutlivesScope.Id));
+            ];
+        var actual = diagnostics.Ranges(GSharpDiagnostics.CapturedVariableOutlivesScope.Id);
+
+        // A missing or an extra range is named first, so that a failure says which form changed
+        Assert.Equal("missing lines:", "missing lines:" + string.Join(",", expected.Except(actual).Select(r => " " + r.Item2)));
+        Assert.Equal("extra lines:", "extra lines:" + string.Join(",", actual.Except(expected).Select(r => " " + r.Item2)));
+        Assert.Equal(expected, actual);
     }
 
     // A device function cannot return a delegate, so a parameter that a returned lambda captures is GSH0004 and never a
