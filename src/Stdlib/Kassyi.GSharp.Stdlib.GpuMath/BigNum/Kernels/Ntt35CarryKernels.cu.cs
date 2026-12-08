@@ -5,8 +5,8 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
 using static NttPrimeArithmetic;
 
 /// <summary>
-/// 35-bit limb unpack, pointwise multiply, division-free Garner CRT3 reconstruction, and blocked / 32x32 tiled carry
-/// resolution kernels for the 3-prime 35-bit NTT convolution pipeline.
+/// 35-bit limb unpack, division-free Garner CRT3 reconstruction, and blocked / 32x32 tiled carry resolution kernels
+/// for the 3-prime 35-bit NTT convolution pipeline.
 /// </summary>
 [SkipSnapshotConsistency("Tested in separate suites or WIP")]
 [ExcludeFromCodeCoverage]
@@ -34,24 +34,6 @@ public static partial class Ntt35CarryKernels
     {
         public Ntt35UnpackOperandContext Operand;
         public NttGridContext Grid;
-    }
-
-    public struct Ntt35PointwiseMultiplyContext
-    {
-        public uint[] Buf1A;
-        public uint[] Buf2A;
-        public uint[] Buf3A;
-
-        [GpuReadOnly]
-        public uint[] Buf1B;
-
-        [GpuReadOnly]
-        public uint[] Buf2B;
-
-        [GpuReadOnly]
-        public uint[] Buf3B;
-
-        public int TransformLength;
     }
 
     public struct Ntt35ResolveCarriesContext
@@ -184,22 +166,6 @@ public static partial class Ntt35CarryKernels
     public static void MultiplyNtt35UnpackSingleTiledKernel(Ntt35UnpackSingleContext ctx)
     {
         ExecuteUnpack35Tiled32x32(ctx.Operand, ctx.Grid);
-    }
-
-    [GpuKernel]
-    public static void MultiplyNtt35PointwiseMultiplyKernel(Ntt35PointwiseMultiplyContext ctx) =>
-        ExecutePointwiseMultiply(ctx);
-
-    // The call checks the six buffers of the context once; the loop then reads them without a check
-    [GpuDeviceFunction]
-    private static void ExecutePointwiseMultiply(Ntt35PointwiseMultiplyContext ctx)
-    {
-        Gpu.GridStrideLoop(ctx.TransformLength, index =>
-        {
-            ctx.Buf1A[index] = ModMul1(ctx.Buf1A[index], ctx.Buf1B[index]);
-            ctx.Buf2A[index] = ModMul2(ctx.Buf2A[index], ctx.Buf2B[index]);
-            ctx.Buf3A[index] = ModMul3(ctx.Buf3A[index], ctx.Buf3B[index]);
-        });
     }
 
     [GpuDeviceFunction]

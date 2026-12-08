@@ -248,6 +248,36 @@ public static partial class ManagedGpuContext
         new($"G#: Gpu.SyncGrid reached in {kernel}, which is not [GpuKernel(Cooperative = true)]");
 
     /// <summary>
+    /// Creates the exception for a thread that waits at <c>Gpu.SyncThreads</c> while another thread of its block waits
+    /// at <c>Gpu.SyncGrid</c>. For generated code only.
+    /// </summary>
+    /// <param name="kernel">The kernel, as <c>Type.Method</c>.</param>
+    /// <param name="blockX">The block's index in X.</param>
+    /// <param name="blockY">The block's index in Y.</param>
+    /// <param name="blockZ">The block's index in Z.</param>
+    /// <param name="blockDimX">The number of threads of a block in X.</param>
+    /// <param name="blockDimY">The number of threads of a block in Y.</param>
+    /// <param name="barrierThread">The linear index in the block of the thread that waits at the block barrier.</param>
+    /// <param name="barrierPlace">The place of that <c>Gpu.SyncThreads</c> in the source.</param>
+    /// <param name="gridSyncThread">The linear index in the block of the thread that waits at the grid sync.</param>
+    /// <param name="gridSyncPlace">The place of that <c>Gpu.SyncGrid</c> in the source.</param>
+    /// <returns>The exception to throw.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static InvalidOperationException BlockBarrierWhileGridSync(string kernel, int blockX, int blockY, int blockZ,
+        uint blockDimX, uint blockDimY, int barrierThread, string barrierPlace, int gridSyncThread, string gridSyncPlace)
+    {
+        var barrier = (uint)barrierThread;
+        var gridSync = (uint)gridSyncThread;
+        return new InvalidOperationException(
+            $"G#: thread ({barrier % blockDimX},{barrier / blockDimX % blockDimY},{barrier / (blockDimX * blockDimY)}) " +
+            $"of block ({blockX},{blockY},{blockZ}) of {kernel} waits at Gpu.SyncThreads at {barrierPlace} while " +
+            $"thread ({gridSync % blockDimX},{gridSync / blockDimX % blockDimY},{gridSync / (blockDimX * blockDimY)}) " +
+            $"of its block waits at Gpu.SyncGrid at {gridSyncPlace}; every thread of a block must wait at the same " +
+            "barrier, or the GPU may never complete the launch. Move Gpu.SyncThreads out of the branch that depends " +
+            "on the thread; remove it only where Gpu.SyncGrid follows it directly");
+    }
+
+    /// <summary>
     /// Sets the thread coordinates of the GPU thread that the current host thread runs, and marks the context active.
     /// </summary>
     /// <param name="ctx">The GPU thread execution context.</param>

@@ -11,10 +11,11 @@ public static partial class ManagedGpuContext
     /// Waits at a block barrier of the managed stack model until every running thread of the block has reached its
     /// barrier or finished. For generated code only.
     /// </summary>
+    /// <param name="place">The place of the barrier in the user's source, <c>File.cu.cs(line,column)</c>.</param>
     /// <exception cref="InvalidOperationException">Called outside a managed stack launch.</exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
     // ReSharper disable once UnusedMember.Global -- Public API for code generators
-    public static void __gsharp_stack_block_barrier()
+    public static void __gsharp_stack_block_barrier(string place)
     {
         if (t_stackThread is not { Launch: { } launch } self)
         {
@@ -22,6 +23,7 @@ public static partial class ManagedGpuContext
                 "G#: a block barrier of the stack model was reached outside a managed launch");
         }
 
+        self.WaitPlace = place;
         self.AtBlockBarrier = true;
         ManagedBaton.HandOverNext(self, launch);
         if (launch.Cancelled)
@@ -34,12 +36,13 @@ public static partial class ManagedGpuContext
     /// Waits at a grid sync of the managed stack model until every block of the grid has reached the end of the phase.
     /// For generated code only.
     /// </summary>
+    /// <param name="place">The place of the grid sync in the user's source, <c>File.cu.cs(line,column)</c>.</param>
     /// <exception cref="InvalidOperationException">
     /// Called outside a managed stack launch, or the launch is not <c>[GpuKernel(Cooperative = true)]</c>.
     /// </exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
     // ReSharper disable once UnusedMember.Global -- Public API for code generators
-    public static void __gsharp_stack_grid_barrier()
+    public static void __gsharp_stack_grid_barrier(string place)
     {
         if (t_stackThread is not { Launch: { } launch } self)
         {
@@ -52,6 +55,7 @@ public static partial class ManagedGpuContext
             throw GridSyncInKernelThatIsNotCooperative(launch.KernelName);
         }
 
+        self.WaitPlace = place;
         self.AtGridSync = true;
         ManagedBaton.HandOverNext(self, launch);
         if (launch.Cancelled)

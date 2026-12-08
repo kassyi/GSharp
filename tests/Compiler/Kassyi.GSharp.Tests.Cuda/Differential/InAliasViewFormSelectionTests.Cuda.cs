@@ -18,19 +18,19 @@ public sealed class InAliasViewFormSelectionTests
     [Scenario(TestScenario.HappyPath)]
     public void FormSelection_ViewOfRefFloat_ResolvesTheByAddressFormOnlyWhenAliased()
     {
-        var before = InAliasViewDifferentialKernels.__gsharp_hfunc_ViewOfRefFloatKernel__gsharp_by_address.ResolveCount;
+        var before = InAliasViewDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ViewOfRefFloatKernel__gsharp_by_address.ResolveCount;
         var separate = 0x3F800000;
         var value = 1.0f;
         var observed = new long[3];
         InAliasViewDifferentialKernels.LaunchViewOfRefFloatKernel(separate, ref value, observed, blockDimX: 1);
-        var afterSeparate = InAliasViewDifferentialKernels.__gsharp_hfunc_ViewOfRefFloatKernel__gsharp_by_address.ResolveCount;
+        var afterSeparate = InAliasViewDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ViewOfRefFloatKernel__gsharp_by_address.ResolveCount;
 
         Assert.Equal(before, afterSeparate);
 
         var aliased = 1.0f;
         ref int bits = ref Unsafe.As<float, int>(ref aliased);
         InAliasViewDifferentialKernels.LaunchViewOfRefFloatKernel(in bits, ref aliased, observed, blockDimX: 1);
-        var afterAliased = InAliasViewDifferentialKernels.__gsharp_hfunc_ViewOfRefFloatKernel__gsharp_by_address.ResolveCount;
+        var afterAliased = InAliasViewDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ViewOfRefFloatKernel__gsharp_by_address.ResolveCount;
 
         Assert.Equal(before + 1, afterAliased);
     }
@@ -39,18 +39,18 @@ public sealed class InAliasViewFormSelectionTests
     [Scenario(TestScenario.HappyPath)]
     public void FormSelection_ElementOfHeldArray_ResolvesTheByAddressFormOnlyWhenAliased()
     {
-        var before = InAliasViewDifferentialKernels.__gsharp_hfunc_HeldArrayElementViewKernel__gsharp_by_address.ResolveCount;
+        var before = InAliasViewDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_HeldArrayElementViewKernel__gsharp_by_address.ResolveCount;
         int head = 1;
         InAliasViewDifferentialKernels.LaunchHeldArrayElementViewKernel(
             head, new DiffDeepBag { Data = [1, 2, 3], Tag = 1 }, blockDimX: 1);
-        var afterSeparate = InAliasViewDifferentialKernels.__gsharp_hfunc_HeldArrayElementViewKernel__gsharp_by_address.ResolveCount;
+        var afterSeparate = InAliasViewDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_HeldArrayElementViewKernel__gsharp_by_address.ResolveCount;
 
         Assert.Equal(before, afterSeparate);
 
         int[] data = [1, 2, 3];
         InAliasViewDifferentialKernels.LaunchHeldArrayElementViewKernel(
             in data[0], new DiffDeepBag { Data = data, Tag = 1 }, blockDimX: 1);
-        var afterAliased = InAliasViewDifferentialKernels.__gsharp_hfunc_HeldArrayElementViewKernel__gsharp_by_address.ResolveCount;
+        var afterAliased = InAliasViewDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_HeldArrayElementViewKernel__gsharp_by_address.ResolveCount;
 
         Assert.Equal(before + 1, afterAliased);
     }

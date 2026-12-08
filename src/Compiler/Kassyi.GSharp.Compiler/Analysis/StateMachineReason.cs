@@ -114,6 +114,11 @@ internal readonly record struct StateMachineReason(
             nameof(NativeStackObstacle.StructMemberSplit),
             "it reaches a barrier or warp collective through a struct member",
             detail),
+        NativeStackObstacle.AsyncMethod => new(
+            CpuPath.Native,
+            nameof(NativeStackObstacle.AsyncMethod),
+            "it is an async method, which a stack form cannot copy",
+            detail),
         _ => throw new ArgumentOutOfRangeException(nameof(obstacle), obstacle, null)
     };
 }
