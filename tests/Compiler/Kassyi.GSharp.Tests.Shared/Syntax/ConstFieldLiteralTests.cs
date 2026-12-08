@@ -179,16 +179,7 @@ public class ConstFieldLiteralTests : TranspilerTestBase
 
         ConstFieldLiteralKernels.LaunchNegativeOperandKernel(ints, longs, singles, [x], blockDimX: 1);
 
-        Assert.Equal(
-            [
-                x - ConstFieldLiteralKernels.Negative,
-                x - -5,
-                - -x,
-                x + +x,
-                x - -x * 2,
-                x - - -x
-            ],
-            ints);
+        Assert.Equal(NegativeOperandExpectedInts(x), ints);
         Assert.Equal([x - ConstFieldLiteralKernels.NegativeLong], longs);
         AssertSameBits(
             [-ConstFieldLiteralKernels.NegativeZeroSingle, 1.0f - -ConstFieldLiteralKernels.NegativeZeroSingle],
@@ -276,6 +267,17 @@ public class ConstFieldLiteralTests : TranspilerTestBase
         // [Optional] without [DefaultParameterValue]: default(double)
         Assert.Equal(0.0, doubles[4]);
     }
+
+    /// <summary>The ints that <c>NegativeOperandKernel</c> writes for the operand <paramref name="x"/>.</summary>
+    public static int[] NegativeOperandExpectedInts(int x) =>
+    [
+        x - ConstFieldLiteralKernels.Negative,
+        x - -5,
+        - -x,
+        x + +x,
+        x - -x * 2,
+        x - - -x
+    ];
 
     private static void AssertSameBits(float[] expected, float[] actual) =>
         Assert.Equal(

@@ -75,6 +75,7 @@ public class CSharp1And2AdjacentOperatorTokensTests : SpanKernelPathTestBase
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Syntax)]
     [Scenario(TestScenario.HappyPath)]
+    // On the managed path the called function has no copy (it touches no memory): the kernel calls the compiled method
     public void NegatedNegation_CalledDeviceFunctionWithoutBarrier_MatchesHostResult(bool managed) =>
         RunAndCompare(managed, NegatedNegationKernels.NegatedNegation,
             (o, a) => NegatedNegationKernels.LaunchNegatedNegationCallKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
@@ -115,6 +116,51 @@ public class CSharp1And2AdjacentOperatorTokensTests : SpanKernelPathTestBase
     public void NegatedNegation_ConstFieldOperandInCalledDeviceFunction_MatchesHostResult(bool managed) =>
         RunAndCompare(managed, NegatedNegationKernels.NegatedNegationConst,
             (o, a) => NegatedNegationKernels.LaunchNegatedNegationConstCallKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void NegatedNegation_CallerOfBarrierFunctionWithoutSignPair_MatchesHostResult(bool managed) =>
+        // A dropped parenthesis in the caller moves every element by exactly -1
+        RunAndCompare(managed, NegatedNegationKernels.NegatedNegationCallsEchoHost,
+            (o, a) => NegatedNegationKernels.LaunchNegatedNegationCallsEchoKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
+
+    private void CompareLongBoundary(bool managed, Action<long[], long[]> launch)
+    {
+        long[] input = new long[CSharp1And2Input.ThreadCount];
+        long[] extremes = [long.MinValue, long.MaxValue, -1L, 0L, 1L, int.MinValue, int.MaxValue, long.MinValue + 1];
+        extremes.CopyTo(input, 0);
+        long[] expected = new long[input.Length];
+        for (int t = 0; t < expected.Length; t++)
+        {
+            expected[t] = NegatedNegationKernels.NegatedNegationLongBoundary(t, input);
+        }
+
+        var output = new long[input.Length];
+        Run(managed, () => launch(output, input));
+
+        Assert.Equal(expected, output);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void NegatedNegation_LongExtremesInKernelBody_WrapsLikeCSharp(bool managed) =>
+        CompareLongBoundary(managed,
+            (o, a) => NegatedNegationKernels.LaunchNegatedNegationLongBoundaryBodyKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void NegatedNegation_LongExtremesInCalledDeviceFunction_WrapsLikeCSharp(bool managed) =>
+        CompareLongBoundary(managed,
+            (o, a) => NegatedNegationKernels.LaunchNegatedNegationLongBoundaryCallKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
 
     // One input array for the host and for the launch; it holds int.MinValue and int.MaxValue, so that the statements wrap
     private void CompareBoundary(bool managed, Action<int[], int[]> launch)
@@ -169,7 +215,7 @@ public class CSharp1And2AdjacentOperatorTokensTests : SpanKernelPathTestBase
     public void NegativeOperandOfConstField_AdjacentSigns_MatchesHostResult(bool managed)
     {
         // The kernel of ConstFieldLiteralTests, run on the managed path as well: its managed copy once read "--x".
-        // The expected values are those of NegativeOperand_DeviceExecution_DoesNotMergeWithOperator
+        // The expected ints are shared with NegativeOperand_DeviceExecution_DoesNotMergeWithOperator
         int x = 10;
         int[] ints = new int[6];
         long[] longs = new long[1];
@@ -177,16 +223,7 @@ public class CSharp1And2AdjacentOperatorTokensTests : SpanKernelPathTestBase
 
         Run(managed, () => ConstFieldLiteralKernels.LaunchNegativeOperandKernel(ints, longs, singles, [x], blockDimX: 1));
 
-        Assert.Equal(
-            [
-                x - ConstFieldLiteralKernels.Negative,
-                x - -5,
-                - -x,
-                x + +x,
-                x - -x * 2,
-                x - - -x
-            ],
-            ints);
+        Assert.Equal(ConstFieldLiteralTests.NegativeOperandExpectedInts(x), ints);
         Assert.Equal([x - ConstFieldLiteralKernels.NegativeLong], longs);
         Assert.Equal(
             Array.ConvertAll(

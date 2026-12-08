@@ -8,10 +8,11 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// <para>
 /// [WHY] <c>- -q</c> is a negation of a negation, but printed without the space it is the decrement <c>--q</c>, and
 /// <c>- --q</c> printed as <c>---q</c> is <c>-- -q</c> (another operand, another value). <c>NormalizeWhitespace</c>
-/// separates two tokens only when both are longer than one character and begin alike (<c>SyntaxNormalizer.NeedsSeparator</c>
-/// in Roslyn, observed with Microsoft.CodeAnalysis.CSharp 5.9.0, the version this project references), which leaves
-/// <c>- -</c> and <c>+ +</c> together. The generated text is not edited afterwards (BannedSymbols), so the tree carries the separation: <c>-(-q)</c> and <c>-(--q)</c> mean what the source meant.
-/// The native path does the same with a space (<c>OperatorSpacing</c>).
+/// separates two tokens only when both are longer than one character and begin alike
+/// (<c>SyntaxNormalizer.NeedsSeparator</c> in Roslyn; observed with the Microsoft.CodeAnalysis.CSharp 5.9.0 that
+/// Kassyi.GSharp.Compiler.csproj references), which leaves <c>- -</c> and <c>+ +</c> together. The generated text is not
+/// edited afterwards (BannedSymbols), so the tree carries the separation: <c>-(-q)</c> and <c>-(--q)</c> mean what the
+/// source meant. The native path does the same with a space (<c>OperatorSpacing</c>).
 /// </para>
 /// </remarks>
 internal sealed class AdjacentSignParenthesizer : CSharpSyntaxRewriter

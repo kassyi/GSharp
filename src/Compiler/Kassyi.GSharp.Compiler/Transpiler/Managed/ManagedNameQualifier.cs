@@ -208,6 +208,7 @@ internal static class ManagedNameQualifier
             semanticModel.GetAliasInfo(original.Alias) is not { } alias ||
             alias.DeclaringSyntaxReferences.AsStackEnumerable()
                 .Any(static reference => reference.GetSyntax() is ExternAliasDirectiveSyntax) ||
+            // Same as GetSymbol(node), which maps a lowered node back; kept beside GetAliasInfo(original.Alias)
             semanticModel.GetSymbol(original) is not { } symbol ||
             GetNamedSymbol(symbol, original.Parent is AttributeSyntax attribute && attribute.Name == original) is not { } named)
         {

@@ -28,6 +28,8 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             o[t] = r;
         }
 
+        // A function that touches no memory and holds no barrier has no managed copy: on the managed path this kernel calls
+        // the compiled method, so only the native and CUDA paths run G# code here
         [GpuKernel]
         public static void NegatedNegationCallKernel(int[] o, int[] a)
         {
@@ -35,7 +37,8 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             o[t] = NegatedNegation(t, a);
         }
 
-        // A const field under two minus signs, in a function that calls one with a barrier, and as a plain operand
+        // A const field under two minus signs. Dropped parentheses give a decrement of a constant, which does not compile,
+        // so these functions guard the build of the managed copy, not a value
         public const int NegatedSeed = 3;
 
         [GpuDeviceFunction]
@@ -74,8 +77,8 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             return r;
         }
 
-        // The host reference of the function above: the same statements, and the twin without the barrier
-        [GpuDeviceFunction]
+        // The host reference of the function above: the same statements, and the twin without the barrier (a plain method
+        // that no kernel calls; keep the two identical, the tests compare them)
         public static int NegatedNegationCallsFunctionHost(int t, int[] a)
         {
             int q = t;
@@ -89,6 +92,89 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         {
             int t = ThreadIndex.X;
             o[t] = NegatedNegationCallsFunction(t, a);
+        }
+
+        // A function with a barrier and no sign pair, which a caller with a sign pair calls: the kernel below shows that the
+        // caller itself is written again (a dropped parenthesis moves every element by exactly -1)
+        [GpuDeviceFunction]
+        public static int BarrierEcho(int t, int[] a)
+        {
+            int v = a[t];
+            Gpu.SyncThreads();
+            return v;
+        }
+
+        // The host reference of the function above, without the barrier
+        public static int BarrierEchoHost(int t, int[] a)
+        {
+            int v = a[t];
+            return v;
+        }
+
+        [GpuDeviceFunction]
+        public static int NegatedNegationCallsEcho(int t, int[] a)
+        {
+            int q = t;
+            int r = - -q;
+            r += BarrierEcho(t, a);
+            return r;
+        }
+
+        // The host reference of the function above (a plain method; keep the two identical)
+        public static int NegatedNegationCallsEchoHost(int t, int[] a)
+        {
+            int q = t;
+            int r = - -q;
+            r += BarrierEchoHost(t, a);
+            return r;
+        }
+
+        [GpuKernel]
+        public static void NegatedNegationCallsEchoKernel(int[] o, int[] a)
+        {
+            int t = ThreadIndex.X;
+            o[t] = NegatedNegationCallsEcho(t, a);
+        }
+
+        // The same statements on long, whose operators wrap through the _i64 helpers of the prelude
+        public static long NegatedNegationLongBoundary(int t, long[] a)
+        {
+            long q = a[t];
+            long r = - -q;
+            r = r * 3 + (q - -q);
+            r = r * 5 + (+ +q);
+            r = r * 7 + (q + +q);
+            return r;
+        }
+
+        [GpuKernel]
+        public static void NegatedNegationLongBoundaryBodyKernel(long[] o, long[] a)
+        {
+            int t = ThreadIndex.X;
+            long q = a[t];
+            long r = - -q;
+            r = r * 3 + (q - -q);
+            r = r * 5 + (+ +q);
+            r = r * 7 + (q + +q);
+            o[t] = r;
+        }
+
+        [GpuDeviceFunction]
+        public static long NegatedNegationLongBoundaryCalled(int t, long[] a)
+        {
+            long q = a[t];
+            long r = - -q;
+            r = r * 3 + (q - -q);
+            r = r * 5 + (+ +q);
+            r = r * 7 + (q + +q);
+            return r;
+        }
+
+        [GpuKernel]
+        public static void NegatedNegationLongBoundaryCallKernel(long[] o, long[] a)
+        {
+            int t = ThreadIndex.X;
+            o[t] = NegatedNegationLongBoundaryCalled(t, a);
         }
 
         // The operand is read from the input, so that the extremes of int reach the operators. The weights keep every term
