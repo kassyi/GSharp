@@ -49,6 +49,22 @@ public static partial class GpuBigIntNttKernels
         return new NttGridContext { M = transformLength, N1 = transformLength / n2, N2 = n2 };
     }
 
+    /// <summary>
+    /// The level of a product that runs at the full length of the table of <paramref name="ntt"/>: no shift, and the
+    /// inverse lengths of the context.
+    /// </summary>
+    /// <param name="ntt">The NTT context whose table length and inverse lengths the level takes.</param>
+    [GpuDeviceFunction]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static NttLevelLength CreateFullLengthLevel(Ntt ntt) => new()
+    {
+        Length = ntt.TransformLength,
+        TwiddleShift = 0,
+        InverseLength1 = ntt.InverseLength1,
+        InverseLength2 = ntt.InverseLength2,
+        InverseLength3 = ntt.InverseLength3
+    };
+
     [GpuDeviceFunction]
     public static void ExecuteNttPointwiseSquare(uint[] deviceData1, uint[] deviceData2, int transformLength)
     {
