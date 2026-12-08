@@ -13,6 +13,7 @@ internal static class ManagedStackEligibility
         "the visit counts of its warp collectives cannot be placed (a device function of another assembly or a " +
         "recursive one reaches a collective)";
 
+    private const string AsyncSentence = "it is an async method, which a stack form cannot copy";
     private const string NoBarrierSentence = "it does not reach a barrier or warp collective";
 
     private const string StructMemberSplitSentence =
@@ -79,6 +80,11 @@ internal static class ManagedStackEligibility
         if (!kernel.IsStatic)
         {
             return Managed("InstanceKernel", "it is an instance kernel");
+        }
+
+        if (AsyncDefinitions.IsLeftOut(kernel, compilation))
+        {
+            return Managed(nameof(NativeStackObstacle.AsyncMethod), AsyncSentence);
         }
 
         if (FindWarpReason(kernel, compilation) is { } warpReason)
@@ -228,6 +234,11 @@ internal static class ManagedStackEligibility
             return suspends
                 ? Managed("NoMethodBody", "its body is not in this compilation")
                 : Managed(nameof(NativeStackObstacle.NoBlockBarrier), NoBarrierSentence);
+        }
+
+        if (AsyncDefinitions.IsLeftOut(definition, compilation))
+        {
+            return Managed(nameof(NativeStackObstacle.AsyncMethod), AsyncSentence);
         }
 
         if (GenericDefinitions.IsLeftOut(definition, compilation))

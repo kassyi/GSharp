@@ -227,7 +227,7 @@ private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tes
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Core__ThrowKernels__Suspending(int v)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("ThrowKernels.cs(76,9)");
 if (v != 0)
 {
 throw new global::System.InvalidOperationException("after the barrier");
