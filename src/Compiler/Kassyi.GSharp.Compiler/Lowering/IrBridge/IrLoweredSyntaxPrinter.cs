@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Kassyi.GSharp.Compiler.Ir;
 using Kassyi.GSharp.Compiler.Ir.Expressions;
 using Kassyi.GSharp.Compiler.Ir.Splitting;
@@ -522,18 +521,27 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
     // declares the name again (an input that C# rejects with CS0136), the declaration would widen the scope over it, and
     // the statement is left to the syntax passes, which keep the declaration where the source has it. A lambda or local
     // function of the block may declare the name again, and C# lets it shadow the out variable, so the names inside
-    // them are not read. Only the blocks and the branches of an if are rewritten (IrSplitLoweringPass.Descend), so the
-    // statement always has a parent; a statement under a label or in a switch section never gets here
+    // them are not read. Only the blocks and the branches of an if are rewritten (IrSplitLoweringPass.Descend); a
+    // statement with any other parent (a label, a switch section) is declined, so that its scope is never changed.
+    // Known limit: only the block that holds the statement is read, not the blocks around it
     private struct OutDeclarationHead(
         ImmutableArray<StatementSyntax>.Builder output, int index, StatementSyntax statement)
     {
         private HashSet<string>? _namesOfTheScope;
+        private bool _scopeRead;
 
         public bool Clashes { get; private set; }
 
         public void Add(StatementSyntax declaration, string name)
         {
-            if ((_namesOfTheScope ??= NamesDeclaredBesides(statement)).Contains(name))
+            if (!_scopeRead)
+            {
+                _namesOfTheScope = NamesDeclaredBesides(statement);
+                _scopeRead = true;
+            }
+
+            // No names means a statement whose scope this does not know: it is left to the syntax passes
+            if (_namesOfTheScope is null || _namesOfTheScope.Contains(name))
             {
                 Clashes = true;
                 return;
@@ -544,14 +552,20 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
 
         // The locals and local functions that the block of the statement declares outside the statement and outside the
         // lambdas and local functions in it
-        private static HashSet<string> NamesDeclaredBesides(StatementSyntax statement)
+        private static HashSet<string>? NamesDeclaredBesides(StatementSyntax statement)
         {
-            Debug.Assert(statement.Parent is not null,
-                "The IR writes only statements of the prepared body, which have a parent.");
             var names = new HashSet<string>();
+            if (statement.Parent is IfStatementSyntax or ElseClauseSyntax)
+            {
+                // A branch without braces gets a block of its own, so no name of the code around it is in that scope
+                return names;
+            }
+
+            // Under a label or in a switch section the statement shares the scope of the statements around it, and a
+            // block the printer would write for it changes that scope: decline, also in a Release build
             if (statement.Parent is not BlockSyntax block)
             {
-                return names;
+                return null;
             }
 
             foreach (var node in block.DescendantNodes(

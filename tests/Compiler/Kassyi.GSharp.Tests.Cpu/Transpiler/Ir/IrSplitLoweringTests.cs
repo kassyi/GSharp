@@ -106,6 +106,42 @@ public class IrSplitLoweringTests
         Assert.Equal("y", Assert.Single(declaration.Declaration.Variables).Identifier.ValueText);
     }
 
+    // The pass never hands the printer a statement under a label (it descends into blocks and ifs only), so the printer
+    // is driven directly: the same statement prints in a block and is declined under a label, where the block it would
+    // write for the out variable changes the scope of the statements after the label
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void TryPrint_OutVariableOfAStatementUnderALabel_LeavesItToTheSyntaxPasses(bool underALabel, bool printed)
+    {
+        var (body, symbol, model) = Method("OutDeclarationReadByLaterArguments", ReceiverOrderCases);
+        var prepared = AstLoweringPipeline.Prepare(body, false, model);
+        var statements = IrSplitStatements.TryCreate(model, symbol, body, prepared) ??
+                         throw new InvalidOperationException("No plan for the case.");
+        var statement = prepared.Statements.Single();
+        var source = IrSyntaxIndex.OriginalSpanOf(statement, statements.TreeOrdinal) ??
+                     throw new InvalidOperationException("No source span for the statement.");
+        Assert.True(statements.TryGetPlanned(source, out var irStatements));
+        var plan = Assert.Single(irStatements.Select(irStatement =>
+            statements.TryGetPlan(irStatement, out var found) ? found : null).OfType<IrStatementSpillPlan>());
+        Assert.True(IrSpillRewriter.Apply(plan).TryGetLowered(out var lowered));
+        var target = underALabel
+            ? prepared.ReplaceNode(statement, SyntaxFactory.LabeledStatement("L", statement))
+                .DescendantNodes()
+                .OfType<LabeledStatementSyntax>()
+                .Single()
+                .Statement
+            : prepared.Statements.Single();
+        var printer = new IrLoweredSyntaxPrinter(IrSyntaxIndex.Build(target, statements.TreeOrdinal),
+            new LoweringTempNames(), model.Compilation);
+        var output = ImmutableArray.CreateBuilder<StatementSyntax>();
+
+        var result = printer.TryPrint(lowered, target, output, out _);
+
+        Assert.Equal(printed, result);
+    }
+
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void HoistSplitPointsWithIr_OutVariableNameDeclaredOnce_DeclaresItAtTheHeadOfTheStatement()
