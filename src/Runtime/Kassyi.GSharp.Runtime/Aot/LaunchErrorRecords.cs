@@ -529,15 +529,10 @@ public static unsafe class LaunchErrorRecords
     public static void SynchronizeAndThrowIfLaunchError(IntPtr stream, uint launchEpoch, IntPtr function,
         string kernel)
     {
-        // [WHY] An owned epoch was taken while the stream was not capturing (NextLaunchEpoch), so only an epoch the
-        // launcher does not own needs the query: a captured launch, or one that found no free record
-        if (!IsOwned(launchEpoch) && IsCapturing(stream))
+        if (SynchronizeAndTakeLaunchError(stream, launchEpoch, function, kernel) is { } error)
         {
-            return;
+            throw error;
         }
-
-        CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
-        ThrowIfLaunchError(launchEpoch, stream, function, kernel);
     }
 
     private static bool IsCapturing(IntPtr stream)
