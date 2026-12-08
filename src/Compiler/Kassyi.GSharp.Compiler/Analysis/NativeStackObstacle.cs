@@ -55,5 +55,11 @@ internal enum NativeStackObstacle
     /// <summary>
     /// A barrier or warp collective reached only through a struct member, which has no stack form yet.
     /// </summary>
-    StructMemberSplit
+    StructMemberSplit,
+
+    /// <summary>
+    /// The method, or a suspending device function it reaches, is async (or holds an async local function or lambda): G#
+    /// does not translate it (GSH0046, <see cref="Instantiation.AsyncDefinitions"/>), so no stack form copies it.
+    /// </summary>
+    AsyncMethod
 }

@@ -118,4 +118,18 @@ public class CSharp7FeatureDiagnosticsTests
             [(Analyzer, 87, 19, 87, 31)],
             diagnostics.Ranges(GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id, "'Task.Yield()'"));
     }
+
+    // The same function is async, so GSH0046 is reported at its name as well, where GSH0004 is
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task AsyncDeviceFunction_ValueTaskResult_AlsoReportsGsh0046AtTheName(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
+
+        Assert.Equal(
+            [(Analyzer, 85, 44, 85, 63)],
+            diagnostics.Ranges(GSharpDiagnostics.AsyncYieldInKernelProhibited.Id));
+    }
 }
