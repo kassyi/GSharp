@@ -1,7 +1,7 @@
 namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
 
 /// <summary>
-/// Writes the template header of a device function: one type parameter for each StackLinq query it takes
+/// Writes the template header of a device function: one type parameter for each StackLinq query (and on CUDA each delegate) it takes
 /// (<see cref="StackLinqParameterTypes"/>), followed by the hidden parameter the function needs (<c>TDsmem</c> for the
 /// table of dynamic shared memory, <c>TRoot</c> for the root of a state machine), in one
 /// <c>template &lt;...&gt;</c>. A function that needs none writes nothing.
@@ -17,7 +17,7 @@ internal static class StackLinqParameterTemplate
     /// <param name="context">The transpile context.</param>
     public static void AppendHeader(IMethodSymbol? method, string? hiddenTypeParameter, ref TranspileContext context)
     {
-        var names = method is null ? ImmutableArray<string>.Empty : StackLinqParameterTypes.GetTypeParameterNames(method);
+        var names = method is null ? ImmutableArray<string>.Empty : StackLinqParameterTypes.GetTypeParameterNames(method, context.Emitter.Dialect);
         if (names.IsEmpty && hiddenTypeParameter is null)
         {
             return;

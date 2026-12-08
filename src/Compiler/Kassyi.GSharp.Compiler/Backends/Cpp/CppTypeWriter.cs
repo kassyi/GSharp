@@ -102,10 +102,11 @@ internal static class CppTypeWriter
         {
             AppendStorageType(in context, typeSymbol);
         }
-        else if (parameterSymbol is not null && StackLinqParameterTypes.IsTemplated(parameterSymbol))
+        else if (parameterSymbol is not null && StackLinqParameterTypes.IsTemplated(parameterSymbol, context.Dialect))
         {
-            // A StackLinq query has no C++ name to write: the device function is a template over its type
-            context.Writer.Append(StackLinqParameterTypes.GetTypeParameterName(parameterSymbol));
+            // A StackLinq query, and a delegate on the device, have no C++ name to write: the device function is a
+            // template over its type
+            context.Writer.Append(StackLinqParameterTypes.GetTypeParameterName(parameterSymbol, context.Dialect));
         }
         else if (parameterSymbol is not null && StackLinqParameterTypes.IsLocalFunctionParameter(parameterSymbol))
         {

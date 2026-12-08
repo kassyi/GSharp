@@ -190,6 +190,22 @@ internal static class GpuCodeConstraints
     public const string ClassInDelegateType =
         "class type in a delegate type (a class has no device representation)";
 
+    /// <summary>The GSH0003 text for an array of delegates.</summary>
+    public const string ArrayOfDelegates =
+        "array of delegates (each delegate has a type of its own on the device, so the elements cannot share one)";
+
+    /// <summary>The GSH0003 text for a delegate that is assigned, or merged by ?: or ??, from anything but static methods.</summary>
+    public const string ReassignedDelegate =
+        "delegate variable that takes more than one lambda or local function (each has a type of its own on the device; only static methods can be reassigned)";
+
+    /// <summary>The GSH0003 text for a delegate local that has no initial value.</summary>
+    public const string DelegateWithoutInitialValue =
+        "delegate variable without an initial value (its device type is the type of its initializer)";
+
+    /// <summary>The GSH0003 text for a ref or out parameter of a delegate type.</summary>
+    public const string ReferenceToDelegate =
+        "ref or out delegate parameter (the device type of a delegate is the type of its initializer, which the callee cannot name)";
+
     /// <summary>The GSH0003 text for the null literal of a delegate type whose result is a delegate.</summary>
     public const string NullDelegateOfDelegateResult =
         "null of a delegate type whose result is a delegate (a delegate on the device has no type to write for it)";
