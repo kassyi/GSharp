@@ -162,6 +162,9 @@ In practice, choosing `mask` follows three common patterns:
 
 ### Butterfly Reduction / Swap
 
+> [!NOTE]
+> Requires assemblies: Kassyi.GSharp.Core
+
 ```csharp
 // Execution Context: G# Kernel (GPU)
 using System;

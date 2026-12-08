@@ -84,6 +84,10 @@ public class ManagedRaceAccessPlanTests
     [InlineData("InParameterMutate", "Read")]
     [InlineData("PropertyRead", "Read")]
     [InlineData("RefLocalPropertyRead", "Read")]
+    [InlineData("CastPropertyRead", "Read")]
+    [InlineData("RefConditionalPropertyRead", "Read")]
+    [InlineData("ConditionalAccessPropertyRead", "Read")]
+    [InlineData("ForgivingClassPropertyRead", "Read")]
     [InlineData("PropertyWrite", "Write")]
     [InlineData("PropertyCompound", "Update")]
     [InlineData("PropertyIncrement", "Update")]
@@ -337,6 +341,9 @@ public class ManagedRaceAccessPlanTests
     [InlineData("PropertyIncrement", "AccessorReceiver")]
     [InlineData("ForgivingPropertyRead", "AccessorReceiver")]
     [InlineData("ParenthesizedPropertyRead", "AccessorReceiver")]
+    [InlineData("CastPropertyRead", "AccessorReceiver")]
+    [InlineData("RefConditionalPropertyRead", "AccessorReceiver")]
+    [InlineData("ConditionalAccessPropertyRead", "AccessorReceiver")]
     [InlineData("VolatileFieldRead", "Volatile")]
     [InlineData("VolatileFieldWrite", "Volatile")]
     public void Plan_UseThatIsNotChecked_HasItsMark(string name, string expected) =>
@@ -348,6 +355,7 @@ public class ManagedRaceAccessPlanTests
     [InlineData("ArrayWrite")]
     [InlineData("FieldOfElementRead")]
     [InlineData("PlainFieldOfVolatileHolder")]
+    [InlineData("ForgivingClassPropertyRead")]
     public void Plan_PlainAccess_IsChecked(string name) => Assert.Equal("", DescribeChecks(name));
 
     // The indexer and the methods of a struct are device code that reports the fields they touch: the use of the element
