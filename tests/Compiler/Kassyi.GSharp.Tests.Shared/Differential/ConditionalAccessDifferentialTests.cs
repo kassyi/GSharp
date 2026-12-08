@@ -214,6 +214,18 @@ public class ConditionalAccessDifferentialTests
         ConditionalAccessDifferentialKernels.LaunchComputedMemberKernel,
         ["twice", "inner"]);
 
+    internal static readonly DifferentialCase s_nullableStructCall = Case(
+        ConditionalAccessDifferentialKernels.LaunchNullableStructCallKernel,
+        ["get", "add", "after_bump", "argument_evaluations"]);
+
+    internal static readonly DifferentialCase s_nullableStructCallResult = Case(
+        ConditionalAccessDifferentialKernels.LaunchNullableStructCallResultKernel,
+        ["get", "receiver_evaluations"]);
+
+    internal static readonly DifferentialCase s_nullableStructFieldAndExtension = Case(
+        ConditionalAccessDifferentialKernels.LaunchNullableStructFieldAndExtensionKernel,
+        ["field_chain", "in_extension", "value_extension", "readonly_field"]);
+
     internal static readonly DifferentialCase s_holderWithoutData = Case(
         nameof(ConditionalAccessDifferentialKernels.HolderParameterKernel) + "WithoutData",
         ["length_or_default"],
@@ -520,4 +532,25 @@ public class ConditionalAccessDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void ConditionalAccess_VoidExtensionCallAsAVoidBody_RunsOnlyForNonNullReceivers() =>
         DifferentialRunner.Run(s_voidExtensionBody);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.HappyPath)]
+    public void ConditionalAccess_MethodCallOnANullableStruct_CallsOnTheCopy() =>
+        DifferentialRunner.Run(s_nullableStructCall);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void ConditionalAccess_MethodCallOnACallReturningANullableStruct_EvaluatesTheReceiverOnce() =>
+        DifferentialRunner.Run(s_nullableStructCallResult);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void ConditionalAccess_MethodCallThroughAFieldOrAnExtension_MatchesTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_nullableStructFieldAndExtension);
 }

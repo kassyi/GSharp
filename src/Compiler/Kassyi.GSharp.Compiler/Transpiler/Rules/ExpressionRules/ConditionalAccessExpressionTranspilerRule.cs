@@ -15,8 +15,6 @@ public sealed class ConditionalAccessExpressionTranspilerRule
     // The names of the receiver of the access, read by the identifiers that stand for it
     private const string ReceiverName = "__gsharp_cond_receiver";
 
-    private const string ReceiverValueName = "__gsharp_cond_value";
-
     /// <inheritdoc />
     public override void Transpile(ConditionalAccessExpressionSyntax node, ref TranspileContext context)
     {
@@ -60,7 +58,7 @@ public sealed class ConditionalAccessExpressionTranspilerRule
         ConditionalAccessPlan plan, IdentifierNameSyntax receiver, Compilation compilation) =>
         plan.Receiver switch
         {
-            ConditionalReceiverKind.Nullable => SyntaxFactory.IdentifierName(ReceiverValueName),
+            ConditionalReceiverKind.Nullable => SyntaxFactory.IdentifierName(GSharpInternalNames.Lowering.ConditionalReceiverValue),
             ConditionalReceiverKind.NeverNull => ConditionalAccess.NeverNullReceiver(node, compilation),
             _ => receiver
         };
@@ -158,7 +156,7 @@ public sealed class ConditionalAccessExpressionTranspilerRule
         public static ReceiverNames Bind(OverrideScopeStack overrides, string tempName)
         {
             var cookie = overrides.Push(ReceiverName, new OverrideValue(tempName));
-            overrides.Push(ReceiverValueName, new OverrideValue(tempName + ".Value"));
+            overrides.Push(GSharpInternalNames.Lowering.ConditionalReceiverValue, new OverrideValue(tempName + ".Value"));
             return new ReceiverNames(overrides, cookie);
         }
 
