@@ -97,7 +97,7 @@ public static partial class GpuBigIntDivRem
         CorrectSqrtFloor(operand, root);
     }
 
-    // y = Y - 2 with Y of the last stage: 0 <= R - y <= 13/4 + 2^-21 for R = 2^P / sqrt(A) (the step needs
+    // y = Y - 2 with Y of the last stage: 2 - 2^-29 < R - y < 13/4 + 2^-21 for R = 2^P / sqrt(A) (the step needs
     // R - y <= 7/2), never above R (one host sync).
     private static void ComputeHalfPrecisionInverse(GpuBigUInt a, GpuBigUInt y, in KarpMarksteinWidths w,
         List<InverseSqrtDoublingStage>? stages, uint yOffset)

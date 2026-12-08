@@ -231,7 +231,7 @@ Both constants are tight: the 24 spare bits are reached at $p = 3$, and a bound 
 
 **Output.** Let $P = 16w - 2 + 32 p_y = 16n + 14 + 32 p_y$ be the exponent of $Y^\ast(p_y)$, and let $y = Y - 2$, where $Y$ is the value of the last stage. Then
 
-$$\frac{3}{4} - 2^{-21} \le \frac{2^P}{\sqrt{A}} - y \le \frac{13}{4} + 2^{-21}:$$
+$$2 - 2^{-29} < \frac{2^P}{\sqrt{A}} - y < \frac{13}{4} + 2^{-21}:$$
 
 $y$ is never above the true inverse root and less than $\frac{13}{4} + 2^{-21}$ below it. The Karp–Markstein step relies on this real-valued bound. The integer form $0 \le \lfloor 2^P / \sqrt{A} \rfloor - y \le 2$ does not always hold: the difference of the floored value can be 3.
 
@@ -261,7 +261,7 @@ $y$ is never above $R$. A sufficient integer form is $0 \le \lfloor R \rfloor - 
 
 The wider integer form $0 \le \lfloor R \rfloor - y \le 3$ is not sufficient. For odd $n \ge 5$ it lets $d_{hi}$ reach $2^{16n + 21}$, one bit over the bound below (for example $n = 5$, $A = 2^{192} - \lfloor 0.9 \cdot 2^{99} \rfloor$ and $y = \lfloor R \rfloor - 3$). The constant $\frac{7}{2}$ cannot be relaxed to $\frac{15}{4}$ either, since that fails by a few units of $d_{hi}$.
 
-The step takes $y = Y - 2$ from the previous section, where $Y$ is the value of the last stage. Its stage result bound gives $\frac{3}{4} - 2^{-21} \le R - y \le \frac{13}{4} + 2^{-21}$, which satisfies the condition with a margin of $\frac{1}{4} - 2^{-21}$, so the results are unchanged. Any other source of $y$ must be proved against the real-valued form.
+The step takes $y = Y - 2$ from the previous section, where $Y$ is the value of the last stage. Its stage result bound gives $2 - 2^{-29} < R - y < \frac{13}{4} + 2^{-21}$, which satisfies the condition with a margin of $\frac{1}{4} - 2^{-21}$, so the results are unchanged. Any other source of $y$ must be proved against the real-valued form.
 
 #### Constants
 
