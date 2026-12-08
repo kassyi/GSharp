@@ -31,7 +31,7 @@ At build time, G# intercepts your C# kernel AST and transpiles it into optimized
 
 ## The Mental Model: C# Syntax, C# Results on the GPU
 
-You write C#, and it runs as CUDA on the GPU. Where C# defines a result and CUDA C++ does not (shift counts, signed overflow, integer division by zero, evaluation order), the GPU gives the C# result; where neither defines it, G# reports an error. The full list is in the [Semantics Charter](docs/spec/en/01_language/06_semantics.md).
+You write C#, and it runs as CUDA on the GPU. Where C# defines a result and CUDA C++ does not (shift counts, signed overflow, integer division by zero, evaluation order), the GPU gives the C# result; where neither defines it, the rule is an error, not a guess. Not every such form is diagnosed yet, and at run time the release CUDA build keeps only three checks (integer division by zero among them) and does not detect data races. The full list, and what is not checked yet, is in the [Semantics Charter](docs/spec/en/01_language/06_semantics.md).
 
 - **Syntax:** Familiar loops, value `struct`s, primitives, local functions, and pattern matching.
 - **Architecture:** There is no .NET CLR, managed heap (`class`, `string`, LINQ), or garbage collector in the kernel. Standard BCL methods (like `MathF` or `BitOperations`) act as zero-cost compile-time markers that lower into hardware PTX intrinsics.
