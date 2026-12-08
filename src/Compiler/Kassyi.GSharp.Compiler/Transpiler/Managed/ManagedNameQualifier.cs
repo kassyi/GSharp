@@ -188,6 +188,43 @@ internal static class ManagedNameQualifier
         return visited;
     }
 
+    /// <summary>
+    /// The name that an alias-qualified name (<c>Alias::Type</c>) stands for: the full path of what contains the name from
+    /// <c>global::</c>, then the name as written (so that <c>Alias::Gen&lt;&gt;</c> and an attribute without its suffix keep
+    /// their form). <paramref name="visited"/> itself for <c>global::Type</c>, an extern alias and a name that does not
+    /// bind. For the <c>Visit</c> overrides of a rewriter.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] The alias is a <c>using</c> directive of the user's file, which the generated file does not have (CS0432);
+    /// the alias of a simple name is written as what it names for the same reason (<see cref="QualifyName"/>). An extern
+    /// alias would need its <c>extern alias</c> directive in the generated file and is not supported.
+    /// </remarks>
+    public static SyntaxNode? QualifyAliasName(AliasQualifiedNameSyntax node, SyntaxNode? visited,
+        SemanticModel semanticModel)
+    {
+        if (visited is not AliasQualifiedNameSyntax { Name: var name } ||
+            node.Alias.Identifier.IsKind(SyntaxKind.GlobalKeyword) ||
+            semanticModel.GetOriginalNode(node) is not AliasQualifiedNameSyntax original ||
+            semanticModel.GetAliasInfo(original.Alias) is not { } alias ||
+            alias.DeclaringSyntaxReferences.AsStackEnumerable()
+                .Any(static reference => reference.GetSyntax() is ExternAliasDirectiveSyntax) ||
+            semanticModel.GetSymbol(node) is not { } symbol ||
+            GetNamedSymbol(symbol, node.Parent is AttributeSyntax attribute && attribute.Name == node) is not { } named)
+        {
+            return visited;
+        }
+
+        var container = GetContainerName(named);
+        return container.Length == 0
+            // global::<name>
+            ? SyntaxFactory.AliasQualifiedName(
+                SyntaxFactory.IdentifierName(SyntaxFactory.Token(SyntaxKind.GlobalKeyword)),
+                name
+            ).WithTriviaFrom(node)
+            // <container>.<name>
+            : SyntaxFactory.QualifiedName(SyntaxFactory.ParseName(container), name).WithTriviaFrom(node);
+    }
+
     // The qualified form of one name, or null when it stays as written. The checks run from the cheapest (syntax only)
     // to the most expensive (the original node of a lowered one).
     private static TypeSyntax? TryQualify(SimpleNameSyntax node, SimpleNameSyntax visited, SemanticModel semanticModel)
@@ -343,6 +380,9 @@ internal static class ManagedNameQualifier
 
         public override SyntaxNode? VisitGenericName(GenericNameSyntax node) =>
             QualifyName(node, base.VisitGenericName(node), semanticModel);
+
+        public override SyntaxNode? VisitAliasQualifiedName(AliasQualifiedNameSyntax node) =>
+            QualifyAliasName(node, base.VisitAliasQualifiedName(node), semanticModel);
 
         public override SyntaxNode? VisitMemberAccessExpression(MemberAccessExpressionSyntax node) =>
             ExtensionBlockCalls.TryRewriteMethodGroup(node, semanticModel) ?? base.VisitMemberAccessExpression(node);

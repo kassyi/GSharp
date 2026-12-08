@@ -584,6 +584,10 @@ internal sealed partial class ManagedExecutionRewriter(
     public override SyntaxNode? VisitGenericName(GenericNameSyntax node) =>
         RouteOrQualify(node, base.VisitGenericName(node));
 
+    // Alias::Type is written as what it names: the generated file has none of the user's using aliases
+    public override SyntaxNode? VisitAliasQualifiedName(AliasQualifiedNameSyntax node) =>
+        ManagedNameQualifier.QualifyAliasName(node, base.VisitAliasQualifiedName(node), semanticModel);
+
     public override SyntaxNode? VisitInterpolation(InterpolationSyntax node) =>
         ManagedNameQualifier.ParenthesizeInterpolation(base.VisitInterpolation(node));
 

@@ -45,7 +45,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | Names of C++ keywords and macros (`auto`, `register`, `signed`, `template`) and of CUDA types (`float2`, `dim3`, `int4`) for locals, parameters, structs and device functions | 1 | Supported |
 | Identifier that contains `__` | 1 | Not supported yet: [GSH0055](../03_bcl_api/diagnostics/GSH0055.md) (#916) |
 | `using` alias of a type or a static type (`using M = System.Math;`), `global::` qualifier, `namespace A.B` and `namespace A { namespace B { } }` | 1, 2 | Supported |
-| `::` alias qualifier (`Alias::Type`) | 2 | Broken: generated C# loses the alias (#2490) |
+| `::` alias qualifier (`Alias::Type`), also of a generic type | 2 | Supported |
 | Attributes on a device function (`[MethodImpl]`, `[Obsolete]`, the `return:` target, a user-defined attribute) and a call to an `[Obsolete]` function | 1 | Supported |
 | `[module: ...]` attribute in the file of a kernel | 1 | Supported |
 | Kernel in a nested static class, kernel class split over two files (`partial`), `[GpuDeviceFunction]` in a separate static class | 1, 2 | Supported |
@@ -108,7 +108,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | `char` arithmetic, comparison, `++` and casts | 1 | Supported |
 | `?:` with mixed operand types and nested, right-associative `?:` | 1 | Supported |
 | Precedence of `+ * - / % << & \| ^`; assignment as an operand (`(p = 3) + p`); chained assignment (`p = q = t`) | 1 | Supported |
-| `q-- - -q + - -q` (unary minus applied to unary minus) | 1 | Broken: the managed path prints `--q` and decrements twice (#2484) |
+| `q-- - -q + - -q`, `+ ++q`, `- --q` (a prefix operator next to an operand that begins with the same sign) | 1 | Supported |
 | Compound assignment on `int`, `byte`, `short`, `char`, `uint`, `long`, `double`; on an array element, with the index evaluated once | 1 | Supported |
 | Prefix and postfix `++` and `--` on `int`, `byte`, `char`, `float`, `long` | 1 | Supported |
 | Operands and arguments with side effects are evaluated left to right | 1 | Supported |
