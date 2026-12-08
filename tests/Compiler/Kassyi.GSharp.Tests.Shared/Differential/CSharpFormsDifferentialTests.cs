@@ -39,11 +39,19 @@ public class CSharpFormsDifferentialTests
 
     internal static readonly DifferentialCase s_fieldInitializerName = Case(
         CSharpFormsDifferentialKernels.LaunchFieldInitializerNameKernel,
-        CSharpFormsDifferentialKernels.ConstructorColumns);
+        CSharpFormsDifferentialKernels.FieldInitializerNameColumns);
 
     internal static readonly DifferentialCase s_scopedRefFor = Case(
         CSharpFormsDifferentialKernels.LaunchScopedRefForKernel,
         CSharpFormsDifferentialKernels.ScopedRefForColumns);
+
+    internal static readonly DifferentialCase s_initializerNames = Case(
+        CSharpFormsDifferentialKernels.LaunchInitializerNamesKernel,
+        CSharpFormsDifferentialKernels.InitializerNamesColumns);
+
+    internal static readonly DifferentialCase s_scopedRefStatement = Case(
+        CSharpFormsDifferentialKernels.LaunchScopedRefStatementKernel,
+        CSharpFormsDifferentialKernels.ScopedRefStatementColumns);
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
@@ -67,4 +75,49 @@ public class CSharpFormsDifferentialTests
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
     public void ForStatement_ScopedRefLocal_UpdatesTheReferentOnEveryPath() => DifferentialRunner.Run(s_scopedRefFor);
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void OutVar_SeveralInitializersWithTheSameName_AreDeclaredOnEveryPath() =>
+        DifferentialRunner.Run(s_initializerNames);
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Statement_ScopedRefLocal_UpdatesTheReferentOnEveryPath() =>
+        DifferentialRunner.Run(s_scopedRefStatement);
+
+    // The oracle runs the same kernel as C#, so a wrong result on all paths would still pass; these are the values C#
+    // gives: the characters of "abc" (a = 97, b = 98, c = 99) and the null and empty strings
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void FixedStringKernel_KnownInputs_GivesTheCSharpValues()
+    {
+        int[] a = [0, 1];
+        int columns = CSharpFormsDifferentialKernels.FixedStringColumns.Length;
+        var dst = new int[a.Length * columns];
+
+        CSharpFormsDifferentialKernels.LaunchFixedStringKernel(a, dst, a.Length, blockDimX: (uint)a.Length);
+
+        // derived_reads: b + c + c + (short)'a' + 2000 + 5 + p[t % 3]
+        Assert.Equal(98 + 99 + 99 + 97 + 2000 + 5 + 97, dst[4]);
+        Assert.Equal(98 + 99 + 99 + 97 + 2000 + 5 + 98, dst[columns + 4]);
+        // null: a null pointer; "": a pointer to the zero; "a": its character; "hi"[2]: the zero
+        Assert.Equal([-1, 0, 97, 0], [dst[5], dst[6], dst[7], dst[8]]);
+        // The callees: "bc"[t % 2] and the sum of the three characters
+        Assert.Equal([98, 294], [dst[9], dst[10]]);
+        Assert.Equal([99, 294], [dst[columns + 9], dst[columns + 10]]);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void InitializerNamesKernel_KnownInput_GivesTheCSharpValues()
+    {
+        int[] a = [10];
+        var dst = new int[CSharpFormsDifferentialKernels.InitializerNamesColumns.Length];
+
+        CSharpFormsDifferentialKernels.LaunchInitializerNamesKernel(a, dst, a.Length, blockDimX: 1);
+
+        // A = 3 / 2 + v, B = 5 / 2, C = 7 / 2; the chained constructor gives X = 10 / 2 and Y = 11 / 2 + X
+        Assert.Equal([11, 2, 3, (5 * 1000) + 10], dst);
+    }
 }
