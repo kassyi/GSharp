@@ -1,7 +1,5 @@
 # G# (GSharp) — C# to CUDA
 
-Not related to G#, the Go-like language for .NET.
-
 <p align="center">
   <img src="assets/branding/banners/gsharp-hero-banner.svg" alt="G# / GSharp — C# to CUDA C++ AOT Transpiler + High-Performance Math Library" width="100%">
 </p>
