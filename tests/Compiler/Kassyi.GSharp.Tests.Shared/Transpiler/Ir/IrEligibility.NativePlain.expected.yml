@@ -10,12 +10,12 @@
 #   occurrences:  every node the C++ writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 5106
-  DeviceFunction: 1812
-  SuspendingDeviceFunction: 569
+  Kernel: 5113
+  DeviceFunction: 1801
+  SuspendingDeviceFunction: 603
   Iterator: 126
 reasons:
-  None: 436
+  None: 438
   IrNotBuilt: 0
   StrykerMutant: 1
   SplitCall: 11
@@ -23,7 +23,7 @@ reasons:
   RemovedCall: 3
   Macro: 6
   SharedMemoryLocal: 27
-  UnsupportedForm: 995
+  UnsupportedForm: 982
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 35}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 24}
@@ -78,17 +78,17 @@ split:
   - {key: "SuspendingCall", count: 3}
   - {key: "WarpShuffle", count: 1}
 firstHit:
-  - {key: "NativePlain:IrAssignment/-", count: 231}
-  - {key: "NativePlain:IrCall/DeviceFunction", count: 159}
-  - {key: "NativePlain:IrCompoundAssignment/-", count: 136}
+  - {key: "NativePlain:IrAssignment/-", count: 232}
+  - {key: "NativePlain:IrCall/DeviceFunction", count: 156}
+  - {key: "NativePlain:IrCompoundAssignment/-", count: 129}
   - {key: "NativePlain:IrStructCreation/-", count: 88}
-  - {key: "NativePlain:IrFieldReference/-", count: 78}
+  - {key: "NativePlain:IrFieldReference/-", count: 75}
   - {key: "NativePlain:IrIncrement/-", count: 42}
   - {key: "NativePlain:IrPropertyReference/Other", count: 39}
   - {key: "NativePlain:IrCall/TargetNull", count: 26}
   - {key: "NativePlain:IrElementReference/NullChecked", count: 26}
   - {key: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 24}
-  - {key: "NativePlain:IrSequence/-", count: 22}
+  - {key: "NativePlain:IrSequence/-", count: 21}
   - {key: "NativePlain:IrDefaultValue/Default", count: 19}
   - {key: "NativePlain:IrElementReference/None", count: 19}
   - {key: "NativePlain:IrPropertyReference/ArrayMember", count: 17}
@@ -109,24 +109,24 @@ firstHit:
   - {key: "NativePlain:IrLocalDeclaration/Const", count: 1}
   - {key: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
 occurrences:
-  - {key: "NativePlain:IrFieldReference/-", count: 830}
-  - {key: "NativePlain:IrAssignment/-", count: 657}
-  - {key: "NativePlain:IrElementReference/NullChecked", count: 380}
-  - {key: "NativePlain:IrCall/DeviceFunction", count: 275}
-  - {key: "NativePlain:IrCompoundAssignment/-", count: 268}
+  - {key: "NativePlain:IrFieldReference/-", count: 806}
+  - {key: "NativePlain:IrAssignment/-", count: 658}
+  - {key: "NativePlain:IrElementReference/NullChecked", count: 378}
+  - {key: "NativePlain:IrCall/DeviceFunction", count: 271}
+  - {key: "NativePlain:IrCompoundAssignment/-", count: 261}
   - {key: "NativePlain:IrStructCreation/-", count: 182}
   - {key: "NativePlain:IrPropertyReference/Other", count: 139}
   - {key: "NativePlain:IrElementReference/None", count: 116}
-  - {key: "NativePlain:IrVariableReference/This", count: 109}
   - {key: "NativePlain:IrInitializedObject/-", count: 94}
+  - {key: "NativePlain:IrVariableReference/This", count: 94}
   - {key: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 81}
   - {key: "NativePlain:IrIncrement/-", count: 74}
   - {key: "NativePlain:IrCall/TargetNull", count: 62}
-  - {key: "NativePlain:IrPropertyReference/Getter", count: 50}
+  - {key: "NativePlain:IrPropertyReference/Getter", count: 48}
   - {key: "NativePlain:IrConstant/NonDeviceValue", count: 45}
   - {key: "NativePlain:IrVariableReference/Type:String", count: 43}
   - {key: "NativePlain:IrBinary/UserDefined", count: 39}
-  - {key: "NativePlain:IrSequence/-", count: 37}
+  - {key: "NativePlain:IrSequence/-", count: 36}
   - {key: "NativePlain:IrConversion/Unsupported", count: 34}
   - {key: "NativePlain:IrConstant/Unwritten", count: 33}
   - {key: "NativePlain:IrPropertyReference/ArrayMember", count: 31}
@@ -147,4 +147,4 @@ occurrences:
   - {key: "NativePlain:IrLocalDeclaration/Const", count: 1}
   - {key: "NativePlain:IrVariableReference/Declaration", count: 1}
   - {key: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
-eligible: 436
+eligible: 438
