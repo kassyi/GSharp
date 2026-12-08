@@ -13,18 +13,19 @@ public class LoopExitGatesTests
 {
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("{ x(); }", "x();")]
-    [InlineData("{ { x(); } }", "x();")]
-    [InlineData("{ { { y(); z(); } w(); } }", "y();")]
-    [InlineData("x();", "x();")]
-    public void FirstStatementOf_NestedBlocks_IsTheInnermostFirstStatement(string branch, string expected)
+    [InlineData("{ x(); }")]
+    [InlineData("{ { x(); } }")]
+    [InlineData("{ { { y(); z(); } w(); } }")]
+    [InlineData("x();")]
+    public void FirstStatementOf_NestedBlocks_IsTheInnermostFirstStatement(string branch)
     {
         var statement = SyntaxFactory.ParseStatement(branch);
 
+        // The first statement that is not a block, in source order: the node of the input tree itself
+        var expected = statement.DescendantNodesAndSelf().OfType<ExpressionStatementSyntax>().First();
         var gate = LoopExitGates.FirstStatementOf(statement);
 
-        Assert.NotNull(gate);
-        Assert.Equal(expected, gate.ToString());
+        Assert.Same(expected, gate);
     }
 
     [Theory]

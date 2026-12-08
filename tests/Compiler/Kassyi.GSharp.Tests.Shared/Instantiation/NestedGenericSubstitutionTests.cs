@@ -14,27 +14,31 @@ namespace Kassyi.GSharp.Tests.Shared.Instantiation;
 [Category(TestCategory.Compiler)]
 public class NestedGenericSubstitutionTests
 {
-    private const string Expected = "NestedSubstitution.Outer<int>.Inner<string>";
-
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void TypeArgumentMapSubstitute_NestedTypeOfConstructedContainer_KeepsContainerArguments()
     {
-        var (definition, constructed) = Load();
+        var (definition, constructed, expected) = Load();
 
         var result = TypeArgumentMap.Of(constructed).Substitute(definition.Parameters[0].Type);
 
-        Assert.Equal(Expected, result.ToDisplayString());
+        Assert.Equal<ISymbol?>(expected, result, SymbolEqualityComparer.Default);
     }
 
-    private static (IMethodSymbol Definition, IMethodSymbol Constructed) Load()
+    private static (IMethodSymbol Definition, IMethodSymbol Constructed, INamedTypeSymbol Expected) Load()
     {
         var compilation = RoslynTestUtility.CreateCompilation(
             RoslynTestUtility.ReadTestCase("Instantiation/NestedGenericSubstitution.cs"));
         var host = compilation.GetTypeByMetadataName("NestedSubstitution.Host") ??
                    throw new InvalidOperationException("Type 'Host' was not found.");
+        var outer = compilation.GetTypeByMetadataName("NestedSubstitution.Outer`1") ??
+                    throw new InvalidOperationException("Type 'Outer' was not found.");
+        var intType = compilation.GetSpecialType(SpecialType.System_Int32);
+        var stringType = compilation.GetSpecialType(SpecialType.System_String);
+
+        // Outer<int>.Inner<string>: the container keeps int, the nested type takes the method's string
+        var expected = outer.Construct(intType).GetTypeMembers("Inner").Single().Construct(stringType);
         var definition = host.GetMembers("Take").OfType<IMethodSymbol>().Single();
-        var constructed = definition.Construct(compilation.GetSpecialType(SpecialType.System_String));
-        return (definition, constructed);
+        return (definition, definition.Construct(stringType), expected);
     }
 }
