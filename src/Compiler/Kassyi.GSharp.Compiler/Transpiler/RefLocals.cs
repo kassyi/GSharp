@@ -29,7 +29,8 @@ internal static class RefLocals
     public static bool TryWriteDeclaration(VariableDeclaratorSyntax declarator, ref bool hasEmittedAny,
         ref TranspileContext context)
     {
-        if (declarator.Parent is not VariableDeclarationSyntax { Type: RefTypeSyntax } declaration ||
+        if (declarator.Parent is not VariableDeclarationSyntax declaration ||
+            !IsRefDeclaration(declaration) ||
             context.Query.SemanticModel.GetDeclaredSymbol<ILocalSymbol>(declarator) is not { } local)
         {
             return false;
@@ -66,6 +67,43 @@ internal static class RefLocals
         }
 
         DeclarationTranspilerHelper.WriteDeclaratorInitializer(declarator, ref context);
+        return true;
+    }
+
+    /// <summary>
+    /// Whether <paramref name="declaration"/> declares ref locals: <c>ref int x = ref y</c>, also <c>scoped ref</c> and
+    /// <c>ref readonly</c>.
+    /// </summary>
+    public static bool IsRefDeclaration(VariableDeclarationSyntax declaration) =>
+        declaration.Type is RefTypeSyntax or ScopedTypeSyntax { Type: RefTypeSyntax };
+
+    /// <summary>
+    /// Writes <c>[const ]&lt;type&gt; *&lt;name&gt; = &lt;pointer&gt;, *&lt;name&gt; = &lt;pointer&gt;</c>, the ref
+    /// locals that a <c>for</c> statement declares (<c>for (ref int x = ref p, y = ref q; ...)</c>), or
+    /// <see langword="false"/> when <paramref name="declaration"/> declares no ref local. Each declarator is a pointer
+    /// of its own, so the star is written before each name.
+    /// </summary>
+    public static bool TryWriteForDeclaration(VariableDeclarationSyntax declaration, ref TranspileContext context)
+    {
+        if (!IsRefDeclaration(declaration) ||
+            declaration.Variables is not [var first, ..] ||
+            context.Query.SemanticModel.GetDeclaredSymbol<ILocalSymbol>(first) is not { } local)
+        {
+            return false;
+        }
+
+        context.Emitter.Writer.AppendIf(local.RefKind == RefKind.RefReadOnly, "const ");
+        context.Emitter.Dialect.AppendType(ref context, local.Type);
+        context.Emitter.Writer.Append(' ');
+        for (var i = 0; i < declaration.Variables.Count; i++)
+        {
+            var variable = declaration.Variables[i];
+            context.Emitter.Writer.AppendIf(i > 0, ",");
+            context.Emitter.Writer.Append('*');
+            CppNameResolver.AppendDeclaredName(variable, variable.Identifier, ref context);
+            DeclarationTranspilerHelper.WriteDeclaratorInitializer(variable, ref context);
+        }
+
         return true;
     }
 

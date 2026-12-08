@@ -330,7 +330,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | `ref` local reassigned (`x = ref y`), also from a conditional `ref` | 7.3 | Supported |
 | `ref` local reassigned across a barrier | 7.3 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) on the CPU dialect (#921) |
 | `ref` local reassigned to elements of a stack array | 7.3 | Not supported yet: [GSH0091](../03_bcl_api/diagnostics/GSH0091.md) (#914) |
-| `for (ref int x = ref p; ...; x = ref q)` | 7.3 | Broken: native build fails, no diagnostic (#2494) |
+| `for (ref int x = ref p; ...; x = ref q)` | 7.3 | Supported |
 | `foreach (ref int x in span)` and `foreach (ref readonly int x in span)` | 7.3 | Supported |
 | `foreach (ref ...)` with a barrier in the body | 7.3 | Not supported yet: [GSH0039](../03_bcl_api/diagnostics/GSH0039.md) (#921) |
 | Throw expression (`?? throw`, `c ? a : throw`, `=> throw`) | 7.0 | Supported (an executed throw ends the launch with the exception) |

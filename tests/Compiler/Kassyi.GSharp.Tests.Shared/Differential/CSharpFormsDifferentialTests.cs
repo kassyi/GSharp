@@ -29,7 +29,24 @@ public class CSharpFormsDifferentialTests
         CSharpFormsDifferentialKernels.LaunchFixedStringKernel,
         CSharpFormsDifferentialKernels.FixedStringColumns);
 
+    internal static readonly DifferentialCase s_refLocalFor = Case(
+        CSharpFormsDifferentialKernels.LaunchRefLocalForKernel,
+        CSharpFormsDifferentialKernels.RefLocalForColumns);
+
+    internal static readonly DifferentialCase s_scopedRefFor = Case(
+        CSharpFormsDifferentialKernels.LaunchScopedRefForKernel,
+        CSharpFormsDifferentialKernels.ScopedRefForColumns);
+
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void Fixed_OverAString_ReadsTheUtf16CodeUnitsOnEveryPath() => DifferentialRunner.Run(s_fixedString);
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ForStatement_RefLocalRebound_UpdatesEachReferentOnEveryPath() =>
+        DifferentialRunner.Run(s_refLocalFor);
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ForStatement_ScopedRefLocal_UpdatesTheReferentOnEveryPath() => DifferentialRunner.Run(s_scopedRefFor);
 }
