@@ -104,16 +104,7 @@ internal sealed class InverseSqrtLadderSchedule
         ArgumentOutOfRangeException.ThrowIfLessThan(operandWords, 1);
         ArgumentOutOfRangeException.ThrowIfNegative(marginWords);
 
-        var lastWordsWide = Math.Max(3L, operandWords / 2 + (long)marginWords + 1);
-        if (lastWordsWide > CooperativeMegaKernelLauncher.MaxProductWords)
-        {
-            throw new ArgumentException(
-                $"The ladder of {operandWords} operand words and {marginWords} margin words has a last level of "
-                + $"{lastWordsWide} words, more than the {CooperativeMegaKernelLauncher.MaxProductWords} words of "
-                + "the widest product.");
-        }
-
-        var lastWords = (int)lastWordsWide;
+        var lastWords = LastLevelWords(operandWords, marginWords);
 
         // The words of each level, last level first; at most 33 for any int
         Span<int> words = stackalloc int[40];
@@ -131,25 +122,45 @@ internal sealed class InverseSqrtLadderSchedule
         var levels = new InverseSqrtLadderLevel[count];
         for (var i = 0; i < count; i++)
         {
-            var p = words[count - 1 - i];
             var q = i == 0 ? 2 : levels[i - 1].P;
-            var a = Math.Min(p + 1, operandWords);
-            var length = ProductLength(p, operandWords);
-            levels[i] = new InverseSqrtLadderLevel(
-                P: p,
-                Q: q,
-                Dw: Math.Max(2, p - p / 2),
-                AWords: a,
-                AFirstWord: operandWords - a,
-                SFirstWord: 2 * q - p - 1,
-                Length: length,
-                TwiddleShift: int.Log2(lastLength / length),
-                OneBit: 32 * (p + a) + 28,
-                DShiftBits: 32 * a + 28,
-                DyShiftBits: 32 * q + 1);
+            levels[i] = CreateLevel(words[count - 1 - i], q, operandWords, lastLength);
         }
 
         return new InverseSqrtLadderSchedule(levels, 32 * lastWords - 16 * operandWords - 32 * marginWords - 2);
+    }
+
+    // p_F = max(3, floor(h / 2) + m + 1), which must stay within the words of a mega-kernel product
+    private static int LastLevelWords(int operandWords, int marginWords)
+    {
+        var lastWords = Math.Max(3L, operandWords / 2 + (long)marginWords + 1);
+        if (lastWords > CooperativeMegaKernelLauncher.MaxProductWords)
+        {
+            throw new ArgumentException(
+                $"The ladder of {operandWords} operand words and {marginWords} margin words has a last level of "
+                + $"{lastWords} words, more than the {CooperativeMegaKernelLauncher.MaxProductWords} words of "
+                + "the widest product.");
+        }
+
+        return (int)lastWords;
+    }
+
+    // The row of the level of p words that takes Y_q of q words, in a ladder whose last level transforms lastLength
+    private static InverseSqrtLadderLevel CreateLevel(int p, int q, int operandWords, int lastLength)
+    {
+        var a = Math.Min(p + 1, operandWords);
+        var length = ProductLength(p, operandWords);
+        return new InverseSqrtLadderLevel(
+            P: p,
+            Q: q,
+            Dw: Math.Max(2, p - p / 2),
+            AWords: a,
+            AFirstWord: operandWords - a,
+            SFirstWord: 2 * q - p - 1,
+            Length: length,
+            TwiddleShift: int.Log2(lastLength / length),
+            OneBit: 32 * (p + a) + 28,
+            DShiftBits: 32 * a + 28,
+            DyShiftBits: 32 * q + 1);
     }
 
     // The transform length for the product A_k * S of a level of p words: p + 1 + min(p + 1, h) words

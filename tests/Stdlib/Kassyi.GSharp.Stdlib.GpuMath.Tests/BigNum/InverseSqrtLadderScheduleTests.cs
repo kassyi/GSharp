@@ -131,8 +131,8 @@ public class InverseSqrtLadderScheduleTests
     // S is the p + 1 words of Y_q^2 from SFirstWord up, A_k is the top a words of X, the constant is 2^(64p + 60) with
     // the zero words that A_k lacks (padWords) taken off, and D and dY are cut at the bits that scale each to its
     // words.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `SFirstWord: 2 * q - p - 1` -> `SFirstWord: p % 2 == 0 ? 0 : 2 * q - p - 1`
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `DShiftBits: 32 * a + 28` -> `DShiftBits: 32 * a + 29`
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:CreateLevel `SFirstWord: 2 * q - p - 1` -> `SFirstWord: p % 2 == 0 ? 0 : 2 * q - p - 1`
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:CreateLevel `DShiftBits: 32 * a + 28` -> `DShiftBits: 32 * a + 29`
     // input: any shape; p = 4 has q = 3 and an even p
     [Theory]
     [Scenario(TestScenario.HappyPath)]

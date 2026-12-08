@@ -30,7 +30,7 @@ public class InverseSqrtLadderReferenceTests
 
     // Every level of the golden cases, from the table row alone: the words, Y, D and the result x agree with the
     // reference model of the derivation. The cases hold the best and the worst first Y.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `DShiftBits: 32 * a + 28` -> `DShiftBits: 32 * a + 29`
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:CreateLevel `DShiftBits: 32 * a + 28` -> `DShiftBits: 32 * a + 29`
     // input: every case
     [Theory]
     [Scenario(TestScenario.HappyPath)]
@@ -62,7 +62,7 @@ public class InverseSqrtLadderReferenceTests
     // the error of the level, the guard bits and 0 <= floor(2^B / sqrt(X)) - x <= 1.
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `p = p / 2 + 1` -> `p = (p + 1) / 2`
     // input: any shape with an even level above 2 words; D no longer fits its words
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `SFirstWord: 2 * q - p - 1` -> `SFirstWord: p % 2 == 0 ? 0 : 2 * q - p - 1`
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:CreateLevel `SFirstWord: 2 * q - p - 1` -> `SFirstWord: p % 2 == 0 ? 0 : 2 * q - p - 1`
     // input: any shape with an even level above 2 words
     [Theory]
     [Scenario(TestScenario.Boundary)]
@@ -113,7 +113,7 @@ public class InverseSqrtLadderReferenceTests
 
     // The ladder stays correct for operands far wider than the model's: 100 and 1000 words, with the exact first Y,
     // the end of the contract and a random value.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `AFirstWord: operandWords - a` -> `AFirstWord: operandWords - a + 1`
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:CreateLevel `AFirstWord: operandWords - a` -> `AFirstWord: operandWords - a + 1`
     // input: h = 100 and h = 1000 (A_k is the top p + 1 words, then X itself)
     [Theory]
     [Scenario(TestScenario.Boundary)]
