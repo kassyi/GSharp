@@ -243,7 +243,7 @@ private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tes
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__NestedAfterReturn(int[] s, int tid)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref s[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__NestedAfterReturn) += 1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("LocalFunctionAcrossStatesKernels.cs(153,9)");
 if (tid >= 0)
 {
 int r = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__NestedAfterReturn + 1) + Two();
@@ -264,7 +264,7 @@ private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__TopLevelAfterReturn(int[] s, int tid)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref s[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__TopLevelAfterReturn) += 1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("LocalFunctionAcrossStatesKernels.cs(177,9)");
 return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__TopLevelAfterReturn + 1) + Two();
 static int Two() => 2;
 }

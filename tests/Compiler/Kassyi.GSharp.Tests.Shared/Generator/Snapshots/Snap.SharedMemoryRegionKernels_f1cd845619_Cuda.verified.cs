@@ -163,9 +163,9 @@ if (tid < count)
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref shared[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRegionKernels__RotateThroughDynamicSharedMemory) = value;
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SharedMemoryRegionKernels.cs(52,9)");
 int rotated = tid < count ? global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in shared[global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_rem_i32((tid + 1), count)], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRegionKernels__RotateThroughDynamicSharedMemory + 1) : 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SharedMemoryRegionKernels.cs(54,9)");
 return rotated;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRegionKernels__RotateThroughDynamicSharedMemory = new global::Kassyi.GSharp.Core.ManagedRaceSite[]

@@ -1011,7 +1011,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 public static float __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingValueParameterKernels__MutateFieldThenSync(global::Kassyi.GSharp.Tests.Shared.Syntax.SuspendVector2 v)
 {
 v.X = v.X + 1.0f;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SuspendingValueParameterKernels.cs(57,9)");
 return v.X;
 }
 
@@ -1019,7 +1019,7 @@ return v.X;
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingValueParameterKernels__MutateScalarThenSync(int value)
 {
 value = value + 1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SuspendingValueParameterKernels.cs(66,9)");
 return value;
 }
 
@@ -1027,7 +1027,7 @@ return value;
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingValueParameterKernels__MutateNestedFieldThenSync(global::Kassyi.GSharp.Tests.Shared.Syntax.SuspendNested v)
 {
 v.A.B = v.A.B + 10;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SuspendingValueParameterKernels.cs(74,9)");
 return v.A.B + v.C;
 }
 
@@ -1035,7 +1035,7 @@ return v.A.B + v.C;
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingValueParameterKernels__MutateInlineArrayElementThenSync(global::Kassyi.GSharp.Tests.Shared.Syntax.SuspendWithBuffer v, int index)
 {
 v.Buffer[index] += 100;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SuspendingValueParameterKernels.cs(82,9)");
 return v.Buffer[index] + v.Tag;
 }
 
@@ -1043,7 +1043,7 @@ return v.Buffer[index] + v.Tag;
 public static float __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingValueParameterKernels__RefExtensionThenSync(global::Kassyi.GSharp.Tests.Shared.Syntax.SuspendVector2 v)
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.SuspendVector2Extensions.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__SuspendVector2Extensions__AddToX(ref v, 1.0f);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SuspendingValueParameterKernels.cs(91,9)");
 return v.X;
 }
 
@@ -1051,7 +1051,7 @@ return v.X;
 public static float __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingValueParameterKernels__IncrementFieldThenSync(global::Kassyi.GSharp.Tests.Shared.Syntax.SuspendVector2 v)
 {
 ++v.Y;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SuspendingValueParameterKernels.cs(99,9)");
 return v.Y;
 }
 
@@ -1059,7 +1059,7 @@ return v.Y;
 public static float __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingValueParameterKernels__PassFieldByRefThenSync(global::Kassyi.GSharp.Tests.Shared.Syntax.SuspendVector2 v)
 {
 global::Kassyi.GSharp.Tests.Shared.Syntax.SuspendingValueParameterKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingValueParameterKernels__AddOne(ref v.X);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SuspendingValueParameterKernels.cs(113,9)");
 return v.X;
 }
 
@@ -1067,7 +1067,7 @@ return v.X;
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingValueParameterKernels__MutateArrayElementThenSync(int[] values, int index)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(values, index, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in values[index], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingValueParameterKernels__MutateArrayElementThenSync + 1) + 1000, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingValueParameterKernels__MutateArrayElementThenSync);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SuspendingValueParameterKernels.cs(121,9)");
 return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in values[index], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingValueParameterKernels__MutateArrayElementThenSync + 2);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingValueParameterKernels__MutateArrayElementThenSync = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
@@ -1082,7 +1082,7 @@ private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests
 public static float __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingValueParameterKernels__TupleSwapFieldsThenSync(global::Kassyi.GSharp.Tests.Shared.Syntax.SuspendVector2 v)
 {
 (v.X, v.Y) = (v.Y, v.X);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SuspendingValueParameterKernels.cs(129,9)");
 return v.X * 100.0f + v.Y;
 }
 
@@ -1090,7 +1090,7 @@ return v.X * 100.0f + v.Y;
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingValueParameterKernels__TupleSwapScalarsThenSync(int a, int b)
 {
 (a, b) = (b, a);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SuspendingValueParameterKernels.cs(137,9)");
 return a * 1000 + b;
 }
 
