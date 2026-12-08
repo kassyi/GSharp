@@ -107,4 +107,68 @@ public static class Kernels
     {
         first[0] = second[0];
     }
+
+    // The caller may pass ref holder.Items for data; a write to another field of the struct leaves Items as it was
+    [GpuKernel]
+    public static void OtherFieldWritten(ref CountedItems holder, ref int[] data, int[] output)
+    {
+        holder.Count++;
+        output[0] = data[0];
+    }
+
+    // The same, for a field of a struct beside the one that holds the array
+    [GpuKernel]
+    public static void SiblingStructFieldWritten(ref TwoCounted holder, ref int[] data, int[] output)
+    {
+        holder.Second.Count = 2;
+        output[0] = data[0];
+    }
+
+    // A write to the field the caller may pass for data, or to a struct on its path, or to the struct, is what data reads
+    [GpuKernel]
+    public static void PathFieldWritten(ref CountedItems holder, ref int[] data, int[] source, int[] output)
+    {
+        holder.Items = source;
+        output[0] = data[0];
+    }
+
+    [GpuKernel]
+    public static void HolderOnPathWritten(ref TwoCounted holder, ref int[] data, CountedItems source, int[] output)
+    {
+        holder.Second = source;
+        output[0] = data[0];
+    }
+
+    [GpuKernel]
+    public static void WholeStructWritten(ref CountedItems holder, ref int[] data, CountedItems source, int[] output)
+    {
+        holder = source;
+        output[0] = data[0];
+    }
+
+    // A method of the struct may assign Items; the syntax cannot tell
+    [GpuKernel]
+    public static void MethodOfHolderCalled(ref CountedItems holder, ref int[] data, int[] output)
+    {
+        holder.Clear();
+        output[0] = data[0];
+    }
+}
+
+public partial struct CountedItems
+{
+    public int Count;
+    public int[] Items;
+
+    [GpuDeviceFunction]
+    public void Clear()
+    {
+        Count = 0;
+    }
+}
+
+public struct TwoCounted
+{
+    public CountedItems First;
+    public CountedItems Second;
 }
