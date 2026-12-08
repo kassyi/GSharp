@@ -67,7 +67,8 @@ public static void VectorAdd([In] float[] a, [In] float[] b, [Out] float[] c, in
   `Unmarshal_<S>(ref host, ref native, ILaunchArrayRegions? launchArrays, IntPtr hStream = default)`, which the
   launchers call with the launch's arrays. A hand-written call of a generated `Unmarshal_` (after `Launch{Kernel}Ptr`)
   uses the first form, since only the launcher has those arrays; the second form with `null` does the same, except that
-  a field whose array length changed throws `InvalidOperationException`, having nothing to find the array among. Such
+  a field whose array length changed, or a `null` field that the kernel gave an array, throws
+  `InvalidOperationException`, having nothing to find the array among. Such
   a call resolves nothing: the field keeps the array it held, or becomes
   `null` when the kernel assigned `null`, and on CUDA (and for converted elements on the CPU) receives the elements at
   the field's address after the launch. It is right only when the kernel did not assign the field; use
