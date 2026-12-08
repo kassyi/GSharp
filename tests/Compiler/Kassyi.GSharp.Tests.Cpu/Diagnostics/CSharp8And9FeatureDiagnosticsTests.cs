@@ -181,22 +181,21 @@ public class CSharp8And9FeatureDiagnosticsTests
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'InterpolatedStringExpression'"));
     }
 
-    // sizeof as an expression in device code: GSH0003 for nint and for a struct; in an expression that C# folds to a constant the
-    // built-in types are not reported, and a lone sizeof(int) is
+    // sizeof as an expression in device code: GSH0003 for nint and for a struct; sizeof of a built-in type is a C# constant, alone
+    // or inside a larger expression, and is not reported
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task SizeofExpression_NativeIntegerStructAndBuiltInType_ReportsGsh0003(string dialect)
+    public async Task SizeofExpression_NativeIntegerAndStruct_ReportsGsh0003AndBuiltInTypeIsAConstant(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
             [(Analyzer, 299, 49, 299, 61), (Analyzer, 299, 64, 299, 84)],
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'SizeOfExpression'").Where(static r => r.StartLine == 299).ToList());
-        Assert.Equal(
-            [(Analyzer, 406, 57, 406, 68)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'SizeOfExpression'").Where(static r => r.StartLine == 406).ToList());
+        Assert.Empty(
+            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'SizeOfExpression'").Where(static r => r.StartLine == 406));
     }
 
     // A function pointer (delegate*<int, int>), C# 9: the type and the call through it are GSH0003
