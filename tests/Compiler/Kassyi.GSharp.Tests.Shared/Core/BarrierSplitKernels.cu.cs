@@ -128,4 +128,16 @@ public static partial class BarrierSplitKernels
         Gpu.SyncGrid();
         a[gid] = 1;
     }
+
+    // Two-dimensional grid and blocks: only the thread (1,0,0) of the block (0,1,0) waits at the block barrier. The
+    // report must name the coordinates of that block and thread, not the transposed ones
+    [GpuKernel(Cooperative = true)]
+    public static void SplitInOneTwoDimensionalBlockKernel(int[] a)
+    {
+        int block = BlockIndex.Y * GridDimension.X + BlockIndex.X;
+        int gid = block * (BlockDimension.X * BlockDimension.Y) + ThreadIndex.Y * BlockDimension.X + ThreadIndex.X;
+        if (BlockIndex.Y == 1 && ThreadIndex.X == 1 && ThreadIndex.Y == 0) Gpu.SyncThreads();
+        Gpu.SyncGrid();
+        a[gid] = 1;
+    }
 }
