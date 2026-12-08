@@ -110,7 +110,7 @@ public class LanguageFeaturesPendingBugsTests
         Assert.Contains("__device__ inline int __gsharp_mb_StepState()", code, StringComparison.Ordinal);
     }
 
-    [Fact(Skip = "Pending #1145: Nested struct inside generic outer class leaves outer type parameter unsubstituted")]
+    [Fact]
     public void NestedStructInsideGenericOuterType_OuterTypeParameters_SubstitutesOuterTypeParameters()
     {
         string source = RoslynTestUtility.ReadTestCase("Transpiler/LanguageFeaturesPending/NestedStructInsideGenericOuterCase.cs");
