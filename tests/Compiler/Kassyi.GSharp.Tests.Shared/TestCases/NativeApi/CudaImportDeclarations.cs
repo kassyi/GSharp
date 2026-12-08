@@ -71,6 +71,9 @@ namespace Declarations.Containers
             {
                 [CudaImport("m.fatbin")]
                 public static partial void Run(float[] x);
+
+                // Takes the name Middle<T> inside Leaf, so a launcher cannot name Leaf from Middle<T> either
+                public static class Middle<U> { }
             }
         }
     }

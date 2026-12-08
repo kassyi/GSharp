@@ -170,8 +170,11 @@ internal static class KernelHostNames
     public static string GetModuleExpression(string classQualifiedName, string fieldName) =>
         GetLeafExpression(classQualifiedName, ModulesClassName, fieldName);
 
+    // An empty class name leaves the root bare (a [CudaImport] class that no name reaches, CudaImportGenerator)
     private static string GetLeafExpression(string classQualifiedName, string leaf, string fieldName) =>
-        $"{classQualifiedName}.{GeneratedRootClassName}.{leaf}.{fieldName}";
+        classQualifiedName.Length == 0
+            ? $"{GeneratedRootClassName}.{leaf}.{fieldName}"
+            : $"{classQualifiedName}.{GeneratedRootClassName}.{leaf}.{fieldName}";
 
     /// <summary>
     /// The constant that holds the generated source of a kernel with <c>GSharpEmitSource</c>, <c>{key}_Source</c>.
