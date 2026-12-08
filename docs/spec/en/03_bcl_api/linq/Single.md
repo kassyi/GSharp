@@ -142,6 +142,26 @@ The single element of the input sequence that satisfies the condition, or defaul
 `InvalidOperationException`<br>
 More than one element satisfies the condition in `predicate`.
 
+## Examples
+
+> [!NOTE]
+> Requires assemblies: Kassyi.ZeroAlloc.Linq
+
+```csharp
+using System;
+using Kassyi.ZeroAlloc.Linq;
+
+// Execution Context: Host (CPU) (Console output and state overloads are host-only)
+int[] onlyOne = [42];
+int[] values = [10, 20, 30];
+
+int singleItem = onlyOne.AsStackEnumerable().Single();
+int matchingItem = values.AsStackEnumerable().Single(x => x == 20);
+int missingOrZero = values.AsStackEnumerable().SingleOrDefault(x => x == 99);
+
+Console.WriteLine($"Single: {singleItem}, Match: {matchingItem}, Missing: {missingOrZero}");
+```
+
 ## Remarks
 
 This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the G# Transpiler.
