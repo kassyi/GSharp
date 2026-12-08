@@ -46,11 +46,20 @@ public class CSharpFormsDiagnosticsTests
         Assert.Equal(
             [(Analyzer, 26, 13, 26, 21), (Analyzer, 50, 13, 50, 21), (Analyzer, 72, 26, 72, 34),
                 (Analyzer, 84, 13, 84, 27), (Analyzer, 95, 13, 95, 38), (Analyzer, 106, 13, 106, 19),
-                (Analyzer, 118, 13, 118, 21)],
+                (Analyzer, 118, 13, 118, 21),
+                // the value of q++ and q += 1, a chained assignment, a member of the element (a store, ++, a mutating
+                // call, a ref this extension), a prefix step, a ref and an out argument, a deconstruction nested three deep and a
+                // pointer of another type
+                (Analyzer, 292, 13, 292, 23), (Analyzer, 304, 13, 304, 28), (Analyzer, 317, 13, 317, 21),
+                (Analyzer, 351, 13, 351, 38), (Analyzer, 362, 13, 362, 36), (Analyzer, 373, 13, 373, 36),
+                (Analyzer, 384, 13, 384, 47), (Analyzer, 395, 13, 395, 24), (Analyzer, 417, 13, 417, 19),
+                (Analyzer, 428, 20, 428, 28), (Analyzer, 439, 20, 439, 28), (Analyzer, 451, 13, 451, 62),
+                (Analyzer, 463, 13, 463, 19), (Analyzer, 504, 13, 504, 21)],
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, WriteMessage));
     }
 
-    // A pointer given to a callee that stores through it (FillFirst)
+    // A pointer given to a callee that stores through it (FillFirst, a callee that walks the pointer, a generic callee),
+    // the value of an assignment given to one, and the pointer made into a Span or an integer
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -60,7 +69,9 @@ public class CSharpFormsDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 61, 23, 61, 24)],
+            [(Analyzer, 61, 23, 61, 24),
+                (Analyzer, 329, 23, 329, 28), (Analyzer, 340, 25, 340, 26), (Analyzer, 406, 25, 406, 26),
+                (Analyzer, 474, 39, 474, 40), (Analyzer, 485, 34, 485, 35), (Analyzer, 514, 25, 514, 26)],
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, UseMessage));
     }
 
@@ -77,18 +88,35 @@ public class CSharpFormsDiagnosticsTests
         Assert.DoesNotContain(diagnostics, static d => d.StartLine is >= 123 and <= 139);
     }
 
-    // A ref local of a for statement that a barrier is inside: GSH0003 from the generator on the CPU dialect (the CPU state
-    // machine cannot keep it), none on CUDA; a ref local of a for statement over an element of a local array is
-    // supported
+    // The reads that are the opposite of the stores above: a moved or reassigned pointer, a conditional, a ref readonly
+    // element, an in argument, a member of the element, a readonly method and a generic callee that only read (lines
+    // 519 to the end are the read-only kernels)
     [Theory]
-    [InlineData("Cpu", 1)]
-    [InlineData("Cuda", 0)]
-    [Scenario(TestScenario.Boundary)]
-    public async Task ForStatement_RefLocalAcrossABarrier_IsReportedOnlyWhereTheStateMachineCannotKeepIt(
-        string dialect, int expected)
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.HappyPath)]
+    public async Task Fixed_StringPointerMovedAndReadInMoreForms_ReportsNothing(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
-        Assert.Equal(expected, diagnostics.Count(static d => d.StartLine is >= 160 and <= 201));
+        Assert.DoesNotContain(diagnostics, static d => d.StartLine >= 519);
+    }
+
+    // A ref local of a for statement that a barrier is inside: one GSH0003 from the generator on the CPU dialect, at the
+    // ref local (the CPU state machine cannot keep it), none on CUDA; the ref local of a for statement over an element
+    // of a local array (lines 177 to 198) is supported on both
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.Boundary)]
+    public async Task ForStatement_RefLocalAcrossABarrier_IsReportedOnlyWhereTheStateMachineCannotKeepIt(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
+
+        IReadOnlyList<(DiagnosticOrigin Origin, int StartLine, int StartColumn, int EndLine, int EndColumn)> expected =
+            dialect == "Cpu" ? [(DiagnosticOrigin.Generator, 167, 22, 167, 23)] : [];
+        var inKernels = diagnostics.Where(static d => d.StartLine is >= 160 and <= 198).ToImmutableArray();
+        Assert.Equal(expected, inKernels.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id));
+        Assert.DoesNotContain(inKernels, static d => d.StartLine >= 519);
     }
 }
