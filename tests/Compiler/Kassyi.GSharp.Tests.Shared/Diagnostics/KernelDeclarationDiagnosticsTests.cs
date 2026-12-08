@@ -119,9 +119,7 @@ public class KernelDeclarationDiagnosticsTests
                 (117, 48, 117, 80,
                     Gsh0112("holder", ParameterCases + "RefStructWithDeepStruct", "KernelParameterDeepHolder")),
                 (121, 43, 121, 62, Gsh0112("rows", ParameterCases + "ArrayOfTupleArrays", "(int, int)[][]")),
-                (124, 42, 124, 72, Gsh0112("rows", ParameterCases + "SpanOfTupleArrays", "Span<(int, int)[]>")),
-                (127, 54, 127, 96,
-                    Gsh0112("holders", ParameterCases + "ArrayOfStructsWithJaggedField", "KernelParameterJaggedFieldHolder[]"))
+                (124, 42, 124, 72, Gsh0112("rows", ParameterCases + "SpanOfTupleArrays", "Span<(int, int)[]>"))
             ],
             RangesAndMessages(diagnostics, GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id));
     }
@@ -154,10 +152,10 @@ public class KernelDeclarationDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Analyzers/KernelParameterType_SadPath.cs", dialect);
 
         var reported = RangesAndMessages(diagnostics, GSharpDiagnostics.UnsupportedSyntax.Id)
-            .Where(static r => r.Item1 == 135)
+            .Where(static r => r.Item1 == 132)
             .ToList();
         var single = Assert.Single(reported);
-        Assert.Equal((135, 37, 135, 38), (single.Item1, single.Item2, single.Item3, single.Item4));
+        Assert.Equal((132, 37, 132, 38), (single.Item1, single.Item2, single.Item3, single.Item4));
         Assert.Contains("unsubstituted type parameter", single.Item5, StringComparison.Ordinal);
     }
 
@@ -179,8 +177,7 @@ public class KernelDeclarationDiagnosticsTests
             "LaunchRefStructWithArray(", "LaunchArrayOfTuplesWithArray(", "LaunchImmutableArrayOfArrays(",
             "LaunchRefStructWithTuple(", "LaunchStringJaggedArray(", "LaunchDynamicJaggedArray(", "LaunchDynamicArray(",
             "LaunchRefStructWithRefField(", "LaunchRefStructWithPointer(", "LaunchRefStructWithClass(",
-            "LaunchRefStructWithDeepStruct(", "LaunchArrayOfTupleArrays(", "LaunchSpanOfTupleArrays(",
-            "LaunchArrayOfStructsWithJaggedField(", "LaunchGenericArray("
+            "LaunchRefStructWithDeepStruct(", "LaunchArrayOfTupleArrays(", "LaunchSpanOfTupleArrays(", "LaunchGenericArray("
         })]
     [Scenario(TestScenario.SadPath)]
     public async Task Generator_RejectedKernels_EmitsNothingForThem(

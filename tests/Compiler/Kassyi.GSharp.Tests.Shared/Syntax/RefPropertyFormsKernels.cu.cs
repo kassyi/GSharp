@@ -6,7 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace Kassyi.GSharp.Tests.Shared.Syntax;
 
 /// <summary>A struct with ref-returning properties of several element types, some with a side effect.</summary>
-public struct RefPropertyMixedHolder
+public partial struct RefPropertyMixedHolder
 {
     public int[] Data;
     public float[] Floats;

@@ -52,6 +52,18 @@ public class VectorIndexerDiagnosticsTests
             stated);
     }
 
+    // A call that C# removes does not run, so its arguments are not checked
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.Boundary)]
+    public async Task VectorIndexer_InARemovedCall_ReportsNothing(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Diagnostics/VectorIndexerRemovedCall.cs", dialect);
+
+        Assert.Empty(diagnostics.Where(static d => d.Id == GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id));
+    }
+
     // The call C# removes is gone from the analyzer result, from the failures the generator states, and from the
     // generated sources: no subscript of the vector reaches the build
     [Theory]

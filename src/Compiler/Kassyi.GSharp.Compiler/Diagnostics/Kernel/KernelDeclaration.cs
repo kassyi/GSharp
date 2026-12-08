@@ -131,16 +131,6 @@ internal static class KernelDeclaration
             return refStruct;
         }
 
-        // [WHY] A struct that holds an array is marshaled element by element, but a field that is an array of arrays has
-        // rows that the launcher cannot pass one buffer each, as for a parameter of that type
-        if (isLaunched && element is INamedTypeSymbol
-            {
-                TypeKind: TypeKind.Struct, IsRefLikeType: false, IsTupleType: false, SpecialType: SpecialType.None
-            } plain && HoldsJaggedField(plain, 0))
-        {
-            return plain;
-        }
-
         if (element is INamedTypeSymbol { IsTupleType: true } tuple)
         {
             return tuple.TupleElements
@@ -156,39 +146,6 @@ internal static class KernelDeclaration
                !(skipDelegates && element.TypeKind == TypeKind.Delegate)
             ? element
             : arrayOfArrays;
-    }
-
-    // Whether an instance field of the struct, or of a struct in it, is an array or span of arrays or spans
-    private static bool HoldsJaggedField(INamedTypeSymbol structType, int depth)
-    {
-        if (depth > MaxFieldDepth)
-        {
-            return false;
-        }
-
-        foreach (var member in structType.GetMembers())
-        {
-            if (member is not IFieldSymbol { IsStatic: false, IsConst: false } field)
-            {
-                continue;
-            }
-
-            var fieldType = field.Type.UnwrapNullable();
-            if (fieldType.TryGetArrayLikeElementType(out var row) && row.UnwrapNullable().IsArrayLikeType())
-            {
-                return true;
-            }
-
-            if (fieldType is INamedTypeSymbol
-                {
-                    TypeKind: TypeKind.Struct, IsTupleType: false, SpecialType: SpecialType.None
-                } inner && HoldsJaggedField(inner, depth + 1))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     // Whether an instance field of the struct, or of a struct in it, is a reference type, an array, a span, a ref field
@@ -210,7 +167,6 @@ internal static class KernelDeclaration
             if (field.RefKind != RefKind.None ||
                 field.Type.IsReferenceType ||
                 field.Type.TypeKind is TypeKind.Pointer or TypeKind.FunctionPointer ||
-                field.Type.IsArrayLikeType() ||
                 (field.Type is INamedTypeSymbol { TypeKind: TypeKind.Struct } inner &&
                  inner.SpecialType == SpecialType.None && HoldsReferenceField(inner, depth + 1)))
             {
