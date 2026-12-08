@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Kassyi.GSharp.Core;
 
 /// <summary>Finds the place of a site of the race detector by its number.</summary>
@@ -37,9 +39,6 @@ internal delegate bool RaceSiteResolver(int site, out ManagedRaceSite place);
 /// </remarks>
 internal sealed class ManagedRaceDetector
 {
-    /// <summary>The name of a region of shared memory that nobody named.</summary>
-    internal const string SharedMemoryName = "shared memory";
-
     /// <summary>The largest number of threads of a block.</summary>
     internal const int MaxThreads = 1024;
 
@@ -64,6 +63,7 @@ internal sealed class ManagedRaceDetector
     private long _epoch = 1;
     private int _extUsed;
     private int _orderDependent;
+    private int _unnamedRegions;
 
     /// <summary>The finder of the sites that a report names the accesses by.</summary>
     internal RaceSiteResolver SiteResolver { get; set; } = ManagedGpuContext.TryGetRaceSite;
@@ -156,6 +156,7 @@ internal sealed class ManagedRaceDetector
             }
 
             _parts.Clear();
+            _unnamedRegions = 0;
             foreach (var range in ranges)
             {
                 _parts.Add(new RaceRangePart(range.Start, range.Start + range.Length, range.ElementSize, range.Name,
@@ -206,18 +207,24 @@ internal sealed class ManagedRaceDetector
     }
 
     /// <summary>
-    /// Registers a range that the launch makes later: a region of shared memory or a block of the device heap. Whatever
-    /// the detector remembered at these addresses is forgotten (the pages of the new range are taken empty).
+    /// Registers a range that the launch makes later: a region of shared memory or a block of the device heap. Where it
+    /// overlaps a range that is registered, the two are one range and keep what the detector remembered of their elements;
+    /// a block that was freed must be dropped with <see cref="UnregisterRange"/> first, or its records are the new block's.
     /// </summary>
     /// <param name="start">The address of the first byte.</param>
     /// <param name="length">The size in bytes.</param>
     /// <param name="granule">The unit a race is told apart in, in bytes.</param>
-    /// <param name="name">The name of the range for a report.</param>
+    /// <param name="name">The name of the range for a report; a region of shared memory without one is numbered in the order of the block's registrations (<c>#1</c>, <c>#2</c>).</param>
     /// <param name="kind">What the range is.</param>
     internal void RegisterRange(nint start, nint length, int granule, string name, RaceRangeKind kind)
     {
         lock (_rangeLock)
         {
+            if (kind == RaceRangeKind.SharedMemory && name.Length == 0)
+            {
+                name = "#" + Interlocked.Increment(ref _unnamedRegions).ToString(CultureInfo.InvariantCulture);
+            }
+
             _parts.Add(new RaceRangePart(start, start + length, granule, name, kind));
             Rebuild(RaceMove.None);
         }
@@ -262,7 +269,12 @@ internal sealed class ManagedRaceDetector
     }
 
     /// <summary>Starts the epoch of a block: nothing remembered orders anything of it.</summary>
-    internal void BeginBlock() => AdvanceEpoch();
+    internal void BeginBlock()
+    {
+        // The regions of shared memory that a block declares without a name are numbered from 1 in each block
+        Volatile.Write(ref _unnamedRegions, 0);
+        AdvanceEpoch();
+    }
 
     /// <summary>The block barrier released the threads that waited at it: a new epoch begins.</summary>
     internal void Barrier() => AdvanceEpoch();
@@ -856,12 +868,13 @@ internal sealed class ManagedRaceDetector
     }
 
     // Copies the records of the elements of one range to the elements of another that hold the same bytes (the bytes of the
-    // moved part at their new place). An element that has no counterpart (another unit, or an element that straddles the
-    // edge of the other range) is dropped, which can only miss a race; where two records meet at one element, the one that
-    // is there stays
+    // moved part at their new place). An old element is split into the new elements it covers when the new unit divides
+    // the old one (a finer region was merged in); when it does not (a finer region was removed, so the unit grew), or when
+    // an element straddles the edge of the other range, the record is dropped, which can only miss a race. Where two
+    // records meet at one element, the one that is there stays
     private void CarryRecords(RaceRange from, RaceRange to, in RaceMove move)
     {
-        if (from.Granule != to.Granule)
+        if (from.Granule % to.Granule != 0)
         {
             return;
         }
@@ -886,9 +899,7 @@ internal sealed class ManagedRaceDetector
 
                 // The record goes with the bytes to their new place; the bytes that stay where they were keep it too
                 CopyRecord(to, move.Map(address), granule, source, i);
-                // (a record that names an extension stays with the moved bytes: two elements must not share one)
-                if (move.Contains(address) && move.Map(address) != address
-                    && source.Entries[i].ReadTid is not (RaceEntry.ReadMulti or RaceEntry.Extended))
+                if (move.Contains(address) && move.Map(address) != address)
                 {
                     CopyRecord(to, address, granule, source, i);
                 }
@@ -896,25 +907,49 @@ internal sealed class ManagedRaceDetector
         }
     }
 
+    // Puts the record of the old element (granule bytes) into the elements of the range that hold its bytes from target on
     private void CopyRecord(RaceRange to, nint target, int granule, RacePage source, int i)
     {
-        var offset = (long)(target - to.Start);
-        if (target < to.Start || target + granule > to.End || offset % granule != 0)
+        for (var part = 0; part < granule; part += to.Granule)
         {
-            return;
-        }
+            var place = target + part;
+            var offset = (long)(place - to.Start);
+            if (place < to.Start || place + to.Granule > to.End || offset % to.Granule != 0)
+            {
+                continue;
+            }
 
-        var element = (int)(offset / granule);
-        var page = GetPage(to, element / RacePage.Elements);
-        var index = element % RacePage.Elements;
-        if (page.Entries[index].Word != 0)
-        {
-            return;
-        }
+            var element = (int)(offset / to.Granule);
+            var page = GetPage(to, element / RacePage.Elements);
+            var index = element % RacePage.Elements;
+            if (page.Entries[index].Word != 0)
+            {
+                continue;
+            }
 
-        page.Entries[index] = source.Entries[i];
-        page.WriteSite[index] = source.WriteSite[i];
-        page.ReadSite[index] = source.ReadSite[i];
+            var entry = source.Entries[i];
+            entry.Word &= ~RaceEntry.LockBit;
+            if (entry.ReadTid is RaceEntry.ReadMulti or RaceEntry.Extended)
+            {
+                // The record names an extension: the copy gets an extension of its own, with the bodies that lie in its bytes
+                var original = ExtAt((int)entry.ReadClock);
+                if (!original.HasBodyIn(part, to.Granule))
+                {
+                    continue;
+                }
+
+                var extIndex = AcquireExt(out var copy);
+                copy.CopyFrom(original, part, to.Granule);
+                Normalize(ref entry, page, index, copy, extIndex, to.Granule);
+            }
+            else
+            {
+                page.WriteSite[index] = source.WriteSite[i];
+                page.ReadSite[index] = source.ReadSite[i];
+            }
+
+            page.Entries[index] = entry;
+        }
     }
 
     private sealed class WarpArrays

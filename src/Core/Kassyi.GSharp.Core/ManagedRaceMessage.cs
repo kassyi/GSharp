@@ -93,10 +93,8 @@ internal static class ManagedRaceMessage
         var offset = ((long)(location.Address - part.Start)).ToString(CultureInfo.InvariantCulture);
         return part.Kind switch
         {
-            // Two regions of shared memory have a byte 12 each: a named region says which
-            RaceRangeKind.SharedMemory when part.Name != ManagedRaceDetector.SharedMemoryName =>
-                $"byte {offset} of shared memory region {part.Name} ({size})",
-            RaceRangeKind.SharedMemory => $"byte {offset} of shared memory ({size})",
+            // Two regions of shared memory have a byte 12 each: the name (or the number) of the region says which
+            RaceRangeKind.SharedMemory => $"byte {offset} of shared memory region {part.Name} ({size})",
             RaceRangeKind.DeviceHeap => $"byte {offset} of a block of the device heap ({size})",
             _ => DescribeArgument(range, location)
         };

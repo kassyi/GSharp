@@ -445,7 +445,7 @@ public class ManagedRaceDetectorTests
         probe.ReplaceRange(smallStart, grownStart, 32 * sizeof(int));
 
         var exception = Race(() => probe.Read(33, grownStart, sizeof(int)));
-        Assert.Contains("byte 0 of shared memory (4 bytes)", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("byte 0 of shared memory region #1 (4 bytes)", exception.Message, StringComparison.Ordinal);
         NoRace(() => probe.Read(33, smallStart, sizeof(int)));
     }
 
@@ -711,7 +711,7 @@ public class ManagedRaceDetectorTests
         var shared = Race(() => probe.Write(33, start + 12, 4));
         var heap = Race(() => probe.Write(33, start + (32 * sizeof(int)) + 8, 4));
 
-        Assert.Contains("data race on byte 12 of shared memory (4 bytes)", shared.Message, StringComparison.Ordinal);
+        Assert.Contains("data race on byte 12 of shared memory region #1 (4 bytes)", shared.Message, StringComparison.Ordinal);
         Assert.Contains("data race on byte 8 of a block of the device heap (4 bytes)", heap.Message, StringComparison.Ordinal);
     }
 
@@ -814,12 +814,42 @@ public class ManagedRaceDetectorTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public async Task Detector_LockFreeReadsWhileOtherLanesRewriteTheRecord_ReportNoFalseRaceAndKeepTheRace()
+    public async Task Detector_ManyWarpsReadOneElementWithoutLocking_ReportNoFalseRaceAndKeepTheRace()
+    {
+        var rig = new RaceDetectorRig();
+        const int Rounds = 20000;
+
+        // Two warps read the element, so it stays the record of "reads of several warps": each later whole read of it
+        // takes the lock-free path and none of them changes the record
+        rig.Read(0, 7);
+        rig.Read(32, 7);
+
+        var tasks = new List<Task>();
+        for (var warp = 2; warp < 8; warp++)
+        {
+            var tid = warp * 32;
+            tasks.Add(Task.Run(() =>
+            {
+                for (var i = 0; i < Rounds; i++)
+                {
+                    rig.Read(tid, 7);
+                }
+            }));
+        }
+
+        await Task.WhenAll(tasks);
+
+        // Reads do not race with reads, and a write that nothing orders after all of them still does
+        Race(() => rig.Write(256, 7));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task Detector_LockedReadsWhileOtherLanesReadLockFree_ReportNoFalseRaceAndKeepTheRace()
     {
         var rig = new RaceDetectorRig();
         const int Rounds = 3000;
 
-        // Two warps read the element: later reads of it take no lock
         rig.Read(0, 7);
         rig.Read(32, 7);
 
@@ -847,7 +877,6 @@ public class ManagedRaceDetectorTests
 
         await Task.WhenAll(tasks);
 
-        // Reads do not race with reads, and a write that nothing orders after all of them still does
         Race(() => rig.Write(200, 7));
     }
 

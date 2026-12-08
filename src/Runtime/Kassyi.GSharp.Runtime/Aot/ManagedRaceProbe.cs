@@ -78,10 +78,9 @@ internal sealed class ManagedRaceProbe
     /// <param name="start">The address.</param>
     /// <param name="length">The size in bytes.</param>
     /// <param name="granule">The unit a race is told apart in.</param>
-    /// <param name="name">The name of the region for a report; empty for a region that has none.</param>
+    /// <param name="name">The name of the region for a report; a region without one is numbered in the order of the block's registrations.</param>
     public void RegisterSharedMemory(nint start, nint length, int granule, string name = "") =>
-        _detector.RegisterRange(start, length, granule, name.Length == 0 ? ManagedRaceDetector.SharedMemoryName : name,
-            RaceRangeKind.SharedMemory);
+        _detector.RegisterRange(start, length, granule, name, RaceRangeKind.SharedMemory);
 
     /// <summary>Registers a block of the device heap.</summary>
     /// <param name="start">The address.</param>

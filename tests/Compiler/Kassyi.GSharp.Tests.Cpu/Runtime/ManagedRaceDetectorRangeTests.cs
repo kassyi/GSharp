@@ -186,4 +186,169 @@ public class ManagedRaceDetectorRangeTests
 
         Race(() => probe.Read(33, start + (10 * Int), Int));
     }
+
+    // An int array of 1024 bytes (granule 4) and a region of 128 bytes of granule 2 that starts in its last four elements: the merged range has
+    // granule gcd(4, 2) = 2, so every element of the array becomes two
+    private static (ManagedRaceProbe Probe, nint Start) StartWithAnArrayThenAFinerRegion(Action<ManagedRaceProbe, nint> before)
+    {
+        var memory = GC.AllocateArray<int>(512, pinned: true);
+        var start = Pin(memory);
+        var probe = Start(new ManagedRaceRange(start, 256 * Int, Int, "a"));
+        before(probe, start);
+        probe.RegisterSharedMemory(start + (252 * Int), 128, 2, "bytes");
+        return (probe, start);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void RegisterRange_FinerGranuleMergedIn_SplitsTheRecordOfAnElementIntoItsHalves()
+    {
+        var (probe, start) = StartWithAnArrayThenAFinerRegion((p, s) => p.Write(0, s + (10 * Int), Int));
+
+        // Both halves of a[10] were written; the neighbours were not
+        Race(() => probe.Read(33, start + (10 * Int), Int));
+        Race(() => probe.Read(33, start + (10 * Int), 2));
+        Race(() => probe.Read(33, start + (10 * Int) + 2, 2));
+        NoRace(() => probe.Read(33, start + (9 * Int), Int));
+        NoRace(() => probe.Read(33, start + (11 * Int), Int));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void RegisterRange_FinerGranuleMergedIn_KeepsTheBytesOfAPartialWriteApart()
+    {
+        // One byte of a[10] was written: the half that holds it keeps the record, the other half does not
+        var (probe, start) = StartWithAnArrayThenAFinerRegion((p, s) => p.Write(0, s + (10 * Int) + 1, 1));
+
+        Race(() => probe.Read(33, start + (10 * Int), 2));
+        NoRace(() => probe.Read(33, start + (10 * Int) + 2, 2));
+        NoRace(() => probe.Read(33, start + (10 * Int), 1));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void RegisterRange_FinerGranuleMergedIn_SplitsTheReadersOfTwoWarps()
+    {
+        var (probe, start) = StartWithAnArrayThenAFinerRegion((p, s) =>
+        {
+            p.Read(0, s + (10 * Int), Int);
+            p.Read(32, s + (10 * Int), Int);
+        });
+
+        // Two warps read all four bytes: a write of the second half still races with them, one of the first half too
+        Race(() => probe.Write(64, start + (10 * Int) + 2, 2));
+        Race(() => probe.Write(64, start + (10 * Int), 2));
+        NoRace(() => probe.Write(64, start + (11 * Int), 2));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void RegisterRange_CoarserGranuleAfterARemoval_DropsTheRecordsWithoutAFalseReport()
+    {
+        var memory = GC.AllocateArray<int>(512, pinned: true);
+        var start = Pin(memory);
+        var probe = Start(new ManagedRaceRange(start, 256 * Int, Int, "a"));
+        probe.RegisterSharedMemory(start + (252 * Int), 128, 2, "bytes");
+        probe.Write(0, start + (10 * Int), Int);
+
+        // The finer region goes: the range has granule 4 again; the records of halves cannot be joined, so they are dropped
+        probe.UnregisterRange(start + (252 * Int));
+
+        NoRace(() => probe.Read(33, start + (10 * Int), Int));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ReplaceRange_RegionInsideAnArrayWithReadersOfTwoWarps_KeepsThemAtBothPlaces()
+    {
+        var memory = GC.AllocateArray<int>(256, pinned: true);
+        var moved = GC.AllocateArray<int>(64, pinned: true);
+        var start = Pin(memory);
+        var copy = Pin(moved);
+        var probe = Start(new ManagedRaceRange(start, 256 * Int, Int, "a"));
+        probe.RegisterSharedMemory(start + (100 * Int), 16 * Int, Int, "tile");
+        probe.Read(0, start + (101 * Int), Int);
+        probe.Read(32, start + (101 * Int), Int);
+
+        probe.ReplaceRange(start + (100 * Int), copy, 32 * Int);
+
+        // The record of two warps went with the region and stayed with the array: a write races at both places
+        Race(() => probe.Write(64, copy + Int, Int));
+        Race(() => probe.Write(64, start + (101 * Int), Int));
+        NoRace(() => probe.Write(64, copy, Int));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ReplaceRange_RegionInsideAnArrayWithAPartialWrite_KeepsTheBytesAtBothPlaces()
+    {
+        var memory = GC.AllocateArray<int>(256, pinned: true);
+        var moved = GC.AllocateArray<int>(64, pinned: true);
+        var start = Pin(memory);
+        var copy = Pin(moved);
+        var probe = Start(new ManagedRaceRange(start, 256 * Int, Int, "a"));
+        probe.RegisterSharedMemory(start + (100 * Int), 16 * Int, Int, "tile");
+        probe.Write(0, start + (101 * Int) + 1, 1);
+
+        probe.ReplaceRange(start + (100 * Int), copy, 32 * Int);
+
+        Race(() => probe.Read(33, copy + Int + 1, 1));
+        Race(() => probe.Read(33, start + (101 * Int) + 1, 1));
+        NoRace(() => probe.Read(33, copy + Int + 2, 1));
+        NoRace(() => probe.Read(33, start + (101 * Int) + 2, 1));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void RegisterRange_SameAddressAfterTheFirstRangeWasReleased_ReportsNoRaceOfTheOldBlock()
+    {
+        var memory = GC.AllocateArray<int>(64, pinned: true);
+        var start = Pin(memory);
+        var probe = Start();
+
+        // A block of the device heap is freed and the next allocation gets the same address, in the same epoch
+        probe.RegisterHeapBlock(start, 64 * Int);
+        probe.Write(0, start, Int);
+        probe.UnregisterRange(start);
+        probe.RegisterHeapBlock(start, 64 * Int);
+
+        NoRace(() => probe.Write(32, start, Int));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Message_TwoRegionsWithoutNames_TellTheRegionsApart()
+    {
+        var memory = GC.AllocateArray<int>(64, pinned: true);
+        var start = Pin(memory);
+        var probe = Start();
+        probe.RegisterSharedMemory(start, 16 * Int, Int);
+        probe.RegisterSharedMemory(start + (16 * Int), 16 * Int, Int);
+        probe.Write(0, start + (3 * Int), Int);
+        probe.Write(0, start + (19 * Int), Int);
+
+        var first = Race(() => probe.Write(33, start + (3 * Int), Int));
+        var second = Race(() => probe.Write(33, start + (19 * Int), Int));
+
+        Assert.Contains("byte 12 of shared memory region #1 (4 bytes)", first.Message, StringComparison.Ordinal);
+        Assert.Contains("byte 12 of shared memory region #2 (4 bytes)", second.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Message_RegionsOfTheNextBlock_AreNumberedFromOneAgain()
+    {
+        var memory = GC.AllocateArray<int>(64, pinned: true);
+        var start = Pin(memory);
+        var probe = Start();
+        probe.RegisterSharedMemory(start, 16 * Int, Int);
+        probe.UnregisterRange(start);
+        probe.BeginBlock();
+        probe.RegisterSharedMemory(start, 16 * Int, Int);
+        probe.Write(0, start + (3 * Int), Int);
+
+        var exception = Race(() => probe.Write(33, start + (3 * Int), Int));
+
+        Assert.Contains("byte 12 of shared memory region #1 (4 bytes)", exception.Message, StringComparison.Ordinal);
+    }
 }
