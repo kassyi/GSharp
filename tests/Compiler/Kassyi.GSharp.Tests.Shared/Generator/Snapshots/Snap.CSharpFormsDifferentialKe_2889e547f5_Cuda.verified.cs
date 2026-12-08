@@ -46,6 +46,8 @@ GetOrLoadModule();
 global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.WarmupFunctionPointerFixedStringKernel();
 global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.WarmupFunctionPointerRefLocalForKernel();
 global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.WarmupFunctionPointerOutVarInitializerKernel();
+global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.WarmupFunctionPointerInitializerNamesKernel();
+global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.WarmupFunctionPointerScopedRefStatementKernel();
 global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.WarmupFunctionPointerFieldInitializerNameKernel();
 global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.WarmupFunctionPointerScopedRefForKernel();
 }}}
@@ -61,6 +63,18 @@ internal static class GSharpSharedCudaDeviceCode
 {
 public const string Source = @"inline __device__ bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__Half(int __gsharp_id_0_v, int* __gsharp_id_1_h);
 
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ReadAt(char16_t* __gsharp_id_0_source, int __gsharp_id_1_index);
+
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(char16_t* __gsharp_id_0_source, int __gsharp_id_1_count);
+
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringCallees(int __gsharp_id_0_t, bool __gsharp_id_1_recursive);
+
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringDerivedReads(int __gsharp_id_0_t);
+
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringProbe(__gsharp_string __gsharp_id_0_s);
+
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringParameterEnd(__gsharp_string __gsharp_id_0_s);
+
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringLiteral(int __gsharp_id_0_t);
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringConstant(int __gsharp_id_0_t);
@@ -72,6 +86,63 @@ inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__C
 inline __device__ bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__Half(int __gsharp_id_0_v, int* __gsharp_id_1_h){
 (*__gsharp_id_1_h)=__gsharp_id_0_v/2;
 return true;
+}
+
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ReadAt(char16_t* __gsharp_id_0_source, int __gsharp_id_1_index){
+return __gsharp_id_0_source[__gsharp_id_1_index];
+}
+
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(char16_t* __gsharp_id_0_source, int __gsharp_id_1_count){
+return (__gsharp_id_1_count==0?0:([&]() {
+auto __gsharp_seq_0 = __gsharp_id_0_source[__gsharp_sub_i32(__gsharp_id_1_count,1)];
+auto __gsharp_seq_1 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(__gsharp_id_0_source,__gsharp_sub_i32(__gsharp_id_1_count,1));
+return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+}()));
+}
+
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringCallees(int __gsharp_id_0_t, bool __gsharp_id_1_recursive){
+int __gsharp_id_2_r = 0;
+char16_t* __gsharp_id_3_p = const_cast<char16_t*>((__gsharp_string_of(u""abc"")).data);
+{
+__gsharp_id_2_r=(__gsharp_id_1_recursive?__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(__gsharp_id_3_p,3):__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ReadAt(__gsharp_id_3_p+1,__gsharp_id_0_t%2));
+}
+return __gsharp_id_2_r;
+}
+
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringDerivedReads(int __gsharp_id_0_t){
+int __gsharp_id_1_r = 0;
+char16_t* __gsharp_id_2_p = const_cast<char16_t*>((__gsharp_string_of(u""abc"")).data);
+{
+char16_t* __gsharp_id_3_q = __gsharp_id_2_p+1;
+char16_t* __gsharp_id_4_e = &__gsharp_id_2_p[2];
+__gsharp_id_1_r=*__gsharp_id_3_q;
+__gsharp_id_3_q++;
+__gsharp_id_1_r=__gsharp_add_i32(__gsharp_id_1_r,*__gsharp_id_3_q);
+__gsharp_id_1_r=__gsharp_add_i32(__gsharp_id_1_r,*__gsharp_id_4_e);
+__gsharp_id_1_r=__gsharp_add_i32(__gsharp_id_1_r,*(short*)__gsharp_id_2_p);
+__gsharp_id_1_r=__gsharp_add_i32(__gsharp_id_1_r,__gsharp_mul_i32((int)(__gsharp_id_3_q-__gsharp_id_2_p),1000));
+__gsharp_id_1_r=__gsharp_add_i32(__gsharp_id_1_r,(__gsharp_id_2_p==nullptr?0:5));
+__gsharp_id_1_r=__gsharp_add_i32(__gsharp_id_1_r,__gsharp_id_2_p[__gsharp_id_0_t%3]);
+}
+return __gsharp_id_1_r;
+}
+
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringProbe(__gsharp_string __gsharp_id_0_s){
+int __gsharp_id_1_r = (-2);
+char16_t* __gsharp_id_2_p = const_cast<char16_t*>((__gsharp_id_0_s).data);
+{
+__gsharp_id_1_r=(__gsharp_id_2_p==nullptr?(-1):__gsharp_id_2_p[0]);
+}
+return __gsharp_id_1_r;
+}
+
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringParameterEnd(__gsharp_string __gsharp_id_0_s){
+int __gsharp_id_1_r = (-2);
+char16_t* __gsharp_id_2_p = const_cast<char16_t*>((__gsharp_id_0_s).data);
+{
+__gsharp_id_1_r=__gsharp_id_2_p[__gsharp_string_length(__gsharp_id_0_s, ""G#: a null string is read at CSharpFormsDifferentialKernels.cs(156,19)"")];
+}
+return __gsharp_id_1_r;
 }
 
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringLiteral(int __gsharp_id_0_t){
@@ -135,9 +206,101 @@ return true;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__Half = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 51, 9, "Half", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 85, 9, "Half", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__Half = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__Half);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static unsafe int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ReadAt(char* source, int index) => global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in source[index], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ReadAt);
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ReadAt = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 97, 58, "ReadAt", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ReadAt = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ReadAt);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static unsafe int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(char* source, int count) => count == 0 ? 0 : global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in source[count - 1], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo) + global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(source, count - 1);
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 100, 74, "SumTo", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static unsafe int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringCallees(int t, bool recursive)
+{
+int r = 0;
+fixed (char* p = "abc")
+{
+r = recursive ? global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(p, 3) : global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ReadAt(p + 1, t % 2);
+}
+
+return r;
+}
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static unsafe int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringDerivedReads(int t)
+{
+int r = 0;
+fixed (char* p = "abc")
+{
+char* q = p + 1;
+char* e = &p[2];
+r = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in *q, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringDerivedReads);
+q++;
+r += global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in *q, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringDerivedReads + 1);
+r += global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in *e, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringDerivedReads + 2);
+r += global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in *(short*)p, __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringDerivedReads + 3);
+r += (int)(q - p) * 1000;
+r += p == null ? 0 : 5;
+r += global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in p[t % 3], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringDerivedReads + 4);
+}
+
+return r;
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringDerivedReads = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 123, 17, "FixedStringDerivedReads", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 125, 18, "FixedStringDerivedReads", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 126, 18, "FixedStringDerivedReads", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 127, 18, "FixedStringDerivedReads", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 130, 18, "FixedStringDerivedReads", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringDerivedReads = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringDerivedReads);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static unsafe int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringProbe(string s)
+{
+int r = -2;
+fixed (char* p = s)
+{
+r = p == null ? -1 : global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in p[0], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringProbe);
+}
+
+return r;
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringProbe = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 143, 34, "FixedStringProbe", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringProbe = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringProbe);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static unsafe int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringParameterEnd(string s)
+{
+int r = -2;
+fixed (char* p = s)
+{
+r = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in p[s.Length], __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringParameterEnd);
+}
+
+return r;
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringParameterEnd = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 156, 17, "FixedStringParameterEnd", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+};
+private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringParameterEnd = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringParameterEnd);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringLiteral(int t)
@@ -152,7 +315,7 @@ return r;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringLiteral = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 63, 17, "FixedStringLiteral", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 168, 17, "FixedStringLiteral", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringLiteral = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringLiteral);
 
@@ -169,7 +332,7 @@ return r;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringConstant = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 75, 17, "FixedStringConstant", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 180, 17, "FixedStringConstant", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringConstant = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringConstant);
 
@@ -186,7 +349,7 @@ return r;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringParameter = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 87, 17, "FixedStringParameter", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 192, 17, "FixedStringParameter", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringParameter = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringParameter);
 
@@ -203,7 +366,7 @@ return r;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringTerminator = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 99, 17, "FixedStringTerminator", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 204, 17, "FixedStringTerminator", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringTerminator = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringTerminator);
 
@@ -229,27 +392,56 @@ namespace Kassyi.GSharp.Tests.Shared.Differential
 {
 public partial class CSharpFormsDifferentialKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp_host
+{
+internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1148538520u, "CSharpFormsDifferentialKernels.cs", 115, 17, "FixedStringKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(940483775u, "CSharpFormsDifferentialKernels.cs", 117, 9, "FixedStringKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(107917967u, "CSharpFormsDifferentialKernels.cs", 118, 9, "FixedStringKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(368852455u, "CSharpFormsDifferentialKernels.cs", 119, 9, "FixedStringKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1579689367u, "CSharpFormsDifferentialKernels.cs", 120, 9, "FixedStringKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(206895008u, "CSharpFormsDifferentialKernels.cs", 135, 17, "RefLocalForKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(242311727u, "CSharpFormsDifferentialKernels.cs", 158, 9, "RefLocalForKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(200086935u, "CSharpFormsDifferentialKernels.cs", 159, 9, "RefLocalForKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1564523543u, "CSharpFormsDifferentialKernels.cs", 160, 9, "RefLocalForKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(283535894u, "CSharpFormsDifferentialKernels.cs", 178, 36, "OutVarInitializerKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1567804607u, "CSharpFormsDifferentialKernels.cs", 180, 9, "OutVarInitializerKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1736101875u, "CSharpFormsDifferentialKernels.cs", 181, 9, "OutVarInitializerKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1084047510u, "CSharpFormsDifferentialKernels.cs", 196, 36, "FieldInitializerNameKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(705288975u, "CSharpFormsDifferentialKernels.cs", 197, 9, "FieldInitializerNameKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(568162616u, "CSharpFormsDifferentialKernels.cs", 212, 17, "ScopedRefForKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1649387311u, "CSharpFormsDifferentialKernels.cs", 218, 9, "ScopedRefForKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(155648726u, "CSharpFormsDifferentialKernels.cs", 220, 17, "FixedStringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(28300967u, "CSharpFormsDifferentialKernels.cs", 222, 9, "FixedStringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1699757567u, "CSharpFormsDifferentialKernels.cs", 223, 9, "FixedStringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1605549651u, "CSharpFormsDifferentialKernels.cs", 224, 9, "FixedStringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1469773539u, "CSharpFormsDifferentialKernels.cs", 225, 9, "FixedStringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1529326367u, "CSharpFormsDifferentialKernels.cs", 226, 9, "FixedStringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(940664103u, "CSharpFormsDifferentialKernels.cs", 227, 9, "FixedStringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(427040915u, "CSharpFormsDifferentialKernels.cs", 228, 9, "FixedStringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(784886467u, "CSharpFormsDifferentialKernels.cs", 229, 9, "FixedStringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(45944451u, "CSharpFormsDifferentialKernels.cs", 230, 9, "FixedStringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1787046567u, "CSharpFormsDifferentialKernels.cs", 231, 9, "FixedStringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(712406899u, "CSharpFormsDifferentialKernels.cs", 232, 9, "FixedStringKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(341578508u, "CSharpFormsDifferentialKernels.cs", 247, 17, "RefLocalForKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2072380707u, "CSharpFormsDifferentialKernels.cs", 278, 9, "RefLocalForKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1360958127u, "CSharpFormsDifferentialKernels.cs", 279, 9, "RefLocalForKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1858357015u, "CSharpFormsDifferentialKernels.cs", 280, 9, "RefLocalForKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1740720659u, "CSharpFormsDifferentialKernels.cs", 281, 9, "RefLocalForKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1668497806u, "CSharpFormsDifferentialKernels.cs", 299, 36, "OutVarInitializerKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(102357223u, "CSharpFormsDifferentialKernels.cs", 301, 9, "OutVarInitializerKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(174461375u, "CSharpFormsDifferentialKernels.cs", 302, 9, "OutVarInitializerKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1326444092u, "CSharpFormsDifferentialKernels.cs", 320, 17, "InitializerNamesKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1683909555u, "CSharpFormsDifferentialKernels.cs", 324, 9, "InitializerNamesKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1766461483u, "CSharpFormsDifferentialKernels.cs", 325, 9, "InitializerNamesKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2146663487u, "CSharpFormsDifferentialKernels.cs", 326, 9, "InitializerNamesKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1580024991u, "CSharpFormsDifferentialKernels.cs", 327, 9, "InitializerNamesKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(525579556u, "CSharpFormsDifferentialKernels.cs", 342, 17, "ScopedRefStatementKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1163451147u, "CSharpFormsDifferentialKernels.cs", 347, 9, "ScopedRefStatementKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(747325187u, "CSharpFormsDifferentialKernels.cs", 348, 9, "ScopedRefStatementKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1450571890u, "CSharpFormsDifferentialKernels.cs", 363, 36, "FieldInitializerNameKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1400912291u, "CSharpFormsDifferentialKernels.cs", 364, 9, "FieldInitializerNameKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(859103528u, "CSharpFormsDifferentialKernels.cs", 379, 17, "ScopedRefForKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2101827631u, "CSharpFormsDifferentialKernels.cs", 385, 9, "ScopedRefForKernel", "G#: a null array is read"),
 };
+}
+internal static partial class __gsharp_functions
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_FixedStringKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_RefLocalForKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__RefLocalForKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_OutVarInitializerKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__OutVarInitializerKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_InitializerNamesKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__InitializerNamesKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ScopedRefStatementKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ScopedRefStatementKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_FieldInitializerNameKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FieldInitializerNameKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ScopedRefForKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ScopedRefForKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -263,17 +455,23 @@ if(__gsharp_id_3_t>=__gsharp_id_2_n)
 {
 return;
 }
-int __gsharp_id_4_x = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_t, 1148538520u)&255;
-int __gsharp_id_5_col = __gsharp_mul_i32(__gsharp_id_3_t,4);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_5_col+0, 940483775u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringLiteral(__gsharp_id_4_x);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_5_col,1), 107917967u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringConstant(__gsharp_id_4_x);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_5_col,2), 368852455u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringParameter(__gsharp_string_of(u""hi""),__gsharp_id_4_x);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_5_col,3), 1579689367u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringTerminator();
+int __gsharp_id_4_x = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_t, 155648726u)&255;
+int __gsharp_id_5_col = __gsharp_mul_i32(__gsharp_id_3_t,11);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_5_col+0, 28300967u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringLiteral(__gsharp_id_4_x);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_5_col,1), 1699757567u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringConstant(__gsharp_id_4_x);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_5_col,2), 1605549651u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringParameter(__gsharp_string_of(u""hi""),__gsharp_id_4_x);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_5_col,3), 1469773539u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringTerminator();
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_5_col,4), 1529326367u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringDerivedReads(__gsharp_id_4_x);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_5_col,5), 940664103u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringProbe(__gsharp_string{});
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_5_col,6), 427040915u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringProbe(__gsharp_string_of(u""""));
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_5_col,7), 784886467u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringProbe(__gsharp_string_of(u""a""));
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_5_col,8), 45944451u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringParameterEnd(__gsharp_string_of(u""hi""));
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_5_col,9), 1787046567u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringCallees(__gsharp_id_4_x,false);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_5_col,10), 712406899u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringCallees(__gsharp_id_4_x,true);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_FixedStringKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerFixedStringKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_hfunc_FixedStringKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerFixedStringKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_FixedStringKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -291,7 +489,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_hfunc_FixedStringKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_FixedStringKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CSharpFormsDifferentialKernels.FixedStringKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -393,7 +591,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CSharpFormsDifferentialKernels.FixedStringKernel", "LaunchFixedStringKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchFixedStringKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_hfunc_FixedStringKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_FixedStringKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CSharpFormsDifferentialKernels.FixedStringKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -437,7 +635,7 @@ if(__gsharp_id_3_t>=__gsharp_id_2_n)
 {
 return;
 }
-int __gsharp_id_4_p = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_t, 206895008u)&255;
+int __gsharp_id_4_p = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_t, 341578508u)&255;
 int __gsharp_id_5_q = 2;
 int __gsharp_id_6_i = 0;
 for(int *__gsharp_id_7_x = &__gsharp_id_4_p;__gsharp_id_6_i<2;__gsharp_id_6_i++,__gsharp_id_7_x=&__gsharp_id_5_q)
@@ -456,15 +654,22 @@ for(int *__gsharp_id_12_first = &__gsharp_id_10_u,*__gsharp_id_13_second = &__gs
 (*__gsharp_id_12_first)=__gsharp_add_i32((*__gsharp_id_12_first),100);
 (*__gsharp_id_13_second)=__gsharp_add_i32((*__gsharp_id_13_second),1000);
 }
-int __gsharp_id_14_col = __gsharp_mul_i32(__gsharp_id_3_t,3);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_14_col+0, 242311727u)=__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_4_p,100),__gsharp_id_5_q);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_14_col,1), 200086935u)=__gsharp_id_8_sum;
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_14_col,2), 1564523543u)=__gsharp_add_i32(__gsharp_id_10_u,__gsharp_id_11_v);
+int __gsharp_id_14_stack[2]{};
+__gsharp_id_14_stack[1]=7;
+int __gsharp_id_15_j = 0;
+for(int *__gsharp_id_16_s = &__gsharp_id_14_stack[0];__gsharp_id_15_j<2;__gsharp_id_15_j++,__gsharp_id_16_s=&__gsharp_id_14_stack[1])
+{
+(*__gsharp_id_16_s)=__gsharp_add_i32((*__gsharp_id_16_s),5);
+}
+int __gsharp_id_17_col = __gsharp_mul_i32(__gsharp_id_3_t,4);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_17_col+0, 2072380707u)=__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_4_p,100),__gsharp_id_5_q);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,1), 1360958127u)=__gsharp_id_8_sum;
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,2), 1858357015u)=__gsharp_add_i32(__gsharp_id_10_u,__gsharp_id_11_v);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_17_col,3), 1740720659u)=__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_14_stack[0],100),__gsharp_id_14_stack[1]);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_RefLocalForKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__RefLocalForKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerRefLocalForKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_hfunc_RefLocalForKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerRefLocalForKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_RefLocalForKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -482,7 +687,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_hfunc_RefLocalForKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_RefLocalForKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CSharpFormsDifferentialKernels.RefLocalForKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -584,7 +789,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CSharpFormsDifferentialKernels.RefLocalForKernel", "LaunchRefLocalForKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRefLocalForKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_hfunc_RefLocalForKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_RefLocalForKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CSharpFormsDifferentialKernels.RefLocalForKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -662,15 +867,14 @@ if(__gsharp_id_3_t>=__gsharp_id_2_n)
 {
 return;
 }
-auto __gsharp_id_4_point = __gsharp_ctor_Kassyi__GSharp__Tests__Shared__Differential__FormsPoint_o0(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_t, 283535894u)&255);
+auto __gsharp_id_4_point = __gsharp_ctor_Kassyi__GSharp__Tests__Shared__Differential__FormsPoint_o0(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_t, 1668497806u)&255);
 int __gsharp_id_5_col = __gsharp_mul_i32(__gsharp_id_3_t,2);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_5_col+0, 1567804607u)=__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_4_point.__gsharp_mb_X,100),__gsharp_id_4_point.__gsharp_mb_Y);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_5_col,1), 1736101875u)=__gsharp_id_4_point.__gsharp_mb_Z;
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_5_col+0, 102357223u)=__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_4_point.__gsharp_mb_X,100),__gsharp_id_4_point.__gsharp_mb_Y);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_5_col,1), 174461375u)=__gsharp_id_4_point.__gsharp_mb_Z;
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_OutVarInitializerKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__OutVarInitializerKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerOutVarInitializerKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_hfunc_OutVarInitializerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerOutVarInitializerKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutVarInitializerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -688,7 +892,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_hfunc_OutVarInitializerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutVarInitializerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CSharpFormsDifferentialKernels.OutVarInitializerKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -790,8 +994,418 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CSharpFormsDifferentialKernels.OutVarInitializerKernel", "LaunchOutVarInitializerKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutVarInitializerKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_hfunc_OutVarInitializerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutVarInitializerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CSharpFormsDifferentialKernels.OutVarInitializerKernel");
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[4];
+// Marshal device array: a
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = a.Data;
+((int*)(__gsharp_proxy_0 + 1))[0] = a.Length;
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+// Marshal device array: dst
+global::System.IntPtr* __gsharp_proxy_1 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_1[0] = dst.Data;
+((int*)(__gsharp_proxy_1 + 1))[0] = dst.Length;
+((int*)(__gsharp_proxy_1 + 1))[1] = 0;
+__gsharp_kernel_params[1] = __gsharp_proxy_1;
+// Marshal scalar: n
+__gsharp_kernel_params[2] = &n;
+__gsharp_kernel_params[3] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string InitializerNamesKernel_Source = @"#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsTwice__
+#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsTwice__
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsTwice
+{
+int __gsharp_mb_A;
+int __gsharp_mb_B;
+int __gsharp_mb_C;
+}
+;
+static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsTwice)==12,""Kassyi.GSharp.Tests.Shared.Differential.FormsTwice: size"");
+static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsTwice)==4,""Kassyi.GSharp.Tests.Shared.Differential.FormsTwice: alignment"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsTwice,__gsharp_mb_A)==0,""Kassyi.GSharp.Tests.Shared.Differential.FormsTwice.A: offset"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsTwice,__gsharp_mb_B)==4,""Kassyi.GSharp.Tests.Shared.Differential.FormsTwice.B: offset"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsTwice,__gsharp_mb_C)==8,""Kassyi.GSharp.Tests.Shared.Differential.FormsTwice.C: offset"");
+__device__ inline __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsTwice __gsharp_ctor_Kassyi__GSharp__Tests__Shared__Differential__FormsTwice(int __gsharp_id_0_v) {
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsTwice __gsharp_self{};
+{
+int __gsharp_id_1_h;
+__gsharp_self.__gsharp_mb_A = (__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__Half(3,&__gsharp_id_1_h)?__gsharp_id_1_h:0);
+}
+{
+int __gsharp_id_1_h;
+__gsharp_self.__gsharp_mb_B = (__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__Half(5,&__gsharp_id_1_h)?__gsharp_id_1_h:0);
+}
+{
+int __gsharp_id_1_g;
+__gsharp_self.__gsharp_mb_C = (__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__Half(7,&__gsharp_id_1_g)?__gsharp_id_1_g:0);
+}
+__gsharp_self.__gsharp_mb_A=__gsharp_add_i32(__gsharp_self.__gsharp_mb_A,__gsharp_id_0_v);
+return __gsharp_self;
+}
+#endif
+#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsChained__
+#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsChained__
+struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsChained
+{
+int __gsharp_mb_X;
+int __gsharp_mb_Y;
+}
+;
+static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsChained)==8,""Kassyi.GSharp.Tests.Shared.Differential.FormsChained: size"");
+static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsChained)==4,""Kassyi.GSharp.Tests.Shared.Differential.FormsChained: alignment"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsChained,__gsharp_mb_X)==0,""Kassyi.GSharp.Tests.Shared.Differential.FormsChained.X: offset"");
+static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsChained,__gsharp_mb_Y)==4,""Kassyi.GSharp.Tests.Shared.Differential.FormsChained.Y: offset"");
+__device__ inline __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsChained __gsharp_ctor_Kassyi__GSharp__Tests__Shared__Differential__FormsChained_o1(int __gsharp_id_0_x, int __gsharp_id_1_y) {
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsChained __gsharp_self{};
+__gsharp_self.__gsharp_mb_X=__gsharp_id_0_x;
+__gsharp_self.__gsharp_mb_Y=__gsharp_id_1_y;
+return __gsharp_self;
+}
+__device__ inline __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsChained __gsharp_ctor_Kassyi__GSharp__Tests__Shared__Differential__FormsChained_o0(int __gsharp_id_0_v) {
+int __gsharp_id_1_k;
+int __gsharp_id_2_m;
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__FormsChained __gsharp_self = ([&]() {
+int __gsharp_seq_0 = (__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__Half(__gsharp_id_0_v,&__gsharp_id_1_k)?__gsharp_id_1_k:0);
+int __gsharp_seq_1 = (__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__Half(__gsharp_add_i32(__gsharp_id_0_v,1),&__gsharp_id_2_m)?__gsharp_add_i32(__gsharp_id_2_m,__gsharp_id_1_k):0);
+return __gsharp_ctor_Kassyi__GSharp__Tests__Shared__Differential__FormsChained_o1(__gsharp_seq_0, __gsharp_seq_1);
+}());
+return __gsharp_self;
+}
+#endif
+extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__InitializerNamesKernel(GSharpArray<int> __gsharp_id_0_a, GSharpArray<int> __gsharp_id_1_dst, int __gsharp_id_2_n, unsigned int __gsharp_epoch){
+__gsharp_launch_epoch = __gsharp_epoch;
+int __gsharp_id_3_t = __gsharp_add_i32(__gsharp_mul_i32((int)blockIdx.x,(int)blockDim.x),(int)threadIdx.x);
+if(__gsharp_id_3_t>=__gsharp_id_2_n)
+{
+return;
+}
+int __gsharp_id_4_v = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_t, 1326444092u)&255;
+auto __gsharp_id_5_twice = __gsharp_ctor_Kassyi__GSharp__Tests__Shared__Differential__FormsTwice(__gsharp_id_4_v);
+auto __gsharp_id_6_chained = __gsharp_ctor_Kassyi__GSharp__Tests__Shared__Differential__FormsChained_o0(__gsharp_id_4_v);
+int __gsharp_id_7_col = __gsharp_mul_i32(__gsharp_id_3_t,4);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_7_col+0, 1683909555u)=__gsharp_id_5_twice.__gsharp_mb_A;
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_7_col,1), 1766461483u)=__gsharp_id_5_twice.__gsharp_mb_B;
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_7_col,2), 2146663487u)=__gsharp_id_5_twice.__gsharp_mb_C;
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_7_col,3), 1580024991u)=__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_6_chained.__gsharp_mb_X,1000),__gsharp_id_6_chained.__gsharp_mb_Y);
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerInitializerNamesKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_InitializerNamesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchInitializerNamesKernel(global::System.Int32[] a, global::System.Int32[] dst, global::System.Int32 n, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CSharpFormsDifferentialKernels.InitializerNamesKernel");
+if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "CSharpFormsDifferentialKernels.InitializerNamesKernel");
+global::System.Int32[] __gsharp_csharp_arg_0 = a;
+global::System.Int32[] __gsharp_csharp_arg_1 = dst;
+global::System.Int32 __gsharp_csharp_arg_2 = n;
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.InitializerNamesKernel(__gsharp_csharp_arg_0, __gsharp_csharp_arg_1, __gsharp_csharp_arg_2));
+return;
+}
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_InitializerNamesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CSharpFormsDifferentialKernels.InitializerNamesKernel");
+global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
+global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[4];
+// Marshal array: a
+int __gsharp_size_0 = checked((a?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(a) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_0 + 1))[0] = (a?.Length ?? 0);
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+if (__gsharp_size_0 > 0)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+fixed (global::System.Int32* __gsharp_p_0 = a)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_0, (global::System.IntPtr)__gsharp_p_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__gsharp_proxy_0[0] = __gsharp_d_0;
+}
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+// Marshal array: dst
+int __gsharp_size_1 = checked((dst?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __gsharp_proxy_1 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_1[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(dst) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_1 + 1))[0] = (dst?.Length ?? 0);
+((int*)(__gsharp_proxy_1 + 1))[1] = 0;
+if (__gsharp_size_1 > 0)
+{
+if (global::System.Object.ReferenceEquals(dst, a))
+{
+__gsharp_d_1 = __gsharp_d_0;
+}
+else
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+fixed (global::System.Int32* __gsharp_p_1 = dst)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_1, (global::System.IntPtr)__gsharp_p_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__gsharp_proxy_1[0] = __gsharp_d_1;
+}
+__gsharp_kernel_params[1] = __gsharp_proxy_1;
+// Marshal scalar: n
+__gsharp_kernel_params[2] = &n;
+__gsharp_kernel_params[3] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: a
+if (__gsharp_size_0 > 0 && __gsharp_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __gsharp_p_0 = a)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_0, __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+// Copy back array: dst
+if (__gsharp_size_1 > 0 && __gsharp_d_1 != global::System.IntPtr.Zero && !global::System.Object.ReferenceEquals(dst, a))
+{
+fixed (global::System.Int32* __gsharp_p_1 = dst)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_1, __gsharp_d_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+}
+finally
+{
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__gsharp_epoch);
+if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_0, hStream);
+if (__gsharp_d_1 != global::System.IntPtr.Zero && __gsharp_d_1 != __gsharp_d_0) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_1, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchInitializerNamesKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy a, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy dst, global::System.Int32 n, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(a, "a");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(dst, "dst");
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CSharpFormsDifferentialKernels.InitializerNamesKernel");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CSharpFormsDifferentialKernels.InitializerNamesKernel", "LaunchInitializerNamesKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInitializerNamesKernel");
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_InitializerNamesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CSharpFormsDifferentialKernels.InitializerNamesKernel");
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[4];
+// Marshal device array: a
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = a.Data;
+((int*)(__gsharp_proxy_0 + 1))[0] = a.Length;
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+// Marshal device array: dst
+global::System.IntPtr* __gsharp_proxy_1 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_1[0] = dst.Data;
+((int*)(__gsharp_proxy_1 + 1))[0] = dst.Length;
+((int*)(__gsharp_proxy_1 + 1))[1] = 0;
+__gsharp_kernel_params[1] = __gsharp_proxy_1;
+// Marshal scalar: n
+__gsharp_kernel_params[2] = &n;
+__gsharp_kernel_params[3] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string ScopedRefStatementKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ScopedRefStatementKernel(GSharpArray<int> __gsharp_id_0_a, GSharpArray<int> __gsharp_id_1_dst, int __gsharp_id_2_n, unsigned int __gsharp_epoch){
+__gsharp_launch_epoch = __gsharp_epoch;
+int __gsharp_id_3_t = __gsharp_add_i32(__gsharp_mul_i32((int)blockIdx.x,(int)blockDim.x),(int)threadIdx.x);
+if(__gsharp_id_3_t>=__gsharp_id_2_n)
+{
+return;
+}
+int __gsharp_id_4_p = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_t, 525579556u)&255;
+int* __gsharp_id_5_x = &__gsharp_id_4_p;
+(*__gsharp_id_5_x)=__gsharp_add_i32((*__gsharp_id_5_x),1);
+const int* __gsharp_id_6_y = &__gsharp_id_4_p;
+int __gsharp_id_7_col = __gsharp_mul_i32(__gsharp_id_3_t,2);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_7_col+0, 1163451147u)=__gsharp_id_4_p;
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_add_i32(__gsharp_id_7_col,1), 747325187u)=__gsharp_add_i32((*__gsharp_id_6_y),1000);
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerScopedRefStatementKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ScopedRefStatementKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchScopedRefStatementKernel(global::System.Int32[] a, global::System.Int32[] dst, global::System.Int32 n, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CSharpFormsDifferentialKernels.ScopedRefStatementKernel");
+if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "CSharpFormsDifferentialKernels.ScopedRefStatementKernel");
+global::System.Int32[] __gsharp_csharp_arg_0 = a;
+global::System.Int32[] __gsharp_csharp_arg_1 = dst;
+global::System.Int32 __gsharp_csharp_arg_2 = n;
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.ScopedRefStatementKernel(__gsharp_csharp_arg_0, __gsharp_csharp_arg_1, __gsharp_csharp_arg_2));
+return;
+}
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ScopedRefStatementKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CSharpFormsDifferentialKernels.ScopedRefStatementKernel");
+global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
+global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[4];
+// Marshal array: a
+int __gsharp_size_0 = checked((a?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(a) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_0 + 1))[0] = (a?.Length ?? 0);
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+if (__gsharp_size_0 > 0)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+fixed (global::System.Int32* __gsharp_p_0 = a)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_0, (global::System.IntPtr)__gsharp_p_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__gsharp_proxy_0[0] = __gsharp_d_0;
+}
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+// Marshal array: dst
+int __gsharp_size_1 = checked((dst?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __gsharp_proxy_1 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_1[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(dst) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_1 + 1))[0] = (dst?.Length ?? 0);
+((int*)(__gsharp_proxy_1 + 1))[1] = 0;
+if (__gsharp_size_1 > 0)
+{
+if (global::System.Object.ReferenceEquals(dst, a))
+{
+__gsharp_d_1 = __gsharp_d_0;
+}
+else
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+fixed (global::System.Int32* __gsharp_p_1 = dst)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_1, (global::System.IntPtr)__gsharp_p_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__gsharp_proxy_1[0] = __gsharp_d_1;
+}
+__gsharp_kernel_params[1] = __gsharp_proxy_1;
+// Marshal scalar: n
+__gsharp_kernel_params[2] = &n;
+__gsharp_kernel_params[3] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: a
+if (__gsharp_size_0 > 0 && __gsharp_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __gsharp_p_0 = a)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_0, __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+// Copy back array: dst
+if (__gsharp_size_1 > 0 && __gsharp_d_1 != global::System.IntPtr.Zero && !global::System.Object.ReferenceEquals(dst, a))
+{
+fixed (global::System.Int32* __gsharp_p_1 = dst)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_1, __gsharp_d_1, (global::System.IntPtr)__gsharp_size_1, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+}
+finally
+{
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__gsharp_epoch);
+if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_0, hStream);
+if (__gsharp_d_1 != global::System.IntPtr.Zero && __gsharp_d_1 != __gsharp_d_0) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_1, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchScopedRefStatementKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy a, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy dst, global::System.Int32 n, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(a, "a");
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(dst, "dst");
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CSharpFormsDifferentialKernels.ScopedRefStatementKernel");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CSharpFormsDifferentialKernels.ScopedRefStatementKernel", "LaunchScopedRefStatementKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchScopedRefStatementKernel");
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ScopedRefStatementKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CSharpFormsDifferentialKernels.ScopedRefStatementKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
 {
@@ -854,13 +1468,12 @@ if(__gsharp_id_3_t>=__gsharp_id_2_n)
 {
 return;
 }
-auto __gsharp_id_4_named = __gsharp_ctor_Kassyi__GSharp__Tests__Shared__Differential__FormsNamed(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_t, 1084047510u)&255);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_3_t, 705288975u)=__gsharp_id_4_named.__gsharp_mb_W;
+auto __gsharp_id_4_named = __gsharp_ctor_Kassyi__GSharp__Tests__Shared__Differential__FormsNamed(__gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_t, 1450571890u)&255);
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_3_t, 1400912291u)=__gsharp_id_4_named.__gsharp_mb_W;
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_FieldInitializerNameKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FieldInitializerNameKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerFieldInitializerNameKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_hfunc_FieldInitializerNameKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerFieldInitializerNameKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_FieldInitializerNameKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -878,7 +1491,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_hfunc_FieldInitializerNameKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_FieldInitializerNameKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CSharpFormsDifferentialKernels.FieldInitializerNameKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -980,7 +1593,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CSharpFormsDifferentialKernels.FieldInitializerNameKernel", "LaunchFieldInitializerNameKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchFieldInitializerNameKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_hfunc_FieldInitializerNameKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_FieldInitializerNameKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CSharpFormsDifferentialKernels.FieldInitializerNameKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -1024,17 +1637,16 @@ if(__gsharp_id_3_t>=__gsharp_id_2_n)
 {
 return;
 }
-int __gsharp_id_4_p = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_t, 568162616u)&255;
+int __gsharp_id_4_p = __gsharp_array_at(__gsharp_id_0_a, __gsharp_id_3_t, 859103528u)&255;
 for(int *__gsharp_id_5_x = &__gsharp_id_4_p;(*__gsharp_id_5_x)<1000;(*__gsharp_id_5_x)=__gsharp_add_i32((*__gsharp_id_5_x),300))
 {
 (*__gsharp_id_5_x)=__gsharp_add_i32((*__gsharp_id_5_x),1);
 }
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_3_t, 1649387311u)=__gsharp_id_4_p;
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_3_t, 2101827631u)=__gsharp_id_4_p;
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ScopedRefForKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ScopedRefForKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerScopedRefForKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_hfunc_ScopedRefForKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerScopedRefForKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ScopedRefForKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1052,7 +1664,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_hfunc_ScopedRefForKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ScopedRefForKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CSharpFormsDifferentialKernels.ScopedRefForKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -1154,7 +1766,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CSharpFormsDifferentialKernels.ScopedRefForKernel", "LaunchScopedRefForKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchScopedRefForKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_hfunc_ScopedRefForKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ScopedRefForKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CSharpFormsDifferentialKernels.ScopedRefForKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
