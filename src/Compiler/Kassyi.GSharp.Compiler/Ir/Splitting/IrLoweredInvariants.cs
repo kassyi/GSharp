@@ -311,7 +311,8 @@ internal sealed class IrLoweredInvariants
     private IrVariable? TemporaryOf(IrExpression origin) =>
         _lowered.Temporaries
             .AsStackEnumerable()
-            .Where(origin, static (temporary, node) => temporary.Origin == node)
+            .Where(origin, static (temporary, node) =>
+                temporary.Origin == node && temporary.Kind != IrTemporaryKind.Reference)
             .Select(static temporary => temporary.Variable)
             .FirstOrDefault();
 

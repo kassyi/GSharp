@@ -38,25 +38,30 @@ internal sealed class IrSpillPlanner
     private readonly IMethodSymbol _enclosing;
     private IrSpillFallback _fallback;
 
-    private IrSpillPlanner(Compilation compilation, IrSplitMarks marks, IMethodSymbol enclosing)
+    private IrSpillPlanner(Compilation compilation, IrSplitMarks marks, IMethodSymbol enclosing, IrSpillForm form)
     {
         Compilation = compilation;
         _marks = marks;
         _enclosing = enclosing;
+        Form = form;
         _fallback = marks.Fallback;
     }
 
     /// <summary>The compilation of the method.</summary>
     public Compilation Compilation { get; }
 
+    /// <summary>Where the temporaries of the plan live: what the plan can keep across a split.</summary>
+    public IrSpillForm Form { get; }
+
     /// <summary>Plans every statement of <paramref name="method"/> that holds a split.</summary>
     /// <param name="method">A method whose calls and opaque nodes are classified.</param>
     /// <param name="compilation">The compilation of the method.</param>
+    /// <param name="form">Where the temporaries of the plan live (the frame of the state machine unless said).</param>
     /// <exception cref="InvalidOperationException">A call or opaque node is not classified.</exception>
-    public static IrSpillPlan Plan(IrMethod method, Compilation compilation)
+    public static IrSpillPlan Plan(IrMethod method, Compilation compilation, IrSpillForm form = IrSpillForm.Frame)
     {
         var plans = ImmutableArray.CreateBuilder<IrStatementSpillPlan>();
-        PlanStatement(method.Body, compilation, method.Symbol, plans);
+        PlanStatement(method.Body, compilation, method.Symbol, form, plans);
         return new IrSpillPlan(plans.ToImmutable());
     }
 
@@ -65,35 +70,35 @@ internal sealed class IrSpillPlanner
 
     // A block, an if and a while hold statements of their own; the condition is evaluated before them
     private static void PlanStatement(IrStatement statement, Compilation compilation, IMethodSymbol enclosing,
-        ImmutableArray<IrStatementSpillPlan>.Builder plans)
+        IrSpillForm form, ImmutableArray<IrStatementSpillPlan>.Builder plans)
     {
         switch (statement)
         {
             case IrBlock block:
                 foreach (var inner in block.Statements)
                 {
-                    PlanStatement(inner, compilation, enclosing, plans);
+                    PlanStatement(inner, compilation, enclosing, form, plans);
                 }
 
                 return;
             case IrIf @if:
-                PlanExpression(@if, @if.Condition, compilation, enclosing, plans);
-                PlanStatement(@if.Then, compilation, enclosing, plans);
+                PlanExpression(@if, @if.Condition, compilation, enclosing, form, plans);
+                PlanStatement(@if.Then, compilation, enclosing, form, plans);
                 if (@if.Else is { } @else)
                 {
-                    PlanStatement(@else, compilation, enclosing, plans);
+                    PlanStatement(@else, compilation, enclosing, form, plans);
                 }
 
                 return;
             case IrWhile @while:
-                PlanExpression(@while, @while.Condition, compilation, enclosing, plans);
-                PlanStatement(@while.Body, compilation, enclosing, plans);
+                PlanExpression(@while, @while.Condition, compilation, enclosing, form, plans);
+                PlanStatement(@while.Body, compilation, enclosing, form, plans);
                 return;
             case IrOpaqueStatement opaque:
                 PlanOpaque(opaque, plans);
                 return;
             default:
-                PlanExpression(statement, ExpressionOf(statement), compilation, enclosing, plans);
+                PlanExpression(statement, ExpressionOf(statement), compilation, enclosing, form, plans);
                 return;
         }
     }
@@ -123,7 +128,7 @@ internal sealed class IrSpillPlanner
 
     // The plan of the one expression of a statement, when it holds a split
     private static void PlanExpression(IrStatement statement, IrExpression? expression, Compilation compilation,
-        IMethodSymbol enclosing, ImmutableArray<IrStatementSpillPlan>.Builder plans)
+        IMethodSymbol enclosing, IrSpillForm form, ImmutableArray<IrStatementSpillPlan>.Builder plans)
     {
         if (expression is null)
         {
@@ -137,7 +142,7 @@ internal sealed class IrSpillPlanner
             return;
         }
 
-        var planner = new IrSpillPlanner(compilation, marks, enclosing);
+        var planner = new IrSpillPlanner(compilation, marks, enclosing, form);
         var steps = ImmutableArray.CreateBuilder<IrSpillStep>();
         if (IsLocation(expression))
         {
@@ -346,7 +351,8 @@ internal sealed class IrSpillPlanner
 
     private void Spill(IrExpression operand, in IrSpillContext context, ImmutableArray<IrSpillStep>.Builder steps)
     {
-        if (operand.Type.IsRefLikeType)
+        // [WHY] The frame of the state machine cannot hold a ref struct; a stack holds it in a local of the body
+        if (operand.Type.IsRefLikeType && Form == IrSpillForm.Frame)
         {
             Fail(IrSpillFallback.RefLikeOperand);
             return;

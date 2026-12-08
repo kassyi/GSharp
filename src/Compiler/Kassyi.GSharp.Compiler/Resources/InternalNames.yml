@@ -166,6 +166,8 @@ Lowering:
     WarpTempPrefix: __gsharp_warp_temp_
     CallTempPrefix: __gsharp_call_temp_
     ArgumentTempPrefix: __gsharp_arg_temp_
+    # The reference a stack keeps across a split instead of selecting the location again (ref var t = ref <location>)
+    ReferenceTempPrefix: __gsharp_ref_temp_
     # The temporaries of EvaluationOrder: the emitter declares them, but like the lowering temporaries above they keep
     # the C# order of evaluation, so they share the group
     SequenceTempPrefix: __gsharp_seq_
