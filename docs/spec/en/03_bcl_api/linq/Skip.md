@@ -54,7 +54,7 @@ A `StackEnumerable<TEnumerator, TSource>` that contains elements that occur afte
 using System;
 using Kassyi.ZeroAlloc.Linq;
 
-// Execution Context: Host (CPU) or G# Kernel (GPU)
+// Execution Context: Host (CPU) (Console output and state overloads are host-only)
 int[] values = [10, 20, 30, 40, 50];
 
 // Bypass the first 2 elements and sum the rest (30 + 40 + 50 = 120)

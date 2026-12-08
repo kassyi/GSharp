@@ -129,8 +129,9 @@ using Kassyi.GSharp.Runtime;
 using (GpuExecution.Use(KernelExecution.Managed))
 {
     Console.WriteLine($"Execution mode: {GpuExecution.Current}");
-    // Any generated Launch{Kernel}(...) call inside this scope initializes ManagedGpuContext
-    // for each simulated GPU thread and tears it down automatically when the launch completes.
+    // On a CPU build, a generated Launch{Kernel}(...) call inside this scope initializes ManagedGpuContext
+    // for each simulated GPU thread and tears it down when the launch completes.
+    // On a CUDA build the launch still runs on the GPU and does not use ManagedGpuContext.
     Console.WriteLine($"ManagedGpuContext active on caller thread: {ManagedGpuContext.IsActive}");
 }
 ```

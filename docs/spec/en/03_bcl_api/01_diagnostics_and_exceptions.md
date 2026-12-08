@@ -104,7 +104,13 @@ Common failure scenarios include (the `CudaException.Result` value of type `CUre
 - `CudaErrorIllegalAddress` (700): The kernel accessed an invalid device address (e.g., an out-of-bounds pointer dereference).
 - `CudaErrorLaunchFailed` (719): An unspecified device exception occurred during kernel execution.
 
-`CudaException` is only surfaced for a real GPU fault, hardware trap, or CUDA Driver API failure. On `sm_70` and later, a check that fails inside G# device code does not trigger a hardware trap: the failing thread records the error and exits so the kernel completes and the context stays usable. The launcher then throws the matching .NET exception directly with no `InnerException` and populates `Exception.Data` (`GSharp.ErrorCode`, `GSharp.ThreadIndex`, `GSharp.BlockIndex`, `GSharp.MemberName`, and `GSharp.SourceLocation`; see [Exceptions raised by device code](#exceptions-raised-by-device-code) and [6.3 Undefined behavior is an error](../01_language/06_semantics.md#63-undefined-behavior-is-an-error)).
+`CudaException` is only surfaced for a real GPU fault, hardware trap, or CUDA Driver API failure. On `sm_70` and later, a check that fails inside G# device code does not trigger a hardware trap: the failing thread records the error and exits so the kernel completes and the context stays usable.
+
+- **Normal case**: the launcher throws the matching .NET exception with no `InnerException`. For an unchecked `Launch{Kernel}Ptr`, the exception surfaces at the next synchronization of the stream instead of at the launch call.
+- **Fault after a recorded error**: when a kernel fault (illegal address, launch failure, trap, ...) comes with an error that G# device code recorded before it stopped, the launcher throws the matching .NET exception with the `CudaException` as its `InnerException`.
+- **No error record**: when the host could not allocate the error record, a failing check executes a hardware trap even on `sm_70` and later; the launch surfaces a `CudaException` and the context becomes unusable.
+
+The .NET exception populates `Exception.Data` (`GSharp.ErrorCode`, `GSharp.ThreadIndex`, `GSharp.BlockIndex`, `GSharp.MemberName`, and `GSharp.SourceLocation`; see [Exceptions raised by device code](#exceptions-raised-by-device-code) and [6.3 Undefined behavior is an error](../01_language/06_semantics.md#63-undefined-behavior-is-an-error)).
 
 ### Exceptions raised by device code
 

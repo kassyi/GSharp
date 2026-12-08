@@ -35,7 +35,7 @@ By default, G# treats array parameters as read/write (`[In, Out]`). Use `[In]`, 
 | Annotation / Type | Host -> Device | Device -> Host | Notes |
 | :--- | :---: | :---: | :--- |
 | Default (`[In, Out]`) | Yes (`cuMemcpyHtoD`) | Yes (`cuMemcpyDtoH`) | Copies full data before and after launch. |
-| `[In]` | Yes | **Skipped** | Kernel writes to the array (or nested arrays in its elements) never reach the caller. CPU paths (native and managed) pass a copy of the array and any nested arrays so results match. |
+| `[In]` | Yes | **Skipped** | Kernel writes to the array (or nested arrays in its elements) never reach the caller, unless the same array is also passed to a writable parameter: the two share one region, which is copied back (see [aliasing](#shared-arrays-and-overlapping-memory-aliasing)). CPU paths (native and managed) pass a copy of the array and any nested arrays so results match. |
 | `[Out]` | **Skipped** | Yes | Allocates device memory (`cuMemAlloc`) without initializing it. Unwritten elements (for example, if a thread fails and the launch throws) have undefined values on CUDA. |
 | `ReadOnlySpan<T>`, `ReadOnlyMemory<T>`, `ImmutableArray<T>` | Yes | **Skipped** | Never copied back; same isolation applies to arrays held by their elements. |
 
@@ -139,7 +139,7 @@ public static partial class VectorKernels
 }
 ```
 
-Host code invokes the generated launcher; only `a` and `b` are copied to the GPU, and only `c` is copied back:
+Host code invokes the generated launcher (it needs the G# compiler package in the project, which writes the launcher); only `a` and `b` are copied to the GPU, and only `c` is copied back:
 
 ```csharp
 // Execution Context: Host (CPU)

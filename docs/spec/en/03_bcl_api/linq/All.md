@@ -101,7 +101,7 @@ Thrown when `predicate` is `null`.
 using System;
 using Kassyi.ZeroAlloc.Linq;
 
-// Execution Context: Host (CPU) or G# Kernel (GPU)
+// Execution Context: Host (CPU) (Console output and state overloads are host-only)
 int[] numbers = [2, 4, 6, 8];
 
 bool allEven = numbers.AsStackEnumerable().All(x => x % 2 == 0);

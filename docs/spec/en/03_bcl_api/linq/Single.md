@@ -151,7 +151,7 @@ More than one element satisfies the condition in `predicate`.
 using System;
 using Kassyi.ZeroAlloc.Linq;
 
-// Execution Context: Host (CPU) or G# Kernel (GPU)
+// Execution Context: Host (CPU) (Console output and state overloads are host-only)
 int[] onlyOne = [42];
 int[] values = [10, 20, 30];
 

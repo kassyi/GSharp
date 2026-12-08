@@ -158,7 +158,7 @@ Thrown when `predicate` is `null`.
 using System;
 using Kassyi.ZeroAlloc.Linq;
 
-// Execution Context: Host (CPU) or G# Kernel (GPU)
+// Execution Context: Host (CPU) (Console output and state overloads are host-only)
 int[] values = [3, 6, 9, 12, 15];
 
 int total = values.AsStackEnumerable().Count();

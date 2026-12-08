@@ -89,7 +89,7 @@ A `StackEnumerable<TEnumerator, TSource>` that contains elements from the input 
 using System;
 using Kassyi.ZeroAlloc.Linq;
 
-// Execution Context: Host (CPU) or G# Kernel (GPU)
+// Execution Context: Host (CPU) (Console output and state overloads are host-only)
 int[] values = [2, 4, 7, 1, 9];
 
 // Skip leading elements < 5, then yield 7, 1, 9

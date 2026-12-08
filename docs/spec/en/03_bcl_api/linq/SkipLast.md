@@ -77,7 +77,7 @@ A stack-allocated enumerable containing elements with the last `count` elements 
 using System;
 using Kassyi.ZeroAlloc.Linq;
 
-// Execution Context: Host (CPU) or G# Kernel (GPU)
+// Execution Context: Host (CPU) (Console output and state overloads are host-only)
 int[] values = [10, 20, 30, 40, 50];
 
 // Omit the last 2 elements and sum the prefix (10 + 20 + 30 = 60)

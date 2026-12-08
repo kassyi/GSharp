@@ -125,7 +125,7 @@ Thrown when `predicate` is `null`.
 using System;
 using Kassyi.ZeroAlloc.Linq;
 
-// Execution Context: Host (CPU) or G# Kernel (GPU)
+// Execution Context: Host (CPU) (Console output and state overloads are host-only)
 int[] scores = [12, 45, 78, 30];
 
 bool hasItems = scores.AsStackEnumerable().Any();

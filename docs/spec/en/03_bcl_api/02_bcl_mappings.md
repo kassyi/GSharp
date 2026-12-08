@@ -125,7 +125,7 @@ float ignored    = float.MaxNumber(a, b); // 3.5f (single fmaxf instruction)
 // Execution Context: G# Kernel (GPU)
 public readonly struct DescendingIntComparer : IComparer<int>
 {
-    public int Compare(int x, int y) => y.CompareTo(x);
+    public int Compare(int x, int y) => x < y ? 1 : x > y ? -1 : 0; // int.CompareTo is GSH0109
 }
 
 [GpuKernel]
@@ -135,7 +135,7 @@ public static void SortSlices(int[] data, int sliceLen)
     Span<int> slice = data.AsSpan(tid * sliceLen, sliceLen);
 
     slice.Sort(new DescendingIntComparer()); // ✅ Custom IComparer<T> struct
-    slice.Sort((x, y) => x.CompareTo(y));    // ✅ Inline Comparison<T> lambda
+    slice.Sort((x, y) => x < y ? -1 : x > y ? 1 : 0); // ✅ Inline Comparison<T> lambda
 }
 ```
 

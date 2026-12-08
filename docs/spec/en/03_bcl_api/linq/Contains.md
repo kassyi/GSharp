@@ -57,7 +57,7 @@ The value to locate in the sequence.
 using System;
 using Kassyi.ZeroAlloc.Linq;
 
-// Execution Context: Host (CPU) or G# Kernel (GPU)
+// Execution Context: Host (CPU) (Console output and state overloads are host-only)
 int[] ids = [10, 20, 30, 40];
 
 bool hasTwenty = ids.AsStackEnumerable().Contains(20);

@@ -70,7 +70,7 @@ int r = tag switch          // kept in release CUDA: unmatched arm traps instead
 
 ### What Happens When a Thread Fails
 
-When a GPU thread fails a check through the runtime error channel (`__gsharp_trap` / `__gsharp_trap_site`), it records the `GSharpErrorCode`, the compile-time error site ID, and its 3D thread and block coordinates in the launch's error record. The first failing thread of the launch wins, and that thread ends there: on `sm_70` and later it exits, so the kernel completes and the context stays usable.
+When a GPU thread fails a check, it records the `GSharpErrorCode`, the compile-time error site ID, and its 3D thread and block coordinates in the launch's error record. The first failing thread of the launch wins, and that thread ends there: on `sm_70` and later it exits, so the kernel completes and the context stays usable. When the host could not allocate the error record, the thread executes a hardware trap instead, which surfaces as a `CudaException` and leaves the context unusable.
 
 The launcher translates the error record into the matching standard .NET exception with no `InnerException` (`IndexOutOfRangeException`, `DivideByZeroException`, `OverflowException`, `ArgumentOutOfRangeException`, `ArgumentException`, `InvalidOperationException`, `SwitchExpressionException`, `NullReferenceException`, or `NotSupportedException`). For a `Ptr` launch, translation happens at the next synchronization point; the post-launch stream synchronization emitted when `<GSharpCheckedBuild>true</GSharpCheckedBuild>` is enabled covers both. `Exception.Data` is populated with `GSharp.ErrorCode`, `GSharp.ThreadIndex`, `GSharp.BlockIndex`, `GSharp.MemberName`, and `GSharp.SourceLocation`.
 
@@ -108,7 +108,7 @@ A failure inside a `using` disposes the resource as control leaves the `using`, 
 On the CUDA build, cleanup has specific scope and unwinding rules:
 
 - **Supported**: checks written directly inside the `using` scope, including statements, lambdas, or local functions declared inside it (such as an unmatched `switch` expression or a failed `StackLinq` terminal).
-- **Not yet supported**: a local function or lambda declared before the `using` and called inside it, or a check inside a called device function (these do not dispose yet).
+- **Not disposed yet**: a check in a local function or lambda declared before the `using` and called inside it, or a check inside a called device function. These compile and fail as usual, but the resource is not disposed on CUDA.
 - **Exception during unwind**: if `Dispose` fails while guards unwind on CUDA, it does not replace the first failure and outer guards are not run.
 - **Code size and registers**: kernels without a `using` are generated as before; a kernel with a `using` and a failing check grows in code size (each guard's `Dispose` is copied into every failing check) and may use more registers.
 
@@ -137,12 +137,16 @@ The managed path also throws `OverflowException` in two compound-assignment form
 All other compound assignments are rewritten, including when the right side writes the target variable or property receiver: the target is located once and read before the right side.
 
 ```csharp
-int q = int.MinValue / -1;   // int.MinValue on CUDA, native CPU, and managed; throws in KernelExecution.CSharp
-int r = int.MinValue % -1;   // 0 on CUDA, native CPU, and managed; throws in KernelExecution.CSharp
+int a = data[0];             // int.MinValue at run time
+int b = data[1];             // -1 at run time
+int q = a / b;               // int.MinValue on CUDA, native CPU, and managed; throws in KernelExecution.CSharp
+int r = a % b;               // 0 on CUDA, native CPU, and managed; throws in KernelExecution.CSharp
 
-g[k++] /= -1;                // managed-path exception #1: indexer argument has side effect -> keeps C# operator
-MakeCell().P /= d;           // managed-path exception #2: by-value struct receiver -> keeps C# operator
+g[k++] /= -1;                // managed-path form 1: indexer argument has a side effect -> keeps the C# operator
+MakeCell().P /= d;           // managed-path form 2: by-value struct receiver -> keeps the C# operator
 ```
+
+With constant operands (`int.MinValue / -1`), C# itself reports CS0220 at compile time, so the case above needs run-time values.
 
 ### Array Null Checks
 
@@ -157,7 +161,7 @@ A kernel array parameter and an array field of a struct kernel argument keep the
 
 ```csharp
 #nullable enable
-[GpuDevice]
+[GpuDeviceFunction]
 static float Sum(float[] xs)         // checked once at the call site if argument may be null
 {
     return xs[0] + xs[1];            // no per-read null checks inside Sum
@@ -181,7 +185,7 @@ Every G# marker that weakens or turns off a default (a check, a stronger contrac
 - For a whole declaration such as a kernel, the marker is an enum argument on its attribute.
 
 ```csharp
-// Illustrative form (names show the pattern):
+// Planned form only: these overloads and enums do not exist yet (names show the pattern).
 MathF.Exp(x, MathAccuracy.Fast);               // C# 14 static extension overload on a .NET type
 Warp.ActiveMask(ActiveMaskScope.AnyIteration); // overload on a G# API
 [GpuKernel(SharedMemoryLimit.Oversized)]       // enum argument on a declaration attribute

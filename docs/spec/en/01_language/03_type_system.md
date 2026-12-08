@@ -96,7 +96,7 @@ Device code can instantiate structs with `new MyStruct()`, target-typed `new()`,
 
 ```csharp
 // Execution Context: Device (GPU)
-public record struct Point(float X, float Y)
+public partial record struct Point(float X, float Y) // partial: it declares device functions (GSH0036)
 {
     public float Scale
     {
@@ -128,7 +128,7 @@ public static void TransformPoints(Point[] points)
 
 ```csharp
 // Execution Context: Device (GPU)
-public struct BadStruct
+public partial struct BadStruct
 {
     public int Value;
     public int Unmarked() => Value + 1;
@@ -164,14 +164,21 @@ When a struct crosses between host and device, G# selects one of two transfer st
 | **Converted (`AotContexts`)** | Host and device layouts differ (for example, vector alignment padding, `Size` rounding, `LayoutKind.Auto`, or `T[]` array fields). | Copies members individually through generated `{KernelClass}.AotContexts.{Name}` helpers (name collisions report [GSH0058](../03_bcl_api/diagnostics/GSH0058.md)). Passing a struct array or returning a converted struct warns [GSH0080](../03_bcl_api/diagnostics/GSH0080.md); an array of structs containing `T[]` fields warns [GSH0081](../03_bcl_api/diagnostics/GSH0081.md). |
 
 ```csharp
-// ✅ Identical (Block Copy): Float4 starts at offset 0 (16-byte aligned on both host and device)
+// ✅ Identical (Block Copy): same offsets and the same total size (32 bytes) on host and device
 public struct AlignedParticle
 {
     public Float4 Position; // offset 0
-    public int Id;          // offset 16
+    public Float4 Velocity; // offset 16
 }
 
-// ⚠️ Converted (AotContexts): CUDA pads Float4 to offset 16, while CLR places it at offset 4
+// Converted: same offsets, but the device rounds the size up to the 16-byte alignment of Float4
+public struct TaggedParticle
+{
+    public Float4 Position; // offset 0
+    public int Id;          // offset 16; 20 bytes on the host, 32 bytes on the device
+}
+
+// Converted (AotContexts): CUDA pads Float4 to offset 16, while CLR places it at offset 4
 public struct PaddedParticle
 {
     public byte Tag;        // offset 0
@@ -236,7 +243,7 @@ Array-like kernel arguments (`T[]`, `Span<T>`, `Memory<T>`, `ArraySegment<T>`, `
 | `null` array (`int[]`) | `true` (never throws) | Throws `NullReferenceException` with source location | Converting a `null` array to `Span<T>` does not throw and yields an empty span. |
 | Empty array (`Array.Empty<int>()`) | `false` | `Length == 0`; indexing throws `IndexOutOfRangeException` | Distinct from `null` on both host and device. |
 | `default(ImmutableArray<T>)` | `IsDefault` is `true` | Throws `NullReferenceException` | Matches C# `ImmutableArray<T>` behavior. |
-| Empty `Span<T>` / `Memory<T>` / `ArraySegment<T>` / `ImmutableArray<T>` | Not `default` (unequal to `null`) | `Length == 0` | `(Memory<T>?)Memory<T>.Empty` has a value (`HasValue == true`). |
+| `Span<T>` / `Memory<T>` / `ArraySegment<T>` / `ImmutableArray<T>` over an empty array | Not `default` (unequal to `null`). A `default` view is empty too; empty does not imply `default` | `Length == 0` | `(Memory<T>?)Memory<T>.Empty` has a value (`HasValue == true`). |
 
 ```csharp
 // Execution Context: Device (GPU)

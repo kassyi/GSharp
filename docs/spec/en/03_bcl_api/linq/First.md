@@ -232,7 +232,7 @@ Thrown when `predicate` is `null`.
 using System;
 using Kassyi.ZeroAlloc.Linq;
 
-// Execution Context: Host (CPU) or G# Kernel (GPU)
+// Execution Context: Host (CPU) (Console output and state overloads are host-only)
 int[] values = [5, 10, 15, 20];
 
 int first = values.AsStackEnumerable().First();

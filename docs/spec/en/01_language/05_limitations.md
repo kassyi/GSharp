@@ -76,8 +76,10 @@ The GPU (CUDA) is the target. The native C++ and managed CPU paths exist to repr
 | :--- | :--- | :--- | :--- |
 | **Block barriers (`Gpu.SyncThreads()`)** | Native `__syncthreads()`. | Threads run as state machines yielding at barriers; blocks run via OpenMP on native CPU. | Opt-in via `GSharpNativeBarrierModel=Stack` and `GSharpManagedBarrierModel=Stack`; eligible threads run on their own stack. |
 | **Grid barriers (`Gpu.SyncGrid()`)** | Cooperative grid sync. | Runs in grid phases across blocks on both native and managed CPU paths. | Runs in grid phases on per-thread stacks where eligible. |
-| **Warp intrinsics (`Warp.*`)** | Native PTX instructions. | Splits the method at each warp operation so lanes exchange values at the same point. | Runs warp exchanges on per-thread stacks; open `Warp.ActiveMask()` results pick one valid GPU value. |
+| **Warp intrinsics (`Warp.*`)** | Native PTX instructions. | Splits the method at each warp operation so lanes exchange values at the same point. | Eligible threads run on their own stacks; lanes exchange values at the same call as in the state machine. |
 | **Diagnostic exemptions** | Accepts `GSH0062` and `GSH0121` shapes in CUDA-only builds (with `GSharpExportDeviceCode=false` for device functions). | Enforces all state-machine shape diagnostics below. | Lifts [GSH0039](../03_bcl_api/diagnostics/GSH0039.md) and [GSH0041](../03_bcl_api/diagnostics/GSH0041.md) when both native and managed models are `Stack` and the method runs on stacks. |
+
+Where the GPU leaves the value of `Warp.ActiveMask()` open, both CPU models return one of the values the GPU may return ([Semantics Charter §6.5](06_semantics.md#65-the-cpu-paths)).
 
 Because the CPU state machine cannot split every control-flow shape into resumable states, the following diagnostics apply across dialects (subject to the exemptions in the table above):
 

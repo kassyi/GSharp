@@ -91,7 +91,7 @@ public static partial class MathKernels
 }
 ```
 
-G# generates `LaunchVectorAdd` into the `partial` class so host code can invoke the kernel directly:
+G# generates `LaunchVectorAdd` into the `partial` class so host code can invoke the kernel directly. This call needs the G# compiler package in the project (the generator writes the launcher), so it is shown as a separate snippet:
 
 ```csharp
 // Execution Context: Host (CPU)

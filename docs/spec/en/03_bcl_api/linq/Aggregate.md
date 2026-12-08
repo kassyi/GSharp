@@ -98,7 +98,7 @@ The final accumulator value.
 using System;
 using Kassyi.ZeroAlloc.Linq;
 
-// Execution Context: Host (CPU) or G# Kernel (GPU)
+// Execution Context: Host (CPU) (Console output and state overloads are host-only)
 int[] values = [1, 2, 3, 4];
 
 // Without seed: combines elements sequentially (1 * 2 * 3 * 4 = 24)

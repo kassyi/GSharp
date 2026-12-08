@@ -176,7 +176,7 @@ public static void EarlyExitKernel(int[] a)
 When using the delegate-based syntax (`Gpu.SyncGrid(() => { ... })`), the compiler inserts a grid synchronization barrier (`__gsharp_grid_sync();`) between the top-level statements of the body.
 
 > [!IMPORTANT]
-> Automatic grid barriers are inserted **only between** consecutive top-level executable statements of the lambda body—never after the final statement, and never inside nested blocks. Prepare variables outside the block to avoid unintended grid stalls.
+> Automatic grid barriers are inserted **only between** consecutive top-level executable statements of the lambda body—never after the final statement, and never inside nested blocks. The one exception is a nested `Gpu.SyncGrid(() => { ... })` that is itself a top-level statement: its statements are flattened into the enclosing body and get barriers too (see [Nested Flattening](#nested-flattening)). Prepare variables outside the block to avoid unintended grid stalls.
 
 1. **No Barrier After the Final Statement**: Synchronization barriers are placed strictly **between** consecutive top-level statements. If downstream code outside the block requires all threads to finish the final statement, invoke an explicit `Gpu.SyncGrid();` immediately after the block.
 2. **A Nested Block Is One Statement**: A `for` or `if` statement, the body of `Gpu.ForUnroll`, `Gpu.GridStrideLoop`, or `Gpu.SingleThread`, and a local function body each count as one statement. Nothing inside them is synchronized automatically, because divergent loops or branches would deadlock; place a nested `Gpu.SyncGrid(() => { ... })` inside a uniform loop instead (Example 4).
@@ -187,7 +187,7 @@ When using the delegate-based syntax (`Gpu.SyncGrid(() => { ... })`), the compil
 #### Example 1: Terminal Barrier Handling
 
 ```csharp
-// ⚠️ Potential Hazard: No barrier is emitted after Step2()
+// Hazard: No barrier is emitted after Step2()
 Gpu.SyncGrid(() =>
 {
     ExecuteStep1();
@@ -212,11 +212,11 @@ Gpu.SyncGrid(); // Explicitly ensures all grid blocks finish Step2() before cont
 Gpu.SyncGrid(() =>
 {
     var args = new TransformArgs { Length = 1024 };
-    // ⚠️ __gsharp_grid_sync() is inserted after the local variable declaration!
+    // __gsharp_grid_sync() is inserted after the local variable declaration!
     ExecuteForwardNtt(args);
-    // ⚠️ __gsharp_grid_sync() is inserted after kernel invocation
+    // __gsharp_grid_sync() is inserted after kernel invocation
     args.Buffer = tempBuffer;
-    // ⚠️ __gsharp_grid_sync() is inserted after assignment!
+    // __gsharp_grid_sync() is inserted after assignment!
     ExecuteInverseNtt(args);
 });
 
