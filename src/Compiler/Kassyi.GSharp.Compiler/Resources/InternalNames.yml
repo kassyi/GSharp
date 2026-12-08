@@ -466,6 +466,12 @@ Prelude:
     SourceArgument: { Value: __gsharp_source_argument, Prelude: ErrorChannel.hpp }
     # An element of such an array, checked after the array and the index are evaluated (C# order)
     ArrayAt: { Value: __gsharp_array_at, Prelude: ErrorChannel.hpp }
+    # An element of an ArraySegment<T>: ArgumentOutOfRangeException for an index outside the segment, a default one
+    # included; checked on the native CPU build and the checked CUDA build
+    SegmentAt: { Value: __gsharp_segment_at, Prelude: ErrorChannel.hpp }
+    # The index of an element of a stack array or an [InlineArray]: IndexOutOfRangeException outside the array;
+    # checked on the native CPU build and the checked CUDA build
+    ElementIndex: { Value: __gsharp_element_index, Prelude: ErrorChannel.hpp }
     # The checked conversion of a ulong array index to long before the array is checked for null or bounds (#1988)
     ArrayIndexU64: { Value: __gsharp_array_index_u64, Prelude: Types.hpp }
     # The array of a Gpu.NotNull call: a null array fails with NullReferenceException, a null kernel argument included

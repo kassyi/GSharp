@@ -45,7 +45,9 @@ internal static class ArrayNullCheckEmitter
 
     /// <summary>
     /// Writes the element access <paramref name="node"/> with the check when its receiver needs one:
-    /// <c>__gsharp_array_at(&lt;receiver&gt;, &lt;index&gt;, "&lt;message&gt;")</c>, the element as a location.
+    /// <c>__gsharp_array_at(&lt;receiver&gt;, &lt;index&gt;, "&lt;message&gt;")</c>, the element as a location; the
+    /// element of an <c>ArraySegment&lt;T&gt;</c> goes through <c>__gsharp_segment_at</c> in the same form, which also
+    /// checks the index against the count of the segment (<see cref="ElementBounds.IsSegmentElement"/>).
     /// </summary>
     /// <returns><see langword="false"/>, writing nothing, when the access needs no check.</returns>
     /// <remarks>
@@ -66,13 +68,34 @@ internal static class ArrayNullCheckEmitter
     {
         var model = context.Query.SemanticModel;
         if (node.ArgumentList.Arguments is not [var argument] ||
-            ArrayNullCheck.IsIndexOrRange(argument.Expression, model) ||
-            !ArrayNullCheck.NeedsCheck(node.Expression, model))
+            ArrayNullCheck.IsIndexOrRange(argument.Expression, model))
         {
             return false;
         }
 
-        var site = PlanSite(node.Expression, ref context);
+        string helper;
+        NullCheckSite site;
+        // The segment first: its receiver is a struct, which the null check of an array never applies to
+        if (ElementBounds.IsSegmentElement(node, model))
+        {
+            helper = GSharpInternalNames.Prelude.SegmentAt;
+            // A device function has no site table: its message has no place, as the one of a Linq source, so that it keeps
+            // ending with the parameter name the exception takes from it
+            site = context.Emitter.ErrorSites is null
+                ? new NullCheckSite(0u, ArgumentExceptionMessages.ElementAtIndex)
+                : PlanSite(node, null, ArgumentExceptionMessages.ElementAtIndex, ElementBounds.SegmentTrapKind,
+                    ref context);
+        }
+        else if (ArrayNullCheck.NeedsCheck(node.Expression, model))
+        {
+            helper = GSharpInternalNames.Prelude.ArrayAt;
+            site = PlanSite(node.Expression, ref context);
+        }
+        else
+        {
+            return false;
+        }
+
         var writer = context.Emitter.Writer;
         if (EvaluationOrder.LastSpilledOperand(
                 [
@@ -81,25 +104,28 @@ internal static class ArrayNullCheckEmitter
                         .WithThrow(ArrayElementIndex.NeedsOverflowCheck(node, model))
                 ]) < 0)
         {
-            AppendElementCall(node.Expression, argument.Expression, site, ref context);
+            AppendElementCall(helper, node.Expression, argument.Expression, site, ref context);
             return true;
         }
 
         using var sequence = EvaluationOrder.BeginSequence(writer, "decltype(auto)");
-        var receiver = EvaluationOrder.DeclareTemp(ref context, node.Expression, reference: false);
+        // The array is a reference whose value is read here; a segment is a struct the indexer is called on after the
+        // index expression ran, so the index expression may have changed it
+        var receiver = EvaluationOrder.DeclareTemp(ref context, node.Expression,
+            reference: helper == GSharpInternalNames.Prelude.SegmentAt);
         var index = EvaluationOrder.BeginDeclaration(ref context);
         ArrayElementIndex.Append(argument.Expression, ref context);
         writer.AppendLine(";");
         sequence.Return();
-        AppendElementCall(writer, receiver, index, site);
+        AppendElementCall(writer, helper, receiver, index, site);
         return true;
     }
 
     /// <summary>
     /// The plan of a store into the element <paramref name="node"/> (<see cref="ArrayNullCheck.IsArrayElement"/>) through
-    /// an array and an index in temporaries: a stack array is bound by reference, and an array that may be null is
-    /// checked at the store, with a site of <paramref name="table"/> (or a message naming the place when the method has
-    /// no table).
+    /// an array and an index in temporaries: a stack array is bound by reference and its index is checked against its
+    /// length (<see cref="ElementBounds"/>), and an array that may be null is checked at the store, with a site of
+    /// <paramref name="table"/> (or a message naming the place when the method has no table).
     /// </summary>
     public static ElementStorePlan PlanElementStore(ElementAccessExpressionSyntax node, SemanticModel model,
         ErrorSiteTable? table, string? currentMemberName) =>
@@ -108,34 +134,44 @@ internal static class ArrayNullCheckEmitter
             ArrayNullCheck.NeedsCheck(node.Expression, model)
                 ? PlanSite(node.Expression, null, ArrayNullCheck.SiteMessage, ArrayNullCheck.TrapKind, model, table,
                     currentMemberName)
-                : null
+                : null,
+            ElementBoundsEmitter.PlanBound(node, model, table, currentMemberName)
         );
 
     /// <summary>
     /// Writes the element of an array and an index already evaluated into the temporaries <paramref name="receiver"/>
     /// and <paramref name="index"/>, as <paramref name="plan"/> says:
     /// <c>__gsharp_array_at(__gsharp_seq_&lt;receiver&gt;, __gsharp_seq_&lt;index&gt;, &lt;site&gt;)</c> with a check,
-    /// otherwise <c>__gsharp_seq_&lt;receiver&gt;[__gsharp_seq_&lt;index&gt;]</c>.
+    /// otherwise <c>__gsharp_seq_&lt;receiver&gt;[__gsharp_seq_&lt;index&gt;]</c>, with the index through
+    /// <c>__gsharp_element_index</c> when <paramref name="plan"/> checks the bounds of a stack array.
     /// </summary>
     public static void AppendElementOfTemps(in ElementStorePlan plan, int receiver, int index, SourceWriter writer)
     {
         if (plan.Site is { } site)
         {
-            AppendElementCall(writer, receiver, index, site);
+            AppendElementCall(writer, GSharpInternalNames.Prelude.ArrayAt, receiver, index, site);
             return;
         }
 
         EvaluationOrder.AppendTempName(writer, receiver);
         using (writer.Brackets())
         {
-            EvaluationOrder.AppendTempName(writer, index);
+            if (plan.Bound is { } bound)
+            {
+                ElementBoundsEmitter.AppendIndexOfTemp(in bound, index, writer);
+            }
+            else
+            {
+                EvaluationOrder.AppendTempName(writer, index);
+            }
         }
     }
 
-    // __gsharp_array_at(__gsharp_seq_<receiver>, __gsharp_seq_<index>, <site>)
-    private static void AppendElementCall(SourceWriter writer, int receiver, int index, NullCheckSite site)
+    // <helper>(__gsharp_seq_<receiver>, __gsharp_seq_<index>, <site>)
+    private static void AppendElementCall(SourceWriter writer, string helper, int receiver, int index,
+        NullCheckSite site)
     {
-        writer.Append(GSharpInternalNames.Prelude.ArrayAt);
+        writer.Append(helper);
         using (writer.Parentheses())
         {
             EvaluationOrder.AppendTempName(writer, receiver);
@@ -146,12 +182,12 @@ internal static class ArrayNullCheckEmitter
         }
     }
 
-    // __gsharp_array_at(<receiver>, <index>, <site>)
-    private static void AppendElementCall(ExpressionSyntax receiver, ExpressionSyntax index, NullCheckSite site,
-        ref TranspileContext context)
+    // <helper>(<receiver>, <index>, <site>)
+    private static void AppendElementCall(string helper, ExpressionSyntax receiver, ExpressionSyntax index,
+        NullCheckSite site, ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
-        writer.Append(GSharpInternalNames.Prelude.ArrayAt);
+        writer.Append(helper);
         using (writer.Parentheses())
         {
             context.Visitor.Visit(receiver);

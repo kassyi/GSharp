@@ -1144,6 +1144,37 @@ __device__ __forceinline__ decltype(auto) __gsharp_array_at(A&& array, I index, 
     }
     return array[index];
 }
+// The element segment[index] of an ArraySegment<T> as a location: ArgumentOutOfRangeException for an index outside
+// [0, Count), as the indexer of the C# type throws it (a default segment has no elements, so every index fails). Only
+// the checked build checks, as for the other bounds. The segment and the index are both evaluated before the check, as
+// for __gsharp_array_at
+template <typename A, typename I, typename S>
+__device__ __forceinline__ decltype(auto) __gsharp_segment_at(A&& segment, I index, S site)
+{
+#ifdef GSHARP_CHECKED
+    if (static_cast<unsigned long long>(static_cast<long long>(index)) >= static_cast<unsigned long long>(segment.length))
+    {
+        __gsharp_inline_trap(GSharpErrorCode::ArgumentOutOfRange, __gsharp_inline_site(site));
+    }
+#endif
+    return segment[index];
+}
+// The index of an element of a fixed-size array, a stack array (T name[N]) or an [InlineArray] struct: C# throws
+// IndexOutOfRangeException for an index outside [0, length) when it reads or stores the element, and a negative index
+// is a large unsigned one. The index is returned as it was written, so that the element is still array[index]. Only
+// the checked build checks, as for the other bounds (the release build keeps three checks, the semantics charter §3).
+// The place is as for __gsharp_array_ref
+template <typename I, typename S>
+__device__ __forceinline__ I __gsharp_element_index(I index, int length, S site)
+{
+#ifdef GSHARP_CHECKED
+    if (static_cast<unsigned long long>(static_cast<long long>(index)) >= static_cast<unsigned long long>(length))
+    {
+        __gsharp_inline_trap(GSharpErrorCode::IndexOutOfRange, __gsharp_inline_site(site));
+    }
+#endif
+    return index;
+}
 // The array of Gpu.NotNull(array): a null array fails as the C# method throws NullReferenceException
 template <typename A, typename S>
 __device__ __forceinline__ A __gsharp_array_not_null(A&& array, S site)

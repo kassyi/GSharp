@@ -42,12 +42,13 @@ public sealed class ElementAccessExpressionTranspilerRule : SyntaxNodeTranspiler
             return;
         }
 
+        // An element of a stack array or an [InlineArray] goes through the check of its index (ElementBounds)
         context.Visitor.Visit(node.Expression);
         using (context.Emitter.Writer.Brackets())
         {
             if (node.ArgumentList.Arguments.Count > 0)
             {
-                ArrayElementIndex.Append(node.ArgumentList.Arguments[0].Expression, ref context);
+                ElementBoundsEmitter.AppendIndex(node, ref context);
             }
         }
     }

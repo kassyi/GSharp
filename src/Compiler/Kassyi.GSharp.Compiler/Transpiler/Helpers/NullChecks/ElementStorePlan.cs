@@ -14,4 +14,8 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.NullChecks;
 /// The place of the null check of the store (<c>__gsharp_array_at</c>), or <see langword="null"/> when the array cannot
 /// be null and the store is a plain <c>[]</c>.
 /// </param>
-internal readonly record struct ElementStorePlan(bool BindsArrayByReference, NullCheckSite? Site);
+/// <param name="Bound">
+/// The bounds check of the index of a stack array (<see cref="ElementBounds"/>), or <see langword="null"/> when the
+/// store needs none.
+/// </param>
+internal readonly record struct ElementStorePlan(bool BindsArrayByReference, NullCheckSite? Site, ElementBound? Bound = null);
