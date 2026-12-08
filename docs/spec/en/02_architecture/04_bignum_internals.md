@@ -302,7 +302,7 @@ $$r'' - \left\lfloor \sqrt{a} \right\rfloor \in \{-1, 0\}.$$
 #### Implementation
 
 - Word counts: $A_t$ has $\lceil n / 2 \rceil + 1$ words, $s_0$ has $\lfloor n / 2 \rfloor + 1$, $d_{hi}$ has $\lceil n / 2 \rceil + 1$, $d'$ has $\lceil n / 2 \rceil$, and $r''$ has $n$.
-- $d_{hi}$ is a checked subtraction. It stays below $2^{16n + 21}$, and $d'$ below $2^{16n - 10}$; both follow from $2^P / \sqrt{A} - y < \frac{13}{4} + 2^{-21}$, which the stage result bound of the previous section gives, and not from the output bound alone. Debug builds check only that $d'$ fits its $\lceil n / 2 \rceil$ words (`BigIntWideOps.CheckFitsBits`). $r''$ is a checked addition.
+- $d_{hi}$ is a checked subtraction. It stays below $2^{16n + 21}$, and $d'$ below $2^{16n - 10}$; both follow from $2^P / \sqrt{A} - y < \frac{13}{4} + 2^{-21}$, which is the output bound of the previous section. Debug builds check only that $d'$ fits its $\lceil n / 2 \rceil$ words (`BigIntWideOps.CheckFitsBits`). $r''$ is a checked addition.
 - $\delta$ is the top $\lceil n / 2 \rceil$ words of $y d'$, read in place without a copy.
 - The correction computes $a - r''^2$ from $r''^2$: on this NTT one squaring costs less than the two products of $d - 2 s \delta - \delta^2$.
 
