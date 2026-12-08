@@ -1566,7 +1566,7 @@ __gsharp_switch_1_state_1:
 {
 __gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_add_i32(__gsharp_ctx->__gsharp_id_1_t,192), 1500232471u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__OptionalBoolAndChar(__gsharp_ctx->__gsharp_id_1_t,true,(char16_t)120);
 __gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_add_i32(__gsharp_ctx->__gsharp_id_1_t,224), 255174693u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__OptionalBoolAndChar(__gsharp_ctx->__gsharp_id_1_t,false,(char16_t)97);
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_add_i32(__gsharp_ctx->__gsharp_id_1_t,256), 2036484167u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__OptionalNullable(__gsharp_ctx->__gsharp_id_1_t,nullptr);
+__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_add_i32(__gsharp_ctx->__gsharp_id_1_t,256), 2036484167u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__OptionalNullable(__gsharp_ctx->__gsharp_id_1_t,{});
 __gsharp_array_at(__gsharp_ctx->__gsharp_id_0_o, __gsharp_add_i32(__gsharp_ctx->__gsharp_id_1_t,288), 120512967u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__OptionalNullable(__gsharp_ctx->__gsharp_id_1_t,4);
 __gsharp_state=-1;
 return;
@@ -2473,7 +2473,7 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 469320853u)=__gsharp_add_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__StringDefaultValues(__gsharp_id_1_t,__gsharp_string_of(u""abc""),__gsharp_string{}),__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__StringDefaultValues(__gsharp_id_1_t,__gsharp_string_of(u""hello""),__gsharp_string_of(u""xy"")));
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 469320853u)=__gsharp_add_i32(__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__StringDefaultValues(__gsharp_id_1_t,__gsharp_string_of(u""abc""),{}),__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__StringDefaultValues(__gsharp_id_1_t,__gsharp_string_of(u""hello""),__gsharp_string_of(u""xy"")));
 __gsharp_state=-1;
 return;
 }
