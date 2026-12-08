@@ -1,3 +1,4 @@
+using Kassyi.GSharp.Compiler.Ir;
 using Kassyi.GSharp.Compiler.Ir.Expressions;
 
 namespace Kassyi.GSharp.Compiler.Backends.Cpp;
@@ -19,6 +20,13 @@ internal static class IrCppLeafWriter
         if (constant.Value is not { } value)
         {
             WriteNull(constant, in context);
+            return;
+        }
+
+        // A character literal is the code unit it names whatever the place that uses it converts it to
+        if (constant.LiteralText is not null && value is char character)
+        {
+            environment.Writer.Append(ConstexprLiteral.FormatCppChar(character));
             return;
         }
 
@@ -53,8 +61,24 @@ internal static class IrCppLeafWriter
         environment.Writer.Append(isView ? "()" : ">()");
     }
 
-    /// <summary>Writes the C++ name the plan of names gives the variable of <paramref name="reference"/>.</summary>
+    /// <summary>
+    /// Writes the C++ name the plan of names gives the variable of <paramref name="reference"/>, dereferenced in
+    /// parentheses when it is a parameter passed by reference (a C++ pointer).
+    /// </summary>
     /// <exception cref="InvalidOperationException">The plan has no name for the variable.</exception>
-    public static void WriteVariable(IrVariableReference reference, in IrCppContext context) =>
-        context.Environment.Writer.Append(context.Names[reference.Variable]);
+    public static void WriteVariable(IrVariableReference reference, in IrCppContext context)
+    {
+        var writer = context.Environment.Writer;
+        var name = context.Names[reference.Variable];
+        if (reference.Variable is not { Kind: IrVariableKind.Parameter, RefKind: not RefKind.None })
+        {
+            writer.Append(name);
+            return;
+        }
+
+        using (writer.Parentheses())
+        {
+            writer.Append('*').Append(name);
+        }
+    }
 }

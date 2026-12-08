@@ -61,7 +61,7 @@ Thrown when the kernel launch fails.
 
 ## Mul(GpuWorkspace, GpuBigUInt, GpuBigUInt, GpuBigUInt)
 
-Multiplies by a 3-prime 35-bit Number Theoretic Transform (NTT) convolution (`Ntt35ConvolutionLauncher.Multiply`) with division-free Garner CRT3 reconstruction and carry resolution on the GPU, using scratch buffers rented from the workspace. When `leftOperand` and `rightOperand` are the same buffer with the same word count, it squares instead (`Ntt35ConvolutionLauncher.Square`: tableless NTT with fused shared-memory middle passes).
+Multiplies by a 3-prime 35-bit Number Theoretic Transform (NTT) convolution (`Ntt35ConvolutionLauncher.Multiply`) with division-free Garner CRT3 reconstruction and carry resolution on the GPU, using scratch buffers rented from the workspace. When `leftOperand` and `rightOperand` are the same buffer with the same word count, it squares instead (`Ntt35ConvolutionLauncher.Square`: tableless NTT with fused shared-memory middle passes). Each pass transforms the three primes in one launch (a grid of three rows), so a product of more than 512 transform points takes 17 launches and a square 12; the pointwise product of a product happens in the middle pass of the transform of the left factor.
 
 ```csharp
 public void Mul(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand, GpuBigUInt resultBuffer);
