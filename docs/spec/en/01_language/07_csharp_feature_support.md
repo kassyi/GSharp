@@ -197,7 +197,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | Pointer to a local or a `stackalloc` buffer kept across a barrier | 1 | Not supported yet: [GSH0041](../03_bcl_api/diagnostics/GSH0041.md) (#923) |
 | `fixed` over an array, over `&array[i]`, over a field of an array element, with several declarators; pointer indexing, arithmetic, difference, comparison and casts | 1 | Supported |
 | `Gpu.SyncThreads()` inside a `fixed` block, or a pointer from a `fixed` kept across a barrier | 1 | Not supported yet: [GSH0043](../03_bcl_api/diagnostics/GSH0043.md) (#924) |
-| `fixed (char* p = "abc")` over a string literal | 1 | Supported (reads the UTF-16 code units and the terminating zero; a store through the pointer is [GSH0003](../03_bcl_api/diagnostics/GSH0003.md)) |
+| `fixed (char* p = "abc")` over a string literal | 1 | Supported (reads the UTF-16 code units and the terminating zero; the pointer may only be read: a store through it, or a use that may store (a ref to an element, an argument of a callee that is not shown to only read it, a store into a field) is [GSH0003](../03_bcl_api/diagnostics/GSH0003.md)) |
 | `stackalloc` with a thread-dependent size | 1 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - a GPU thread stack cannot grow |
 
 ### Nullable values and generics (C# 2)
