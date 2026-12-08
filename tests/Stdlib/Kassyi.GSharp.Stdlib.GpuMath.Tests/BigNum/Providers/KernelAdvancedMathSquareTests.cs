@@ -81,7 +81,7 @@ public class KernelAdvancedMathSquareTests
         var random = new Random(649 * 10_000 + words);
 
         // Three products through the same scratch, the second of two all-ones values (a carry through every word).
-        // mutant: Ntt35ConvolutionLauncher.cs Multiply `LaunchMultiplyNtt35PointwiseMultiplyKernelPtr(...)` removed
+        // mutant: Ntt35ConvolutionLauncher.cs Multiply `LaunchFusedMultiplyNttHost(...)` removed
         for (var round = 0; round < 3; round++)
         {
             var leftWords = round == 1 ? AllOnes(words) : RandomWords(random, words);

@@ -204,12 +204,22 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
             ).Do(context, static (diagnostic, analysis) => analysis.ReportDiagnostic(diagnostic));
     }
 
-    // What the generator could not emit for the declaration. It does not transpile a generic device function that uses
-    // its type parameters (GenericDefinitions): one diagnostic at its name says so, instead of one for each use of a
-    // type parameter that the transpiler meets
+    // What the generator could not emit for the declaration. It does not transpile an async kernel or device function
+    // (AsyncDefinitions): GSH0046 at each async declaration says so, and what else the transpiler finds in the body is
+    // reported as before. Nor does it transpile a generic device function that uses its type parameters
+    // (GenericDefinitions): one diagnostic at its name says so, instead of one for each use of a type parameter that
+    // the transpiler meets
     private static void AddDeclarationFailures(MethodDeclarationSyntax declaration, IMethodSymbol method,
         SemanticModel model, ImmutableArray<Diagnostic>.Builder diagnostics)
     {
+        if (AsyncDefinitions.IsLeftOut(method, model.Compilation))
+        {
+            AsyncDefinitions.FindLocations(method)
+                .AsStackEnumerable()
+                .Select(static location => Diagnostic.Create(GSharpDiagnostics.AsyncYieldInKernelProhibited, location))
+                .AddTo(diagnostics);
+        }
+
         if (method.HasAttribute(KnownAttributes.GpuDeviceFunction) &&
             GenericDefinitions.IsLeftOut(method, model.Compilation))
         {

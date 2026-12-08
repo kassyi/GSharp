@@ -29,34 +29,18 @@ internal static partial class Ntt35ConvolutionLauncher
         }
 
         var shape = NttLaunchShape.For(scratch.TransformLength);
-        var m = shape.TransformLength;
 
         // 1. Coalesced unpack of both operands into 35-bit limbs reduced mod (P1, P2, P3).
         LaunchUnpack35Pair(workspace, leftOperand, scratch.OperandA, rightOperand, scratch.OperandB, shape);
 
-        // 2. Tableless forward NTTs: the 3 primes of an operand in one launch.
-        LaunchTablelessNttHost(workspace, scratch.OperandA, scratch.TmpBufs, shape, isInverse: false);
+        // 2. Tableless forward NTT of the right factor: the 3 primes in one launch.
         LaunchTablelessNttHost(workspace, scratch.OperandB, scratch.TmpBufs, shape, isInverse: false);
 
-        // 3. Pointwise multiply across all 3 primes.
-        Ntt35CarryKernels.LaunchMultiplyNtt35PointwiseMultiplyKernelPtr(
-            new Ntt35CarryKernels.AotContexts.Ntt35PointwiseMultiply
-            {
-                Buf1A = scratch.OperandA[0].ToProxy(),
-                Buf2A = scratch.OperandA[1].ToProxy(),
-                Buf3A = scratch.OperandA[2].ToProxy(),
-                Buf1B = scratch.OperandB[0].ToProxy(),
-                Buf2B = scratch.OperandB[1].ToProxy(),
-                Buf3B = scratch.OperandB[2].ToProxy(),
-                TransformLength = m
-            },
-            gridDimX: shape.GridDim, blockDimX: shape.BlockDim,
-            hStream: workspace.Stream);
+        // 3. The left factor: forward NTT, pointwise product with the right factor's transform and inverse NTT, the
+        // product fused into the middle pass.
+        LaunchFusedMultiplyNttHost(workspace, scratch.OperandA, scratch.OperandB, scratch.TmpBufs, shape);
 
-        // 4. Tableless inverse NTTs: the 3 primes in one launch.
-        LaunchTablelessNttHost(workspace, scratch.OperandA, scratch.TmpBufs, shape, isInverse: true);
-
-        // 5. Coalesced Garner CRT3 + carry resolution.
+        // 4. Coalesced Garner CRT3 + carry resolution.
         ResolveNtt35Carries(workspace, shape, scratch, outWords, resultBuffer);
     }
 

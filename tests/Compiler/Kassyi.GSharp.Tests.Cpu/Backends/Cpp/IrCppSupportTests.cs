@@ -90,11 +90,19 @@ public class IrCppSupportTests
     {
         var shapes = Decided(ReasonCases, ReasonType, "DecidedShapes");
         var conversion = Nodes<IrConversion>(shapes).First();
+        var unsupportedConversion = Nodes<IrConversion>(Decided(IrCppOperatorWriterTests.CasesFile,
+            IrCppOperatorWriterTests.CasesType, "Boxing")).First(static node =>
+            node.Decided.Form == IrConversionForm.Unsupported);
         var property = Nodes<IrPropertyReference>(shapes).Single();
         var call = Nodes<IrCall>(shapes).Single();
         var sequence = Nodes<IrSequence>(Sequenced(ReasonCases, ReasonType, "UnsupportedSequence")).First();
 
-        Assert.Equal("NativePlain:IrConversion/" + conversion.Decided.Form, Key(conversion));
+        // The conversion has a row: an implicit widening is spelled and keeps the name of its form as its shape, and
+        // a form the decision does not support is the one that is reported, with that form as its shape
+        Assert.Equal(IrConversionForm.Transparent, conversion.Decided.Form);
+        AssertSupported(conversion, "Transparent");
+        AssertUnsupported(unsupportedConversion, "Unsupported");
+        Assert.Equal("NativePlain:IrConversion/Unsupported", Key(unsupportedConversion));
         Assert.Equal("NativePlain:IrPropertyReference/" + property.Decided.Form, Key(property));
         Assert.Equal("NativePlain:IrCall/" + (call.Decided.Target?.ToString() ?? "TargetNull"), Key(call));
         Assert.Equal("NativePlain:IrSequence/-", Key(sequence));
@@ -256,7 +264,7 @@ public class IrCppSupportTests
         return IrSequencer.Sequence(IrDecisions.Decide(classified, context), new IrSequenceContext(context));
     }
 
-    private static T[] Nodes<T>(IrMethod method) where T : IrNode =>
+    internal static T[] Nodes<T>(IrMethod method) where T : IrNode =>
         [.. IrNodeChildren.DescendantsAndSelf(method.Body).OfType<T>()];
 
     private static string Key(IrNode node) =>
