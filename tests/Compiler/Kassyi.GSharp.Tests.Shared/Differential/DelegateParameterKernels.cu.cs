@@ -10,7 +10,6 @@ public static partial class DelegateEmissionDifferentialKernels
     [GpuDeviceFunction]
     private static int Negate(int x) => -x;
 
-
     // A delegate as a parameter of a device function
     [GpuDeviceFunction]
     private static int Apply(Func<int, int> f, int v) => f(v);

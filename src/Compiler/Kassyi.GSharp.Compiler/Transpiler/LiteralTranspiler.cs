@@ -37,10 +37,25 @@ internal static class LiteralTranspiler
     /// Writes the null literal <paramref name="node"/> as a null delegate of <paramref name="type"/>, for a null that a
     /// cast names the delegate type of: <c>(Func&lt;int, int&gt;)null</c> (a cast has no converted type on its operand).
     /// </summary>
-    public static bool TryAppendDelegateNull(LiteralExpressionSyntax node, ITypeSymbol type, ref TranspileContext context)
+    public static bool TryAppendDelegateNull(LiteralExpressionSyntax node, ITypeSymbol type, ref TranspileContext context) =>
+        node.IsKind(SyntaxKind.NullLiteralExpression) && AppendNullDelegate(node, type, ref context);
+
+    /// <summary>
+    /// Writes <c>default</c> or <c>default(Func&lt;int, int&gt;)</c> of a delegate type as the null delegate of that type,
+    /// which is what the default value of a delegate is (null). False for any other expression, and for a delegate that is
+    /// not spelled <c>auto</c> in the dialect.
+    /// </summary>
+    public static bool TryAppendDelegateDefault(ExpressionSyntax node, ref TranspileContext context)
     {
-        if (!node.IsKind(SyntaxKind.NullLiteralExpression) ||
-            !CppTypeWriter.IsSpelledAsAuto(context.Emitter.Dialect, type))
+        var model = context.Query.SemanticModel;
+        return (node is DefaultExpressionSyntax ? model.GetTypeSymbol(node) : model.GetConvertedTypeSymbol(node)) is
+                   { TypeKind: TypeKind.Delegate } type &&
+               AppendNullDelegate(node, type, ref context);
+    }
+
+    private static bool AppendNullDelegate(ExpressionSyntax node, ITypeSymbol type, ref TranspileContext context)
+    {
+        if (!CppTypeWriter.IsSpelledAsAuto(context.Emitter.Dialect, type))
         {
             return false;
         }

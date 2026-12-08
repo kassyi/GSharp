@@ -1,3 +1,4 @@
+using Kassyi.GSharp.Compiler.Backends.Cpp;
 using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
@@ -61,7 +62,7 @@ internal static class RefSyntaxHelper
         AppendTempAddressTypeArgument(ref context, expression, semanticModel);
         using (context.Emitter.Writer.Parentheses())
         {
-            if (forceValueCopy)
+            if (forceValueCopy && !IsDeducedDelegate(expression, semanticModel, ref context))
             {
                 context.Emitter.Writer.Append("static_cast");
                 AppendTempAddressTypeArgument(ref context, expression, semanticModel);
@@ -117,12 +118,26 @@ internal static class RefSyntaxHelper
             ? originalModel.GetTypeInfo(original)
             : default;
 
+    // static_cast needs the type that a delegate spelled 'auto' lacks; a closure is a value that the callee only reads
+    private static bool IsDeducedDelegate(ExpressionSyntax expression, SemanticModel semanticModel, ref TranspileContext context)
+    {
+        var typeInfo = GetSafeTypeInfo(expression, semanticModel);
+        return (typeInfo.ConvertedType ?? typeInfo.Type) is { TypeKind: TypeKind.Delegate } type &&
+               CppTypeWriter.IsSpelledAsAuto(context.Emitter.Dialect, type);
+    }
+
     private static void AppendTempAddressTypeArgument(ref TranspileContext context, ExpressionSyntax expression,
         SemanticModel semanticModel)
     {
         var typeInfo = GetSafeTypeInfo(expression, semanticModel);
         var targetType = typeInfo.ConvertedType ?? typeInfo.Type;
         if (targetType is null or IErrorTypeSymbol { TypeKind: TypeKind.Error })
+        {
+            return;
+        }
+
+        // A delegate that the dialect spells 'auto' (a closure on the device) has no name to write: the argument deduces it
+        if (targetType.TypeKind == TypeKind.Delegate && CppTypeWriter.IsSpelledAsAuto(context.Emitter.Dialect, targetType))
         {
             return;
         }

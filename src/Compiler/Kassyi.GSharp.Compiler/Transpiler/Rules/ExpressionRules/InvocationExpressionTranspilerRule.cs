@@ -158,7 +158,23 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
                 context.Emitter.Writer.Append(GSharpInternalNames.Prelude.DelegateCall);
                 using (context.Emitter.Writer.Parentheses())
                 {
-                    context.Visitor.Visit(delegateExpression);
+                    // An argument that assigns the variable of the delegate must not change the delegate that is called
+                    // (the CUDA helper takes the delegate by value)
+                    var copy = !context.Emitter.Dialect.IsCuda &&
+                               DelegateInvocation.ArgumentsWriteDelegate(node, delegateExpression,
+                                   context.Query.SemanticModel);
+                    if (copy)
+                    {
+                        context.Emitter.Writer.Append(GSharpInternalNames.Prelude.DelegateCopy);
+                        using (context.Emitter.Writer.Parentheses())
+                        {
+                            context.Visitor.Visit(delegateExpression);
+                        }
+                    }
+                    else
+                    {
+                        context.Visitor.Visit(delegateExpression);
+                    }
                 }
             }
             else

@@ -464,6 +464,7 @@ Prelude:
     # is NullDelegate<result type>, whose call fails with NullReferenceException
     DelegateCall: { Value: __gsharp_delegate_call, Prelude: ErrorChannel.hpp }
     DelegateIsNull: { Value: __gsharp_delegate_is_null, Prelude: ErrorChannel.hpp }
+    DelegateCopy: { Value: __gsharp_delegate_copy, Prelude: ErrorChannel.hpp }
     NullDelegate: { Value: __gsharp_null_delegate, Prelude: ../Prelude.cu }
     # The ArraySegment<T> of a foreach: a default one has no array and fails with InvalidOperationException
     SegmentRef: { Value: __gsharp_segment_ref, Prelude: ErrorChannel.hpp }

@@ -13,7 +13,6 @@ public static partial class DelegateEmissionDifferentialKernels
     [GpuDeviceFunction]
     private static int Square(int x) => x * x;
 
-
     // delegate.Invoke(x) is the call f(x)
     [GpuKernel]
     public static void InvokeCallKernel(int[] a, int[] dst, int n)

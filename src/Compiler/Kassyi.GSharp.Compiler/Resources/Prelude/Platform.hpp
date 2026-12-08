@@ -7,6 +7,7 @@
 #endif
 #include <vector>
 #include <functional>
+#include <type_traits>
 #include <atomic>
 #include <chrono>
 #include <cstring>

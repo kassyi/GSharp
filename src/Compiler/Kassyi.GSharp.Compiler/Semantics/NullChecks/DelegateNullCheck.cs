@@ -14,8 +14,9 @@ namespace Kassyi.GSharp.Compiler.Semantics;
 /// not a new check of a run-time value.
 /// </para>
 /// <para>
-/// No check is emitted where the delegate cannot be null: a lambda, an anonymous method, a method group, a delegate
-/// creation, or a local that nothing writes after such an initializer.
+/// No check is emitted where the delegate cannot be null: a lambda, an anonymous method, a method group, or a local that
+/// nothing writes after such an initializer. A delegate made from another delegate (<c>new D(f)</c>, <c>f.Invoke</c>) is
+/// as null as that delegate is.
 /// </para>
 /// </remarks>
 internal static class DelegateNullCheck
@@ -48,11 +49,16 @@ internal static class DelegateNullCheck
             case ConditionalExpressionSyntax conditional:
                 return IsProvenNonNull(conditional.WhenTrue, model) && IsProvenNonNull(conditional.WhenFalse, model);
             case AnonymousFunctionExpressionSyntax:
-            case BaseObjectCreationExpressionSyntax:
                 return true;
+            // new D(x) is as null as x is: a delegate made from a null delegate is not made
+            case BaseObjectCreationExpressionSyntax { ArgumentList.Arguments: [var created] }:
+                return IsProvenNonNull(created.Expression, model);
             case IdentifierNameSyntax or MemberAccessExpressionSyntax:
                 return model.GetSymbol(expression) switch
                 {
+                    // f.Invoke as a method group is the delegate f
+                    IMethodSymbol { MethodKind: MethodKind.DelegateInvoke } when expression is MemberAccessExpressionSyntax access =>
+                        IsProvenNonNull(access.Expression, model),
                     // A method group converted to a delegate
                     IMethodSymbol => true,
                     ILocalSymbol local => NonNullProof.IsUnwrittenLocal(local, model.Compilation, out var initializer,
