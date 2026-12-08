@@ -27,6 +27,8 @@ namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
 /// </remarks>
 internal static class IrCppSpellingComparer
 {
+    private const string UnsupportedPlaceholder = "/*unsupported:";
+
     /// <summary>
     /// Spells every supported expression of the body of <paramref name="method"/> from the IR and with the syntax rules
     /// of <paramref name="dialect"/>, and compares them. The body is the one before any split, decided and sequenced
@@ -94,6 +96,16 @@ internal static class IrCppSpellingComparer
             return;
         }
 
+        // The syntax route spells an operand it has no row for as the whole text; the IR writer stops at it, so the
+        // text of the expression is not one that the IR writer can give until every operand below it has a row. A
+        // form written as its value does not write its operands (the comparison of two constant strings is the bool
+        // C# folds it to), so it is compared whatever its operands are
+        if (key.Shape is not ("Folded" or "FoldedBool") && HasUnspellableOperand(expression, spelling.Profile))
+        {
+            spelling.Report.AddUnobservable(key);
+            return;
+        }
+
         // The IR holds null, default and default(T) as one constant, which the syntax route spells by the shape of the
         // syntax. The IR writer spells it by its type, so the rule by type is the oracle, with the type spelled by the
         // syntax route
@@ -122,8 +134,33 @@ internal static class IrCppSpellingComparer
             return;
         }
 
+        // The syntax route writes a placeholder where it reports that it does not support the syntax: it has no text
+        // of the expression to compare with
+        if (legacy.Contains(UnsupportedPlaceholder, StringComparison.Ordinal))
+        {
+            spelling.Report.AddLegacyFailure(key);
+            return;
+        }
+
         spelling.Report.AddComparison(key, legacy, SpellFromIrOrMessage(expression, spelling),
             spelling.Method + " [" + Describe(expression, syntax) + "]");
+    }
+
+    // Whether a node below the expression is one the writer has no row for on the route of the profile. A child
+    // written as its value does not write its own operands, so the walk does not go below it
+    private static bool HasUnspellableOperand(IrNode node, CppBodyProfile profile)
+    {
+        foreach (var child in IrNodeChildren.Of(node))
+        {
+            var support = IrCppSupport.Of(child, node, profile);
+            if (!support.IsSupported ||
+                (support.Shape is not ("Folded" or "FoldedBool") && HasUnspellableOperand(child, profile)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static string SpellFromIrOrMessage(IrExpression expression, Spelling spelling)
