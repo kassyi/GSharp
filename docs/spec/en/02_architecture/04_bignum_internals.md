@@ -139,34 +139,9 @@ Because floating-point operations ultimately delegate to integer significand ari
 
 ---
 
-### 4.1.7 C# 12 Ergonomics & Developer Experience (DX)
+### 4.1.7 Fixed-Width Wrappers
 
-To provide an intuitive, zero-allocation developer experience natively in C#, the module leverages advanced C# 12 features such as `[InlineArray]` and `[CollectionBuilder]`.
-
-#### 4.1.7.1 Concrete Fixed-Size Wrappers
-
-Instead of requiring users to specify generic size parameters (e.g., `GpuBigUInt<LimbBuffer4>`) and define
-`global using` aliases, the module provides ready-to-use concrete wrapper types for common precisions:
-
-- **Fixed-Width Integers**: `GpuUInt128`, `GpuUInt256`, `GpuUInt512`
-
-These structs act as ultra-thin, zero-overhead wrappers around `GpuBigUInt<LimbBuffer4>`, `GpuBigUInt<LimbBuffer8>`, and
-`GpuBigUInt<LimbBuffer16>`. They provide implicit conversions and operator overloads for seamless arithmetic.
-
-#### 4.1.7.2 Zero-Allocation Collection Expressions
-
-Traditional C# arrays (`new uint[] { 1, 2 }`) allocate memory on the managed heap, which is strictly prohibited for GPU device-side execution. To solve this, the module implements zero-allocation initialization using C# 12 Collection Expressions:
-
-```csharp
-// Execution Context: Host (CPU)
-// Seamlessly initializes a 128-bit GPU big integer from an array-like syntax.
-// The C# compiler optimizes this into a stack/register allocated sequence.
-GpuUInt128 significand = [0xFFFFFFFF, 0x00000000, 0x00000000, 0x00000000];
-```
-
-Two attributes make this work. `[InlineArray]` defines the zero-allocation, fixed-size backing buffers (`LimbBuffer4`, `LimbBuffer8`, `LimbBuffer16`).
-
-`[CollectionBuilder]` decorates the fixed-width integer structs (`[CollectionBuilder(typeof(GpuUInt128), nameof(GpuUInt128.Create))]`). It intercepts the `[ ... ]` syntax and copies a `ReadOnlySpan<uint>` into the inline limb arrays. This never triggers a heap allocation and does not rely on boxed `IEnumerable<T>` interfaces.
+`GpuUInt128`, `GpuUInt256` and `GpuUInt512` are thin wrappers around `GpuBigUInt<LimbBuffer4>`, `GpuBigUInt<LimbBuffer8>` and `GpuBigUInt<LimbBuffer16>`. The limb buffers are `[InlineArray]` structs, and `[CollectionBuilder]` lets a collection expression (`GpuUInt128 x = [1, 0, 0, 0];`) copy a `ReadOnlySpan<uint>` into them without a heap allocation. Their use is described on the API pages: [GpuUInt128](../03_bcl_api/math_bignum/gpu_big_int_and_uint/GpuUInt128.md), [LimbBuffer4](../03_bcl_api/math_bignum/gpu_big_int_and_uint/LimbBuffer4.md).
 
 ---
 
@@ -208,25 +183,23 @@ The CPU fallback backend (`CSharpCpuBigIntProvider`) runs purely on the CPU. It 
 
 ### Precision-Doubling Inverse Square Root
 
-This section applies to a `SqrtFloor` root wider than `GpuWorkspace.SqrtPrecisionDoublingThresholdWords`.
+This section applies to a `SqrtFloor` root wider than `GpuWorkspace.SqrtPrecisionDoublingThresholdWords`. It computes the inverse square root that the Karp–Markstein step below takes as input. The stages run Newton's method for $1 / \sqrt{A}$, whose correction is proportional to $Y\,(1 - A Y^2)$; each stage roughly doubles the correct bits, so each runs at about twice the precision of the one before.
 
-#### Problem
+#### Inputs
 
-Let $n$ be the number of words of the root, and let $A$ be the top $w = n + 1$ words of the operand, so that $A$ has $32w$ or $32w - 1$ bits. We want an approximation of $1 / \sqrt{A}$ at the precision the square root step needs. At a precision of $p$ words, the target value is
+$n$ is the number of words of the root, and $A$ is the top $w = n + 1$ words of the operand, of $32w$ or $32w - 1$ bits. At a precision of $p$ words, the value to approximate is
 
 $$Y^\ast(p) = \frac{2^{16w - 2 + 32p}}{\sqrt{A}}.$$
 
-#### Method
+#### Stages
 
-Newton's method for $1 / \sqrt{A}$ replaces an approximation $Y$ by a correction proportional to $Y\,(1 - A Y^2)$. Each step roughly doubles the number of correct bits, so there is no point in running early steps at full precision. The iteration therefore runs in stages $p_1 < p_2 < \dots < p_K$ of growing precision, each with about twice the words of the one before:
+The stages have the precisions $p_1 < p_2 < \dots < p_K$:
 
-$$p_K = p_y = \max\left(3, \left\lfloor \frac{n}{2} \right\rfloor + 1\right), \qquad p_{k-1} = \left\lceil \frac{p_k}{2} \right\rceil + 1.$$
+$$p_K = p_y = \max\left(3, \left\lfloor \frac{n}{2} \right\rfloor + 1\right), \qquad p_{k-1} = \left\lceil \frac{p_k}{2} \right\rceil + 1,$$
 
-The one exception is a stage of 3 words, for which the formula would give 3 again: it is preceded by a stage of 2 words. The schedule thus starts at a first stage of $p_1 = 2$ words, whose value comes from an initial guess with about 30 correct bits.
+except that a stage of 3 words, for which the formula gives 3 again, is preceded by a stage of 2 words. The first stage has $p_1 = 2$ words and starts from an initial guess with about 30 correct bits.
 
-#### One stage in fixed point
-
-Let $p$ be the precision of the stage and $d_w = \max(2, \lceil p / 2 \rceil)$. The input $Y$ of a stage is the result of the stage before, multiplied by $2^{32(p - p_{k-1})}$, and $Y_t$ is the top $d_w$ words of $Y$. A stage computes, in this order,
+Let $p$ be the precision of a stage and $d_w = \max(2, \lceil p / 2 \rceil)$. The input $Y$ of a stage is the result of the stage before, multiplied by $2^{32(p - p_{k-1})}$, and $Y_t$ is the top $d_w$ words of $Y$. A stage computes, in this order,
 
 $$S = \left\lfloor \frac{Y^2}{2^{32(p - 1)}} \right\rfloor, \qquad A_k = \left\lfloor \frac{A}{2^{32(w - p - 1)}} \right\rfloor,$$
 
@@ -234,53 +207,53 @@ $$D = \left\lfloor \frac{2^{64p + 60} - A_k S}{2^{32p + 60}} \right\rfloor, \qqu
 
 and sets $Y' = Y + \Delta Y$.
 
-Here $S$ is $Y^2$ scaled to $p$ words and $A_k$ is $A$ cut to $p + 1$ words. When $A$ has fewer words than that ($w < p + 1$, only for $n \le 2$), $A_k = A \cdot 2^{32(p + 1 - w)}$ instead, which is exact. $D$ is the scaled residual $1 - A Y^2$, which can be negative, and $\Delta Y$ is the Newton correction. These four floors and the cut of $Y$ to $Y_t$ are the only roundings in a stage; every other product is exact.
+$S$ is $Y^2$ scaled to $p$ words and $A_k$ is $A$ cut to $p + 1$ words. When $A$ has fewer words than that ($w < p + 1$, only for $n \le 2$), $A_k = A \cdot 2^{32(p + 1 - w)}$ instead, which is exact. $D$ is the scaled residual $1 - A Y^2$, which can be negative, and $\Delta Y$ is the Newton correction. These four floors and the cut of $Y$ to $Y_t$ are the only roundings in a stage; every other product is exact.
 
-#### Error bound
+#### Guarantees
 
-**Proposition.** Let $w \ge 2$, and let the input $Y_0$ of the first stage satisfy
+The guarantees hold for $w \ge 2$ when the input $Y_0$ of the first stage satisfies
 
 $$Y_0 \le Y^\ast(2), \qquad \frac{Y^\ast(2) - Y_0}{Y^\ast(2)} \le 5 \cdot 2^{-32}.$$
 
-Then in every stage
+The error is relative: read as an absolute error, the condition would allow errors four times as large, and the bounds below would not hold. The initial guess meets it: it is strictly below $Y^\ast(2)$, with a relative error below $5 \cdot 2^{-32} \approx 2^{-29.678}$ (`InitialGuessSquareRootFromLeadingBits`).
+
+**Residual.** In every stage
 
 $$|D| < 2^{32 d_w - 1},$$
 
-with at least 24 bits to spare, and every stage with $p_k \ge 3$ satisfies
+with at least 24 bits to spare. The implementation stores $D$ unsigned on this bound (below).
+
+**Stage result.** Every stage with $p_k \ge 3$ satisfies
 
 $$-\frac{5}{4} - 2^{-21} < Y_k - Y^\ast(p_k) < 2^{-29}.$$
 
-The error bound is relative: read as an absolute error, the hypothesis would allow errors four times as large, and the constants above would not hold. The initial guess meets the hypothesis: it is strictly below $Y^\ast(2)$, with a relative error below $5 \cdot 2^{-32} \approx 2^{-29.678}$ (`InitialGuessSquareRootFromLeadingBits`).
+Both constants are tight: the 24 spare bits are reached at $p = 3$, and a bound of $1$ in place of $\frac{5}{4}$ fails for $w = 2$, $A = 2^{62} + 1$.
 
-Both constants are tight. The 24 spare bits are reached at $p = 3$, and a bound of $1$ in place of $\frac{5}{4}$ fails for $w = 2$, $A = 2^{62} + 1$.
+**Output.** Let $P = 16w - 2 + 32 p_y = 16n + 14 + 32 p_y$ be the exponent of $Y^\ast(p_y)$, and let $y = Y - 2$, where $Y$ is the value of the last stage. Then
 
-**Corollary.** Let $P = 16w - 2 + 32 p_y = 16n + 14 + 32 p_y$ be the exponent of $Y^\ast(p_y)$, and let $y = Y - 2$, where $Y$ is the value of the last stage. Then
+$$0 \le \left\lfloor \frac{2^P}{\sqrt{A}} \right\rfloor - y \le 3:$$
 
-$$0 \le \left\lfloor \frac{2^P}{\sqrt{A}} \right\rfloor - y \le 3,$$
+$y$ is never above the true inverse root and at most 3 below it. The Karp–Markstein step relies on this bound. The difference is in fact at least 1, and 3 is reached at $A = 2^{32w - 2}$.
 
-that is, $y$ is never above the true inverse root and at most 3 below it. This is the input of the square root step below. The difference is in fact at least 1, and 3 is reached at $A = 2^{32w - 2}$; the step below needs only the bound as stated.
-
-#### Implementation notes
+#### Implementation
 
 - The host runs the stages with ordinary launches (`GpuBigIntDivRem.InverseSqrtDoubling.cs`); `ApproximateInverseSqrt` always uses the cooperative mega-kernel.
 - The first stage reads `InitialGuessSquareRootFromLeadingBits(A, 16w + 62)` directly into its top two words.
-- The device has only unsigned multiplication, shifts and modular addition. $D$ is therefore stored as $D + 2^{32 d_w - 1}$, which is non-negative by the proposition, and the product is formed as $Y_t (D + 2^{32 d_w - 1}) - Y_t \cdot 2^{32 d_w - 1}$ modulo $2^{32(p + d_w + 1)}$. No synchronization is needed for the sign.
-- Debug builds check the bound on $D$ on the device (`BigIntWideOps.CheckFitsBits`); release builds launch nothing for it.
+- The device has only unsigned multiplication, shifts and modular addition. $D$ is therefore stored as $D + 2^{32 d_w - 1}$, which is non-negative by the residual bound, and the product is formed as $Y_t (D + 2^{32 d_w - 1}) - Y_t \cdot 2^{32 d_w - 1}$ modulo $2^{32(p + d_w + 1)}$. No synchronization is needed for the sign.
+- Debug builds check the residual bound on the device (`BigIntWideOps.CheckFitsBits`); release builds launch nothing for it.
 - The last stage feeds the square root step directly, without a full-width shift of $Y$.
 
 ### Karp-Markstein Square Root
 
-This section applies to `SqrtFloor` above `GpuWorkspace.SqrtPrecisionDoublingThresholdWords` (`GpuBigIntDivRem.SqrtKarpMarkstein.cs`).
+This section applies to `SqrtFloor` above `GpuWorkspace.SqrtPrecisionDoublingThresholdWords` (`GpuBigIntDivRem.SqrtKarpMarkstein.cs`). It computes $\lfloor \sqrt{a} \rfloor$ without running the precision doubling to full precision: a half-precision root $s$ and the half-precision inverse root $y$ of the previous section give the full root by one correction proportional to $y\,(a - s^2)$.
 
-#### Problem
+#### Inputs
 
-Let $a$ be the operand and $n$ the number of words of its root. We want $\lfloor \sqrt{a} \rfloor$. Write
+$a$ is the operand and $n$ the number of words of its root. With
 
-$$w = n + 1, \qquad A = \left\lfloor \frac{a}{2^{32(n - 1)}} \right\rfloor, \qquad j = \left\lfloor \frac{n}{2} \right\rfloor.$$
+$$w = n + 1, \qquad A = \left\lfloor \frac{a}{2^{32(n - 1)}} \right\rfloor, \qquad j = \left\lfloor \frac{n}{2} \right\rfloor,$$
 
-#### Method
-
-Running the precision doubling all the way to full precision would be wasteful. The Karp–Markstein idea is to stop at half precision: a half-precision root $s$ and the half-precision inverse root $y$ from the previous section give the full root by one correction proportional to $y\,(a - s^2)$.
+the step takes $y = Y - 2$ from the previous section, so that $0 \le \lfloor 2^P / \sqrt{A} \rfloor - y \le 3$.
 
 #### Constants
 
@@ -294,11 +267,9 @@ $$u = P + 32n - h + 1 = T + 32 p_y,$$
 
 so that $2^{P - u} / \sqrt{A} \approx 1 / (2 \sqrt{a})$.
 
-These values put every cut on a word boundary. $A$ is the top $n + 1$ words of $a$, $y$ has $p_y$ words, and $\delta$ is the part of $y\,d'$ above word $p_y$. With them the bound below holds with a margin of about half a unit. Smaller exponents may work, but G# neither uses nor proves them.
+These values put every cut on a word boundary. $A$ is the top $n + 1$ words of $a$, $y$ has $p_y$ words, and $\delta$ is the part of $y\,d'$ above word $p_y$. With them the guarantee below holds with a margin of about half a unit. Smaller exponents may work, but G# neither uses nor proves them.
 
-#### Algorithm
-
-Take $y = Y - 2$ from the previous section, so that $0 \le \lfloor 2^P / \sqrt{A} \rfloor - y \le 3$.
+#### Steps
 
 1. Half-precision root:
 
@@ -312,18 +283,18 @@ Take $y = Y - 2$ from the previous section, so that $0 \le \lfloor 2^P / \sqrt{A
 
    $$\delta = \left\lfloor \frac{y\, d'}{2^{32 p_y}} \right\rfloor, \qquad r'' = s + \delta.$$
 
-#### Error bound
+#### Guarantee
 
-**Proposition.** For every $n \ge 1$,
+For every $n \ge 1$,
 
 $$r'' - \left\lfloor \sqrt{a} \right\rfloor \in \{-1, 0\}.$$
 
-So `SqrtFloorCorrection` needs at most one step to reach $\lfloor \sqrt{a} \rfloor$.
+`SqrtFloorCorrection` relies on this: it needs at most one step to reach $\lfloor \sqrt{a} \rfloor$.
 
-#### Implementation notes
+#### Implementation
 
 - Word counts: $A_t$ has $\lceil n / 2 \rceil + 1$ words, $s_0$ has $\lfloor n / 2 \rfloor + 1$, $d_{hi}$ has $\lceil n / 2 \rceil + 1$, $d'$ has $\lceil n / 2 \rceil$, and $r''$ has $n$.
-- $d_{hi}$ is a checked subtraction. It stays below $2^{16n + 21}$, and $d'$ below $2^{16n - 10}$; both follow from $2^P / \sqrt{A} - y < \frac{13}{4} + 2^{-21}$, which the Proposition of the previous section gives, and not from the Corollary alone. Debug builds check only that $d'$ fits its $\lceil n / 2 \rceil$ words (`BigIntWideOps.CheckFitsBits`). $r''$ is a checked addition.
+- $d_{hi}$ is a checked subtraction. It stays below $2^{16n + 21}$, and $d'$ below $2^{16n - 10}$; both follow from $2^P / \sqrt{A} - y < \frac{13}{4} + 2^{-21}$, which the stage result bound of the previous section gives, and not from the output bound alone. Debug builds check only that $d'$ fits its $\lceil n / 2 \rceil$ words (`BigIntWideOps.CheckFitsBits`). $r''$ is a checked addition.
 - $\delta$ is the top $\lceil n / 2 \rceil$ words of $y d'$, read in place without a copy.
 - The correction computes $a - r''^2$ from $r''^2$: on this NTT one squaring costs less than the two products of $d - 2 s \delta - \delta^2$.
 
@@ -445,23 +416,6 @@ flowchart TD
 The context routes execution to the specified engine. It pre-allocates working buffers within the workspace memory manager, to avoid `cudaMalloc` overhead during computation. It also dispatches fused MegaKernels to minimize global memory bandwidth.
 
 Intermediate values (`GpuBigIntExpr`) come from the `RentTemp` object pool, so they create no garbage. A rented buffer is owned and returns to the pool when it is disposed. Buffers freed while a CUDA graph is captured stay with the graph until it is disposed.
-
-### GPU Debugging Best Practices (CPU-First / TDD Workflow)
-
-Debugging complex mathematical algorithms directly within GpuBigInt kernels is exceptionally difficult due to the lack of GPU breakpoints and obscured JIT transpile errors. Always follow this workflow:
-
-```mermaid
-flowchart LR
-    A["1. CPU Reference\n(Implement in C#)"] --> B["2. Validate\n(Unit Test on CPU)"]
-    B --> C["3. Migrate to Device\n(Add [GpuKernel])"]
-    C --> D{"Error / Hang?"}
-    D -- Yes --> E["Check ask-xxx.log\n(NVCC Compiler Logs)"]
-    D -- No --> F["Success"]
-```
-
-1. Implement the mathematical logic entirely in standard C# within a temporary CPU-side scratch project, as a CPU reference.
-2. Once the CPU code is mathematically sound and unit-tested, add the `[GpuDeviceFunction]` / `[GpuKernel]` attributes and deploy it to the GPU.
-3. If a GPU test fails or hangs unexpectedly, check the background `ask-xxx.log` (NVCC compilation logs) to make sure the transpiler has not silently dropped a method.
 
 ### Zero-Allocation BigInt Building (`GpuBigUIntBuilder` and `LimbBuffer`)
 
