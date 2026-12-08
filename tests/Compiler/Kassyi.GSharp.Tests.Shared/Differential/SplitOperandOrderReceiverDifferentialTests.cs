@@ -108,6 +108,32 @@ public class SplitOperandOrderReceiverDifferentialTests
             nameof(K.OutDeclarationReadByLaterArgumentsWithMaskKernel),
             static (r, c) => K.LaunchOutDeclarationReadByLaterArgumentsWithMaskKernel(r, gridDimX: c.GridX,
                 blockDimX: c.BlockX), 707),
+
+        // The earlier operand is read before the call writes it: Pair(0, 3 + 7) = 10, and the lambda adds 2
+        ["OutDeclarationNameShadowedByALambdaLocal"] = Results(
+            nameof(K.OutDeclarationNameShadowedByALambdaLocalKernel),
+            static (r, c) => K.LaunchOutDeclarationNameShadowedByALambdaLocalKernel(r, gridDimX: c.GridX,
+                blockDimX: c.BlockX), 12),
+        ["OutDeclarationNameShadowedByALambdaLocalWithMask"] = Results(
+            nameof(K.OutDeclarationNameShadowedByALambdaLocalWithMaskKernel),
+            static (r, c) => K.LaunchOutDeclarationNameShadowedByALambdaLocalWithMaskKernel(r, gridDimX: c.GridX,
+                blockDimX: c.BlockX), 12),
+        ["OutDeclarationInABranchWithoutBraces"] = Results(
+            nameof(K.OutDeclarationInABranchWithoutBracesKernel),
+            static (r, c) => K.LaunchOutDeclarationInABranchWithoutBracesKernel(r, gridDimX: c.GridX,
+                blockDimX: c.BlockX), 12),
+        ["OutDeclarationInABranchWithoutBracesWithMask"] = Results(
+            nameof(K.OutDeclarationInABranchWithoutBracesWithMaskKernel),
+            static (r, c) => K.LaunchOutDeclarationInABranchWithoutBracesWithMaskKernel(r, gridDimX: c.GridX,
+                blockDimX: c.BlockX), 12),
+        ["OutDeclarationInABranchBesideALocalOfTheName"] = Results(
+            nameof(K.OutDeclarationInABranchBesideALocalOfTheNameKernel),
+            static (r, c) => K.LaunchOutDeclarationInABranchBesideALocalOfTheNameKernel(r, gridDimX: c.GridX,
+                blockDimX: c.BlockX), 12),
+        ["OutDeclarationInABranchBesideALocalOfTheNameWithMask"] = Results(
+            nameof(K.OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel),
+            static (r, c) => K.LaunchOutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel(r, gridDimX: c.GridX,
+                blockDimX: c.BlockX), 12),
     };
 
     public static TheoryData<string> CaseNames => new(s_cases.Keys);

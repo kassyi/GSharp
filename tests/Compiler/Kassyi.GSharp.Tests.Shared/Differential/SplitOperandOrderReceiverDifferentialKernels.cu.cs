@@ -333,4 +333,119 @@ public static partial class SplitOperandOrderReceiverDifferentialKernels
 
         WriteOutBeforeBarrierThenRead(out int x, x = 7, x, WaitAndReturn(0), result);
     }
+
+    [GpuDeviceFunction]
+    public static int WriteTargetAndWaitWithOut(out int y, int[] result)
+    {
+        result[ThreadIndex.X] = 1000;
+        y = 7;
+        Gpu.SyncThreads();
+        return 3;
+    }
+
+    [GpuDeviceFunction]
+    public static int Pair(int a, int b) => a * 1000 + b;
+
+    // The out variable has the name of a local that a lambda of the kernel declares
+    [GpuKernel]
+    public static void OutDeclarationNameShadowedByALambdaLocalKernel(int[] result)
+    {
+        int t = ThreadIndex.X;
+        System.Func<int, int> twice = v =>
+        {
+            int y = v * 2;
+            return y;
+        };
+        result[t] = Pair(result[t], WriteTargetAndWaitWithOut(out int y, result) + y);
+        result[t] += twice(1);
+    }
+
+    [GpuKernel]
+    public static void OutDeclarationNameShadowedByALambdaLocalWithMaskKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        System.Func<int, int> twice = v =>
+        {
+            int y = v * 2;
+            return y;
+        };
+        result[t] = Pair(result[t], WriteTargetAndWaitWithOut(out int y, result) + y);
+        result[t] += twice(1);
+    }
+
+    // The same, in a branch without braces, where the out variable has the scope of the branch
+    [GpuKernel]
+    public static void OutDeclarationInABranchWithoutBracesKernel(int[] result)
+    {
+        int t = ThreadIndex.X;
+        System.Func<int, int> twice = v =>
+        {
+            int y = v * 2;
+            return y;
+        };
+        if (result.Length != 0)
+            result[t] = Pair(result[t], WriteTargetAndWaitWithOut(out int y, result) + y);
+        result[t] += twice(1);
+    }
+
+    [GpuKernel]
+    public static void OutDeclarationInABranchWithoutBracesWithMaskKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        System.Func<int, int> twice = v =>
+        {
+            int y = v * 2;
+            return y;
+        };
+        if (result.Length != 0)
+            result[t] = Pair(result[t], WriteTargetAndWaitWithOut(out int y, result) + y);
+        result[t] += twice(1);
+    }
+
+    // The same, with a local of the name in the other branch: the out variable has the scope of its own branch only
+
+    [GpuKernel]
+    public static void OutDeclarationInABranchBesideALocalOfTheNameKernel(int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (result.Length != 0)
+            result[t] = Pair(result[t], WriteTargetAndWaitWithOut(out int y, result) + y);
+        else
+        {
+            int y = 3;
+            result[t] = y;
+        }
+
+        result[t] += 2;
+    }
+
+    [GpuKernel]
+    public static void OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        if (result.Length != 0)
+            result[t] = Pair(result[t], WriteTargetAndWaitWithOut(out int y, result) + y);
+        else
+        {
+            int y = 3;
+            result[t] = y;
+        }
+
+        result[t] += 2;
+    }
 }

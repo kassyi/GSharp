@@ -92,17 +92,18 @@ public class IrSplitLoweringTests
             static outcome => Assert.True(outcome.IsLowered));
     }
 
+    // A lambda of the list declares a local of the name of the out variable, which C# lets shadow it
     [Fact]
-    [Scenario(TestScenario.SadPath)]
-    public void HoistSplitPointsWithIr_OutVariableNameDeclaredAgainInTheList_LeavesItToTheSyntaxPasses()
+    [Scenario(TestScenario.Boundary)]
+    public void HoistSplitPointsWithIr_OutVariableNameDeclaredAgainByALambda_DeclaresItAtTheHeadOfTheStatement()
     {
         var (body, symbol, model) = Method("OutDeclarationNameShadowedByALambdaLocal", ReceiverOrderCases);
 
         var hoisted = AstLoweringPipeline.HoistSplitPointsWithIr(body, false, model, symbol, out var outcomes);
 
-        Assert.Equal(IrSpillApplySkip.NotMapped, Assert.Single(outcomes).Skip);
-        Assert.DoesNotContain(hoisted.DescendantNodes(),
-            static node => node.HasAnnotations(LoweringAnnotations.IrLoweredAnnotationKind));
+        Assert.True(Assert.Single(outcomes).IsLowered);
+        var declaration = Assert.IsType<LocalDeclarationStatementSyntax>(hoisted.Statements[2]);
+        Assert.Equal("y", Assert.Single(declaration.Declaration.Variables).Identifier.ValueText);
     }
 
     [Fact]
@@ -123,6 +124,7 @@ public class IrSplitLoweringTests
     [Scenario(TestScenario.Boundary)]
     [InlineData("OutDeclarationInAnExpressionBody")]
     [InlineData("OutDeclarationInABranchWithoutBraces")]
+    [InlineData("OutDeclarationInABranchBesideALocalOfTheName")]
     [InlineData("OutDeclarationInAConditionalArgument")]
     public void HoistSplitPointsWithIr_OutVariableInAnyStatementPosition_IsWrittenByTheIr(string name)
     {

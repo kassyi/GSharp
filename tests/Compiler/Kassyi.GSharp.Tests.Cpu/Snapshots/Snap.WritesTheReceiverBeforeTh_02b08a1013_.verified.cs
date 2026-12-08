@@ -9,6 +9,14 @@
 }
 
     // Gpu.SyncThreads(); -> written by the IR
+    public void SuspendingCombine()
+{
+    Gpu.SyncThreads();
+    X += other.X;
+    return X;
+}
+
+    // Gpu.SyncThreads(); -> written by the IR
     public void Suspend()
 {
     Gpu.SyncThreads();
@@ -232,6 +240,14 @@
     return __gsharp_call_temp_2;
 }
 
+    // => p.SuspendingCombine(ref alias) -> written by the IR
+    public void InReceiverOfASuspendingMethodWithARefArgument()
+{
+    var __gsharp_arg_temp_0 = p;
+    var __gsharp_call_temp_1 = __gsharp_arg_temp_0.SuspendingCombine(ref alias);
+    return __gsharp_call_temp_1;
+}
+
     // => p[SuspendValue(SetXAndReturn(ref alias, 500))] -> fallback ReadOnlyVariableReceiver
     public void InReceiverOfAnIndexer()
 {
@@ -330,7 +346,24 @@
     }
 }
 
-    // data[l] = Pair(data[l], SuspendWithOut(out int y) + y); -> skip NotMapped
+    // data[0] = Pair(data[0], SuspendWithOut(out int z) + z); -> written by the IR
+    public void OutDeclarationInABranchBesideALocalOfTheName()
+{
+    if (c)
+    {
+        int z;
+        var __gsharp_arg_temp_0 = data[0];
+        var __gsharp_call_temp_1 = SuspendWithOut(out z);
+        data[0] = Pair(__gsharp_arg_temp_0, __gsharp_call_temp_1 + z);
+    }
+    else
+    {
+        int z = 3;
+        data[0] = z;
+    }
+}
+
+    // data[l] = Pair(data[l], SuspendWithOut(out int y) + y); -> written by the IR
     public void OutDeclarationNameShadowedByALambdaLocal()
 {
     int l = ThreadIndex.X;
@@ -340,8 +373,9 @@
         return y;
     };
     int y;
-    var __gsharp_call_temp_0 = SuspendWithOut(out y);
-    data[l] = Pair(data[l], __gsharp_call_temp_0 + y);
+    var __gsharp_arg_temp_0 = data[l];
+    var __gsharp_call_temp_1 = SuspendWithOut(out y);
+    data[l] = Pair(__gsharp_arg_temp_0, __gsharp_call_temp_1 + y);
     data[l] += twice(1);
 }
 }

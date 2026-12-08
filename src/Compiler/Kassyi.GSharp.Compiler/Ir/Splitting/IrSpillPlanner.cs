@@ -446,7 +446,9 @@ internal sealed class IrSpillPlanner
         };
 
     // [WHY] A call that splits evaluates its arguments before it, so an argument that writes the receiver reaches the
-    // call unless the copy of the receiver was taken first
+    // call unless the copy of the receiver was taken first. No form reaches this today: a call that splits on a struct
+    // receiver is a suspending instance method (GSH0066 at its declaration, GSH0107 when it is not a device function,
+    // GSH0003 as an extension call, GSH0123 as a generic one). The rule keeps the plan right when a form is accepted
     private bool ArgumentsMayWriteReceiver(IrExpression receiver, IrCall call)
     {
         var arguments = IrOperandLists.EffectsOf(IrOperandLists.Of(null, call.Arguments), Compilation);

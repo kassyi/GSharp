@@ -355,6 +355,10 @@
     ir:     spill(data[l]) split(SuspendWithOut(out int z))
     syntax: split(SuspendWithOut(out int z))
 #991 an earlier operand of an operation that does not split
+  IrReceiverOrderCases.cs Cases.OutDeclarationInABranchBesideALocalOfTheName: data[0] = Pair(data[0], SuspendWithOut(out int z) + z);
+    ir:     spill(data[0]) split(SuspendWithOut(out int z))
+    syntax: split(SuspendWithOut(out int z))
+#991 an earlier operand of an operation that does not split
   IrReceiverOrderCases.cs Cases.OutDeclarationInABranchWithoutBraces: data[0] = Pair(data[0], SuspendWithOut(out int z) + z);
     ir:     spill(data[0]) split(SuspendWithOut(out int z))
     syntax: split(SuspendWithOut(out int z))
@@ -394,6 +398,30 @@
   SplitOperandOrderDifferentialKernels.cu.cs SplitOperandOrderDifferentialKernels.OperandOrderKernel: output[o + 3] = Triple(Add3(d, l), Double(d, l), Warp.ShuffleSync(Full, d[l], l));
     ir:     spill(Add3(d, l)) spill(Double(d, l)) spill(d[l]) split(Warp.ShuffleSync(Full, d[l], l))
     syntax: spill(d[l]) split(Warp.ShuffleSync(Full, d[l], l))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchBesideALocalOfTheNameKernel: result[t] = Pair(result[t], WriteTargetAndWaitWithOut(out int y, result) + y);
+    ir:     spill(result[t]) split(WriteTargetAndWaitWithOut(out int y, result))
+    syntax: split(WriteTargetAndWaitWithOut(out int y, result))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel: result[t] = Pair(result[t], WriteTargetAndWaitWithOut(out int y, result) + y);
+    ir:     spill(result[t]) split(WriteTargetAndWaitWithOut(out int y, result))
+    syntax: split(WriteTargetAndWaitWithOut(out int y, result))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchWithoutBracesKernel: result[t] = Pair(result[t], WriteTargetAndWaitWithOut(out int y, result) + y);
+    ir:     spill(result[t]) split(WriteTargetAndWaitWithOut(out int y, result))
+    syntax: split(WriteTargetAndWaitWithOut(out int y, result))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchWithoutBracesWithMaskKernel: result[t] = Pair(result[t], WriteTargetAndWaitWithOut(out int y, result) + y);
+    ir:     spill(result[t]) split(WriteTargetAndWaitWithOut(out int y, result))
+    syntax: split(WriteTargetAndWaitWithOut(out int y, result))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.OutDeclarationNameShadowedByALambdaLocalKernel: result[t] = Pair(result[t], WriteTargetAndWaitWithOut(out int y, result) + y);
+    ir:     spill(result[t]) split(WriteTargetAndWaitWithOut(out int y, result))
+    syntax: split(WriteTargetAndWaitWithOut(out int y, result))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.OutDeclarationNameShadowedByALambdaLocalWithMaskKernel: result[t] = Pair(result[t], WriteTargetAndWaitWithOut(out int y, result) + y);
+    ir:     spill(result[t]) split(WriteTargetAndWaitWithOut(out int y, result))
+    syntax: split(WriteTargetAndWaitWithOut(out int y, result))
 #991 an earlier operand of an operation that does not split
   StateMachineVisibility.cs LibSm.WaitSpilled: => UseSecret(MakeSecret(tid), WaitInner(buffer, tid))
     ir:     spill(MakeSecret(tid)) split(WaitInner(buffer, tid))
@@ -442,6 +470,10 @@
   IrReceiverOrderCases.cs Cases.InReceiverOfASuspendingMethodWithAPlainArgument: => p.SuspendingAdd(SetXAndReturn(ref alias, 500))
     ir:     spill(p) spill(SetXAndReturn(ref alias, 500)) split(p.SuspendingAdd(SetXAndReturn(ref alias, 500)))
     syntax: spill(SetXAndReturn(ref alias, 500)) split(p.SuspendingAdd(SetXAndReturn(ref alias, 500)))
+#991 the copy of a read-only receiver that the method writes
+  IrReceiverOrderCases.cs Cases.InReceiverOfASuspendingMethodWithARefArgument: => p.SuspendingCombine(ref alias)
+    ir:     spill(p) split(p.SuspendingCombine(ref alias))
+    syntax: split(p.SuspendingCombine(ref alias))
 #991 the copy of a read-only receiver that the method writes
   IrReceiverOrderCases.cs Cases.InReceiverWithEarlierArgument: => p.AddGet(data[0] + SuspendValue(SetXAndReturn(ref alias, 500)))
     ir:     spill(p) spill(data[0]) spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500)))

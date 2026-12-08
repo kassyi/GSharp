@@ -35,6 +35,13 @@ public struct Counter
         X += v;
         return X;
     }
+
+    public int SuspendingCombine(ref Counter other)
+    {
+        Gpu.SyncThreads();
+        X += other.X;
+        return X;
+    }
 }
 
 public struct Holder
@@ -205,10 +212,17 @@ public static class Cases
         p.SuspendingAdd(SuspendValue(SetXAndReturn(ref alias, 500)));
 
     // The method that is called on the copy splits itself, and no argument holds a split: the argument that writes the
-    // variable is still evaluated after the copy
+    // variable is still evaluated after the copy. G# reports the method itself (GSH0066 and GSH0107), so no kernel
+    // runs this form; the case pins the plan, which stays right when such a method is accepted
     [GpuDeviceFunction]
     public static int InReceiverOfASuspendingMethodWithAPlainArgument(in Counter p, ref Counter alias) =>
         p.SuspendingAdd(SetXAndReturn(ref alias, 500));
+
+    // The variable is passed by ref to the argument: the planner takes it as written where the argument is evaluated, as
+    // the comparison of the tests does
+    [GpuDeviceFunction]
+    public static int InReceiverOfASuspendingMethodWithARefArgument(in Counter p, ref Counter alias) =>
+        p.SuspendingCombine(ref alias);
 
     // The accessor of an indexer is called on a copy too, which the IR leaves to the syntax passes
     [GpuDeviceFunction]
@@ -271,9 +285,21 @@ public static class Cases
             data[0] = Pair(data[0], SuspendWithOut(out int z) + z);
     }
 
-    // The out variable has the name of a local of a lambda in the same statement list, which C# lets shadow it: writing
-    // the declaration at the head of the list would put two locals of one name in the scope the stack form moves them
-    // to, so the statement stays with the syntax passes
+    // The out variable of one branch has that branch as its scope: the other branch may declare a local of the name
+    [GpuKernel]
+    public static void OutDeclarationInABranchBesideALocalOfTheName(bool c, int[] data)
+    {
+        if (c)
+            data[0] = Pair(data[0], SuspendWithOut(out int z) + z);
+        else
+        {
+            int z = 3;
+            data[0] = z;
+        }
+    }
+
+    // The out variable has the name of a local of a lambda in the same statement list, which C# lets shadow it: the
+    // declaration at the head of the list is as valid as the source, so the IR writes the statement
     [GpuKernel]
     public static void OutDeclarationNameShadowedByALambdaLocal(int[] data)
     {

@@ -69,6 +69,16 @@ public class IrReceiverOrderPlanTests
         Assert.Equal(expected, PrintLast(kernel));
     }
 
+    // A variable passed by ref is taken as written where the argument is evaluated, so the receiver that may be the same
+    // variable is copied first (the planner and the comparison of the tests read the effects of an argument the same way)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_RefArgumentOfASplitCall_IsTakenAsAWriteOfTheReceiver()
+    {
+        Assert.Equal("spill[SplitReceiver](p) split(p.SuspendingCombine(ref alias))",
+            PrintLast("InReceiverOfASuspendingMethodWithARefArgument"));
+    }
+
     // The copy is the receiver the call has (a field of the in parameter, one of two calls on it), not another node of
     // the same text
     [Theory]

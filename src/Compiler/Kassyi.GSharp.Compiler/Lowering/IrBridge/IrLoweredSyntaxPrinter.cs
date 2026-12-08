@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Kassyi.GSharp.Compiler.Ir;
 using Kassyi.GSharp.Compiler.Ir.Expressions;
 using Kassyi.GSharp.Compiler.Ir.Splitting;
@@ -516,29 +517,23 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
 
     // Where the declarations of the out variables of a statement go: the list of the statements written so far, at the
     // position the statement starts; each declaration is inserted there, in the order of the calls.
-    // [WHY] The declaration leaves the scope C# gives the out variable for the statement list that holds the statement.
-    // When that list declares the name again in a nested scope (a lambda or local function parameter, which C# lets
-    // shadow, or an input that C# rejects with CS0136), the list would declare it twice; the statement is then left to
-    // the syntax passes, which keep the declaration where the source has it. A statement without a list of its own
-    // (the branch of an if without braces) gets a block of its own, where nothing else is declared. A statement that is
-    // not attached to a tree has no scope to look at, so it is left as well
+    // [WHY] The declaration takes the scope C# gives the out variable of a statement: the block that holds the statement,
+    // or for the branch of an if without braces the block the printer gives it. When a nested scope of that block
+    // declares the name again (an input that C# rejects with CS0136), the declaration would widen the scope over it, and
+    // the statement is left to the syntax passes, which keep the declaration where the source has it. A lambda or local
+    // function of the block may declare the name again, and C# lets it shadow the out variable, so the names inside
+    // them are not read. Only the blocks and the branches of an if are rewritten (IrSplitLoweringPass.Descend), so the
+    // statement always has a parent; a statement under a label or in a switch section never gets here
     private struct OutDeclarationHead(
         ImmutableArray<StatementSyntax>.Builder output, int index, StatementSyntax statement)
     {
-        private bool _scopeRead;
         private HashSet<string>? _namesOfTheScope;
 
         public bool Clashes { get; private set; }
 
         public void Add(StatementSyntax declaration, string name)
         {
-            if (!_scopeRead)
-            {
-                _namesOfTheScope = NamesDeclaredBesides(statement);
-                _scopeRead = true;
-            }
-
-            if (_namesOfTheScope is null || _namesOfTheScope.Contains(name))
+            if ((_namesOfTheScope ??= NamesDeclaredBesides(statement)).Contains(name))
             {
                 Clashes = true;
                 return;
@@ -547,24 +542,20 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
             output.Insert(index++, declaration);
         }
 
-        // The locals, parameters and local functions that the statement list of the statement declares outside it
-        // (null when the statement is not attached to a tree)
-        private static HashSet<string>? NamesDeclaredBesides(StatementSyntax statement)
+        // The locals and local functions that the block of the statement declares outside the statement and outside the
+        // lambdas and local functions in it
+        private static HashSet<string> NamesDeclaredBesides(StatementSyntax statement)
         {
+            Debug.Assert(statement.Parent is not null,
+                "The IR writes only statements of the prepared body, which have a parent.");
             var names = new HashSet<string>();
-            var scope = statement.Parent switch
+            if (statement.Parent is not BlockSyntax block)
             {
-                BlockSyntax block => block,
-                SwitchSectionSyntax { Parent: { } switchStatement } => switchStatement,
-                null => null,
-                _ => (SyntaxNode?)statement
-            };
-            if (scope is null)
-            {
-                return null;
+                return names;
             }
 
-            foreach (var node in scope.DescendantNodes())
+            foreach (var node in block.DescendantNodes(
+                         static node => node is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
             {
                 if (statement.FullSpan.Contains(node.FullSpan))
                 {
@@ -578,9 +569,6 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
                         break;
                     case SingleVariableDesignationSyntax designation:
                         names.Add(designation.Identifier.ValueText);
-                        break;
-                    case ParameterSyntax parameter:
-                        names.Add(parameter.Identifier.ValueText);
                         break;
                     case LocalFunctionStatementSyntax function:
                         names.Add(function.Identifier.ValueText);
