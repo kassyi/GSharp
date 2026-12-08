@@ -1,3 +1,5 @@
+using System;
+
 namespace Kassyi.GSharp.Core;
 
 // A stand-in for the Core Gpu type, compiled on its own: mbarrier and asynchronous copy members that the real Gpu type
@@ -24,6 +26,10 @@ public static class Gpu
     public static bool MBarrierTryWait(ref ulong barrier, uint phase) => true;
 
     public static void CopyAsyncCommitGroup()
+    {
+    }
+
+    public static void CopyAsyncSpan(Span<int> destination, ReadOnlySpan<int> source)
     {
     }
 }

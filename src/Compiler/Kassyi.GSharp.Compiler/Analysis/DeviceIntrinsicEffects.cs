@@ -33,8 +33,10 @@ internal static class DeviceIntrinsicEffects
     /// by reference itself, not the address of a copy: <c>ConvertToSharedMemory</c> (turns it into a number), every
     /// <c>CopyAsync</c> operation (the hardware writes the destination and reads the source later),
     /// <c>LoadCachedGlobal</c> and <c>StoreCachedGlobal</c> (the address must be in global memory) and every
-    /// <c>MBarrier</c> operation (the barrier object lives at that address). Only a member with a reference or pointer
-    /// parameter can be given an address.
+    /// <c>MBarrier</c> operation (the barrier object lives at that address). Only a member with a reference, pointer or
+    /// <c>ref struct</c> parameter can be given an address: a <c>Span&lt;T&gt;</c> made by <c>new Span&lt;T&gt;(ref x)</c>
+    /// or <c>MemoryMarshal.CreateSpan(ref x, n)</c> carries the address of <c>x</c>, which is not address taking until
+    /// it reaches such a member.
     /// </summary>
 #pragma warning disable HNT0003 // The Gpu type is checked with its namespace
     internal static bool IsAddressIntrinsic(IMethodSymbol method) =>
@@ -47,7 +49,8 @@ internal static class DeviceIntrinsicEffects
          method.Name is "ConvertToSharedMemory" or "LoadCachedGlobal" or "StoreCachedGlobal") &&
         method.Parameters
             .AsStackEnumerable()
-            .Any(static parameter => parameter.RefKind != RefKind.None || parameter.Type is IPointerTypeSymbol);
+            .Any(static parameter => parameter.RefKind != RefKind.None || parameter.Type is IPointerTypeSymbol ||
+                                     parameter.Type.IsRefLikeType);
 #pragma warning restore HNT0003
 
     // The math of System (Math, MathF, the methods of the primitive types), System.Numerics, FastMath, Gpu.NotNull

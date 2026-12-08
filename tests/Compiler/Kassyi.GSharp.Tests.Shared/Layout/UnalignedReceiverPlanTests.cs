@@ -308,6 +308,7 @@ public class UnalignedReceiverPlanTests
     [InlineData("MBarrierTryWait", true)]
     [InlineData("CopyAsyncBulk", true)] // not in the real Gpu type: matched by the CopyAsync prefix
     [InlineData("CopyAsyncRaw", true)] // pointer parameters, not references
+    [InlineData("CopyAsyncSpan", true)] // spans passed by value: new Span<int>(ref x) keeps the address of x
     [InlineData("CopyAsyncCommitGroup", false)] // a CopyAsync member without a reference or pointer parameter
     [InlineData("MBarrierPendingCount", false)] // an MBarrier member without one
     public void IsAddressIntrinsic_MemberOfAStandInGpuType_MatchesThePrefixesWithAnAddressParameter(string member,
@@ -317,7 +318,10 @@ public class UnalignedReceiverPlanTests
         // mutant: CopyAsync is matched by its whole name (CopyAsyncBulk)
         // mutant: the reference or pointer parameter is not required (CopyAsyncCommitGroup, MBarrierPendingCount)
         // mutant: a pointer parameter does not count (CopyAsyncRaw)
-        var (_, tree, model) = RoslynTestUtility.GetTestCaseContext("Layout/UnalignedReceiverGpuStandIn.cs");
+        // mutant: a ref struct parameter does not count (CopyAsyncSpan)
+        // mutant: the stand-in does not compile (the no-error assert, every row)
+        var (compilation, tree, model) = RoslynTestUtility.GetTestCaseContext("Layout/UnalignedReceiverGpuStandIn.cs");
+        Assert.DoesNotContain(compilation.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
         var declaration = tree.GetRoot().DescendantNodes()
             .OfType<MethodDeclarationSyntax>()
             .Single(method => method.Identifier.ValueText == member);

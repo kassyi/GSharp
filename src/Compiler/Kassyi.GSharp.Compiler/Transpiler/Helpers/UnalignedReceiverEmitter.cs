@@ -6,12 +6,14 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
 /// <code>
 /// auto&amp;&amp; __gsharp_seq_0 = &lt;aligned struct&gt;;   // Bind
 /// &lt;the arguments or the value, into temporaries&gt;
-/// auto __gsharp_seq_2 = __gsharp_unaligned_store_back(&amp;__gsharp_seq_0.Inner);  // BeginCall
+/// auto __gsharp_seq_2 = __gsharp_unaligned_store_back&lt;std::remove_reference_t&lt;decltype(__gsharp_seq_0.Inner)&gt;&gt;(
+///     (void*)&amp;__gsharp_seq_0.Inner);                                     // BeginCall
 /// auto&amp;&amp; __gsharp_seq_3 = __gsharp_seq_2.__gsharp_value();             // the copy, which the receiver now writes
 /// &lt;the call on __gsharp_seq_3&gt;;
 /// __gsharp_seq_2.__gsharp_store();                                        // EndCall
 /// </code>
-/// A call that cannot change the copy is made on <c>auto __gsharp_seq_2 = __gsharp_unaligned_copy(&lt;location&gt;);</c>
+/// A call that cannot change the copy is made on
+/// <c>auto __gsharp_seq_2 = __gsharp_unaligned_copy&lt;...&gt;((const void*)&amp;&lt;location&gt;);</c>
 /// instead, without a guard. Nothing but the call runs between
 /// the copy and the store back, so the copy is taken after everything C# evaluates before the call and is seen by
 /// everything C# evaluates after it. The store writes only the bytes the call changed: C# writes only the fields a call
@@ -75,8 +77,8 @@ internal static class UnalignedReceiverEmitter
 
     /// <summary>
     /// Copies the receiver out of <paramref name="location"/>
-    /// (<c>auto __gsharp_seq_&lt;n&gt; = __gsharp_unaligned_copy(&lt;location&gt;);</c>) and makes the receiver write the
-    /// copy until <see cref="EndCall"/>. When the call may change the copy, the copy is held by the guard of the store
+    /// (<c>auto __gsharp_seq_&lt;n&gt; = __gsharp_unaligned_copy&lt;...&gt;((const void*)&amp;&lt;location&gt;);</c>) and
+    /// makes the receiver write the copy until <see cref="EndCall"/>. When the call may change the copy, the copy is held by the guard of the store
     /// back, which also keeps the bytes as they were.
     /// </summary>
     /// <remarks>
@@ -92,10 +94,7 @@ internal static class UnalignedReceiverEmitter
         {
             var copy = EvaluationOrder.BeginDeclaration(ref context);
             writer.Append(GSharpInternalNames.Prelude.UnalignedCopy);
-            using (writer.Parentheses())
-            {
-                EvaluationOrder.AppendLocation(ref context, in location);
-            }
+            AppendTypeAndAddress(ref context, in location, "(const void*)&");
 
             writer.AppendLine(";");
             context.Emitter.SpilledExpressions[plan.Receiver] = copy;
@@ -106,11 +105,7 @@ internal static class UnalignedReceiverEmitter
         // padding bytes undetermined, and the store back compares every byte
         var guard = EvaluationOrder.BeginDeclaration(ref context);
         writer.Append(GSharpInternalNames.Prelude.UnalignedStoreBack);
-        using (writer.Parentheses())
-        {
-            writer.Append('&');
-            EvaluationOrder.AppendLocation(ref context, in location);
-        }
+        AppendTypeAndAddress(ref context, in location, "(void*)&");
 
         writer.AppendLine(";");
         var value = EvaluationOrder.BeginDeclaration(ref context, reference: true);
@@ -119,6 +114,30 @@ internal static class UnalignedReceiverEmitter
         writer.AppendLine(";");
         context.Emitter.SpilledExpressions[plan.Receiver] = value;
         return new CallCopy(value, guard);
+    }
+
+    /// <summary>
+    /// Writes <c>&lt;std::remove_reference_t&lt;decltype(&lt;location&gt;)&gt;&gt;(&lt;addressCast&gt;&lt;location&gt;)</c>: the
+    /// struct type and the address of the location, passed on as a <c>void*</c> (a <c>const void*</c> for a read).
+    /// </summary>
+    /// <remarks>
+    /// [WHY] Not a <c>T*</c> or a <c>T&amp;</c> parameter: a pointer or reference to a <c>T</c> at an address that the
+    /// alignment of <c>T</c> does not divide is undefined behavior in C++, and a compiler may assume that alignment for
+    /// the <c>memcpy</c> that reads it. The location always ends in a member (<see cref="Bind"/>), so the unevaluated
+    /// <c>decltype</c> names the member's declared type.
+    /// </remarks>
+    private static void AppendTypeAndAddress(ref TranspileContext context, in EvaluationOrder.LocationTemp location,
+        string addressCast)
+    {
+        var writer = context.Emitter.Writer;
+        writer.Append("<std::remove_reference_t<decltype(");
+        EvaluationOrder.AppendLocation(ref context, in location);
+        writer.Append(")>>");
+        using (writer.Parentheses())
+        {
+            writer.Append(addressCast);
+            EvaluationOrder.AppendLocation(ref context, in location);
+        }
     }
 
     /// <summary>
