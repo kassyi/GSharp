@@ -478,7 +478,7 @@ internal static class WrapperEmitter
         // [WHY] A class of its own, not a field of the user's class: C# runs the static field initializers of a partial
         // type in syntax tree order and the generated tree comes after the user's, so a static initializer of the
         // user's that calls a launcher would read a null table. A nested class without a static constructor is
-        // initialized when its field is first read (ECMA-335 II.10.5.3.1, beforefieldinit), by an initializer that
+        // initialized when its field is first read (ECMA-335 II.10.5.3.2, beforefieldinit), by an initializer that
         // names nothing of the outer class.
         const string ErrorSiteType = "global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite";
         writer.AppendLine($"internal static class {KernelHostNames.ErrorSitesClassName}");

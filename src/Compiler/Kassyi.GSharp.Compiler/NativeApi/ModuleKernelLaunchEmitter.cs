@@ -44,7 +44,7 @@ internal static class ModuleKernelLaunchEmitter
     // [WHY] A class of its own, not fields of the user's class: C# runs the static field initializers of a partial type
     // in syntax tree order and the generated tree comes after the user's, so a static initializer of the user's that
     // calls a launcher would read a null field. A nested class without a static constructor is initialized when its
-    // field is first read (ECMA-335 II.10.5.3.1, beforefieldinit). A [CudaImport] part and a YAML part can both
+    // field is first read (ECMA-335 II.10.5.3.2, beforefieldinit). A [CudaImport] part and a YAML part can both
     // declare fields in the same class, so the leaf and the root are partial, with the same modifiers in every part.
     // internal static partial class __gsharp_host { internal static partial class __gsharp_modules { <fields> } }
     public static void EmitModuleHolder(SourceWriter writer,

@@ -106,7 +106,7 @@ internal static class KernelHostNames
     /// The nested root class that G# declares in the user's class for the classes that hold its generated static
     /// fields, <c>__gsharp_host</c>, the one name besides <c>AotContexts</c> that the user's class reserves for G#
     /// (<see cref="LauncherSignatures.ClassMemberNames"/>). The root has no static field itself: each leaf is a class of
-    /// its own, so that it is initialized when its first field is read (ECMA-335 II.10.5.3.1, beforefieldinit),
+    /// its own, so that it is initialized when its first field is read (ECMA-335 II.10.5.3.2, beforefieldinit),
     /// not with the root. The fields are not members of the user's class, because a static initializer of that class
     /// that calls a launcher would read them before the generated part of the class has initialized them. Every part
     /// of the class that declares a leaf (kernels, <c>[CudaImport]</c>, YAML) declares the root with
