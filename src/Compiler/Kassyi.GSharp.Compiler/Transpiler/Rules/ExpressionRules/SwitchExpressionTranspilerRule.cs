@@ -242,7 +242,8 @@ public sealed class SwitchExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         {
             // Roslyn binds a constant pattern only to a constant; a pattern it cannot bind is the C# compiler's error
             ConstantPatternInput.OfTemp(input).Append(ref context);
-            context.Emitter.Writer.Append("==");
+            context.Emitter.Writer.AppendIf(plan.InputType?.UnwrapNullable() is { } underlying &&
+                                            !underlying.IsEqualTo(plan.InputType), ".Value").Append("==");
             context.Visitor.Visit(pattern.Expression);
             return;
         }

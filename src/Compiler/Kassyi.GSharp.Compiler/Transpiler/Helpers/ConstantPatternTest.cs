@@ -111,14 +111,15 @@ internal static class ConstantPatternTest
             return value is string ? ConstantPatternForm.StringEquality : ConstantPatternForm.Unsupported;
         }
 
-        if (!valueType.SpecialType.IsPrimitiveValue() && valueType.TypeKind != TypeKind.Enum)
-        {
-            return ConstantPatternForm.Unsupported;
-        }
-
+        // The null constant tests HasValue, whatever T is (a Nullable<struct> is matched by its null arm)
         if (value is null)
         {
             return isNullable ? ConstantPatternForm.NullNullable : ConstantPatternForm.Unsupported;
+        }
+
+        if (!valueType.SpecialType.IsPrimitiveValue() && valueType.TypeKind != TypeKind.Enum)
+        {
+            return ConstantPatternForm.Unsupported;
         }
 
         return (IsNaN(value), isNullable) switch
@@ -219,7 +220,7 @@ internal static class ConstantPatternTest
                 using (writer.Parentheses())
                 {
                     input.Append(ref context);
-                    writer.Append(", ");
+                    writer.Append(',');
                     DeviceStringEmitter.AppendConstant(plan.Value as string ?? string.Empty, ref context);
                 }
 

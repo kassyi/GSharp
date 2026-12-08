@@ -379,7 +379,7 @@ internal static class GpuCodeConstraints
     /// string, a pointer or a <c>Nullable&lt;T&gt;</c> of those.
     /// </summary>
     public const string ConstantPatternInputNotSupported =
-        "constant pattern on a value that is not a primitive, an enum, a string or a pointer";
+        "constant pattern on a value that is not a primitive, an enum or a string, or a null constant on a string";
 
     /// <summary>The GSH0003 text for a stack array whose size is not a constant.</summary>
     public const string DynamicArraySize = "dynamic array size";
