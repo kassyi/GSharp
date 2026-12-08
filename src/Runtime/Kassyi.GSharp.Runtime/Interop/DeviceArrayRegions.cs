@@ -21,7 +21,7 @@ namespace Kassyi.GSharp.Runtime.Interop;
 public sealed class DeviceArrayRegions : ILaunchArrayRegions
 {
     // [WHY] Up to this many arrays a scan is cheaper than building an index
-    private const int ScanLimit = 8;
+    internal const int ScanLimit = 8;
 
     // Created on the first Add, so that a launch whose arrays are all null or empty allocates only this object
     private List<IntPtr>? _regions;

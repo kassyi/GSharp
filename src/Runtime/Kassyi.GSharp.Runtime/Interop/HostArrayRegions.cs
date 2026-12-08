@@ -19,7 +19,7 @@ namespace Kassyi.GSharp.Runtime.Interop;
 public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
 {
     // [WHY] Up to this many entries a scan is cheaper than building an index
-    private const int ScanLimit = 8;
+    internal const int ScanLimit = 8;
 
     private Entry[] _entries = [];
     private int _count;

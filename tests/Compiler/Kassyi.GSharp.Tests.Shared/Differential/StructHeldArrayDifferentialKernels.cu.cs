@@ -614,6 +614,15 @@ public static partial class StructHeldArrayDifferentialKernels
         }
     }
 
+    /// <summary>Swaps the converted <c>Items</c> fields of two bags.</summary>
+    [GpuKernel]
+    public static void SwapBagItemsKernel(ref HeldBag first, ref HeldBag second)
+    {
+        HeldLeaf[] items = first.Items;
+        first.Items = second.Items;
+        second.Items = items;
+    }
+
     /// <summary>Assigns <paramref name="value"/> to <paramref name="target"/>.</summary>
     [GpuDeviceFunction]
     private static void Store(ref int[] target, int[] value)

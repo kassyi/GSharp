@@ -1262,4 +1262,35 @@ public sealed class StructHeldArrayDifferentialTests
             }
         }
     }
+
+    // Two distinct empty arrays of converted elements swapped between two ref struct arguments. Only native checks
+    // something here: it pins a shadow of its own for each empty array, so the swap is found by address; a shadow
+    // shared between them (one empty array for both) would leave each field with its own array. Managed runs the C#
+    // itself. CUDA gives both one device address (#2600) and leaves each field with its own array; this pins that
+    // wrong result, so that the fix for #2600 turns the CUDA branch red and makes it assert the swap as well
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void SwapBagItems_TwoEmptyArrays_FieldsSwapExceptForTheirIdentityOnCuda()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var a = new HeldLeaf[0];
+            var b = new HeldLeaf[0];
+            var first = new HeldBag { Items = a };
+            var second = new HeldBag { Items = b };
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchSwapBagItemsKernel(ref first, ref second,
+                blockDimX: 1));
+            if (path.Path == DiffPath.Cuda)
+            {
+                Assert.True(ReferenceEquals(a, first.Items) && ReferenceEquals(b, second.Items),
+                    $"{path.Name}: the fields do not hold their own arrays (#2600 fixed? assert the swap)");
+            }
+            else
+            {
+                Assert.True(ReferenceEquals(b, first.Items) && ReferenceEquals(a, second.Items),
+                    $"{path.Name}: the fields are not swapped");
+            }
+        }
+    }
 }
