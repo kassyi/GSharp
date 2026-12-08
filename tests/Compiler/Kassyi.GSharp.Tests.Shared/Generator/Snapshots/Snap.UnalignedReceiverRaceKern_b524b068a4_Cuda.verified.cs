@@ -194,7 +194,9 @@ namespace Kassyi.GSharp.Tests.Shared.Layout
 {
 public partial class UnalignedReceiverRaceKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp_host
+{
+internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -208,6 +210,11 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1551244934u, "UnalignedRec
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1442425206u, "UnalignedReceiverRaceKernels.cs", 106, 17, "SiblingWriteDuringCallKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(132067136u, "UnalignedReceiverRaceKernels.cs", 109, 13, "SiblingWriteDuringCallKernel", "G#: a null array is read"),
 };
+}
+internal static partial class __gsharp_functions
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_SiblingWriteDuringCallKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverRaceKernels__SiblingWriteDuringCallKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -331,10 +338,9 @@ __gsharp_array_at(__gsharp_id_2_t, 2, 132067136u)=(long long)__gsharp_clock64();
 }
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_SiblingWriteDuringCallKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Layout__UnalignedReceiverRaceKernels__SiblingWriteDuringCallKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 private static bool __gsharp_layout_checked_SiblingWriteDuringCallKernel;
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerSiblingWriteDuringCallKernel() => global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverRaceKernels.__gsharp_hfunc_SiblingWriteDuringCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverRaceKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerSiblingWriteDuringCallKernel() => global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverRaceKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_SiblingWriteDuringCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverRaceKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -370,7 +376,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverRaceKernels.__gsharp_hfunc_SiblingWriteDuringCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverRaceKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverRaceKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_SiblingWriteDuringCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverRaceKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UnalignedReceiverRaceKernels.SiblingWriteDuringCallKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -514,7 +520,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UnalignedReceiverRaceKernels.SiblingWriteDuringCallKernel", "LaunchSiblingWriteDuringCallKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSiblingWriteDuringCallKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverRaceKernels.__gsharp_hfunc_SiblingWriteDuringCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverRaceKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverRaceKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_SiblingWriteDuringCallKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Layout.UnalignedReceiverRaceKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UnalignedReceiverRaceKernels.SiblingWriteDuringCallKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
