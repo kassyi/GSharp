@@ -108,7 +108,8 @@ internal static class ModPowZeroSyncController
         }
     }
 
-    internal static int CountLadderSteps(uint[] hostExp, int expWords) => CountLadder(hostExp, expWords).Steps;
+    // The step count is a long: the exponent can hold up to int.MaxValue * 32 bits, more than an int counts.
+    internal static long CountLadderSteps(uint[] hostExp, int expWords) => CountLadder(hostExp, expWords).Steps;
 
     private static CountStep CountLadder(uint[] hostExp, int expWords)
     {
@@ -205,9 +206,9 @@ internal static class ModPowZeroSyncController
         where TStep : struct, ILadderStep
     {
         var top = BitLength(hostExp, expWords);
-        for (var j = 0; j < top; j++)
+        for (long j = 0; j < top; j++)
         {
-            if (((hostExp[j >> 5] >> (j & 31)) & 1u) != 0)
+            if (((hostExp[j >> 5] >> (int)(j & 31)) & 1u) != 0)
             {
                 step.OnMultiply();
             }
@@ -219,18 +220,24 @@ internal static class ModPowZeroSyncController
         }
     }
 
-    private static int BitLength(uint[] hostExp, int expWords)
+    private static long BitLength(uint[] hostExp, int expWords)
     {
         for (var i = expWords - 1; i >= 0; i--)
         {
             if (hostExp[i] != 0)
             {
-                return i * 32 + 32 - BitOperations.LeadingZeroCount(hostExp[i]);
+                return BitLengthOfTopWord(i, hostExp[i]);
             }
         }
 
         return 0;
     }
+
+    // The bit length of an exponent whose highest non-zero word is word at wordIndex. A long, because wordIndex * 32
+    // passes int.MaxValue from wordIndex 2^26 on (a 256 MB exponent), where an int would wrap and the walk would run
+    // no step at all.
+    internal static long BitLengthOfTopWord(int wordIndex, uint word) =>
+        (long)wordIndex * 32 + 32 - BitOperations.LeadingZeroCount(word);
 
     internal sealed class LadderBuffers : IDisposable
     {
@@ -329,9 +336,11 @@ internal static class ModPowZeroSyncController
 
     private struct CountStep : ILadderStep
     {
-        public int Steps;
+        public long Steps;
 
-        /// <summary>Gets whether the first step of the walk is a multiply (false when it is a square or there is none).</summary>
+        /// <summary>
+        /// Gets whether the first step of the walk is a multiply (false when it is a square or there is none).
+        /// </summary>
         public bool FirstIsMultiply;
 
         public void OnMultiply()
