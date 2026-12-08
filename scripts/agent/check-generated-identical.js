@@ -20,7 +20,8 @@
 // its keys hash the absolute source path, so it always differs between two checkouts.
 //
 // Usage:
-//   node scripts/agent/check-generated-identical.js --base <checkout> --head <checkout> [--under <dir>] [--show <n>] [--build-start <time>]
+//   node scripts/agent/check-generated-identical.js --base <checkout> --head <checkout> [--under <dir>] [--show <n>]
+//       [--base-build-start <time>] [--head-build-start <time>]
 //   node scripts/agent/check-generated-identical.js --self-test
 //
 // Options:
@@ -28,9 +29,12 @@
 //   --head <dir>   The checkout of the change
 //   --under <dir>  Compare only below this directory, relative to each checkout (default: the whole checkout)
 //   --show <n>     Print at most n differences (default 20)
-//   --build-start <time>  A file present in only one checkout and last written before this time (an ISO date, or
-//                  milliseconds since the epoch) is a leftover of an older build: it is listed as "stale" and not
-//                  counted as a difference. Without it such files stay differences.
+//   --base-build-start <time>, --head-build-start <time>
+//                  When the build of that checkout started (an ISO date, or milliseconds since the epoch). A file
+//                  present in that checkout only and last written before its own build started is a leftover of an
+//                  older build: it is listed as "stale" and not counted as a difference. Give the time of a full
+//                  rebuild: a build that leaves unchanged output unwritten makes current files look stale. Without
+//                  the option such files stay differences.
 //   --self-test    Run the built-in checks and exit
 //   --help         Show this help
 // Relative checkout paths resolve against the repository root.
@@ -58,8 +62,18 @@ function fail(message) {
     process.exit(2);
 }
 
+// An ISO date or milliseconds since the epoch. A number below 1e11 is refused: it is seconds (`date +%s`), not
+// milliseconds, and would mean a day in 1970.
+function parseTime(option, text) {
+    const time = /^\d+$/.test(text) ? Number(text) : Date.parse(text);
+    if (!Number.isFinite(time) || (/^\d+$/.test(text) && time < 1e11)) {
+        fail(`${option} needs an ISO date or milliseconds since the epoch`);
+    }
+    return time;
+}
+
 function parseArgs(argv) {
-    const options = { base: null, head: null, under: '.', show: 20, buildStart: null };
+    const options = { base: null, head: null, under: '.', show: 20, baseBuildStart: null, headBuildStart: null };
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
         const value = () => {
@@ -73,12 +87,10 @@ function parseArgs(argv) {
             process.exit(0);
         } else if (arg === '--self-test') {
             process.exit(selfTest() ? 0 : 1);
-        } else if (arg === '--build-start') {
-            const text = value();
-            options.buildStart = /^\d+$/.test(text) ? Number(text) : Date.parse(text);
-            if (!Number.isFinite(options.buildStart)) {
-                fail('--build-start needs an ISO date or milliseconds since the epoch');
-            }
+        } else if (arg === '--base-build-start') {
+            options.baseBuildStart = parseTime(arg, value());
+        } else if (arg === '--head-build-start') {
+            options.headBuildStart = parseTime(arg, value());
         } else if (arg === '--base') {
             options.base = path.resolve(repoRoot, value());
         } else if (arg === '--head') {
@@ -127,26 +139,69 @@ function collectGenerated(root, under) {
     return files;
 }
 
-// A pattern matching a checkout root in any separator style: / , \ and the JSON-escaped \\ .
+// A pattern matching a checkout root in any separator style: / and any run of \ (escaped once, twice or more).
 function rootPattern(root) {
+    const separator = '(?:\\\\+|/)';
     const parts = root.split(/[\\/]+/).filter(part => part.length > 0).map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-    const lead = /^[\\/]/.test(root) ? '(?:\\\\\\\\|\\\\|/)' : '';
-    return new RegExp(lead + parts.join('(?:\\\\\\\\|\\\\|/)') + '(?![A-Za-z0-9_.-])', 'gi');
+    const lead = /^[\\/]/.test(root) ? separator : '';
+    return new RegExp(lead + parts.join(separator) + '(?![A-Za-z0-9_.-])', 'gi');
 }
 
-// Normalizes the text of a generated file: checkout roots to <repo> (the longer root first, since a worktree can sit
-// inside the other checkout), then, when maskHash is set, the symbol hash to <hash>.
+// The root patterns of both checkouts, each as given and as its real path, the longer first (a worktree can sit
+// inside the other checkout, and its root must be replaced before the outer one takes its prefix).
+function rootPatterns(...checkouts) {
+    const spellings = new Set();
+    for (const checkout of checkouts) {
+        spellings.add(checkout);
+        spellings.add(fs.realpathSync.native(checkout));
+    }
+    return [...spellings].sort((a, b) => b.length - a.length).map(rootPattern);
+}
+
+const headerHash = /^(﻿?\/\/ gsharp-symbols: )([0-9a-fA-F]+)/;
+const symbolHashes = /("(?:gsharp_symbols|symbols)"\s*:\s*")([0-9a-fA-F]+)(")/g;
+
+// Normalizes the text of a generated file: checkout roots to <repo>, then, when maskHash is set, the symbol hash to
+// <hash>.
 function normalize(text, roots, maskHash) {
     let result = text;
     for (const pattern of roots) {
         result = result.replace(pattern, '<repo>');
     }
     if (maskHash) {
-        result = result
-            .replace(/^(\/\/ gsharp-symbols: )[0-9a-fA-F]+/m, '$1<hash>')
-            .replace(/("(?:gsharp_symbols|symbols)"\s*:\s*")[0-9a-fA-F]+(")/g, '$1<hash>$2');
+        result = result.replace(headerHash, '$1<hash>').replace(symbolHashes, '$1<hash>$3');
     }
     return result;
+}
+
+// The text of a file, or null when it is not valid UTF-8 (a lossy decode would make two different bytes equal).
+function readText(file) {
+    try {
+        return new TextDecoder('utf-8', { fatal: true }).decode(fs.readFileSync(file));
+    } catch (error) {
+        if (error instanceof TypeError) {
+            return null;
+        }
+        throw error;
+    }
+}
+
+// Masking the hash hides it from the comparison, so each checkout must show that its hashes agree: every hash in a
+// symbol file equals the first-line hash of the source file it belongs to (<name>.gsym.json next to <name>).
+function hashMismatches(kind, files) {
+    const mismatches = [];
+    for (const [relative, file] of files) {
+        const source = relative.endsWith('.gsym.json') ? files.get(relative.slice(0, -'.gsym.json'.length)) : undefined;
+        if (source === undefined) {
+            continue;
+        }
+        const header = headerHash.exec(readText(source) ?? '');
+        const symbols = [...(readText(file) ?? '').matchAll(symbolHashes)].map(match => match[2]);
+        if (header === null || symbols.length === 0 || symbols.some(hash => hash.toLowerCase() !== header[2].toLowerCase())) {
+            mismatches.push(`hash mismatch in ${kind}: ${relative} does not carry the hash of its source file`);
+        }
+    }
+    return mismatches;
 }
 
 function firstDifferentLineOfText(a, b) {
@@ -169,21 +224,27 @@ function compare(options) {
     if (base.size === 0 || head.size === 0) {
         return result;
     }
-    const roots = [options.base, options.head]
-        .sort((a, b) => b.length - a.length)
-        .map(rootPattern);
-    const single = (kind, relative, file) => {
-        const old = options.buildStart !== null && fs.statSync(file).mtimeMs < options.buildStart;
-        (old ? result.stale : result.differences).push(`only in ${kind}${old ? ' (older than the build)' : ''}: ${relative}`);
+    const roots = rootPatterns(options.base, options.head);
+    const single = (kind, relative, file, buildStart) => {
+        const old = buildStart !== null && fs.statSync(file).mtimeMs < buildStart;
+        (old ? result.stale : result.differences).push(`only in ${kind}${old ? ' (older than its build)' : ''}: ${relative}`);
     };
+    result.differences.push(...hashMismatches('base', base), ...hashMismatches('head', head));
     for (const [relative, baseFile] of base) {
         const headFile = head.get(relative);
         if (headFile === undefined) {
-            single('base', relative, baseFile);
+            single('base', relative, baseFile, options.baseBuildStart);
             continue;
         }
-        const a = fs.readFileSync(baseFile, 'utf8');
-        const b = fs.readFileSync(headFile, 'utf8');
+        if (fs.readFileSync(baseFile).equals(fs.readFileSync(headFile))) {
+            continue;
+        }
+        const a = readText(baseFile);
+        const b = readText(headFile);
+        if (a === null || b === null) {
+            result.differences.push(`differs: ${relative} (not valid UTF-8, compared byte for byte)`);
+            continue;
+        }
         const na = normalize(a, roots, true);
         const nb = normalize(b, roots, true);
         if (na !== nb) {
@@ -194,7 +255,7 @@ function compare(options) {
     }
     for (const [relative, headFile] of head) {
         if (!base.has(relative)) {
-            single('head', relative, headFile);
+            single('head', relative, headFile, options.headBuildStart);
         }
     }
     return result;
@@ -227,40 +288,65 @@ function selfTest() {
         ok = ok && condition;
     };
     try {
-        const write = (checkout, relative, text) => {
-            const file = path.join(work, checkout, 'obj', relative);
+        // The base is a worktree inside the head checkout, as tmp/worktree/<name> is; the head walk skips tmp/.
+        const head = path.join(work, 'repo');
+        const base = path.join(head, 'tmp', 'worktree', 'repo2');
+        const write = (checkout, relative, content) => {
+            const file = path.join(checkout, 'obj', relative);
             fs.mkdirSync(path.dirname(file), { recursive: true });
-            fs.writeFileSync(file, text);
+            fs.writeFileSync(file, content);
             return file;
         };
-        const run = (extra = {}) => compare({ base: path.join(work, 'a'), head: path.join(work, 'b'), under: '.', show: 20, buildStart: null, ...extra });
-        const fwd = checkout => path.join(work, checkout).split(path.sep).join('/');
-        const esc = checkout => path.join(work, checkout).replace(/\\/g, '\\\\');
-        const cpp = (checkout, hash, body) => `// gsharp-symbols: ${hash}\nconst char* p = "${fwd(checkout)}/T.cs";\nconst char* q = "${esc(checkout)}\\\\T.cs";\n${body}\n`;
-        const sym = (checkout, hash) => `{"gsharp_symbols":"${hash}"}\n{"cs":"${esc(checkout)}","symbols":"${hash}"}\n`;
-        write('a', 'x.g.cpp', cpp('a', '1111111111111111', 'int f;'));
-        write('b', 'x.g.cpp', cpp('b', '2222222222222222', 'int f;'));
-        write('a', 'x.g.cpp.gsym.json', sym('a', '1111111111111111'));
-        write('b', 'x.g.cpp.gsym.json', sym('b', '2222222222222222'));
+        const run = (extra = {}) => compare({ base, head, under: '.', show: 20, baseBuildStart: null, headBuildStart: null, ...extra });
+        const fwd = checkout => checkout.split(path.sep).join('/');
+        const back = (checkout, run) => checkout.split(/[\\/]/).join('\\'.repeat(run));
+        const cpp = (checkout, hash, body) =>
+            `﻿// gsharp-symbols: ${hash}\nconst char* p = "${fwd(checkout)}/T.cs";\nconst char* q = "${back(checkout, 2)}\\\\T.cs";\n` +
+            `const char* r = "${back(checkout, 4)}";\n${body}\n`;
+        const sym = (checkout, hash) => `{"gsharp_symbols":"${hash}"}\n{"cs":"${back(checkout, 2)}","symbols":"${hash}"}\n`;
+        const reset = () => {
+            write(base, 'x.g.cpp', cpp(base, '1111111111111111', 'int f;'));
+            write(head, 'x.g.cpp', cpp(head, '2222222222222222', 'int f;'));
+            write(base, 'x.g.cpp.gsym.json', sym(base, '1111111111111111'));
+            write(head, 'x.g.cpp.gsym.json', sym(head, '2222222222222222'));
+        };
+        reset();
         let r = run();
-        check('paths and hashes differ only: identical', r.differences.length === 0 && r.hashOnly.length === 2);
-        write('b', 'x.g.cpp', cpp('b', '2222222222222222', 'int g;'));
+        check('paths (/, \\\\, \\\\\\\\, nested worktree, BOM) and hashes differ only: identical', r.differences.length === 0 && r.hashOnly.length === 2);
+        write(head, 'x.g.cpp', cpp(head, '2222222222222222', 'int g;'));
         r = run();
         check('a real difference next to the paths is reported', r.differences.length === 1 && /x\.g\.cpp/.test(r.differences[0]));
-        write('b', 'x.g.cpp', cpp('b', '2222222222222222', 'int f;'));
-        write('b', 'x.g.cpp.gsym.json', sym('b', '2222222222222222').replace('"cs":"', '"cs":"other'));
+        reset();
+        write(head, 'x.g.cpp.gsym.json', sym(head, '2222222222222222').replace('"cs":"', '"cs":"other'));
         r = run();
         check('a real difference in the symbol file is reported', r.differences.length === 1);
-        write('b', 'x.g.cpp.gsym.json', sym('b', '2222222222222222'));
-        const old = write('a', 'old.g.cpp', 'int old;\n');
+        reset();
+        write(head, 'x.g.cpp.gsym.json', sym(head, '3333333333333333'));
+        r = run();
+        check('a symbol file whose hash is not its source file hash is reported', r.differences.length === 1 && /hash mismatch in head/.test(r.differences[0]));
+        reset();
+        write(base, 'bytes.g.h', Buffer.from([0x61, 0xff, 0x0a]));
+        write(head, 'bytes.g.h', Buffer.from([0x61, 0xfe, 0x0a]));
+        r = run();
+        check('two different invalid UTF-8 bytes are a difference', r.differences.length === 1 && /bytes\.g\.h/.test(r.differences[0]));
+        fs.rmSync(path.join(base, 'obj', 'bytes.g.h'));
+        fs.rmSync(path.join(head, 'obj', 'bytes.g.h'));
+        const old = write(base, 'old.g.cpp', 'int old;\n');
         fs.utimesSync(old, new Date('2020-01-01'), new Date('2020-01-01'));
         r = run();
-        check('one-sided file stays a difference without --build-start', r.differences.length === 1 && r.stale.length === 0);
-        r = run({ buildStart: Date.now() - 60000 });
-        check('old one-sided file is stale with --build-start', r.differences.length === 0 && r.stale.length === 1);
-        write('b', 'new.g.cpp', 'int fresh;\n');
-        r = run({ buildStart: Date.now() - 60000 });
-        check('new one-sided file is still a difference', r.differences.length === 1 && /new\.g\.cpp/.test(r.differences[0]));
+        check('one-sided file stays a difference without a build start', r.differences.length === 1 && r.stale.length === 0);
+        r = run({ baseBuildStart: Date.now() - 60000 });
+        check('old one-sided file is stale with its own build start', r.differences.length === 0 && r.stale.length === 1);
+        r = run({ headBuildStart: Date.now() - 60000 });
+        check('the head build start does not make a base file stale', r.differences.length === 1 && r.stale.length === 0);
+        fs.rmSync(old);
+        write(base, 'current.g.cpp', 'int current;\n');
+        r = run({ baseBuildStart: Date.now() - 60000, headBuildStart: Date.now() + 60000 });
+        check('a base file written by the base build stays a difference when the head built later', r.differences.length === 1 && /current\.g\.cpp/.test(r.differences[0]));
+        fs.rmSync(path.join(base, 'obj', 'current.g.cpp'));
+        write(head, 'new.g.cpp', 'int fresh;\n');
+        r = run({ baseBuildStart: Date.now() - 60000, headBuildStart: Date.now() - 60000 });
+        check('a new one-sided file is still a difference', r.differences.length === 1 && /new\.g\.cpp/.test(r.differences[0]));
     } finally {
         fs.rmSync(work, { recursive: true, force: true });
     }
