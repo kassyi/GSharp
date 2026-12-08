@@ -1,5 +1,6 @@
 #nullable enable
 using Kassyi.GSharp.Core;
+using static Kassyi.GSharp.Tests.Shared.Differential.FormsColor;
 
 namespace Kassyi.GSharp.Tests.Shared.Differential;
 
@@ -20,7 +21,7 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
     public static readonly string[] IsConstantColumns =
     [
         "local", "field", "enum", "long", "char", "nullable", "nan", "operand_once", "bool", "negative", "min_value",
-        "byte", "float"
+        "byte", "float", "operand_order"
     ];
 
     /// <summary>
@@ -55,7 +56,7 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
         byte by = (byte)w;
         float f = w == 7 ? 1.5f : w;
 
-        int col = t * 13;
+        int col = t * 14;
         dst[col + 0] = w is Two ? 1 : 0;
         dst[col + 1] = w is FieldTwo ? 1 : 0;
         dst[col + 2] = (FormsColor)(w % 3) is FormsColor.Green ? 1 : 0;
@@ -64,12 +65,16 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
         dst[col + 5] = maybe is Two ? 1 : 0;
         dst[col + 6] = d is NotANumber ? 1 : 0;
         // The operand is evaluated once, as in C#
-        dst[col + 7] = (Step(ref k) is Two ? 100 : 0) + k;
+        int once = Step(ref k) is Two ? 100 : 0;
+        dst[col + 7] = once + k;
         dst[col + 8] = b is BoolTrue ? 1 : 0;
         dst[col + 9] = (w - 4) is MinusTwo ? 1 : 0;
         dst[col + 10] = (w == 5 ? int.MinValue : w) is Lowest ? 1 : 0;
         dst[col + 11] = by is ByteTwo ? 1 : 0;
         dst[col + 12] = f is OneAndAHalf ? 1 : 0;
+        // The operand is evaluated before the k that is added to it, as in C#
+        int order = w;
+        dst[col + 13] = (Step(ref order) is Two ? 100 : 0) + order;
     }
 
     [GpuDeviceFunction]
@@ -166,7 +171,8 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
     [
         "nullable_enum_omitted", "nullable_enum_null", "negative_zero", "ulong_max", "local_function", "other_file",
         "not_a_number", "positive_infinity", "negative_infinity_float", "float_epsilon", "long_min_exact",
-        "local_long_min_exact", "default_with_field_initializer", "local_default_struct", "local_default_initializer"
+        "local_long_min_exact", "default_with_field_initializer", "local_default_struct", "local_default_initializer",
+        "other_file_using_static", "overload_with_default"
     ];
 
     [GpuDeviceFunction]
@@ -185,20 +191,30 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
     public static int OptionalNotANumber(double d = double.NaN) => d != d ? 1 : 0;
 
     [GpuDeviceFunction]
-    public static int OptionalPositiveInfinity(double d = double.PositiveInfinity) => d > 1e308 ? 1 : 0;
+    public static int OptionalPositiveInfinity(double d = double.PositiveInfinity) => d > double.MaxValue ? 1 : 0;
 
     [GpuDeviceFunction]
-    public static int OptionalNegativeInfinityFloat(float f = float.NegativeInfinity) => f < -3e38f ? 1 : 0;
+    public static int OptionalNegativeInfinityFloat(float f = float.NegativeInfinity) => f < float.MinValue ? 1 : 0;
 
     [GpuDeviceFunction]
-    public static int OptionalFloatEpsilon(float f = float.Epsilon) => f > 0f ? 1 : 0;
+    // 2e-45f is float.Epsilon itself (1.4e-45), so the upper bound is a few steps above it: below float.MinNormal (1.2e-38)
+    // by far, which a stand-in such as FLT_MIN would not be
+    public static int OptionalFloatEpsilon(float f = float.Epsilon) => f > 0f && f < 1e-44f ? 1 : 0;
 
     [GpuDeviceFunction]
-    public static int OptionalLongMinimum(long c = long.MinValue) => c == long.MinValue ? 1 : 0;
+    public static int OptionalLongMinimum(long c = long.MinValue) => (ulong)c == 1UL << 63 ? 1 : 0;
 
     // default is the all-zero value even for a struct whose field has an initializer
     [GpuDeviceFunction]
     public static int OptionalDefaultWithFieldInitializer(int t, FormsInitialized p = default) => t + p.A;
+
+    // The omitted argument is written as {}: another overload with the same name and a second parameter that {} also
+    // initializes must not make the call ambiguous in C++
+    [GpuDeviceFunction]
+    public static int OverloadWithDefault(int t, FormsPair p = default) => t + p.A;
+
+    [GpuDeviceFunction]
+    public static int OverloadWithDefault(int t, int n) => (t * 1000) + n;
 
     /// <summary>An omitted optional argument has the value of the default clause, whatever its form (more forms).</summary>
     [GpuKernel]
@@ -212,11 +228,11 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
 
         int x = (a[t] & 255) + 1;
         int Local(int v, FormsColor e = FormsColor.Blue, long c = long.MinValue) => v + (int)e + (int)(c >> 62);
-        int LocalLongMinimum(long c = long.MinValue) => c == long.MinValue ? 1 : 0;
+        int LocalLongMinimum(long c = long.MinValue) => (ulong)c == 1UL << 63 ? 1 : 0;
         int LocalDefaultStruct(int v, FormsPair p = default) => v + p.A + p.B;
         int LocalDefaultInitialized(int v, FormsInitialized p = default) => v + p.A;
 
-        int col = t * 15;
+        int col = t * 17;
         dst[col + 0] = OptionalNullableEnum(x);
         dst[col + 1] = OptionalNullableNull(x);
         dst[col + 2] = OptionalNegativeZero();
@@ -232,12 +248,14 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
         dst[col + 12] = OptionalDefaultWithFieldInitializer(x);
         dst[col + 13] = LocalDefaultStruct(x);
         dst[col + 14] = LocalDefaultInitialized(x);
+        dst[col + 15] = FormsOptionalLibrary.CombineStatic(x);
+        dst[col + 16] = OverloadWithDefault(x) + OverloadWithDefault(x, 2);
     }
 
     public static readonly string[] IsConstantExtraColumns =
     [
         "string_empty", "string_a", "nullable_operand_once", "nan_operand_once", "nullable_nan", "double_from_int",
-        "long_from_int", "byte_from_int", "enum_from_zero"
+        "long_from_int", "byte_from_int", "enum_from_zero", "nullable_operand_order", "nan_operand_order"
     ];
 
     [GpuDeviceFunction]
@@ -286,16 +304,22 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
         byte by = (byte)w;
         var flags = (FormsFlags)(w & 7);
 
-        int col = t * 9;
+        int col = t * 11;
         dst[col + 0] = w % 3 == 0 ? StringIsEmpty(null) : (w % 3 == 1 ? StringIsEmpty("") : StringIsEmpty("a"));
         dst[col + 1] = w % 3 == 0 ? StringIsA(null) : (w % 3 == 1 ? StringIsA("") : StringIsA("a"));
-        dst[col + 2] = (StepNullable(ref k) is Two ? 100 : 0) + k;
-        dst[col + 3] = (StepNotANumber(ref j) is NotANumber ? 100 : 0) + j;
+        int onceNullable = StepNullable(ref k) is Two ? 100 : 0;
+        dst[col + 2] = onceNullable + k;
+        int onceNotANumber = StepNotANumber(ref j) is NotANumber ? 100 : 0;
+        dst[col + 3] = onceNotANumber + j;
         dst[col + 4] = maybeNotANumber is NotANumber ? 1 : 0;
         dst[col + 5] = d is Two ? 1 : 0;
         dst[col + 6] = l is Two ? 1 : 0;
         dst[col + 7] = by is Two ? 1 : 0;
         dst[col + 8] = flags is ZeroValue ? 1 : 0;
+        int orderK = w;
+        int orderJ = w;
+        dst[col + 9] = (StepNullable(ref orderK) is Two ? 100 : 0) + orderK;
+        dst[col + 10] = (StepNotANumber(ref orderJ) is NotANumber ? 100 : 0) + orderJ;
     }
 
     public static readonly string[] NullableSwitchColumns = ["struct_null_arm", "int_null_and_constant", "double_null_and_nan"];
@@ -337,9 +361,12 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
 
     public static readonly string[] LauncherDefaultColumns = ["sum"];
 
-    /// <summary>The generated launcher gives an omitted default of the kernel its bound value.</summary>
+    /// <summary>
+    /// The generated launcher gives an omitted default of the kernel its bound value; <c>Blue</c> is bound by the
+    /// <c>using static</c> of this file, which the generated launcher does not have.
+    /// </summary>
     [GpuKernel]
-    public static void LauncherDefaultKernel(int[] a, int[] dst, int n, FormsColor e = FormsColor.Blue,
+    public static void LauncherDefaultKernel(int[] a, int[] dst, int n, FormsColor e = Blue,
         int k = OptionalScale * 2, long c = long.MinValue)
     {
         int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
@@ -348,6 +375,6 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
             return;
         }
 
-        dst[t] = a[t] + ((int)e * 100) + k + (c == long.MinValue ? 1000 : 0);
+        dst[t] = (a[t] & 255) + ((int)e * 100) + k + ((ulong)c == 1UL << 63 ? 1000 : 0);
     }
 }

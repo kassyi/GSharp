@@ -49,6 +49,28 @@ public class CSharpFormsConstantDifferentialTests
         CSharpFormsConstantDifferentialKernels.LaunchNullableSwitchKernel,
         CSharpFormsConstantDifferentialKernels.NullableSwitchColumns);
 
+    // The kernel launcher has default parameters in the middle, so the harness launches it through this wrapper, which
+    // omits them: the launcher writes the default of each omitted argument
+    internal static void LaunchLauncherDefaultRows(
+        int[] a, int[] dst, int rows,
+        uint gridDimX, uint gridDimY, uint gridDimZ,
+        uint blockDimX, uint blockDimY, uint blockDimZ,
+        uint sharedMemBytes, IntPtr hStream, ReadOnlySpan<KeyValuePair<string, string>> macros) =>
+        CSharpFormsConstantDifferentialKernels.LaunchLauncherDefaultKernel(
+            a, dst, rows,
+            gridDimX: gridDimX, gridDimY: gridDimY, gridDimZ: gridDimZ,
+            blockDimX: blockDimX, blockDimY: blockDimY, blockDimZ: blockDimZ,
+            sharedMemBytes: sharedMemBytes, hStream: hStream, macros: macros);
+
+    internal static readonly DifferentialCase s_launcherDefault = Case(
+        CSharpFormsConstantDifferentialTests.LaunchLauncherDefaultRows,
+        CSharpFormsConstantDifferentialKernels.LauncherDefaultColumns);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void KernelLauncher_OmittedDefaultsOfEveryForm_HaveTheBoundValueOnEveryPath() =>
+        DifferentialRunner.Run(s_launcherDefault);
+
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void IsTest_ConstantWrittenAsAName_ComparesTheValueOnEveryPath() =>
@@ -91,7 +113,7 @@ public class CSharpFormsConstantDifferentialTests
         CSharpFormsConstantDifferentialKernels.LaunchIsConstantNameKernel(a, dst, a.Length, blockDimX: (uint)a.Length);
 
         int columns = CSharpFormsConstantDifferentialKernels.IsConstantColumns.Length;
-        // w = 2: local, field, long (no), nullable (even) and the operand evaluated once (Step gives 3, not Two)
+        // w = 2: local, field, enum (no), nullable (even) and the operand evaluated once (Step gives 3, not Two)
         Assert.Equal(1, dst[0]);
         Assert.Equal(1, dst[1]);
         Assert.Equal(0, dst[2]);
@@ -107,6 +129,10 @@ public class CSharpFormsConstantDifferentialTests
         Assert.Equal(0, dst[(2 * columns) + 0]);
         // w = 0: the operand Step(ref k) is 1 and k is 1, so the column is 1
         Assert.Equal(1, dst[(3 * columns) + 7]);
+        // The operand is evaluated before the variable that is added to it: Step gives 3 (not Two) and the variable is 3
+        // for w = 2 (a read before the step would give 2), and 1 and 1 for w = 0
+        Assert.Equal(3, dst[13]);
+        Assert.Equal(1, dst[(3 * columns) + 13]);
     }
 
     [Fact]
@@ -120,9 +146,10 @@ public class CSharpFormsConstantDifferentialTests
 
         // x = 5: the nullable default is Green (1) and null (-x); -0.0 is negative; ulong.MaxValue is kept; the local
         // function adds Blue (2) and long.MinValue >> 62 (-2); the library adds Blue, -2 and 15, then Red, -2 and 15;
-        // NaN, +infinity, -infinity and float.Epsilon keep their values; long.MinValue is exact; a default struct is
-        // all zeros even where a field has an initializer
-        Assert.Equal([6, -5, 1, 5, 5, 20 + 18, 1, 1, 1, 1, 1, 1, 5, 5, 5], dst);
+        // NaN is not equal to itself, +infinity is above double.MaxValue, -infinity is below float.MinValue, float.Epsilon
+        // is positive and below 1e-44, long.MinValue is 1 << 63 as an unsigned number; a default struct is all zeros even
+        // where a field has an initializer; the library default Blue that only its own file binds adds 2
+        Assert.Equal([6, -5, 1, 5, 5, 20 + 18, 1, 1, 1, 1, 1, 1, 5, 5, 5, 7, 5 + 5002], dst);
     }
 
     private static int[] Column(int[] dst, int columns, int column)
@@ -154,6 +181,9 @@ public class CSharpFormsConstantDifferentialTests
         Assert.Equal([1, 102, 3, 4, 5], Column(dst, columns, 2));
         // The NaN operand matches in every row and is evaluated once
         Assert.Equal([101, 102, 103, 104, 105], Column(dst, columns, 3));
+        // The same, with the operand read before the variable that is added to it
+        Assert.Equal([1, 102, 3, 4, 5], Column(dst, columns, 9));
+        Assert.Equal([101, 102, 103, 104, 105], Column(dst, columns, 10));
         // The nullable NaN matches only w = 3
         Assert.Equal([0, 0, 0, 1, 0], Column(dst, columns, 4));
         // The int constant 2 compared with a double, a long and a byte, and the constant 0 with an enum

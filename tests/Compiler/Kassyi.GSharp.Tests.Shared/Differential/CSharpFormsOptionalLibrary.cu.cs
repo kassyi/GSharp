@@ -1,5 +1,6 @@
 #nullable enable
 using Kassyi.GSharp.Core;
+using static Kassyi.GSharp.Tests.Shared.Differential.FormsColor;
 
 namespace Kassyi.GSharp.Tests.Shared.Differential;
 
@@ -50,4 +51,8 @@ public static class FormsOptionalLibrary
     [GpuDeviceFunction]
     public static int Combine(int t, FormsColor e = FormsColor.Blue, long c = long.MinValue, int k = Scale * 3) =>
         t + (int)e + (int)(c >> 62) + k;
+
+    // Blue is bound by the using static of this file only: a call from another file has to take the bound constant
+    [GpuDeviceFunction]
+    public static int CombineStatic(int t, FormsColor e = Blue) => t + (int)e;
 }
