@@ -515,10 +515,12 @@ Prelude:
     EndGridPhase: { Value: __gsharp_end_grid_phase, Prelude: ThreadAndMemory.hpp }
     ReportRepresentativeFinished: { Value: __gsharp_report_representative_finished, Prelude: ThreadAndMemory.hpp }
     # A block whose threads wait at Gpu.SyncThreads and at Gpu.SyncGrid at once (#2421): the status of the block, the check
-    # that finds it and the report that names the lowest such block after the phase
+    # that finds it and the report that names the lowest such block (or the lowest block whose thread 0 finished) after
+    # the phase
     BlockBarrierSplit: { Value: __gsharp_block_barrier_split, Prelude: ThreadAndMemory.hpp }
+    BlockRepresentativeFinished: { Value: __gsharp_block_representative_finished, Prelude: ThreadAndMemory.hpp }
     BlockBarrierMeetsGridSync: { Value: __gsharp_block_barrier_meets_grid_sync, Prelude: ThreadAndMemory.hpp }
-    ReportBlockBarrierSplit: { Value: __gsharp_report_block_barrier_split, Prelude: ThreadAndMemory.hpp }
+    ReportPhaseBlocks: { Value: __gsharp_report_phase_blocks, Prelude: ThreadAndMemory.hpp }
     # A CPU SharedMemory<T> declaration: a constant count is static (a buffer of its own), any other count is dynamic (a
     # region of the launch's sharedMemBytes); the native launcher resets the arena of each block
     AllocateStaticSharedMemory: { Value: __gsharp_allocate_smem_static, Prelude: ThreadAndMemory.hpp }

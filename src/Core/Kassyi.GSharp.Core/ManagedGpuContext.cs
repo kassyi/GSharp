@@ -268,13 +268,49 @@ public static partial class ManagedGpuContext
     {
         var barrier = (uint)barrierThread;
         var gridSync = (uint)gridSyncThread;
-        return new InvalidOperationException(
+        var report =
             $"G#: thread ({barrier % blockDimX},{barrier / blockDimX % blockDimY},{barrier / (blockDimX * blockDimY)}) " +
             $"of block ({blockX},{blockY},{blockZ}) of {kernel} waits at Gpu.SyncThreads at {barrierPlace} while " +
             $"thread ({gridSync % blockDimX},{gridSync / blockDimX % blockDimY},{gridSync / (blockDimX * blockDimY)}) " +
-            $"of its block waits at Gpu.SyncGrid at {gridSyncPlace}; every thread of a block must wait at the same " +
-            "barrier, or the GPU may never complete the launch. Move Gpu.SyncThreads out of the branch that depends " +
-            "on the thread; remove it only where Gpu.SyncGrid follows it directly");
+            $"of its block waits at Gpu.SyncGrid at {gridSyncPlace}";
+        const string Advice = "; every thread of a block must wait at the same barrier, or the GPU may never complete " +
+            "the launch. Move Gpu.SyncThreads out of the branch that depends on the thread; remove it only where " +
+            "Gpu.SyncGrid follows it directly";
+
+        // [WHY] The native launcher keeps a message in a slot of 512 bytes (ErrorChannel.hpp), so a long kernel name or
+        // long places would cut the advice there. Every path drops the advice when the whole text does not fit, and
+        // cuts what still does not fit, so that all of them word the report alike
+        return new InvalidOperationException(FitErrorSlot(report, report + Advice));
+    }
+
+    // The bytes of the text that the error slot of a native launch keeps (its 512 bytes less the terminator)
+    private const int ErrorSlotTextBytes = 511;
+
+    // The text when it fits the error slot, else the fallback, cut before the character that does not fit when it too is
+    // longer (the slot cuts a message the same way)
+    private static string FitErrorSlot(string fallback, string text)
+    {
+        if (System.Text.Encoding.UTF8.GetByteCount(text) <= ErrorSlotTextBytes)
+        {
+            return text;
+        }
+
+        var end = 0;
+        var bytes = 0;
+        while (end < fallback.Length)
+        {
+            var length = char.IsHighSurrogate(fallback[end]) && end + 1 < fallback.Length ? 2 : 1;
+            var width = System.Text.Encoding.UTF8.GetByteCount(fallback.AsSpan(end, length));
+            if (bytes + width > ErrorSlotTextBytes)
+            {
+                break;
+            }
+
+            bytes += width;
+            end += length;
+        }
+
+        return fallback[..end];
     }
 
     /// <summary>

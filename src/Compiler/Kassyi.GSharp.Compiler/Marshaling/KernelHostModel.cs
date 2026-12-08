@@ -204,7 +204,10 @@ internal readonly record struct KernelHostModel
             : null;
         var hasLauncher = unavailableReason is null;
         var (managedMode, managedReason) = PlanManagedMode(kernel, model);
-        var (blockBarrierPlaces, gridSyncPlaces) = DescribeBarrierPlaces(kernel, model);
+        // The places that the report of a split block names; only a cooperative kernel has a grid sync to be split from
+        var (blockBarrierPlaces, gridSyncPlaces) = kernel.IsCooperativeKernel()
+            ? BarrierSitePlaces.DescribeKernel(kernel, model?.Compilation)
+            : (string.Empty, string.Empty);
 
         return new KernelHostModel
         {
@@ -261,19 +264,6 @@ internal readonly record struct KernelHostModel
             CudaLayoutGuards = hasLauncher ? CollectLayoutGuards(kernel, HostDialects.Cuda) : default,
             CpuLayoutGuards = hasLauncher ? CollectLayoutGuards(kernel, HostDialects.Cpu) : default
         };
-    }
-
-    // The places that the report of a split block names; only a cooperative kernel has a grid sync to be split from
-    private static (string BlockBarriers, string GridSyncs) DescribeBarrierPlaces(IMethodSymbol kernel,
-        SemanticModel? model)
-    {
-        if (model is null || !kernel.IsCooperativeKernel())
-        {
-            return (string.Empty, string.Empty);
-        }
-
-        var (blockBarriers, gridSyncs) = BarrierSitePlaces.Collect(kernel, model.Compilation);
-        return (BarrierSitePlaces.Describe(blockBarriers), BarrierSitePlaces.Describe(gridSyncs));
     }
 
     // <kernel> cannot be launched: the type '<T>' of field '<path>' is not accessible from '<class>' (GSH0108).

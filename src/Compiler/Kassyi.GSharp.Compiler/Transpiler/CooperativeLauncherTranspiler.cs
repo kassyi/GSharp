@@ -56,7 +56,7 @@ internal static class CooperativeLauncherTranspiler
                     context.Emitter.Writer.AppendLine("#pragma omp single");
                     using (context.Emitter.Writer.Scope())
                     {
-                        WriteBarrierSplitReport(step, ref context);
+                        WritePhaseBlocksReport(step, ref context);
                         context.Emitter.Writer.Append(
                             $"{NextGridPhase} = {EndGridPhase}(&{Error}, {BlockStatus}.data(), {TotalBlocks}, ");
                         context.Emitter.Writer.Append($"{GridDimX}, {GridDimY}, ");
@@ -77,15 +77,16 @@ internal static class CooperativeLauncherTranspiler
     }
 
     // [WHY] The blocks run in parallel, and the error slot keeps the report that came first in time. The blocks that wait
-    // at Gpu.SyncThreads and at Gpu.SyncGrid at once are therefore marked while they run and reported here, after the
-    // phase, in block order, so that the lowest block is named whatever the schedule (#2421). The report comes before the
-    // end of the phase, which then sees the error and ends the launch.
-    // __gsharp_report_block_barrier_split(&__gsharp_error, <status>, <blocks>, <contexts>, <threads>, <dimensions>, <kernel>, <places>);
-    private static void WriteBarrierSplitReport(in HostLauncherTranspiler.KernelStep step,
+    // at Gpu.SyncThreads and at Gpu.SyncGrid at once, and the blocks whose thread 0 finished while the others wait at the
+    // grid sync, are therefore marked while they run and reported here, after the phase, in block order, so that the
+    // lowest block is named whatever the schedule (#2421). The report comes before the end of the phase, which then sees
+    // the error and ends the launch.
+    // __gsharp_report_phase_blocks(&__gsharp_error, <status>, <blocks>, <contexts>, <threads>, <dimensions>, <kernel>, <places>);
+    private static void WritePhaseBlocksReport(in HostLauncherTranspiler.KernelStep step,
         ref TranspileContext context)
     {
         context.Emitter.Writer.Append(
-            $"{ReportBlockBarrierSplit}(&{Error}, {BlockStatus}.data(), {TotalBlocks}, {GridContexts}.data(), " +
+            $"{ReportPhaseBlocks}(&{Error}, {BlockStatus}.data(), {TotalBlocks}, {GridContexts}.data(), " +
             $"{ThreadsPerBlock}, {GridDimX}, {GridDimY}, {BlockDimX}, {BlockDimY}, ");
         CppStringLiteral.Append(context.Emitter.Writer, step.MessageName);
         context.Emitter.Writer.Append(", ");
@@ -140,20 +141,13 @@ internal static class CooperativeLauncherTranspiler
                     HostLauncherTranspiler.WriteBlockLoop(step, declaresThreadsPerBlock: false, ref context);
                 }
 
+                // The grid sync of the GPU waits for thread 0 of every block, so a block whose thread 0 finished while the
+                // others wait there is marked (a split block is not: it is reported as split, as in the managed launcher);
+                // the report of both is made after the phase, in block order
                 context.Emitter.Writer.AppendLine(
                     $"{BlockStatus}[{BlockLoopIndex}] = {BarrierSplit} ? {BlockBarrierSplit} : " +
-                    $"({GridSyncReached} ? {BlockAtGridSync} : {BlockFinished});");
-                // The grid sync of the GPU waits for thread 0 of every block; a split block is reported first, as in the
-                // managed launcher
-                context.Emitter.Writer.AppendLine(
-                    $"if (!{BarrierSplit} && {GridSyncReached} && {Contexts}[0].{State} == -1)");
-                using (context.Emitter.Writer.Scope())
-                {
-                    context.Emitter.Writer.Append(
-                        $"{ReportRepresentativeFinished}(&{Error}, {BlockX}, {BlockY}, {BlockZ}, ");
-                    CppStringLiteral.Append(context.Emitter.Writer, step.MessageName);
-                    context.Emitter.Writer.AppendLine(");");
-                }
+                    $"({GridSyncReached} ? ({Contexts}[0].{State} == -1 ? {BlockRepresentativeFinished} : " +
+                    $"{BlockAtGridSync}) : {BlockFinished});");
             }
 
             HostLauncherTranspiler.WriteStepAbortCatches(ref context);

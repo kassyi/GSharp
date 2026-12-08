@@ -86,11 +86,10 @@ internal static class HostLauncherTranspiler
 
         // The places that the report of a block split between Gpu.SyncThreads and Gpu.SyncGrid names (#2421)
         var (blockBarrierPlaces, gridSyncPlaces) = (traits & KernelStepTraits.Cooperative) != 0
-            ? BarrierSitePlaces.Collect(methodSymbol, context.Query.SemanticModel.Compilation)
-            : default;
+            ? BarrierSitePlaces.DescribeKernel(methodSymbol, context.Query.SemanticModel.Compilation)
+            : (string.Empty, string.Empty);
         var step = new KernelStep(method, GlobalCppNames.GetKernelName(methodSymbol),
-            KernelHostNames.GetMessageName(methodSymbol), traits,
-            BarrierSitePlaces.Describe(blockBarrierPlaces), BarrierSitePlaces.Describe(gridSyncPlaces));
+            KernelHostNames.GetMessageName(methodSymbol), traits, blockBarrierPlaces, gridSyncPlaces);
         WriteLauncherBody(GlobalCppNames.GetKernelDerivedName(ContextPrefix, methodSymbol), step, structArguments,
             ref context);
     }
@@ -591,8 +590,8 @@ internal static class HostLauncherTranspiler
         string methodName,
         string messageName,
         KernelStepTraits traits,
-        string blockBarrierPlaces = "",
-        string gridSyncPlaces = "")
+        string blockBarrierPlaces,
+        string gridSyncPlaces)
     {
         public MethodDeclarationSyntax Method { get; } = method;
 
