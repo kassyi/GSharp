@@ -99,10 +99,11 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
     // A field or an auto-property of a struct: a member of its native layout, selected by name. A property with an
     // accessor of its own is a call, which a member name cannot express: the location is not a path. The accessor then
     // runs with the address of the struct as it lies, which is a misaligned address when the struct sits at an odd
-    // offset of a packed struct (the same as any member function called on such a struct)
+    // offset of a packed struct (the same as any member function called on such a struct). A ref field is not one
+    // either: the packing places the reference, and the struct it refers to keeps its own alignment
     private static bool IsInstanceMember(ISymbol symbol) => symbol switch
     {
-        IFieldSymbol { IsStatic: false, IsConst: false } => true,
+        IFieldSymbol { IsStatic: false, IsConst: false, RefKind: RefKind.None } => true,
         IPropertySymbol { IsStatic: false, IsIndexer: false } property => StructAbiMembers.IsAutoProperty(property),
         _ => false,
     };

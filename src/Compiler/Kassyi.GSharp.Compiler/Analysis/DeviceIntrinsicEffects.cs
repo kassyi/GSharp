@@ -36,7 +36,8 @@ internal static class DeviceIntrinsicEffects
     /// <c>MBarrier</c> operation (the barrier object lives at that address). Only a member with a reference, pointer or
     /// <c>ref struct</c> parameter can be given an address: a <c>Span&lt;T&gt;</c> made by <c>new Span&lt;T&gt;(ref x)</c>
     /// or <c>MemoryMarshal.CreateSpan(ref x, n)</c> carries the address of <c>x</c>, which is not address taking until
-    /// it reaches such a member.
+    /// it reaches such a member. A type parameter that <c>allows ref struct</c> counts too: inside a generic device
+    /// function the callee is constructed with it, not with the span.
     /// </summary>
 #pragma warning disable HNT0003 // The Gpu type is checked with its namespace
     internal static bool IsAddressIntrinsic(IMethodSymbol method) =>
@@ -50,7 +51,8 @@ internal static class DeviceIntrinsicEffects
         method.Parameters
             .AsStackEnumerable()
             .Any(static parameter => parameter.RefKind != RefKind.None || parameter.Type is IPointerTypeSymbol ||
-                                     parameter.Type.IsRefLikeType);
+                                     parameter.Type.IsRefLikeType ||
+                                     parameter.Type is ITypeParameterSymbol { AllowsRefLikeType: true });
 #pragma warning restore HNT0003
 
     // The math of System (Math, MathF, the methods of the primitive types), System.Numerics, FastMath, Gpu.NotNull

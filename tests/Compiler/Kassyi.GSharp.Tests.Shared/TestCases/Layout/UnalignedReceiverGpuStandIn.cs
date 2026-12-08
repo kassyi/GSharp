@@ -32,4 +32,13 @@ public static class Gpu
     public static void CopyAsyncSpan(Span<int> destination, ReadOnlySpan<int> source)
     {
     }
+
+    public static void CopyAsyncGeneric<T>(T destination)
+        where T : allows ref struct
+    {
+    }
+
+    public static void CopyAsyncNint(nint destination)
+    {
+    }
 }

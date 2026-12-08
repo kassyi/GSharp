@@ -295,6 +295,14 @@ public struct UnalignedCasePacked
     public UnalignedCaseBarrier Barrier;
 }
 
+// A ref field at an odd offset: the pointer is packed, the struct it points to is not
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public ref struct UnalignedCaseRefHolder
+{
+    public byte A;
+    public ref UnalignedCaseInner Target;
+}
+
 [StructLayout(LayoutKind.Sequential, Pack = 4)]
 public struct UnalignedCaseAligned
 {
@@ -302,12 +310,13 @@ public struct UnalignedCaseAligned
     public UnalignedCaseInner Inner;
 }
 
-public static class UnalignedReceiverCalls
+// unsafe: some rows call members with pointers in their signature
+public static unsafe class UnalignedReceiverCalls
 {
     public static UnalignedCasePacked Make() => default;
 
     public static void Calls(UnalignedCasePacked[] d, UnalignedCaseAligned[] a, int[] values, Span<int> span,
-        ref UnalignedCasePacked byRef)
+        ref UnalignedCasePacked byRef, UnalignedCaseRefHolder refHolder)
     {
         var local = d[0];
         var other = d[1].Inner;
@@ -315,6 +324,8 @@ public static class UnalignedReceiverCalls
 
         // ElementBump
         d[0].Inner.Bump();
+        // RefFieldBump
+        refHolder.Target.Bump();
         // AlignedBump
         a[0].Inner.Bump();
         // ElementArray

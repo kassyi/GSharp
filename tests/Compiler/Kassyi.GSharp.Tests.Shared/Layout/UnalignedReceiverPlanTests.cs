@@ -44,6 +44,27 @@ public class UnalignedReceiverPlanTests
         Assert.True(found && path.Base is not null, name);
     }
 
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Cases_TestCaseCompilation_HasNoErrors()
+    {
+        // mutant: the class of the calls is not unsafe (CS9363 on the members with pointers in their signature)
+        var (compilation, _, _) = RoslynTestUtility.GetTestCaseContext("Layout/UnalignedReceiverCases.cs");
+        Assert.DoesNotContain(compilation.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void TryFind_RefFieldAtAnOddOffset_IsNotAPath()
+    {
+        // mutant: a ref field counts as a member of the path (the struct it refers to would be copied)
+        var (model, statement) = Find("RefFieldBump");
+        var access = statement.DescendantNodes().OfType<MemberAccessExpressionSyntax>().First();
+
+        Assert.False(UnalignedMemberPath.TryFind(access.Expression, model, s_cudaDialect, out _));
+        Assert.False(PlanCall("RefFieldBump").Planned);
+    }
+
     // The plan of the call of a method, as the transpiler asks for it for a variable passed by address
     private static (bool Planned, UnalignedReceiver Plan) PlanCall(string name)
     {
@@ -309,6 +330,8 @@ public class UnalignedReceiverPlanTests
     [InlineData("CopyAsyncBulk", true)] // not in the real Gpu type: matched by the CopyAsync prefix
     [InlineData("CopyAsyncRaw", true)] // pointer parameters, not references
     [InlineData("CopyAsyncSpan", true)] // spans passed by value: new Span<int>(ref x) keeps the address of x
+    [InlineData("CopyAsyncGeneric", true)] // a type parameter that allows ref struct may be a span
+    [InlineData("CopyAsyncNint", false)] // an address as a number is made with & / fixed / Unsafe, which count already
     [InlineData("CopyAsyncCommitGroup", false)] // a CopyAsync member without a reference or pointer parameter
     [InlineData("MBarrierPendingCount", false)] // an MBarrier member without one
     public void IsAddressIntrinsic_MemberOfAStandInGpuType_MatchesThePrefixesWithAnAddressParameter(string member,
@@ -319,6 +342,7 @@ public class UnalignedReceiverPlanTests
         // mutant: the reference or pointer parameter is not required (CopyAsyncCommitGroup, MBarrierPendingCount)
         // mutant: a pointer parameter does not count (CopyAsyncRaw)
         // mutant: a ref struct parameter does not count (CopyAsyncSpan)
+        // mutant: a type parameter that allows ref struct does not count (CopyAsyncGeneric)
         // mutant: the stand-in does not compile (the no-error assert, every row)
         var (compilation, tree, model) = RoslynTestUtility.GetTestCaseContext("Layout/UnalignedReceiverGpuStandIn.cs");
         Assert.DoesNotContain(compilation.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
