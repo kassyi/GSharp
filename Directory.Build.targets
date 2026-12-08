@@ -45,10 +45,11 @@
   </PropertyGroup>
 
   <!--
-    One compiler server per worktree. The server never unloads an analyzer assembly, and every worktree, and every
-    rebuild of the G# compiler in it, loads its own copy, so a server shared by all worktrees kept about 0.23 GB per
-    copy (75 copies, 17 GB, after 1.5 hours of agent work). A worktree's own server exits when the worktree has been idle
-    for the server's timeout and gives all of it back. Set GSharpCompilerServerPerWorktree to false to share one server.
+    One compiler server per worktree. A server shared by all worktrees is never idle long enough to exit, and it has
+    been seen holding 17 to 28 GB while it compiled nothing. A worktree's own server exits when the worktree has been
+    idle for the server's timeout (10 minutes) and gives everything back, and the memory of a worktree's compiles can be
+    read from its own server. Each extra server running at once adds about 1 to 2 GB to the peak. Set
+    GSharpCompilerServerPerWorktree to false to share one server.
     The name also covers the compiler the build uses (the SDK installation and version, and the copy above, if any), as
     the default name does through the compiler folder: a build never reaches a server of another SDK, or the SDK's
     server without the GC setting once the copy exists.
