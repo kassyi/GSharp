@@ -43,6 +43,16 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         // Eliminates the need to traverse full ASTs of thousands of regular non-GPU methods.
         context.RegisterSyntaxNodeAction(AnalyzeInvocation, SyntaxKind.InvocationExpression);
 
+        // GSH0062: a variable that a call or a property selects by reference, assigned a value that holds a split
+        context.RegisterSyntaxNodeAction(AnalyzeAssignment,
+            SyntaxKind.SimpleAssignmentExpression, SyntaxKind.AddAssignmentExpression,
+            SyntaxKind.SubtractAssignmentExpression, SyntaxKind.MultiplyAssignmentExpression,
+            SyntaxKind.DivideAssignmentExpression, SyntaxKind.ModuloAssignmentExpression,
+            SyntaxKind.AndAssignmentExpression, SyntaxKind.OrAssignmentExpression,
+            SyntaxKind.ExclusiveOrAssignmentExpression, SyntaxKind.LeftShiftAssignmentExpression,
+            SyntaxKind.RightShiftAssignmentExpression, SyntaxKind.UnsignedRightShiftAssignmentExpression,
+            SyntaxKind.CoalesceAssignmentExpression);
+
         // Comprehensive state machine rules: only invoked for [GpuKernel] entrypoints.
         context.RegisterSyntaxNodeAction(AnalyzeKernelMethod, SyntaxKind.MethodDeclaration);
     }
@@ -53,6 +63,7 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         if (!IsSyncThreadsInvocation(invocation, context.SemanticModel))
         {
             AnalyzeSuspendingCallContext(context, invocation);
+            AnalyzeHeldRefStructValue(context, invocation);
             return;
         }
 
@@ -78,6 +89,45 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
                 invocation.GetLocation());
         }
     }
+
+    private static void AnalyzeAssignment(SyntaxNodeAnalysisContext context)
+    {
+        if (!IsInGpuMethod(context.ContainingSymbol))
+        {
+            return;
+        }
+
+        var buildsCpuPaths = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions)
+            .BuildsCpuPaths;
+        if (FrameUnholdableSplitContexts.FindRefReturnTargetSplit(
+                (AssignmentExpressionSyntax)context.Node, context.SemanticModel, buildsCpuPaths) is { } report)
+        {
+            ReportFrameUnholdable(context, report);
+        }
+    }
+
+    // GSH0062: a ref struct value that the expression evaluates before this split (a span that a call returns)
+    private static void AnalyzeHeldRefStructValue(SyntaxNodeAnalysisContext context,
+        InvocationExpressionSyntax invocation)
+    {
+        if (!IsInGpuMethod(context.ContainingSymbol))
+        {
+            return;
+        }
+
+        var buildsCpuPaths = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions)
+            .BuildsCpuPaths;
+        if (FrameUnholdableSplitContexts.FindHeldRefStructValue(invocation, context.SemanticModel, buildsCpuPaths)
+            is { } report)
+        {
+            ReportFrameUnholdable(context, report);
+        }
+    }
+
+    private static void ReportFrameUnholdable(SyntaxNodeAnalysisContext context,
+        FrameUnholdableSplitContexts.Report report) =>
+        context.ReportDiagnostic(GSharpDiagnostics.SuspendingCallInUnsupportedContext, report.Node.GetLocation(),
+            report.CalleeName, report.Context, report.Placement);
 
     private static void AnalyzeKernelMethod(SyntaxNodeAnalysisContext context)
     {
@@ -177,7 +227,7 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
     // The GSH0062 context of the call where a call that suspends, and where a warp shuffle, cannot stand; null where it
     // may. A split that the CPU paths would hoist out of a creation with a collection initializer, before what C#
     // evaluates first, is such a place for both until #2105
-    private static (string? Suspending, string? Shuffle) FindUnsupportedContexts(InvocationExpressionSyntax invocation,
+    internal static (string? Suspending, string? Shuffle) FindUnsupportedContexts(InvocationExpressionSyntax invocation,
         SemanticModel model)
     {
         var initializerContext = CollectionInitializerSplitContext.IsReordered(invocation, model)
