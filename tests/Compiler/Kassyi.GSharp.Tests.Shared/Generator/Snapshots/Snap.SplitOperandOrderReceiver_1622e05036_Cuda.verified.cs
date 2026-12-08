@@ -62,6 +62,12 @@ global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDiffere
 global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.WarmupFunctionPointerReadonlyMethodWithMaskKernel();
 global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.WarmupFunctionPointerOutDeclarationReadByLaterArgumentsKernel();
 global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.WarmupFunctionPointerOutDeclarationReadByLaterArgumentsWithMaskKernel();
+global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.WarmupFunctionPointerOutDeclarationNameShadowedByALambdaLocalKernel();
+global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.WarmupFunctionPointerOutDeclarationNameShadowedByALambdaLocalWithMaskKernel();
+global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.WarmupFunctionPointerOutDeclarationInABranchWithoutBracesKernel();
+global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.WarmupFunctionPointerOutDeclarationInABranchWithoutBracesWithMaskKernel();
+global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.WarmupFunctionPointerOutDeclarationInABranchBesideALocalOfTheNameKernel();
+global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.WarmupFunctionPointerOutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel();
 }}}
 
 
@@ -113,6 +119,10 @@ inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__S
 
 struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ReceiverOrderCounter;
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__ReadOnInReceiverWithMask(const __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ReceiverOrderCounter* __gsharp_id_0_p, __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ReceiverOrderCounter* __gsharp_id_1_alias, bool __gsharp_id_2_c, unsigned int __gsharp_iteration_mask);
+
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut(int* __gsharp_id_0_y, GSharpArray<int> __gsharp_id_1_result);
+
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Pair(int __gsharp_id_0_a, int __gsharp_id_1_b);
 
 #ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ReceiverOrderCounter__
 #define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__ReceiverOrderCounter__
@@ -350,6 +360,17 @@ if((__activemask()&__gsharp_iteration_mask)==0u)
 return (-1);
 }
 return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__ReceiverOrderCounter__ReadGet(&(*__gsharp_id_0_p),(__gsharp_id_2_c?__shfl_sync(4294967295U,__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__SetXAndReturn(&(*__gsharp_id_1_alias),500),0,32):0));
+}
+
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut(int* __gsharp_id_0_y, GSharpArray<int> __gsharp_id_1_result){
+__gsharp_id_1_result[(int)threadIdx.x]=1000;
+(*__gsharp_id_0_y)=7;
+__syncthreads();
+return 3;
+}
+
+inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Pair(int __gsharp_id_0_a, int __gsharp_id_1_b){
+return __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_0_a,1000),__gsharp_id_1_b);
 }
 
 ";
@@ -1175,6 +1196,52 @@ throw new global::System.InvalidOperationException("The device function state ma
 }
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public class __gsharp_frame_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut {
+internal int __gsharp_state;
+internal uint __gsharp_warp_path;
+internal int[] result;
+public uint __gsharp_number_warp_paths(uint next) {
+__gsharp_warp_path = next++;
+return next;
+}
+}
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static bool __gsharp_statemachine_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut(ref int y, int[] __gsharp_in_result, __gsharp_frame_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut __gsharp_ctx, ref int __gsharp_result) {
+if (__gsharp_ctx.__gsharp_state == 0) {
+__gsharp_ctx.result = __gsharp_in_result;
+}
+{
+switch (__gsharp_ctx.__gsharp_state)
+{
+case 0:
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref __gsharp_ctx.result[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut) = 1000;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_out(out y, __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut + 1) = 7;
+global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = true;
+__gsharp_ctx.__gsharp_state = 1;
+return false;
+}
+
+case 1:
+{
+{
+__gsharp_result = 3;
+__gsharp_ctx.__gsharp_state = 0;
+return true;
+}
+}
+}
+}
+throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SplitOperandOrderReceiverDifferentialKernels.cs", 340, 9, "WriteTargetAndWaitWithOut", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SplitOperandOrderReceiverDifferentialKernels.cs", 341, 9, "WriteTargetAndWaitWithOut", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut);
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static uint __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Mask(int __gsharp_warp_frame)
 {
 uint __gsharp_warp_temp_0 = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_active_mask(__gsharp_warp_frame, 0, "SplitOperandOrderReceiverDifferentialKernels.cs(41,34)");
@@ -1344,6 +1411,21 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_reconverge(__gs
 return p.__gsharp_managed_Kassyi__GSharp__Tests__Shared__Differential__ReceiverOrderCounter__ReadGet(__gsharp_cond_temp_0);
 }
 
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut(out int y, int[] result)
+{
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut) = 1000;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_out(out y, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut + 1) = 7;
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("SplitOperandOrderReceiverDifferentialKernels.cs(342,9)");
+return 3;
+}
+private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+{
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SplitOperandOrderReceiverDifferentialKernels.cs", 340, 9, "WriteTargetAndWaitWithOut", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SplitOperandOrderReceiverDifferentialKernels.cs", 341, 9, "WriteTargetAndWaitWithOut", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut);
+
 }
 }
 
@@ -1366,7 +1448,9 @@ namespace Kassyi.GSharp.Tests.Shared.Differential
 {
 public partial class SplitOperandOrderReceiverDifferentialKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp_host
+{
+internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -1414,7 +1498,66 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1683934506u, "SplitOperand
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1941724110u, "SplitOperandOrderReceiverDifferentialKernels.cs", 316, 9, "ReadonlyMethodWithMaskKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1914820157u, "SplitOperandOrderReceiverDifferentialKernels.cs", 323, 78, "OutDeclarationReadByLaterArgumentsKernel", "G#: a null array is passed to the non-nullable parameter 'result' of WriteOutBeforeBarrierThenRead. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1864986009u, "SplitOperandOrderReceiverDifferentialKernels.cs", 334, 78, "OutDeclarationReadByLaterArgumentsWithMaskKernel", "G#: a null array is passed to the non-nullable parameter 'result' of WriteOutBeforeBarrierThenRead. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(149402998u, "SplitOperandOrderReceiverDifferentialKernels.cs", 359, 9, "OutDeclarationNameShadowedByALambdaLocalKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1113220440u, "SplitOperandOrderReceiverDifferentialKernels.cs", 359, 26, "OutDeclarationNameShadowedByALambdaLocalKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(389055031u, "SplitOperandOrderReceiverDifferentialKernels.cs", 359, 74, "OutDeclarationNameShadowedByALambdaLocalKernel", "G#: a null array is passed to the non-nullable parameter 'result' of WriteTargetAndWaitWithOut. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(295871746u, "SplitOperandOrderReceiverDifferentialKernels.cs", 360, 9, "OutDeclarationNameShadowedByALambdaLocalKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(485149770u, "SplitOperandOrderReceiverDifferentialKernels.cs", 377, 9, "OutDeclarationNameShadowedByALambdaLocalWithMaskKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1705473048u, "SplitOperandOrderReceiverDifferentialKernels.cs", 377, 26, "OutDeclarationNameShadowedByALambdaLocalWithMaskKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1109799611u, "SplitOperandOrderReceiverDifferentialKernels.cs", 377, 74, "OutDeclarationNameShadowedByALambdaLocalWithMaskKernel", "G#: a null array is passed to the non-nullable parameter 'result' of WriteTargetAndWaitWithOut. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(691043246u, "SplitOperandOrderReceiverDifferentialKernels.cs", 378, 9, "OutDeclarationNameShadowedByALambdaLocalWithMaskKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(634782631u, "SplitOperandOrderReceiverDifferentialKernels.cs", 391, 13, "OutDeclarationInABranchWithoutBracesKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1179083289u, "SplitOperandOrderReceiverDifferentialKernels.cs", 392, 13, "OutDeclarationInABranchWithoutBracesKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1243672279u, "SplitOperandOrderReceiverDifferentialKernels.cs", 392, 30, "OutDeclarationInABranchWithoutBracesKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(715373833u, "SplitOperandOrderReceiverDifferentialKernels.cs", 392, 78, "OutDeclarationInABranchWithoutBracesKernel", "G#: a null array is passed to the non-nullable parameter 'result' of WriteTargetAndWaitWithOut. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(283595822u, "SplitOperandOrderReceiverDifferentialKernels.cs", 393, 9, "OutDeclarationInABranchWithoutBracesKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(462790383u, "SplitOperandOrderReceiverDifferentialKernels.cs", 410, 13, "OutDeclarationInABranchWithoutBracesWithMaskKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(102858665u, "SplitOperandOrderReceiverDifferentialKernels.cs", 411, 13, "OutDeclarationInABranchWithoutBracesWithMaskKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(957551543u, "SplitOperandOrderReceiverDifferentialKernels.cs", 411, 30, "OutDeclarationInABranchWithoutBracesWithMaskKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(917341641u, "SplitOperandOrderReceiverDifferentialKernels.cs", 411, 78, "OutDeclarationInABranchWithoutBracesWithMaskKernel", "G#: a null array is passed to the non-nullable parameter 'result' of WriteTargetAndWaitWithOut. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(987901158u, "SplitOperandOrderReceiverDifferentialKernels.cs", 412, 9, "OutDeclarationInABranchWithoutBracesWithMaskKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(119334271u, "SplitOperandOrderReceiverDifferentialKernels.cs", 421, 13, "OutDeclarationInABranchBesideALocalOfTheNameKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1561923765u, "SplitOperandOrderReceiverDifferentialKernels.cs", 422, 13, "OutDeclarationInABranchBesideALocalOfTheNameKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(232926683u, "SplitOperandOrderReceiverDifferentialKernels.cs", 422, 30, "OutDeclarationInABranchBesideALocalOfTheNameKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1114460493u, "SplitOperandOrderReceiverDifferentialKernels.cs", 422, 78, "OutDeclarationInABranchBesideALocalOfTheNameKernel", "G#: a null array is passed to the non-nullable parameter 'result' of WriteTargetAndWaitWithOut. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1050481261u, "SplitOperandOrderReceiverDifferentialKernels.cs", 426, 13, "OutDeclarationInABranchBesideALocalOfTheNameKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(728792758u, "SplitOperandOrderReceiverDifferentialKernels.cs", 429, 9, "OutDeclarationInABranchBesideALocalOfTheNameKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1136469555u, "SplitOperandOrderReceiverDifferentialKernels.cs", 441, 13, "OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1960820649u, "SplitOperandOrderReceiverDifferentialKernels.cs", 442, 13, "OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(418426299u, "SplitOperandOrderReceiverDifferentialKernels.cs", 442, 30, "OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1057381021u, "SplitOperandOrderReceiverDifferentialKernels.cs", 442, 78, "OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel", "G#: a null array is passed to the non-nullable parameter 'result' of WriteTargetAndWaitWithOut. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1140661049u, "SplitOperandOrderReceiverDifferentialKernels.cs", 446, 13, "OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1076150174u, "SplitOperandOrderReceiverDifferentialKernels.cs", 449, 9, "OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel", "G#: a null array is read"),
 };
+}
+internal static partial class __gsharp_functions
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_IndexCallReplacesArrayKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__IndexCallReplacesArrayKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_IndexCallReplacesArrayWithMaskKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__IndexCallReplacesArrayWithMaskKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_IndexAssignsArrayKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__IndexAssignsArrayKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_IndexAssignsArrayWithMaskKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__IndexAssignsArrayWithMaskKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_IndexAssignsArrayTransitiveKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__IndexAssignsArrayTransitiveKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_IndexAssignsArrayOfTargetKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__IndexAssignsArrayOfTargetKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_IndexAssignsArrayOfTargetWithMaskKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__IndexAssignsArrayOfTargetWithMaskKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_IndexAssignsArrayOfCompoundKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__IndexAssignsArrayOfCompoundKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_IndexAssignsArrayOfCompoundWithMaskKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__IndexAssignsArrayOfCompoundWithMaskKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_PureIndexKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__PureIndexKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_PureIndexWithMaskKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__PureIndexWithMaskKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_CopiedInReceiverKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__CopiedInReceiverKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_CopiedInReceiverWithMaskKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__CopiedInReceiverWithMaskKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_RefReceiverKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__RefReceiverKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_RefReceiverWithMaskKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__RefReceiverWithMaskKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ReadonlyMethodKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__ReadonlyMethodKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ReadonlyMethodWithMaskKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__ReadonlyMethodWithMaskKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_OutDeclarationReadByLaterArgumentsKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationReadByLaterArgumentsKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_OutDeclarationReadByLaterArgumentsWithMaskKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationReadByLaterArgumentsWithMaskKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_OutDeclarationNameShadowedByALambdaLocalKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationNameShadowedByALambdaLocalKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_OutDeclarationNameShadowedByALambdaLocalWithMaskKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationNameShadowedByALambdaLocalWithMaskKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_OutDeclarationInABranchWithoutBracesKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationInABranchWithoutBracesKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_OutDeclarationInABranchWithoutBracesWithMaskKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationInABranchWithoutBracesWithMaskKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_OutDeclarationInABranchBesideALocalOfTheNameKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationInABranchBesideALocalOfTheNameKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1431,9 +1574,8 @@ return __gsharp_array_at(__gsharp_seq_0, __gsharp_seq_1, 1250182591u);
 }()),1);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_IndexCallReplacesArrayKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__IndexCallReplacesArrayKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerIndexCallReplacesArrayKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexCallReplacesArrayKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerIndexCallReplacesArrayKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexCallReplacesArrayKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1443,7 +1585,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.IndexCallReplacesArrayKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexCallReplacesArrayKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexCallReplacesArrayKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.IndexCallReplacesArrayKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -1543,7 +1685,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.IndexCallReplacesArrayKernel", "LaunchIndexCallReplacesArrayKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchIndexCallReplacesArrayKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexCallReplacesArrayKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexCallReplacesArrayKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.IndexCallReplacesArrayKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -1592,9 +1734,8 @@ return __gsharp_array_at(__gsharp_seq_0, __gsharp_seq_1, 773868873u);
 }()),1);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_IndexCallReplacesArrayWithMaskKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__IndexCallReplacesArrayWithMaskKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerIndexCallReplacesArrayWithMaskKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexCallReplacesArrayWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerIndexCallReplacesArrayWithMaskKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexCallReplacesArrayWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1604,7 +1745,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.IndexCallReplacesArrayWithMaskKernel", "it reaches Warp.ActiveMask(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexCallReplacesArrayWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexCallReplacesArrayWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.IndexCallReplacesArrayWithMaskKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -1704,7 +1845,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.IndexCallReplacesArrayWithMaskKernel", "LaunchIndexCallReplacesArrayWithMaskKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchIndexCallReplacesArrayWithMaskKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexCallReplacesArrayWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexCallReplacesArrayWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.IndexCallReplacesArrayWithMaskKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -1750,9 +1891,8 @@ return __gsharp_array_at(__gsharp_seq_0, __gsharp_seq_1, 1880182653u);
 }()),5);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_IndexAssignsArrayKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__IndexAssignsArrayKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerIndexAssignsArrayKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexAssignsArrayKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerIndexAssignsArrayKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexAssignsArrayKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1762,7 +1902,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexAssignsArrayKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexAssignsArrayKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -1862,7 +2002,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayKernel", "LaunchIndexAssignsArrayKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchIndexAssignsArrayKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexAssignsArrayKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexAssignsArrayKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -1912,9 +2052,8 @@ return __gsharp_array_at(__gsharp_seq_0, __gsharp_seq_1, 1617623709u);
 }()),5);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_IndexAssignsArrayWithMaskKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__IndexAssignsArrayWithMaskKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerIndexAssignsArrayWithMaskKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexAssignsArrayWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerIndexAssignsArrayWithMaskKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexAssignsArrayWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1924,7 +2063,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayWithMaskKernel", "it reaches Warp.ActiveMask(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexAssignsArrayWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexAssignsArrayWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayWithMaskKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -2024,7 +2163,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayWithMaskKernel", "LaunchIndexAssignsArrayWithMaskKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchIndexAssignsArrayWithMaskKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexAssignsArrayWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexAssignsArrayWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayWithMaskKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -2074,9 +2213,8 @@ return __gsharp_array_at(__gsharp_seq_0, __gsharp_seq_1, 995712535u);
 }()),5);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_IndexAssignsArrayTransitiveKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__IndexAssignsArrayTransitiveKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerIndexAssignsArrayTransitiveKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexAssignsArrayTransitiveKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerIndexAssignsArrayTransitiveKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexAssignsArrayTransitiveKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -2086,7 +2224,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayTransitiveKernel", "it reaches Warp.ActiveMask(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexAssignsArrayTransitiveKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexAssignsArrayTransitiveKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayTransitiveKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -2186,7 +2324,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayTransitiveKernel", "LaunchIndexAssignsArrayTransitiveKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchIndexAssignsArrayTransitiveKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexAssignsArrayTransitiveKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexAssignsArrayTransitiveKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayTransitiveKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -2233,9 +2371,8 @@ return __gsharp_array_at(__gsharp_seq_0, __gsharp_seq_1, 1907038873u) = __gsharp
 }());
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_IndexAssignsArrayOfTargetKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__IndexAssignsArrayOfTargetKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerIndexAssignsArrayOfTargetKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexAssignsArrayOfTargetKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerIndexAssignsArrayOfTargetKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexAssignsArrayOfTargetKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -2245,7 +2382,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayOfTargetKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexAssignsArrayOfTargetKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexAssignsArrayOfTargetKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayOfTargetKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -2345,7 +2482,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayOfTargetKernel", "LaunchIndexAssignsArrayOfTargetKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchIndexAssignsArrayOfTargetKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexAssignsArrayOfTargetKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexAssignsArrayOfTargetKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayOfTargetKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -2396,9 +2533,8 @@ return __gsharp_array_at(__gsharp_seq_0, __gsharp_seq_1, 1478863745u) = __gsharp
 }());
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_IndexAssignsArrayOfTargetWithMaskKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__IndexAssignsArrayOfTargetWithMaskKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerIndexAssignsArrayOfTargetWithMaskKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexAssignsArrayOfTargetWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerIndexAssignsArrayOfTargetWithMaskKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexAssignsArrayOfTargetWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -2408,7 +2544,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayOfTargetWithMaskKernel", "it reaches Warp.ActiveMask(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexAssignsArrayOfTargetWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexAssignsArrayOfTargetWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayOfTargetWithMaskKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -2508,7 +2644,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayOfTargetWithMaskKernel", "LaunchIndexAssignsArrayOfTargetWithMaskKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchIndexAssignsArrayOfTargetWithMaskKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexAssignsArrayOfTargetWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexAssignsArrayOfTargetWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayOfTargetWithMaskKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -2559,9 +2695,8 @@ return __gsharp_seq_0 = (int)__gsharp_add_i32(__gsharp_seq_3,__gsharp_seq_4);
 }());
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_IndexAssignsArrayOfCompoundKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__IndexAssignsArrayOfCompoundKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerIndexAssignsArrayOfCompoundKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexAssignsArrayOfCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerIndexAssignsArrayOfCompoundKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexAssignsArrayOfCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -2571,7 +2706,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayOfCompoundKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexAssignsArrayOfCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexAssignsArrayOfCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayOfCompoundKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -2671,7 +2806,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayOfCompoundKernel", "LaunchIndexAssignsArrayOfCompoundKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchIndexAssignsArrayOfCompoundKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexAssignsArrayOfCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexAssignsArrayOfCompoundKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayOfCompoundKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -2726,9 +2861,8 @@ return __gsharp_seq_0 = (int)__gsharp_add_i32(__gsharp_seq_3,__gsharp_seq_4);
 }());
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_IndexAssignsArrayOfCompoundWithMaskKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__IndexAssignsArrayOfCompoundWithMaskKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerIndexAssignsArrayOfCompoundWithMaskKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexAssignsArrayOfCompoundWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerIndexAssignsArrayOfCompoundWithMaskKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexAssignsArrayOfCompoundWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -2738,7 +2872,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayOfCompoundWithMaskKernel", "it reaches Warp.ActiveMask(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexAssignsArrayOfCompoundWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexAssignsArrayOfCompoundWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayOfCompoundWithMaskKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -2838,7 +2972,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayOfCompoundWithMaskKernel", "LaunchIndexAssignsArrayOfCompoundWithMaskKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchIndexAssignsArrayOfCompoundWithMaskKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_IndexAssignsArrayOfCompoundWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IndexAssignsArrayOfCompoundWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayOfCompoundWithMaskKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -2880,9 +3014,8 @@ GSharpArray<int> __gsharp_id_2_d = __gsharp_id_0_data;
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__SetAfterBarrier(&__gsharp_array_at(__gsharp_id_2_d, __gsharp_id_1_t, 828738711u),5);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_PureIndexKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__PureIndexKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerPureIndexKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_PureIndexKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerPureIndexKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_PureIndexKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -2892,7 +3025,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.PureIndexKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_PureIndexKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_PureIndexKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.PureIndexKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -2956,7 +3089,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.PureIndexKernel", "LaunchPureIndexKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchPureIndexKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_PureIndexKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_PureIndexKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.PureIndexKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -2996,9 +3129,8 @@ GSharpArray<int> __gsharp_id_2_d = __gsharp_id_0_data;
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__SetAfterBarrier(&__gsharp_array_at(__gsharp_id_2_d, __gsharp_id_1_t, 422098215u),5);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_PureIndexWithMaskKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__PureIndexWithMaskKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerPureIndexWithMaskKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_PureIndexWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerPureIndexWithMaskKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_PureIndexWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -3008,7 +3140,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.PureIndexWithMaskKernel", "it reaches Warp.ActiveMask(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_PureIndexWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_PureIndexWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.PureIndexWithMaskKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -3072,7 +3204,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.PureIndexWithMaskKernel", "LaunchPureIndexWithMaskKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchPureIndexWithMaskKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_PureIndexWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_PureIndexWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.PureIndexWithMaskKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -3125,9 +3257,8 @@ int __gsharp_id_3_returned = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differen
 __gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 55056054u)=__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_3_returned,10000),__gsharp_id_2_s.__gsharp_mb_X);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_CopiedInReceiverKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__CopiedInReceiverKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerCopiedInReceiverKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_CopiedInReceiverKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerCopiedInReceiverKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_CopiedInReceiverKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -3137,7 +3268,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.CopiedInReceiverKernel", "it reaches Warp.ShuffleSync(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_CopiedInReceiverKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_CopiedInReceiverKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.CopiedInReceiverKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -3201,7 +3332,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.CopiedInReceiverKernel", "LaunchCopiedInReceiverKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchCopiedInReceiverKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_CopiedInReceiverKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_CopiedInReceiverKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.CopiedInReceiverKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -3254,9 +3385,8 @@ int __gsharp_id_3_returned = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differen
 __gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 858826286u)=__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_3_returned,10000),__gsharp_id_2_s.__gsharp_mb_X);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_CopiedInReceiverWithMaskKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__CopiedInReceiverWithMaskKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerCopiedInReceiverWithMaskKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_CopiedInReceiverWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerCopiedInReceiverWithMaskKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_CopiedInReceiverWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -3266,7 +3396,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.CopiedInReceiverWithMaskKernel", "it reaches Warp.ActiveMask(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_CopiedInReceiverWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_CopiedInReceiverWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.CopiedInReceiverWithMaskKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -3330,7 +3460,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.CopiedInReceiverWithMaskKernel", "LaunchCopiedInReceiverWithMaskKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchCopiedInReceiverWithMaskKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_CopiedInReceiverWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_CopiedInReceiverWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.CopiedInReceiverWithMaskKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -3383,9 +3513,8 @@ int __gsharp_id_3_returned = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differen
 __gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 1455606894u)=__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_3_returned,10000),__gsharp_id_2_s.__gsharp_mb_X);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_RefReceiverKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__RefReceiverKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerRefReceiverKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_RefReceiverKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerRefReceiverKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_RefReceiverKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -3395,7 +3524,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.RefReceiverKernel", "it reaches Warp.ShuffleSync(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_RefReceiverKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_RefReceiverKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.RefReceiverKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -3459,7 +3588,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.RefReceiverKernel", "LaunchRefReceiverKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRefReceiverKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_RefReceiverKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_RefReceiverKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.RefReceiverKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -3512,9 +3641,8 @@ int __gsharp_id_3_returned = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differen
 __gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 1725247898u)=__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_3_returned,10000),__gsharp_id_2_s.__gsharp_mb_X);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_RefReceiverWithMaskKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__RefReceiverWithMaskKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerRefReceiverWithMaskKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_RefReceiverWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerRefReceiverWithMaskKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_RefReceiverWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -3524,7 +3652,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.RefReceiverWithMaskKernel", "it reaches Warp.ActiveMask(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_RefReceiverWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_RefReceiverWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.RefReceiverWithMaskKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -3588,7 +3716,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.RefReceiverWithMaskKernel", "LaunchRefReceiverWithMaskKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRefReceiverWithMaskKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_RefReceiverWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_RefReceiverWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.RefReceiverWithMaskKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -3641,9 +3769,8 @@ int __gsharp_id_3_returned = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differen
 __gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 1683934506u)=__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_3_returned,10000),__gsharp_id_2_s.__gsharp_mb_X);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ReadonlyMethodKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__ReadonlyMethodKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerReadonlyMethodKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_ReadonlyMethodKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerReadonlyMethodKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ReadonlyMethodKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -3653,7 +3780,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.ReadonlyMethodKernel", "it reaches Warp.ShuffleSync(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_ReadonlyMethodKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ReadonlyMethodKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.ReadonlyMethodKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -3717,7 +3844,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.ReadonlyMethodKernel", "LaunchReadonlyMethodKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadonlyMethodKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_ReadonlyMethodKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ReadonlyMethodKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.ReadonlyMethodKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -3770,9 +3897,8 @@ int __gsharp_id_3_returned = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differen
 __gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 1941724110u)=__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_3_returned,10000),__gsharp_id_2_s.__gsharp_mb_X);
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ReadonlyMethodWithMaskKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__ReadonlyMethodWithMaskKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerReadonlyMethodWithMaskKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_ReadonlyMethodWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerReadonlyMethodWithMaskKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ReadonlyMethodWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -3782,7 +3908,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.ReadonlyMethodWithMaskKernel", "it reaches Warp.ActiveMask(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_ReadonlyMethodWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ReadonlyMethodWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.ReadonlyMethodWithMaskKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -3846,7 +3972,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.ReadonlyMethodWithMaskKernel", "LaunchReadonlyMethodWithMaskKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadonlyMethodWithMaskKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_ReadonlyMethodWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ReadonlyMethodWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.ReadonlyMethodWithMaskKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -3887,9 +4013,8 @@ return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrde
 }());
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_OutDeclarationReadByLaterArgumentsKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationReadByLaterArgumentsKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerOutDeclarationReadByLaterArgumentsKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_OutDeclarationReadByLaterArgumentsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerOutDeclarationReadByLaterArgumentsKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationReadByLaterArgumentsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -3899,7 +4024,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.OutDeclarationReadByLaterArgumentsKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_OutDeclarationReadByLaterArgumentsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationReadByLaterArgumentsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationReadByLaterArgumentsKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -3963,7 +4088,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.OutDeclarationReadByLaterArgumentsKernel", "LaunchOutDeclarationReadByLaterArgumentsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutDeclarationReadByLaterArgumentsKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_OutDeclarationReadByLaterArgumentsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationReadByLaterArgumentsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationReadByLaterArgumentsKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -4008,9 +4133,8 @@ return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrde
 }());
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_OutDeclarationReadByLaterArgumentsWithMaskKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationReadByLaterArgumentsWithMaskKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerOutDeclarationReadByLaterArgumentsWithMaskKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_OutDeclarationReadByLaterArgumentsWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerOutDeclarationReadByLaterArgumentsWithMaskKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationReadByLaterArgumentsWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -4020,7 +4144,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.OutDeclarationReadByLaterArgumentsWithMaskKernel", "it reaches Warp.ActiveMask(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_OutDeclarationReadByLaterArgumentsWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationReadByLaterArgumentsWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationReadByLaterArgumentsWithMaskKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -4084,8 +4208,782 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.OutDeclarationReadByLaterArgumentsWithMaskKernel", "LaunchOutDeclarationReadByLaterArgumentsWithMaskKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutDeclarationReadByLaterArgumentsWithMaskKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_hfunc_OutDeclarationReadByLaterArgumentsWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationReadByLaterArgumentsWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationReadByLaterArgumentsWithMaskKernel");
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[2];
+// Marshal device array: result
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = result.Data;
+((int*)(__gsharp_proxy_0 + 1))[0] = result.Length;
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+__gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string OutDeclarationNameShadowedByALambdaLocalKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationNameShadowedByALambdaLocalKernel(GSharpArray<int> __gsharp_id_0_result, unsigned int __gsharp_epoch){
+__gsharp_launch_epoch = __gsharp_epoch;
+int __gsharp_id_1_t = (int)threadIdx.x;
+auto __gsharp_id_2_twice = [&](auto __gsharp_id_3_v) {
+int __gsharp_id_4_y = __gsharp_mul_i32(__gsharp_id_3_v,2);
+return __gsharp_id_4_y;
+}
+;
+int __gsharp_id_5_y;
+__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 149402998u)=([&]() {
+int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 1113220440u);
+int __gsharp_seq_1 = ([&]() {
+auto __gsharp_seq_2 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut(&__gsharp_id_5_y,__gsharp_array_ref(__gsharp_id_0_result, 389055031u));
+auto __gsharp_seq_3 = __gsharp_id_5_y;
+return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
+}());
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Pair(__gsharp_seq_0,__gsharp_seq_1);
+}());
+__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 295871746u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 295871746u),__gsharp_id_2_twice(1));
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerOutDeclarationNameShadowedByALambdaLocalKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationNameShadowedByALambdaLocalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchOutDeclarationNameShadowedByALambdaLocalKernel(global::System.Int32[] result, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationNameShadowedByALambdaLocalKernel");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.OutDeclarationNameShadowedByALambdaLocalKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationNameShadowedByALambdaLocalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationNameShadowedByALambdaLocalKernel");
+global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[2];
+// Marshal array: result
+int __gsharp_size_0 = checked((result?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(result) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_0 + 1))[0] = (result?.Length ?? 0);
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+if (__gsharp_size_0 > 0)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+fixed (global::System.Int32* __gsharp_p_0 = result)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_0, (global::System.IntPtr)__gsharp_p_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__gsharp_proxy_0[0] = __gsharp_d_0;
+}
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+__gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: result
+if (__gsharp_size_0 > 0 && __gsharp_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __gsharp_p_0 = result)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_0, __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+}
+finally
+{
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__gsharp_epoch);
+if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_0, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchOutDeclarationNameShadowedByALambdaLocalKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy result, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(result, "result");
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationNameShadowedByALambdaLocalKernel");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.OutDeclarationNameShadowedByALambdaLocalKernel", "LaunchOutDeclarationNameShadowedByALambdaLocalKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutDeclarationNameShadowedByALambdaLocalKernel");
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationNameShadowedByALambdaLocalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationNameShadowedByALambdaLocalKernel");
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[2];
+// Marshal device array: result
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = result.Data;
+((int*)(__gsharp_proxy_0 + 1))[0] = result.Length;
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+__gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string OutDeclarationNameShadowedByALambdaLocalWithMaskKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationNameShadowedByALambdaLocalWithMaskKernel(GSharpArray<int> __gsharp_id_0_result, unsigned int __gsharp_epoch){
+__gsharp_launch_epoch = __gsharp_epoch;
+if(__activemask()==0u)
+{
+return;
+}
+int __gsharp_id_1_t = (int)threadIdx.x;
+auto __gsharp_id_2_twice = [&](auto __gsharp_id_3_v) {
+int __gsharp_id_4_y = __gsharp_mul_i32(__gsharp_id_3_v,2);
+return __gsharp_id_4_y;
+}
+;
+int __gsharp_id_5_y;
+__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 485149770u)=([&]() {
+int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 1705473048u);
+int __gsharp_seq_1 = ([&]() {
+auto __gsharp_seq_2 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut(&__gsharp_id_5_y,__gsharp_array_ref(__gsharp_id_0_result, 1109799611u));
+auto __gsharp_seq_3 = __gsharp_id_5_y;
+return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
+}());
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Pair(__gsharp_seq_0,__gsharp_seq_1);
+}());
+__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 691043246u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 691043246u),__gsharp_id_2_twice(1));
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerOutDeclarationNameShadowedByALambdaLocalWithMaskKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationNameShadowedByALambdaLocalWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchOutDeclarationNameShadowedByALambdaLocalWithMaskKernel(global::System.Int32[] result, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationNameShadowedByALambdaLocalWithMaskKernel");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.OutDeclarationNameShadowedByALambdaLocalWithMaskKernel", "it reaches Warp.ActiveMask(), and the C# execution runs one GPU thread at a time");
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationNameShadowedByALambdaLocalWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationNameShadowedByALambdaLocalWithMaskKernel");
+global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[2];
+// Marshal array: result
+int __gsharp_size_0 = checked((result?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(result) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_0 + 1))[0] = (result?.Length ?? 0);
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+if (__gsharp_size_0 > 0)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+fixed (global::System.Int32* __gsharp_p_0 = result)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_0, (global::System.IntPtr)__gsharp_p_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__gsharp_proxy_0[0] = __gsharp_d_0;
+}
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+__gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: result
+if (__gsharp_size_0 > 0 && __gsharp_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __gsharp_p_0 = result)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_0, __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+}
+finally
+{
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__gsharp_epoch);
+if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_0, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchOutDeclarationNameShadowedByALambdaLocalWithMaskKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy result, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(result, "result");
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationNameShadowedByALambdaLocalWithMaskKernel");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.OutDeclarationNameShadowedByALambdaLocalWithMaskKernel", "LaunchOutDeclarationNameShadowedByALambdaLocalWithMaskKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutDeclarationNameShadowedByALambdaLocalWithMaskKernel");
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationNameShadowedByALambdaLocalWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationNameShadowedByALambdaLocalWithMaskKernel");
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[2];
+// Marshal device array: result
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = result.Data;
+((int*)(__gsharp_proxy_0 + 1))[0] = result.Length;
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+__gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string OutDeclarationInABranchWithoutBracesKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationInABranchWithoutBracesKernel(GSharpArray<int> __gsharp_id_0_result, unsigned int __gsharp_epoch){
+__gsharp_launch_epoch = __gsharp_epoch;
+int __gsharp_id_1_t = (int)threadIdx.x;
+auto __gsharp_id_2_twice = [&](auto __gsharp_id_3_v) {
+int __gsharp_id_4_y = __gsharp_mul_i32(__gsharp_id_3_v,2);
+return __gsharp_id_4_y;
+}
+;
+if(__gsharp_array_ref(__gsharp_id_0_result, 634782631u).length!=0)
+{
+int __gsharp_id_5_y;
+__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 1179083289u)=([&]() {
+int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 1243672279u);
+int __gsharp_seq_1 = ([&]() {
+auto __gsharp_seq_2 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut(&__gsharp_id_5_y,__gsharp_array_ref(__gsharp_id_0_result, 715373833u));
+auto __gsharp_seq_3 = __gsharp_id_5_y;
+return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
+}());
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Pair(__gsharp_seq_0,__gsharp_seq_1);
+}());
+}
+__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 283595822u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 283595822u),__gsharp_id_2_twice(1));
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerOutDeclarationInABranchWithoutBracesKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationInABranchWithoutBracesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchOutDeclarationInABranchWithoutBracesKernel(global::System.Int32[] result, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchWithoutBracesKernel");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchWithoutBracesKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationInABranchWithoutBracesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchWithoutBracesKernel");
+global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[2];
+// Marshal array: result
+int __gsharp_size_0 = checked((result?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(result) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_0 + 1))[0] = (result?.Length ?? 0);
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+if (__gsharp_size_0 > 0)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+fixed (global::System.Int32* __gsharp_p_0 = result)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_0, (global::System.IntPtr)__gsharp_p_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__gsharp_proxy_0[0] = __gsharp_d_0;
+}
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+__gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: result
+if (__gsharp_size_0 > 0 && __gsharp_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __gsharp_p_0 = result)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_0, __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+}
+finally
+{
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__gsharp_epoch);
+if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_0, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchOutDeclarationInABranchWithoutBracesKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy result, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(result, "result");
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchWithoutBracesKernel");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchWithoutBracesKernel", "LaunchOutDeclarationInABranchWithoutBracesKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutDeclarationInABranchWithoutBracesKernel");
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationInABranchWithoutBracesKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchWithoutBracesKernel");
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[2];
+// Marshal device array: result
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = result.Data;
+((int*)(__gsharp_proxy_0 + 1))[0] = result.Length;
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+__gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string OutDeclarationInABranchWithoutBracesWithMaskKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationInABranchWithoutBracesWithMaskKernel(GSharpArray<int> __gsharp_id_0_result, unsigned int __gsharp_epoch){
+__gsharp_launch_epoch = __gsharp_epoch;
+if(__activemask()==0u)
+{
+return;
+}
+int __gsharp_id_1_t = (int)threadIdx.x;
+auto __gsharp_id_2_twice = [&](auto __gsharp_id_3_v) {
+int __gsharp_id_4_y = __gsharp_mul_i32(__gsharp_id_3_v,2);
+return __gsharp_id_4_y;
+}
+;
+if(__gsharp_array_ref(__gsharp_id_0_result, 462790383u).length!=0)
+{
+int __gsharp_id_5_y;
+__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 102858665u)=([&]() {
+int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 957551543u);
+int __gsharp_seq_1 = ([&]() {
+auto __gsharp_seq_2 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut(&__gsharp_id_5_y,__gsharp_array_ref(__gsharp_id_0_result, 917341641u));
+auto __gsharp_seq_3 = __gsharp_id_5_y;
+return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
+}());
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Pair(__gsharp_seq_0,__gsharp_seq_1);
+}());
+}
+__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 987901158u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 987901158u),__gsharp_id_2_twice(1));
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerOutDeclarationInABranchWithoutBracesWithMaskKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationInABranchWithoutBracesWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchOutDeclarationInABranchWithoutBracesWithMaskKernel(global::System.Int32[] result, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchWithoutBracesWithMaskKernel");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchWithoutBracesWithMaskKernel", "it reaches Warp.ActiveMask(), and the C# execution runs one GPU thread at a time");
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationInABranchWithoutBracesWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchWithoutBracesWithMaskKernel");
+global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[2];
+// Marshal array: result
+int __gsharp_size_0 = checked((result?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(result) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_0 + 1))[0] = (result?.Length ?? 0);
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+if (__gsharp_size_0 > 0)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+fixed (global::System.Int32* __gsharp_p_0 = result)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_0, (global::System.IntPtr)__gsharp_p_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__gsharp_proxy_0[0] = __gsharp_d_0;
+}
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+__gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: result
+if (__gsharp_size_0 > 0 && __gsharp_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __gsharp_p_0 = result)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_0, __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+}
+finally
+{
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__gsharp_epoch);
+if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_0, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchOutDeclarationInABranchWithoutBracesWithMaskKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy result, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(result, "result");
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchWithoutBracesWithMaskKernel");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchWithoutBracesWithMaskKernel", "LaunchOutDeclarationInABranchWithoutBracesWithMaskKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutDeclarationInABranchWithoutBracesWithMaskKernel");
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationInABranchWithoutBracesWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchWithoutBracesWithMaskKernel");
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[2];
+// Marshal device array: result
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = result.Data;
+((int*)(__gsharp_proxy_0 + 1))[0] = result.Length;
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+__gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string OutDeclarationInABranchBesideALocalOfTheNameKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationInABranchBesideALocalOfTheNameKernel(GSharpArray<int> __gsharp_id_0_result, unsigned int __gsharp_epoch){
+__gsharp_launch_epoch = __gsharp_epoch;
+int __gsharp_id_1_t = (int)threadIdx.x;
+if(__gsharp_array_ref(__gsharp_id_0_result, 119334271u).length!=0)
+{
+int __gsharp_id_2_y;
+__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 1561923765u)=([&]() {
+int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 232926683u);
+int __gsharp_seq_1 = ([&]() {
+auto __gsharp_seq_2 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut(&__gsharp_id_2_y,__gsharp_array_ref(__gsharp_id_0_result, 1114460493u));
+auto __gsharp_seq_3 = __gsharp_id_2_y;
+return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
+}());
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Pair(__gsharp_seq_0,__gsharp_seq_1);
+}());
+}
+else
+{
+int __gsharp_id_3_y = 3;
+__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 1050481261u)=__gsharp_id_3_y;
+}
+__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 728792758u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 728792758u),2);
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerOutDeclarationInABranchBesideALocalOfTheNameKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationInABranchBesideALocalOfTheNameKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchOutDeclarationInABranchBesideALocalOfTheNameKernel(global::System.Int32[] result, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchBesideALocalOfTheNameKernel");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchBesideALocalOfTheNameKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationInABranchBesideALocalOfTheNameKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchBesideALocalOfTheNameKernel");
+global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[2];
+// Marshal array: result
+int __gsharp_size_0 = checked((result?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(result) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_0 + 1))[0] = (result?.Length ?? 0);
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+if (__gsharp_size_0 > 0)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+fixed (global::System.Int32* __gsharp_p_0 = result)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_0, (global::System.IntPtr)__gsharp_p_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__gsharp_proxy_0[0] = __gsharp_d_0;
+}
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+__gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: result
+if (__gsharp_size_0 > 0 && __gsharp_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __gsharp_p_0 = result)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_0, __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+}
+finally
+{
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__gsharp_epoch);
+if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_0, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchOutDeclarationInABranchBesideALocalOfTheNameKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy result, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(result, "result");
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchBesideALocalOfTheNameKernel");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchBesideALocalOfTheNameKernel", "LaunchOutDeclarationInABranchBesideALocalOfTheNameKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutDeclarationInABranchBesideALocalOfTheNameKernel");
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationInABranchBesideALocalOfTheNameKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchBesideALocalOfTheNameKernel");
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[2];
+// Marshal device array: result
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = result.Data;
+((int*)(__gsharp_proxy_0 + 1))[0] = result.Length;
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+__gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel(GSharpArray<int> __gsharp_id_0_result, unsigned int __gsharp_epoch){
+__gsharp_launch_epoch = __gsharp_epoch;
+if(__activemask()==0u)
+{
+return;
+}
+int __gsharp_id_1_t = (int)threadIdx.x;
+if(__gsharp_array_ref(__gsharp_id_0_result, 1136469555u).length!=0)
+{
+int __gsharp_id_2_y;
+__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 1960820649u)=([&]() {
+int __gsharp_seq_0 = __gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 418426299u);
+int __gsharp_seq_1 = ([&]() {
+auto __gsharp_seq_2 = __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__WriteTargetAndWaitWithOut(&__gsharp_id_2_y,__gsharp_array_ref(__gsharp_id_0_result, 1057381021u));
+auto __gsharp_seq_3 = __gsharp_id_2_y;
+return __gsharp_add_i32(__gsharp_seq_2,__gsharp_seq_3);
+}());
+return __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__Pair(__gsharp_seq_0,__gsharp_seq_1);
+}());
+}
+else
+{
+int __gsharp_id_3_y = 3;
+__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 1140661049u)=__gsharp_id_3_y;
+}
+__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 1076150174u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_result, __gsharp_id_1_t, 1076150174u),2);
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerOutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchOutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel(global::System.Int32[] result, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel", "it reaches Warp.ActiveMask(), and the C# execution runs one GPU thread at a time");
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel");
+global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
+uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __gsharp_kernel_params = stackalloc void*[2];
+// Marshal array: result
+int __gsharp_size_0 = checked((result?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
+__gsharp_proxy_0[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(result) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+((int*)(__gsharp_proxy_0 + 1))[0] = (result?.Length ?? 0);
+((int*)(__gsharp_proxy_0 + 1))[1] = 0;
+if (__gsharp_size_0 > 0)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+fixed (global::System.Int32* __gsharp_p_0 = result)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__gsharp_d_0, (global::System.IntPtr)__gsharp_p_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__gsharp_proxy_0[0] = __gsharp_d_0;
+}
+__gsharp_kernel_params[0] = __gsharp_proxy_0;
+__gsharp_kernel_params[1] = &__gsharp_epoch;
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__gsharp_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__gsharp_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: result
+if (__gsharp_size_0 > 0 && __gsharp_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __gsharp_p_0 = result)
+{
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__gsharp_p_0, __gsharp_d_0, (global::System.IntPtr)__gsharp_size_0, hStream));
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__gsharp_epoch);
+}
+finally
+{
+global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__gsharp_epoch);
+if (__gsharp_d_0 != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_0, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchOutDeclarationInABranchBesideALocalOfTheNameWithMaskKernelPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy result, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(result, "result");
+global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel");
+global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel", "LaunchOutDeclarationInABranchBesideALocalOfTheNameWithMaskKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel");
+using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
+{
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
+global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
 {
