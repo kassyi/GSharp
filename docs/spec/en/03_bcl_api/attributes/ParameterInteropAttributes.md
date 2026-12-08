@@ -131,9 +131,10 @@ using System;
 using System.Runtime.InteropServices;
 using Kassyi.GSharp.Core;
 
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Host (CPU)
 Console.WriteLine("VectorKernels defined with [In] and [Out] transfer attributes.");
 
+// Execution Context: G# Kernel (GPU)
 public static partial class VectorKernels
 {
     [GpuKernel]

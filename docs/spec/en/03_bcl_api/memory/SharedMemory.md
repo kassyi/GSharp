@@ -222,7 +222,7 @@ G#: sharedMemBytes 101377 plus 0 bytes of static shared memory exceeds the 10137
 
 A declaration reached again with a larger count grows its region. On CUDA and the CPU, while the region is the last one placed, it grows in place and keeps its contents. A region first reached with a count of 0 starts at the current end of the buffer, so it can grow in place as long as no other region is placed after it.
 
-When another region has been placed after it, the paths differ. On CUDA the region cannot move (moving would need every thread of the block at the same point), so the launch traps. On the CPU, the launch throws `InvalidOperationException`, as CUDA traps. Managed execution does the same as the native CPU path and throws `InvalidOperationException`.
+When another region has been placed after it, the paths differ. On CUDA the region cannot move (moving would need every thread of the block at the same point), so the check fails: on `sm_70` and later the failing thread records the error and exits, and the launch throws `InvalidOperationException`; the thread traps only when error recording is unavailable (see Run-time checks below). On the CPU, the launch throws the same `InvalidOperationException`. Managed execution does the same as the native CPU path and throws `InvalidOperationException`.
 
 Declare a region that grows last, or declare it with its largest count first.
 

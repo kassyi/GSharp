@@ -245,7 +245,7 @@ Array-like kernel arguments (`T[]`, `Span<T>`, `Memory<T>`, `ArraySegment<T>`, `
 | Argument Value | `is null` / `== null` | `Length`, Indexing, `foreach` | Notes |
 | :--- | :--- | :--- | :--- |
 | `null` array (`int[]`) | `true` (never throws) | Throws `NullReferenceException` with source location | Converting a `null` array to `Span<T>` does not throw and yields an empty span. |
-| Empty array (`Array.Empty<int>()`) | `false` | `Length == 0`; indexing throws `IndexOutOfRangeException` | Distinct from `null` on both host and device. |
+| Empty array (`Array.Empty<int>()`) | `false` | `Length == 0`; indexing throws `IndexOutOfRangeException`, except in a release CUDA build, which does not check bounds ([§6.3](06_semantics.md#63-undefined-behavior-is-an-error)) | Distinct from `null` on both host and device. |
 | `default(ImmutableArray<T>)` | `IsDefault` is `true` | Throws `NullReferenceException` | Matches C# `ImmutableArray<T>` behavior. |
 | `Span<T>` / `Memory<T>` / `ArraySegment<T>` / `ImmutableArray<T>` over an empty array | Not `default` (unequal to `null`). A `default` view is empty too; empty does not imply `default` | `Length == 0` | `(Memory<T>?)Memory<T>.Empty` has a value (`HasValue == true`). |
 

@@ -65,7 +65,7 @@ The limbs of the significand are in GPU device memory, allocated from the pool o
 
 The structs themselves allocate nothing on the managed heap, but the significand owns a device buffer. `GpuBigUInt`, `GpuBigUFloat` and `GpuBigFloat` implement `IDisposable` (through `IGpuBigNumber<TSelf>`), and `Dispose()` returns the buffer to the workspace pool.
 
-`GpuBigUInt<TSize>` is a different type. It is a value type whose limbs are an inline array (`TSize`, such as `LimbBuffer4`) in the struct itself, with no device allocation. It backs the fixed-width integers of [§4.1.7.1](#4171-concrete-fixed-size-wrappers) (`GpuUInt128`, `GpuUInt256`, `GpuUInt512`).
+`GpuBigUInt<TSize>` is a different type. It is a value type whose limbs are an inline array (`TSize`, such as `LimbBuffer4`) in the struct itself, with no device allocation. It backs the fixed-width integers of [§4.1.7](#417-fixed-width-wrappers) (`GpuUInt128`, `GpuUInt256`, `GpuUInt512`).
 
 ---
 
@@ -267,7 +267,7 @@ $$u = P + 32n - h + 1 = T + 32 p_y,$$
 
 so that $2^{P - u} / \sqrt{A} \approx 1 / (2 \sqrt{a})$.
 
-These values put every cut on a word boundary. $A$ is the top $n + 1$ words of $a$, $y$ has $p_y$ words, and $\delta$ is the part of $y\,d'$ above word $p_y$. With them the guarantee below holds with a margin of about half a unit. Smaller exponents may work, but G# neither uses nor proves them.
+These values put the input and the correction on word boundaries: $A$ is the top $n + 1$ words of $a$, $y$ has $p_y$ words, and $\delta$ is the part of $y\,d'$ above word $p_y$. The other cuts are not word-aligned in general (for $n = 2$, the half root shifts right by 110 bits and the remainder by 31), and the implementation shifts them bit by bit with `ShiftAndResize`. With them the guarantee below holds with a margin of about half a unit. Smaller exponents may work, but G# neither uses nor proves them.
 
 #### Steps
 

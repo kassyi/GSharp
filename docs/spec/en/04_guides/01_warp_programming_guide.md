@@ -162,7 +162,7 @@ In practice, on the GPU, `Warp.ActiveMask()` returns these masks:
 
 - `0x0000000F` inside `if (t < 4)`.
 - `0x0000000F` and `0xFFFFFFF0` from the same device function called on both sides of an `if`/`else`.
-- All lanes after a branch or thread-dependent loop.
+- All non-exited lanes after a branch or thread-dependent loop.
 - The remaining lanes in the final round of `Gpu.GridStrideLoop` (`0x0000FFFF` for 80 elements in a 64-thread block).
 
 Within those bounds, the exact subset is unspecified, similar to approximate math accuracy. A kernel that depends on which subset it receives is therefore not portable across GPUs. Use `Warp.ActiveMask()` as the mask for a collective over the lanes running together, never as a lane count.

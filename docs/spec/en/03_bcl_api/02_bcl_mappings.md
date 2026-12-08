@@ -101,7 +101,7 @@ _(Note: These functions adhere to IEEE-754 precision. For raw, uncompromised spe
 
 `Math.Max`, `Math.Min`, `MathF.Max`, `MathF.Min`, `float.Max`, `float.Min`, `double.Max`, and `double.Min` propagate NaN. They follow the .NET / IEEE 754:2019 `maximum` / `minimum`: the result is NaN if either input is NaN, and `+0.0 > -0.0`. On sm_80+, `float` uses a single `max.NaN.f32` instruction, and `double` adds a NaN check.
 
-`float.MaxNumber` / `MinNumber` and `double.MaxNumber` / `MinNumber` ignore NaN inputs instead. They map to `fmaxf` / `fmax`, one instruction for both types. To test for NaN, use `float.IsNaN` rather than payload equality, because CUDA NaN payloads can differ from .NET.
+`float.MaxNumber` / `MinNumber` and `double.MaxNumber` / `MinNumber` ignore NaN inputs instead. `MaxNumber` maps to `fmaxf` / `fmax` and `MinNumber` to `fminf` / `fmin`, one instruction each for both types. To test for NaN, use `float.IsNaN` rather than payload equality, because CUDA NaN payloads can differ from .NET.
 
 `Math.Clamp` compares against `min` first, as .NET does. So `Math.Clamp(float.NaN, 0f, 1f)` is `NaN`, and the sign of zero is preserved.
 

@@ -77,8 +77,8 @@ GpuBigInt result = parallelSumExpr.Evaluate();
 
 | Group | Operations | Types |
 | :--- | :--- | :--- |
-| Scalar batch projections | `SelectAdd`, `SelectSubtract`, `SelectMultiply`, `SelectDivide`, `SelectModulo` | `GpuBigIntArray` |
-| Element-wise zip operations | `ZipAdd`, `ZipSubtract`, `ZipMultiply`, `ZipDivide`, `ZipModulo` | `GpuBigIntArray` |
+| Scalar batch projections | `SelectAdd`, `SelectSubtract`, `SelectMultiply`, `SelectDivide`, `SelectModulo` | Both types, except `SelectModulo` (`GpuBigIntArray` only) |
+| Element-wise zip operations | `ZipAdd`, `ZipSubtract`, `ZipMultiply`, `ZipDivide`, `ZipModulo` | Both types, except `ZipModulo` (`GpuBigIntArray` only) |
 | Slicing and stream compaction | `Skip`, `Take`, `Where` | Both types |
 | Full-vector reductions | `Sum`, `Max`, `Min`, `Average`, `Count` | Both types, except `Average` (`GpuBigFloatArray` only) |
 

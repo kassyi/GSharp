@@ -108,7 +108,7 @@ Common failure scenarios include (the `CudaException.Result` value of type `CUre
 
 `CudaException` is only surfaced for a real GPU fault, hardware trap, or CUDA Driver API failure. On `sm_70` and later, a check that fails inside G# device code does not trigger a hardware trap: the failing thread records the error and exits so the kernel completes and the context stays usable.
 
-Normally the launcher then throws the matching .NET exception, with no `InnerException`. For an unchecked `Launch{Kernel}Ptr`, the exception surfaces at the next synchronization of the stream instead of at the launch call.
+Normally the launcher then throws the matching .NET exception, with no `InnerException`. An unchecked `Launch{Kernel}Ptr` does not synchronize, so the exception surfaces later, at the next G# synchronization of the stream (such as `CudaStream.Synchronize`); a direct `CudaDriverApi.cuStreamSynchronize` does not read the error record. The exception is a `Ptr` launch of a kernel with a `ref` or `out` array parameter: reading the array back synchronizes the stream, and the launcher throws before it returns.
 
 A kernel fault (illegal address, launch failure, trap, ...) can come with an error that G# device code recorded before it stopped. In that case the launcher throws the matching .NET exception, with the `CudaException` as its `InnerException`.
 
