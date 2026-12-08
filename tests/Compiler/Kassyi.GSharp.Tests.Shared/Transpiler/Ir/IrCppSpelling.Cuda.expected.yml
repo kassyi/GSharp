@@ -18,16 +18,16 @@ keys:
   - {key: "Cuda:IrBinary/FloatingRemainder", compared: 7, matched: 7, legacyFailed: 0, unobservable: 7}
   - {key: "Cuda:IrBinary/Folded", compared: 155, matched: 155, legacyFailed: 0, unobservable: 0}
   - {key: "Cuda:IrBinary/FoldedBool", compared: 6, matched: 6, legacyFailed: 0, unobservable: 0}
-  - {key: "Cuda:IrBinary/Helper", compared: 5505, matched: 5505, legacyFailed: 0, unobservable: 4490}
+  - {key: "Cuda:IrBinary/Helper", compared: 5510, matched: 5510, legacyFailed: 0, unobservable: 4492}
   - {key: "Cuda:IrBinary/NarrowEnum", compared: 13, matched: 13, legacyFailed: 0, unobservable: 0}
   - {key: "Cuda:IrBinary/Plain", compared: 3192, matched: 3192, legacyFailed: 1, unobservable: 2550}
   - {key: "Cuda:IrBinary/Promoted", compared: 98, matched: 98, legacyFailed: 0, unobservable: 1}
   - {key: "Cuda:IrBinary/Shift", compared: 107, matched: 107, legacyFailed: 0, unobservable: 22}
   - {key: "Cuda:IrConditional/Plain", compared: 399, matched: 399, legacyFailed: 0, unobservable: 582}
   - {key: "Cuda:IrConditional/Promoted", compared: 18, matched: 18, legacyFailed: 0, unobservable: 2}
-  - {key: "Cuda:IrConstant/Literal", compared: 20940, matched: 20940, legacyFailed: 0, unobservable: 7}
+  - {key: "Cuda:IrConstant/Literal", compared: 20951, matched: 20951, legacyFailed: 0, unobservable: 7}
   - {key: "Cuda:IrConstant/Null", compared: 29, matched: 29, legacyFailed: 0, unobservable: 0}
-  - {key: "Cuda:IrConstant/Value", compared: 960, matched: 960, legacyFailed: 0, unobservable: 6}
+  - {key: "Cuda:IrConstant/Value", compared: 960, matched: 960, legacyFailed: 0, unobservable: 7}
   - {key: "Cuda:IrConversion/Cast", compared: 846, matched: 846, legacyFailed: 0, unobservable: 673}
   - {key: "Cuda:IrConversion/FloatToInteger", compared: 70, matched: 70, legacyFailed: 0, unobservable: 57}
   - {key: "Cuda:IrConversion/Folded", compared: 49, matched: 49, legacyFailed: 0, unobservable: 0}
@@ -37,6 +37,6 @@ keys:
   - {key: "Cuda:IrUnary/NarrowEnum", compared: 4, matched: 4, legacyFailed: 0, unobservable: 0}
   - {key: "Cuda:IrUnary/Plain", compared: 77, matched: 77, legacyFailed: 0, unobservable: 27}
   - {key: "Cuda:IrUnary/Promoted", compared: 5, matched: 5, legacyFailed: 0, unobservable: 0}
-  - {key: "Cuda:IrVariableReference/Local", compared: 23555, matched: 23555, legacyFailed: 0, unobservable: 62}
-  - {key: "Cuda:IrVariableReference/Parameter", compared: 17481, matched: 17481, legacyFailed: 0, unobservable: 197}
+  - {key: "Cuda:IrVariableReference/Local", compared: 23565, matched: 23565, legacyFailed: 0, unobservable: 62}
+  - {key: "Cuda:IrVariableReference/Parameter", compared: 17488, matched: 17488, legacyFailed: 0, unobservable: 198}
   - {key: "Cuda:IrVariableReference/RefParameter", compared: 1265, matched: 1265, legacyFailed: 0, unobservable: 0}
