@@ -135,7 +135,8 @@ internal static class RefSyntaxHelper
             }
             else
             {
-                context.Emitter.Dialect.AppendType(ref context, targetType);
+                // A SharedMemory<T> temporary is the T* that a local holds (#2406)
+                SharedMemoryStorageType.Append(ref context, targetType);
             }
         }
     }

@@ -508,10 +508,12 @@ public static class MethodTranspiler
     }
 
     // <type> <name>;
+    // A SharedMemory<T> slot is the pointer to its memory, as a local and a parameter are, so that the address of the
+    // slot is a T** that an in or ref parameter takes (#2406)
     private static void WriteMember(ITypeSymbol type, string name, ref TranspileContext context)
     {
         StructOrdering.RegisterUsedStructIfApplicable(type, ref context);
-        context.Emitter.Dialect.AppendType(ref context, type);
+        SharedMemoryStorageType.Append(ref context, type);
         context.Emitter.Writer.Append(' ').Append(name).AppendLine(";");
     }
 
