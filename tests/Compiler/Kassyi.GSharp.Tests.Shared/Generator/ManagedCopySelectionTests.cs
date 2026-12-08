@@ -49,7 +49,7 @@ public class ManagedCopySelectionTests
         Assert.Contains("Probe.Fns.Plain(t)", text, StringComparison.Ordinal);
     }
 
-    // An extern alias is written as it stands, and the generated file has no extern alias directive
+    // An extern alias is written as it stands, and the generated file has no extern alias directive (#2621)
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void ExternAlias_ManagedOutput_FailsWithCs0432AndNoGshDiagnostic()
