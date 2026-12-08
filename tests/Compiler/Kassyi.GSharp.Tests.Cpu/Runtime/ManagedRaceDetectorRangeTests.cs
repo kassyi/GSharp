@@ -1,0 +1,189 @@
+#nullable enable
+using System;
+using System.Runtime.InteropServices;
+using Kassyi.GSharp.Core;
+
+namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+
+/// <summary>
+/// The ranges of the race detector (<see cref="ManagedRaceProbe"/>): an access that spans several of them, and what
+/// the shadow keeps of the elements when a range is registered, grows or goes. Threads 0 to 31 are the lanes of warp 0,
+/// threads 32 to 63 those of warp 1.
+/// </summary>
+[TestTarget(ExecutionTarget.CpuExecution)]
+[Category(TestCategory.Runtime)]
+public class ManagedRaceDetectorRangeTests
+{
+    private const int Int = sizeof(int);
+
+    private static nint Pin(int[] array) => Marshal.UnsafeAddrOfPinnedArrayElement(array, 0);
+
+    private static GpuDataRaceException Race(Action access) => Assert.Throws<GpuDataRaceException>(access);
+
+    private static void NoRace(Action access) => Assert.Null(Record.Exception(access));
+
+    private static ManagedRaceProbe Start(params ManagedRaceRange[] ranges)
+    {
+        var probe = new ManagedRaceProbe();
+        probe.BeginLaunch(ranges);
+        probe.BeginBlock();
+        return probe;
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Access_SpanningTwoNeighbourRanges_IsCheckedAgainstTheSecondToo()
+    {
+        var memory = GC.AllocateArray<int>(64, pinned: true);
+        var start = Pin(memory);
+        var probe = Start(new ManagedRaceRange(start, 32 * Int, Int, "first"),
+            new ManagedRaceRange(start + (32 * Int), 32 * Int, Int, "second"));
+
+        probe.Write(33, start + (32 * Int), Int);
+
+        // Eight bytes from the last element of the first range: four of them are the first element of the second
+        var exception = Race(() => probe.Read(0, start + (31 * Int), 2 * Int));
+        Assert.Contains("element 0 of second", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Access_StartingBeforeARangeAndEndingInIt_IsChecked()
+    {
+        var memory = GC.AllocateArray<int>(64, pinned: true);
+        var start = Pin(memory);
+        var probe = Start(new ManagedRaceRange(start + (32 * Int), 32 * Int, Int, "second"));
+
+        probe.Write(33, start + (32 * Int), Int);
+
+        var exception = Race(() => probe.Read(0, start + (31 * Int), 2 * Int));
+        Assert.Contains("element 0 of second", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Access_StartingInTheGapBetweenTwoRanges_IsCheckedInTheSecond()
+    {
+        var memory = GC.AllocateArray<int>(64, pinned: true);
+        var start = Pin(memory);
+        var probe = Start(new ManagedRaceRange(start, 16 * Int, Int, "first"),
+            new ManagedRaceRange(start + (32 * Int), 16 * Int, Int, "second"));
+
+        probe.Write(33, start + (33 * Int), Int);
+
+        // Four elements from the gap: the last three are elements 0 to 2 of the second range
+        var exception = Race(() => probe.Read(0, start + (31 * Int), 4 * Int));
+        Assert.Contains("element 1 of second", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Access_InsideOneRange_TouchesOnlyItsElements()
+    {
+        var memory = GC.AllocateArray<int>(64, pinned: true);
+        var start = Pin(memory);
+        var probe = Start(new ManagedRaceRange(start, 32 * Int, Int, "first"),
+            new ManagedRaceRange(start + (32 * Int), 32 * Int, Int, "second"));
+
+        probe.Write(33, start + (32 * Int), Int);
+
+        // The last element of the first range and nothing past it
+        NoRace(() => probe.Read(0, start + (31 * Int), Int));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ReplaceRange_RegionInsideAnArray_KeepsTheRecordsOfTheArrayAndMovesThoseOfTheRegion()
+    {
+        var memory = GC.AllocateArray<int>(256, pinned: true);
+        var moved = GC.AllocateArray<int>(64, pinned: true);
+        var start = Pin(memory);
+        var copy = Pin(moved);
+        var probe = Start(new ManagedRaceRange(start, 256 * Int, Int, "a"));
+
+        // A region inside the array is merged with it: the region starts at element 100 of the merged range
+        probe.RegisterSharedMemory(start + (100 * Int), 16 * Int, Int);
+        probe.Write(0, start, Int);
+        probe.Write(0, start + (101 * Int), Int);
+
+        probe.ReplaceRange(start + (100 * Int), copy, 32 * Int);
+
+        // The array is a range of its own again and kept its record; the region took element 1 along and nothing else
+        Race(() => probe.Read(33, start, Int));
+        Race(() => probe.Read(33, copy + Int, Int));
+        NoRace(() => probe.Read(33, copy, Int));
+
+        // The bytes that the array still holds where the region was keep the record as well
+        Race(() => probe.Read(33, start + (101 * Int), Int));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ReplaceRange_CopyMergedWithAnotherRange_KeepsTheRecordsOfBoth()
+    {
+        var shared = GC.AllocateArray<int>(16, pinned: true);
+        var other = GC.AllocateArray<int>(64, pinned: true);
+        var sharedStart = Pin(shared);
+        var otherStart = Pin(other);
+        var probe = Start(new ManagedRaceRange(otherStart, 64 * Int, Int, "b"));
+        probe.RegisterSharedMemory(sharedStart, 16 * Int, Int);
+        probe.Write(0, sharedStart + (3 * Int), Int);
+        probe.Write(0, otherStart, Int);
+
+        // The copy lies inside the array and is merged with it
+        probe.ReplaceRange(sharedStart, otherStart + (8 * Int), 16 * Int);
+
+        Race(() => probe.Read(33, otherStart + (11 * Int), Int));
+        Race(() => probe.Read(33, otherStart, Int));
+        NoRace(() => probe.Read(33, otherStart + (8 * Int), Int));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Message_TwoNamedRegionsOfSharedMemory_NameTheRegionOfTheRace()
+    {
+        var memory = GC.AllocateArray<int>(64, pinned: true);
+        var start = Pin(memory);
+        var probe = Start();
+        probe.RegisterSharedMemory(start, 16 * Int, Int, "tileA");
+        probe.RegisterSharedMemory(start + (16 * Int), 16 * Int, Int, "tileB");
+        probe.Write(0, start + (3 * Int), Int);
+        probe.Write(0, start + (19 * Int), Int);
+
+        var first = Race(() => probe.Write(33, start + (3 * Int), Int));
+        var second = Race(() => probe.Write(33, start + (19 * Int), Int));
+
+        Assert.Contains("byte 12 of shared memory region tileA (4 bytes)", first.Message, StringComparison.Ordinal);
+        Assert.Contains("byte 12 of shared memory region tileB (4 bytes)", second.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Message_NamedRegionMergedIntoAnArray_CountsBytesFromTheStartOfTheRegion()
+    {
+        var memory = GC.AllocateArray<int>(256, pinned: true);
+        var start = Pin(memory);
+        var probe = Start(new ManagedRaceRange(start, 256 * Int, Int, "a"));
+        probe.RegisterSharedMemory(start + (100 * Int), 16 * Int, Int, "tile");
+        probe.Write(0, start + (102 * Int), Int);
+
+        var exception = Race(() => probe.Write(33, start + (102 * Int), Int));
+
+        Assert.Contains("byte 8 of shared memory region tile (4 bytes)", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void RegisterRange_OverlappingARangeWithRecords_KeepsTheRecords()
+    {
+        var memory = GC.AllocateArray<int>(256, pinned: true);
+        var start = Pin(memory);
+        var probe = Start(new ManagedRaceRange(start, 128 * Int, Int, "a"));
+        probe.Write(0, start + (10 * Int), Int);
+
+        // A region that starts inside the array and goes past its end: the merged range is longer, the elements stay
+        probe.RegisterSharedMemory(start + (64 * Int), 128 * Int, Int);
+
+        Race(() => probe.Read(33, start + (10 * Int), Int));
+    }
+}

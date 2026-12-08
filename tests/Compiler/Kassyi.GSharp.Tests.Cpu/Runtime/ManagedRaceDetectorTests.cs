@@ -136,8 +136,10 @@ public class ManagedRaceDetectorTests
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
-    public void Detector_RefArgumentOfOneElement_IsCheckedAsOneElement()
+    public void Detector_RangeOfOneElement_IsCheckedAsOneElement()
     {
+        // The range is registered by hand: whether the generated code registers a range for a ref argument is decided by
+        // the emitter, not by the detector
         var rig = new RaceDetectorRig();
         var cell = GC.AllocateArray<int>(1, pinned: true);
         var address = Marshal.UnsafeAddrOfPinnedArrayElement(cell, 0);
@@ -163,7 +165,8 @@ public class ManagedRaceDetectorTests
             rig.Probe.Write(33, address, sizeof(int));
         });
 
-        // An array of a generic or a non-unmanaged element type is not passed by the launch, which looks like this
+        // Memory that no range names is left alone and no page is taken for it. Which arguments get a range (an array of a
+        // generic or of a non-unmanaged element type gets none) is decided by the emitter, not by the detector
         Assert.Equal(0, rig.Probe.PageCount);
     }
 
@@ -726,6 +729,126 @@ public class ManagedRaceDetectorTests
         rig.Probe.Barrier();
 
         NoRace(() => rig.Read(0, 0));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Detector_ReadAgainAfterASyncWarp_StillRacesWithAWriteOfTheOtherLane()
+    {
+        var rig = new RaceDetectorRig();
+        rig.Read(0, 5);
+
+        // Lane 1 learns the first read; the second read of lane 0 comes after the call and is not known to it
+        rig.Probe.SyncWarp(0, 0, 1);
+        rig.Read(0, 5);
+
+        Race(() => rig.Write(1, 5));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Detector_UpdateOfAnotherKindAfterAnOrderedOne_MarksTheNextUnorderedUpdate()
+    {
+        var rig = new RaceDetectorRig();
+        rig.Add(0, 3);
+
+        // The And of lane 1 is ordered after the addition: nothing to mark yet, but the element now holds two kinds
+        rig.Probe.SyncWarp(0, 0, 1);
+        rig.Atomic(1, 3, ManagedRaceAtomicFamily.And, 0xFF);
+        Assert.False(rig.Probe.OrderDependent);
+
+        // An addition of lane 2 is not ordered against the And of lane 1, which does not commute with it
+        rig.Add(2, 3);
+        Assert.True(rig.Probe.OrderDependent);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Detector_ExchangesOfDifferentWidthsOnTheSameElement_MarkTheLaunch()
+    {
+        var rig = new RaceDetectorRig();
+
+        // The same operand, but eight bytes write the neighbour element too: the last writer decides what it holds
+        rig.Probe.Atomic(0, rig.At(0), 8, ManagedRaceAtomicFamily.Exchange, 5);
+        Assert.False(rig.Probe.OrderDependent);
+        rig.Probe.Atomic(1, rig.At(0), 4, ManagedRaceAtomicFamily.Exchange, 5);
+
+        Assert.True(rig.Probe.OrderDependent);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void BeginLaunch_WhileAnotherLaunchRuns_FailsAndKeepsTheRangesOfTheFirst()
+    {
+        var rig = new RaceDetectorRig();
+        rig.Write(0, 3);
+
+        Assert.Throws<InvalidOperationException>(() => rig.Probe.BeginLaunch(new ManagedRaceRange(rig.Base, 16, 4, "other")));
+
+        // The ranges and the records of the first launch are as they were
+        Race(() => rig.Read(33, 3));
+
+        rig.Probe.EndLaunch();
+        NoRace(() => rig.Probe.BeginLaunch(new ManagedRaceRange(rig.Base, 16, 4, "next")));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Detector_SetOfLanesAgainstAnotherWarp_NamesTheReaderThatNothingOrders()
+    {
+        var rig = new RaceDetectorRig();
+        var first = rig.Site("Kernel.cs", 10, 5, "Kernel", ManagedRaceAccessKind.Read);
+        var second = rig.Site("Kernel.cs", 11, 5, "Kernel", ManagedRaceAccessKind.Read);
+        rig.Read(0, 0, first);
+        rig.Read(1, 0, second);
+
+        // Lanes 0 and 1 of warp 1 meet: lane 0 of warp 1 now knows lane 1 of warp 1, whose clock is the same number as
+        // the clock of the reader in lane 1 of warp 0; that is another thread and orders nothing
+        rig.Probe.SyncWarp(0, 32, 33);
+
+        var exception = Race(() => rig.Write(32, 0));
+
+        Assert.Contains("Kernel.cs(10,5)", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("by thread (0, 0, 0)", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task Detector_LockFreeReadsWhileOtherLanesRewriteTheRecord_ReportNoFalseRaceAndKeepTheRace()
+    {
+        var rig = new RaceDetectorRig();
+        const int Rounds = 3000;
+
+        // Two warps read the element: later reads of it take no lock
+        rig.Read(0, 7);
+        rig.Read(32, 7);
+
+        var tasks = new List<Task>();
+        for (var warp = 2; warp < 6; warp++)
+        {
+            var tid = warp * 32;
+            tasks.Add(Task.Run(() =>
+            {
+                for (var i = 0; i < Rounds; i++)
+                {
+                    rig.Read(tid, 7);
+                }
+            }));
+        }
+
+        // A lane of warp 0 reads single bytes of the element: each of its reads takes the lock and rewrites the record
+        tasks.Add(Task.Run(() =>
+        {
+            for (var i = 0; i < Rounds; i++)
+            {
+                rig.ReadBytes(1, (7 * 4) + (i % 4), 1);
+            }
+        }));
+
+        await Task.WhenAll(tasks);
+
+        // Reads do not race with reads, and a write that nothing orders after all of them still does
+        Race(() => rig.Write(200, 7));
     }
 
     [Fact]

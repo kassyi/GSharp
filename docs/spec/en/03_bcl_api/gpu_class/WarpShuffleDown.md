@@ -193,6 +193,9 @@ In practice, choosing `mask` follows three common patterns:
 
 ### Warp-Level Reduction (Cascading Sum)
 
+> [!NOTE]
+> Requires assemblies: Kassyi.GSharp.Core
+
 ```csharp
 // Execution Context: G# Kernel (GPU)
 using System;

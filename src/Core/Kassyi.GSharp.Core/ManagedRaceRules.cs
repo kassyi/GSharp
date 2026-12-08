@@ -103,10 +103,12 @@ internal static class ManagedRaceRules
         {
             case RaceSetForm.LaneSet:
                 var mask = ext?.SetMask[set.SetIndex] ?? 0;
+                var sameWarp = set.Warp == actor.Warp;
                 for (var lane = 0; lane < 32; lane++)
                 {
+                    // The clocks of the actor's warp say nothing about the lanes of another one
                     if ((mask & (1u << lane)) != 0 && ext is not null
-                        && !actor.Detector.IsOrdered(actor.Tid, lane, ext.SetClock[(set.SetIndex * 32) + lane]))
+                        && !(sameWarp && actor.Detector.IsOrdered(actor.Tid, lane, ext.SetClock[(set.SetIndex * 32) + lane])))
                     {
                         tid = (set.Warp << 5) | lane;
                         site = ext.SetSite[(set.SetIndex * 32) + lane];

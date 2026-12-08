@@ -37,6 +37,9 @@ internal delegate bool RaceSiteResolver(int site, out ManagedRaceSite place);
 /// </remarks>
 internal sealed class ManagedRaceDetector
 {
+    /// <summary>The name of a region of shared memory that nobody named.</summary>
+    internal const string SharedMemoryName = "shared memory";
+
     /// <summary>The largest number of threads of a block.</summary>
     internal const int MaxThreads = 1024;
 
@@ -145,6 +148,13 @@ internal sealed class ManagedRaceDetector
     {
         lock (_rangeLock)
         {
+            // A second launch would empty the ranges of the first when it ended, and the first would stop finding races
+            if (Active)
+            {
+                throw new InvalidOperationException(
+                    "A launch began while the race detector still holds the ranges of another launch.");
+            }
+
             _parts.Clear();
             foreach (var range in ranges)
             {
@@ -152,11 +162,10 @@ internal sealed class ManagedRaceDetector
                     RaceRangeKind.Argument));
             }
 
-            Rebuild(null, 0);
+            Rebuild(RaceMove.None);
+            Volatile.Write(ref _orderDependent, 0);
+            Active = true;
         }
-
-        Volatile.Write(ref _orderDependent, 0);
-        Active = true;
     }
 
     /// <summary>
@@ -168,7 +177,8 @@ internal sealed class ManagedRaceDetector
         lock (_rangeLock)
         {
             _parts.Clear();
-            Rebuild(null, 0);
+            Rebuild(RaceMove.None);
+            Active = false;
         }
 
         lock (_poolLock)
@@ -193,8 +203,6 @@ internal sealed class ManagedRaceDetector
 
             _extUsed = 0;
         }
-
-        Active = false;
     }
 
     /// <summary>
@@ -211,7 +219,7 @@ internal sealed class ManagedRaceDetector
         lock (_rangeLock)
         {
             _parts.Add(new RaceRangePart(start, start + length, granule, name, kind));
-            Rebuild(null, 0);
+            Rebuild(RaceMove.None);
         }
     }
 
@@ -225,7 +233,7 @@ internal sealed class ManagedRaceDetector
             if (index >= 0)
             {
                 _parts.RemoveAt(index);
-                Rebuild(null, 0);
+                Rebuild(RaceMove.None);
             }
         }
     }
@@ -248,9 +256,8 @@ internal sealed class ManagedRaceDetector
             }
 
             var old = _parts[index];
-            var carry = Volatile.Read(ref _snapshot).Find(oldStart);
             _parts[index] = old with { Start = newStart, End = newStart + newLength };
-            Rebuild(carry, newStart);
+            Rebuild(new RaceMove(old.Start, old.End, newStart));
         }
     }
 
@@ -393,13 +400,14 @@ internal sealed class ManagedRaceDetector
         ulong operand2, bool usesResult, int site)
     {
         var snapshot = Volatile.Read(ref _snapshot);
-        if (address < snapshot.Min || address >= snapshot.Max)
+        var end = address + size;
+        if (size <= 0 || end <= snapshot.Min || address >= snapshot.Max)
         {
             return;
         }
 
-        var range = snapshot.Find(address);
-        if (range is null || size <= 0)
+        var range = snapshot.FindFrom(address);
+        if (range is null || range.Start >= end)
         {
             return;
         }
@@ -409,16 +417,30 @@ internal sealed class ManagedRaceDetector
         var actor = new RaceActor(this, tid, _clock[tid], site, op, op == RaceOp.Atomic ? (int)family : -1);
         var key = op == RaceOp.Atomic ? MakeKey(family, operand, operand2, size) : default;
 
-        // An access is checked element by element; the part past the end of the range is not
-        var granule = range.Granule;
-        var first = (long)(address - range.Start);
-        var last = Math.Min(first + size, (long)(range.End - range.Start));
-        for (var element = first / granule; element * granule < last; element++)
+        // An access is checked element by element, in every range that it touches; the bytes that no range holds are not
+        while (true)
         {
-            var elementStart = element * granule;
-            var from = (int)(Math.Max(first, elementStart) - elementStart);
-            var to = (int)(Math.Min(last, elementStart + granule) - elementStart);
-            AccessElement(range, (int)element, from, to - from, actor, key, usesResult);
+            var granule = range.Granule;
+            var first = (long)(Math.Max(address, range.Start) - range.Start);
+            var last = (long)(Math.Min(end, range.End) - range.Start);
+            for (var element = first / granule; element * granule < last; element++)
+            {
+                var elementStart = element * granule;
+                var from = (int)(Math.Max(first, elementStart) - elementStart);
+                var to = (int)(Math.Min(last, elementStart + granule) - elementStart);
+                AccessElement(range, (int)element, from, to - from, actor, key, usesResult);
+            }
+
+            if (end <= range.End)
+            {
+                return;
+            }
+
+            range = snapshot.FindFrom(range.End);
+            if (range is null || range.Start >= end)
+            {
+                return;
+            }
         }
     }
 
@@ -781,13 +803,15 @@ internal sealed class ManagedRaceDetector
         }
     }
 
-    // Replaces the table of ranges by the one that the registered parts make, keeping the pages of the ranges that did not
-    // change. Called with the range lock held
-    private void Rebuild(RaceRange? carryFrom, nint carryTo)
+    // Replaces the table of ranges by the one that the registered parts make. A range that did not change keeps its pages;
+    // of a range that changed (one that another range was merged with, one that grew or went) the records go to the
+    // elements that hold the same bytes in the new ranges. Called with the range lock held
+    private void Rebuild(in RaceMove move)
     {
         var old = Volatile.Read(ref _snapshot).Ranges;
         var built = ManagedRaceRangeBuilder.Build(_parts);
         var kept = new bool[old.Length];
+        var changed = new bool[built.Length];
         for (var i = 0; i < built.Length; i++)
         {
             var matched = false;
@@ -801,26 +825,29 @@ internal sealed class ManagedRaceDetector
                 }
             }
 
-            if (!matched && carryFrom is not null && built[i].Start == carryTo)
-            {
-                CarryPages(carryFrom, built[i]);
-                for (var j = 0; j < old.Length; j++)
-                {
-                    kept[j] |= ReferenceEquals(old[j], carryFrom);
-                }
-            }
+            changed[i] = !matched;
         }
 
         for (var j = 0; j < old.Length; j++)
         {
-            if (!kept[j])
+            if (kept[j])
             {
-                foreach (var page in old[j].Pages)
+                continue;
+            }
+
+            for (var i = 0; i < built.Length; i++)
+            {
+                if (changed[i])
                 {
-                    if (page is not null)
-                    {
-                        ReturnPage(page);
-                    }
+                    CarryRecords(old[j], built[i], move);
+                }
+            }
+
+            foreach (var page in old[j].Pages)
+            {
+                if (page is not null)
+                {
+                    ReturnPage(page);
                 }
             }
         }
@@ -828,10 +855,66 @@ internal sealed class ManagedRaceDetector
         Volatile.Write(ref _snapshot, new RaceRangeSnapshot(built));
     }
 
-    private static void CarryPages(RaceRange from, RaceRange to)
+    // Copies the records of the elements of one range to the elements of another that hold the same bytes (the bytes of the
+    // moved part at their new place). An element that has no counterpart (another unit, or an element that straddles the
+    // edge of the other range) is dropped, which can only miss a race; where two records meet at one element, the one that
+    // is there stays
+    private void CarryRecords(RaceRange from, RaceRange to, in RaceMove move)
     {
-        // The copy has the elements of the original at the same indices
-        Array.Copy(from.Pages, to.Pages, Math.Min(from.Pages.Length, to.Pages.Length));
+        if (from.Granule != to.Granule)
+        {
+            return;
+        }
+
+        var granule = from.Granule;
+        for (var pageIndex = 0; pageIndex < from.Pages.Length; pageIndex++)
+        {
+            var source = from.Pages[pageIndex];
+            if (source is null)
+            {
+                continue;
+            }
+
+            for (var i = 0; i < RacePage.Elements; i++)
+            {
+                if (source.Entries[i].Word == 0)
+                {
+                    continue;
+                }
+
+                var address = from.Start + (nint)(((long)pageIndex * RacePage.Elements + i) * granule);
+
+                // The record goes with the bytes to their new place; the bytes that stay where they were keep it too
+                CopyRecord(to, move.Map(address), granule, source, i);
+                // (a record that names an extension stays with the moved bytes: two elements must not share one)
+                if (move.Contains(address) && move.Map(address) != address
+                    && source.Entries[i].ReadTid is not (RaceEntry.ReadMulti or RaceEntry.Extended))
+                {
+                    CopyRecord(to, address, granule, source, i);
+                }
+            }
+        }
+    }
+
+    private void CopyRecord(RaceRange to, nint target, int granule, RacePage source, int i)
+    {
+        var offset = (long)(target - to.Start);
+        if (target < to.Start || target + granule > to.End || offset % granule != 0)
+        {
+            return;
+        }
+
+        var element = (int)(offset / granule);
+        var page = GetPage(to, element / RacePage.Elements);
+        var index = element % RacePage.Elements;
+        if (page.Entries[index].Word != 0)
+        {
+            return;
+        }
+
+        page.Entries[index] = source.Entries[i];
+        page.WriteSite[index] = source.WriteSite[i];
+        page.ReadSite[index] = source.ReadSite[i];
     }
 
     private sealed class WarpArrays

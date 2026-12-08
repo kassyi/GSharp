@@ -32,8 +32,8 @@ internal sealed partial class ManagedExecutionRewriter
     private readonly List<RaceSiteEntry> _raceSites = [];
 
     // The simple assignments of a stack form whose value may wait for the other threads, and whose target is reported
-    // after the value (<assign>): the site number, by assignment
-    private readonly Dictionary<SyntaxNode, int> _assignments = [];
+    // after the value (<assign>): the site number and the type of the target, by assignment
+    private readonly Dictionary<SyntaxNode, (int Site, ITypeSymbol Type)> _assignments = [];
 
     // The ??= assignments whose target reports its read when it is evaluated and its write when the value is assigned:
     // the site number, the type of the target and the local that holds the address, by assignment
@@ -285,7 +285,7 @@ internal sealed partial class ManagedExecutionRewriter
         if (location.Use == RaceUse.Write && !location.IsOutput && FindWaitingAssignment(node) is { } waiting)
         {
             // The assignment writes the target and the value together (WrapAssign)
-            _assignments[waiting] = report.Site;
+            _assignments[waiting] = (report.Site, location.Type);
             return visited;
         }
 
@@ -343,7 +343,7 @@ internal sealed partial class ManagedExecutionRewriter
     // the target, which the value converts to
     private SyntaxNode? WrapAssign(AssignmentExpressionSyntax original, SyntaxNode? visited)
     {
-        if (!_assignments.TryGetValue(original, out var site) ||
+        if (!_assignments.TryGetValue(original, out var staged) ||
             visited is not AssignmentExpressionSyntax { Left: var left, Right: var value })
         {
             return visited;
@@ -351,11 +351,19 @@ internal sealed partial class ManagedExecutionRewriter
 
         _assignments.Remove(original);
 
+        // [WHY] The target type is written: the reference to the target is an exact bound of T, so a value that converts
+        // to it only as a constant (a switch expression of 1 and 2 into a byte, which has the natural type int) would give
+        // no candidate and CS0411. An anonymous type cannot be written, and the value has exactly that type
+        SimpleNameSyntax member = staged.Type.IsAnonymousType
+            ? SyntaxFactory.IdentifierName(GSharpInternalNames.RaceAccess.Assign)
+            : SyntaxFactory.GenericName(
+                SyntaxFactory.Identifier(GSharpInternalNames.RaceAccess.Assign),
+                SyntaxFactory.TypeArgumentList(SyntaxFactory.SingletonSeparatedList(staged.Type.ToCsharpTypeSyntax())));
         return WithOriginalTrivia(
-            CallRace(GSharpInternalNames.RaceAccess.Assign,
+            CallRace(member,
                 ByReference(ParenthesizeConditional(left.WithoutTrivia())),
                 SyntaxFactory.Argument(value.WithoutTrivia()),
-                SyntaxFactory.Argument(CreateSite(site))),
+                SyntaxFactory.Argument(CreateSite(staged.Site))),
             original);
     }
 

@@ -10,8 +10,8 @@ namespace Kassyi.GSharp.Core;
 /// message names the memory (an argument and the element, shared memory or the device heap), the two accesses with
 /// their place in the source and the two threads, and the form that orders them. Two accesses are ordered by a block
 /// barrier (<c>Gpu.SyncThreads()</c>) or, between lanes of one warp, by a <c>Gpu.SyncWarp</c> whose mask holds both
-/// lanes. A shuffle, a vote or a reduction does not order memory. Atomic operations of the same kind that do not use
-/// their result never race with each other.
+/// lanes. A shuffle, a vote or a reduction does not order memory. Two atomic operations never race with each other,
+/// whatever their kind and whether they use their result; a plain access that nothing orders against an atomic one does.
 /// </para>
 /// <para>
 /// Only the managed path detects races; the native CPU build and CUDA run the kernel as it is. Accesses of different

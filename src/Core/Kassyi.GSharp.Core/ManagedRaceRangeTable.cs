@@ -13,6 +13,22 @@ internal enum RaceRangeKind
     DeviceHeap
 }
 
+/// <summary>
+/// A part that moved: the bytes [<paramref name="OldStart"/>, <paramref name="OldEnd"/>) were copied to
+/// <paramref name="NewStart"/>. <see cref="None"/> is no move.
+/// </summary>
+internal readonly record struct RaceMove(nint OldStart, nint OldEnd, nint NewStart)
+{
+    /// <summary>No part moved.</summary>
+    public static RaceMove None => default;
+
+    /// <summary>Whether the byte at <paramref name="address"/> is in the part that moved.</summary>
+    public bool Contains(nint address) => address >= OldStart && address < OldEnd;
+
+    /// <summary>The address that the byte at <paramref name="address"/> has after the move.</summary>
+    public nint Map(nint address) => Contains(address) ? address - OldStart + NewStart : address;
+}
+
 /// <summary>One range as it was registered, before overlapping ranges are merged.</summary>
 internal readonly record struct RaceRangePart(nint Start, nint End, int Granule, string Name, RaceRangeKind Kind);
 
@@ -96,6 +112,28 @@ internal sealed class RaceRangeSnapshot(RaceRange[] ranges)
 
     /// <summary>The address after the highest byte of any range, 0 when there is none.</summary>
     public readonly nint Max = ranges.Length == 0 ? 0 : ranges[^1].End;
+
+    /// <summary>Finds the first range that ends after <paramref name="address"/>: the one that holds it, or the next one.</summary>
+    /// <param name="address">The address.</param>
+    /// <returns>The range, or null when every range ends at or before the address.</returns>
+    public RaceRange? FindFrom(nint address)
+    {
+        int low = 0, high = Ranges.Length;
+        while (low < high)
+        {
+            var mid = (low + high) >> 1;
+            if (Ranges[mid].End <= address)
+            {
+                low = mid + 1;
+            }
+            else
+            {
+                high = mid;
+            }
+        }
+
+        return low < Ranges.Length ? Ranges[low] : null;
+    }
 
     /// <summary>Finds the range that holds <paramref name="address"/>.</summary>
     /// <param name="address">The address.</param>

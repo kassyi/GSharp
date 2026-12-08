@@ -73,23 +73,44 @@ internal static class ManagedRaceAccess
             return RaceSiteCheck.Volatile;
         }
 
-        // The receiver may be parenthesized or followed by !, as GetUse looks through them
+        // The receiver may be parenthesized, followed by !, or cast to its own type: all of them read the element as a whole
+        // all the same (an identity cast copies it)
         SyntaxNode current = expression;
-        while (current.Parent is ParenthesizedExpressionSyntax or PostfixUnaryExpressionSyntax
-               {
-                   RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
-               })
+        var elementType = model.GetTypeSymbol(expression);
+        while (current.Parent is { } parent && IsTransparentToReceiver(parent, elementType, model))
         {
-            current = current.Parent;
+            current = parent;
         }
 
-        return current.Parent is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } access &&
-               access.Expression == current &&
-               model.GetTypeSymbol(expression) is { IsValueType: true } &&
-               model.GetSymbol(access) is IPropertySymbol { RefKind: RefKind.None }
+        if (elementType is not { IsValueType: true })
+        {
+            return RaceSiteCheck.Checked;
+        }
+
+        // a.P, and a?.P where a is a Nullable of the struct (the element is read as a whole to test and unwrap it)
+        var property = current.Parent switch
+        {
+            MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } access
+                when access.Expression == current => model.GetSymbol(access),
+            ConditionalAccessExpressionSyntax { WhenNotNull: MemberBindingExpressionSyntax binding } conditional
+                when conditional.Expression == current => model.GetSymbol(binding),
+            _ => null
+        };
+        return property is IPropertySymbol { RefKind: RefKind.None }
             ? RaceSiteCheck.AccessorReceiver
             : RaceSiteCheck.Checked;
     }
+
+    // Parentheses, ! and (T)x where x already has the type T: no conversion happens, the value is the element itself
+    private static bool IsTransparentToReceiver(SyntaxNode parent, ITypeSymbol? elementType, SemanticModel model) =>
+        parent switch
+        {
+            ParenthesizedExpressionSyntax => true,
+            PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } => true,
+            CastExpressionSyntax cast => elementType is not null &&
+                                         SymbolEqualityComparer.Default.Equals(model.GetTypeSymbol(cast.Type), elementType),
+            _ => false
+        };
 
     /// <summary>
     /// Whether the managed path writes <paramref name="node"/> differently from the user's C#: it reports an access
