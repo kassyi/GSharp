@@ -196,7 +196,7 @@ Patterns where an existing resource is injected from the outside. Distinguishes 
 
 | Pattern | Code Example | Analyzer Evaluation & Diagnostics |
 | :--- | :--- | :--- |
-| **Standard Injection (Borrowing)** | `public A(GpuWorkspace c) { _c = c; }` | ⚠️ **Default: Borrowed**: Class `A` does not own `_c`. Calling `_c.Dispose()` inside `A.Dispose()` is flagged as a double-dispose hazard. |
+| **Standard Injection (Borrowing)** | `public A(GpuWorkspace c) { _c = c; }` | **Default: Borrowed**: Class `A` does not own `_c`. Calling `_c.Dispose()` inside `A.Dispose()` is flagged as a double-dispose hazard. |
 | **Explicit Ownership Transfer** | `public A([TakesOwnership] GpuWorkspace c)` | ⭕ **OK**: Explicit attribute transfers ownership. Class `A` is now required to dispose of `_c` in its `Dispose()` implementation. |
 
 **Code Examples:**
@@ -204,7 +204,7 @@ Patterns where an existing resource is injected from the outside. Distinguishes 
 ```csharp
 // Execution Context: G# Kernel (GPU)
 
-// ⚠️ Default (Borrowed): Class `A` does not own `_c`.
+// Default (Borrowed): Class `A` does not own `_c`.
 // Calling `_c.Dispose()` inside `A.Dispose()` is flagged as a double-dispose hazard.
 public class A(GpuWorkspace c) {
     private readonly GpuWorkspace _c = c;
@@ -226,7 +226,7 @@ Aggregation of multiple disposable GPU instances.
 
 | Pattern | Code Example | Analyzer Evaluation & Diagnostics |
 | :--- | :--- | :--- |
-| **Collection Ingestion** | `var list = new List<GpuWorkspace>(); list.Add(new GpuWorkspace(1024));` | ⚠️ **Not Tracked**: Collection element ownership is not currently tracked by the analyzer. |
+| **Collection Ingestion** | `var list = new List<GpuWorkspace>(); list.Add(new GpuWorkspace(1024));` | **Not Tracked**: Collection element ownership is not currently tracked by the analyzer. |
 | **Manual Loop Disposal** | `foreach (var c in list) c.Dispose();` | ⭕ **Required**: The developer must manually ensure exhaustive traversal and disposal. |
 
 **Code Examples:**
@@ -234,7 +234,7 @@ Aggregation of multiple disposable GPU instances.
 ```csharp
 // Execution Context: Host (CPU)
 
-// ⚠️ Not Tracked: Collection element ownership is not currently tracked by the analyzer.
+// Not Tracked: Collection element ownership is not currently tracked by the analyzer.
 var list = new List<GpuWorkspace>();
 list.Add(new GpuWorkspace(1024));
 
@@ -304,7 +304,7 @@ Honoring C#'s foundational philosophy: **"Safe by default, explicitly bounded in
 | **Unbounded Pointer Operation** | `int* ptr = ...;` (Without `unsafe` block) | ❌ **C# Compile Error**: Prohibited by standard C# language semantics. |
 | **Stack Allocation (`stackalloc`)** | `unsafe { int* p = stackalloc int[10]; }` | ⭕ **OK (No Warning)**: The storage is a C++ local array declared before the statement (`int __gsharp_stackalloc_1[10];`), and `p` points to it after it is zero-filled, as C# does. Reclaimed on scope exit; keeping `p` beyond the scope is GSH0091. |
 | **Memory Pinning (`fixed`)** | `unsafe { fixed (byte* p = arr) { ... } }` | ⭕ **OK (No Warning)**: GC pinning and unpinning are scoped to the block. Fully safe. |
-| **Dynamic Device-side Allocation** | `unsafe { void* p = Gpu.Unsafe.Malloc(sz); }` | ⚠️ **Warning (GSH0029)**: Emits a compiler warning: _"Manual unmanaged memory allocation detected. Ensure corresponding Free is called."_ Preserves developer freedom for advanced kernel development. |
+| **Dynamic Device-side Allocation** | `unsafe { void* p = Gpu.Unsafe.Malloc(sz); }` | **Warning (GSH0029)**: Emits a compiler warning: _"Manual unmanaged memory allocation detected. Ensure corresponding Free is called."_ Preserves developer freedom for advanced kernel development. |
 
 **Code Examples:**
 
@@ -327,7 +327,7 @@ unsafe {
     }
 }
 
-// ⚠️ Warning (GSH0029): Emits a compiler warning: "Manual unmanaged memory allocation detected."
+// Warning (GSH0029): Emits a compiler warning: "Manual unmanaged memory allocation detected."
 // Preserves developer freedom for advanced kernel development but requires manual Gpu.Unsafe.Free().
 // Malloc(int size) returns a void*; Free(void* ptr) releases it.
 unsafe {

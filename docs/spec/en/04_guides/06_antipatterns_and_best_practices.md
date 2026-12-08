@@ -14,7 +14,7 @@ This guide outlines the six most common traps C# developers fall into when writi
 
 On a CPU, each thread operates completely independently. You can write complex `if-else` blocks or `switch` statements, and the CPU's branch predictor will ensure that each thread takes only the path it needs. It feels natural to branch logic aggressively.
 
-### ⚠️ GPU Reality (The Pitfall)
+### GPU Reality (The Pitfall)
 
 GPUs use a **SIMT (Single Instruction, Multiple Threads)** architecture. Threads are grouped into "warps" (typically 32 threads). All 32 threads in a warp **must execute the exact same instruction at the exact same time**.
 If threads within a warp evaluate a condition differently (some take `if`, some take `else`), the GPU cannot execute them simultaneously. Instead, it must execute the `if` path while masking (idling) the `else` threads, and then execute the `else` path while masking the `if` threads.
@@ -60,7 +60,7 @@ result = RunHeavyCalculations(data, id) * mask;
 
 Object-Oriented Programming (OOP) teaches us to group related data into cohesive objects or structures. If you are simulating a particle system, you might create a `struct Particle { float X; float Y; float Z; }` and pass an array of `Particle[]` to your processing loop. This is known as an **Array of Structures (AoS)**.
 
-### ⚠️ GPU Reality (The Pitfall)
+### GPU Reality (The Pitfall)
 
 GPU Global Memory has immense bandwidth, but it only achieves maximum throughput when adjacent threads in a warp access adjacent memory addresses simultaneously—a process called **Memory Coalescing**.
 If thread 0 reads `Particle.X`, thread 1 reads the next `Particle.X`, and so on, they are jumping over `Y` and `Z` in memory. This results in **uncoalesced memory access**, causing the GPU to fetch unnecessary data into the cache, wasting massive amounts of bandwidth and stalling execution.
@@ -92,7 +92,7 @@ public static void ProcessParticles(float[] posX, float[] posY, float[] posZ) { 
 
 In C# (.NET), instantiating objects with `new MyClass()` is the foundation of development. The Garbage Collector (GC) works magically in the background to clean up short-lived objects.
 
-### ⚠️ GPU Reality (The Pitfall)
+### GPU Reality (The Pitfall)
 
 **There is no Garbage Collector on the GPU.** Dynamic heap allocations during kernel execution are prohibitively expensive and architecturally hostile to thousands of concurrent threads.
 For this reason, GSharp strictly enforces a **Zero-Allocation Paradigm** within GPU kernels. Attempting to allocate reference types (`class`) or use LINQ inside a `[GpuKernel]` will result in an immediate compile-time error.
@@ -135,7 +135,7 @@ public static void Process() {
 
 When multiple threads need to modify a shared variable, C# developers reach for `lock (obj)`, `Mutex`, or write manual `while (!Monitor.TryEnter(...))` spin-locks. If a thread can't get the lock, it yields or spins until the lock is released.
 
-### ⚠️ GPU Reality (The Pitfall)
+### GPU Reality (The Pitfall)
 
 First, the C# `lock (obj)` keyword translates to `Monitor.Enter`, which requires reference types and OS-level thread management. Attempting to use `lock` inside a `[GpuKernel]` will result in a **compile-time error**.
 
@@ -212,7 +212,7 @@ public static void SyncVsAtomicExample(int[] data, int[] histogram) {
     var sharedCache = new SharedMemory<int>(256);
     sharedCache[ThreadIndex.X] = localValue;
 
-    // ⚠️ BARRIER: We must wait for ALL threads to finish writing to
+    // BARRIER: We must wait for ALL threads to finish writing to
     // 'sharedCache' before ANY thread is allowed to read from it.
     Gpu.SyncThreads();
 
@@ -230,7 +230,7 @@ public static void SyncVsAtomicExample(int[] data, int[] histogram) {
 
 If you have a complex pipeline, it feels natural to keep the orchestration on the CPU. You might loop through an array on the CPU, sending tiny chunks of data to the GPU, launching a quick kernel, and reading the result back immediately.
 
-### ⚠️ GPU Reality (The Pitfall)
+### GPU Reality (The Pitfall)
 
 The GPU compute cores are incredibly fast, but the PCIe bus connecting the CPU and GPU is relatively slow and has high latency. If you send small amounts of data back and forth, your application will spend 99% of its time waiting for data transfers and 1% of its time actually computing.
 
@@ -279,7 +279,7 @@ public void ExecuteBatchedPipeline(float[] hostData) {
 
 When a CPU calculation produces unexpected results, the first reflex for most C# developers is to sprinkle `Console.WriteLine($"debug: x={x}");` across methods to observe runtime variable states and inspect control flow.
 
-### ⚠️ GPU Reality (The Pitfall)
+### GPU Reality (The Pitfall)
 
 NVIDIA GPU cores do not have standard I/O pipes, consoles, or text streams attached to them. Furthermore, because thousands of GPU threads execute concurrently, attempting to output text synchronously from each thread would completely stall SIMT execution units. Consequently, `Console.WriteLine` and standard .NET I/O streams are completely prohibited inside a `[GpuKernel]`.
 

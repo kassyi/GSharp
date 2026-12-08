@@ -18,7 +18,8 @@ Follow these rules whenever you write or edit documentation under `docs/spec/`.
 ## 2. Code-First Explanations
 
 - Pair syntax rules, evaluation order, aliasing rules, and error conditions with short C# snippets (10 lines or fewer).
-- Mark valid and invalid examples explicitly with `✅` (valid) and `❌` (error / diagnostic ID) so readers can scan the contract before reading prose.
+- Mark valid and invalid examples explicitly with `✅` (valid) and `❌` (error / diagnostic ID, warnings included) so readers can scan the contract before reading prose. Use them actively, on every line whose validity is the point of the example.
+- `✅` and `❌` are the only emoji allowed anywhere under `docs/spec/` and in agent rules. Never use any other (`✨`, `⚠️`, ...), also not as a "correct" or "caution" mark: write the word instead (`Hazard:`, `Converted:`).
 
 ```csharp
 // ✅ Constant size in local initializer
