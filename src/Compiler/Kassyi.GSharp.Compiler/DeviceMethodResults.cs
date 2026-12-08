@@ -24,12 +24,41 @@ internal static class DeviceMethodResults
     }
 
     /// <summary>
+    /// The result of an async device function that <see cref="AsyncDefinitions.IsLeftOut"/> leaves out: GSH0046 at each
+    /// place the analyzer reports it, stated as <c>#error</c> in both dialects. No body is written, so the function
+    /// never runs without its builder.
+    /// </summary>
+    public static TranspiledDeviceMethodResult LeftOutAsync(IMethodSymbol methodSymbol, Compilation compilation) =>
+        NotTranspiled(methodSymbol, compilation, CreateAsyncFailures(methodSymbol),
+            CreateFailedFunctionRecord(methodSymbol, ""));
+
+    /// <summary>The failures of the left-out async <paramref name="method"/>: GSH0046 at each of <see cref="AsyncDefinitions.FindLocations"/>.</summary>
+    public static ImmutableArray<TranspileFailure> CreateAsyncFailures(IMethodSymbol method)
+    {
+        var failures = ImmutableArray.CreateBuilder<TranspileFailure>();
+        AsyncDefinitions.FindLocations(method)
+            .AsStackEnumerable()
+            .Select(static location => new TranspileFailure(GSharpDiagnostics.AsyncYieldInKernelProhibited, location, []))
+            .AddTo(failures);
+        return failures.ToImmutable();
+    }
+
+    /// <summary>
     /// A device function that is not transpiled: both dialects state <paramref name="failure"/> as <c>#error</c>.
     /// </summary>
     public static TranspiledDeviceMethodResult NotTranspiled(IMethodSymbol methodSymbol, Compilation compilation,
-        TranspileFailure failure, DeviceExportRecord export)
+        TranspileFailure failure, DeviceExportRecord export) =>
+        NotTranspiled(methodSymbol, compilation, [failure], export);
+
+    /// <summary>
+    /// A device function that is not transpiled for several reasons: both dialects state each of
+    /// <paramref name="failures"/> as <c>#error</c>.
+    /// </summary>
+    public static TranspiledDeviceMethodResult NotTranspiled(IMethodSymbol methodSymbol, Compilation compilation,
+        ImmutableArray<TranspileFailure> failures, DeviceExportRecord export)
     {
-        var errorSource = NativeModuleAssembler.FormatTranspileFailures([failure.Format()]);
+        var errorSource = NativeModuleAssembler.FormatTranspileFailures(
+            failures.AsStackEnumerable().Select(static failure => failure.Format()).ToArray());
         return new TranspiledDeviceMethodResult(
             HostClassHeader.Create(methodSymbol.ContainingType, compilation),
             methodSymbol.Name,

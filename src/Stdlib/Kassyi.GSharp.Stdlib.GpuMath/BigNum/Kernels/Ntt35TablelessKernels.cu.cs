@@ -5,7 +5,8 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
 using static NttPrimeArithmetic;
 
 /// <summary>
-/// Tableless shared-memory row NTT and fused middle-pass squaring kernels for the 3-prime 35-bit convolution pipeline.
+/// Tableless shared-memory row NTT and fused middle-pass squaring and multiplication kernels for the 3-prime 35-bit
+/// convolution pipeline.
 /// </summary>
 [SkipSnapshotConsistency("Tested in separate suites or WIP")]
 [ExcludeFromCodeCoverage]
@@ -28,6 +29,27 @@ public static partial class Ntt35TablelessKernels
     {
         public uint[] InputBuffer;
         public uint[] OutputBuffer;
+        public uint RowForwardRoot;
+        public uint InverseRootM;
+        public uint P;
+        public ulong Pm;
+        public bool ApplyTwiddleAfter;
+        public int MaxBlocks;
+        public int CurrentL;
+    }
+
+    /// <summary>
+    /// The arguments of the fused middle pass of a product: <see cref="NttFusedMiddleSquareContext"/> and the transform
+    /// of the right factor, in the layout the pass finds its own rows in after the forward row pass.
+    /// </summary>
+    public struct NttFusedMiddleMultiplyContext
+    {
+        public uint[] InputBuffer;
+        public uint[] OutputBuffer;
+
+        [GpuReadOnly]
+        public uint[] RightTransformed;
+
         public uint RowForwardRoot;
         public uint InverseRootM;
         public uint P;
@@ -234,6 +256,35 @@ public static partial class Ntt35TablelessKernels
         }
     }
 
+    // Multiplies position k of the row by position k of the same row of the right factor's transform and stores the
+    // product at the bit-reversed position, where the inverse butterflies of the same pass expect it.
+    [GpuDeviceFunction]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static void MultiplyAndBitReverseInPlace(
+        SharedMemory<uint> sRow, [GpuReadOnly] uint[] rightTransformed, int rowIndex, int currentLength,
+        int maxLog2Length, NttPrimeModulus modulus)
+    {
+        int rowBase = rowIndex * currentLength;
+        for (int k = ThreadIndex.X; k < currentLength; k += BlockDimension.X)
+        {
+            int revK = (int)(Gpu.BitReverse((uint)k) >> (32 - maxLog2Length));
+            if (k == revK)
+            {
+                int padK = k + (k >> 5);
+                sRow[padK] = ModMul(sRow[padK], rightTransformed[rowBase + k], modulus);
+            }
+            else if (k < revK)
+            {
+                int padK = k + (k >> 5);
+                int padRev = revK + (revK >> 5);
+                uint valK = sRow[padK];
+                uint valRev = sRow[padRev];
+                sRow[padRev] = ModMul(valK, rightTransformed[rowBase + k], modulus);
+                sRow[padK] = ModMul(valRev, rightTransformed[rowBase + revK], modulus);
+            }
+        }
+    }
+
     [GpuDeviceFunction]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static uint RepeatedSquare(uint value, int count, NttPrimeModulus modulus)
@@ -393,16 +444,42 @@ public static partial class Ntt35TablelessKernels
         }
     }
 
-    [GpuKernel]
-    public static void MultiplyNttTablelessSharedRowKernel(NttTablelessRowContext args)
+    [GpuDeviceFunction]
+    public static void ExecuteNttFusedMiddleMultiplyRow(NttFusedMiddleMultiplyContext args)
     {
-        ExecuteNttTablelessSharedRow(args);
-    }
+        var modulus = new NttPrimeModulus { P = args.P, Pm = args.Pm };
+        int maxLog2Length = 31 - (int)Gpu.CountLeadingZeros((uint)args.CurrentL);
+        int twOffset = args.CurrentL + (args.CurrentL >> 5);
+        var sRow = new SharedMemory<uint>(twOffset + args.CurrentL);
 
-    [GpuKernel]
-    public static void MultiplyNttFusedMiddleSquareRowKernel(NttFusedMiddleSquareContext args)
-    {
-        ExecuteNttFusedMiddleSquareRow(args);
+        InitStagePackedTwiddles(sRow, twOffset, args.CurrentL, maxLog2Length, args.RowForwardRoot, modulus);
+        var twiddleAfter = InitTwiddleAfter(args.ApplyTwiddleAfter, args.InverseRootM, maxLog2Length, modulus);
+
+        for (int rowIndex = BlockIndex.X; rowIndex < args.MaxBlocks; rowIndex += GridDimension.X)
+        {
+            ExecuteNttTablelessLoad(sRow, rowIndex, args.CurrentL, maxLog2Length, args.InputBuffer);
+            Gpu.SyncThreads();
+
+            RunButterflyStages(sRow, args.CurrentL, maxLog2Length, twOffset, modulus);
+
+            MultiplyAndBitReverseInPlace(
+                sRow, args.RightTransformed, rowIndex, args.CurrentL, maxLog2Length, modulus);
+            FlipStagePackedTwiddlesInPlace(sRow, twOffset, args.CurrentL, modulus.P);
+            Gpu.SyncThreads();
+
+            RunButterflyStages(sRow, args.CurrentL, maxLog2Length, twOffset, modulus);
+
+            ExecuteNttTablelessTwiddleAfterAndStore(sRow, rowIndex, args.CurrentL, twiddleAfter, modulus,
+                args.OutputBuffer);
+            StepTwiddleAfter(ref twiddleAfter, modulus);
+
+            if (rowIndex + GridDimension.X < args.MaxBlocks)
+            {
+                FlipStagePackedTwiddlesInPlace(sRow, twOffset, args.CurrentL, modulus.P);
+            }
+
+            Gpu.SyncThreads();
+        }
     }
 }
 

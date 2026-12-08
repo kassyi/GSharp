@@ -138,7 +138,7 @@ private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__S
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Runtime__CSharpExecutionKernels__Exchange(int[] data, int t)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharpExecutionKernels.cs(100,9)");
 return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[(t + 1) % global::Kassyi.GSharp.Core.BlockDimension.X], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Runtime__CSharpExecutionKernels__Exchange);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Runtime__CSharpExecutionKernels__Exchange = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
