@@ -172,7 +172,7 @@ internal static class CppTypeWriter
             return true;
         }
 
-        if (TryAppendParameterlessAction(in context, typeSymbol) || TryAppendDelegateType(in context, typeSymbol))
+        if (TryAppendDelegateType(in context, typeSymbol))
         {
             return true;
         }
@@ -254,31 +254,10 @@ internal static class CppTypeWriter
         return true;
     }
 
-    // System_Action of the Prelude is a variadic alias template, which C++17 names only with its argument list: the
-    // Action of System without type arguments is System_Action<>, the alias with an empty argument list
-    private static bool TryAppendParameterlessAction<TServices>(
-        in CppTypeContext<TServices> context,
-        ITypeSymbol typeSymbol)
-        where TServices : struct, ICppTypeServices
-    {
-        if (typeSymbol is not INamedTypeSymbol
-            {
-                TypeKind: TypeKind.Delegate,
-                IsGenericType: false,
-                Name: "Action"
-            } action ||
-            !action.ContainingNamespace.IsSystemNamespace())
-        {
-            return false;
-        }
-
-        context.Writer.Append("System_Action<>");
-        return true;
-    }
-
-    // A delegate type that is not Func or Action of System (those are the Prelude aliases) is the std::function of its
-    // Invoke signature on the CPU: MyFn(int) returning int is std::function<int(int)>. A delegate with a ref, out or in
-    // parameter keeps its name.
+    // A delegate type is the std::function of its Invoke signature on the CPU: Func<int, long> is std::function<long(int)>,
+    // MyFn(int) returning int is std::function<int(int)>. The signature is read from Invoke, never from the order of the
+    // type arguments (the arguments of Func come first and its result last). A delegate with a ref, out or in parameter
+    // takes a pointer for it.
     private static bool TryAppendDelegateType<TServices>(in CppTypeContext<TServices> context, ITypeSymbol typeSymbol)
         where TServices : struct, ICppTypeServices
     {
@@ -286,8 +265,7 @@ internal static class CppTypeWriter
             {
                 TypeKind: TypeKind.Delegate,
                 DelegateInvokeMethod: { } invoke
-            } named ||
-            (named.ContainingNamespace.IsSystemNamespace() && named.Name is "Func" or "Action"))
+            })
         {
             return false;
         }
