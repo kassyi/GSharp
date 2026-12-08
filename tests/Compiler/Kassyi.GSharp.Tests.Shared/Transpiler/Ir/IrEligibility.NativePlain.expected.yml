@@ -10,8 +10,8 @@
 #   occurrences:  every node the C++ writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 5071
-  DeviceFunction: 1780
+  Kernel: 5078
+  DeviceFunction: 1785
   SuspendingDeviceFunction: 569
   Iterator: 126
 reasons:
@@ -19,11 +19,11 @@ reasons:
   IrNotBuilt: 0
   StrykerMutant: 1
   SplitCall: 11
-  OpaqueNode: 273
+  OpaqueNode: 277
   RemovedCall: 3
   Macro: 6
   SharedMemoryLocal: 27
-  UnsupportedForm: 1267
+  UnsupportedForm: 1268
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 35}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 24}
@@ -38,6 +38,7 @@ opaque:
   - {key: "UnsupportedOperation/PointerIndirectionExpression", count: 9}
   - {key: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 9}
   - {key: "UnsupportedOperation/ThrowStatement", count: 8}
+  - {key: "UnsupportedOperation/FixedStatement", count: 7}
   - {key: "UnsupportedOperation/YieldReturnStatement", count: 7}
   - {key: "UnsupportedOperation/ConditionalAccessExpression", count: 5}
   - {key: "UnsupportedOperation/WithExpression", count: 5}
@@ -49,7 +50,6 @@ opaque:
   - {key: "UnsupportedOperation/LocalFunctionStatement", count: 4}
   - {key: "UnsupportedShape/InvocationExpression", count: 4}
   - {key: "UnsupportedShape/ObjectCreationExpression", count: 4}
-  - {key: "UnsupportedOperation/FixedStatement", count: 3}
   - {key: "UnsupportedOperation/UsingStatement", count: 3}
   - {key: "Invalid/ObjectCreationExpression", count: 2}
   - {key: "UnsupportedOperation/AwaitExpression", count: 2}
@@ -78,7 +78,7 @@ split:
   - {key: "WarpShuffle", count: 1}
 firstHit:
   - {key: "NativePlain:IrBinary/-", count: 470}
-  - {key: "NativePlain:IrAssignment/-", count: 213}
+  - {key: "NativePlain:IrAssignment/-", count: 214}
   - {key: "NativePlain:IrCompoundAssignment/-", count: 115}
   - {key: "NativePlain:IrStructCreation/-", count: 73}
   - {key: "NativePlain:IrCall/DeviceFunction", count: 51}
@@ -111,11 +111,11 @@ firstHit:
   - {key: "NativePlain:IrLogical/-", count: 1}
   - {key: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
 occurrences:
-  - {key: "NativePlain:IrBinary/-", count: 2036}
+  - {key: "NativePlain:IrBinary/-", count: 2037}
   - {key: "NativePlain:IrFieldReference/-", count: 788}
-  - {key: "NativePlain:IrAssignment/-", count: 648}
+  - {key: "NativePlain:IrAssignment/-", count: 649}
   - {key: "NativePlain:IrConversion/Transparent", count: 522}
-  - {key: "NativePlain:IrVariableReference/Ref", count: 519}
+  - {key: "NativePlain:IrVariableReference/Ref", count: 520}
   - {key: "NativePlain:IrElementReference/NullChecked", count: 378}
   - {key: "NativePlain:IrCall/DeviceFunction", count: 271}
   - {key: "NativePlain:IrCompoundAssignment/-", count: 259}
