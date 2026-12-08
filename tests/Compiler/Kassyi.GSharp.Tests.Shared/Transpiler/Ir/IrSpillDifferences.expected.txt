@@ -135,6 +135,10 @@
     ir:     check(buffer[j]) split(ReadInAfterBarrier(buffer[j], result))
     syntax: split(ReadInAfterBarrier(buffer[j], result))
 #991 a location C# checks before the split
+  RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.AllowedTargetsKernel: holders[i].X = ReduceLog(log, i);
+    ir:     check(holders[i]) split(ReduceLog(log, i))
+    syntax: split(ReduceLog(log, i))
+#991 a location C# checks before the split
   SplitOperandOrderDifferentialKernels.cu.cs SplitOperandOrderDifferentialKernels.FieldOfElementBeforeDivisionKernel: cells[i].F = SyncThenDivide(counts, zero);
     ir:     check(cells[i]) split(SyncThenDivide(counts, zero))
     syntax: split(SyncThenDivide(counts, zero))
