@@ -94,7 +94,9 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax
 {
 public partial class RefReturningStructPropertyKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp_host
+{
+internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -109,6 +111,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(19471658u, "RefReturningSt
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1468796315u, "RefReturningStructPropertyKernels.cs", 65, 9, "RefFunctionSideEffectKernel", "G#: a null array is read"),
 };
 }
+}
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
@@ -120,7 +123,7 @@ struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__RefPropertyHolder
 {
 GSharpArray<int> __gsharp_mb_Data;
 int __gsharp_mb_Index;
-__device__ inline int& __gsharp_mb_Current() {
+__device__ inline int& __gsharp_mb_Current() const {
 return __gsharp_array_at(__gsharp_mb_Data, __gsharp_mb_Index, 663527361u);
 }
 __device__ inline const int& __gsharp_mb_CurrentReadOnly() const {
@@ -128,9 +131,9 @@ return __gsharp_array_at(__gsharp_mb_Data, __gsharp_mb_Index, 1113703885u);
 }
 __device__ inline int& __gsharp_mb_Next() {
 return ([&]() -> decltype(auto) {
-auto __gsharp_seq_0 = __gsharp_mb_Data;
-auto __gsharp_seq_1 = __gsharp_sub_i32((__gsharp_mb_Index=__gsharp_add_i32(__gsharp_mb_Index,1)),1);
-return __gsharp_array_at(__gsharp_seq_0, __gsharp_seq_1, 1869883801u);
+auto __gsharp_seq_3 = __gsharp_mb_Data;
+auto __gsharp_seq_4 = __gsharp_sub_i32((__gsharp_mb_Index=__gsharp_add_i32(__gsharp_mb_Index,1)),1);
+return __gsharp_array_at(__gsharp_seq_3, __gsharp_seq_4, 1869883801u);
 }());
 }
 }
@@ -160,9 +163,18 @@ int __gsharp_id_2_t = (int)threadIdx.x;
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__RefPropertyHolder __gsharp_id_3_holder;
 __gsharp_id_3_holder.__gsharp_mb_Data=__gsharp_id_0_data;
 __gsharp_id_3_holder.__gsharp_mb_Index=__gsharp_id_2_t;
-__gsharp_id_3_holder.__gsharp_mb_Current()=__gsharp_add_i32(__gsharp_id_3_holder.__gsharp_mb_Current(),1);
-__gsharp_id_3_holder.__gsharp_mb_Current()=__gsharp_mul_i32(__gsharp_id_3_holder.__gsharp_mb_Current(),3);
-__gsharp_id_3_holder.__gsharp_mb_Current()=__gsharp_add_i32(__gsharp_id_3_holder.__gsharp_mb_Current(),1);
+([&]() {
+auto&& __gsharp_seq_0 = __gsharp_id_3_holder.__gsharp_mb_Current();
+return __gsharp_seq_0=__gsharp_add_i32(__gsharp_seq_0,1);
+}());
+([&]() {
+auto&& __gsharp_seq_1 = __gsharp_id_3_holder.__gsharp_mb_Current();
+return __gsharp_seq_1=__gsharp_mul_i32(__gsharp_seq_1,3);
+}());
+([&]() {
+auto&& __gsharp_seq_2 = __gsharp_id_3_holder.__gsharp_mb_Current();
+return __gsharp_seq_2=__gsharp_add_i32(__gsharp_seq_2,1);
+}());
 int* __gsharp_id_4_local = &__gsharp_id_3_holder.__gsharp_mb_Current();
 (*__gsharp_id_4_local)=__gsharp_add_i32((*__gsharp_id_4_local),100);
 __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__RefReturningStructPropertyKernels__Bump(&__gsharp_id_3_holder.__gsharp_mb_Current());
@@ -423,7 +435,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
 __gsharp_first_failure?.Throw();
 return;
 }
-__gsharp_delegate_RefPropertyKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_RefPropertyKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__RefReturningStructPropertyKernels__RefPropertyKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+__gsharp_delegate_RefPropertyKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_RefPropertyKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__RefReturningStructPropertyKernels__RefPropertyKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Syntax.RefReturningStructPropertyKernels.__gsharp_host.__gsharp_sites.Table);
 fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
 fixed (global::System.Int32* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(o))
 {
@@ -442,7 +454,7 @@ global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(o, "o");
 long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "RefReturningStructPropertyKernels.RefPropertyKernel", 101376, "sm_86");
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("RefReturningStructPropertyKernels.RefPropertyKernel", "LaunchRefPropertyKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRefPropertyKernel");
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchRefPropertyKernelPtr", "LaunchRefPropertyKernel");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__RefReturningStructPropertyKernels__RefPropertyKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__RefReturningStructPropertyKernels__RefPropertyKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Syntax.RefReturningStructPropertyKernels.__gsharp_host.__gsharp_sites.Table);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = data.Data, Length = data.Length }, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = o.Data, Length = o.Length });
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
 }
@@ -453,7 +465,7 @@ struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__RefPropertyHolder
 {
 GSharpArray<int> __gsharp_mb_Data;
 int __gsharp_mb_Index;
-__device__ inline int& __gsharp_mb_Current() {
+__device__ inline int& __gsharp_mb_Current() const {
 return __gsharp_array_at(__gsharp_mb_Data, __gsharp_mb_Index, 663527361u);
 }
 __device__ inline const int& __gsharp_mb_CurrentReadOnly() const {
@@ -756,7 +768,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
 __gsharp_first_failure?.Throw();
 return;
 }
-__gsharp_delegate_RefPropertySideEffectKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_RefPropertySideEffectKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__RefReturningStructPropertyKernels__RefPropertySideEffectKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+__gsharp_delegate_RefPropertySideEffectKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_RefPropertySideEffectKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__RefReturningStructPropertyKernels__RefPropertySideEffectKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Syntax.RefReturningStructPropertyKernels.__gsharp_host.__gsharp_sites.Table);
 fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
 fixed (global::System.Int32* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(o))
 {
@@ -775,7 +787,7 @@ global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(o, "o");
 long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "RefReturningStructPropertyKernels.RefPropertySideEffectKernel", 101376, "sm_86");
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("RefReturningStructPropertyKernels.RefPropertySideEffectKernel", "LaunchRefPropertySideEffectKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRefPropertySideEffectKernel");
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchRefPropertySideEffectKernelPtr", "LaunchRefPropertySideEffectKernel");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__RefReturningStructPropertyKernels__RefPropertySideEffectKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__RefReturningStructPropertyKernels__RefPropertySideEffectKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Syntax.RefReturningStructPropertyKernels.__gsharp_host.__gsharp_sites.Table);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = data.Data, Length = data.Length }, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = o.Data, Length = o.Length });
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
 }
@@ -1059,7 +1071,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
 __gsharp_first_failure?.Throw();
 return;
 }
-__gsharp_delegate_RefFunctionSideEffectKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_RefFunctionSideEffectKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__RefReturningStructPropertyKernels__RefFunctionSideEffectKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+__gsharp_delegate_RefFunctionSideEffectKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_RefFunctionSideEffectKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__RefReturningStructPropertyKernels__RefFunctionSideEffectKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Syntax.RefReturningStructPropertyKernels.__gsharp_host.__gsharp_sites.Table);
 fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
 fixed (global::System.Int32* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(o))
 {
@@ -1078,7 +1090,7 @@ global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(o, "o");
 long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "RefReturningStructPropertyKernels.RefFunctionSideEffectKernel", 101376, "sm_86");
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("RefReturningStructPropertyKernels.RefFunctionSideEffectKernel", "LaunchRefFunctionSideEffectKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRefFunctionSideEffectKernel");
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchRefFunctionSideEffectKernelPtr", "LaunchRefFunctionSideEffectKernel");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__RefReturningStructPropertyKernels__RefFunctionSideEffectKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__RefReturningStructPropertyKernels__RefFunctionSideEffectKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Syntax.RefReturningStructPropertyKernels.__gsharp_host.__gsharp_sites.Table);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = data.Data, Length = data.Length }, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = o.Data, Length = o.Length });
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
 }

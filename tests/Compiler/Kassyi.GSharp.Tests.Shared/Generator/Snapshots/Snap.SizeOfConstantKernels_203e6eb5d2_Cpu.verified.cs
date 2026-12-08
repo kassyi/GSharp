@@ -56,20 +56,25 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax
 {
 public partial class SizeOfConstantKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp_host
+{
+internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1997576088u, "SizeOfConstantKernels.cs", 18, 9, "SizeOfKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1909774018u, "SizeOfConstantKernels.cs", 19, 9, "SizeOfKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1735203660u, "SizeOfConstantKernels.cs", 21, 9, "SizeOfKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(602260122u, "SizeOfConstantKernels.cs", 22, 9, "SizeOfKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2131999680u, "SizeOfConstantKernels.cs", 23, 9, "SizeOfKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(967545294u, "SizeOfConstantKernels.cs", 23, 16, "SizeOfKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(622006218u, "SizeOfConstantKernels.cs", 24, 9, "SizeOfKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2144702692u, "SizeOfConstantKernels.cs", 25, 9, "SizeOfKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1555932994u, "SizeOfConstantKernels.cs", 26, 9, "SizeOfKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(84768978u, "SizeOfConstantKernels.cs", 33, 9, "SizeOfKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(162939260u, "SizeOfConstantKernels.cs", 34, 9, "SizeOfKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(424885684u, "SizeOfConstantKernels.cs", 36, 9, "SizeOfKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1204501618u, "SizeOfConstantKernels.cs", 37, 9, "SizeOfKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1527221580u, "SizeOfConstantKernels.cs", 38, 9, "SizeOfKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(917399926u, "SizeOfConstantKernels.cs", 38, 16, "SizeOfKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1020962646u, "SizeOfConstantKernels.cs", 39, 9, "SizeOfKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1961541546u, "SizeOfConstantKernels.cs", 40, 9, "SizeOfKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1690671020u, "SizeOfConstantKernels.cs", 41, 9, "SizeOfKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1115852466u, "SizeOfConstantKernels.cs", 42, 9, "SizeOfKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2066374640u, "SizeOfConstantKernels.cs", 43, 9, "SizeOfKernel", "G#: a null array is read"),
 };
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -92,15 +97,17 @@ switch(__gsharp_state)
 case 0:
 __gsharp_switch_1_state_0:
 {
-__gsharp_array_at(__gsharp_id_0_o, 0, 1997576088u)=4;
-__gsharp_array_at(__gsharp_id_0_o, 1, 1909774018u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__SizeOfConstantKernels__SizeOfDouble();
+__gsharp_array_at(__gsharp_id_0_o, 0, 84768978u)=4;
+__gsharp_array_at(__gsharp_id_0_o, 1, 162939260u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__SizeOfConstantKernels__SizeOfDouble();
 long long __gsharp_id_2_wide = 8LL;
-__gsharp_array_at(__gsharp_id_0_o, 2, 1735203660u)=(int)__gsharp_id_2_wide;
-__gsharp_array_at(__gsharp_id_0_o, 3, 602260122u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__SizeOfConstantKernels__Twice(2);
-__gsharp_array_at(__gsharp_id_0_o, 4, 2131999680u)=__gsharp_array_at(__gsharp_id_1_table, 1, 967545294u);
-__gsharp_array_at(__gsharp_id_0_o, 5, 622006218u)=(-4);
-__gsharp_array_at(__gsharp_id_0_o, 6, 2144702692u)=2;
-__gsharp_array_at(__gsharp_id_0_o, 7, 1555932994u)=1;
+__gsharp_array_at(__gsharp_id_0_o, 2, 424885684u)=(int)__gsharp_id_2_wide;
+__gsharp_array_at(__gsharp_id_0_o, 3, 1204501618u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__SizeOfConstantKernels__Twice(2);
+__gsharp_array_at(__gsharp_id_0_o, 4, 1527221580u)=__gsharp_array_at(__gsharp_id_1_table, 1, 917399926u);
+__gsharp_array_at(__gsharp_id_0_o, 5, 1020962646u)=(-4);
+__gsharp_array_at(__gsharp_id_0_o, 6, 1961541546u)=2;
+__gsharp_array_at(__gsharp_id_0_o, 7, 1690671020u)=1;
+__gsharp_array_at(__gsharp_id_0_o, 8, 1115852466u)=1;
+__gsharp_array_at(__gsharp_id_0_o, 9, 2066374640u)=8;
 __gsharp_state=-1;
 return;
 }
@@ -211,6 +218,8 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 4, glob
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 5, -sizeof(int), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SizeOfConstantKernels__SizeOfKernel + 6);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 6, sizeof(char), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SizeOfConstantKernels__SizeOfKernel + 7);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 7, sizeof(bool), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SizeOfConstantKernels__SizeOfKernel + 8);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 8, sizeof(global::Kassyi.GSharp.Tests.Shared.Syntax.SizeOfSmallEnum), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SizeOfConstantKernels__SizeOfKernel + 9);
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(o, 9, sizeof(global::Kassyi.GSharp.Tests.Shared.Syntax.SizeOfWideEnum), __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SizeOfConstantKernels__SizeOfKernel + 10);
 __gsharp_ctx.__gsharp_state = -1;
 return;
 }
@@ -219,15 +228,17 @@ return;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__SizeOfConstantKernels__SizeOfKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("SizeOfConstantKernels.cs", 18, 9, "SizeOfKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("SizeOfConstantKernels.cs", 19, 9, "SizeOfKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("SizeOfConstantKernels.cs", 21, 9, "SizeOfKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("SizeOfConstantKernels.cs", 22, 9, "SizeOfKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("SizeOfConstantKernels.cs", 23, 9, "SizeOfKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("SizeOfConstantKernels.cs", 23, 16, "SizeOfKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("SizeOfConstantKernels.cs", 24, 9, "SizeOfKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("SizeOfConstantKernels.cs", 25, 9, "SizeOfKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("SizeOfConstantKernels.cs", 26, 9, "SizeOfKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SizeOfConstantKernels.cs", 33, 9, "SizeOfKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SizeOfConstantKernels.cs", 34, 9, "SizeOfKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SizeOfConstantKernels.cs", 36, 9, "SizeOfKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SizeOfConstantKernels.cs", 37, 9, "SizeOfKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SizeOfConstantKernels.cs", 38, 9, "SizeOfKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SizeOfConstantKernels.cs", 38, 16, "SizeOfKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SizeOfConstantKernels.cs", 39, 9, "SizeOfKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SizeOfConstantKernels.cs", 40, 9, "SizeOfKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SizeOfConstantKernels.cs", 41, 9, "SizeOfKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SizeOfConstantKernels.cs", 42, 9, "SizeOfKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("SizeOfConstantKernels.cs", 43, 9, "SizeOfKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__Syntax__SizeOfConstantKernels__SizeOfKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__Syntax__SizeOfConstantKernels__SizeOfKernel);
 
@@ -357,7 +368,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
 __gsharp_first_failure?.Throw();
 return;
 }
-__gsharp_delegate_SizeOfKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_SizeOfKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__SizeOfConstantKernels__SizeOfKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+__gsharp_delegate_SizeOfKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_SizeOfKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__SizeOfConstantKernels__SizeOfKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Syntax.SizeOfConstantKernels.__gsharp_host.__gsharp_sites.Table);
 fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(o))
 fixed (global::System.Int32* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(table))
 {
@@ -376,7 +387,7 @@ global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(table, "ta
 long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "SizeOfConstantKernels.SizeOfKernel", 101376, "sm_86");
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SizeOfConstantKernels.SizeOfKernel", "LaunchSizeOfKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSizeOfKernel");
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchSizeOfKernelPtr", "LaunchSizeOfKernel");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__SizeOfConstantKernels__SizeOfKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__SizeOfConstantKernels__SizeOfKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Syntax.SizeOfConstantKernels.__gsharp_host.__gsharp_sites.Table);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = o.Data, Length = o.Length }, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = table.Data, Length = table.Length });
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
 }
