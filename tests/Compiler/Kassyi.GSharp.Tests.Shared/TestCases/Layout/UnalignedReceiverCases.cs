@@ -87,6 +87,13 @@ public struct UnalignedCaseInner
     // An atomic whose name has no Atomic prefix
     public void GpuReductionBump() => Gpu.ReductionAdd(ref X, 1);
 
+    // A readonly member whose only exchange with other threads is a reduction through an array
+    public readonly int ReductionRead(int[] flags)
+    {
+        Gpu.ReductionAdd(ref flags[0], 1);
+        return X;
+    }
+
     public int AtomicCount => Interlocked.Increment(ref X);
 
     // A device function of another assembly, whose body is not seen here
@@ -380,6 +387,8 @@ public static class UnalignedReceiverCalls
         d[0].Inner.GpuAtomicBump();
         // ElementGpuReduction
         d[0].Inner.GpuReductionBump();
+        // ElementReadOnlyReduction
+        d[0].Inner.ReductionRead(values);
         // ElementAtomicGetter
         _ = d[0].Inner.AtomicCount;
         // LocalAtomicGetter

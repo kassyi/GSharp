@@ -273,12 +273,49 @@ public class UnalignedReceiverPlanTests
         // ElementBarrierRead is also matched by the Sync prefix of IsMemoryIntrinsic)
         // mutant: IsThreadingMember matches Interlocked only (ElementVolatileReadCall, ElementFencedRead)
         // mutant: s_communicating ignores IsMemoryIntrinsic (ElementGpuAtomic)
-        // mutant: IsMemoryIntrinsic does not match ReductionAdd (ElementGpuReduction)
+        // mutant: s_communicating ignores IsReductionIntrinsic (ElementGpuReduction)
         // mutant: HasVolatileField does not look into struct fields (ElementNestedVolatileRead)
         AssertUnaligned(name);
         var (planned, _) = PlanCall(name);
 
         Assert.False(planned);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void TryPlanCall_ReadOnlyMemberWithAReduction_IsNotCopied()
+    {
+        // A readonly member writes no field of this, but the effect analysis must still report the reduction through its
+        // ref argument as a write, so that the isolation and the communication checks run
+        // mutant: DeviceFunctionEffects counts no write through a ref argument of an unclassified Gpu intrinsic
+        // mutant: s_communicating ignores IsReductionIntrinsic
+        AssertUnaligned("ElementReadOnlyReduction");
+        var (model, _) = Find("ElementReadOnlyReduction");
+        var type = model.Compilation.GetTypeByMetadataName(
+            "Kassyi.GSharp.Tests.Shared.TestCases.Layout.UnalignedCaseInner") ?? throw new System.InvalidOperationException();
+        var member = type.GetMembers("ReductionRead").OfType<IMethodSymbol>().Single();
+
+        Assert.NotEqual(DeviceFunctionEffect.None, DeviceFunctionEffects.Classify(member, model.Compilation));
+        Assert.True(SuspensionAnalysis.ReachesCommunication(member, model.Compilation));
+        Assert.False(PlanCall("ElementReadOnlyReduction").Planned);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("MBarrierArriveExpectTx", true)] // not in the real Gpu type: matched by the MBarrier prefix
+    [InlineData("MBarrierTryWait", true)]
+    [InlineData("CopyAsyncCommitGroup", false)] // takes no address: CopyAsync is matched by its whole name
+    public void IsAddressIntrinsic_MemberOfAStandInGpuType_MatchesTheMBarrierPrefix(string member, bool expected)
+    {
+        // mutant: the MBarrier prefix is replaced by the names MBarrierInit, MBarrierArrive and MBarrierWait
+        // mutant: CopyAsync is matched as a prefix
+        var (_, tree, model) = RoslynTestUtility.GetTestCaseContext("Layout/UnalignedReceiverGpuStandIn.cs");
+        var declaration = tree.GetRoot().DescendantNodes()
+            .OfType<MethodDeclarationSyntax>()
+            .Single(method => method.Identifier.ValueText == member);
+        var method = model.GetDeclaredSymbol(declaration) ?? throw new System.InvalidOperationException(member);
+
+        Assert.Equal(expected, DeviceIntrinsicEffects.IsAddressIntrinsic(method));
     }
 
     [Theory]
