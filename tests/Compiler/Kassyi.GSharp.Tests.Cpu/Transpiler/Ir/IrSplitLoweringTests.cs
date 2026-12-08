@@ -21,43 +21,20 @@ public class IrSplitLoweringTests
 {
     private const string Cases = "Ir/IrSplitLoweringCases.cs";
     private const string PlannerCases = "Ir/IrSpillPlannerCases.cs";
+    private const string ReceiverOrderCases = "Ir/IrReceiverOrderCases.cs";
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
-    public Task HoistSplitPointsWithIr_EveryCase_WritesTheStatementsOfTheSnapshot()
-    {
-        var sections = new List<string>();
-        foreach (var (declaration, model) in Declarations(Cases).Concat(Declarations(PlannerCases)))
-        {
-            var tree = declaration.SyntaxTree;
-            var symbol = model.GetDeclaredSymbol(declaration) ??
-                         throw new InvalidOperationException("A method of the cases has no symbol.");
-            var body = (CSharpSyntaxNode?)declaration.Body ?? declaration.ExpressionBody;
-            if (body is null)
-            {
-                continue;
-            }
-
-            var hoisted = AstLoweringPipeline.HoistSplitPointsWithIr(body, !symbol.ReturnsVoid, model, symbol,
-                out var outcomes);
-            if (outcomes.Count == 0)
-            {
-                continue;
-            }
-
-            var text = tree.GetText();
-            var header = string.Join("\n", outcomes.Select(outcome =>
-                $"    // {IrSpillTrace.Squeeze(text.ToString(outcome.Source))} -> {Describe(outcome)}"));
-#pragma warning disable RS0030 // The .verified.cs snapshot is the text of the lowered tree
-            var formatted = hoisted.NormalizeWhitespace().ToFullString();
-#pragma warning restore RS0030
-            sections.Add($"{header}\n    public void {symbol.Name}()\n{formatted}");
-        }
-
-        var snapshot = "public class IrSplitLowering_Snapshot\n{\n" + string.Join("\n\n", sections) + "\n}\n";
-        return Verifier.Verify(snapshot, "cs")
+    public Task HoistSplitPointsWithIr_EveryCase_WritesTheStatementsOfTheSnapshot() =>
+        Verifier.Verify(Snapshot(Cases, PlannerCases), "cs")
             .UseFastHashSnapshotName(nameof(HoistSplitPointsWithIr_EveryCase_WritesTheStatementsOfTheSnapshot));
-    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public Task HoistSplitPointsWithIr_ReceiverBeforeASplit_WritesTheReceiverBeforeTheOperandsAfterIt() =>
+        Verifier.Verify(Snapshot(ReceiverOrderCases), "cs")
+            .UseFastHashSnapshotName(
+                nameof(HoistSplitPointsWithIr_ReceiverBeforeASplit_WritesTheReceiverBeforeTheOperandsAfterIt));
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
@@ -113,6 +90,87 @@ public class IrSplitLoweringTests
         Assert.Collection(outcomes,
             static outcome => Assert.Equal(IrSpillApplySkip.PreparedSyntaxDiffers, outcome.Skip),
             static outcome => Assert.True(outcome.IsLowered));
+    }
+
+    // A lambda of the list declares a local of the name of the out variable, which C# lets shadow it
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void HoistSplitPointsWithIr_OutVariableNameDeclaredAgainByALambda_DeclaresItAtTheHeadOfTheStatement()
+    {
+        var (body, symbol, model) = Method("OutDeclarationNameShadowedByALambdaLocal", ReceiverOrderCases);
+
+        var hoisted = AstLoweringPipeline.HoistSplitPointsWithIr(body, false, model, symbol, out var outcomes);
+
+        Assert.True(Assert.Single(outcomes).IsLowered);
+        var declaration = Assert.IsType<LocalDeclarationStatementSyntax>(hoisted.Statements[2]);
+        Assert.Equal("y", Assert.Single(declaration.Declaration.Variables).Identifier.ValueText);
+    }
+
+    // The pass never hands the printer a statement under a label (it descends into blocks and ifs only), so the printer
+    // is driven directly: the same statement prints in a block and is declined under a label, where the block it would
+    // write for the out variable changes the scope of the statements after the label
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void TryPrint_OutVariableOfAStatementUnderALabel_LeavesItToTheSyntaxPasses(bool underALabel, bool printed)
+    {
+        var (body, symbol, model) = Method("OutDeclarationReadByLaterArguments", ReceiverOrderCases);
+        var prepared = AstLoweringPipeline.Prepare(body, false, model);
+        var statements = IrSplitStatements.TryCreate(model, symbol, body, prepared) ??
+                         throw new InvalidOperationException("No plan for the case.");
+        var statement = prepared.Statements.Single();
+        var source = IrSyntaxIndex.OriginalSpanOf(statement, statements.TreeOrdinal) ??
+                     throw new InvalidOperationException("No source span for the statement.");
+        Assert.True(statements.TryGetPlanned(source, out var irStatements));
+        var plan = Assert.Single(irStatements.Select(irStatement =>
+            statements.TryGetPlan(irStatement, out var found) ? found : null).OfType<IrStatementSpillPlan>());
+        Assert.True(IrSpillRewriter.Apply(plan).TryGetLowered(out var lowered));
+        var target = underALabel
+            ? prepared.ReplaceNode(statement, SyntaxFactory.LabeledStatement("L", statement))
+                .DescendantNodes()
+                .OfType<LabeledStatementSyntax>()
+                .Single()
+                .Statement
+            : prepared.Statements.Single();
+        var printer = new IrLoweredSyntaxPrinter(IrSyntaxIndex.Build(target, statements.TreeOrdinal),
+            new LoweringTempNames(), model.Compilation);
+        var output = ImmutableArray.CreateBuilder<StatementSyntax>();
+
+        var result = printer.TryPrint(lowered, target, output, out _);
+
+        Assert.Equal(printed, result);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void HoistSplitPointsWithIr_OutVariableNameDeclaredOnce_DeclaresItAtTheHeadOfTheStatement()
+    {
+        var (body, symbol, model) = Method("OutDeclarationReadByLaterArguments", ReceiverOrderCases);
+
+        var hoisted = AstLoweringPipeline.HoistSplitPointsWithIr(body, false, model, symbol, out var outcomes);
+
+        Assert.True(Assert.Single(outcomes).IsLowered);
+        var first = Assert.IsType<LocalDeclarationStatementSyntax>(hoisted.Statements[0]);
+        Assert.Equal("x", Assert.Single(first.Declaration.Variables).Identifier.ValueText);
+    }
+
+    // The statement the printer declares the out variable before is attached to the prepared body in every position
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("OutDeclarationInAnExpressionBody")]
+    [InlineData("OutDeclarationInABranchWithoutBraces")]
+    [InlineData("OutDeclarationInABranchBesideALocalOfTheName")]
+    [InlineData("OutDeclarationInAConditionalArgument")]
+    public void HoistSplitPointsWithIr_OutVariableInAnyStatementPosition_IsWrittenByTheIr(string name)
+    {
+        var (body, symbol, model) = Method(name, ReceiverOrderCases);
+
+        AstLoweringPipeline.HoistSplitPointsWithIr(body, name == "OutDeclarationInAnExpressionBody", model, symbol,
+            out var outcomes);
+
+        Assert.NotEmpty(outcomes);
+        Assert.All(outcomes, static outcome => Assert.True(outcome.IsLowered));
     }
 
     [Fact]
@@ -214,6 +272,41 @@ public class IrSplitLoweringTests
             plan.Steps.SetItem(0, spilled with { Node = conversion })));
 
         Assert.Equal(IrSpillApplySkip.None, application.Skip);
+    }
+
+    // The statements the split pass writes for every method of the cases files, one section each
+    private static string Snapshot(params string[] files)
+    {
+        var sections = new List<string>();
+        foreach (var (declaration, model) in files.SelectMany(static file => Declarations(file)))
+        {
+            var tree = declaration.SyntaxTree;
+            var symbol = model.GetDeclaredSymbol(declaration) ??
+                         throw new InvalidOperationException("A method of the cases has no symbol.");
+            var body = (CSharpSyntaxNode?)declaration.Body ?? declaration.ExpressionBody;
+            if (body is null)
+            {
+                continue;
+            }
+
+            var hoisted = AstLoweringPipeline.HoistSplitPointsWithIr(body, !symbol.ReturnsVoid, model, symbol,
+                out var outcomes);
+            if (outcomes.Count == 0)
+            {
+                continue;
+            }
+
+            var text = tree.GetText();
+            var header = string.Join("\n", outcomes.Select(outcome =>
+                $"    // {IrSpillTrace.Squeeze(text.ToString(outcome.Source))} -> {Describe(outcome)}"));
+#pragma warning disable RS0030 // The .verified.cs snapshot is the text of the lowered tree
+            var formatted = hoisted.NormalizeWhitespace().ToFullString();
+#pragma warning restore RS0030
+            sections.Add($"{header}\n    public void {symbol.Name}()\n{formatted}");
+        }
+
+        var snapshot = "public class IrSplitLowering_Snapshot\n{\n" + string.Join("\n\n", sections) + "\n}\n";
+        return snapshot;
     }
 
     private static string Describe(IrSplitLoweringOutcome outcome) =>

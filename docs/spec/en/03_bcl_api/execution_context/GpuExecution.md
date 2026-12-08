@@ -56,6 +56,9 @@ public readonly struct GpuExecutionScope : IDisposable
 
 ### Running a Kernel's C# Body as the Reference Result
 
+> [!NOTE]
+> Requires assemblies: Kassyi.GSharp.Core, Kassyi.GSharp.Runtime
+
 ```csharp
 using Kassyi.GSharp.Core;
 using Kassyi.GSharp.Runtime;
