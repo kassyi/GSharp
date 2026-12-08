@@ -124,14 +124,15 @@ template <class T> __device__ __host__ inline const T* __gsharp_temp_address(con
 template <class T> __device__ __host__ inline T* __gsharp_temp_mutable_address(T&& v) { return &v; }
 // A copy of a struct that may lie at an address its alignment does not divide (a struct member of a packed struct).
 // nvcc reads a copy-constructed one with the struct's alignment when the source is const (CUDA error 716); memcpy reads
-// it with the alignment the source really has, which a struct member of a packed struct passes on to the reference.
+// it byte by byte. T is given explicitly and the source arrives as a void*: a T* or T& to an address T's alignment does
+// not divide is undefined behavior, and would let the compiler assume that alignment for the memcpy.
 // The bytes go to an aligned buffer first: a struct with a const member ([GpuReadOnly]) has no default constructor, so
 // the T is copy-constructed from the buffer (aligned reads). Its padding bytes are not determined; a copy that is stored
 // back is __gsharp_unaligned_store_guard instead.
-template <class T> __device__ __host__ inline T __gsharp_unaligned_copy(const T& source) {
+template <class T> __device__ __host__ inline T __gsharp_unaligned_copy(const void* source) {
 static_assert(std::is_trivially_copyable<T>::value, ""G#: an unaligned receiver is copied by its bytes"");
 alignas(T) unsigned char bytes[sizeof(T)];
-memcpy(bytes, &source, sizeof(T));
+memcpy(bytes, source, sizeof(T));
 return T(*reinterpret_cast<const T*>(bytes));
 }
 // A copy of such a struct that is stored back: the bytes of target as they were (before) and the copy the call writes
@@ -165,10 +166,10 @@ target = nullptr;
 __device__ __host__ inline ~__gsharp_unaligned_store_guard() { __gsharp_store(); }
 };
 
-// T is taken from the type of the address, which is only passed on as a void*: nothing is read through it as a T
+// T is given explicitly and the location arrives as a void*, as for __gsharp_unaligned_copy
 template <class T>
-__device__ __host__ inline __gsharp_unaligned_store_guard<T> __gsharp_unaligned_store_back(T* target) {
-return __gsharp_unaligned_store_guard<T>(static_cast<void*>(target));
+__device__ __host__ inline __gsharp_unaligned_store_guard<T> __gsharp_unaligned_store_back(void* target) {
+return __gsharp_unaligned_store_guard<T>(target);
 }
 
 // T as a single name, so that __gsharp_type<unsigned char>() and __gsharp_type<int*>() are valid functional casts
