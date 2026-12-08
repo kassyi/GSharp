@@ -152,6 +152,18 @@ public class Ntt35FusedConvolutionPropertyTests
             // mutant: NttPrimeArithmetic.cu.cs:ReconstructCrt3 `uint v1Mod3 = v1 >= Prime3 ? v1 - Prime3 : v1;` -> `uint v1Mod3 = v1;`
             // mutant: Ntt35TablelessKernels.cu.cs ExecuteNttFusedMiddleSquareRow in-shared bit-reversal or ApplyTwiddleAfter skipped
             // mutant: Ntt35CarryKernels.cu.cs SumCoefficientSlices `| ((ulong)cHi << (64 - rightShift))` removed
+            // P-three-primes-one-launch: the three primes of a transform share each launch (a grid of three rows). Each
+            // mutant below turns one prime's blocks, buffer or modulus wrong; the tests that went red are in brackets
+            // (words = operand words of FusedSquareAndMultiply_AcrossThresholdsAnd96BitSlices; Carry35, Unpack35 and
+            // MillionPoint are the other tests of this class).
+            // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchTablelessSharedRow `gridDimY: PrimeRows` -> `gridDimY: 1` [words 281, 561, 1121, 16384; Carry35, Unpack35, MillionPoint]
+            // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchTablelessNttHost `gridDimY: PrimeRows` -> `gridDimY: 1` [words 1, 26, 64, 280]
+            // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchFusedSquareNttHost `gridDimX: 1, gridDimY: PrimeRows` -> `gridDimX: 1, gridDimY: 1` [words 1, 26, 64, 280; Unpack35]
+            // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchTransposeResidues `output[i].ToProxy()` -> `output[0].ToProxy()` (the primes share a transpose target) [words 281, 561, 1121, 16384; Carry35, Unpack35, MillionPoint]
+            // mutant: Ntt35ConvolutionLauncher.Transform.cs:BuildRowResidues `RowRoot3 = primes[2]` -> `RowRoot3 = primes[1]` (prime 3 uses prime 2's root) [words 26 to 16384; Carry35, Unpack35, MillionPoint]
+            // mutant: Ntt35ConvolutionLauncher.Transform.cs:BuildFusedMiddleSquareResidues `RowForwardRoot3 = primes[2]` -> `RowForwardRoot3 = primes[1]` [words 26 to 16384; Unpack35, MillionPoint]
+            // mutant: Ntt35TablelessKernels.Residues.cu.cs:MultiplyNttTablelessSharedRowResiduesKernel `BlockIndex.Y == 2` -> `BlockIndex.Y == 3` [words 1 to 16384; Carry35, Unpack35, MillionPoint]
+            // mutant: Ntt35TablelessKernels.Residues.cu.cs:MultiplyNttFusedMiddleSquareRowResiduesKernel `BlockIndex.Y == 2` -> `BlockIndex.Y == 3` [words 1 to 16384; Unpack35, MillionPoint]
             Assert.True(expectedSquare == actualSquare, $"Square mismatch: words={words} case={idx}");
             Assert.True(expectedSquare == actualMultiply, $"Multiply(x,x) mismatch: words={words} case={idx}");
         }

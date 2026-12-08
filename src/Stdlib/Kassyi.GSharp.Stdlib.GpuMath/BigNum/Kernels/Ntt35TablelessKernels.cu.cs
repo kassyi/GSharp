@@ -392,17 +392,5 @@ public static partial class Ntt35TablelessKernels
             Gpu.SyncThreads();
         }
     }
-
-    [GpuKernel]
-    public static void MultiplyNttTablelessSharedRowKernel(NttTablelessRowContext args)
-    {
-        ExecuteNttTablelessSharedRow(args);
-    }
-
-    [GpuKernel]
-    public static void MultiplyNttFusedMiddleSquareRowKernel(NttFusedMiddleSquareContext args)
-    {
-        ExecuteNttFusedMiddleSquareRow(args);
-    }
 }
 
