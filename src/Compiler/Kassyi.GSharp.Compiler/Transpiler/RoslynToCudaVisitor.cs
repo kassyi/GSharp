@@ -441,6 +441,24 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
     public override void VisitIdentifierName(IdentifierNameSyntax node)
         => IdentifierNameTranspiler.Transpile(node, ref Context);
 
+    /// <summary>
+    /// A generic name is written only where it names a method without calling it (<c>Sort(F&lt;int&gt;)</c>), as the
+    /// type-qualified form is. A call with type arguments and a type name are not.
+    /// </summary>
+    public override void VisitGenericName(GenericNameSyntax node)
+    {
+        var symbol = Context.Query.SemanticModel.GetSymbol(node);
+        if (symbol is IMethodSymbol &&
+            MethodGroupReference.Is(node, Context.Query.SemanticModel) &&
+            (CallTargetEmitter.TryFailMethodGroup(node, symbol, ref Context) ||
+             CallTargetEmitter.TryAppendDeviceFunctionGroup(node, symbol, ref Context)))
+        {
+            return;
+        }
+
+        DefaultVisit(node);
+    }
+
     public override void VisitLiteralExpression(LiteralExpressionSyntax node)
     {
         if (node.IsKind(SyntaxKind.DefaultLiteralExpression))

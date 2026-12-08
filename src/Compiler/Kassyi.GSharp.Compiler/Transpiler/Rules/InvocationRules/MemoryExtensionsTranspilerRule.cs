@@ -295,7 +295,7 @@ public sealed class MemoryExtensionsTranspilerRule : IInvocationTranspilerRule
     // A lambda, an anonymous method or a method group of a [GpuDeviceFunction]
     private static bool IsDeviceFunction(ExpressionSyntax expression, SemanticModel model, ITranspilerDialect dialect) =>
         expression is AnonymousFunctionExpressionSyntax ||
-        (expression is IdentifierNameSyntax or MemberAccessExpressionSyntax &&
+        (expression is SimpleNameSyntax or MemberAccessExpressionSyntax &&
          model.GetSymbol(expression) is IMethodSymbol target &&
          target.IsStatic &&
          CppNameResolver.IsEmittedDeviceFunction(target, dialect));

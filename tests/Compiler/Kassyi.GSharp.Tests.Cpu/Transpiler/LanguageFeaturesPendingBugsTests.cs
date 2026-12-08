@@ -121,7 +121,7 @@ public class LanguageFeaturesPendingBugsTests
         Assert.DoesNotContain("unsubstituted type parameter", code, StringComparison.Ordinal);
     }
 
-    [Fact(Skip = "Pending #1075: MemoryExtensions.Sort with generic method group reports GSH0003")]
+    [Fact]
     public void SpanSort_GenericMethodGroupComparison_CompilesWithoutGSH0003()
     {
         string source = RoslynTestUtility.ReadTestCase("Transpiler/LanguageFeaturesPending/GenericSortMethodGroupCase.cs");

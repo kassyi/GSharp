@@ -100,6 +100,26 @@ internal static class CallTargetEmitter
     }
 
     /// <summary>
+    /// Writes the C++ name of <paramref name="symbol"/>, a device function that <paramref name="node"/> names without
+    /// calling it (<c>Type.F</c>, <c>F&lt;int&gt;</c> for a function that does not use its type parameter), after the
+    /// checks of a function that is named instead of called.
+    /// </summary>
+    /// <returns>Whether it wrote the name.</returns>
+    public static bool TryAppendDeviceFunctionGroup(ExpressionSyntax node, ISymbol? symbol, ref TranspileContext context)
+    {
+        if (symbol is not IMethodSymbol method || !CppNameResolver.IsEmittedDeviceFunction(method, context.Emitter.Dialect))
+        {
+            return false;
+        }
+
+        DynamicSharedMemoryEmitter.FailIfReferencedWithoutCall(node, method, ref context);
+        NonNullProofEmitter.FailIfReferencedWithoutCall(node, method, ref context);
+        SuspendingCallReference.FailIfReferencedWithoutCall(node, method, ref context);
+        context.Emitter.Writer.AppendCppName(CppNameResolver.Resolve(method, method.Name, context.Emitter.Dialect));
+        return true;
+    }
+
+    /// <summary>
     /// Reports GSH0060 at the operator and writes the placeholder when <paramref name="node"/>, a binary, unary,
     /// increment or decrement expression or a compound assignment, calls a user-defined operator that device code has
     /// no definition of.
