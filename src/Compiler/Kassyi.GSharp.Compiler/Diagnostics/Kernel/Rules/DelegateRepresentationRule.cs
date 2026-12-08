@@ -22,7 +22,16 @@ internal sealed class DelegateRepresentationRule :
     ISyntaxValidationRule<AssignmentExpressionSyntax>,
     ISyntaxValidationRule<ConditionalExpressionSyntax>,
     ISyntaxValidationRule<BinaryExpressionSyntax>,
-    ISyntaxValidationRule<ParameterSyntax>
+    ISyntaxValidationRule<ParameterSyntax>,
+    ISyntaxValidationRule<MemberAccessExpressionSyntax>,
+    ISyntaxValidationRule<ArrayTypeSyntax>,
+    ISyntaxValidationRule<ImplicitArrayCreationExpressionSyntax>,
+    ISyntaxValidationRule<CollectionExpressionSyntax>,
+    ISyntaxValidationRule<SwitchExpressionSyntax>,
+    ISyntaxValidationRule<LiteralExpressionSyntax>,
+    ISyntaxValidationRule<SimpleLambdaExpressionSyntax>,
+    ISyntaxValidationRule<ParenthesizedLambdaExpressionSyntax>,
+    ISyntaxValidationRule<AnonymousMethodExpressionSyntax>
 {
     public static readonly DelegateRepresentationRule Instance = new();
 
@@ -70,6 +79,8 @@ internal sealed class DelegateRepresentationRule :
             return;
         }
 
+        ReportClassInSignature(type, node.Type, ref context);
+
         foreach (var variable in node.Variables)
         {
             if (variable.Initializer is null)
@@ -99,7 +110,9 @@ internal sealed class DelegateRepresentationRule :
             return;
         }
 
-        if (HoldsOnlyStaticMethods(node.Left, model) && IsStaticMethodGroup(node.Right, model))
+        // p ??= g tests p for null as a Nullable<T>, which a closure and a function pointer are not: reported like ??
+        if (!node.IsKind(SyntaxKind.CoalesceAssignmentExpression) &&
+            HoldsOnlyStaticMethods(node.Left, model) && IsStaticMethodGroup(node.Right, model))
         {
             return;
         }
@@ -139,6 +152,12 @@ internal sealed class DelegateRepresentationRule :
     // ref Func<int, int> p and out Func<int, int> p: the callee would assign to a closure type it cannot name
     public void Analyze(ParameterSyntax node, ref ValidationContext context)
     {
+        if (node.Type is { } signatureType &&
+            context.SemanticModel.GetTypeSymbol(signatureType) is { TypeKind: TypeKind.Delegate } parameterType)
+        {
+            ReportClassInSignature(parameterType, signatureType, ref context);
+        }
+
         if (node.Type is { } type &&
             node.Modifiers.AsStackEnumerable().Any(static m => m.IsKind(SyntaxKind.RefKeyword) || m.IsKind(SyntaxKind.OutKeyword)) &&
             context.SemanticModel.GetTypeSymbol(type) is { TypeKind: TypeKind.Delegate })
@@ -147,9 +166,179 @@ internal sealed class DelegateRepresentationRule :
         }
     }
 
-    // A class other than string and object (which have rules of their own); an array of a value type is a device type
+    // Func<int, int> g = f.Invoke: C# creates a delegate from f, which throws where f is null (ArgumentNullException); the
+    // device copies the delegate, so a delegate that may be null is not accepted
+    public void Analyze(MemberAccessExpressionSyntax node, ref ValidationContext context)
+    {
+        if (DelegateInvocation.IsInvokeMethodGroup(node, context.SemanticModel.GetSymbol(node)) &&
+            !DelegateNullCheck.IsProvenNonNull(node.Expression, context.SemanticModel))
+        {
+            context.ReportDiagnostic(
+                GSharpDiagnostics.UnsupportedSyntax,
+                node,
+                GpuCodeConstraints.InvokeGroupOfNullableDelegate);
+        }
+    }
+
+    // Func<int, int>[] anywhere (a parameter, a cast, new Func<int, int>[2]): the closures of the elements have different
+    // types. A declaration is reported at its own type; the array that initializes it is not reported again
+    public void Analyze(ArrayTypeSyntax node, ref ValidationContext context)
+    {
+        if (context.SemanticModel.GetTypeSymbol(node) is IArrayTypeSymbol { ElementType.TypeKind: TypeKind.Delegate } &&
+            node.Parent is not VariableDeclarationSyntax &&
+            !IsInitializerOfDeclaration(node.Parent))
+        {
+            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ArrayOfDelegates);
+        }
+    }
+
+    // new[] { Square, Negate }
+    public void Analyze(ImplicitArrayCreationExpressionSyntax node, ref ValidationContext context)
+    {
+        if (context.SemanticModel.GetTypeSymbol(node) is IArrayTypeSymbol { ElementType.TypeKind: TypeKind.Delegate } &&
+            !IsInitializerOfDeclaration(node))
+        {
+            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ArrayOfDelegates);
+        }
+    }
+
+    // [Square, Negate] converted to an array or a span of delegates
+    public void Analyze(CollectionExpressionSyntax node, ref ValidationContext context)
+    {
+        var converted = context.SemanticModel.GetConvertedTypeSymbol(node);
+        var element = converted switch
+        {
+            IArrayTypeSymbol array => array.ElementType,
+            INamedTypeSymbol { TypeArguments: [var single] } => single,
+            _ => null
+        };
+        if (element is { TypeKind: TypeKind.Delegate } && !IsInitializerOfDeclaration(node))
+        {
+            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ArrayOfDelegates);
+        }
+    }
+
+    // k switch { 0 => Square, _ => x => x }: the arms merge into one delegate, as ?: does
+    public void Analyze(SwitchExpressionSyntax node, ref ValidationContext context)
+    {
+        var model = context.SemanticModel;
+        if (model.GetConvertedTypeSymbol(node) is not { TypeKind: TypeKind.Delegate })
+        {
+            return;
+        }
+
+        foreach (var arm in node.Arms)
+        {
+            if (!IsStaticMethodGroup(arm.Expression, model))
+            {
+                context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ReassignedDelegate);
+                return;
+            }
+        }
+    }
+
+    // null where a delegate whose result is a delegate is expected: the null delegate is typed by its result
+    public void Analyze(LiteralExpressionSyntax node, ref ValidationContext context)
+    {
+        // f == null and f is null test the delegate: the literal is not written
+        if (node.IsKind(SyntaxKind.NullLiteralExpression) &&
+            node.Parent is not (BinaryExpressionSyntax or ConstantPatternSyntax) &&
+            context.SemanticModel.GetConvertedTypeSymbol(node) is INamedTypeSymbol
+            {
+                TypeKind: TypeKind.Delegate,
+                DelegateInvokeMethod.ReturnType.TypeKind: TypeKind.Delegate
+            })
+        {
+            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.NullDelegateOfDelegateResult);
+        }
+    }
+
+    public void Analyze(SimpleLambdaExpressionSyntax node, ref ValidationContext context) =>
+        AnalyzeLambdaResult(node, node.Block, node.ExpressionBody, ref context);
+
+    public void Analyze(ParenthesizedLambdaExpressionSyntax node, ref ValidationContext context) =>
+        AnalyzeLambdaResult(node, node.Block, node.ExpressionBody, ref context);
+
+    public void Analyze(AnonymousMethodExpressionSyntax node, ref ValidationContext context) =>
+        AnalyzeLambdaResult(node, node.Block, node.ExpressionBody, ref context);
+
+    // x => y => x + y: the inner closure keeps x by reference, and x is gone when the outer call has returned
+    private static void AnalyzeLambdaResult(
+        AnonymousFunctionExpressionSyntax node,
+        BlockSyntax? block,
+        ExpressionSyntax? expressionBody,
+        ref ValidationContext context)
+    {
+        if (context.SemanticModel.GetConvertedTypeSymbol(node) is not INamedTypeSymbol
+            {
+                TypeKind: TypeKind.Delegate,
+                DelegateInvokeMethod.ReturnType.TypeKind: TypeKind.Delegate
+            })
+        {
+            return;
+        }
+
+        if (expressionBody?.UnwrapParentheses() is AnonymousFunctionExpressionSyntax)
+        {
+            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.LambdaReturningLambda);
+            return;
+        }
+
+        if (block is null)
+        {
+            return;
+        }
+
+        foreach (var child in block.DescendantNodes(
+                     static n => n is not AnonymousFunctionExpressionSyntax and not LocalFunctionStatementSyntax))
+        {
+            if (child is ReturnStatementSyntax { Expression: { } value } &&
+                value.UnwrapParentheses() is AnonymousFunctionExpressionSyntax)
+            {
+                context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.LambdaReturningLambda);
+                return;
+            }
+        }
+    }
+
+    // The value of 'Func<int, int>[] table = <this>': the declaration is reported at its type
+    private static bool IsInitializerOfDeclaration(SyntaxNode? node) =>
+        node is not null &&
+        (node.Parent is EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax { Parent: VariableDeclarationSyntax } } ||
+         node.Parent is ArrayCreationExpressionSyntax creation && IsInitializerOfDeclaration(creation));
+
+    // A class other than string and object (which have rules of their own), an interface, or an array of those; an array
+    // of a value type is a device type
     private static bool IsClass(ITypeSymbol type) =>
-        type is { TypeKind: TypeKind.Class, SpecialType: not (SpecialType.System_String or SpecialType.System_Object) };
+        type switch
+        {
+            IArrayTypeSymbol array => IsClass(array.ElementType),
+            { TypeKind: TypeKind.Interface } => true,
+            { TypeKind: TypeKind.Class, SpecialType: not (SpecialType.System_String or SpecialType.System_Object) } => true,
+            _ => false
+        };
+
+    // A delegate type that is not written with type arguments (a delegate type declared by the user, or the type of
+    // 'var f = (Derived d) => 1') names its classes in its signature: reported at the type of the declaration
+    private static void ReportClassInSignature(ITypeSymbol delegateType, TypeSyntax syntax, ref ValidationContext context)
+    {
+        if (syntax is GenericNameSyntax or QualifiedNameSyntax { Right: GenericNameSyntax } ||
+            delegateType is not INamedTypeSymbol { DelegateInvokeMethod: { } invoke })
+        {
+            return;
+        }
+
+        var hasClass = IsClass(invoke.ReturnType);
+        foreach (var parameter in invoke.Parameters)
+        {
+            hasClass |= IsClass(parameter.Type);
+        }
+
+        if (hasClass)
+        {
+            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, syntax, GpuCodeConstraints.ClassInDelegateType);
+        }
+    }
 
     // A local without an initial value, and a ref or out parameter, are reported at their declaration
     private static bool IsReportedAtDeclaration(ExpressionSyntax target, SemanticModel model) =>

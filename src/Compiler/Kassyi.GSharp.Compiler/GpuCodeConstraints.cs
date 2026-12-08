@@ -194,9 +194,17 @@ internal static class GpuCodeConstraints
     public const string ArrayOfDelegates =
         "array of delegates (each delegate has a type of its own on the device, so the elements cannot share one)";
 
-    /// <summary>The GSH0003 text for a delegate that is assigned, or merged by ?: or ??, from anything but static methods.</summary>
+    /// <summary>The GSH0003 text for a delegate that is assigned, or merged by ?:, ??, ??= or a switch expression, from anything but static methods.</summary>
     public const string ReassignedDelegate =
-        "delegate variable that takes more than one lambda or local function (each has a type of its own on the device; only static methods can be reassigned)";
+        "delegate variable that takes more than one lambda, local function or value (each lambda and local function has a type of its own on the device; only static methods can be reassigned or merged, and ?? and ??= are not supported)";
+
+    /// <summary>The GSH0003 text for f.Invoke, as a method group, of a delegate that may be null.</summary>
+    public const string InvokeGroupOfNullableDelegate =
+        "Invoke method group of a delegate that may be null (C# throws where the delegate is created, which the device does not)";
+
+    /// <summary>The GSH0003 text for a lambda that returns a lambda.</summary>
+    public const string LambdaReturningLambda =
+        "lambda that returns a lambda (the inner lambda keeps the variables of the outer one by reference, which no longer exist when the outer one has returned)";
 
     /// <summary>The GSH0003 text for a delegate local that has no initial value.</summary>
     public const string DelegateWithoutInitialValue =
