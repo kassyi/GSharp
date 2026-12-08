@@ -1234,7 +1234,9 @@ public sealed class StructHeldArrayDifferentialTests
     }
 
     // Twelve distinct empty arrays of converted elements: the CPU pins a shadow of its own for each, so each field
-    // still gets the mirrored array; CUDA gives every empty array one address, so there each field holds an empty array
+    // gets the mirrored array, as in C#. CUDA gives every empty array one device address (#2600), so no field looks
+    // reassigned and each keeps its own array; this pins that wrong result, so that the fix for #2600 turns the CUDA
+    // branch red and makes it assert the mirrored array as well
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void ReverseBagItems_ManyEmptyBags_EachFieldHoldsTheMirroredArrayExceptForItsIdentityOnCuda()
@@ -1249,7 +1251,8 @@ public sealed class StructHeldArrayDifferentialTests
             {
                 if (path.Path == DiffPath.Cuda)
                 {
-                    Assert.True(bags[i].Items is { Length: 0 }, $"{path.Name}: bags[{i}].Items is not an empty array");
+                    Assert.True(ReferenceEquals(items[i], bags[i].Items),
+                        $"{path.Name}: bags[{i}].Items is not its own array (#2600 fixed? assert the mirrored array)");
                 }
                 else
                 {

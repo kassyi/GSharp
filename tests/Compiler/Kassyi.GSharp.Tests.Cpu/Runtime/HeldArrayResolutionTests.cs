@@ -13,6 +13,9 @@ namespace Kassyi.GSharp.Tests.Shared.Runtime;
 public class HeldArrayResolutionTests
 {
     private const int First = 0x10000;
+    // [WHY] Above every address ManyRegions gives (First + i * 0x100 for i < Many, up to 0x10B00), with room for
+    // Second + 0x100: an array a test records at Second is never at the address of a ManyRegions array, so a test
+    // that adds one after a lookup misses in the index when the index is not kept up to date
     private const int Second = 0x20000;
 
     private static HostArrayRegions HostRegions(int[] first, int[] second)
@@ -389,6 +392,8 @@ public class HeldArrayResolutionTests
 
         int[] added = [7, 8];
         int[] shared = [9];
+        // [WHY] Add records Second as a region the table owns; DeviceArrayRegions has no finalizer and the test never
+        // calls Free, so nothing ever passes the made-up address to the driver
         regions.Add(added, Second);
         regions.AddShared(shared, Second + 0x100);
 
@@ -411,6 +416,8 @@ public class HeldArrayResolutionTests
 
         // Only shared regions were recorded, so Free releases nothing on the device
         regions.Free(IntPtr.Zero);
+        // [WHY] The second launch's arrays have the shapes and addresses of the first's: an index kept from before Free
+        // then hands back first[3], which passes the type and length checks, so only the identity can catch it
         var second = Enumerable.Range(0, Many).Select(static i => new int[i + 1]).ToArray();
         for (var i = 0; i < Many; i++)
         {
@@ -423,7 +430,9 @@ public class HeldArrayResolutionTests
     }
 
     // Two equal arrays at one address (two empty arrays): the first recorded wins, whether the launch scans its few
-    // arrays or looks the address up in the index
+    // arrays or looks the address up in the index. The generated launchers never record such a pair (the CPU pins
+    // each empty array at an address of its own, CUDA gives them no region); the test pins that the scan and the
+    // index agree on it
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(false, 0)]
@@ -465,5 +474,33 @@ public class HeldArrayResolutionTests
 
         Assert.Same(first, HeldArrayResolution.Resolve(regions, new GSharpArrayProxy(Second, 2), 0, first, "S.F"));
         Assert.Throws<InvalidOperationException>(() => regions.ThrowIfUnresolved("K.M"));
+    }
+
+    // Up to the number of arrays a launch scans, a lookup allocates nothing; past it, the first lookup builds the index.
+    // A lookup that always scans, or always indexes, gives the same answers, so this, and not a value, tells them apart
+    // outside the Benchmark category (HeldArrayResolutionBenchmarkTests measures the time)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false, 8, false)]
+    [InlineData(true, 8, false)]
+    [InlineData(false, 9, true)]
+    [InlineData(true, 9, true)]
+    public void Resolve_FirstLookup_BuildsTheIndexOnlyPastTheArraysAScanCovers(bool cuda, int count, bool builds)
+    {
+        // The first call of a path may allocate while the runtime prepares it, so a table of the same size runs first
+        var warm = Enumerable.Range(0, count).Select(static i => new int[i + 1]).ToArray();
+        _ = HeldArrayResolution.Resolve(ManyRegions(cuda, warm), new GSharpArrayProxy(First, 1), sizeof(int), warm[0],
+            "S.F");
+        var arrays = Enumerable.Range(0, count).Select(static i => new int[i + 1]).ToArray();
+        var regions = ManyRegions(cuda, arrays);
+        var last = count - 1;
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var found = HeldArrayResolution.Resolve(regions, new GSharpArrayProxy(First + last * 0x100, count), sizeof(int),
+            arrays[0], "S.F");
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.Same(arrays[last], found);
+        Assert.True(builds ? allocated > 0 : allocated == 0, $"The first lookup allocated {allocated} bytes");
     }
 }
