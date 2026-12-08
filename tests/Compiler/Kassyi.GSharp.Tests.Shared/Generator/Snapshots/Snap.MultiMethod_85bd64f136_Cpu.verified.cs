@@ -4,9 +4,9 @@
 namespace Kassyi.GSharp.Tests.Shared.Generator;
 unsafe partial class MultiMethodInvoker
 {
-internal static partial class __gsharp
+internal static partial class __gsharp_host
 {
-internal static partial class Modules
+internal static partial class __gsharp_modules
 {
 internal static readonly global::System.Lazy<byte[]> __gsharp_module_shared_umodule = new(() => global::System.IO.File.ReadAllBytes(global::System.IO.Path.Combine(global::System.AppContext.BaseDirectory, "shared_module")));
 internal static readonly global::System.Lazy<byte[]> __gsharp_module_other_umodule = new(() => global::System.IO.File.ReadAllBytes(global::System.IO.Path.Combine(global::System.AppContext.BaseDirectory, "other_module")));
@@ -18,7 +18,7 @@ if (input is null){
 throw new global::System.ArgumentNullException("input");
 }
 using global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new();
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::Kassyi.GSharp.Tests.Shared.Generator.MultiMethodInvoker.__gsharp.Modules.__gsharp_module_shared_umodule.Value, "Kernel1");
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::Kassyi.GSharp.Tests.Shared.Generator.MultiMethodInvoker.__gsharp_host.__gsharp_modules.__gsharp_module_shared_umodule.Value, "Kernel1");
 using global::Kassyi.GSharp.Runtime.GpuBuffer<float> __gsharp_d_0 = new(input.Length);
 __gsharp_d_0.CopyToDevice(input);
 unsafe
@@ -48,7 +48,7 @@ if (output is null){
 throw new global::System.ArgumentNullException("output");
 }
 using global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new();
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::Kassyi.GSharp.Tests.Shared.Generator.MultiMethodInvoker.__gsharp.Modules.__gsharp_module_shared_umodule.Value, "MethodTwo");
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::Kassyi.GSharp.Tests.Shared.Generator.MultiMethodInvoker.__gsharp_host.__gsharp_modules.__gsharp_module_shared_umodule.Value, "MethodTwo");
 using global::Kassyi.GSharp.Runtime.GpuBuffer<int> __gsharp_d_0 = new(output.Length);
 __gsharp_native_context_1 __gsharp_native_context = new()
 {
@@ -78,7 +78,7 @@ if (output is null){
 throw new global::System.ArgumentNullException("output");
 }
 using global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new();
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::Kassyi.GSharp.Tests.Shared.Generator.MultiMethodInvoker.__gsharp.Modules.__gsharp_module_other_umodule.Value, "MethodThree");
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::Kassyi.GSharp.Tests.Shared.Generator.MultiMethodInvoker.__gsharp_host.__gsharp_modules.__gsharp_module_other_umodule.Value, "MethodThree");
 global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
 try
 {
@@ -162,7 +162,7 @@ throw new global::System.ArgumentNullException("output");
 }
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, 1, 1, blockDimX, 1, 1, "MultiMethodInvoker.MethodFour");
 using global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new();
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::Kassyi.GSharp.Tests.Shared.Generator.MultiMethodInvoker.__gsharp.Modules.__gsharp_module_other_umodule.Value, "SharedKernel");
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::Kassyi.GSharp.Tests.Shared.Generator.MultiMethodInvoker.__gsharp_host.__gsharp_modules.__gsharp_module_other_umodule.Value, "SharedKernel");
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "MultiMethodInvoker.MethodFour");
 using global::Kassyi.GSharp.Runtime.GpuBuffer<uint> __gsharp_d_0 = new(output.Length);
 unsafe
@@ -190,9 +190,9 @@ __gsharp_d_0.CopyToHost(output);
 namespace Kassyi.GSharp.Tests.Shared.Generator;
 unsafe partial class SecondaryInvoker
 {
-internal static partial class __gsharp
+internal static partial class __gsharp_host
 {
-internal static partial class Modules
+internal static partial class __gsharp_modules
 {
 internal static readonly global::System.Lazy<byte[]> __gsharp_module_shared_umodule = new(() => global::System.IO.File.ReadAllBytes(global::System.IO.Path.Combine(global::System.AppContext.BaseDirectory, "shared_module")));
 }
@@ -203,7 +203,7 @@ if (data is null){
 throw new global::System.ArgumentNullException("data");
 }
 using global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new();
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::Kassyi.GSharp.Tests.Shared.Generator.SecondaryInvoker.__gsharp.Modules.__gsharp_module_shared_umodule.Value, "SecondaryMethod");
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::Kassyi.GSharp.Tests.Shared.Generator.SecondaryInvoker.__gsharp_host.__gsharp_modules.__gsharp_module_shared_umodule.Value, "SecondaryMethod");
 using global::Kassyi.GSharp.Runtime.GpuBuffer<double> __gsharp_d_0 = new(data.Length);
 __gsharp_d_0.CopyToDevice(data);
 unsafe

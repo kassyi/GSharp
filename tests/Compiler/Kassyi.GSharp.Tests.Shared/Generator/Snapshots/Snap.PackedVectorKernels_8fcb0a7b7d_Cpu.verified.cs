@@ -44,9 +44,9 @@ namespace Kassyi.GSharp.Tests.Shared.Layout
 {
 public partial class PackedVectorKernels
 {
-internal static partial class __gsharp
+internal static partial class __gsharp_host
 {
-internal static class Sites
+internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -388,7 +388,7 @@ if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System
 }
 __gsharp_layout_checked_PackedVectorKernel = true;
 }
-__gsharp_delegate_PackedVectorKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_PackedVectorKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Layout__PackedVectorKernels__PackedVectorKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Layout.PackedVectorKernels.__gsharp.Sites.Table);
+__gsharp_delegate_PackedVectorKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_PackedVectorKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Layout__PackedVectorKernels__PackedVectorKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Layout.PackedVectorKernels.__gsharp_host.__gsharp_sites.Table);
 fixed (global::Kassyi.GSharp.Tests.Shared.Layout.PackedVector* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (data?.Length ?? 0) });
@@ -405,7 +405,7 @@ global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(data, "dat
 long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "PackedVectorKernels.PackedVectorKernel", 101376, "sm_86");
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("PackedVectorKernels.PackedVectorKernel", "LaunchPackedVectorKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchPackedVectorKernel");
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchPackedVectorKernelPtr", "LaunchPackedVectorKernel");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Layout__PackedVectorKernels__PackedVectorKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Layout.PackedVectorKernels.__gsharp.Sites.Table);
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Layout__PackedVectorKernels__PackedVectorKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Layout.PackedVectorKernels.__gsharp_host.__gsharp_sites.Table);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = data.Data, Length = data.Length });
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
 }
@@ -741,7 +741,7 @@ if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System
 }
 __gsharp_layout_checked_PackedNestedVectorKernel = true;
 }
-__gsharp_delegate_PackedNestedVectorKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_PackedNestedVectorKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Layout__PackedVectorKernels__PackedNestedVectorKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Layout.PackedVectorKernels.__gsharp.Sites.Table);
+__gsharp_delegate_PackedNestedVectorKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_PackedNestedVectorKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Layout__PackedVectorKernels__PackedNestedVectorKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Layout.PackedVectorKernels.__gsharp_host.__gsharp_sites.Table);
 fixed (global::Kassyi.GSharp.Tests.Shared.Layout.PackedNestedVector* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (data?.Length ?? 0) });
@@ -758,7 +758,7 @@ global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(data, "dat
 long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "PackedVectorKernels.PackedNestedVectorKernel", 101376, "sm_86");
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("PackedVectorKernels.PackedNestedVectorKernel", "LaunchPackedNestedVectorKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchPackedNestedVectorKernel");
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchPackedNestedVectorKernelPtr", "LaunchPackedNestedVectorKernel");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Layout__PackedVectorKernels__PackedNestedVectorKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Layout.PackedVectorKernels.__gsharp.Sites.Table);
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Layout__PackedVectorKernels__PackedNestedVectorKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Layout.PackedVectorKernels.__gsharp_host.__gsharp_sites.Table);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = data.Data, Length = data.Length });
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
 }
@@ -1074,7 +1074,7 @@ if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System
 }
 __gsharp_layout_checked_PackedNullableVectorKernel = true;
 }
-__gsharp_delegate_PackedNullableVectorKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_PackedNullableVectorKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Layout__PackedVectorKernels__PackedNullableVectorKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Layout.PackedVectorKernels.__gsharp.Sites.Table);
+__gsharp_delegate_PackedNullableVectorKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_PackedNullableVectorKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Layout__PackedVectorKernels__PackedNullableVectorKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Layout.PackedVectorKernels.__gsharp_host.__gsharp_sites.Table);
 fixed (global::Kassyi.GSharp.Tests.Shared.Layout.PackedNullableVector* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
 {
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (data?.Length ?? 0) });
@@ -1091,7 +1091,7 @@ global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(data, "dat
 long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "PackedVectorKernels.PackedNullableVectorKernel", 101376, "sm_86");
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("PackedVectorKernels.PackedNullableVectorKernel", "LaunchPackedNullableVectorKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchPackedNullableVectorKernel");
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchPackedNullableVectorKernelPtr", "LaunchPackedNullableVectorKernel");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Layout__PackedVectorKernels__PackedNullableVectorKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Layout.PackedVectorKernels.__gsharp.Sites.Table);
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Layout__PackedVectorKernels__PackedNullableVectorKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Layout.PackedVectorKernels.__gsharp_host.__gsharp_sites.Table);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = data.Data, Length = data.Length });
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
 }

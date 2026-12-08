@@ -46,7 +46,7 @@ internal static class ModuleKernelLaunchEmitter
     // calls a launcher would read a null field. A nested class without a static constructor is initialized when its
     // field is first read (ECMA-335 II.10.5.3.1, beforefieldinit). A [CudaImport] part and a YAML part can both
     // declare fields in the same class, so the leaf and the root are partial, with the same modifiers in every part.
-    // internal static partial class __gsharp { internal static partial class Modules { <fields> } }
+    // internal static partial class __gsharp_host { internal static partial class __gsharp_modules { <fields> } }
     public static void EmitModuleHolder(SourceWriter writer,
         ImmutableArray<(string FieldName, string ModuleName)> modules)
     {
@@ -132,7 +132,8 @@ internal static class ModuleKernelLaunchEmitter
     }
 
     // using CudaContextScope __gsharp_cuda_context_scope = new();
-    // IntPtr __gsharp_hfunc = GpuKernelLoader.LoadAotKernel(<class>.__gsharp.Modules.<module>.Value, "<entry point>");
+    // IntPtr __gsharp_hfunc = GpuKernelLoader.LoadAotKernel(<class>.__gsharp_host.__gsharp_modules.<module>.Value,
+    //     "<entry point>");
     // [DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, <sharedMemBytes>, "<launcher>");]
     private static void EmitFunctionLoad(SourceWriter writer, string classQualifiedName, string moduleField,
         string entryPoint, string launcherName, ModuleLaunchConfiguration launch)

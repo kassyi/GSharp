@@ -16,9 +16,9 @@ namespace TestSpace
 {
 public partial class ErrorSpecKernel
 {
-internal static partial class __gsharp
+internal static partial class __gsharp_host
 {
-internal static partial class Functions
+internal static partial class __gsharp_functions
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_BadKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_TestSpace__ErrorSpecKernel__BadKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_MegaTestCompilationBase.GetFatbin);
 }
@@ -32,7 +32,7 @@ public const string BadKernel_Source = @"#error ""(11,13): GSH0002: The string t
 #error ""(12,26): GSH0001: Object creation ('new') is not supported in GPU kernels. Only struct instantiation, SharedMemory<T> and an array of a constant size that initializes a local variable are allowed; use stackalloc for a temporary array.""
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerBadKernel() => global::TestSpace.ErrorSpecKernel.__gsharp.Functions.__gsharp_hfunc_BadKernel.Resolve();
+public static void WarmupFunctionPointerBadKernel() => global::TestSpace.ErrorSpecKernel.__gsharp_host.__gsharp_functions.__gsharp_hfunc_BadKernel.Resolve();
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -50,7 +50,7 @@ return __gsharp_auto_result;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::TestSpace.ErrorSpecKernel.__gsharp.Functions.__gsharp_hfunc_BadKernel.Resolve();
+global::System.IntPtr __gsharp_hfunc = global::TestSpace.ErrorSpecKernel.__gsharp_host.__gsharp_functions.__gsharp_hfunc_BadKernel.Resolve();
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ErrorSpecKernel.BadKernel");
 global::System.IntPtr d___gsharp_auto_result = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -105,7 +105,7 @@ global::System.Int32[] __gsharp_auto_result = new global::System.Int32[__gsharp_
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ErrorSpecKernel.BadKernel", "LaunchBadKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchBadKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::TestSpace.ErrorSpecKernel.__gsharp.Functions.__gsharp_hfunc_BadKernel.Resolve();
+global::System.IntPtr __gsharp_hfunc = global::TestSpace.ErrorSpecKernel.__gsharp_host.__gsharp_functions.__gsharp_hfunc_BadKernel.Resolve();
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ErrorSpecKernel.BadKernel");
 global::System.IntPtr d___gsharp_auto_result = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);

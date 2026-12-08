@@ -89,9 +89,9 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax
 {
 public partial class OptionalArrayKernels
 {
-internal static partial class __gsharp
+internal static partial class __gsharp_host
 {
-internal static class Sites
+internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -120,7 +120,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1765075708u, "OptionalArra
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(92306758u, "OptionalArrayKernels.cs", 115, 16, "ScaleKernel", "G#: a null array is read"),
 };
 }
-internal static partial class Functions
+internal static partial class __gsharp_functions
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_IsNullBiasKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__OptionalArrayKernels__IsNullBiasKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_EqualsNullBiasKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__OptionalArrayKernels__EqualsNullBiasKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -148,7 +148,7 @@ __gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 1660760387u)=((__gsharp_id_1
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerIsNullBiasKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_IsNullBiasKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+public static void WarmupFunctionPointerIsNullBiasKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IsNullBiasKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -165,7 +165,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_IsNullBiasKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IsNullBiasKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.IsNullBiasKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -265,7 +265,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("OptionalArrayKernels.IsNullBiasKernel", "LaunchIsNullBiasKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchIsNullBiasKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_IsNullBiasKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IsNullBiasKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.IsNullBiasKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -307,7 +307,7 @@ __gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 2099939035u)=((__gsharp_id_1
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerEqualsNullBiasKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_EqualsNullBiasKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+public static void WarmupFunctionPointerEqualsNullBiasKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_EqualsNullBiasKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -324,7 +324,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_EqualsNullBiasKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_EqualsNullBiasKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.EqualsNullBiasKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -424,7 +424,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("OptionalArrayKernels.EqualsNullBiasKernel", "LaunchEqualsNullBiasKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchEqualsNullBiasKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_EqualsNullBiasKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_EqualsNullBiasKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.EqualsNullBiasKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -468,7 +468,7 @@ __gsharp_array_at(__gsharp_id_0_o, 0, 239135546u)=__gsharp_array_ref(__gsharp_id
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerLengthOptionalKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_LengthOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+public static void WarmupFunctionPointerLengthOptionalKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_LengthOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -485,7 +485,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_LengthOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_LengthOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.LengthOptionalKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -585,7 +585,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("OptionalArrayKernels.LengthOptionalKernel", "LaunchLengthOptionalKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchLengthOptionalKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_LengthOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_LengthOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.LengthOptionalKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -629,7 +629,7 @@ __gsharp_array_at(__gsharp_id_0_o, 0, 62996454u)=((__gsharp_id_1_bias.data == nu
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerIsNullOptionalKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_IsNullOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+public static void WarmupFunctionPointerIsNullOptionalKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IsNullOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -646,7 +646,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_IsNullOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IsNullOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.IsNullOptionalKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -746,7 +746,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("OptionalArrayKernels.IsNullOptionalKernel", "LaunchIsNullOptionalKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchIsNullOptionalKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_IsNullOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_IsNullOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.IsNullOptionalKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -794,7 +794,7 @@ __gsharp_array_at(__gsharp_id_0_bias, 0, 973858714u)=5.0f;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerOutOptionalKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_OutOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+public static void WarmupFunctionPointerOutOptionalKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -811,7 +811,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_OutOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.OutOptionalKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -907,7 +907,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("OptionalArrayKernels.OutOptionalKernel", "LaunchOutOptionalKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOutOptionalKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_OutOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OutOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.OutOptionalKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -955,7 +955,7 @@ __gsharp_array_at(__gsharp_id_0_bias, 0, 1561277586u)=__gsharp_array_at(__gsharp
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerInOutOptionalKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_InOutOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+public static void WarmupFunctionPointerInOutOptionalKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_InOutOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -972,7 +972,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_InOutOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_InOutOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.InOutOptionalKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -1072,7 +1072,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("OptionalArrayKernels.InOutOptionalKernel", "LaunchInOutOptionalKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchInOutOptionalKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_InOutOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_InOutOptionalKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.InOutOptionalKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -1114,7 +1114,7 @@ __gsharp_id_0_x[__gsharp_id_2_i]=__gsharp_id_0_x[__gsharp_id_2_i]+__gsharp_id_1_
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerMemoryAddKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_MemoryAddKernel.Resolve();
+public static void WarmupFunctionPointerMemoryAddKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_MemoryAddKernel.Resolve();
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1131,7 +1131,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_MemoryAddKernel.Resolve();
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_MemoryAddKernel.Resolve();
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.MemoryAddKernel");
 global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
@@ -1274,7 +1274,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("OptionalArrayKernels.MemoryAddKernel", "LaunchMemoryAddKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchMemoryAddKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_MemoryAddKernel.Resolve();
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_MemoryAddKernel.Resolve();
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.MemoryAddKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -1316,7 +1316,7 @@ __gsharp_id_0_segment[__gsharp_id_1_i]=__gsharp_id_0_segment[__gsharp_id_1_i]*2.
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerSegmentScaleKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_SegmentScaleKernel.Resolve();
+public static void WarmupFunctionPointerSegmentScaleKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_SegmentScaleKernel.Resolve();
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1332,7 +1332,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_SegmentScaleKernel.Resolve();
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_SegmentScaleKernel.Resolve();
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.SegmentScaleKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -1396,7 +1396,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("OptionalArrayKernels.SegmentScaleKernel", "LaunchSegmentScaleKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSegmentScaleKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_SegmentScaleKernel.Resolve();
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_SegmentScaleKernel.Resolve();
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.SegmentScaleKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -1432,7 +1432,7 @@ __gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 1279754681u)=__gsharp_array_
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerImmutableAddKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_ImmutableAddKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+public static void WarmupFunctionPointerImmutableAddKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ImmutableAddKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1449,7 +1449,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_ImmutableAddKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ImmutableAddKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.ImmutableAddKernel");
 global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
@@ -1592,7 +1592,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("OptionalArrayKernels.ImmutableAddKernel", "LaunchImmutableAddKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchImmutableAddKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_ImmutableAddKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ImmutableAddKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.ImmutableAddKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -1637,7 +1637,7 @@ __gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 1634038542u)=__gsharp_array_
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerOptionalMemoryKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_OptionalMemoryKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+public static void WarmupFunctionPointerOptionalMemoryKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OptionalMemoryKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1654,7 +1654,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_OptionalMemoryKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OptionalMemoryKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.OptionalMemoryKernel");
 global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
@@ -1807,7 +1807,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("OptionalArrayKernels.OptionalMemoryKernel", "LaunchOptionalMemoryKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOptionalMemoryKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_OptionalMemoryKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OptionalMemoryKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.OptionalMemoryKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -1854,7 +1854,7 @@ __gsharp_array_at(__gsharp_id_0_x, __gsharp_id_2_i, 247601666u)=__gsharp_array_a
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerOptionalSegmentKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_OptionalSegmentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+public static void WarmupFunctionPointerOptionalSegmentKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OptionalSegmentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1871,7 +1871,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_OptionalSegmentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OptionalSegmentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.OptionalSegmentKernel");
 global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
@@ -2024,7 +2024,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("OptionalArrayKernels.OptionalSegmentKernel", "LaunchOptionalSegmentKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOptionalSegmentKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_OptionalSegmentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_OptionalSegmentKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.OptionalSegmentKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -2069,7 +2069,7 @@ return;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerScaleKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_ScaleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+public static void WarmupFunctionPointerScaleKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ScaleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -2088,7 +2088,7 @@ return __gsharp_auto_result;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_ScaleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ScaleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.ScaleKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr d___gsharp_auto_result = global::System.IntPtr.Zero;
@@ -2172,7 +2172,7 @@ global::System.Single[] __gsharp_auto_result = new global::System.Single[__gshar
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("OptionalArrayKernels.ScaleKernel", "LaunchScaleKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchScaleKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Functions.__gsharp_hfunc_ScaleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ScaleKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.OptionalArrayKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "OptionalArrayKernels.ScaleKernel");
 global::System.IntPtr d___gsharp_auto_result = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);

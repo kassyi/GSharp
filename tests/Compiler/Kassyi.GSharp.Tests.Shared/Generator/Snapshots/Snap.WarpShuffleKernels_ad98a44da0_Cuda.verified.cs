@@ -81,9 +81,9 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax
 {
 public partial class WarpShuffleKernels
 {
-internal static partial class __gsharp
+internal static partial class __gsharp_host
 {
-internal static class Sites
+internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -99,7 +99,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1570429418u, "WarpShuffleK
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(552796154u, "WarpShuffleKernels.cs", 86, 50, "WarpShuffleExtremaKernel", "G#: a null array is read"),
 };
 }
-internal static partial class Functions
+internal static partial class __gsharp_functions
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_WarpReductionKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__WarpShuffleKernels__WarpReductionKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_WarpShuffleBoundaryKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__WarpShuffleKernels__WarpShuffleBoundaryKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -154,7 +154,7 @@ __gsharp_array_at(__gsharp_id_1_output, __gsharp_id_4_warpId, 1337535863u)=__gsh
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerWarpReductionKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Functions.__gsharp_hfunc_WarpReductionKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Sites.Table);
+public static void WarmupFunctionPointerWarpReductionKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_WarpReductionKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -164,7 +164,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("WarpShuffleKernels.WarpReductionKernel", "it reaches Warp.ShuffleDownSync(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Functions.__gsharp_hfunc_WarpReductionKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_WarpReductionKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "WarpShuffleKernels.WarpReductionKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -264,7 +264,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("WarpShuffleKernels.WarpReductionKernel", "LaunchWarpReductionKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchWarpReductionKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Functions.__gsharp_hfunc_WarpReductionKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_WarpReductionKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "WarpShuffleKernels.WarpReductionKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -310,7 +310,7 @@ __gsharp_array_at(__gsharp_id_3_outputBoundary32, __gsharp_id_4_tid, 1587876225u
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerWarpShuffleBoundaryKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Functions.__gsharp_hfunc_WarpShuffleBoundaryKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Sites.Table);
+public static void WarmupFunctionPointerWarpShuffleBoundaryKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_WarpShuffleBoundaryKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -320,7 +320,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("WarpShuffleKernels.WarpShuffleBoundaryKernel", "it reaches Warp.ShuffleDownSync(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Functions.__gsharp_hfunc_WarpShuffleBoundaryKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_WarpShuffleBoundaryKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "WarpShuffleKernels.WarpShuffleBoundaryKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -504,7 +504,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("WarpShuffleKernels.WarpShuffleBoundaryKernel", "LaunchWarpShuffleBoundaryKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchWarpShuffleBoundaryKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Functions.__gsharp_hfunc_WarpShuffleBoundaryKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_WarpShuffleBoundaryKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "WarpShuffleKernels.WarpShuffleBoundaryKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -571,7 +571,7 @@ __gsharp_array_at(__gsharp_id_1_output, __gsharp_id_2_tid, 1510451764u)=__gsharp
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerWarpDivergenceKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Functions.__gsharp_hfunc_WarpDivergenceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Sites.Table);
+public static void WarmupFunctionPointerWarpDivergenceKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_WarpDivergenceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -581,7 +581,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("WarpShuffleKernels.WarpDivergenceKernel", "it reaches Warp.ShuffleDownSync(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Functions.__gsharp_hfunc_WarpDivergenceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_WarpDivergenceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "WarpShuffleKernels.WarpDivergenceKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -681,7 +681,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("WarpShuffleKernels.WarpDivergenceKernel", "LaunchWarpDivergenceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchWarpDivergenceKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Functions.__gsharp_hfunc_WarpDivergenceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_WarpDivergenceKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "WarpShuffleKernels.WarpDivergenceKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -742,7 +742,7 @@ __gsharp_array_at(__gsharp_id_1_output, __gsharp_id_6_tid, 1570429418u)=__shfl_d
 ";
 private static bool __gsharp_layout_checked_WarpShuffleExtremaKernel;
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerWarpShuffleExtremaKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Functions.__gsharp_hfunc_WarpShuffleExtremaKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Sites.Table);
+public static void WarmupFunctionPointerWarpShuffleExtremaKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_WarpShuffleExtremaKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -763,7 +763,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("WarpShuffleKernels.WarpShuffleExtremaKernel", "it reaches Warp.ShuffleDownSync(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Functions.__gsharp_hfunc_WarpShuffleExtremaKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_WarpShuffleExtremaKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "WarpShuffleKernels.WarpShuffleExtremaKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -865,7 +865,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("WarpShuffleKernels.WarpShuffleExtremaKernel", "LaunchWarpShuffleExtremaKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchWarpShuffleExtremaKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Functions.__gsharp_hfunc_WarpShuffleExtremaKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_WarpShuffleExtremaKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.WarpShuffleKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "WarpShuffleKernels.WarpShuffleExtremaKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

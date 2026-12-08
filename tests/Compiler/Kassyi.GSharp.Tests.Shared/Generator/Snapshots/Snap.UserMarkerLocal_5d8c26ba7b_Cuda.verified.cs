@@ -78,16 +78,16 @@ namespace Kassyi.GSharp.Tests.TestCases.Analyzers.WmmaUserMarker
 {
 public partial class UserMarkerLocalKernels
 {
-internal static partial class __gsharp
+internal static partial class __gsharp_host
 {
-internal static class Sites
+internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(801190555u, "UserMarkerLocal.cs", 22, 9, "UserMarkerLocalKernel", "G#: a null array is read"),
 };
 }
-internal static partial class Functions
+internal static partial class __gsharp_functions
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_UserMarkerLocalKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__TestCases__Analyzers__WmmaUserMarker__UserMarkerLocalKernels__UserMarkerLocalKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 }
@@ -120,7 +120,7 @@ __gsharp_array_at(__gsharp_id_0_output, 0, 801190555u)=__gsharp_id_1_tag.__gshar
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerUserMarkerLocalKernel() => global::Kassyi.GSharp.Tests.TestCases.Analyzers.WmmaUserMarker.UserMarkerLocalKernels.__gsharp.Functions.__gsharp_hfunc_UserMarkerLocalKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.Analyzers.WmmaUserMarker.UserMarkerLocalKernels.__gsharp.Sites.Table);
+public static void WarmupFunctionPointerUserMarkerLocalKernel() => global::Kassyi.GSharp.Tests.TestCases.Analyzers.WmmaUserMarker.UserMarkerLocalKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_UserMarkerLocalKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.Analyzers.WmmaUserMarker.UserMarkerLocalKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -136,7 +136,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.TestCases.Analyzers.WmmaUserMarker.UserMarkerLocalKernels.__gsharp.Functions.__gsharp_hfunc_UserMarkerLocalKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.Analyzers.WmmaUserMarker.UserMarkerLocalKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.TestCases.Analyzers.WmmaUserMarker.UserMarkerLocalKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_UserMarkerLocalKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.Analyzers.WmmaUserMarker.UserMarkerLocalKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UserMarkerLocalKernels.UserMarkerLocalKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -200,7 +200,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UserMarkerLocalKernels.UserMarkerLocalKernel", "LaunchUserMarkerLocalKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchUserMarkerLocalKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.TestCases.Analyzers.WmmaUserMarker.UserMarkerLocalKernels.__gsharp.Functions.__gsharp_hfunc_UserMarkerLocalKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.Analyzers.WmmaUserMarker.UserMarkerLocalKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.TestCases.Analyzers.WmmaUserMarker.UserMarkerLocalKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_UserMarkerLocalKernel.Resolve(global::Kassyi.GSharp.Tests.TestCases.Analyzers.WmmaUserMarker.UserMarkerLocalKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "UserMarkerLocalKernels.UserMarkerLocalKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

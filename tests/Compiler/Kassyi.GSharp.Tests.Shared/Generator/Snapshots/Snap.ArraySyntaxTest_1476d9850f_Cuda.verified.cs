@@ -78,9 +78,9 @@ namespace Kassyi.GSharp.Tests.Shared.Generator
 {
 public partial class ArraySyntaxTestKernels
 {
-internal static partial class __gsharp
+internal static partial class __gsharp_host
 {
-internal static partial class Functions
+internal static partial class __gsharp_functions
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ImplicitArrayFormsKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Generator__ArraySyntaxTestKernels__ImplicitArrayFormsKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 }
@@ -99,7 +99,7 @@ int __gsharp_id_3_singleStackAlloc[1]={ 42 };
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerImplicitArrayFormsKernel() => global::Kassyi.GSharp.Tests.Shared.Generator.ArraySyntaxTestKernels.__gsharp.Functions.__gsharp_hfunc_ImplicitArrayFormsKernel.Resolve();
+public static void WarmupFunctionPointerImplicitArrayFormsKernel() => global::Kassyi.GSharp.Tests.Shared.Generator.ArraySyntaxTestKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ImplicitArrayFormsKernel.Resolve();
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -114,7 +114,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Generator.ArraySyntaxTestKernels.__gsharp.Functions.__gsharp_hfunc_ImplicitArrayFormsKernel.Resolve();
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Generator.ArraySyntaxTestKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ImplicitArrayFormsKernel.Resolve();
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ArraySyntaxTestKernels.ImplicitArrayFormsKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
 try
@@ -149,7 +149,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ArraySyntaxTestKernels.ImplicitArrayFormsKernel", "LaunchImplicitArrayFormsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchImplicitArrayFormsKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Generator.ArraySyntaxTestKernels.__gsharp.Functions.__gsharp_hfunc_ImplicitArrayFormsKernel.Resolve();
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Generator.ArraySyntaxTestKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ImplicitArrayFormsKernel.Resolve();
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ArraySyntaxTestKernels.ImplicitArrayFormsKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

@@ -3,7 +3,7 @@ namespace OverloadTest
 {
     public static partial class FunctionHolderKernels
     {
-        // A class whose kernels have launchers gets the fields in __gsharp.Functions (CUDA): a former name, no GSH0059
+        // The CUDA function fields are in the leaf __gsharp_host.__gsharp_functions (no GSH0059), but GSH0055 rejects it as a kernel name
         [GpuKernel]
         [SkipSnapshotConsistency("Generator case")]
         public static void __gsharp_functions(int[] data, int index) { data[index] = 1; }

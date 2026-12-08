@@ -104,7 +104,7 @@ internal static class KernelHostNames
 
     /// <summary>
     /// The nested root class that G# declares in the user's class for the classes that hold its generated static
-    /// fields, <c>__gsharp</c>, the one name besides <c>AotContexts</c> that the user's class reserves for G#
+    /// fields, <c>__gsharp_host</c>, the one name besides <c>AotContexts</c> that the user's class reserves for G#
     /// (<see cref="LauncherSignatures.ClassMemberNames"/>). The root has no static field itself: each leaf is a class of
     /// its own, so that it is initialized when its first field is read (ECMA-335 II.10.5.3.1, beforefieldinit),
     /// not with the root. The fields are not members of the user's class, because a static initializer of that class
@@ -112,15 +112,13 @@ internal static class KernelHostNames
     /// of the class that declares a leaf (kernels, <c>[CudaImport]</c>, YAML) declares the root with
     /// <see cref="OpenRoot"/>, so the root and the leaves with several parts are <c>partial</c>.
     /// </summary>
-    // [WHY] Not in InternalNames.yml: that vocabulary requires the prefix __gsharp_ of every value, and the reserved root
-    // is the bare __gsharp (its leaves are inside it and reserve nothing)
-    public const string GeneratedRootClassName = "__gsharp";
+    public const string GeneratedRootClassName = GSharpInternalNames.Launcher.GeneratedRoot;
 
     /// <summary>
     /// Writes the declaration of <see cref="GeneratedRootClassName"/> and opens its braces; the leaves go inside. The one
     /// place that writes the heading, so the modifiers are the same in every part of the class (CS0262).
     /// </summary>
-    // internal static partial class __gsharp { <leaves> }
+    // internal static partial class __gsharp_host { <leaves> }
     public static SourceWriterScope OpenRoot(SourceWriter writer)
     {
         writer.AppendLine("internal static partial class " + GeneratedRootClassName);
@@ -131,7 +129,7 @@ internal static class KernelHostNames
     /// The leaf of <see cref="GeneratedRootClassName"/> that the wrapper class declares when its kernels have error
     /// sites; it holds the error site table in <see cref="ErrorSitesFieldName"/>.
     /// </summary>
-    public const string ErrorSitesClassName = "Sites";
+    public const string ErrorSitesClassName = GSharpInternalNames.Launcher.ErrorSiteHolder;
 
     /// <summary>The field of <see cref="ErrorSitesClassName"/> that holds the error site table.</summary>
     public const string ErrorSitesFieldName = "Table";
@@ -141,33 +139,33 @@ internal static class KernelHostNames
     /// its launchers (<see cref="GetFunctionPointerFieldName"/>). It is <c>partial</c>, so that a second generated part
     /// of the class cannot declare it twice.
     /// </summary>
-    public const string FunctionsClassName = "Functions";
+    public const string FunctionsClassName = GSharpInternalNames.Launcher.FunctionHolder;
 
     /// <summary>
     /// The leaf of <see cref="GeneratedRootClassName"/> that a class with <c>[CudaImport]</c> or YAML module launchers
     /// declares for the fields that hold the bytes of its modules (<see cref="AotModuleNames.GetModuleFieldName"/>).
     /// Both kinds of launcher can declare it in the same class, so it is <c>partial</c>.
     /// </summary>
-    public const string ModulesClassName = "Modules";
+    public const string ModulesClassName = GSharpInternalNames.Launcher.ModuleHolder;
 
     /// <summary>
-    /// The error site table as a launcher names it: <c>{class}.__gsharp.Sites.Table</c>, with
+    /// The error site table as a launcher names it: <c>{class}.__gsharp_host.__gsharp_sites.Table</c>, with
     /// <paramref name="classQualifiedName"/> the <c>global::</c>-qualified class, so that nothing the launcher declares
-    /// (a parameter named <c>__gsharp</c>) can shadow the root.
+    /// (a parameter named <c>__gsharp_host</c>) can shadow the root.
     /// </summary>
     public static string GetErrorSitesExpression(string classQualifiedName) =>
         GetLeafExpression(classQualifiedName, ErrorSitesClassName, ErrorSitesFieldName);
 
     /// <summary>
     /// The field <paramref name="fieldName"/> of <see cref="FunctionsClassName"/>, class-qualified as
-    /// <see cref="GetErrorSitesExpression"/>: <c>{class}.__gsharp.Functions.__gsharp_hfunc_{key}</c>.
+    /// <see cref="GetErrorSitesExpression"/>: <c>{class}.__gsharp_host.__gsharp_functions.__gsharp_hfunc_{key}</c>.
     /// </summary>
     public static string GetFunctionExpression(string classQualifiedName, string fieldName) =>
         GetLeafExpression(classQualifiedName, FunctionsClassName, fieldName);
 
     /// <summary>
     /// The field <paramref name="fieldName"/> of <see cref="ModulesClassName"/>, class-qualified as
-    /// <see cref="GetErrorSitesExpression"/>: <c>{class}.__gsharp.Modules.__gsharp_module_{module}</c>.
+    /// <see cref="GetErrorSitesExpression"/>: <c>{class}.__gsharp_host.__gsharp_modules.__gsharp_module_{module}</c>.
     /// </summary>
     public static string GetModuleExpression(string classQualifiedName, string fieldName) =>
         GetLeafExpression(classQualifiedName, ModulesClassName, fieldName);

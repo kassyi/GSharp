@@ -192,9 +192,9 @@ namespace Kassyi.GSharp.Tests.Shared.Differential
 {
 public partial class GenericPhantomDifferentialKernels
 {
-internal static partial class __gsharp
+internal static partial class __gsharp_host
 {
-internal static class Sites
+internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -207,7 +207,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1877238110u, "GenericPhant
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1988916662u, "GenericPhantomDifferentialKernels.cs", 52, 13, "PhantomKernel", "G#: a null array is read"),
 };
 }
-internal static partial class Functions
+internal static partial class __gsharp_functions
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_PhantomKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 }
@@ -238,7 +238,7 @@ __gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerPhantomKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.GenericPhantomDifferentialKernels.__gsharp.Functions.__gsharp_hfunc_PhantomKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.GenericPhantomDifferentialKernels.__gsharp.Sites.Table);
+public static void WarmupFunctionPointerPhantomKernel() => global::Kassyi.GSharp.Tests.Shared.Differential.GenericPhantomDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_PhantomKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.GenericPhantomDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -248,7 +248,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GenericPhantomDifferentialKernels.PhantomKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.GenericPhantomDifferentialKernels.__gsharp.Functions.__gsharp_hfunc_PhantomKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.GenericPhantomDifferentialKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.GenericPhantomDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_PhantomKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.GenericPhantomDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "GenericPhantomDifferentialKernels.PhantomKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -348,7 +348,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GenericPhantomDifferentialKernels.PhantomKernel", "LaunchPhantomKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchPhantomKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.GenericPhantomDifferentialKernels.__gsharp.Functions.__gsharp_hfunc_PhantomKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.GenericPhantomDifferentialKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.GenericPhantomDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_PhantomKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.GenericPhantomDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "GenericPhantomDifferentialKernels.PhantomKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

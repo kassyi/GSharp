@@ -78,9 +78,9 @@ namespace Henicos.Benchmarks.ComputeBenchmarks
 {
 public partial class ReductionKernels
 {
-internal static partial class __gsharp
+internal static partial class __gsharp_host
 {
-internal static class Sites
+internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -89,7 +89,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2046742934u, "ReductionKer
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1124954004u, "ReductionKernels.cs", 51, 17, "ReductionKernel", "G#: a null array is read"),
 };
 }
-internal static partial class Functions
+internal static partial class __gsharp_functions
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ReductionKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Henicos__Benchmarks__ComputeBenchmarks__ReductionKernels__ReductionKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 }
@@ -158,7 +158,7 @@ __gsharp_array_at(__gsharp_id_1_output, (int)blockIdx.x, 1124954004u)=__gsharp_i
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerReductionKernel() => global::Henicos.Benchmarks.ComputeBenchmarks.ReductionKernels.__gsharp.Functions.__gsharp_hfunc_ReductionKernel.Resolve(global::Henicos.Benchmarks.ComputeBenchmarks.ReductionKernels.__gsharp.Sites.Table);
+public static void WarmupFunctionPointerReductionKernel() => global::Henicos.Benchmarks.ComputeBenchmarks.ReductionKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ReductionKernel.Resolve(global::Henicos.Benchmarks.ComputeBenchmarks.ReductionKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -168,7 +168,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ReductionKernels.ReductionKernel", "it reaches SharedMemory<T>, and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Henicos.Benchmarks.ComputeBenchmarks.ReductionKernels.__gsharp.Functions.__gsharp_hfunc_ReductionKernel.Resolve(global::Henicos.Benchmarks.ComputeBenchmarks.ReductionKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Henicos.Benchmarks.ComputeBenchmarks.ReductionKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ReductionKernel.Resolve(global::Henicos.Benchmarks.ComputeBenchmarks.ReductionKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ReductionKernels.ReductionKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -258,7 +258,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ReductionKernels.ReductionKernel", "LaunchReductionKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReductionKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Henicos.Benchmarks.ComputeBenchmarks.ReductionKernels.__gsharp.Functions.__gsharp_hfunc_ReductionKernel.Resolve(global::Henicos.Benchmarks.ComputeBenchmarks.ReductionKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Henicos.Benchmarks.ComputeBenchmarks.ReductionKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ReductionKernel.Resolve(global::Henicos.Benchmarks.ComputeBenchmarks.ReductionKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ReductionKernels.ReductionKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

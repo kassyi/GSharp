@@ -138,7 +138,7 @@ public partial class EmissionShapeTests
         AssertContainsLines(launcher.ToString(),
             $"{EveryKindPointer} __gsharp_hfunc = ({EveryKindPointer})global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr(" +
             $"\"__gsharp_launch_{Ns}PointerLaunchShapeKernels__EveryKindKernel\", " +
-            $"__gsharp_module.NativeLibraryPath, {PointerShapes}.__gsharp.Sites.Table);");
+            $"__gsharp_module.NativeLibraryPath, {PointerShapes}.__gsharp_host.__gsharp_sites.Table);");
         AssertContainsLines(launcher.ToString(),
             "__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, " +
             $"__gsharp_launch_block_count, {Proxy("values")}, {Proxy("extra")}, {Proxy("words")}, " +

@@ -16,9 +16,9 @@ namespace TestSpace
 {
 public partial class ErrorKernels
 {
-internal static partial class __gsharp
+internal static partial class __gsharp_host
 {
-internal static partial class Functions
+internal static partial class __gsharp_functions
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_NonVoidReturnKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_TestSpace__ErrorKernels__NonVoidReturnKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_MegaTestCompilationBase.GetFatbin);
 }
@@ -36,7 +36,7 @@ return;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerNonVoidReturnKernel() => global::TestSpace.ErrorKernels.__gsharp.Functions.__gsharp_hfunc_NonVoidReturnKernel.Resolve();
+public static void WarmupFunctionPointerNonVoidReturnKernel() => global::TestSpace.ErrorKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_NonVoidReturnKernel.Resolve();
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -54,7 +54,7 @@ return __gsharp_auto_result;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::TestSpace.ErrorKernels.__gsharp.Functions.__gsharp_hfunc_NonVoidReturnKernel.Resolve();
+global::System.IntPtr __gsharp_hfunc = global::TestSpace.ErrorKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_NonVoidReturnKernel.Resolve();
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ErrorKernels.NonVoidReturnKernel");
 global::System.IntPtr d___gsharp_auto_result = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -109,7 +109,7 @@ global::System.Int32[] __gsharp_auto_result = new global::System.Int32[__gsharp_
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ErrorKernels.NonVoidReturnKernel", "LaunchNonVoidReturnKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNonVoidReturnKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::TestSpace.ErrorKernels.__gsharp.Functions.__gsharp_hfunc_NonVoidReturnKernel.Resolve();
+global::System.IntPtr __gsharp_hfunc = global::TestSpace.ErrorKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_NonVoidReturnKernel.Resolve();
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ErrorKernels.NonVoidReturnKernel");
 global::System.IntPtr d___gsharp_auto_result = global::System.IntPtr.Zero;
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);

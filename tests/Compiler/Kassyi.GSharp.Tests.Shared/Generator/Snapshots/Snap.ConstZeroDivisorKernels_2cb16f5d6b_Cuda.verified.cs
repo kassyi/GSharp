@@ -80,9 +80,9 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax
 {
 public partial class ConstZeroDivisorKernels
 {
-internal static partial class __gsharp
+internal static partial class __gsharp_host
 {
-internal static class Sites
+internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -105,7 +105,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1553207300u, "ConstZeroDiv
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(263972040u, "ConstZeroDivisorKernels.cs", 48, 9, "NonConstantDividendKernel", "G#: a null array is read"),
 };
 }
-internal static partial class Functions
+internal static partial class __gsharp_functions
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ClassConstZeroDivisorKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ConstZeroDivisorKernels__ClassConstZeroDivisorKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_LocalConstZeroDivisorKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ConstZeroDivisorKernels__LocalConstZeroDivisorKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
@@ -129,7 +129,7 @@ __gsharp_array_at(__gsharp_id_1_floats, __gsharp_add_i32(__gsharp_mul_i32(__gsha
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerClassConstZeroDivisorKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp.Functions.__gsharp_hfunc_ClassConstZeroDivisorKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp.Sites.Table);
+public static void WarmupFunctionPointerClassConstZeroDivisorKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ClassConstZeroDivisorKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -146,7 +146,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp.Functions.__gsharp_hfunc_ClassConstZeroDivisorKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ClassConstZeroDivisorKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ConstZeroDivisorKernels.ClassConstZeroDivisorKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -246,7 +246,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ConstZeroDivisorKernels.ClassConstZeroDivisorKernel", "LaunchClassConstZeroDivisorKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchClassConstZeroDivisorKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp.Functions.__gsharp_hfunc_ClassConstZeroDivisorKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ClassConstZeroDivisorKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ConstZeroDivisorKernels.ClassConstZeroDivisorKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -293,7 +293,7 @@ __gsharp_array_at(__gsharp_id_1_floats, __gsharp_add_i32(__gsharp_mul_i32(__gsha
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerLocalConstZeroDivisorKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp.Functions.__gsharp_hfunc_LocalConstZeroDivisorKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp.Sites.Table);
+public static void WarmupFunctionPointerLocalConstZeroDivisorKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_LocalConstZeroDivisorKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -310,7 +310,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp.Functions.__gsharp_hfunc_LocalConstZeroDivisorKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_LocalConstZeroDivisorKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ConstZeroDivisorKernels.LocalConstZeroDivisorKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -410,7 +410,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ConstZeroDivisorKernels.LocalConstZeroDivisorKernel", "LaunchLocalConstZeroDivisorKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchLocalConstZeroDivisorKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp.Functions.__gsharp_hfunc_LocalConstZeroDivisorKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_LocalConstZeroDivisorKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ConstZeroDivisorKernels.LocalConstZeroDivisorKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -454,7 +454,7 @@ __gsharp_array_at(__gsharp_id_2_assigned, __gsharp_id_3_tid, 263972040u)/=0.0;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerNonConstantDividendKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp.Functions.__gsharp_hfunc_NonConstantDividendKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp.Sites.Table);
+public static void WarmupFunctionPointerNonConstantDividendKernel() => global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_NonConstantDividendKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -472,7 +472,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp.Functions.__gsharp_hfunc_NonConstantDividendKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_NonConstantDividendKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ConstZeroDivisorKernels.NonConstantDividendKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -612,7 +612,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ConstZeroDivisorKernels.NonConstantDividendKernel", "LaunchNonConstantDividendKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNonConstantDividendKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp.Functions.__gsharp_hfunc_NonConstantDividendKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp.Sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_NonConstantDividendKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Syntax.ConstZeroDivisorKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "ConstZeroDivisorKernels.NonConstantDividendKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

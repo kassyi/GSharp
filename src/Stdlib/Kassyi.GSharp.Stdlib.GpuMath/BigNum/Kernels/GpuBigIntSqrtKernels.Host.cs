@@ -9,6 +9,6 @@ public static partial class GpuBigIntSqrtKernels
     internal static IntPtr ResolveInverseSqrtNewtonRaphsonMegaKernel()
     {
         WarmupFunctionPointerInverseSqrtNewtonRaphsonMegaKernel();
-        return __gsharp.Functions.__gsharp_hfunc_InverseSqrtNewtonRaphsonMegaKernel.Resolve();
+        return __gsharp_host.__gsharp_functions.__gsharp_hfunc_InverseSqrtNewtonRaphsonMegaKernel.Resolve();
     }
 }

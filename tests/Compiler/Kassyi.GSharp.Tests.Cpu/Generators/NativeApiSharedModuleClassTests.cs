@@ -118,10 +118,11 @@ public class NativeApiSharedModuleClassTests
     private static Compilation CreateTestCaseCompilation(string testCase) =>
         RoslynTestUtility.CreateCompilation(RoslynTestUtility.ReadTestCase(testCase));
 
-    // The module fields that the generated parts declare in the leaf class Modules of the nested root class __gsharp of
-    // My.Native.<className>, in name order. The class is one partial type of both parts (a duplicate declaration or a different modifier is a
-    // compile error, which Compile reports), and the class itself declares no module field: a static initializer of
-    // the user's part that calls a launcher would read it before the generated part has initialized it
+    // The module fields that the generated parts declare in the leaf class __gsharp_modules of the nested root class
+    // __gsharp_host of My.Native.<className>, in name order. The class is one partial type of both parts (a duplicate
+    // declaration or a different modifier is a compile error, which Compile reports), and the class itself declares no
+    // module field: a static initializer of the user's part that calls a launcher would read it before the generated
+    // part has initialized it
     private static string[] ModuleFields(Compilation compilation, string className)
     {
         var type = compilation.GetTypeByMetadataName("My.Native." + className);
@@ -129,10 +130,10 @@ public class NativeApiSharedModuleClassTests
         Assert.DoesNotContain(
             type.GetMembers().OfType<IFieldSymbol>(),
             static f => f.Name.StartsWith("__gsharp_module_", StringComparison.Ordinal));
-        var root = Assert.Single(type.GetTypeMembers("__gsharp"));
+        var root = Assert.Single(type.GetTypeMembers("__gsharp_host"));
         Assert.Equal((Accessibility.Internal, true), (root.DeclaredAccessibility, root.IsStatic));
         Assert.Empty(root.GetMembers().OfType<IFieldSymbol>());
-        var holder = Assert.Single(root.GetTypeMembers("Modules"));
+        var holder = Assert.Single(root.GetTypeMembers("__gsharp_modules"));
         Assert.Equal(
             (Accessibility.Internal, true), (holder.DeclaredAccessibility, holder.IsStatic));
         return holder.GetMembers()

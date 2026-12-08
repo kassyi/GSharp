@@ -30,7 +30,7 @@ internal static class CudaHostLaunchEmitter
     // calls a launcher would read a null field. A nested class without a static constructor is initialized when its
     // field is first read (ECMA-335 II.10.5.3.1, beforefieldinit), by initializers that name nothing of the outer
     // class. It is partial so that a second generated part of the class cannot declare it twice.
-    // internal static partial class Functions { internal static readonly CudaKernelFunction <field> = ...; }
+    // internal static partial class __gsharp_functions { internal static readonly CudaKernelFunction <field> = ...; }
     public static void WriteFunctionHolder(SourceWriter writer, EquatableArray<KernelEmission> kernels,
         string moduleName)
     {
@@ -187,7 +187,7 @@ internal static class CudaHostLaunchEmitter
 
     // The function is resolved per launch: a CUfunction belongs to the context its module was loaded in (#1307). Both
     // names are class-qualified, so a kernel parameter of the same name cannot shadow them.
-    // <class>.__gsharp.Functions.<field>.Resolve(<class>.__gsharp.Sites.Table)
+    // <class>.__gsharp_host.__gsharp_functions.<field>.Resolve(<class>.__gsharp_host.__gsharp_sites.Table)
     private static void WriteResolveFunction(SourceWriter writer, in KernelEmission kernel)
     {
         var className = kernel.Host.ClassQualifiedName;
