@@ -165,7 +165,7 @@ flowchart TD
     NVCC --> Fatbin["PTX / Fatbin Binary Payload"]
 
     subgraph HostRuntime ["Kassyi.GSharp.Runtime"]
-        Fatbin --> Sig["AotSignatureValidator (SHA256 Integrity)"]
+        Fatbin --> Sig["AotSignatureValidator (Ed25519 Signature)"]
         Sig --> Loader["GpuKernelLoader (Module Cache & CUDA Driver API)"]
         Loader -. Fallback / CPU Test .-> CpuLoader["CpuKernelLoader (Native CPU AOT)"]
     end
@@ -176,7 +176,7 @@ flowchart TD
 
 1. **Roslyn Compilation**: During `dotnet build`, the Roslyn Incremental Generator detects `[GpuKernel]` methods.
 2. **AST Transpilation**: The C# syntax tree is parsed, validated against zero-allocation rules, and emitted as optimized CUDA C++ (`.cu`).
-3. **AOT Binary Embedding**: NVCC compiles the device code into PTX / Fatbin payloads, embedded with SHA256 checksums.
+3. **Signed AOT Binary**: NVCC compiles the device code into a fatbin file, and the build appends an Ed25519 signature to it. Before the loader loads a fatbin onto the GPU, it verifies the signature against the runtime's trusted public keys, so a corrupted fatbin is never loaded (a module already loaded in the process is reused without a second check). Without `GSHARP_SIGNING_KEY`, the build signs with the development key and warns. That key is public and the runtime trusts it by default: the check catches corruption, not a deliberately replaced binary. Defending against local replacement is out of scope, since whoever can replace the fatbin can also replace the executable that loads it; obfuscate or protect the deployment separately if you need that.
 4. **Zero-Allocation Launch**: Generated wrappers marshal parameters and dispatch kernels via the CUDA Driver API with zero reflection.
 
 ---

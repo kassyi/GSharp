@@ -3525,9 +3525,9 @@ GSharpArray<int> __gsharp_id_1_reversedOutput;
 GSharpArray<int> __gsharp_id_2_originalOutput;
 int __gsharp_id_3_length;
 int __gsharp_id_4_tid;
-int __gsharp_arg_temp_0;
 int __gsharp_id_5_reversed;
 int __gsharp_id_6_original;
+int __gsharp_arg_temp_0;
 __gsharp_frame_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__ReverseWithOriginal __gsharp_call_frame_0;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__OutParameterKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_input, GSharpArray<int> __gsharp_in___gsharp_id_1_reversedOutput, GSharpArray<int> __gsharp_in___gsharp_id_2_originalOutput, int __gsharp_in___gsharp_id_3_length, __gsharp_context_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__OutParameterKernel* __gsharp_ctx){
@@ -3654,9 +3654,9 @@ public int[] reversedOutput;
 public int[] originalOutput;
 public int length;
 public int tid;
-public int __gsharp_arg_temp_0;
 public int reversed;
 public int original;
+public int __gsharp_arg_temp_0;
 internal global::Kassyi.GSharp.Tests.Shared.Syntax.DeviceFunctionBarrierKernels.__gsharp_frame_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__ReverseWithOriginal __gsharp_call_frame_0 = new();
 public uint __gsharp_number_warp_paths(uint next) {
 __gsharp_warp_path = next++;
