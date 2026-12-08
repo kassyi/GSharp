@@ -423,4 +423,21 @@ public class ManagedRaceRangeTests
             capture.Launches[1].Select(static r => (int)r.Length).ToArray());
         Assert.NotEqual(capture.Launches[0][0].Start, capture.Launches[1][0].Start);
     }
+
+    // A site table that was compiled against the five-argument form binds to the constructor by its signature: the CLR
+    // lookup is the check (a source-level call would bind to the one with the optional parameter as well)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ManagedRaceSite_FiveArgumentConstructor_StaysAndMeansAnAccessThatIsChecked()
+    {
+#pragma warning disable RS0030 // Category 7: the CLR is the oracle for which constructor a compiled site table binds to
+        var constructor = typeof(ManagedRaceSite).GetConstructor(
+            [typeof(string), typeof(int), typeof(int), typeof(string), typeof(ManagedRaceAccessKind)]);
+        Assert.NotNull(constructor);
+        var site = Assert.IsType<ManagedRaceSite>(constructor.Invoke(["K.cu.cs", 3, 4, "Kernel", ManagedRaceAccessKind.Read]));
+#pragma warning restore RS0030
+
+        Assert.Equal(ManagedRaceSiteCheck.Checked, site.Check);
+        Assert.Equal(("K.cu.cs", 3, 4, "Kernel"), (site.File, site.Line, site.Column, site.Member));
+    }
 }

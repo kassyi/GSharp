@@ -18,6 +18,11 @@ public struct VolatileHolder
     public int Plain;
 }
 
+public class PropertyHolder
+{
+    public int Prop { get; set; }
+}
+
 public struct Pair
 {
     public int X;
@@ -337,6 +342,14 @@ public static unsafe class Accesses
     public static int ForgivingPropertyRead(Pair[] a, int i) => a[i]!.Prop;
 
     public static int ParenthesizedPropertyRead(Pair[] a, int i) => (a[i]).Prop;
+
+    public static int CastPropertyRead(Pair[] a, int i) => ((Pair)a[i]).Prop;
+
+    public static int RefConditionalPropertyRead(Pair[] a, Pair[] b, int i, bool c) => (c ? ref a[i] : ref b[i]).Prop;
+
+    public static int? ConditionalAccessPropertyRead(Pair?[] a, int i) => a[i]?.Prop;
+
+    public static int ForgivingClassPropertyRead(PropertyHolder[] a, int i) => a[i]!.Prop;
 
     public static int VolatileFieldRead(VolatileHolder[] a, int i) => a[i].Flag;
 

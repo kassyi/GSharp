@@ -90,7 +90,23 @@ public static partial class RangeKernels
         s[t] = Warp.ShuffleXorSync(0xFFFFFFFFu, a[t], 1) switch { 0 => null, _ => 1 };
     }
 
-    // The value converts to the target: byte from a byte conditional, a long from an int
+    // A switch expression of constants has the natural type int and converts to the target as a constant: C# accepts it,
+    // and the helper that stores the value must not infer its type from the value
+    [GpuKernel]
+    public static void ShortSwitchKernel(Span<short> s, int[] a)
+    {
+        int t = ThreadIndex.X;
+        s[t] = Warp.ShuffleXorSync(0xFFFFFFFFu, a[t], 1) switch { 0 => 1, _ => 2 };
+    }
+
+    [GpuKernel]
+    public static void ByteSwitchKernel(Span<byte> s, int[] a)
+    {
+        int t = ThreadIndex.X;
+        s[t] = Warp.ShuffleXorSync(0xFFFFFFFFu, a[t], 1) switch { 0 => 1, _ => 2 };
+    }
+
+    // The value converts to the target: a long from an int
     [GpuKernel]
     public static void WideningKernel(Span<long> s, int[] a)
     {
@@ -98,7 +114,7 @@ public static partial class RangeKernels
         s[t] = Warp.ShuffleXorSync(0xFFFFFFFFu, a[t], 1);
     }
 
-    // An out and an in scalar are pinned by the launcher of the state machine
+    // A reference parameter (ref, out, in) has the range of its one element; a scalar passed by value has none
     [GpuKernel]
     public static void OutScalarKernel(out int x, int[] a)
     {
@@ -109,6 +125,13 @@ public static partial class RangeKernels
 
     [GpuKernel]
     public static void InScalarKernel(in int x, int[] a)
+    {
+        int t = ThreadIndex.X;
+        a[t] = x;
+    }
+
+    [GpuKernel]
+    public static void ValueScalarKernel(int x, int[] a)
     {
         int t = ThreadIndex.X;
         a[t] = x;

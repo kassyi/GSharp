@@ -142,7 +142,7 @@ public class ManagedRaceRangeGeneratorTests
 
         // s[t] = Warp.ShuffleSync(...) of a span: the write is reported with the value; s[t + 1] = a[t] has no wait; the
         // array element is stored with its value as before
-        Assert.Equal(4, Count(kernelFile, "__gsharp_race_assign("));
+        Assert.Equal(6, Count(kernelFile, "__gsharp_race_assign<"));
         Assert.Contains("__gsharp_race_write_ref(ref s[t + 1]", kernelFile, StringComparison.Ordinal);
         Assert.Contains("__gsharp_race_store<", kernelFile, StringComparison.Ordinal);
     }
@@ -173,22 +173,49 @@ public class ManagedRaceRangeGeneratorTests
     {
         var kernelFile = GetKernelFile(barrierModel: "Stack");
 
-        // The three kernels of this test and the shuffle assignment of the next one
-        Assert.Equal(4, Count(kernelFile, "__gsharp_race_assign("));
+        // The generated file is compiled by the run, so a type argument that cannot be inferred (CS0411) fails there; the
+        // target type is written for the constants that only convert to it
+        Assert.Contains("__gsharp_race_assign<short>(ref s[t]", kernelFile, StringComparison.Ordinal);
+        Assert.Contains("__gsharp_race_assign<byte>(ref s[t]", kernelFile, StringComparison.Ordinal);
+        Assert.Contains("__gsharp_race_assign<int?>(ref s[t]", kernelFile,
+            StringComparison.Ordinal);
+        Assert.Contains("__gsharp_race_assign<long>(ref s[t]", kernelFile, StringComparison.Ordinal);
+        Assert.Equal(6, Count(kernelFile, "__gsharp_race_assign<"));
     }
 
-    // A launcher of the state machine for the out and in scalars that the other kernels do not have
-    [Fact]
+    // A reference parameter (out, in) is pinned and has the range of its one element; a scalar passed by value has none (the
+    // launch holds a copy). The entry is asserted whole: the name alone also appears in the call of the kernel
+    [Theory]
     [Scenario(TestScenario.Boundary)]
-    public void StateMachineLauncher_OutScalarAndInScalar_CompileAndRegisterTheirRanges()
+    [InlineData(null)]
+    [InlineData("Stack")]
+    public void Launcher_ReferenceScalarAndValueScalar_RegisterTheRangeOfTheReferenceOnly(string? barrierModel)
     {
-        var kernelFile = GetKernelFile(barrierModel: null);
+        var kernelFile = GetKernelFile(barrierModel);
+        const string Entry =
+            "new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)1 * sizeof(global::System.Int32), " +
+            "sizeof(global::System.Int32), \"x\")";
 
-        var outBody = GetLauncherBody(kernelFile, "OutScalarKernel");
-        Assert.Contains("\"x\"", outBody, StringComparison.Ordinal);
-        Assert.Contains("\"a\"", outBody, StringComparison.Ordinal);
-        // An in scalar is registered like a scalar passed by value
-        Assert.Contains("\"x\"", GetLauncherBody(kernelFile, "InScalarKernel"), StringComparison.Ordinal);
+        Assert.Contains(Entry, GetLauncherBody(kernelFile, "OutScalarKernel"), StringComparison.Ordinal);
+        Assert.Contains(Entry, GetLauncherBody(kernelFile, "InScalarKernel"), StringComparison.Ordinal);
+
+        var valueBody = GetLauncherBody(kernelFile, "ValueScalarKernel");
+        Assert.DoesNotContain("sizeof(global::System.Int32), \"x\")", valueBody, StringComparison.Ordinal);
+        Assert.Contains("\"a\")", valueBody, StringComparison.Ordinal);
+    }
+
+    // A stack form that cannot be generated stays on the state machine and is only listed, so a write report that was
+    // left out of a stack form is a silent switch of the model: no kernel of this file may be listed for it
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void StackForm_EveryKernelOfTheFile_IsGenerated()
+    {
+        var sources = Run("Stack");
+
+        var listed = sources.Where(static s => s.HintName == "GSharp.StateMachineFallbacks.g.cs")
+            .Select(static s => s.SourceText)
+            .ToArray();
+        Assert.DoesNotContain(listed, static text => text.Contains("StackFormGenerationFailed", StringComparison.Ordinal));
     }
 
     private static int Count(string text, string part)
