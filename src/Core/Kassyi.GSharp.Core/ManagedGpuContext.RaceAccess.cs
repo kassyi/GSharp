@@ -6,8 +6,8 @@ namespace Kassyi.GSharp.Core;
 public static partial class ManagedGpuContext
 {
     // The managed generated code reports every access to memory that other GPU threads can see to one of three entries,
-    // before the access: a read, a write or an atomic operation. The entries do nothing yet; the race detector fills
-    // them. The generated code calls the generic functions below, which take the location by reference (so that the
+    // before the access: a read, a write or an atomic operation. They hand the access to the race detector of the block
+    // state (ManagedGpuContext.RaceDetection.cs), which throws GpuDataRaceException for a race. The generated code calls the generic functions below, which take the location by reference (so that the
     // location is evaluated once, in the C# order), report it and hand it back; they exist because the generated code
     // reports inside an expression, where it cannot declare a variable to hold the reference.
 
@@ -29,6 +29,10 @@ public static partial class ManagedGpuContext
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void __gsharp_race_read(void* address, int size, int site)
     {
+        if (GetActiveRace() is { } race && IsRaceSiteChecked(site))
+        {
+            race.Read(LinearThreadId, (nint)address, size, site);
+        }
     }
 
     /// <summary>
@@ -41,6 +45,10 @@ public static partial class ManagedGpuContext
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void __gsharp_race_write(void* address, int size, int site)
     {
+        if (GetActiveRace() is { } race && IsRaceSiteChecked(site))
+        {
+            race.Write(LinearThreadId, (nint)address, size, site);
+        }
     }
 
     /// <summary>
@@ -64,6 +72,11 @@ public static partial class ManagedGpuContext
     public static unsafe void __gsharp_race_atomic(void* address, int size, int family, ulong operand, ulong operand2,
         bool usesResult, int site)
     {
+        if (GetActiveRace() is { } race && IsRaceSiteChecked(site))
+        {
+            race.Atomic(LinearThreadId, (nint)address, size, (ManagedRaceAtomicFamily)family, operand, operand2,
+                usesResult, site);
+        }
     }
 
     /// <summary>
@@ -129,8 +142,8 @@ public static partial class ManagedGpuContext
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static void __gsharp_race_begin_block()
     {
-        // The race detector is not connected yet: only the tests that capture the reports see the call
         ManagedRaceTally.Current?.RecordBlockStart();
+        BeginRaceBlock(BlockIdxX, BlockIdxY, BlockIdxZ, BlockDimX, BlockDimY);
     }
 
     /// <summary>
@@ -141,10 +154,23 @@ public static partial class ManagedGpuContext
     public static void __gsharp_race_barrier()
     {
         ManagedRaceTally.Current?.RecordBarrierRelease();
+        GetActiveRace()?.Barrier();
     }
 
-    /// <summary>Called by the stack runner at the start of every block (<see cref="__gsharp_race_begin_block"/>).</summary>
-    internal static void RaceBeginBlock() => __gsharp_race_begin_block();
+    /// <summary>
+    /// Called by the stack runner at the start of every block (<see cref="__gsharp_race_begin_block"/>), on the thread of
+    /// the scheduler, which has not taken the coordinates of the block.
+    /// </summary>
+    /// <param name="blockX">The x of the block in the grid.</param>
+    /// <param name="blockY">The y of the block in the grid.</param>
+    /// <param name="blockZ">The z of the block in the grid.</param>
+    /// <param name="blockDimX">The number of threads of a block in x.</param>
+    /// <param name="blockDimY">The number of threads of a block in y.</param>
+    internal static void RaceBeginBlock(int blockX, int blockY, int blockZ, int blockDimX, int blockDimY)
+    {
+        ManagedRaceTally.Current?.RecordBlockStart();
+        BeginRaceBlock(blockX, blockY, blockZ, blockDimX, blockDimY);
+    }
 
     /// <summary>
     /// Called by the stack runner when a block barrier has released the threads that waited at it

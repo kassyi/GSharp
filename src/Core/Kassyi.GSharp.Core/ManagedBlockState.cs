@@ -28,6 +28,16 @@ internal sealed class ManagedBlockState
 
     internal uint SharedMemBytes;
 
+    // The race detector of the managed path for this state, created by the first launch that uses it (null before)
+    internal ManagedRaceDetector? Race;
+
+    // How many blocks have started in the launches that this state ran, which tells a region of shared memory that the
+    // detector knows in the block that is running from one it forgot when the block before it ended
+    internal int RaceBlockRun;
+
+    // The start addresses of the shared memory regions that the running block registered with the detector
+    internal List<nint>? RaceSharedStarts;
+
     // The last two values each thread of the block published, which slot it writes next, whether it waits at a warp
     // collective and whether it has exited
     internal ManagedGpuContext.WarpRecord[]? WarpRecords;

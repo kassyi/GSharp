@@ -17,6 +17,13 @@ public static partial class ManagedGpuContext
         public int ByteLength { get; set; }
 
         public byte[] Bytes { get; set; } = [];
+
+        // What the race detector was told of the region: the block run it was registered in, and where and how long
+        public int RaceRun { get; set; }
+
+        public nint RaceStart { get; set; }
+
+        public int RaceLength { get; set; }
     }
 
     private const ulong DynamicRegionAlignment = 16;
@@ -39,6 +46,11 @@ public static partial class ManagedGpuContext
         public ulong SiteKey;
         public ulong Offset;
         public ulong Size;
+
+        // What the race detector was told of the region: the block run it was registered in, and where and how long
+        public int RaceRun;
+        public nint RaceStart;
+        public ulong RaceLength;
     }
 
     // CUDA gives every template instantiation of a device function its own __shared__ array, so the element type is part
@@ -173,7 +185,12 @@ public static partial class ManagedGpuContext
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     // ReSharper disable once UnusedMember.Global -- Public API for code generators
-    public static void EndGrid() => BlockState.PerBlockDynamic = null;
+    public static void EndGrid()
+    {
+        var state = BlockState;
+        state.PerBlockDynamic = null;
+        EndRaceLaunch(state);
+    }
 
     /// <summary>
     /// Initializes or resets the shared memory arrays for a grid without dynamic shared memory (a launch with
@@ -234,9 +251,9 @@ public static partial class ManagedGpuContext
     public static void InitializeGrid(int totalBlocks, uint sharedMemBytes, bool blocksRunInPhases,
         ReadOnlySpan<ManagedRaceRange> ranges)
     {
-        // The race detector that takes the ranges is not connected yet: only the tests that capture the reports see them
         ManagedRaceTally.Current?.RecordRanges(ranges);
         var state = BlockState;
+        BeginRaceLaunch(state, ranges);
         s_currentTypeKeySalt = 0;
         state.SharedMemBytes = sharedMemBytes;
         state.BlocksRunInPhases = blocksRunInPhases;
@@ -343,6 +360,7 @@ public static partial class ManagedGpuContext
                 GrowRegion(region, byteCount);
             }
 
+            RegisterSharedRegion(state, region, Unsafe.SizeOf<T>());
             return MemoryMarshal.Cast<byte, T>(region.Bytes.AsSpan(0, byteCount));
         }
 
@@ -363,6 +381,7 @@ public static partial class ManagedGpuContext
         created.ByteLength = byteCount;
         state.PerBlockRegionCount[blockId] = regionCount + 1;
 
+        RegisterSharedRegion(state, created, Unsafe.SizeOf<T>());
         return MemoryMarshal.Cast<byte, T>(created.Bytes.AsSpan(0, byteCount));
     }
 
@@ -448,6 +467,7 @@ public static partial class ManagedGpuContext
             block.Cursor = region.Offset + bytes;
         }
 
+        RegisterDynamicRegion(state, block.Bytes, ref region, Unsafe.SizeOf<T>());
         return MemoryMarshal.Cast<byte, T>(block.Bytes.AsSpan((int)region.Offset, (int)bytes));
     }
 

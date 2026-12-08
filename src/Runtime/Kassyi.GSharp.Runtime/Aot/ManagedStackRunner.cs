@@ -542,9 +542,12 @@ public static class ManagedStackRunner
         // <first>, and the block goes on
         public void RunBlock(long block, int phase, int workerOffset, ref ExceptionDispatchInfo? first)
         {
-            ManagedGpuContext.RaceBeginBlock();
+            var blockContext = geometry.ContextOf(block * threadsPerBlock);
+            ManagedGpuContext.RaceBeginBlock(blockContext.BlockIdxX, blockContext.BlockIdxY, blockContext.BlockIdxZ,
+                blockContext.BlockDimX, blockContext.BlockDimY);
             if (launch.ReachesWarpCollective)
             {
+                ManagedGpuContext.RaceEnsureWarpArrays();
                 BindWarpScheduler();
                 ManagedGpuContext.ResetWarpExchange();
                 if (phase > 0)
