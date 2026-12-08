@@ -653,12 +653,6 @@ public static class ManagedStackRunner
                 {
                     atGridSync ??= w;
                 }
-
-                // The threads that waited at the barrier are released: what follows is ordered after what came before
-                if (anyActive)
-                {
-                    ManagedGpuContext.RaceBarrier();
-                }
             }
 
             if (atBarrier is not null && atGridSync is not null)
@@ -667,6 +661,12 @@ public static class ManagedStackRunner
                 throw ManagedGpuContext.BlockBarrierWhileGridSync(launch.KernelName, c.BlockIdxX, c.BlockIdxY,
                     c.BlockIdxZ, (uint)c.BlockDimX, (uint)c.BlockDimY, atBarrier.ThreadIndexInBlock,
                     atBarrier.WaitPlace, atGridSync.ThreadIndexInBlock, atGridSync.WaitPlace);
+            }
+
+            // The threads that waited at the barrier are released: what follows is ordered after what came before
+            if (atBarrier is not null)
+            {
+                ManagedGpuContext.RaceBarrier();
             }
 
             return atBarrier is not null;
