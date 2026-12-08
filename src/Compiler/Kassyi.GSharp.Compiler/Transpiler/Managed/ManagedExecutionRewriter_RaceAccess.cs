@@ -128,9 +128,56 @@ internal sealed partial class ManagedExecutionRewriter
         }
 
         return ManagedRaceAccess.PlanLocation(node, semanticModel) is { } location
-            ? new RaceReport(location, null, AddRaceSite(node, location.SiteKind, location.Check))
+            ? new RaceReport(location, null, AddRaceSite(node, location.SiteKind, GetSiteCheck(node, location)))
             : null;
     }
+
+    // The check of the site: the plan's, or not checked for a write that is reported before a value that may wait for the
+    // other threads. [WHY] Only a simple assignment of a stack form reports its write after the value (<assign>, or the
+    // store of an element); a compound assignment, ++ and --, a deconstruction and an assignment through an out
+    // parameter report before it, in an epoch that the wait may end, which would turn an access that the barrier orders
+    // into a race. The state machine puts a call that waits into a temporary before the statement, so it is not affected
+    private RaceSiteCheck GetSiteCheck(SyntaxNode node, RaceLocationPlan location) =>
+        location.Check == RaceSiteCheck.Checked && ReportsBeforeAWaitingValue(node, location)
+            ? RaceSiteCheck.WaitingValue
+            : location.Check;
+
+    private bool ReportsBeforeAWaitingValue(SyntaxNode node, RaceLocationPlan location)
+    {
+        if (bodyKind != ManagedBodyKind.StackBody || location.OrderedStore ||
+            location.Use is not (RaceUse.Write or RaceUse.Update))
+        {
+            return false;
+        }
+
+        if (location.Use == RaceUse.Write && !location.IsOutput && FindWaitingAssignment(node) is not null)
+        {
+            return false;
+        }
+
+        // The target of the assignment, through parentheses, a! and the tuple of a deconstruction
+        var current = node;
+        while (current.Parent is ParenthesizedExpressionSyntax or TupleExpressionSyntax or ArgumentSyntax
+               {
+                   Parent: TupleExpressionSyntax
+               } or PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression })
+        {
+            current = current.Parent;
+        }
+
+        return current.Parent switch
+        {
+            AssignmentExpressionSyntax assignment when assignment.Left == current =>
+                ValueMayWait(assignment.Right) || semanticModel.GetSymbol(assignment) is IMethodSymbol compound &&
+                ManagedRaceAccess.MayWaitOnStack(compound, semanticModel.Compilation),
+            PrefixUnaryExpressionSyntax or PostfixUnaryExpressionSyntax => semanticModel.GetSymbol(current.Parent) is
+                IMethodSymbol step && ManagedRaceAccess.MayWaitOnStack(step, semanticModel.Compilation),
+            _ => false
+        };
+    }
+
+    private bool ValueMayWait(ExpressionSyntax value) =>
+        ManagedRaceAccess.MayWaitOnStack(value, semanticModel) || ManagedRaceAccess.MayWaitImplicitly(value, semanticModel);
 
     // The role of each argument of the atomic call, in the order the arguments are written (and so evaluated): the location
     // and the operands are told by the parameter each binds to, as named arguments may reorder them; null when the call is
