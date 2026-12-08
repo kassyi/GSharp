@@ -37,7 +37,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | `#pragma warning` and `#pragma checksum` in the file of a kernel | 2 | Supported |
 | `#region` / `#endregion` in a body that has a barrier | 1 | Broken: generated C# does not compile (#2492) |
 | `#error` | 1 | Not applicable: the directive stops every build of the file |
-| `extern alias` (`X::Type` of an extern alias) | 2 | Not supported on the managed path: the name stays as written and the generated file has no `extern alias` directive, so its build fails (not probed: the test projects declare no aliased reference) |
+| `extern alias` (`X::Type` of an extern alias) | 2 | Broken on the managed path: the name stays as written and the generated C# fails with CS0432 (alias not found), with no G# diagnostic (probed with a generator test that references an aliased assembly). Not probed on the native and CUDA paths |
 | The undocumented keywords for varargs and typed references | 1 | Not probed: undocumented keywords with no device meaning |
 | Comments, also ones that end in a backslash or hold `//` inside a string or a `char` | 1 | Supported |
 | Identifiers spelled with `\u` escapes (that name an ASCII identifier) and verbatim names (`@class`, `@int`) | 1 | Supported |

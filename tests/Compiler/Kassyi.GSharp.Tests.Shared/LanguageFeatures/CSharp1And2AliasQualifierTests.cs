@@ -103,4 +103,13 @@ public class CSharp1And2AliasQualifierTests : SpanKernelPathTestBase
     public void AliasQualifier_GenericNamesAfterBarrier_MatchesHostResult(bool managed) =>
         RunAndCompare(managed, AliasQualifierGenericKernels.AliasQualifierGeneric,
             (o, a) => AliasQualifierGenericKernels.LaunchAliasQualifierGenericNamesAfterBarrierKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void AliasQualifier_GenericInKernelBody_MatchesHostResult(bool managed) =>
+        RunAndCompare(managed, AliasQualifierGenericKernels.AliasQualifierGeneric,
+            (o, a) => AliasQualifierGenericKernels.LaunchAliasQualifierGenericKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
 }

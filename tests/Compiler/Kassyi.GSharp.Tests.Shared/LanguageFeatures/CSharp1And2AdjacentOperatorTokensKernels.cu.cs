@@ -35,15 +35,73 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             o[t] = NegatedNegation(t, a);
         }
 
-        // The operand is read from the input, so that the extremes of int reach the operators
+        // A const field under two minus signs, in a function that calls one with a barrier, and as a plain operand
+        public const int NegatedSeed = 3;
+
+        [GpuDeviceFunction]
+        public static int NegatedNegationConst(int t, int[] a)
+        {
+            int r = - -NegatedSeed;
+            r += t * - -NegatedSeed;
+            r += - -NegatedNegationKernels.NegatedSeed - -t;
+            return r;
+        }
+
+        [GpuKernel]
+        public static void NegatedNegationConstKernel(int[] o, int[] a)
+        {
+            int t = ThreadIndex.X;
+            int r = - -NegatedSeed;
+            r += t * - -NegatedSeed;
+            r += - -NegatedNegationKernels.NegatedSeed - -t;
+            o[t] = r;
+        }
+
+        [GpuKernel]
+        public static void NegatedNegationConstCallKernel(int[] o, int[] a)
+        {
+            int t = ThreadIndex.X;
+            o[t] = NegatedNegationConst(t, a);
+        }
+
+        // A function that holds a sign pair and calls a function with a barrier, so that it is itself written again
+        [GpuDeviceFunction]
+        public static int NegatedNegationCallsFunction(int t, int[] a)
+        {
+            int q = t;
+            int r = - -q;
+            r += NegatedNegationAfterBarrier(t, a);
+            return r;
+        }
+
+        // The host reference of the function above: the same statements, and the twin without the barrier
+        [GpuDeviceFunction]
+        public static int NegatedNegationCallsFunctionHost(int t, int[] a)
+        {
+            int q = t;
+            int r = - -q;
+            r += NegatedNegation(t, a);
+            return r;
+        }
+
+        [GpuKernel]
+        public static void NegatedNegationCallsFunctionKernel(int[] o, int[] a)
+        {
+            int t = ThreadIndex.X;
+            o[t] = NegatedNegationCallsFunction(t, a);
+        }
+
+        // The operand is read from the input, so that the extremes of int reach the operators. The weights keep every term
+        // in the result (an xor of the terms cancels to 0, which any spelling of them gives). The same statements stand
+        // in three places (a called function, a kernel body, a function after a barrier); keep them identical
         [GpuDeviceFunction]
         public static int NegatedNegationBoundary(int t, int[] a)
         {
             int q = a[t];
             int r = - -q;
-            r ^= q - -q;
-            r ^= + +q;
-            r ^= q + +q;
+            r = r * 3 + (q - -q);
+            r = r * 5 + (+ +q);
+            r = r * 7 + (q + +q);
             return r;
         }
 
@@ -52,6 +110,37 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         {
             int t = ThreadIndex.X;
             o[t] = NegatedNegationBoundary(t, a);
+        }
+
+        [GpuKernel]
+        public static void NegatedNegationBoundaryBodyKernel(int[] o, int[] a)
+        {
+            int t = ThreadIndex.X;
+            int q = a[t];
+            int r = - -q;
+            r = r * 3 + (q - -q);
+            r = r * 5 + (+ +q);
+            r = r * 7 + (q + +q);
+            o[t] = r;
+        }
+
+        [GpuDeviceFunction]
+        public static int NegatedNegationBoundaryAfterBarrier(int t, int[] a)
+        {
+            int q = a[t];
+            Gpu.SyncThreads();
+            int r = - -q;
+            r = r * 3 + (q - -q);
+            r = r * 5 + (+ +q);
+            r = r * 7 + (q + +q);
+            return r;
+        }
+
+        [GpuKernel]
+        public static void NegatedNegationBoundaryAfterBarrierKernel(int[] o, int[] a)
+        {
+            int t = ThreadIndex.X;
+            o[t] = NegatedNegationBoundaryAfterBarrier(t, a);
         }
 
         [GpuDeviceFunction]
@@ -73,7 +162,8 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
     }
 
     // AdjacentOperatorTokens: an operator next to a prefix operator that starts with the same character, in each spelling
-    // of the pair that C# reads as two operators
+    // of the pair that C# reads as two operators. The statements stand in the kernel body and in the two functions; keep
+    // them identical, the tests compare them
     public static partial class AdjacentOperatorTokensKernels
     {
         [GpuDeviceFunction]

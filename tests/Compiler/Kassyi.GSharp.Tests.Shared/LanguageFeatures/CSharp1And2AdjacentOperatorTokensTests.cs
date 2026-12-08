@@ -47,8 +47,8 @@ public class CSharp1And2AdjacentOperatorTokensTests : SpanKernelPathTestBase
     [Category(TestCategory.Syntax)]
     [Scenario(TestScenario.HappyPath)]
     public void NegatedNegation_AfterBarrierInDeviceFunction_MatchesHostResult(bool managed) =>
-        RunAndCompare(managed, NegatedNegationKernels.NegatedNegation, // the host cannot run the barrier: the twin without it has the same body
-            
+        // The host cannot run the barrier: the twin without it has the same body
+        RunAndCompare(managed, NegatedNegationKernels.NegatedNegation,
             (o, a) => NegatedNegationKernels.LaunchNegatedNegationAfterBarrierKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
 
     [SkippableTheory]
@@ -66,8 +66,8 @@ public class CSharp1And2AdjacentOperatorTokensTests : SpanKernelPathTestBase
     [Category(TestCategory.Syntax)]
     [Scenario(TestScenario.HappyPath)]
     public void AdjacentOperatorTokens_AfterBarrierInDeviceFunction_MatchesHostResult(bool managed) =>
-        RunAndCompare(managed, AdjacentOperatorTokensKernels.AdjacentOperatorTokens, // the host cannot run the barrier: the twin without it has the same body
-            
+        // The host cannot run the barrier: the twin without it has the same body
+        RunAndCompare(managed, AdjacentOperatorTokensKernels.AdjacentOperatorTokens,
             (o, a) => AdjacentOperatorTokensKernels.LaunchAdjacentOperatorTokensAfterBarrierKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
 
     [SkippableTheory]
@@ -92,20 +92,44 @@ public class CSharp1And2AdjacentOperatorTokensTests : SpanKernelPathTestBase
     [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Syntax)]
-    [Scenario(TestScenario.Boundary)]
-    public void NegatedNegation_IntegerExtremesAsOperand_WrapsLikeCSharp(bool managed)
+    [Scenario(TestScenario.HappyPath)]
+    public void NegatedNegation_CalledFunctionThatCallsBarrierFunction_MatchesHostResult(bool managed) =>
+        // The host cannot run the barrier: the twin calls the function without it
+        RunAndCompare(managed, NegatedNegationKernels.NegatedNegationCallsFunctionHost,
+            (o, a) => NegatedNegationKernels.LaunchNegatedNegationCallsFunctionKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void NegatedNegation_ConstFieldOperandInKernelBody_MatchesHostResult(bool managed) =>
+        RunAndCompare(managed, NegatedNegationKernels.NegatedNegationConst,
+            (o, a) => NegatedNegationKernels.LaunchNegatedNegationConstKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void NegatedNegation_ConstFieldOperandInCalledDeviceFunction_MatchesHostResult(bool managed) =>
+        RunAndCompare(managed, NegatedNegationKernels.NegatedNegationConst,
+            (o, a) => NegatedNegationKernels.LaunchNegatedNegationConstCallKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
+
+    // One input array for the host and for the launch; it holds int.MinValue and int.MaxValue, so that the statements wrap
+    private void CompareBoundary(bool managed, Action<int[], int[]> launch)
     {
-        // The input holds int.MinValue and int.MaxValue; the host evaluates the same statements, which wrap
-        int[] expected = new int[CSharp1And2Input.ThreadCount];
         int[] input = CSharp1And2Input.Create();
+        Assert.Contains(int.MinValue, input);
+        Assert.Contains(int.MaxValue, input);
+        int[] expected = new int[CSharp1And2Input.ThreadCount];
         for (int t = 0; t < expected.Length; t++)
         {
             expected[t] = NegatedNegationKernels.NegatedNegationBoundary(t, input);
         }
-        Assert.Contains(int.MinValue, input);
 
         var output = new int[CSharp1And2Input.ThreadCount];
-        Run(managed, () => NegatedNegationKernels.LaunchNegatedNegationBoundaryKernel(output, CSharp1And2Input.Create(), blockDimX: CSharp1And2Input.ThreadCount));
+        Run(managed, () => launch(output, input));
 
         Assert.Equal(expected, output);
     }
@@ -115,9 +139,37 @@ public class CSharp1And2AdjacentOperatorTokensTests : SpanKernelPathTestBase
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Syntax)]
     [Scenario(TestScenario.Boundary)]
+    public void NegatedNegation_IntegerExtremesInCalledDeviceFunction_WrapsLikeCSharp(bool managed) =>
+        CompareBoundary(managed,
+            (o, a) => NegatedNegationKernels.LaunchNegatedNegationBoundaryKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void NegatedNegation_IntegerExtremesInKernelBody_WrapsLikeCSharp(bool managed) =>
+        CompareBoundary(managed,
+            (o, a) => NegatedNegationKernels.LaunchNegatedNegationBoundaryBodyKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void NegatedNegation_IntegerExtremesAfterBarrier_WrapsLikeCSharp(bool managed) =>
+        CompareBoundary(managed,
+            (o, a) => NegatedNegationKernels.LaunchNegatedNegationBoundaryAfterBarrierKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
     public void NegativeOperandOfConstField_AdjacentSigns_MatchesHostResult(bool managed)
     {
-        // The kernel of ConstFieldLiteralTests, run on the managed path as well: its managed copy once read "--x"
+        // The kernel of ConstFieldLiteralTests, run on the managed path as well: its managed copy once read "--x".
+        // The expected values are those of NegativeOperand_DeviceExecution_DoesNotMergeWithOperator
         int x = 10;
         int[] ints = new int[6];
         long[] longs = new long[1];
@@ -135,5 +187,11 @@ public class CSharp1And2AdjacentOperatorTokensTests : SpanKernelPathTestBase
                 x - - -x
             ],
             ints);
+        Assert.Equal([x - ConstFieldLiteralKernels.NegativeLong], longs);
+        Assert.Equal(
+            Array.ConvertAll(
+                new[] { -ConstFieldLiteralKernels.NegativeZeroSingle, 1.0f - -ConstFieldLiteralKernels.NegativeZeroSingle },
+                BitConverter.SingleToInt32Bits),
+            Array.ConvertAll(singles, BitConverter.SingleToInt32Bits));
     }
 }

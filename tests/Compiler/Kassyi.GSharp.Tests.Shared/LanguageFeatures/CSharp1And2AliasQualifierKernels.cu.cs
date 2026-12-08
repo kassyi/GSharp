@@ -10,7 +10,8 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
     // AliasQualifierBox: a generic type that the alias qualifier names
     public partial struct ZNsBox<T> where T : unmanaged { public T V; }
 
-    // AliasQualifier: Alias::Type, which the generated file must resolve without the using alias of the user's file
+    // AliasQualifier: Alias::Type, which the generated file must resolve without the using alias of the user's file. The
+    // functions with a barrier repeat the statements of the one without; keep them identical, the tests compare them
     public static partial class AliasQualifierKernels
     {
         [GpuDeviceFunction]
@@ -52,7 +53,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         }
 
         // The host reference of the loop below: the same statements without the barrier, which the host cannot run
-        [GpuDeviceFunction]
+        // (a plain method, which no kernel calls); keep the two identical, the tests compare them
         public static int AliasQualifierInLoop(int t, int[] a)
         {
             int sum = 0;
@@ -116,6 +117,14 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         {
             int t = ThreadIndex.X;
             o[t] = AliasQualifierGeneric(t, a);
+        }
+
+        [GpuKernel]
+        public static void AliasQualifierGenericKernel(int[] o, int[] a)
+        {
+            int t = ThreadIndex.X;
+            ZNsAlias::ZNsBox<int> w = new ZNsAlias::ZNsBox<int> { V = 4 };
+            o[t] = w.V + t;
         }
 
         [GpuDeviceFunction]
