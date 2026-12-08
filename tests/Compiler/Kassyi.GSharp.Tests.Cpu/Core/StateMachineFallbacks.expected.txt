@@ -18,6 +18,7 @@ native	BarrierSplitKernels.MixedBarrierBeforeGridSyncBodyKernel	Cooperative	#210
 native	BarrierSplitKernels.MixedBarrierInDeviceFunctionKernel	Cooperative	#2105
 native	BarrierSplitKernels.MixedBarrierInGridSyncBodyKernel	Cooperative	#2105
 native	BarrierSplitKernels.MixedBarrierKernel	Cooperative	#2105
+native	BarrierSplitKernels.SplitInOneTwoDimensionalBlockKernel	Cooperative	#2105
 native	BlockBarrierStepKernels.ShuffleBarrierAndGridSyncKernel	Cooperative	#2105
 native	CrossAssemblyStdlibKernels.WarpScanKernel	WarpLayout	#2105
 native	GridBarrierKernels.CooperativeFailKernel	Cooperative	#2105

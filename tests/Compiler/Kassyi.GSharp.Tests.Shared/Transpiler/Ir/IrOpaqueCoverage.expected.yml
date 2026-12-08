@@ -688,6 +688,7 @@
 - {file: "Differential/WarpStackModelKernels.cu.cs", method: "WarpStackModelKernels.ForUnrollSkewedShuffleKernel", node: "expression", reason: "UnsupportedOperation", operation: "DelegateCreation", syntax: "SimpleLambdaExpression", count: 1}
 - {file: "Differential/WarpStackModelKernels.cu.cs", method: "WarpStackModelKernels.SkewedCallsKernel", node: "statement", reason: "UnsupportedOperation", operation: "Loop", syntax: "ForStatement", count: 1}
 - {file: "Differential/WarpStackModelKernels.cu.cs", method: "WarpStackModelKernels.StaleVisitsKernel", node: "statement", reason: "UnsupportedOperation", operation: "Loop", syntax: "ForStatement", count: 1}
+- {file: "TestCases/Analysis/BarrierSitePlacesCases.cs", method: "Kernels.InGridSyncBodyKernel", node: "expression", reason: "UnsupportedOperation", operation: "DelegateCreation", syntax: "ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.BarrierInLambda", node: "expression", reason: "UnsupportedOperation", operation: "DelegateCreation", syntax: "SimpleLambdaExpression", count: 1}
 - {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.MethodGroupOfBarrierFunction", node: "expression", reason: "UnsupportedOperation", operation: "DelegateCreation", syntax: "IdentifierName", count: 1}
 - {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.Parameters", node: "expression", reason: "UnsupportedOperation", operation: "ConditionalAccess", syntax: "ConditionalAccessExpression", count: 1}
