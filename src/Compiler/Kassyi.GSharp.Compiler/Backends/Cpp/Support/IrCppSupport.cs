@@ -12,7 +12,8 @@ internal static class IrCppSupport
     private static readonly SupportGroup[] s_groups =
     [
         IrCppSupportStatements.TryOf,
-        IrCppSupportLeaves.TryOf
+        IrCppSupportLeaves.TryOf,
+        IrCppSupportOperators.TryOf
     ];
 
     /// <summary>

@@ -58,6 +58,36 @@ public static partial class Ntt35TablelessKernels
         public int CurrentL;
     }
 
+    /// <summary>The fused middle-pass arguments of a product of the three primes, in the order of the primes.</summary>
+    public struct NttFusedMiddleMultiplyResiduesContext
+    {
+        public uint[] InputBuffer1;
+        public uint[] InputBuffer2;
+        public uint[] InputBuffer3;
+        public uint[] OutputBuffer1;
+        public uint[] OutputBuffer2;
+        public uint[] OutputBuffer3;
+
+        [GpuReadOnly]
+        public uint[] RightTransformed1;
+
+        [GpuReadOnly]
+        public uint[] RightTransformed2;
+
+        [GpuReadOnly]
+        public uint[] RightTransformed3;
+
+        public uint RowForwardRoot1;
+        public uint RowForwardRoot2;
+        public uint RowForwardRoot3;
+        public uint InverseRootM1;
+        public uint InverseRootM2;
+        public uint InverseRootM3;
+        public bool ApplyTwiddleAfter;
+        public int MaxBlocks;
+        public int CurrentL;
+    }
+
     /// <summary>
     /// Runs <see cref="ExecuteNttTablelessSharedRow"/> for prime <c>BlockIndex.Y + 1</c>; launch with a grid of 3 rows.
     /// </summary>
@@ -137,5 +167,49 @@ public static partial class Ntt35TablelessKernels
         }
 
         ExecuteNttFusedMiddleSquareRow(args);
+    }
+
+    /// <summary>
+    /// Runs <see cref="ExecuteNttFusedMiddleMultiplyRow"/> for prime <c>BlockIndex.Y + 1</c>; launch with a grid of 3
+    /// rows.
+    /// </summary>
+    [GpuKernel]
+    public static void MultiplyNttFusedMiddleMultiplyRowResiduesKernel(NttFusedMiddleMultiplyResiduesContext ctx)
+    {
+        var args = new NttFusedMiddleMultiplyContext
+        {
+            InputBuffer = ctx.InputBuffer1,
+            OutputBuffer = ctx.OutputBuffer1,
+            RightTransformed = ctx.RightTransformed1,
+            RowForwardRoot = ctx.RowForwardRoot1,
+            InverseRootM = ctx.InverseRootM1,
+            P = Prime1,
+            Pm = BarrettMagic1,
+            ApplyTwiddleAfter = ctx.ApplyTwiddleAfter,
+            MaxBlocks = ctx.MaxBlocks,
+            CurrentL = ctx.CurrentL
+        };
+        if (BlockIndex.Y == 1)
+        {
+            args.InputBuffer = ctx.InputBuffer2;
+            args.OutputBuffer = ctx.OutputBuffer2;
+            args.RightTransformed = ctx.RightTransformed2;
+            args.RowForwardRoot = ctx.RowForwardRoot2;
+            args.InverseRootM = ctx.InverseRootM2;
+            args.P = Prime2;
+            args.Pm = BarrettMagic2;
+        }
+        else if (BlockIndex.Y == 2)
+        {
+            args.InputBuffer = ctx.InputBuffer3;
+            args.OutputBuffer = ctx.OutputBuffer3;
+            args.RightTransformed = ctx.RightTransformed3;
+            args.RowForwardRoot = ctx.RowForwardRoot3;
+            args.InverseRootM = ctx.InverseRootM3;
+            args.P = Prime3;
+            args.Pm = BarrettMagic3;
+        }
+
+        ExecuteNttFusedMiddleMultiplyRow(args);
     }
 }

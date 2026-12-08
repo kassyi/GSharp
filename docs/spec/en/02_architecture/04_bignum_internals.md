@@ -345,18 +345,21 @@ together):
 tableless 3-prime 35-bit NTT of `Ntt35ConvolutionLauncher`, one ordinary launch per pass. The three primes of an operand
 are separate buffers of `M` words, and a launch transforms them together: its grid has three rows, and the blocks of
 grid row `Y` work on prime `Y + 1` (`MultiplyNttTablelessSharedRowResiduesKernel`,
-`MultiplyNttFusedMiddleSquareRowResiduesKernel`). The rows of a transform are independent, so a pass takes as many
-blocks as before on each prime, and the grid is three times as wide for the same launch. A transpose stays one launch
-per prime (`MultiplyNttTransposeKernel`): three matrices at once are slower than three launches, since the tiles of the
-three matrices compete for the L2 cache. Each prime needs its own transpose target (`NttProductScratch.TmpBufs`, three
-buffers of `M` words).
+`MultiplyNttFusedMiddleSquareRowResiduesKernel`, `MultiplyNttFusedMiddleMultiplyRowResiduesKernel`). The rows of a
+transform are independent, so a pass takes as many blocks as before on each prime, and the grid is three times as wide
+for the same launch. A transpose stays one launch per prime (`MultiplyNttTransposeKernel`): three matrices at once are
+slower than three launches, since the tiles of the three matrices compete for the L2 cache. Each prime needs its own
+transpose target (`NttProductScratch.TmpBufs`, three buffers of `M` words).
 
 | Product | Transform of `M > 512` points | Launches before | Launches now |
 | :- | :- | -: | -: |
-| `Mul(a, b)` | unpack, forward `a` (row, 3 transposes, row), forward `b` (5), pointwise product, inverse (5), CRT and carries (2) | 31 | 19 |
+| `Mul(a, b)` | unpack, forward `b` (row, 3 transposes, row), forward `a` (row, 3 transposes), fused middle pass with the pointwise product, 3 transposes, inverse row, CRT and carries (2) | 31 | 17 |
 | `Mul(a, a)` | unpack, forward row, 3 transposes, fused middle pass, 3 transposes, inverse row, CRT and carries (2) | 18 | 12 |
 
-A transform of up to 512 points is one row: one launch for all three primes, the launch of the fused square included.
+The fused middle pass of a square squares the transformed row in shared memory between the forward and the inverse butterflies; the
+middle pass of a product (`ExecuteNttFusedMiddleMultiplyRow`) multiplies it by the same row of `b`'s transform instead, so a product
+has no pointwise launch of its own and no pass over the whole buffer between its transforms. A transform of up to 512 points is one
+row: one launch for all three primes, the launch of the fused product or square included.
 The result is the same bit for bit: a prime's blocks run the same code on the same data as before.
 
 ### Execution Strategy & Memory Management

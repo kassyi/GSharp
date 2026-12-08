@@ -58,6 +58,41 @@ public static partial class IrCppDeviceFunctions
         int[]? g = default(int[]);
     }
 
+    // Operators, conversions and the places of the checks, without a split and without an assignment statement
+    [GpuDeviceFunction]
+    public static int Arithmetic(int x, int y, uint u, long l, float f, bool flag)
+    {
+        int a = x + y * 2; long b = u + x; float c = f % 2.5f; int d = -x; int e = ~y;
+        bool g = !(x < y) && (u >= 3u) || flag; uint s = u << y; int w = x >> 33;
+        int h = a + d - e; long k = b + l; bool m = g ^ flag;
+        return h;
+    }
+
+    [GpuDeviceFunction]
+    public static int Division(int x, int y, long p)
+    {
+        int q = x / y; long r = p % x; int ok = x / 7; int v = (x / y) / (y / x); int z = q + ok + v;
+        return z;
+    }
+
+    [GpuDeviceFunction]
+    public static int Conversions(int x, float f, double dd, bool flag)
+    {
+        int i = (int)f; byte n = (byte)x; long m = (long)x; float o = (float)x; double p = x; int j = (int)dd;
+        int c = flag ? x : i; long mixed = flag ? (uint)x : x;
+        int z = i + n; return z;
+    }
+
+    [GpuDeviceFunction]
+    public static uint UnsignedShifts(int x, uint u, int y)
+    {
+        int a = x >>> y; int b = x >>> 3; uint c = u >>> y; uint d = u >>> 40; uint e = u << (x | y);
+        return c + d + e + (uint)(a + b);
+    }
+
+    [GpuDeviceFunction] public static int RefParameterRead(ref int r, int x) { int t = r + x; int w = r; return t + w; }
+    [GpuDeviceFunction] public static void WhileCondition(int n, bool flag) { while (n > 3 && flag) { } }
+
     // A recursive device function that reaches a barrier (GSH0061) is a plain device function of the emission plan,
     // since a frame of no static size cannot be a state machine; its barrier keeps it off the IR route
     [GpuDeviceFunction]

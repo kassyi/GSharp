@@ -33,15 +33,19 @@ public class Ntt35RowKernelOccupancyTests(ITestOutputHelper output)
         { "FusedMiddleSquare", 512 },
         { "FusedMiddleSquare", 2048 },
         { "FusedMiddleSquare", 4096 },
+        { "FusedMiddleMultiply", 512 },
+        { "FusedMiddleMultiply", 2048 },
+        { "FusedMiddleMultiply", 4096 },
     };
 
     // The check can fail: a kernel of 48 registers per thread fits 5 blocks of 256 threads and 2 blocks of 512 threads
     // per multiprocessor on a 65536-register device, against 6 and 3 at the budget, so it is red at 512 and 2048 points
     // on every device and at 4096 points on sm_80 and sm_90 (on sm_86 shared memory limits 4096 points to 2 blocks).
-    // Mutant run (selection helpers in the residue kernels raised the fused middle square kernel from 40 to 48
-    // registers; sm_86): red at 512 and 2048 points for FusedMiddleSquare, green for the other four inputs.
+    // Mutant run (before the fused product kernel existed: selection helpers in the residue kernels raised the fused
+    // middle square kernel from 40 to 48 registers; sm_86): red at 512 and 2048 points for FusedMiddleSquare, green
+    // for the other four inputs of that run.
     // input: row length 512, 2048 and 4096 at the block size and shared memory of the launcher, for the row kernel and
-    // the fused middle kernel
+    // the fused middle kernels
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [MemberData(nameof(RowLaunches))]
@@ -50,9 +54,12 @@ public class Ntt35RowKernelOccupancyTests(ITestOutputHelper output)
         CudaCapability.EnsureGpuAvailable();
         using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
         using var scope = new GpuKernelLoader.CudaContextScope(workspace.IsolatedContext.Handle);
-        var hfunc = kernel == "Row"
-            ? Ntt35TablelessKernels.ResolveMultiplyNttTablelessSharedRowResiduesKernel()
-            : Ntt35TablelessKernels.ResolveMultiplyNttFusedMiddleSquareRowResiduesKernel();
+        var hfunc = kernel switch
+        {
+            "Row" => Ntt35TablelessKernels.ResolveMultiplyNttTablelessSharedRowResiduesKernel(),
+            "FusedMiddleSquare" => Ntt35TablelessKernels.ResolveMultiplyNttFusedMiddleSquareRowResiduesKernel(),
+            _ => Ntt35TablelessKernels.ResolveMultiplyNttFusedMiddleMultiplyRowResiduesKernel()
+        };
         var attributes = GpuKernelLoader.GetKernelAttributes(hfunc);
         var blockSize = Math.Min(512, Math.Max(256, rowLength / 2));
         var sharedMemBytes = (uint)((rowLength + (rowLength >> 5) + rowLength) * 4);
