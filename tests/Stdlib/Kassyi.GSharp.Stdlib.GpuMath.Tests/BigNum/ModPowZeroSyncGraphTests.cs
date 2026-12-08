@@ -44,10 +44,10 @@ public sealed class ModPowZeroSyncGraphTests
         }
 
         // Coverage witness: the legacy copy ran while the ladder capture was active, and graph playback ran.
-        // Word 0 (0x89ABCDEF): 32 squares + 20 multiplies = 52; word 1 (0x01234567): 25 squares + 12 multiplies = 37;
-        // total 89 steps, minus the eager first step = 88 graph launches.
+        // Bit length 32 + 25 = 57 and popcount 20 + 12 = 32: 32 multiplies + (57 - 1) squares = 88 steps (the square
+        // after the top bit is not run), minus the eager first step = 87 graph launches.
         Assert.True(legacyCopy.Observer.Fired, "The memory observer never observed an active graph capture.");
-        Assert.Equal(88L, workspace.ModPowGraphLaunches - launchesBefore);
+        Assert.Equal(87L, workspace.ModPowGraphLaunches - launchesBefore);
 
         // Neither the concurrent legacy-stream copy nor ModPow may fail, and the result must match BigInteger.ModPow.
         // mutant: CapturedStreamGraph.cs:TryBeginRecording `graphProvider.BeginCapture(captureStream);`
@@ -103,7 +103,7 @@ public sealed class ModPowZeroSyncGraphTests
         Assert.Equal(0, copyLoop.Failures);
         Assert.Null(copyLoop.FirstError);
         Assert.True(copyLoop.Completed > 0, "Background thread completed zero legacy copies.");
-        Assert.Equal(Iterations * 88L, workspace.ModPowGraphLaunches - launchesBefore);
+        Assert.Equal(Iterations * 87L, workspace.ModPowGraphLaunches - launchesBefore);
         workspace.ThrowIfDeviceErrors();
     }
 
@@ -215,8 +215,8 @@ public sealed class ModPowZeroSyncGraphTests
 
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData(64, true, 128)]
-    [InlineData(63, false, 65)]
+    [InlineData(64, true, 127)] // popcount 64 + (bit length 64 - 1)
+    [InlineData(63, false, 64)] // popcount 1 + (bit length 64 - 1)
     public void ModPow_AllOnesAndPowerOfTwoExponents_MatchesReferenceAndLaunchCount(
         int bitCount,
         bool allOnes,
@@ -253,15 +253,14 @@ public sealed class ModPowZeroSyncGraphTests
         const int Seed = 2349;
         using var operands = ZeroSyncOperands.Create(workspace, Seed, (BigInteger.One << 200) + 1, NumWords);
 
-        // Word 0 has 1 mul + 32 sq = 33; words 1..5 have 5 * 32 = 160 sq; word 6 has 32 sq + 1 mul = 33;
-        // total = 226 steps, minus 1 eager first step = 225 graph launches.
-        const long ExpectedLaunches = 225L;
+        // Bit length 201 and popcount 2: 2 multiplies + 200 squares = 202 steps, minus 1 eager first step = 201 graph
+        // launches.
+        const long ExpectedLaunches = 201L;
         var launchesBefore = workspace.ModPowGraphLaunches;
         GpuBigIntDivRem.ModPow(operands.Base, operands.Exp, operands.Mod, operands.Result);
 
-        // Outer all-zero break must stop at word 7 rather than launching 56 full words of 32 squarings plus 1
-        // squaring of the last word (1793 extra launches).
-        // mutant: ModPowZeroSyncController.cs:WalkLadder `IsRemainingAllZero(hostExp, i, expWords)) { break;` -> removed
+        // The walk must stop at the top set bit (bit 200) rather than run the zero words of the padded buffer.
+        // mutant: ModPowZeroSyncController.cs:WalkLadder `for (var j = 0; j < top; j++)` -> `j < expWords * 32`
         Assert.True(operands.Expected == operands.Result.ToBigInteger(), $"seed {Seed} mismatch");
         Assert.Equal(ExpectedLaunches, workspace.ModPowGraphLaunches - launchesBefore);
         workspace.ThrowIfDeviceErrors();
@@ -274,8 +273,10 @@ public sealed class ModPowZeroSyncGraphTests
     [InlineData(2u, 0L)]
     [InlineData(3u, 0L)]
     [InlineData(4u, 0L)]
-    [InlineData(5u, 4L)]
-    [InlineData(8u, 4L)]
+    [InlineData(5u, 0L)] // 2 multiplies + 2 squares = 4 steps
+    [InlineData(8u, 0L)] // 1 multiply + 3 squares = 4 steps
+    [InlineData(7u, 4L)] // 3 multiplies + 2 squares = 5 steps
+    [InlineData(9u, 4L)] // 2 multiplies + 3 squares = 5 steps
     public void ModPow_FewStepsAndMinimumGraphStepsBoundary_UsesExpectedPathAndMatchesReference(
         uint expWord,
         long expectedLaunches)
@@ -290,11 +291,139 @@ public sealed class ModPowZeroSyncGraphTests
         var launchesBefore = workspace.ModPowGraphLaunches;
         GpuBigIntDivRem.ModPow(operands.Base, operands.Exp, operands.Mod, operands.Result);
 
-        // Below MinimumGraphSteps (5) the plain loop must run with 0 graph launches; at 5 steps, graph playback runs.
+        // Below MinimumGraphSteps (5) the plain loop must run with 0 graph launches; at 5 steps (popcount + bit length - 1), graph playback runs.
         // mutant: ModPowZeroSyncController.cs:MinimumGraphSteps `internal const int MinimumGraphSteps = 5;` -> `... = 0;`
         Assert.True(operands.Expected == operands.Result.ToBigInteger(), $"seed {seed}, exp {expWord} mismatch");
         Assert.Equal(expectedLaunches, workspace.ModPowGraphLaunches - launchesBefore);
         workspace.ThrowIfDeviceErrors();
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0UL, 1, 0)]
+    [InlineData(0UL, 2, 0)]
+    [InlineData(1UL, 1, 1)]
+    [InlineData(1UL, 4, 1)]
+    [InlineData(2UL, 1, 2)] // 1 multiply + 1 square
+    [InlineData(2UL, 4, 2)]
+    [InlineData(65537UL, 1, 18)] // popcount 2 + (bit length 17 - 1)
+    [InlineData(65537UL, 2, 18)]
+    [InlineData(65537UL, 4, 18)]
+    public void CountLadderSteps_SmallExponentInBufferOfAnyWidth_IsPopcountPlusBitLengthMinusOne(
+        ulong exponent,
+        int expWords,
+        int expectedSteps)
+    {
+        var hostExp = new uint[expWords];
+        hostExp[0] = (uint)exponent;
+
+        // The padding words above the top bit must not add a single step.
+        // mutant: ModPowZeroSyncController.cs:WalkLadder `if (j < top - 1)` -> `if (j < top)` (19 steps for 65537)
+        Assert.Equal(expectedSteps, ModPowZeroSyncController.CountLadderSteps(hostExp, expWords));
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void CountLadderSteps_256BitAllOnes_Is511()
+    {
+        uint[] hostExp = [uint.MaxValue, uint.MaxValue, uint.MaxValue, uint.MaxValue, uint.MaxValue, uint.MaxValue, uint.MaxValue, uint.MaxValue];
+
+        // 256 multiplies + 255 squares.
+        Assert.Equal(511, ModPowZeroSyncController.CountLadderSteps(hostExp, 8));
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void CountLadderSteps_256BitExponentInA64WordBuffer_IgnoresTheZeroWords()
+    {
+        var exponent = ZeroSyncOperands.GenerateFullWidthBigInteger(new Random(2132), 256);
+        var hostExp = new uint[64];
+        for (var i = 0; i < 8; i++)
+        {
+            hostExp[i] = (uint)((exponent >> (32 * i)) & uint.MaxValue);
+        }
+
+        var expectedSteps = (int)(PopCount(exponent) + 256 - 1);
+        Assert.Equal(expectedSteps, ModPowZeroSyncController.CountLadderSteps(hostExp, 64));
+    }
+
+    // The exponent is low + 2^topBit (topBit -1 adds nothing). It sits in the fewest words that hold it, or in a buffer
+    // as wide as the modulus. Graph launches must be steps - 1 from MinimumGraphSteps on and 0 below it.
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(2048, 0UL, -1, false)]
+    [InlineData(2048, 1UL, -1, false)]
+    [InlineData(2048, 2UL, -1, false)]
+    [InlineData(2048, 3UL, -1, false)]
+    [InlineData(2048, 3UL, -1, true)]
+    [InlineData(2048, 5UL, -1, false)] // 4 steps: plain loop
+    [InlineData(2048, 7UL, -1, false)] // 5 steps: graph
+    [InlineData(2048, 65537UL, -1, false)]
+    [InlineData(2048, 65537UL, -1, true)]
+    [InlineData(2048, 0x7FFFFFFFUL, -1, false)] // 2^31 - 1
+    [InlineData(2048, ulong.MaxValue, -1, false)] // 2^64 - 1
+    [InlineData(2048, 12345UL, 63, false)] // top bit is bit 31 of word 1, odd: first step multiply
+    [InlineData(2048, 12346UL, 63, false)] // same, even: first step square
+    [InlineData(2048, 12345UL, 64, false)] // top bit is bit 0 of word 2
+    [InlineData(2048, 12345UL, 64, true)]
+    [InlineData(8192, 0UL, -1, false)]
+    [InlineData(8192, 1UL, -1, false)]
+    [InlineData(8192, 2UL, -1, false)]
+    [InlineData(8192, 3UL, -1, false)]
+    [InlineData(8192, 7UL, -1, false)]
+    [InlineData(8192, 65537UL, -1, false)]
+    [InlineData(8192, 65537UL, -1, true)]
+    [InlineData(8192, ulong.MaxValue, -1, false)]
+    [InlineData(8192, 12345UL, 63, false)]
+    [InlineData(8192, 12346UL, 63, false)]
+    [InlineData(8192, 12345UL, 64, true)]
+    public void ModPow_ExponentShapesAndBufferWidths_MatchesReferenceAndStepCount(
+        int modulusBits,
+        ulong low,
+        int topBit,
+        bool fullWidthBuffer)
+    {
+        CudaCapability.EnsureGpuAvailable();
+
+        var numWords = modulusBits / 32;
+        var exponent = new BigInteger(low) + (topBit >= 0 ? BigInteger.One << topBit : BigInteger.Zero);
+        var expWords = fullWidthBuffer ? numWords : Math.Max(1, (int)((exponent.GetBitLength() + 31) / 32));
+        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.GSharpAot);
+
+        var seed = 2132 + modulusBits + (int)(low & 0xFFFF) + topBit;
+        var random = new Random(seed);
+        var modValue = ZeroSyncOperands.GenerateFullWidthBigInteger(random, modulusBits) | BigInteger.One;
+        var baseValue = ZeroSyncOperands.GenerateFullWidthBigInteger(random, modulusBits) % modValue;
+        var expected = BigInteger.ModPow(baseValue, exponent, modValue);
+
+        using var gpuBase = GpuBigUInt.FromBigInteger(workspace, baseValue, numWords);
+        using var gpuExp = GpuBigUInt.FromBigInteger(workspace, exponent, expWords);
+        using var gpuMod = GpuBigUInt.FromBigInteger(workspace, modValue, numWords);
+        using var gpuResult = new GpuBigUInt(workspace, numWords);
+
+        var launchesBefore = workspace.ModPowGraphLaunches;
+        GpuBigIntDivRem.ModPow(gpuBase, gpuExp, gpuMod, gpuResult);
+
+        // popcount + bit length - 1 steps (0 for exponent 0); the graph path launches all but the eager first one.
+        // mutant: ModPowZeroSyncController.cs:WalkLadder `j < top - 1` -> `j < top` (one launch too many)
+        // mutant: ModPowZeroSyncController.cs:WalkLadder `j < top - 1` -> `j < top - 2` (a square is missing: value)
+        // mutant: ModPowZeroSyncController.cs:ExecuteLadder `if (counter.FirstIsMultiply)` -> `if (!counter.FirstIsMultiply)`
+        var steps = exponent.IsZero ? 0 : (int)(PopCount(exponent) + exponent.GetBitLength() - 1);
+        var expectedLaunches = steps < ModPowZeroSyncController.MinimumGraphSteps ? 0L : steps - 1L;
+        Assert.True(expected == gpuResult.ToBigInteger(), $"seed {seed}, exponent {exponent} mismatch");
+        Assert.Equal(expectedLaunches, workspace.ModPowGraphLaunches - launchesBefore);
+        workspace.ThrowIfDeviceErrors();
+    }
+
+    private static long PopCount(BigInteger value)
+    {
+        long count = 0;
+        foreach (var b in value.ToByteArray(isUnsigned: true))
+        {
+            count += BitOperations.PopCount(b);
+        }
+
+        return count;
     }
 
     [SkippableFact]

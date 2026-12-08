@@ -84,8 +84,8 @@ public class GpuBigIntModPowTests
         using var m = new GpuBigUInt(ctx, mArr);
         using var result = new GpuBigUInt(ctx, NumWords);
 
-        // mutant: ModPowZeroSyncController.cs:WalkLadder `e == 0 && i == expWords - 1` -> `e != 0 && ...`
-        // (the last word would stop after its first bit)
+        // mutant: ModPowZeroSyncController.cs:WalkLadder `j < top` -> `j < top - 2`
+        // (the top bits would be dropped)
         GpuBigIntDivRem.ModPow(a, e, m, result);
 
         Assert.Equal(BigInteger.ModPow(baseValue, exponent, modulus), result.ToBigInteger());
@@ -184,7 +184,8 @@ public class GpuBigIntModPowTests
         GpuBigIntDivRem.ModPow(a, e, m, result);
 
         Assert.Equal(BigInteger.Zero, result.ToBigInteger());
-        Assert.Equal(127L, ctx.ModPowGraphLaunches - launchesBefore);
+        // 64 multiplies + 63 squares = 127 steps, minus the eager first step.
+        Assert.Equal(126L, ctx.ModPowGraphLaunches - launchesBefore);
         ctx.ThrowIfDeviceErrors();
     }
 
