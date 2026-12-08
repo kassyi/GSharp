@@ -109,12 +109,13 @@ public class IrEffectsTests
         Assert.Equal("{data, memory}", Normalize(read.Reads.ToString()));
     }
 
-    // A user-defined operator is a call, in an expression and in a compound assignment alike
+    // A user-defined operator is a call, in an expression and in a compound assignment alike: it reads its operands
+    // and memory, and writes memory (and the target of a compound assignment)
     [Theory]
-    [InlineData("MemberOfBinaryOperatorResult")]
-    [InlineData("CompoundUserOperator")]
+    [InlineData("MemberOfBinaryOperatorResult", "{a, memory, n}", "{memory}")]
+    [InlineData("CompoundUserOperator", "{a, memory, n}", "{a, memory}")]
     [Scenario(TestScenario.Boundary)]
-    public void Of_UserDefinedOperator_ReadsAndWritesMemory(string methodName)
+    public void Of_UserDefinedOperator_ReadsAndWritesMemory(string methodName, string reads, string writes)
     {
         const string Cases = "Ir/IrInvariantFormCases.cs";
         var compilation = IrTestCases.Compile(Cases);
@@ -126,8 +127,8 @@ public class IrEffectsTests
 
         var effects = IrEffects.Of(call, compilation);
 
-        Assert.True(effects.Reads.Memory);
-        Assert.True(effects.Writes.Memory);
+        Assert.Equal(reads, Normalize(effects.Reads.ToString()));
+        Assert.Equal(writes, Normalize(effects.Writes.ToString()));
     }
 
     // The members of a set in a fixed order

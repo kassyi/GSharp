@@ -107,10 +107,10 @@ internal static class IrEffectDifferences
             when Differs(old, ir, throws: true) =>
             IrClassificationEquivalence.KnownPrefix + "the IR does not prove an array non-null yet",
         // An operator macro is a call: it may read anything and is taken as writing memory; its target is not looked
-        // at. The syntax passes see neither
+        // at. The syntax passes see neither; the IR must have both, so that losing one of them is not taken for this
         IrUnary { Operator.Method: not null } or IrBinary { Operator.Method: not null }
             or IrCompoundAssignment { Operator.Method: not null } or IrIncrement { OperatorMethod: not null }
-            when Differs(old, ir, reads: Memory(), writes: Memory()) =>
+            when ir.Reads.Memory && ir.Writes.Memory && Differs(old, ir, reads: Memory(), writes: Memory()) =>
             IrClassificationEquivalence.KnownPrefix + "an operator macro is taken as reading and writing memory",
         _ => null
     };
