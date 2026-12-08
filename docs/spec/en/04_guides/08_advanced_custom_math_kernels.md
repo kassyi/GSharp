@@ -195,7 +195,9 @@ flowchart LR
 
 1. Implement the algorithm in standard C# on the CPU, as a reference.
 2. Test it on the CPU until the results are right.
-3. Add the `[GpuDeviceFunction]` / `[GpuKernel]` attributes and run the same tests on the GPU.
+3. Move it to the device and run the same tests on the GPU.
+
+In step 3, adapt the code to the C# that device code accepts: a CPU reference may use `System.Linq` or allocate, which device code rejects ([Limitations](../01_language/05_limitations.md)). Mark the algorithm `[GpuDeviceFunction]` and call it from a `[GpuKernel]` wrapper, as in section 3. The test then calls the generated launcher (`LaunchMyCustomUnsignedKernelPtr` there), never the kernel method itself, which is [GSH0031](../03_bcl_api/diagnostics/GSH0031.md).
 
 ---
 

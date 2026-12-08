@@ -215,7 +215,7 @@ The guarantees hold for $w \ge 2$ when the input $Y_0$ of the first stage satisf
 
 $$Y_0 \le Y^\ast(2), \qquad \frac{Y^\ast(2) - Y_0}{Y^\ast(2)} \le 5 \cdot 2^{-32}.$$
 
-The error is relative: read as an absolute error, the condition would allow errors four times as large, and the bounds below would not hold. The initial guess meets it: it is strictly below $Y^\ast(2)$, with a relative error below $5 \cdot 2^{-32} \approx 2^{-29.678}$ (`InitialGuessSquareRootFromLeadingBits`).
+The error is relative to $Y^st(2)$, and the bounds below are proved for this form only. The initial guess meets it: it is strictly below $Y^\ast(2)$, with a relative error below $5 \cdot 2^{-32} \approx 2^{-29.678}$ (`InitialGuessSquareRootFromLeadingBits`).
 
 **Residual.** In every stage
 
