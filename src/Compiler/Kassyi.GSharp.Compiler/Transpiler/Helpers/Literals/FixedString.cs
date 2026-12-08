@@ -24,10 +24,25 @@ internal readonly record struct FixedStringPlan(ExpressionSyntax Source, FixedSt
 /// [WHY] The declarator was written as <c>char16_t* p = "abc"</c>, a narrow literal. A store through <c>p</c> changes
 /// the interned string in C# and the read-only constant in C++ (undefined), and the C++ pointer is not <c>const</c> (a
 /// local derived from it, such as <c>char* q = p;</c>, has to compile). So the pointer may only be read: every use of
-/// it, and of the locals that are given a value derived from it (<c>char* q = p + 1;</c>, <c>q = p;</c>,
-/// <c>&amp;p[1]</c>, a pointer cast), has to be an element read (<c>p[i]</c>, <c>*p</c>, <c>*(p + n)</c>), a comparison, or
-/// the move of a derived local. Any other use (a store, a <c>ref</c> to an element, a call argument, a return, a
-/// store into a field or an array) is GSH0003, since the callee or the later code may store.
+/// it, and of the locals that are given a value derived from it (<c>char* q = p + 1;</c>, <c>q = p;</c>, <c>q++</c>,
+/// <c>&amp;p[1]</c>, a pointer cast, a conditional of these), has to be an element read (<c>p[i]</c>, <c>*p</c>,
+/// <c>*(p + n)</c>, a member of the element that is only read), a comparison, or the move of a derived local. Any other
+/// use (a store, a <c>ref</c> or <c>out</c> to an element, a call argument of a callee that is not shown to only read
+/// it, a return, a store into a field or an array, a conversion to a number) is GSH0003, since the callee or the later
+/// code may store.
+/// <para>
+/// A use is decided by an allowlist at each step: what is not listed is a store. The value of <c>q++</c>, <c>++q</c>,
+/// <c>q = p</c> and <c>q += n</c> is followed to where it goes (<c>*q++ = 'x'</c> is a store), unless the expression
+/// is a statement or a <c>for</c> clause, where it is dropped. A callee of the compilation is checked by the same rules on
+/// the parameter of its definition (the generic definition, the implementation of a partial method); a recursive call
+/// is assumed to read.
+/// </para>
+/// <para>
+/// The tracking is by symbol over the whole member (and a top-level statement scope is the whole file), not by flow:
+/// <c>char* q = buffer; *q = 'x'; fixed (char* p = "a") { q = p; }</c> reports the store into <c>buffer</c>, since
+/// <c>q</c> is given the pointer later. A write that follows a flow-sensitive proof is still reported; the program has
+/// to use another local.
+/// </para>
 /// </remarks>
 internal static class FixedString
 {
@@ -45,7 +60,9 @@ internal static class FixedString
         }
 
         var local = model.GetDeclaredSymbol<ILocalSymbol>(declarator);
-        var scope = fixedStatement.FirstAncestorOrSelf<MemberDeclarationSyntax>() ?? (SyntaxNode)fixedStatement;
+        var scope = fixedStatement.FirstAncestorOrSelf<MemberDeclarationSyntax>() is { } member and not GlobalStatementSyntax
+            ? member
+            : fixedStatement.SyntaxTree.GetRoot();
         return new FixedStringPlan(source, local is null ? null : FindMisuse(scope, local, model, []));
     }
 
@@ -80,8 +97,12 @@ internal static class FixedString
         HashSet<IParameterSymbol> visiting)
     {
         var tracked = new HashSet<ISymbol>(SymbolEqualityComparer.Default) { seed };
-        CollectDerivedLocals(scope, tracked, model);
-        foreach (var node in scope.DescendantNodes())
+        var nodes = new List<SyntaxNode>();
+        scope.DescendantNodes()
+            .AsStackEnumerable()
+            .AddTo(nodes);
+        CollectDerivedLocals(nodes, tracked, model);
+        foreach (var node in nodes)
         {
             if (node is IdentifierNameSyntax name && model.GetSymbol(name) is { } symbol && tracked.Contains(symbol) &&
                 CheckUse(name, tracked, model, visiting) is { } misuse)
@@ -94,13 +115,13 @@ internal static class FixedString
     }
 
     // The locals that are given a pointer derived from the tracked ones, until no local is added
-    private static void CollectDerivedLocals(SyntaxNode scope, HashSet<ISymbol> tracked, SemanticModel model)
+    private static void CollectDerivedLocals(List<SyntaxNode> nodes, HashSet<ISymbol> tracked, SemanticModel model)
     {
         var added = true;
         while (added)
         {
             added = false;
-            foreach (var node in scope.DescendantNodes())
+            foreach (var node in nodes)
             {
                 var local = node switch
                 {
@@ -137,6 +158,11 @@ internal static class FixedString
                 IsDerived(pointer, tracked, model),
             ConditionalExpressionSyntax conditional => IsDerived(conditional.WhenTrue, tracked, model) ||
                                                        IsDerived(conditional.WhenFalse, tracked, model),
+            // The value of q = p is p, and the value of q += n, q++ and ++q is q moved
+            AssignmentExpressionSyntax assignment => IsDerived(
+                assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) ? assignment.Right : assignment.Left, tracked, model),
+            PrefixUnaryExpressionSyntax step when IsStep(step) => IsDerived(step.Operand, tracked, model),
+            PostfixUnaryExpressionSyntax step when IsStep(step) => IsDerived(step.Operand, tracked, model),
             _ => false
         };
     }
@@ -185,25 +211,40 @@ internal static class FixedString
                     ? null
                     : escape;
             case AssignmentExpressionSyntax assignment when assignment.Right == use:
+                // q = p: the value of the assignment is p, which goes where the assignment is written
                 return assignment.Left.UnwrapParentheses() is IdentifierNameSyntax target &&
                        model.GetSymbol(target) is { } local && tracked.Contains(local)
-                    ? null
+                    ? CheckValue(assignment, tracked, model, visiting)
                     : escape;
             case AssignmentExpressionSyntax assignment when assignment.Left == use &&
                                                             (assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) ||
                                                              assignment.IsKind(SyntaxKind.AddAssignmentExpression) ||
                                                              assignment.IsKind(SyntaxKind.SubtractAssignmentExpression)):
-                // q = ...; q += n; the pointer moves, and what it is given is checked where it is written
-                return null;
-            case PrefixUnaryExpressionSyntax step when step.IsKind(SyntaxKind.PreIncrementExpression) ||
-                                                       step.IsKind(SyntaxKind.PreDecrementExpression):
-            case PostfixUnaryExpressionSyntax postfix when postfix.IsKind(SyntaxKind.PostIncrementExpression) ||
-                                                           postfix.IsKind(SyntaxKind.PostDecrementExpression):
-                return null;
+                // q = ...; q += n; what q is given is checked where it is written, and the value of the expression is q
+                return CheckValue(assignment, tracked, model, visiting);
+            case PrefixUnaryExpressionSyntax step when IsStep(step):
+                return CheckValue(step, tracked, model, visiting);
+            case PostfixUnaryExpressionSyntax step when IsStep(step):
+                return CheckValue(step, tracked, model, visiting);
             default:
                 return escape;
         }
     }
+
+    // The value of an assignment or a step (q = p, q += n, q++) is a pointer derived from p as well, unless it is dropped
+    private static FixedStringMisuse? CheckValue(ExpressionSyntax expression, HashSet<ISymbol> tracked,
+        SemanticModel model, HashSet<IParameterSymbol> visiting) =>
+        expression.Parent switch
+        {
+            ExpressionStatementSyntax => null,
+            ForStatementSyntax loop when loop.Incrementors.Contains(expression) || loop.Initializers.Contains(expression) =>
+                null,
+            _ => CheckUse(expression, tracked, model, visiting)
+        };
+
+    private static bool IsStep(ExpressionSyntax expression) =>
+        expression.Kind() is SyntaxKind.PreIncrementExpression or SyntaxKind.PreDecrementExpression
+            or SyntaxKind.PostIncrementExpression or SyntaxKind.PostDecrementExpression;
 
     // Whether the callee of the parameter, a method or local function with a body in the compilation, only reads it
     private static bool OnlyReads(IParameterSymbol parameter, SemanticModel model, HashSet<IParameterSymbol> visiting)
@@ -216,25 +257,36 @@ internal static class FixedString
                 IsAbstract: false,
                 IsExtern: false,
                 IsOverride: false
-            } method ||
-            method.DeclaringSyntaxReferences is not [var reference] ||
-            reference.GetSyntax() is not (MethodDeclarationSyntax or LocalFunctionStatementSyntax) ||
-            !model.Compilation.ContainsSyntaxTree(reference.SyntaxTree))
+            } method)
         {
             return false;
         }
 
+        // The body names the parameter of the definition that has it (the implementation of a partial method, the generic
+        // definition), not the one of the constructed method that the call binds
+        var definition = (method.PartialImplementationPart ?? method).OriginalDefinition;
+        if (definition.DeclaringSyntaxReferences is not [var reference] ||
+            reference.GetSyntax() is not (MethodDeclarationSyntax or LocalFunctionStatementSyntax) ||
+            !model.Compilation.ContainsSyntaxTree(reference.SyntaxTree) ||
+            parameter.Ordinal >= definition.Parameters.Length)
+        {
+            return false;
+        }
+
+        var seed = definition.Parameters[parameter.Ordinal];
+
         // A recursive call is assumed to read, and the first visit decides
-        if (!visiting.Add((IParameterSymbol)parameter.OriginalDefinition))
+        if (!visiting.Add(seed))
         {
             return true;
         }
 
         var calleeModel = model.Compilation.GetSemanticModel(reference.SyntaxTree);
-        return FindMisuse(reference.GetSyntax(), parameter, calleeModel, visiting) is null;
+        return FindMisuse(reference.GetSyntax(), seed, calleeModel, visiting) is null;
     }
 
-    // The element that a read-position pointer expression designates (p[i], *p) is only read
+    // The element that a pointer expression designates (p[i], *p, a member of it) is only read: an allowlist, every
+    // use of the element that is not a read of its value is a write
     private static FixedStringMisuse? CheckElement(ExpressionSyntax element, HashSet<ISymbol> tracked,
         SemanticModel model, HashSet<IParameterSymbol> visiting)
     {
@@ -244,28 +296,70 @@ internal static class FixedString
             node = parenthesized;
         }
 
-        switch (node.Parent)
+        var parent = node.Parent ?? node;
+        var write = new FixedStringMisuse(parent, GpuCodeConstraints.FixedStringWrite);
+        switch (parent)
         {
-            case AssignmentExpressionSyntax assignment when assignment.Left == node:
-                return new FixedStringMisuse(assignment, GpuCodeConstraints.FixedStringWrite);
-            case PrefixUnaryExpressionSyntax step when step.IsKind(SyntaxKind.PreIncrementExpression) ||
-                                                       step.IsKind(SyntaxKind.PreDecrementExpression):
-            case PostfixUnaryExpressionSyntax postfix when postfix.IsKind(SyntaxKind.PostIncrementExpression) ||
-                                                           postfix.IsKind(SyntaxKind.PostDecrementExpression):
-                return new FixedStringMisuse(node.Parent, GpuCodeConstraints.FixedStringWrite);
+            case AssignmentExpressionSyntax assignment:
+                return assignment.Left == node ? write : null;
             case PrefixUnaryExpressionSyntax addressOf when addressOf.IsKind(SyntaxKind.AddressOfExpression):
                 // &p[i] is a pointer derived from p, and every use of it is checked as one
                 return CheckUse(addressOf, tracked, model, visiting);
-            case ArgumentSyntax { RefKindKeyword.RawKind: not (int)SyntaxKind.None } argument:
-                return new FixedStringMisuse(argument, GpuCodeConstraints.FixedStringWrite);
-            case RefExpressionSyntax reference:
-                return new FixedStringMisuse(reference, GpuCodeConstraints.FixedStringWrite);
+            case PrefixUnaryExpressionSyntax value when value.Kind() is SyntaxKind.UnaryMinusExpression
+                or SyntaxKind.UnaryPlusExpression or SyntaxKind.BitwiseNotExpression or SyntaxKind.LogicalNotExpression:
+                return null;
             case ArgumentSyntax { Parent: TupleExpressionSyntax tuple } when FindDeconstruction(tuple) is { } assignment:
                 return new FixedStringMisuse(assignment, GpuCodeConstraints.FixedStringWrite);
-            default:
+            case ArgumentSyntax { RefKindKeyword.RawKind: (int)SyntaxKind.None or (int)SyntaxKind.InKeyword }:
                 return null;
+            case RefExpressionSyntax reference:
+                // ref readonly char c = ref p[0]; reads only
+                return IsReadOnlyRefDeclaration(reference) ? null : new FixedStringMisuse(reference, GpuCodeConstraints.FixedStringWrite);
+            case MemberAccessExpressionSyntax member when member.Expression == node:
+                return CheckMember(member, node, tracked, model, visiting);
+            case BinaryExpressionSyntax or ConditionalExpressionSyntax or CastExpressionSyntax or CheckedExpressionSyntax
+                or EqualsValueClauseSyntax or ArrowExpressionClauseSyntax or ReturnStatementSyntax
+                or InitializerExpressionSyntax or IfStatementSyntax or WhileStatementSyntax or DoStatementSyntax
+                or ForStatementSyntax or SwitchStatementSyntax or SwitchExpressionSyntax or SwitchExpressionArmSyntax
+                or IsPatternExpressionSyntax or InterpolationSyntax:
+                return null;
+            default:
+                return write;
         }
     }
+
+    // p[0].A, p[0].Method(): a field or a getter is a read of the element, a call that may change the element is a write
+    private static FixedStringMisuse? CheckMember(MemberAccessExpressionSyntax member, ExpressionSyntax element,
+        HashSet<ISymbol> tracked, SemanticModel model, HashSet<IParameterSymbol> visiting)
+    {
+        var call = member.Parent is InvocationExpressionSyntax invocation && invocation.Expression == member
+            ? invocation
+            : null;
+        var write = new FixedStringMisuse(call ?? (SyntaxNode)member, GpuCodeConstraints.FixedStringWrite);
+        return model.GetSymbolInfo(member).Symbol switch
+        {
+            IFieldSymbol when call is null => CheckElement(member, tracked, model, visiting),
+            IPropertySymbol property when call is null =>
+                property.GetMethod is { } getter && ReadsReceiver(getter)
+                    ? CheckElement(member, tracked, model, visiting)
+                    : write,
+            IMethodSymbol method when call is not null => ReadsReceiver(method) ? null : write,
+            _ => write
+        };
+    }
+
+    // Whether the call leaves the struct that it is called on as it is: a readonly member or struct, a primitive, an
+    // extension method that takes the receiver by value or in
+    private static bool ReadsReceiver(IMethodSymbol method) =>
+        method.ReducedFrom is { } extension
+            ? extension.Parameters[0].RefKind != RefKind.Ref
+            : method.IsStatic || method.IsReadOnly || method.ContainingType.IsReadOnly ||
+              method.ContainingType.SpecialType != SpecialType.None;
+
+    // ref readonly T x = ref p[0]; (or scoped ref readonly): the local cannot store
+    private static bool IsReadOnlyRefDeclaration(RefExpressionSyntax reference) =>
+        reference.Parent is EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax { Parent: VariableDeclarationSyntax { Type: var type } } } &&
+        (type is ScopedTypeSyntax scoped ? scoped.Type : type) is RefTypeSyntax { ReadOnlyKeyword.RawKind: not (int)SyntaxKind.None };
 
     // The assignment (a, b) = ... or ((a, b), c) = ... whose left side holds the tuple, or null
     private static AssignmentExpressionSyntax? FindDeconstruction(TupleExpressionSyntax tuple)

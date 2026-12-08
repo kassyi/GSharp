@@ -197,7 +197,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | Pointer to a local or a `stackalloc` buffer kept across a barrier | 1 | Not supported yet: [GSH0041](../03_bcl_api/diagnostics/GSH0041.md) (#923) |
 | `fixed` over an array, over `&array[i]`, over a field of an array element, with several declarators; pointer indexing, arithmetic, difference, comparison and casts | 1 | Supported |
 | `Gpu.SyncThreads()` inside a `fixed` block, or a pointer from a `fixed` kept across a barrier | 1 | Not supported yet: [GSH0043](../03_bcl_api/diagnostics/GSH0043.md) (#924) |
-| `fixed (char* p = "abc")` over a string literal | 1 | Supported (reads the UTF-16 code units and the terminating zero; the pointer may only be read: a store through it, or a use that may store (a ref to an element, an argument of a callee that is not shown to only read it, a store into a field) is [GSH0003](../03_bcl_api/diagnostics/GSH0003.md)) |
+| `fixed (char* p = "abc")` over a string literal | 1 | Supported (reads the UTF-16 code units and the terminating zero of a string literal, a constant, `null` or a string parameter of a device function (a string kernel parameter, which is the only string that could come from the host, is [GSH0002](../03_bcl_api/diagnostics/GSH0002.md)); the pointer may only be read: a store through it (also through a copy, a moved pointer, a cast, or a member of an element), or a use that may store (a ref to an element, an argument of a callee that is not shown to only read it, a store into a field, a conversion to a non-pointer) is [GSH0003](../03_bcl_api/diagnostics/GSH0003.md)) |
 | `stackalloc` with a thread-dependent size | 1 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - a GPU thread stack cannot grow |
 
 ### Nullable values and generics (C# 2)
@@ -358,7 +358,8 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Generic struct with `where T : unmanaged`, `struct, Enum` or `Delegate` | 7.3 | Supported |
 | Generic device function with an `unmanaged` or `Enum` constraint | 7.3 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) |
 | Attribute on the backing field (`[field: ...]` on an automatic property) | 7.3 | Supported |
-| Expression variable in a constructor initializer or a struct field initializer | 7.3 | Supported |
+| `out var` in a constructor initializer or a struct field initializer | 7.3 | Supported (the variable is declared before the call; two initializers or a constructor parameter may use the same name) |
+| Pattern variable (`x is int k`) in a constructor initializer or a struct field initializer | 7.3 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - a pattern variable is not supported in device code |
 | Expression variable in a static field initializer read by device code | 7.3 | Not supported: [GSH0065](../03_bcl_api/diagnostics/GSH0065.md) - static fields live in host memory |
 | Expression variable in a query | 7.3 | Not supported: [GSH0008](../03_bcl_api/diagnostics/GSH0008.md) - a query needs `System.Linq` |
 | Improved overload candidates: overloads by `int`, `long`, `float` and struct, a method group converted to a delegate | 7.3 | Supported |
