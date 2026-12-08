@@ -79,9 +79,9 @@ internal static class IrCppSupportLeaves
             return IrSupport.Unspelled("Declaration");
         }
 
-        if (variable.RefKind != RefKind.None)
+        if (variable.RefKind != RefKind.None && OfByReference(variable) is { } byReference)
         {
-            return IrSupport.Unspelled("Ref");
+            return byReference;
         }
 
         if (IrCppSupportTypes.UnspellableShape(variable.Type, profile) is { } shape)
@@ -92,9 +92,25 @@ internal static class IrCppSupportLeaves
         return variable.Kind switch
         {
             IrVariableKind.Local => IrSupport.Spelled("Local"),
-            IrVariableKind.Parameter => IrSupport.Spelled("Parameter"),
+            IrVariableKind.Parameter =>
+                IrSupport.Spelled(variable.RefKind == RefKind.None ? "Parameter" : "RefParameter"),
             IrVariableKind.Temporary => IrSupport.Spelled("Temporary"),
             _ => throw new InvalidOperationException("A variable is a local, a parameter, this or a temporary.")
         };
     }
+
+    // The answer for a variable passed or held by reference when it is one the writer does not spell; null when it is
+    // a parameter the writer dereferences. An in parameter of a kernel is a pointer only where another argument may
+    // write its memory, which the writer has no plan of
+    private static IrSupport? OfByReference(IrVariable variable) => variable switch
+    {
+        { Kind: IrVariableKind.Local } => IrSupport.Unspelled("RefLocal"),
+        // Only a parameter known to belong to a device function is a pointer on both routes
+        { Kind: IrVariableKind.Parameter, RefKind: RefKind.In or RefKind.RefReadOnlyParameter }
+            when variable.Symbol is not { ContainingSymbol: { } owner } ||
+                 owner.HasAttribute(KnownAttributes.GpuKernel) =>
+            IrSupport.Unspelled("KernelInParameter"),
+        { Kind: IrVariableKind.Parameter } => null,
+        _ => IrSupport.Unspelled("Ref")
+    };
 }

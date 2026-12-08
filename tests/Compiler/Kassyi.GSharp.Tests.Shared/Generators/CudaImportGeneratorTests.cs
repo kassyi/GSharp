@@ -153,8 +153,9 @@ public class CudaImportGeneratorTests
     }
 
     // The generated part repeats the declaration (#1290): the ref kinds, params, keyword names with @, an unsafe
-    // container, nested, generic, struct, ref struct, record struct and record containers. Classes of the same name in
-    // other namespaces (#1288) or in another type of the same namespace each get a part of their own.
+    // container, nested, generic (one hiding the type parameter of the type around it), struct, ref struct, record
+    // struct and record containers. Classes of the same name in other namespaces (#1288) or in another type of the
+    // same namespace each get a part of their own.
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void Declarations_ModifiersKeywordsAndContainers_Compile()
@@ -163,7 +164,7 @@ public class CudaImportGeneratorTests
 
         Assert.Empty(generatorDiagnostics);
         AssertNoErrors(output);
-        Assert.Equal(13, trees.Length);
+        Assert.Equal(15, trees.Length);
         var hintNames = trees.Select(static t => Path.GetFileName(t.FilePath)).ToArray();
         Assert.Equal(hintNames.Length, hintNames.Distinct(StringComparer.OrdinalIgnoreCase).Count());
         Assert.All(hintNames, static n => Assert.EndsWith(".CudaImport.g.cs", n, StringComparison.Ordinal));
