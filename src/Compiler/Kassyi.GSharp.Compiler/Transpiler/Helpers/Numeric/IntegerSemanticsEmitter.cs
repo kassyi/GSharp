@@ -208,7 +208,7 @@ internal static class IntegerSemanticsEmitter
         ImmutableArray<(ExpressionSyntax Expression, bool Reference)>.Builder spills)
     {
         var candidates = ImmutableArray.CreateBuilder<(ExpressionSyntax Expression, bool Reference)>();
-        CollectCandidates(target, candidates);
+        CollectCandidates(target, model, candidates);
         var count = candidates.Count;
         if (count == 0)
         {
@@ -257,24 +257,28 @@ internal static class IntegerSemanticsEmitter
         return false;
     }
 
-    private static void CollectCandidates(ExpressionSyntax target,
+    private static void CollectCandidates(ExpressionSyntax target, SemanticModel model,
         ImmutableArray<(ExpressionSyntax Expression, bool Reference)>.Builder candidates)
     {
         switch (target)
         {
             case ParenthesizedExpressionSyntax parenthesized:
-                CollectCandidates(parenthesized.Expression, candidates);
+                CollectCandidates(parenthesized.Expression, model, candidates);
                 return;
             case ElementAccessExpressionSyntax element:
-                CollectCandidates(element.Expression, candidates);
+                CollectCandidates(element.Expression, model, candidates);
                 foreach (var argument in element.ArgumentList.Arguments)
                 {
                     candidates.Add((argument.Expression, false));
                 }
 
                 return;
+            // The getter of a ref-returning property runs when the location is found: once, not once per read and write
+            case MemberAccessExpressionSyntax member when model.GetSymbol(member) is IPropertySymbol { ReturnsByRef: true }:
+                candidates.Add((target, true));
+                return;
             case MemberAccessExpressionSyntax member:
-                CollectCandidates(member.Expression, candidates);
+                CollectCandidates(member.Expression, model, candidates);
                 return;
             case PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PointerIndirectionExpression } indirection:
                 candidates.Add((indirection.Operand, false));

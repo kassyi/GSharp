@@ -12,6 +12,9 @@ public struct RefPropertyHolder
     public ref int Current => ref Data[Index];
 
     public ref readonly int CurrentReadOnly => ref Data[Index];
+
+    /// <summary>A getter with a side effect: each evaluation moves to the next element.</summary>
+    public ref int Next => ref Data[Index++];
 }
 
 /// <summary>A write through a ref-returning struct property is a write to the location it returns.</summary>
@@ -35,4 +38,36 @@ public static partial class RefReturningStructPropertyKernels
 
     [GpuDeviceFunction]
     public static void Bump(ref int value) => value += 1000;
+
+    /// <summary>The getter of a ref-returning property runs once for a compound assignment and for a step.</summary>
+    [GpuKernel]
+    public static void RefPropertySideEffectKernel(int[] data, int[] o)
+    {
+        int t = ThreadIndex.X;
+        RefPropertyHolder holder;
+        holder.Data = data;
+        holder.Index = t * 4;
+        holder.Next += 1;
+        holder.Next++;
+        holder.Next *= 3;
+        o[t] = holder.Index;
+    }
+
+    /// <summary>The call that picks the location of a ref-returning device function runs once for a compound assignment.</summary>
+    [GpuKernel]
+    public static void RefFunctionSideEffectKernel(int[] data, int[] o)
+    {
+        int t = ThreadIndex.X;
+        int i = t * 4;
+        Pick(data, NextIndex(ref i)) += 1;
+        Pick(data, NextIndex(ref i))++;
+        Pick(data, NextIndex(ref i)) *= 3;
+        o[t] = i;
+    }
+
+    [GpuDeviceFunction]
+    public static ref int Pick(int[] data, int index) => ref data[index];
+
+    [GpuDeviceFunction]
+    public static int NextIndex(ref int i) => i++;
 }

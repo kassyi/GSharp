@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Linq;
 
 namespace Kassyi.GSharp.Tests.Shared.Syntax;
 
@@ -26,5 +27,39 @@ public class RefReturningStructPropertyTests : SpanKernelPathTestBase
         // Current + CurrentReadOnly
         Assert.Equal([1107, 1110, 1113, 1116], data);
         Assert.Equal([2214, 2220, 2226, 2232], output);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void RefProperty_GetterWithSideEffect_RunsOncePerCompoundAssignment(bool managed)
+    {
+        int[] data = [.. Enumerable.Range(1, 8)];
+        var output = new int[2];
+
+        Run(managed, () => RefReturningStructPropertyKernels.LaunchRefPropertySideEffectKernel(data, output, blockDimX: 2));
+
+        // Each thread owns four elements: the first +1, the second ++, the third *3, the fourth untouched; the index
+        // moved once per statement.
+        Assert.Equal([2, 3, 9, 4, 6, 7, 21, 8], data);
+        Assert.Equal([3, 7], output);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void RefFunction_ArgumentWithSideEffect_RunsOncePerCompoundAssignment(bool managed)
+    {
+        int[] data = [.. Enumerable.Range(1, 8)];
+        var output = new int[2];
+
+        Run(managed, () => RefReturningStructPropertyKernels.LaunchRefFunctionSideEffectKernel(data, output, blockDimX: 2));
+
+        Assert.Equal([2, 3, 9, 4, 6, 7, 21, 8], data);
+        Assert.Equal([3, 7], output);
     }
 }
