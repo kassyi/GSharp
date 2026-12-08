@@ -19,6 +19,9 @@ internal static class KernelDeclaration
     // against Roslyn 4.8, which does not name it; Roslyn 5.9 does
     private const TypeKind ExtensionTypeKind = (TypeKind)14;
 
+    // The depth of structs inside structs that HoldsReferenceField follows
+    private const int MaxFieldDepth = 8;
+
     /// <summary>Where <paramref name="kernel"/> is declared, and whether that place can have a launcher.</summary>
     public static KernelPlacement GetPlacement(IMethodSymbol kernel, Compilation compilation,
         CancellationToken cancellationToken)
@@ -75,33 +78,64 @@ internal static class KernelDeclaration
     /// The reference type that makes a kernel parameter of <paramref name="type"/> have no device representation: the
     /// type itself when it is a reference type other than an array (a class, <see cref="string"/>, an interface, a
     /// delegate, <see cref="object"/>, <c>dynamic</c>), or such a type inside it: the innermost element of an array or
-    /// span, the value of a <see cref="Nullable{T}"/>, an element of a tuple; otherwise <see langword="null"/>. GSH0112
-    /// reports it, except <c>dynamic</c>, which GSH0003 reports.
+    /// span, the value of a <see cref="Nullable{T}"/>, an element of a tuple; an array or span whose element is again
+    /// an array or span (<c>int[][]</c>), whose rows the launcher would have to pass one buffer each; otherwise
+    /// <see langword="null"/>. GSH0112 reports it, except <c>dynamic</c>, which GSH0003 reports.
     /// </summary>
-    public static ITypeSymbol? FindManagedReference(ITypeSymbol type) => FindManagedReference(type, skipDelegates: false);
+    public static ITypeSymbol? FindManagedReference(ITypeSymbol type) =>
+        FindManagedReference(type, skipDelegates: false, isLaunched: true);
 
     /// <summary>
     /// The reference type that makes a device function parameter of <paramref name="type"/> have no device
     /// representation: <see cref="FindManagedReference(ITypeSymbol)"/> without the delegates, which a device function
-    /// takes as a callable value, and without a <see cref="string"/> parameter, which it takes as a view of UTF-16
-    /// code units (a string inside an array, a tuple or a nullable still has none).
+    /// takes as a callable value, without a <see cref="string"/> parameter, which it takes as a view of UTF-16
+    /// code units (a string inside an array, a tuple or a nullable still has none), and without the arrays of arrays,
+    /// which device code builds from views of its own (<c>int[][] rows = new int[2][]</c>) and passes on.
     /// </summary>
     public static ITypeSymbol? FindDeviceFunctionManagedReference(ITypeSymbol type) =>
-        type.SpecialType == SpecialType.System_String ? null : FindManagedReference(type, skipDelegates: true);
+        type.SpecialType == SpecialType.System_String
+            ? null
+            : FindManagedReference(type, skipDelegates: true, isLaunched: false);
 
-    private static ITypeSymbol? FindManagedReference(ITypeSymbol type, bool skipDelegates)
+    private static ITypeSymbol? FindManagedReference(ITypeSymbol type, bool skipDelegates, bool isLaunched,
+        bool insideArrayLike = false)
     {
         var element = type.UnwrapNullable();
-        while (element.TryGetArrayLikeElementType(out var inner))
+        while (true)
         {
+            // [WHY] The launcher pins the outer array and passes its elements as they are: the row references of a
+            // jagged array are 8-byte managed references, which the device reads as 16-byte views of its own. The same
+            // holds for an array or span of tuples that hold an array
+            if (isLaunched && insideArrayLike && element.IsArrayLikeType())
+            {
+                return element;
+            }
+
+            if (!element.TryGetArrayLikeElementType(out var inner))
+            {
+                break;
+            }
+
+            insideArrayLike = true;
             element = inner.UnwrapNullable();
+        }
+
+        // [WHY] A ref struct that holds an array or a span (a StackLinq query) has no fields the launcher can copy: its
+        // marshaling helpers pass the readonly fields by ref and make a span of the ref struct, which C# rejects
+        if (isLaunched && element is INamedTypeSymbol { IsRefLikeType: true, IsTupleType: false } refStruct &&
+            HoldsReferenceField(refStruct, 0))
+        {
+            return refStruct;
         }
 
         if (element is INamedTypeSymbol { IsTupleType: true } tuple)
         {
             return tuple.TupleElements
                 .AsStackEnumerable()
-                .Select(skipDelegates, static (field, skip) => FindManagedReference(field.Type, skip))
+                .Select(
+                    (skipDelegates, isLaunched, insideArrayLike),
+                    static (field, rules) => FindManagedReference(
+                        field.Type, rules.skipDelegates, rules.isLaunched, rules.insideArrayLike))
                 .FirstOrDefault(static reference => reference is not null);
         }
 
@@ -109,6 +143,36 @@ internal static class KernelDeclaration
                !(skipDelegates && element.TypeKind == TypeKind.Delegate)
             ? element
             : null;
+    }
+
+    // Whether an instance field of the struct, or of a struct in it, is a reference type, an array, a span, a ref field
+    // or a pointer: a host address the device cannot use. A struct nested deeper than MaxFieldDepth counts as holding one
+    private static bool HoldsReferenceField(INamedTypeSymbol structType, int depth)
+    {
+        if (depth > MaxFieldDepth)
+        {
+            return true;
+        }
+
+        foreach (var member in structType.GetMembers())
+        {
+            if (member is not IFieldSymbol { IsStatic: false, IsConst: false } field)
+            {
+                continue;
+            }
+
+            if (field.RefKind != RefKind.None ||
+                field.Type.IsReferenceType ||
+                field.Type.TypeKind is TypeKind.Pointer or TypeKind.FunctionPointer ||
+                field.Type.IsArrayLikeType() ||
+                (field.Type is INamedTypeSymbol { TypeKind: TypeKind.Struct } inner &&
+                 inner.SpecialType == SpecialType.None && HoldsReferenceField(inner, depth + 1)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>The text of GSH0111 that names <paramref name="placement"/>.</summary>

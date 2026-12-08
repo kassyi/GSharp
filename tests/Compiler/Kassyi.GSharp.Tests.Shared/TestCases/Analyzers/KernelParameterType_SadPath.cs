@@ -58,4 +58,52 @@ public static partial class KernelParameterTypeCases
 
     [GpuKernel]
     public static void ValueTupleParameter((int, float) pair, int[] o) { o[0] = pair.Item1; }
+
+    // An array of arrays: the launcher would pass the outer array of 8-byte managed references as views of rows
+    [GpuKernel]
+    public static void JaggedArray(int[][] rows, int[] o) { o[0] = rows[0][0]; }
+
+    [GpuKernel]
+    public static void SpanOfArrays(Span<int[]> rows, int[] o) { o[0] = rows[0][0]; }
+
+    [GpuKernel]
+    public static void TupleWithJaggedArray((int[][], int) pair, int[] o) { o[0] = pair.Item2; }
+
+    // A ref struct that holds an array has no fields the launcher can copy, a StackLinq query included
+    [GpuKernel]
+    public static void QueryParameter(Kassyi.ZeroAlloc.Linq.StackEnumerable<Kassyi.ZeroAlloc.Linq.ArrayEnumerator<int>, int> query, int[] o)
+    {
+        o[0] = Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Sum(query);
+    }
+
+    [GpuKernel]
+    public static void RefStructWithArray(KernelParameterArrayHolder holder, int[] o) { o[0] = holder.Values[0]; }
+
+    [GpuKernel]
+    public static void RefStructOfValues(KernelParameterValueHolder holder, int[] o) { o[0] = holder.Count; }
+
+    // An array, span or immutable array of tuples that hold an array, and a ref struct whose tuple field holds one
+    [GpuKernel]
+    public static void ArrayOfTuplesWithArray((int[], int)[] rows, int[] o) { o[0] = rows[0].Item2; }
+
+    [GpuKernel]
+    public static void ImmutableArrayOfArrays(System.Collections.Immutable.ImmutableArray<int[]> rows, int[] o) { o[0] = rows[0][0]; }
+
+    [GpuKernel]
+    public static void RefStructWithTuple(KernelParameterTupleHolder holder, int[] o) { o[0] = holder.Pair.Item2; }
+}
+
+public ref struct KernelParameterArrayHolder
+{
+    public int[] Values;
+}
+
+public ref struct KernelParameterValueHolder
+{
+    public int Count;
+}
+
+public ref struct KernelParameterTupleHolder
+{
+    public (int[], int) Pair;
 }

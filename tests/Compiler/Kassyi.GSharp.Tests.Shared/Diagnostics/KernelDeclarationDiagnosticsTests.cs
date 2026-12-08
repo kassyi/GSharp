@@ -96,7 +96,19 @@ public class KernelDeclarationDiagnosticsTests
                 (43, 37, 43, 62, Gsh0112("bags", ParameterCases + "ArrayOfClass", "KernelParameterBag[]")),
                 (46, 43, 46, 61, Gsh0112("pair", ParameterCases + "TupleWithReference", "(string, int)")),
                 (49, 51, 49, 72,
-                    Gsh0112("texts", ParameterCases + "NullableMemoryOfReferences", "Memory<string>?"))
+                    Gsh0112("texts", ParameterCases + "NullableMemoryOfReferences", "Memory<string>?")),
+                (64, 36, 64, 48, Gsh0112("rows", ParameterCases + "JaggedArray", "int[][]")),
+                (67, 37, 67, 53, Gsh0112("rows", ParameterCases + "SpanOfArrays", "Span<int[]>")),
+                (70, 45, 70, 64, Gsh0112("pair", ParameterCases + "TupleWithJaggedArray", "(int[][], int)")),
+                (74, 39, 74, 131,
+                    Gsh0112("query", ParameterCases + "QueryParameter", "StackEnumerable<ArrayEnumerator<int>, int>")),
+                (80, 43, 80, 76,
+                    Gsh0112("holder", ParameterCases + "RefStructWithArray", "KernelParameterArrayHolder")),
+                (87, 47, 87, 66, Gsh0112("rows", ParameterCases + "ArrayOfTuplesWithArray", "(int[], int)[]")),
+                (90, 47, 90, 102,
+                    Gsh0112("rows", ParameterCases + "ImmutableArrayOfArrays", "ImmutableArray<int[]>")),
+                (93, 43, 93, 76,
+                    Gsh0112("holder", ParameterCases + "RefStructWithTuple", "KernelParameterTupleHolder"))
             ],
             RangesAndMessages(diagnostics, GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id));
     }
@@ -109,11 +121,14 @@ public class KernelDeclarationDiagnosticsTests
         new string[0])]
     [InlineData("Analyzers/KernelParameterType_SadPath.cs",
         new[] { "KernelParameterTypeCases" },
-        new[] { "LaunchDeviceParameters(", "LaunchValueTupleParameter(" },
+        new[] { "LaunchDeviceParameters(", "LaunchValueTupleParameter(", "LaunchRefStructOfValues(" },
         new[]
         {
             "LaunchClassParameter(", "LaunchStringParameter(", "LaunchArrayOfClass(", "LaunchExtensionReceiver(",
-            "LaunchTupleWithReference(", "LaunchNullableMemoryOfReferences("
+            "LaunchTupleWithReference(", "LaunchNullableMemoryOfReferences(", "LaunchJaggedArray(",
+            "LaunchSpanOfArrays(", "LaunchTupleWithJaggedArray(", "LaunchQueryParameter(",
+            "LaunchRefStructWithArray(", "LaunchArrayOfTuplesWithArray(", "LaunchImmutableArrayOfArrays(",
+            "LaunchRefStructWithTuple("
         })]
     [Scenario(TestScenario.SadPath)]
     public async Task Generator_RejectedKernels_EmitsNothingForThem(

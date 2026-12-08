@@ -67,7 +67,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | `const` fields and locals with folded expressions; `const string` field with `Length` and an index | 1 | Supported |
 | `default(T)` for built-in types, enums, structs, nullable and generic structs | 2 | Supported |
 | `sizeof` of a built-in type inside a larger constant expression (`sizeof(int) * 100 + t`), also in an `unsafe` class | 1 | Supported |
-| `sizeof(int)` as a lone operand | 1 | Broken: reported as GSH0003 although it is a C# constant (#2507) |
+| `sizeof(int)` as a lone operand | 1 | Supported |
 | `sizeof` of a struct | 1 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2526) |
 | `typeof(int)` and `typeof(T)` used as a value | 1, 2 | Not supported: [GSH0060](../03_bcl_api/diagnostics/GSH0060.md) - a `Type` is a reflection object |
 | `decimal` | 1 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2532) |
@@ -80,7 +80,9 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | Class instance: `new` of a class | 1 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - a class instance is a heap object |
 | Class instance as a kernel parameter | 1 | Not supported: [GSH0112](../03_bcl_api/diagnostics/GSH0112.md) - the parameter has no device layout |
 | `abstract` class with `virtual` / `override` dispatch | 1 | Not supported: [GSH0066](../03_bcl_api/diagnostics/GSH0066.md) - dynamic dispatch through a class instance |
-| Jagged array `int[][]` | 1 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - an array of arrays is a heap graph |
+| Jagged array `int[][]` as a kernel parameter | 1 | Not supported: [GSH0112](../03_bcl_api/diagnostics/GSH0112.md) - the rows are managed references (#1708 plans a launch form) |
+| Jagged array `int[][]` created in device code (`int[][] rows = new int[2][]`) with kernel arrays assigned to its elements, also passed to a device function | 1 | Supported |
+| Row creation in device code (`rows[0] = new int[3]`) | 1 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - a new array is a heap object |
 | `List<int>` | 2 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - `List<T>` is a heap collection |
 | `KeyValuePair<int, int>` and other BCL generic structs | 2 | Not supported yet: [GSH0088](../03_bcl_api/diagnostics/GSH0088.md) (#2525) |
 | Enumerations with every underlying type: arithmetic, casts, comparison, `default` | 1 | Supported |
@@ -420,7 +422,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | `nint` and `nuint`: arithmetic, comparison, shifts, conversions, as a struct field, a stack array element, a parameter, a kernel parameter and a result | 9 | Supported (64-bit on every path) |
 | `Math.Abs`, `Math.Max`, `Math.Min`, `Math.Sign` on `nint` and `nuint` | 9 | Supported |
 | `nint.MaxValue`, `nint.MinValue`, `nuint.MaxValue`, `nint.Zero`, `nint.Size` | 9 | Not supported yet: [GSH0065](../03_bcl_api/diagnostics/GSH0065.md) (#2524) |
-| `sizeof(int)` or `sizeof(long)` as the whole expression | 1, 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2507) |
+| `sizeof(int)` or `sizeof(long)` as the whole expression | 1, 9 | Supported |
 | `sizeof(int)` and `sizeof(long)` inside a larger constant expression (`sizeof(int) * 10`) | 1, 9 | Supported |
 | `sizeof(nint)`, `sizeof(S)` and `sizeof` of a constructed unmanaged type | 8, 9 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2526) |
 | Extended partial methods (`public static partial int F(int)`, also `[GpuKernel]`) | 9 | Supported |
