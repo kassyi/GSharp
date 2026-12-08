@@ -106,11 +106,12 @@ internal static class IrEffectDifferences
         IrPropertyReference { Property.ContainingType.SpecialType: SpecialType.System_Array }
             when Differs(old, ir, throws: true) =>
             IrClassificationEquivalence.KnownPrefix + "the IR does not prove an array non-null yet",
-        // An operator macro is taken as writing memory; its target is not looked at
+        // An operator macro is a call: it may read anything and is taken as writing memory; its target is not looked
+        // at. The syntax passes see neither
         IrUnary { Operator.Method: not null } or IrBinary { Operator.Method: not null }
             or IrCompoundAssignment { Operator.Method: not null } or IrIncrement { OperatorMethod: not null }
-            when Differs(old, ir, writes: Memory()) =>
-            IrClassificationEquivalence.KnownPrefix + "an operator macro is taken as writing memory",
+            when Differs(old, ir, reads: Memory(), writes: Memory()) =>
+            IrClassificationEquivalence.KnownPrefix + "an operator macro is taken as reading and writing memory",
         _ => null
     };
 
