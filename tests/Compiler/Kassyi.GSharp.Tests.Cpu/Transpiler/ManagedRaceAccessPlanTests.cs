@@ -87,6 +87,7 @@ public class ManagedRaceAccessPlanTests
     [InlineData("CastPropertyRead", "Read")]
     [InlineData("RefConditionalPropertyRead", "Read")]
     [InlineData("ConditionalAccessPropertyRead", "Read")]
+    [InlineData("InterfaceCastPropertyRead", "Read")]
     [InlineData("ForgivingClassPropertyRead", "Read")]
     [InlineData("PropertyWrite", "Write")]
     [InlineData("PropertyCompound", "Update")]
@@ -341,9 +342,8 @@ public class ManagedRaceAccessPlanTests
     [InlineData("PropertyIncrement", "AccessorReceiver")]
     [InlineData("ForgivingPropertyRead", "AccessorReceiver")]
     [InlineData("ParenthesizedPropertyRead", "AccessorReceiver")]
-    [InlineData("CastPropertyRead", "AccessorReceiver")]
+    // The ref conditional itself is the location (a variable, so its property read is marked); the elements inside it only name it
     [InlineData("RefConditionalPropertyRead", "AccessorReceiver")]
-    [InlineData("ConditionalAccessPropertyRead", "AccessorReceiver")]
     [InlineData("VolatileFieldRead", "Volatile")]
     [InlineData("VolatileFieldWrite", "Volatile")]
     public void Plan_UseThatIsNotChecked_HasItsMark(string name, string expected) =>
@@ -356,7 +356,30 @@ public class ManagedRaceAccessPlanTests
     [InlineData("FieldOfElementRead")]
     [InlineData("PlainFieldOfVolatileHolder")]
     [InlineData("ForgivingClassPropertyRead")]
+    // A cast and ?. make a value: the getter reads a copy of the element, which the whole read describes
+    [InlineData("CastPropertyRead")]
+    [InlineData("InterfaceCastPropertyRead")]
+    [InlineData("ConditionalAccessPropertyRead")]
     public void Plan_PlainAccess_IsChecked(string name) => Assert.Equal("", DescribeChecks(name));
+
+    // A type that holds an anonymous type cannot be written as the type argument of the assignment helper
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("var x = new { A = 1 };", true)]
+    [InlineData("var x = new[] { new { A = 1 } };", true)]
+    [InlineData("var x = (1, new { A = 1 });", true)]
+    [InlineData("var x = new System.Collections.Generic.List<(int, int)[]>();", false)]
+    [InlineData("var x = new int[2];", false)]
+    public void ContainsAnonymousType_AtAnyDepth_IsFound(string declaration, bool expected)
+    {
+        var tree = CSharpSyntaxTree.ParseText("class C { void M() { " + declaration + " } }");
+        var compilation = CSharpCompilation.Create("AnonymousProbe", [tree], RoslynTestUtility.BaseReferences);
+        var model = compilation.GetSemanticModel(tree);
+        var variable = tree.GetRoot().DescendantNodes().OfType<VariableDeclaratorSyntax>().Single();
+        var local = Assert.IsAssignableFrom<ILocalSymbol>(model.GetDeclaredSymbol(variable));
+
+        Assert.Equal(expected, ManagedRaceAccess.ContainsAnonymousType(local.Type));
+    }
 
     // The indexer and the methods of a struct are device code that reports the fields they touch: the use of the element
     // names the location only, so nothing is reported for the receiver as a whole and nothing needs a mark

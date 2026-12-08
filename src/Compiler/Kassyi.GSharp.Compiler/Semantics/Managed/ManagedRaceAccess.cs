@@ -73,44 +73,58 @@ internal static class ManagedRaceAccess
             return RaceSiteCheck.Volatile;
         }
 
-        // The receiver may be parenthesized, followed by !, or cast to its own type: all of them read the element as a whole
-        // all the same (an identity cast copies it)
+        // The receiver may be parenthesized or followed by !: both still name the element itself (a variable), on which the
+        // getter runs. A cast and a null-conditional access make a value (a copy that the getter reads), which the reported
+        // whole read of the element describes exactly: they stay checked
         SyntaxNode current = expression;
-        var elementType = model.GetTypeSymbol(expression);
-        while (current.Parent is { } parent && IsTransparentToReceiver(parent, elementType, model))
+        while (current.Parent is { } parent && (parent is ParenthesizedExpressionSyntax ||
+                                                parent is PostfixUnaryExpressionSyntax
+                                                {
+                                                    RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
+                                                }))
         {
             current = parent;
         }
 
-        if (elementType is not { IsValueType: true })
+        if (model.GetTypeSymbol(expression) is not { IsValueType: true })
         {
             return RaceSiteCheck.Checked;
         }
 
-        // a.P, and a?.P where a is a Nullable of the struct (the element is read as a whole to test and unwrap it)
-        var property = current.Parent switch
-        {
-            MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } access
-                when access.Expression == current => model.GetSymbol(access),
-            ConditionalAccessExpressionSyntax { WhenNotNull: MemberBindingExpressionSyntax binding } conditional
-                when conditional.Expression == current => model.GetSymbol(binding),
-            _ => null
-        };
+        var property = current.Parent is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } access &&
+                       access.Expression == current
+            ? model.GetSymbol(access)
+            : null;
         return property is IPropertySymbol { RefKind: RefKind.None }
             ? RaceSiteCheck.AccessorReceiver
             : RaceSiteCheck.Checked;
     }
 
-    // Parentheses, ! and (T)x where x already has the type T: no conversion happens, the value is the element itself
-    private static bool IsTransparentToReceiver(SyntaxNode parent, ITypeSymbol? elementType, SemanticModel model) =>
-        parent switch
+    /// <summary>Whether <paramref name="type"/> is, or holds as an element, pointee, type argument or container, an anonymous type: it cannot be written.</summary>
+    public static bool ContainsAnonymousType(ITypeSymbol type)
+    {
+        switch (type)
         {
-            ParenthesizedExpressionSyntax => true,
-            PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } => true,
-            CastExpressionSyntax cast => elementType is not null &&
-                                         SymbolEqualityComparer.Default.Equals(model.GetTypeSymbol(cast.Type), elementType),
-            _ => false
-        };
+            case INamedTypeSymbol { IsAnonymousType: true }:
+                return true;
+            case IArrayTypeSymbol array:
+                return ContainsAnonymousType(array.ElementType);
+            case IPointerTypeSymbol pointer:
+                return ContainsAnonymousType(pointer.PointedAtType);
+            case INamedTypeSymbol named:
+                foreach (var argument in named.TypeArguments)
+                {
+                    if (ContainsAnonymousType(argument))
+                    {
+                        return true;
+                    }
+                }
+
+                return named.ContainingType is { } outer && ContainsAnonymousType(outer);
+            default:
+                return false;
+        }
+    }
 
     /// <summary>
     /// Whether the managed path writes <paramref name="node"/> differently from the user's C#: it reports an access

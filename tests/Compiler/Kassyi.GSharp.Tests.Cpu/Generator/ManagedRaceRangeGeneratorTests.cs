@@ -16,6 +16,9 @@ namespace Kassyi.GSharp.Tests.Cpu.Generator;
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class ManagedRaceRangeGeneratorTests
 {
+    private static readonly SyntaxTree s_fallbackTree =
+        RoslynTestUtility.GetTestCaseContext("Generators/ManagedStackFallbackCases.cs").Tree;
+
     private static readonly SyntaxTree s_tree =
         RoslynTestUtility.GetTestCaseContext("Generators/ManagedRaceRangeCases.cs").Tree;
 
@@ -218,6 +221,18 @@ public class ManagedRaceRangeGeneratorTests
         Assert.DoesNotContain(listed, static text => text.Contains("StackFormGenerationFailed", StringComparison.Ordinal));
     }
 
+    // The control of the test above: the same hint and token do list a kernel whose stack form cannot be made, so the
+    // test can fail when the form of a kernel of the race cases is not made
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void StackForm_KernelWithoutAForm_IsListedUnderTheHintAndTheToken()
+    {
+        var sources = Run("Stack", s_fallbackTree);
+
+        var listed = Assert.Single(sources, static s => s.HintName == "GSharp.StateMachineFallbacks.g.cs");
+        Assert.Contains("StackFormGenerationFailed", listed.SourceText, StringComparison.Ordinal);
+    }
+
     private static int Count(string text, string part)
     {
         var count = 0;
@@ -243,12 +258,12 @@ public class ManagedRaceRangeGeneratorTests
         return next < 0 ? kernelFile[start..] : kernelFile[start..next];
     }
 
-    private static (string HintName, string SourceText)[] Run(string? barrierModel)
+    private static (string HintName, string SourceText)[] Run(string? barrierModel, SyntaxTree? tree = null)
     {
         var compilation = CSharpCompilation.Create("ManagedRaceRangeCase")
             .WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true))
             .AddReferences(RoslynTestUtility.BaseReferences)
-            .AddSyntaxTrees(s_tree);
+            .AddSyntaxTrees(tree ?? s_tree);
         var options = barrierModel is null
             ? null
             : new Dictionary<string, string> { ["build_property.GSharpManagedBarrierModel"] = barrierModel };

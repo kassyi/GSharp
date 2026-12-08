@@ -306,8 +306,9 @@ internal sealed partial class ManagedExecutionRewriter
 
         // [WHY] The target type is written: the reference to the target is an exact bound of T, so a value that converts
         // to it only as a constant (a switch expression of 1 and 2 into a byte, which has the natural type int) would give
-        // no candidate and CS0411. An anonymous type cannot be written, and the value has exactly that type
-        SimpleNameSyntax member = staged.Type.IsAnonymousType
+        // no candidate and CS0411. A type that is or contains an anonymous type (an array of them, a tuple holding one)
+        // cannot be written, and the value has exactly that type
+        SimpleNameSyntax member = ManagedRaceAccess.ContainsAnonymousType(staged.Type)
             ? SyntaxFactory.IdentifierName(GSharpInternalNames.RaceAccess.Assign)
             : SyntaxFactory.GenericName(
                 SyntaxFactory.Identifier(GSharpInternalNames.RaceAccess.Assign),
