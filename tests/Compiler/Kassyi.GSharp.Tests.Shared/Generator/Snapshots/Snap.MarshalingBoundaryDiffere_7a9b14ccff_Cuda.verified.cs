@@ -1147,6 +1147,7 @@ using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsha
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_BoolAllPositionsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "MarshalingBoundaryDifferentialKernels.BoolAllPositionsKernel");
+global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses? __gsharp_empty_arrays = null;
 global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_2 = global::System.IntPtr.Zero;
@@ -1269,7 +1270,7 @@ __gsharp_kernel_params[3] = &__gsharp_d_3;
 // Marshal array: arr
 int __gsharp_size_4 = checked((arr?.Length ?? 0) * sizeof(global::System.Boolean));
 global::System.IntPtr* __gsharp_proxy_4 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_4[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(arr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_4[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_4 + 1))[0] = (arr?.Length ?? 0);
 ((int*)(__gsharp_proxy_4 + 1))[1] = 0;
 if (__gsharp_size_4 > 0)
@@ -1289,6 +1290,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_4[0] = __gsharp_d_4;
 }
+else if (arr is not null) __gsharp_proxy_4[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(arr, hStream);
 __gsharp_kernel_params[4] = __gsharp_proxy_4;
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffBoolPack __gsharp_native_5 = default;
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Marshal_DiffBoolPack(ref pack, ref __gsharp_native_5, null, hStream);
@@ -1309,7 +1311,7 @@ __gsharp_kernel_params[5] = &__gsharp_d_5;
 // Marshal array: probe
 int __gsharp_size_6 = checked((probe?.Length ?? 0) * sizeof(global::System.Int32));
 global::System.IntPtr* __gsharp_proxy_6 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_6[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_6[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_6 + 1))[0] = (probe?.Length ?? 0);
 ((int*)(__gsharp_proxy_6 + 1))[1] = 0;
 if (__gsharp_size_6 > 0)
@@ -1336,6 +1338,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_6[0] = __gsharp_d_6;
 }
+else if (probe is not null) __gsharp_proxy_6[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(probe, hStream);
 __gsharp_kernel_params[6] = __gsharp_proxy_6;
 // Marshal auto result array
 int __gsharp_auto_result_size = checked(__gsharp_auto_result.Length * sizeof(global::System.Boolean));
@@ -1461,6 +1464,7 @@ if (__gsharp_d_3 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(2
 if (__gsharp_d_4 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(3) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_4, hStream);
 if (__gsharp_d_5 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(4) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_5, hStream);
 if (__gsharp_d_6 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(5) == true) && __gsharp_d_6 != __gsharp_d_4) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_6, hStream);
+__gsharp_empty_arrays?.Free(hStream);
 __gsharp_aliases?.FreeDevice(hStream);
 if (d___gsharp_auto_result != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(d___gsharp_auto_result, hStream);
 }
@@ -1667,6 +1671,7 @@ using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsha
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_CharAllPositionsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "MarshalingBoundaryDifferentialKernels.CharAllPositionsKernel");
+global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses? __gsharp_empty_arrays = null;
 global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_2 = global::System.IntPtr.Zero;
@@ -1789,7 +1794,7 @@ __gsharp_kernel_params[3] = &__gsharp_d_3;
 // Marshal array: arr
 int __gsharp_size_4 = checked((arr?.Length ?? 0) * sizeof(global::System.Char));
 global::System.IntPtr* __gsharp_proxy_4 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_4[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(arr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_4[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_4 + 1))[0] = (arr?.Length ?? 0);
 ((int*)(__gsharp_proxy_4 + 1))[1] = 0;
 if (__gsharp_size_4 > 0)
@@ -1809,6 +1814,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_4[0] = __gsharp_d_4;
 }
+else if (arr is not null) __gsharp_proxy_4[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(arr, hStream);
 __gsharp_kernel_params[4] = __gsharp_proxy_4;
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffCharPack __gsharp_native_5 = default;
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Marshal_DiffCharPack(ref pack, ref __gsharp_native_5, null, hStream);
@@ -1829,7 +1835,7 @@ __gsharp_kernel_params[5] = &__gsharp_d_5;
 // Marshal array: probe
 int __gsharp_size_6 = checked((probe?.Length ?? 0) * sizeof(global::System.Int32));
 global::System.IntPtr* __gsharp_proxy_6 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_6[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_6[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_6 + 1))[0] = (probe?.Length ?? 0);
 ((int*)(__gsharp_proxy_6 + 1))[1] = 0;
 if (__gsharp_size_6 > 0)
@@ -1856,6 +1862,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_6[0] = __gsharp_d_6;
 }
+else if (probe is not null) __gsharp_proxy_6[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(probe, hStream);
 __gsharp_kernel_params[6] = __gsharp_proxy_6;
 // Marshal auto result array
 int __gsharp_auto_result_size = checked(__gsharp_auto_result.Length * sizeof(global::System.Char));
@@ -1981,6 +1988,7 @@ if (__gsharp_d_3 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(2
 if (__gsharp_d_4 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(3) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_4, hStream);
 if (__gsharp_d_5 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(4) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_5, hStream);
 if (__gsharp_d_6 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(5) == true) && __gsharp_d_6 != __gsharp_d_4) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_6, hStream);
+__gsharp_empty_arrays?.Free(hStream);
 __gsharp_aliases?.FreeDevice(hStream);
 if (d___gsharp_auto_result != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(d___gsharp_auto_result, hStream);
 }
@@ -2196,6 +2204,7 @@ using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsha
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_NullableBlitPositionsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "MarshalingBoundaryDifferentialKernels.NullableBlitPositionsKernel");
+global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses? __gsharp_empty_arrays = null;
 global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -2236,7 +2245,7 @@ __gsharp_aliases.CopyToDevice(new global::System.ReadOnlySpan<global::System.Int
 // Marshal array: arr
 int __gsharp_size_0 = checked((arr?.Length ?? 0) * sizeof(global::System.Nullable<global::System.Int32>));
 global::System.IntPtr* __gsharp_proxy_0 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_0[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(arr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_0[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_0 + 1))[0] = (arr?.Length ?? 0);
 ((int*)(__gsharp_proxy_0 + 1))[1] = 0;
 if (__gsharp_size_0 > 0)
@@ -2256,6 +2265,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_0[0] = __gsharp_d_0;
 }
+else if (arr is not null) __gsharp_proxy_0[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(arr, hStream);
 __gsharp_kernel_params[0] = __gsharp_proxy_0;
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffNullableBlitHolder __gsharp_native_1 = default;
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Marshal_DiffNullableBlitHolder(ref h, ref __gsharp_native_1, null, hStream);
@@ -2276,7 +2286,7 @@ __gsharp_kernel_params[1] = &__gsharp_d_1;
 // Marshal array: probe
 int __gsharp_size_2 = checked((probe?.Length ?? 0) * sizeof(global::System.Int32));
 global::System.IntPtr* __gsharp_proxy_2 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_2[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_2[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_2 + 1))[0] = (probe?.Length ?? 0);
 ((int*)(__gsharp_proxy_2 + 1))[1] = 0;
 if (__gsharp_size_2 > 0)
@@ -2303,6 +2313,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_2[0] = __gsharp_d_2;
 }
+else if (probe is not null) __gsharp_proxy_2[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(probe, hStream);
 __gsharp_kernel_params[2] = __gsharp_proxy_2;
 // Marshal auto result array
 int __gsharp_auto_result_size = checked(__gsharp_auto_result.Length * sizeof(global::System.Nullable<global::System.Int32>));
@@ -2388,6 +2399,7 @@ global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__gsharp
 if (__gsharp_d_0 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(0) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_0, hStream);
 if (__gsharp_d_1 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(1) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_1, hStream);
 if (__gsharp_d_2 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(2) == true) && __gsharp_d_2 != __gsharp_d_0) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_2, hStream);
+__gsharp_empty_arrays?.Free(hStream);
 __gsharp_aliases?.FreeDevice(hStream);
 if (d___gsharp_auto_result != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(d___gsharp_auto_result, hStream);
 }
@@ -2528,6 +2540,7 @@ using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsha
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_NullableBlitScalarArgKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "MarshalingBoundaryDifferentialKernels.NullableBlitScalarArgKernel");
+global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses? __gsharp_empty_arrays = null;
 global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_2 = global::System.IntPtr.Zero;
@@ -2598,7 +2611,7 @@ __gsharp_kernel_params[2] = &__gsharp_d_2;
 // Marshal array: probe
 int __gsharp_size_3 = checked((probe?.Length ?? 0) * sizeof(global::System.Int32));
 global::System.IntPtr* __gsharp_proxy_3 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_3[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_3[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_3 + 1))[0] = (probe?.Length ?? 0);
 ((int*)(__gsharp_proxy_3 + 1))[1] = 0;
 if (__gsharp_size_3 > 0)
@@ -2618,6 +2631,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_3[0] = __gsharp_d_3;
 }
+else if (probe is not null) __gsharp_proxy_3[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(probe, hStream);
 __gsharp_kernel_params[3] = __gsharp_proxy_3;
 __gsharp_kernel_params[4] = &__gsharp_epoch;
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
@@ -2686,6 +2700,7 @@ global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__gsharp
 if (__gsharp_d_1 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(0) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_1, hStream);
 if (__gsharp_d_2 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(1) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_2, hStream);
 if (__gsharp_d_3 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(2) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_3, hStream);
+__gsharp_empty_arrays?.Free(hStream);
 __gsharp_aliases?.FreeDevice(hStream);
 }
 }
@@ -2808,6 +2823,7 @@ using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsha
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_NullableConvertPositionsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "MarshalingBoundaryDifferentialKernels.NullableConvertPositionsKernel");
+global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses? __gsharp_empty_arrays = null;
 global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -2870,7 +2886,7 @@ __gsharp_kernel_params[0] = &__gsharp_d_0;
 // Marshal array: probe
 int __gsharp_size_1 = checked((probe?.Length ?? 0) * sizeof(global::System.Single));
 global::System.IntPtr* __gsharp_proxy_1 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_1[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_1[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_1 + 1))[0] = (probe?.Length ?? 0);
 ((int*)(__gsharp_proxy_1 + 1))[1] = 0;
 if (__gsharp_size_1 > 0)
@@ -2890,6 +2906,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_1[0] = __gsharp_d_1;
 }
+else if (probe is not null) __gsharp_proxy_1[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(probe, hStream);
 __gsharp_kernel_params[1] = __gsharp_proxy_1;
 __gsharp_kernel_params[2] = &__gsharp_epoch;
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
@@ -2958,6 +2975,7 @@ finally
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__gsharp_epoch);
 if (__gsharp_d_0 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(0) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_0, hStream);
 if (__gsharp_d_1 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(1) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_1, hStream);
+__gsharp_empty_arrays?.Free(hStream);
 __gsharp_aliases?.FreeDevice(hStream);
 }
 }
@@ -3122,6 +3140,7 @@ using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsha
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ExplicitLayoutAndUnionPositionsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "MarshalingBoundaryDifferentialKernels.ExplicitLayoutAndUnionPositionsKernel");
+global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses? __gsharp_empty_arrays = null;
 global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_2 = global::System.IntPtr.Zero;
@@ -3187,7 +3206,7 @@ __gsharp_kernel_params[1] = &__gsharp_d_1;
 // Marshal array: gArr
 int __gsharp_size_2 = checked((gArr?.Length ?? 0) * sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.DiffExplicitGapped));
 global::System.IntPtr* __gsharp_proxy_2 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_2[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(gArr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_2[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_2 + 1))[0] = (gArr?.Length ?? 0);
 ((int*)(__gsharp_proxy_2 + 1))[1] = 0;
 if (__gsharp_size_2 > 0)
@@ -3207,11 +3226,12 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_2[0] = __gsharp_d_2;
 }
+else if (gArr is not null) __gsharp_proxy_2[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(gArr, hStream);
 __gsharp_kernel_params[2] = __gsharp_proxy_2;
 // Marshal array: uArr
 int __gsharp_size_3 = checked((uArr?.Length ?? 0) * sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.DiffFloatUintUnion));
 global::System.IntPtr* __gsharp_proxy_3 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_3[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(uArr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_3[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_3 + 1))[0] = (uArr?.Length ?? 0);
 ((int*)(__gsharp_proxy_3 + 1))[1] = 0;
 if (__gsharp_size_3 > 0)
@@ -3238,11 +3258,12 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_3[0] = __gsharp_d_3;
 }
+else if (uArr is not null) __gsharp_proxy_3[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(uArr, hStream);
 __gsharp_kernel_params[3] = __gsharp_proxy_3;
 // Marshal array: probe
 int __gsharp_size_4 = checked((probe?.Length ?? 0) * sizeof(global::System.Int32));
 global::System.IntPtr* __gsharp_proxy_4 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_4[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_4[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_4 + 1))[0] = (probe?.Length ?? 0);
 ((int*)(__gsharp_proxy_4 + 1))[1] = 0;
 if (__gsharp_size_4 > 0)
@@ -3273,6 +3294,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_4[0] = __gsharp_d_4;
 }
+else if (probe is not null) __gsharp_proxy_4[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(probe, hStream);
 __gsharp_kernel_params[4] = __gsharp_proxy_4;
 // Marshal auto result array
 int __gsharp_auto_result_size = checked(__gsharp_auto_result.Length * sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.DiffFloatUintUnion));
@@ -3374,6 +3396,7 @@ if (__gsharp_d_1 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(0
 if (__gsharp_d_2 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(1) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_2, hStream);
 if (__gsharp_d_3 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(2) == true) && __gsharp_d_3 != __gsharp_d_2) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_3, hStream);
 if (__gsharp_d_4 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(3) == true) && __gsharp_d_4 != __gsharp_d_2 && __gsharp_d_4 != __gsharp_d_3) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_4, hStream);
+__gsharp_empty_arrays?.Free(hStream);
 __gsharp_aliases?.FreeDevice(hStream);
 if (d___gsharp_auto_result != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(d___gsharp_auto_result, hStream);
 }
@@ -3533,6 +3556,7 @@ using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsha
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ExplicitUnionWithConvertArmKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "MarshalingBoundaryDifferentialKernels.ExplicitUnionWithConvertArmKernel");
+global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses? __gsharp_empty_arrays = null;
 global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -3595,7 +3619,7 @@ __gsharp_kernel_params[0] = &__gsharp_d_0;
 // Marshal array: probe
 int __gsharp_size_1 = checked((probe?.Length ?? 0) * sizeof(global::System.Single));
 global::System.IntPtr* __gsharp_proxy_1 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_1[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_1[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_1 + 1))[0] = (probe?.Length ?? 0);
 ((int*)(__gsharp_proxy_1 + 1))[1] = 0;
 if (__gsharp_size_1 > 0)
@@ -3615,6 +3639,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_1[0] = __gsharp_d_1;
 }
+else if (probe is not null) __gsharp_proxy_1[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(probe, hStream);
 __gsharp_kernel_params[1] = __gsharp_proxy_1;
 __gsharp_kernel_params[2] = &__gsharp_epoch;
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
@@ -3683,6 +3708,7 @@ finally
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__gsharp_epoch);
 if (__gsharp_d_0 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(0) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_0, hStream);
 if (__gsharp_d_1 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(1) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_1, hStream);
+__gsharp_empty_arrays?.Free(hStream);
 __gsharp_aliases?.FreeDevice(hStream);
 }
 }
@@ -3871,6 +3897,7 @@ using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsha
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_AutoLayoutAllPositionsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "MarshalingBoundaryDifferentialKernels.AutoLayoutAllPositionsKernel");
+global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses? __gsharp_empty_arrays = null;
 global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_2 = global::System.IntPtr.Zero;
@@ -4023,7 +4050,7 @@ __gsharp_kernel_params[3] = &__gsharp_d_3;
 // Marshal array element by element: arr
 int __gsharp_size_4 = checked((arr?.Length ?? 0) * sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffAutoMixed));
 global::System.IntPtr* __gsharp_proxy_4 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_4[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(arr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_4[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_4 + 1))[0] = (arr?.Length ?? 0);
 ((int*)(__gsharp_proxy_4 + 1))[1] = 0;
 if (__gsharp_size_4 > 0)
@@ -4050,6 +4077,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_4[0] = __gsharp_d_4;
 }
+else if (arr is not null) __gsharp_proxy_4[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(arr, hStream);
 __gsharp_kernel_params[4] = __gsharp_proxy_4;
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffAutoNested __gsharp_native_5 = default;
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Marshal_DiffAutoNested(ref nested, ref __gsharp_native_5, null, hStream);
@@ -4070,7 +4098,7 @@ __gsharp_kernel_params[5] = &__gsharp_d_5;
 // Marshal array: probe
 int __gsharp_size_6 = checked((probe?.Length ?? 0) * sizeof(global::System.Int64));
 global::System.IntPtr* __gsharp_proxy_6 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_6[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_6[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_6 + 1))[0] = (probe?.Length ?? 0);
 ((int*)(__gsharp_proxy_6 + 1))[1] = 0;
 if (__gsharp_size_6 > 0)
@@ -4097,6 +4125,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_6[0] = __gsharp_d_6;
 }
+else if (probe is not null) __gsharp_proxy_6[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(probe, hStream);
 __gsharp_kernel_params[6] = __gsharp_proxy_6;
 // Marshal auto result array
 int __gsharp_auto_result_size = checked(__gsharp_auto_result.Length * sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffAutoMixed));
@@ -4267,6 +4296,7 @@ if (__gsharp_shadow_4 != null) global::System.Buffers.ArrayPool<byte>.Shared.Ret
 if (__gsharp_d_4 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(3) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_4, hStream);
 if (__gsharp_d_5 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(4) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_5, hStream);
 if (__gsharp_d_6 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(5) == true) && __gsharp_d_6 != __gsharp_d_4) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_6, hStream);
+__gsharp_empty_arrays?.Free(hStream);
 __gsharp_aliases?.FreeDevice(hStream);
 if (d___gsharp_auto_result != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(d___gsharp_auto_result, hStream);
 }
@@ -4567,6 +4597,7 @@ using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsha
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_InlineArrayAndFixedBufferPositionsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "MarshalingBoundaryDifferentialKernels.InlineArrayAndFixedBufferPositionsKernel");
+global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses? __gsharp_empty_arrays = null;
 global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
 byte[]? __gsharp_shadow_2 = null;
@@ -4670,7 +4701,7 @@ __gsharp_kernel_params[1] = &__gsharp_d_1;
 // Marshal array element by element: vecArr
 int __gsharp_size_2 = checked((vecArr?.Length ?? 0) * sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffInlineVec2Padded3));
 global::System.IntPtr* __gsharp_proxy_2 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_2[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(vecArr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_2[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_2 + 1))[0] = (vecArr?.Length ?? 0);
 ((int*)(__gsharp_proxy_2 + 1))[1] = 0;
 if (__gsharp_size_2 > 0)
@@ -4697,6 +4728,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_2[0] = __gsharp_d_2;
 }
+else if (vecArr is not null) __gsharp_proxy_2[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(vecArr, hStream);
 __gsharp_kernel_params[2] = __gsharp_proxy_2;
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.FixedBufferPacket __gsharp_native_3 = default;
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Marshal_FixedBufferPacket(ref fixedPkt, ref __gsharp_native_3, null, hStream);
@@ -4717,7 +4749,7 @@ __gsharp_kernel_params[3] = &__gsharp_d_3;
 // Marshal array: fixedArr
 int __gsharp_size_4 = checked((fixedArr?.Length ?? 0) * sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.FixedBufferPacket));
 global::System.IntPtr* __gsharp_proxy_4 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_4[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(fixedArr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_4[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_4 + 1))[0] = (fixedArr?.Length ?? 0);
 ((int*)(__gsharp_proxy_4 + 1))[1] = 0;
 if (__gsharp_size_4 > 0)
@@ -4744,11 +4776,12 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_4[0] = __gsharp_d_4;
 }
+else if (fixedArr is not null) __gsharp_proxy_4[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(fixedArr, hStream);
 __gsharp_kernel_params[4] = __gsharp_proxy_4;
 // Marshal array: probe
 int __gsharp_size_5 = checked((probe?.Length ?? 0) * sizeof(global::System.Int32));
 global::System.IntPtr* __gsharp_proxy_5 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_5[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_5[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_5 + 1))[0] = (probe?.Length ?? 0);
 ((int*)(__gsharp_proxy_5 + 1))[1] = 0;
 if (__gsharp_size_5 > 0)
@@ -4779,6 +4812,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_5[0] = __gsharp_d_5;
 }
+else if (probe is not null) __gsharp_proxy_5[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(probe, hStream);
 __gsharp_kernel_params[5] = __gsharp_proxy_5;
 // Marshal auto result array
 int __gsharp_auto_result_size = checked(__gsharp_auto_result.Length * sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffInlineVec2Padded3));
@@ -4944,6 +4978,7 @@ if (__gsharp_d_2 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(1
 if (__gsharp_d_3 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(2) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_3, hStream);
 if (__gsharp_d_4 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(3) == true) && __gsharp_d_4 != __gsharp_d_2) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_4, hStream);
 if (__gsharp_d_5 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(4) == true) && __gsharp_d_5 != __gsharp_d_2 && __gsharp_d_5 != __gsharp_d_4) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_5, hStream);
+__gsharp_empty_arrays?.Free(hStream);
 __gsharp_aliases?.FreeDevice(hStream);
 if (d___gsharp_auto_result != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(d___gsharp_auto_result, hStream);
 }
@@ -5132,6 +5167,7 @@ using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsha
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_InlineArrayNullableVec2Kernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "MarshalingBoundaryDifferentialKernels.InlineArrayNullableVec2Kernel");
+global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses? __gsharp_empty_arrays = null;
 global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -5194,7 +5230,7 @@ __gsharp_kernel_params[0] = &__gsharp_d_0;
 // Marshal array: probe
 int __gsharp_size_1 = checked((probe?.Length ?? 0) * sizeof(global::System.Single));
 global::System.IntPtr* __gsharp_proxy_1 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_1[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_1[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_1 + 1))[0] = (probe?.Length ?? 0);
 ((int*)(__gsharp_proxy_1 + 1))[1] = 0;
 if (__gsharp_size_1 > 0)
@@ -5214,6 +5250,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_1[0] = __gsharp_d_1;
 }
+else if (probe is not null) __gsharp_proxy_1[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(probe, hStream);
 __gsharp_kernel_params[1] = __gsharp_proxy_1;
 __gsharp_kernel_params[2] = &__gsharp_epoch;
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
@@ -5282,6 +5319,7 @@ finally
 global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__gsharp_epoch);
 if (__gsharp_d_0 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(0) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_0, hStream);
 if (__gsharp_d_1 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(1) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_1, hStream);
+__gsharp_empty_arrays?.Free(hStream);
 __gsharp_aliases?.FreeDevice(hStream);
 }
 }
@@ -5586,6 +5624,7 @@ using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsha
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_VectorAlignmentAndExternalStructsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "MarshalingBoundaryDifferentialKernels.VectorAlignmentAndExternalStructsKernel");
+global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses? __gsharp_empty_arrays = null;
 global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
 byte[]? __gsharp_shadow_2 = null;
@@ -5696,7 +5735,7 @@ __gsharp_kernel_params[1] = &__gsharp_d_1;
 // Marshal array element by element: tortArr
 int __gsharp_size_2 = checked((tortArr?.Length ?? 0) * sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffVecAlignTorture));
 global::System.IntPtr* __gsharp_proxy_2 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_2[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(tortArr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_2[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_2 + 1))[0] = (tortArr?.Length ?? 0);
 ((int*)(__gsharp_proxy_2 + 1))[1] = 0;
 if (__gsharp_size_2 > 0)
@@ -5723,11 +5762,12 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_2[0] = __gsharp_d_2;
 }
+else if (tortArr is not null) __gsharp_proxy_2[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(tortArr, hStream);
 __gsharp_kernel_params[2] = __gsharp_proxy_2;
 // Marshal array: extPackedArr
 int __gsharp_size_3 = checked((extPackedArr?.Length ?? 0) * sizeof(global::Kassyi.GSharp.Tests.DeviceLibrary.PackedPair));
 global::System.IntPtr* __gsharp_proxy_3 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_3[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(extPackedArr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_3[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_3 + 1))[0] = (extPackedArr?.Length ?? 0);
 ((int*)(__gsharp_proxy_3 + 1))[1] = 0;
 if (__gsharp_size_3 > 0)
@@ -5754,11 +5794,12 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_3[0] = __gsharp_d_3;
 }
+else if (extPackedArr is not null) __gsharp_proxy_3[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(extPackedArr, hStream);
 __gsharp_kernel_params[3] = __gsharp_proxy_3;
 // Marshal array: extSwapArr
 int __gsharp_size_4 = checked((extSwapArr?.Length ?? 0) * sizeof(global::Kassyi.GSharp.Tests.DeviceLibrary.SwapPair));
 global::System.IntPtr* __gsharp_proxy_4 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_4[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(extSwapArr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_4[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_4 + 1))[0] = (extSwapArr?.Length ?? 0);
 ((int*)(__gsharp_proxy_4 + 1))[1] = 0;
 if (__gsharp_size_4 > 0)
@@ -5789,6 +5830,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_4[0] = __gsharp_d_4;
 }
+else if (extSwapArr is not null) __gsharp_proxy_4[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(extSwapArr, hStream);
 __gsharp_kernel_params[4] = __gsharp_proxy_4;
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffExternalNestedHolder __gsharp_native_5 = default;
 global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Marshal_DiffExternalNestedHolder(ref extHolder, ref __gsharp_native_5, null, hStream);
@@ -5809,7 +5851,7 @@ __gsharp_kernel_params[5] = &__gsharp_d_5;
 // Marshal array: probe
 int __gsharp_size_6 = checked((probe?.Length ?? 0) * sizeof(global::System.Single));
 global::System.IntPtr* __gsharp_proxy_6 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_6[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_6[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_6 + 1))[0] = (probe?.Length ?? 0);
 ((int*)(__gsharp_proxy_6 + 1))[1] = 0;
 if (__gsharp_size_6 > 0)
@@ -5844,6 +5886,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_6[0] = __gsharp_d_6;
 }
+else if (probe is not null) __gsharp_proxy_6[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(probe, hStream);
 __gsharp_kernel_params[6] = __gsharp_proxy_6;
 // Marshal auto result array
 int __gsharp_auto_result_size = checked(__gsharp_auto_result.Length * sizeof(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.OuterPacket));
@@ -6025,6 +6068,7 @@ if (__gsharp_d_3 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(2
 if (__gsharp_d_4 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(3) == true) && __gsharp_d_4 != __gsharp_d_2 && __gsharp_d_4 != __gsharp_d_3) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_4, hStream);
 if (__gsharp_d_5 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(4) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_5, hStream);
 if (__gsharp_d_6 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(5) == true) && __gsharp_d_6 != __gsharp_d_2 && __gsharp_d_6 != __gsharp_d_3 && __gsharp_d_6 != __gsharp_d_4) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_6, hStream);
+__gsharp_empty_arrays?.Free(hStream);
 __gsharp_aliases?.FreeDevice(hStream);
 if (d___gsharp_auto_result != global::System.IntPtr.Zero) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(d___gsharp_auto_result, hStream);
 }
@@ -6225,6 +6269,7 @@ using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsha
 {
 global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_MultiRefScalarAndRawPointerKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "MarshalingBoundaryDifferentialKernels.MultiRefScalarAndRawPointerKernel");
+global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses? __gsharp_empty_arrays = null;
 global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -6391,7 +6436,7 @@ __gsharp_kernel_params[7] = &constFactor;
 // Marshal array: roTable
 int __gsharp_size_8 = checked((roTable?.Length ?? 0) * sizeof(global::System.Int32));
 global::System.IntPtr* __gsharp_proxy_8 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_8[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(roTable) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_8[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_8 + 1))[0] = (roTable?.Length ?? 0);
 ((int*)(__gsharp_proxy_8 + 1))[1] = 0;
 if (__gsharp_size_8 > 0)
@@ -6411,11 +6456,12 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_8[0] = __gsharp_d_8;
 }
+else if (roTable is not null) __gsharp_proxy_8[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(roTable, hStream);
 __gsharp_kernel_params[8] = __gsharp_proxy_8;
 // Marshal array: probe
 int __gsharp_size_9 = checked((probe?.Length ?? 0) * sizeof(global::System.Int32));
 global::System.IntPtr* __gsharp_proxy_9 = stackalloc global::System.IntPtr[2];
-__gsharp_proxy_9[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+__gsharp_proxy_9[0] = global::System.IntPtr.Zero;
 ((int*)(__gsharp_proxy_9 + 1))[0] = (probe?.Length ?? 0);
 ((int*)(__gsharp_proxy_9 + 1))[1] = 0;
 if (__gsharp_size_9 > 0)
@@ -6442,6 +6488,7 @@ global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __gsharp_proxy_9[0] = __gsharp_d_9;
 }
+else if (probe is not null) __gsharp_proxy_9[0] = (__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(probe, hStream);
 __gsharp_kernel_params[9] = __gsharp_proxy_9;
 __gsharp_kernel_params[10] = &__gsharp_epoch;
 global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
@@ -6570,6 +6617,7 @@ if (__gsharp_d_3 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(3
 if (__gsharp_d_4 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(4) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_4, hStream);
 if (__gsharp_d_8 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(5) == true)) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_8, hStream);
 if (__gsharp_d_9 != global::System.IntPtr.Zero && !(__gsharp_aliases?.IsMember(6) == true) && __gsharp_d_9 != __gsharp_d_8) global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__gsharp_d_9, hStream);
+__gsharp_empty_arrays?.Free(hStream);
 __gsharp_aliases?.FreeDevice(hStream);
 }
 }

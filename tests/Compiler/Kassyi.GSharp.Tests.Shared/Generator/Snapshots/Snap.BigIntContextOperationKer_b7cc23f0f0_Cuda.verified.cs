@@ -419,7 +419,7 @@ handle.Free();
 }
 else
 {
-native.LeftOperand.Data = global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+native.LeftOperand.Data = deviceArrays != null ? deviceArrays.EmptyAddressOf(host.LeftOperand, hStream) : global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
 }
 native.LeftOperand.Length = host.LeftOperand.Length;
 }
@@ -449,7 +449,7 @@ handle.Free();
 }
 else
 {
-native.RightOperand.Data = global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+native.RightOperand.Data = deviceArrays != null ? deviceArrays.EmptyAddressOf(host.RightOperand, hStream) : global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
 }
 native.RightOperand.Length = host.RightOperand.Length;
 }
@@ -479,7 +479,7 @@ handle.Free();
 }
 else
 {
-native.TargetOperand.Data = global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+native.TargetOperand.Data = deviceArrays != null ? deviceArrays.EmptyAddressOf(host.TargetOperand, hStream) : global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
 }
 native.TargetOperand.Length = host.TargetOperand.Length;
 }
@@ -509,7 +509,7 @@ handle.Free();
 }
 else
 {
-native.ResultBuffer.Data = global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+native.ResultBuffer.Data = deviceArrays != null ? deviceArrays.EmptyAddressOf(host.ResultBuffer, hStream) : global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
 }
 native.ResultBuffer.Length = host.ResultBuffer.Length;
 }
@@ -539,7 +539,7 @@ handle.Free();
 }
 else
 {
-native.Constant.Data = global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+native.Constant.Data = deviceArrays != null ? deviceArrays.EmptyAddressOf(host.Constant, hStream) : global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
 }
 native.Constant.Length = host.Constant.Length;
 }
@@ -569,7 +569,7 @@ handle.Free();
 }
 else
 {
-native.Constant3.Data = global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+native.Constant3.Data = deviceArrays != null ? deviceArrays.EmptyAddressOf(host.Constant3, hStream) : global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
 }
 native.Constant3.Length = host.Constant3.Length;
 }
@@ -599,7 +599,7 @@ handle.Free();
 }
 else
 {
-native.CarryBuffer.Data = global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+native.CarryBuffer.Data = deviceArrays != null ? deviceArrays.EmptyAddressOf(host.CarryBuffer, hStream) : global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
 }
 native.CarryBuffer.Length = host.CarryBuffer.Length;
 }
