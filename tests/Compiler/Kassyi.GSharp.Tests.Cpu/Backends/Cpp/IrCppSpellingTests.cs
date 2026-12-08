@@ -36,7 +36,8 @@ public class IrCppSpellingTests(ITestOutputHelper output)
         "  matched:       of them, the expressions whose two texts are the same",
         "  legacyFailed:  expressions the syntax route threw on (not compared)",
         "  unobservable:  expressions the syntax route writes only together with what is around them, such as the",
-        "                 operand of a user-defined conversion (not compared)",
+        "                 operand of a user-defined conversion, and expressions with an operand below them that the",
+        "                 writer has no row for yet (not compared)",
         "",
         "  IrConstant/Null is the exception: it is NOT compared with the syntax route, which spells null, default,",
         "  default(T) and (T)null differently while the IR holds them as one constant. It is compared with the rule by",
@@ -86,12 +87,34 @@ public class IrCppSpellingTests(ITestOutputHelper output)
                     $"{mismatch.Key} in {mismatch.Method}: syntax '{mismatch.Legacy}', IR '{mismatch.Ir}'")));
     }
 
+    // IrConversion/Transparent is not listed: an implicit conversion is a synthesized node, which the comparison
+    // skips by construction, so it is never compared here (IrCppOperatorWriterTests spells it)
     [Theory]
     [InlineData("Cuda:IrConstant/Literal")]
     [InlineData("Cuda:IrConstant/Value")]
     [InlineData("Cuda:IrConstant/Null")]
     [InlineData("Cuda:IrVariableReference/Local")]
     [InlineData("Cuda:IrVariableReference/Parameter")]
+    [InlineData("Cuda:IrUnary/Folded")]
+    [InlineData("Cuda:IrUnary/Helper")]
+    [InlineData("Cuda:IrUnary/Plain")]
+    [InlineData("Cuda:IrBinary/Folded")]
+    [InlineData("Cuda:IrBinary/Helper")]
+    [InlineData("Cuda:IrBinary/Shift")]
+    [InlineData("Cuda:IrBinary/Promoted")]
+    [InlineData("Cuda:IrBinary/Plain")]
+    [InlineData("Cuda:IrLogical/Logical")]
+    [InlineData("Cuda:IrConditional/Plain")]
+    [InlineData("Cuda:IrConversion/Cast")]
+    [InlineData("Cuda:IrConversion/FloatToInteger")]
+    [InlineData("Cuda:IrConversion/Folded")]
+    [InlineData("Cuda:IrVariableReference/RefParameter")]
+    [InlineData("Cuda:IrBinary/FoldedBool")]
+    [InlineData("Cuda:IrBinary/FloatingRemainder")]
+    [InlineData("Cuda:IrBinary/NarrowEnum")]
+    [InlineData("Cuda:IrUnary/NarrowEnum")]
+    [InlineData("Cuda:IrUnary/Promoted")]
+    [InlineData("Cuda:IrConditional/Promoted")]
     [Scenario(TestScenario.Boundary)]
     public void Spelling_CudaCorpus_ReachesTheKey(string key)
     {
@@ -119,12 +142,34 @@ public class IrCppSpellingTests(ITestOutputHelper output)
                     $"{mismatch.Key} in {mismatch.Method}: syntax '{mismatch.Legacy}', IR '{mismatch.Ir}'")));
     }
 
+    // IrConversion/Transparent is not listed: an implicit conversion is a synthesized node, which the comparison
+    // skips by construction, so it is never compared here (IrCppOperatorWriterTests spells it)
     [Theory]
     [InlineData("NativePlain:IrConstant/Literal")]
     [InlineData("NativePlain:IrConstant/Value")]
     [InlineData("NativePlain:IrConstant/Null")]
     [InlineData("NativePlain:IrVariableReference/Local")]
     [InlineData("NativePlain:IrVariableReference/Parameter")]
+    [InlineData("NativePlain:IrUnary/Folded")]
+    [InlineData("NativePlain:IrUnary/Helper")]
+    [InlineData("NativePlain:IrUnary/Plain")]
+    [InlineData("NativePlain:IrBinary/Folded")]
+    [InlineData("NativePlain:IrBinary/Helper")]
+    [InlineData("NativePlain:IrBinary/Shift")]
+    [InlineData("NativePlain:IrBinary/Promoted")]
+    [InlineData("NativePlain:IrBinary/Plain")]
+    [InlineData("NativePlain:IrLogical/Logical")]
+    [InlineData("NativePlain:IrConditional/Plain")]
+    [InlineData("NativePlain:IrConversion/Cast")]
+    [InlineData("NativePlain:IrConversion/FloatToInteger")]
+    [InlineData("NativePlain:IrConversion/Folded")]
+    [InlineData("NativePlain:IrVariableReference/RefParameter")]
+    [InlineData("NativePlain:IrBinary/FoldedBool")]
+    [InlineData("NativePlain:IrBinary/FloatingRemainder")]
+    [InlineData("NativePlain:IrBinary/NarrowEnum")]
+    [InlineData("NativePlain:IrUnary/NarrowEnum")]
+    [InlineData("NativePlain:IrUnary/Promoted")]
+    [InlineData("NativePlain:IrConditional/Promoted")]
     [Scenario(TestScenario.Boundary)]
     public void Spelling_Corpus_ReachesTheKey(string key)
     {
