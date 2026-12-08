@@ -9,8 +9,8 @@ public static partial class GpuBigIntDivRemKernels
 {
     /// <summary>
     /// Writes the 32-bit words of <paramref name="source"/> from <paramref name="firstWord"/> on
-    /// (<paramref name="numWords"/> words, zero beyond) into the three residue columns of <paramref name="residues"/>, <paramref name="m"/> words per column, each reduced
-    /// modulo the prime of its column.
+    /// (<paramref name="numWords"/> words, zero beyond) into the three residue columns of
+    /// <paramref name="residues"/>, <paramref name="m"/> words per column, each reduced modulo the prime of its column.
     /// </summary>
     /// <remarks>
     /// A 32-bit word can be at or above a prime (all three are below 2^32), so every column reduces it with

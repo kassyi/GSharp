@@ -13,7 +13,7 @@ internal static class NttLevelLengths
     /// computed here once so that no device thread divides.
     /// </summary>
     /// <param name="tableLength">The power-of-two length of the twiddle table.</param>
-    /// <param name="length">The power-of-two length of the transform, from 2 up to <paramref name="tableLength"/>.</param>
+    /// <param name="length">The power-of-two length of the transform, from 2 up to the table length.</param>
     /// <exception cref="ArgumentOutOfRangeException">
     /// A length is not a power of two, <paramref name="length"/> is below 2, or it is above
     /// <paramref name="tableLength"/>.
