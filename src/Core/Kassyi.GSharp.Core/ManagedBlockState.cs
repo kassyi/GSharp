@@ -28,6 +28,11 @@ internal sealed class ManagedBlockState
 
     internal uint SharedMemBytes;
 
+    // The state of the launch that was running on this thread when a launch began on it (a wait of the scheduler that
+    // runs another launch): EndGrid gives it back as the thread's state. Null for a launch that began on a thread
+    // with none running
+    internal ManagedBlockState? SwappedOut;
+
     // The race detector of the managed path for this state, created by the first launch that uses it (null before)
     internal ManagedRaceDetector? Race;
 

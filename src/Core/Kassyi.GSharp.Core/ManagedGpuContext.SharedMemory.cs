@@ -190,6 +190,11 @@ public static partial class ManagedGpuContext
         var state = BlockState;
         state.PerBlockDynamic = null;
         EndRaceLaunch(state);
+        if (state.SwappedOut is { } outer)
+        {
+            state.SwappedOut = null;
+            t_blockState = outer;
+        }
     }
 
     /// <summary>
@@ -252,8 +257,10 @@ public static partial class ManagedGpuContext
         ReadOnlySpan<ManagedRaceRange> ranges)
     {
         ManagedRaceTally.Current?.RecordRanges(ranges);
-        var state = BlockState;
-        BeginRaceLaunch(state, ranges);
+        // [WHY] A launch that begins while another of this thread is running (a wait of the scheduler that runs it) gets a
+        // state of its own, so that it leaves the shared memory and the detector of the waiting launch untouched
+        var outer = BlockState;
+        var state = outer.Race is { Active: true } ? new ManagedBlockState { SwappedOut = outer } : outer;
         s_currentTypeKeySalt = 0;
         state.SharedMemBytes = sharedMemBytes;
         state.BlocksRunInPhases = blocksRunInPhases;
@@ -289,6 +296,11 @@ public static partial class ManagedGpuContext
             Array.Clear(state.PerBlockRegionCount, 0, totalBlocks);
             // The regions themselves are reused by the next grid, so they are not cleared
         }
+
+        // [WHY] Last, so that nothing can throw after them: the state and the detector stay in place until EndGrid ends
+        // the launch, and a launch that fails to initialize the grid leaves both as they were for the next one
+        t_blockState = state;
+        BeginRaceLaunch(state, ranges);
     }
 
     /// <summary>

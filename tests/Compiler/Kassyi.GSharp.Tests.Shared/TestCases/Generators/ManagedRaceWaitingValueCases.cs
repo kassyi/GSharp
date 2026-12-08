@@ -55,7 +55,7 @@ public static partial class WaitingValueKernels
     }
 
     // The wait is behind an operator, a constructor and a property getter of the user's code, where the syntax of the
-    // value shows no call
+    // value shows no call (the barrier at the end puts the kernel in the stack form)
     [GpuKernel]
     public static void ImplicitMarksKernel(Span<Cell> cells, WaitingBox box, int[] a)
     {
@@ -64,6 +64,7 @@ public static partial class WaitingValueKernels
         cells[t].Value = new WaitingBox(t).V;
         cells[t].Value = box.Waited;
         a[t] = 1;
+        Gpu.SyncThreads();
     }
 
     [GpuDeviceFunction]

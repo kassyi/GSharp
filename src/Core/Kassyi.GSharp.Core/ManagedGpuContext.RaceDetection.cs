@@ -81,7 +81,8 @@ public static partial class ManagedGpuContext
             region.RaceRun = state.RaceBlockRun;
             region.RaceStart = start;
             region.RaceLength = region.ByteLength;
-            race.RegisterRange(start, region.ByteLength, granule, "shared memory", RaceRangeKind.SharedMemory);
+            race.RegisterRange(start, region.ByteLength, granule, ManagedRaceDetector.SharedMemoryName,
+                RaceRangeKind.SharedMemory);
             (state.RaceSharedStarts ??= []).Add(start);
         }
         else if (region.RaceStart != start || region.RaceLength != region.ByteLength)
@@ -113,7 +114,8 @@ public static partial class ManagedGpuContext
             region.RaceRun = state.RaceBlockRun;
             region.RaceStart = start;
             region.RaceLength = region.Size;
-            race.RegisterRange(start, (nint)region.Size, granule, "shared memory", RaceRangeKind.SharedMemory);
+            race.RegisterRange(start, (nint)region.Size, granule, ManagedRaceDetector.SharedMemoryName,
+                RaceRangeKind.SharedMemory);
             (state.RaceSharedStarts ??= []).Add(start);
         }
         else if (region.RaceLength != region.Size)
