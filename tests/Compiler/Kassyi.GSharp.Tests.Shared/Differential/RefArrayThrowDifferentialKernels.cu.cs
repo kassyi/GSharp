@@ -324,6 +324,51 @@ public static partial class RefArrayThrowDifferentialKernels
     {
         m = null;
     }
+
+    /// <summary>The <c>ref</c> span gets one of two spans.</summary>
+    [GpuKernel]
+    public static void ChooseSpanKernel(Span<int> first, Span<int> second, int useSecond, ref Span<int> dst)
+    {
+        dst = useSecond != 0 ? second : first;
+    }
+
+    /// <summary>The nullable memory gets one of two nullable memories.</summary>
+    [GpuKernel]
+    public static void ChooseOfNullableMemoriesKernel(Memory<int>? first, Memory<int>? second, int useSecond,
+        ref Memory<int>? dst)
+    {
+        dst = useSecond != 0 ? second : first;
+    }
+
+    /// <summary>
+    /// Assigns <paramref name="source"/> to <paramref name="a"/>, then stops when <paramref name="fail"/> is not 0, before
+    /// it assigns <paramref name="b"/>; the caller may pass one variable for both.
+    /// </summary>
+    [GpuKernel]
+    public static void TwoOutKernel(int[] source, out int[] a, out int[] b, int fail)
+    {
+        a = source;
+        if (fail != 0)
+        {
+            throw new InvalidOperationException("assigned a, then threw");
+        }
+
+        b = source;
+    }
+
+    /// <summary>
+    /// Stores what the device compares of the <c>ref</c> array and the array that a <c>Nullable</c> struct argument
+    /// holds.
+    /// </summary>
+    [GpuKernel]
+    public static void SameNullableHolderKernel(ref int[] a, RefArrayHolder? holder, int[] o)
+    {
+        o[0] = holder.HasValue && a == holder.Value.Items ? 1 : 0;
+        if (o.Length > 100)
+        {
+            a = null!;
+        }
+    }
 }
 
 /// <summary>The innermost of a struct that holds an array four structs deep.</summary>

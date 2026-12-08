@@ -927,4 +927,107 @@ public sealed class RefArrayThrowDifferentialTests
             Assert.Equal(0, s.Count);
         }
     }
+
+    // Two span arguments over distinct empty arrays: the caller's span is over the one the kernel chose
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void ChooseSpan_SpansOverDistinctEmptyArrays_CallerGetsTheChosenOne(int useSecond)
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            int[] firstArray = new int[0];
+            int[] secondArray = new int[0];
+            var overFirst = false;
+            var overSecond = false;
+            var length = -1;
+            path.Run(() =>
+            {
+                Span<int> dst = new int[] { 1 };
+                RefArrayThrowDifferentialKernels.LaunchChooseSpanKernel(firstArray, secondArray, useSecond, ref dst,
+                    blockDimX: 1);
+                overFirst = Unsafe.AreSame(ref MemoryMarshal.GetReference(dst),
+                    ref MemoryMarshal.GetArrayDataReference(firstArray));
+                overSecond = Unsafe.AreSame(ref MemoryMarshal.GetReference(dst),
+                    ref MemoryMarshal.GetArrayDataReference(secondArray));
+                length = dst.Length;
+            });
+            Assert.Equal(0, length);
+            Assert.True(useSecond != 0 ? overSecond && !overFirst : overFirst && !overSecond,
+                $"{path.Name}: the span is over the wrong array (first {overFirst}, second {overSecond})");
+        }
+    }
+
+    // Two Nullable memory arguments over distinct empty arrays: the caller's memory is over the one the kernel chose
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void ChooseOfNullableMemories_MemoriesOverDistinctEmptyArrays_CallerGetsTheChosenOne(int useSecond)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] firstArray = new int[0];
+            int[] secondArray = new int[0];
+            Memory<int>? dst = new int[] { 1 };
+            path.Run(() => RefArrayThrowDifferentialKernels.LaunchChooseOfNullableMemoriesKernel(firstArray.AsMemory(),
+                secondArray.AsMemory(), useSecond, ref dst, blockDimX: 1));
+            Assert.True(dst is { } value && MemoryMarshal.TryGetArray<int>(value, out var segment) &&
+                ReferenceEquals(segment.Array, useSecond != 0 ? secondArray : firstArray) && segment.Count == 0,
+                $"{path.Name}: the memory is over the wrong array");
+        }
+    }
+
+    // One variable for two out arrays: C# assigns it through the first parameter before the kernel throws, so the
+    // caller holds that array, and the second parameter, never assigned, does not take it back
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void TwoOut_OneVariableForBoth_CallerHoldsTheAssignedArray(int fail)
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            int[] source = [5, 6];
+            int[] prior = [9];
+            var x = prior;
+            var thrown = Record.Exception(() => path.Run(() =>
+                RefArrayThrowDifferentialKernels.LaunchTwoOutKernel(source, out x, out x, fail, blockDimX: 1)));
+            Assert.True(ReferenceEquals(source, x),
+                $"{path.Name}: x is {(ReferenceEquals(prior, x) ? "the prior array" : x is null ? "null" : "another array")}");
+            if (fail == 0)
+            {
+                Assert.True(thrown is null, $"{path.Name}: threw {Describe(thrown)}");
+                continue;
+            }
+
+            Assert.IsType<InvalidOperationException>(thrown);
+            Assert.Contains("assigned a, then threw", thrown.Message, StringComparison.Ordinal);
+        }
+    }
+
+    // The array that a Nullable struct argument holds: the same empty array compares equal to the ref array, a
+    // different one unequal
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SameNullableHolder_EmptyArrayInANullableStructArgument_DeviceComparesAsC(bool same)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var empty = new int[0];
+            var variable = empty;
+            RefArrayHolder? holder = new RefArrayHolder { Items = same ? empty : new int[0] };
+            var o = new int[1];
+            path.Run(() => RefArrayThrowDifferentialKernels.LaunchSameNullableHolderKernel(ref variable, holder, o,
+                blockDimX: 1));
+            Assert.True(o[0] == (same ? 1 : 0), $"{path.Name} (same {same}): compared {o[0]}");
+        }
+    }
 }
