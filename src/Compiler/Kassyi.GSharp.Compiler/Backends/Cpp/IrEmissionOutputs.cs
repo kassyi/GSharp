@@ -1,4 +1,5 @@
 using Kassyi.GSharp.Compiler.Ir;
+using Kassyi.GSharp.Compiler.Ir.Decisions;
 
 namespace Kassyi.GSharp.Compiler.Backends.Cpp;
 
@@ -20,6 +21,14 @@ internal sealed class IrEmissionOutputs(Compilation compilation, string memberNa
         errorSites is { } table
             ? table.Register(source.ToLocation(compilation), memberName, message, trapKind)
             : throw new InvalidOperationException("A method without an error site table registers no site.");
+
+    /// <summary>
+    /// The place a failing check at <paramref name="site"/> reports, as the syntax route plans it: an id of the error
+    /// site table of the method, or the message with the place when the method has no table.
+    /// </summary>
+    public NullCheckSite PlanSite(IrErrorSite site) =>
+        NullCheckSiteWriter.PlanSite(site.Source.ToLocation(compilation), null, site.Message, site.TrapKind,
+            compilation, errorSites, memberName);
 
     /// <summary>Makes the output include <paramref name="include"/>.</summary>
     public void RequireInclude(string include) => requiredIncludes.Add(include);
