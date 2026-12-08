@@ -113,6 +113,8 @@ public static class HeldArrayResolution
             throw ArrayReferenceMatch.FieldWithoutLaunchArrays(field);
         }
 
+        // [WHY] A size of zero names no memory the kernel could have read, so no array of the launch is the value, as
+        // TryFindArray (TryFindHeld) also answers
         if (elementSize > 0 && regions.TryFindWhole<T>(value, out var found))
         {
             return found;

@@ -376,4 +376,94 @@ public class HeldArrayResolutionTests
             HeldArrayResolution.DataBefore(regions, late, new GSharpArrayProxy(Second + 0x100, 2)));
         regions.ThrowIfUnresolved("K.M");
     }
+
+    // CUDA: an array given a region after a lookup built the index is found as well, by Add and by AddShared
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Resolve_ArrayAddedAfterALookupOnCuda_ReturnsIt()
+    {
+        var arrays = Enumerable.Range(0, Many).Select(static i => new int[i + 1]).ToArray();
+        var regions = (DeviceArrayRegions)ManyRegions(cuda: true, arrays);
+        Assert.Same(arrays[1], HeldArrayResolution.Resolve(regions, new GSharpArrayProxy(First + 0x100, 2), sizeof(int),
+            arrays[0], "S.F"));
+
+        int[] added = [7, 8];
+        int[] shared = [9];
+        regions.Add(added, Second);
+        regions.AddShared(shared, Second + 0x100);
+
+        Assert.Same(added, HeldArrayResolution.Resolve(regions, new GSharpArrayProxy(Second, 2), sizeof(int), arrays[0],
+            "S.F"));
+        Assert.Same(shared, HeldArrayResolution.Resolve(regions, new GSharpArrayProxy(Second + 0x100, 1), sizeof(int),
+            arrays[0], "S.F"));
+        regions.ThrowIfUnresolved("K.M");
+    }
+
+    // CUDA: a table freed after a launch and used for another finds the arrays of the second launch only
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Resolve_TableUsedAgainAfterFree_ReturnsTheArraysOfTheSecondLaunch()
+    {
+        var first = Enumerable.Range(0, Many).Select(static i => new int[i + 1]).ToArray();
+        var regions = (DeviceArrayRegions)ManyRegions(cuda: true, first);
+        Assert.Same(first[3], HeldArrayResolution.Resolve(regions, new GSharpArrayProxy(First + 3 * 0x100, 4),
+            sizeof(int), first[0], "S.F"));
+
+        // Only shared regions were recorded, so Free releases nothing on the device
+        regions.Free(IntPtr.Zero);
+        var second = Enumerable.Range(0, Many).Select(static i => new int[i + 1]).ToArray();
+        for (var i = 0; i < Many; i++)
+        {
+            regions.AddShared(second[i], First + i * 0x100);
+        }
+
+        Assert.Same(second[3], HeldArrayResolution.Resolve(regions, new GSharpArrayProxy(First + 3 * 0x100, 4),
+            sizeof(int), second[0], "S.F"));
+        regions.ThrowIfUnresolved("K.M");
+    }
+
+    // Two equal arrays at one address (two empty arrays): the first recorded wins, whether the launch scans its few
+    // arrays or looks the address up in the index
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false, 0)]
+    [InlineData(true, 0)]
+    [InlineData(false, Many)]
+    [InlineData(true, Many)]
+    public void Resolve_TwoEmptyArraysAtOneAddress_ReturnsTheFirstRecorded(bool cuda, int others)
+    {
+        var arrays = Enumerable.Range(0, others).Select(static i => new int[i + 1]).ToArray();
+        var regions = ManyRegions(cuda, arrays);
+        var first = new int[0];
+        var second = new int[0];
+        if (regions is DeviceArrayRegions device)
+        {
+            device.AddShared(first, Second);
+            device.AddShared(second, Second);
+        }
+        else
+        {
+            var host = (HostArrayRegions)regions;
+            host.Record(first, Second);
+            host.Record(second, Second);
+        }
+
+        Assert.Same(first, HeldArrayResolution.Resolve<int>(regions, new GSharpArrayProxy(Second, 0), sizeof(int), [1],
+            "S.F"));
+        regions.ThrowIfUnresolved("K.M");
+    }
+
+    // No array has elements of size zero: such a value is reported, whatever lies at its address
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [MemberData(nameof(Dialects))]
+    public void Resolve_ElementSizeZero_KeepsTheFieldAndReportsIt(bool cuda)
+    {
+        int[] first = [1, 2, 3];
+        int[] second = [4, 5];
+        var regions = Regions(cuda, first, second);
+
+        Assert.Same(first, HeldArrayResolution.Resolve(regions, new GSharpArrayProxy(Second, 2), 0, first, "S.F"));
+        Assert.Throws<InvalidOperationException>(() => regions.ThrowIfUnresolved("K.M"));
+    }
 }

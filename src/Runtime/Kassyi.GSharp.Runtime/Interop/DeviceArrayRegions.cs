@@ -55,6 +55,8 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
     {
         _byArray ??= new Dictionary<object, Entry>(ReferenceEqualityComparer.Instance);
         _byArray.Add(array, new Entry(region));
+        // [WHY] The generated launchers record every array before the launch and look fields up only after it, so the
+        // index does not exist yet here; it is kept up to date anyway, so that the order of the calls cannot matter
         _byRegion?.TryAdd(region, array);
         (_regions ??= []).Add(region);
     }
@@ -79,6 +81,7 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
         _byArray ??= new Dictionary<object, Entry>(ReferenceEqualityComparer.Instance);
         if (_byArray.TryAdd(array, new Entry(region)))
         {
+            // [WHY] As in Add: unreached by the generated launchers, kept so that the order of the calls cannot matter
             _byRegion?.TryAdd(region, array);
         }
     }
@@ -220,6 +223,9 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
             if (_byRegion is null)
             {
                 _byRegion = new Dictionary<IntPtr, object>(_byArray.Count);
+                // [WHY] The first array at a region wins, as in TryScanWhole: _byArray is only added to and cleared,
+                // never removed from, so it enumerates in the order the arrays were recorded. A Remove would break
+                // that agreement
                 foreach (var pair in _byArray)
                 {
                     _byRegion.TryAdd(pair.Value.Region, pair.Key);
@@ -291,6 +297,8 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
         }
 
         _byArray?.Clear();
+        // [WHY] Each generated launch creates its own table and frees it once, so it is never used again; the index
+        // is dropped anyway, so that a table used after Free finds only what it records afterwards
         _byRegion = null;
         _sharedViews?.Clear();
     }

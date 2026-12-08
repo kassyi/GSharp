@@ -1185,15 +1185,18 @@ public sealed class StructHeldArrayDifferentialTests
         }
     }
 
-    // Twelve pairs pass 24 arrays: the launch looks every reassigned field up through the index by address
-    [SkippableFact]
+    // Twelve or thirteen pairs pass 24 or 26 arrays: the launch looks every reassigned field up through the index by
+    // address; with an odd count the middle field keeps its own array among them
+    [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
-    public void ReverseItems_ManyPairs_EachFieldHoldsTheMirroredArrayWithItsWrite()
+    [InlineData(12)]
+    [InlineData(13)]
+    public void ReverseItems_ManyPairs_EachFieldHoldsTheMirroredArrayWithItsWrite(int count)
     {
         foreach (var path in Paths())
         {
             path.Preflight?.Invoke();
-            var pairs = Enumerable.Range(0, 12).Select(static i => new HeldArrayPair { Items = [i * 10], Other = [i] })
+            var pairs = Enumerable.Range(0, count).Select(static i => new HeldArrayPair { Items = [i * 10], Other = [i] })
                 .ToArray();
             var items = pairs.Select(static p => p.Items).ToArray();
             path.Run(() => StructHeldArrayDifferentialKernels.LaunchReverseItemsKernel(pairs, blockDimX: 1));
@@ -1208,14 +1211,16 @@ public sealed class StructHeldArrayDifferentialTests
     }
 
     // The same for arrays of converted elements, which the CPU passes as shadows
-    [SkippableFact]
+    [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
-    public void ReverseBagItems_ManyBags_EachFieldHoldsTheMirroredArrayWithItsWrite()
+    [InlineData(12)]
+    [InlineData(13)]
+    public void ReverseBagItems_ManyBags_EachFieldHoldsTheMirroredArrayWithItsWrite(int count)
     {
         foreach (var path in Paths())
         {
             path.Preflight?.Invoke();
-            var bags = Enumerable.Range(0, 12).Select(static i => new HeldBag { Items = [new HeldLeaf { Tag = i, Extra = [i] }] })
+            var bags = Enumerable.Range(0, count).Select(static i => new HeldBag { Items = [new HeldLeaf { Tag = i, Extra = [i] }] })
                 .ToArray();
             var items = bags.Select(static b => b.Items).ToArray();
             path.Run(() => StructHeldArrayDifferentialKernels.LaunchReverseBagItemsKernel(bags, blockDimX: 1));
@@ -1224,6 +1229,33 @@ public sealed class StructHeldArrayDifferentialTests
                 var mirrored = items[bags.Length - 1 - i];
                 Assert.True(ReferenceEquals(mirrored, bags[i].Items), $"{path.Name}: bags[{i}].Items is not the mirrored array");
                 Assert.True(mirrored[0].Tag == 100 + i, $"{path.Name}: bags[{i}].Items[0].Tag is {mirrored[0].Tag}");
+            }
+        }
+    }
+
+    // Twelve distinct empty arrays of converted elements: the CPU pins a shadow of its own for each, so each field
+    // still gets the mirrored array; CUDA gives every empty array one address, so there each field holds an empty array
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReverseBagItems_ManyEmptyBags_EachFieldHoldsTheMirroredArrayExceptForItsIdentityOnCuda()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var bags = Enumerable.Range(0, 12).Select(static _ => new HeldBag { Items = new HeldLeaf[0] }).ToArray();
+            var items = bags.Select(static b => b.Items).ToArray();
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchReverseBagItemsKernel(bags, blockDimX: 1));
+            for (var i = 0; i < bags.Length; i++)
+            {
+                if (path.Path == DiffPath.Cuda)
+                {
+                    Assert.True(bags[i].Items is { Length: 0 }, $"{path.Name}: bags[{i}].Items is not an empty array");
+                }
+                else
+                {
+                    Assert.True(ReferenceEquals(items[bags.Length - 1 - i], bags[i].Items),
+                        $"{path.Name}: bags[{i}].Items is not the mirrored array");
+                }
             }
         }
     }

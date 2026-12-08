@@ -38,8 +38,9 @@ public interface ILaunchArrayRegions
     bool TryFindArray<T>(GSharpArrayProxy value, int elementSize, [NotNullWhen(true)] out T[]? array, out int offset);
 
     /// <summary>
-    /// Finds the <typeparamref name="T"/> array of the launch that <paramref name="value"/> covers whole: the array the
-    /// launch passed at <paramref name="value"/>'s address, with its length.
+    /// Finds the <typeparamref name="T"/> array of the launch that <paramref name="value"/> covers whole: of the
+    /// <typeparamref name="T"/> arrays with <paramref name="value"/>'s length that the launch passed at
+    /// <paramref name="value"/>'s address, the first one recorded.
     /// </summary>
     /// <param name="value">The array the kernel left, as the launch read it back.</param>
     /// <param name="array">The array, or <see langword="null"/>.</param>
@@ -47,7 +48,9 @@ public interface ILaunchArrayRegions
     /// <returns>Whether such an array was found.</returns>
     /// <remarks>
     /// A launch that reassigns many fields looks each one up by address, so the cost of the launch stays linear in its
-    /// arrays.
+    /// arrays as long as they lie at different addresses. Only arrays without elements can share one (two empty
+    /// arrays on the CPU never do; CUDA gives them no region); a lookup that meets several arrays at its address
+    /// visits them, so many of those at one address would make the launch quadratic again.
     /// </remarks>
     bool TryFindWhole<T>(GSharpArrayProxy value, [NotNullWhen(true)] out T[]? array);
 

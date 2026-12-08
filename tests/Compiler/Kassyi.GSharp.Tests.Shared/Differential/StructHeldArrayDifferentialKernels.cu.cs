@@ -591,7 +591,9 @@ public static partial class StructHeldArrayDifferentialKernels
         }
     }
 
-    /// <summary>Reverses the order of the converted <c>Items</c> fields across the bags, then tags element 0 of each.</summary>
+    /// <summary>
+    /// Reverses the order of the converted <c>Items</c> fields across the bags, then tags element 0 of each that has one.
+    /// </summary>
     [GpuKernel]
     public static void ReverseBagItemsKernel(HeldBag[] bags)
     {
@@ -605,7 +607,10 @@ public static partial class StructHeldArrayDifferentialKernels
 
         for (int i = 0; i < n; i++)
         {
-            bags[i].Items[0].Tag = 100 + i;
+            if (bags[i].Items.Length > 0)
+            {
+                bags[i].Items[0].Tag = 100 + i;
+            }
         }
     }
 
