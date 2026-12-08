@@ -100,7 +100,9 @@ internal static class ModuleKernelLaunchEmitter
     /// Emits the statements of a launcher body (without the enclosing braces).
     /// </summary>
     /// <param name="writer">The destination source writer.</param>
-    /// <param name="classQualifiedName">The <c>global::</c>-qualified class that the launcher is a member of.</param>
+    /// <param name="classQualifiedName">
+/// The class that the launcher is a member of, <c>global::</c>-qualified (see <see cref="CudaImportMethodModel.QualifiedTypeName"/>).
+/// </param>
     /// <param name="moduleField">
     /// The field that holds the bytes of the module (<see cref="AotModuleNames.GetModuleFieldName"/>).
     /// </param>

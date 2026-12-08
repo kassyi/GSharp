@@ -11,7 +11,10 @@ namespace Kassyi.GSharp.Compiler.NativeApi;
 /// <param name="TypeDeclarations">
 /// The partial declarations of the containing class and of the types that contain it, outermost first.
 /// </param>
-/// <param name="QualifiedTypeName">The <c>global::</c>-qualified C# name of the containing class.</param>
+/// <param name="QualifiedTypeName">
+/// The containing class as its launchers name it to reach the generated root: <c>global::</c>-qualified, or from its
+/// innermost generic type when a type parameter of a containing type is hidden (<c>Outer&lt;T&gt;.Inner&lt;T&gt;</c>).
+/// </param>
 /// <param name="TopLevelTypeName">
 /// The metadata name of the containing class when a YAML binding can extend it too (not nested, not generic).
 /// </param>

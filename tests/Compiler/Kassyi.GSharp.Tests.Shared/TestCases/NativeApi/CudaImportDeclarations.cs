@@ -53,6 +53,29 @@ namespace Declarations.Containers
         }
     }
 
+    // A nested type parameter hides the outer one of the same name (CS0693, a warning): the launcher cannot name the
+    // class as global::Hidden<T>.Inner<T>, which binds both T to the inner one and breaks the struct constraint
+#pragma warning disable CS0693
+    public partial class Hidden<T>
+        where T : struct
+    {
+        public partial class Inner<T>
+        {
+            [CudaImport("m.fatbin")]
+            public static partial void Run(float[] x);
+        }
+
+        public partial class Middle<T>
+        {
+            public static partial class Leaf
+            {
+                [CudaImport("m.fatbin")]
+                public static partial void Run(float[] x);
+            }
+        }
+    }
+#pragma warning restore CS0693
+
     public partial struct Value
     {
         [CudaImport("m.fatbin")]

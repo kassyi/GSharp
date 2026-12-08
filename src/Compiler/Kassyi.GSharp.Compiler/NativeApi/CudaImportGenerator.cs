@@ -105,7 +105,7 @@ public class CudaImportGenerator : IIncrementalGenerator
             GlobalCppNames.GetHintName(containingType, HintNameExtension),
             containingType.ContainingNamespace.GetCsharpNamespaceName(),
             CreateTypeDeclarations(containingType),
-            containingType.GetFullyQualifiedCsharpName(),
+            GetRootReceiverName(containingType),
             GetTopLevelTypeName(containingType),
             CudaImportPlanner.GetMessageName(methodSymbol),
             moduleName,
@@ -130,6 +130,67 @@ public class CudaImportGenerator : IIncrementalGenerator
         var keyword = HostClassHeader.GetKeyword(type);
         declarations.Add($"unsafe {refModifier}partial {keyword} {type.GetDeclaredTypeName()}");
         return declarations.ToImmutable().AsEquatableArray();
+    }
+
+    // The class as its launchers name it to reach the generated root: global::-qualified, except when a type parameter
+    // of a containing type is hidden by one of the same name further in (Outer<T>.Inner<T>, CS0693). The qualified
+    // form would bind both T to the inner one (CS0453 against a constraint of Outer, or another instantiation), so the
+    // name starts at the innermost generic type instead, which lookup from inside the class binds to the current
+    // instantiation. A name with type arguments binds only to a type or method of that arity, so no parameter or local
+    // of the launcher shadows it, and no member of the class has the name of a type that contains it (CS0542).
+    private static string GetRootReceiverName(INamedTypeSymbol type)
+    {
+        var start = GetHiddenTypeParameterStart(type);
+        if (start is null)
+        {
+            return type.GetFullyQualifiedCsharpName();
+        }
+
+        using var writer = new SourceWriter();
+        AppendRelativeTypeName(writer, type, start);
+        return writer.ToString();
+    }
+
+    // The innermost generic type of the chain from type outward when a type parameter of a containing type is hidden
+    // in that chain, or null when none is
+    private static INamedTypeSymbol? GetHiddenTypeParameterStart(INamedTypeSymbol type)
+    {
+        INamedTypeSymbol? innermostGeneric = null;
+        for (var inner = type; inner is not null; inner = inner.ContainingType)
+        {
+            if (inner.TypeParameters.IsEmpty)
+            {
+                continue;
+            }
+
+            innermostGeneric ??= inner;
+            for (var outer = inner.ContainingType; outer is not null; outer = outer.ContainingType)
+            {
+                if (outer.TypeParameters
+                    .AsStackEnumerable()
+                    .Any(inner, static (p, i) => i.TypeParameters
+                        .AsStackEnumerable()
+                        .Any(p.Name, static (q, name) => q.Name == name)
+                    ))
+                {
+                    return innermostGeneric;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    // <start>.<...>.<type>, each with its type parameters as declared
+    private static void AppendRelativeTypeName(SourceWriter writer, INamedTypeSymbol type, INamedTypeSymbol start)
+    {
+        if (!SymbolEqualityComparer.Default.Equals(type, start) && type.ContainingType is { } containing)
+        {
+            AppendRelativeTypeName(writer, containing, start);
+            writer.Append('.');
+        }
+
+        writer.AppendDeclaredTypeName(type);
     }
 
     // <namespace>.<name> of a class that a YAML binding can also extend (not nested, not generic), keywords not escaped
