@@ -10,9 +10,9 @@
 #   occurrences:  every node the C++ writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 5092
+  Kernel: 5095
   DeviceFunction: 1793
-  SuspendingDeviceFunction: 578
+  SuspendingDeviceFunction: 580
   Iterator: 126
 reasons:
   None: 435
@@ -79,7 +79,7 @@ split:
 firstHit:
   - {key: "NativePlain:IrAssignment/-", count: 230}
   - {key: "NativePlain:IrCall/DeviceFunction", count: 156}
-  - {key: "NativePlain:IrCompoundAssignment/-", count: 131}
+  - {key: "NativePlain:IrCompoundAssignment/-", count: 130}
   - {key: "NativePlain:IrStructCreation/-", count: 86}
   - {key: "NativePlain:IrFieldReference/-", count: 74}
   - {key: "NativePlain:IrIncrement/-", count: 42}
@@ -88,7 +88,7 @@ firstHit:
   - {key: "NativePlain:IrCall/TargetNull", count: 25}
   - {key: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 24}
   - {key: "NativePlain:IrSequence/-", count: 22}
-  - {key: "NativePlain:IrElementReference/None", count: 20}
+  - {key: "NativePlain:IrElementReference/None", count: 21}
   - {key: "NativePlain:IrDefaultValue/Default", count: 19}
   - {key: "NativePlain:IrPropertyReference/ArrayMember", count: 17}
   - {key: "NativePlain:IrCall/DialectIntrinsic", count: 12}
@@ -109,13 +109,13 @@ firstHit:
   - {key: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
 occurrences:
   - {key: "NativePlain:IrFieldReference/-", count: 792}
-  - {key: "NativePlain:IrAssignment/-", count: 653}
+  - {key: "NativePlain:IrAssignment/-", count: 656}
   - {key: "NativePlain:IrElementReference/NullChecked", count: 378}
-  - {key: "NativePlain:IrCompoundAssignment/-", count: 282}
-  - {key: "NativePlain:IrCall/DeviceFunction", count: 272}
+  - {key: "NativePlain:IrCompoundAssignment/-", count: 281}
+  - {key: "NativePlain:IrCall/DeviceFunction", count: 271}
   - {key: "NativePlain:IrStructCreation/-", count: 176}
   - {key: "NativePlain:IrPropertyReference/Other", count: 139}
-  - {key: "NativePlain:IrElementReference/None", count: 117}
+  - {key: "NativePlain:IrElementReference/None", count: 118}
   - {key: "NativePlain:IrVariableReference/This", count: 91}
   - {key: "NativePlain:IrInitializedObject/-", count: 88}
   - {key: "NativePlain:IrIncrement/-", count: 84}
