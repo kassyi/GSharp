@@ -68,7 +68,9 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1373211627u, "MarshalingAl
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(314347793u, "MarshalingAliasingDifferentialKernels.cs", 108, 13, "DeepStructSixContainersKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(30622060u, "MarshalingAliasingDifferentialKernels.cs", 110, 13, "DeepStructSixContainersKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1703000185u, "MarshalingAliasingDifferentialKernels.cs", 113, 25, "DeepStructSixContainersKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(899032379u, "MarshalingAliasingDifferentialKernels.cs", 115, 35, "DeepStructSixContainersKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1283125316u, "MarshalingAliasingDifferentialKernels.cs", 116, 13, "DeepStructSixContainersKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(221048373u, "MarshalingAliasingDifferentialKernels.cs", 118, 13, "DeepStructSixContainersKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1905853209u, "MarshalingAliasingDifferentialKernels.cs", 120, 13, "DeepStructSixContainersKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1797970446u, "MarshalingAliasingDifferentialKernels.cs", 123, 26, "DeepStructSixContainersKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1613115247u, "MarshalingAliasingDifferentialKernels.cs", 123, 26, "DeepStructSixContainersKernel", "G#: a null array is read"),
@@ -82,6 +84,8 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(753137037u, "MarshalingAli
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(69048061u, "MarshalingAliasingDifferentialKernels.cs", 127, 13, "DeepStructSixContainersKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(373895319u, "MarshalingAliasingDifferentialKernels.cs", 128, 13, "DeepStructSixContainersKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(830964436u, "MarshalingAliasingDifferentialKernels.cs", 128, 28, "DeepStructSixContainersKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1744545661u, "MarshalingAliasingDifferentialKernels.cs", 128, 28, "DeepStructSixContainersKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(668783503u, "MarshalingAliasingDifferentialKernels.cs", 128, 49, "DeepStructSixContainersKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2028508597u, "MarshalingAliasingDifferentialKernels.cs", 129, 13, "DeepStructSixContainersKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1091178407u, "MarshalingAliasingDifferentialKernels.cs", 129, 28, "DeepStructSixContainersKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1278593049u, "MarshalingAliasingDifferentialKernels.cs", 130, 13, "DeepStructSixContainersKernel", "G#: a null array is read"),
@@ -1287,17 +1291,17 @@ __gsharp_array_at(__gsharp_id_0_arrBags, 0, 314347793u).__gsharp_mb_Tag=__gsharp
 __gsharp_array_at(__gsharp_id_1_spanBags[0].__gsharp_mb_Data, 0, 30622060u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_1_spanBags[0].__gsharp_mb_Data, 0, 30622060u),200);
 __gsharp_id_1_spanBags[0].__gsharp_mb_Tag=__gsharp_add_i32(__gsharp_id_1_spanBags[0].__gsharp_mb_Tag,2);
 int __gsharp_id_8_roVal = __gsharp_add_i32(__gsharp_array_at(__gsharp_id_2_roSpanBags[0].__gsharp_mb_Data, 0, 1703000185u),__gsharp_id_2_roSpanBags[0].__gsharp_mb_Tag);
-__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__DiffDeepBag __gsharp_id_9_segElem = __gsharp_id_3_segBags[0];
+__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__DiffDeepBag __gsharp_id_9_segElem = __gsharp_segment_at(__gsharp_id_3_segBags, 0, 899032379u);
 __gsharp_array_at(__gsharp_id_9_segElem.__gsharp_mb_Data, 0, 1283125316u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_9_segElem.__gsharp_mb_Data, 0, 1283125316u),300);
 __gsharp_id_9_segElem.__gsharp_mb_Tag=__gsharp_add_i32(__gsharp_id_9_segElem.__gsharp_mb_Tag,3);
-__gsharp_id_3_segBags[0]=__gsharp_id_9_segElem;
+__gsharp_segment_at(__gsharp_id_3_segBags, 0, 221048373u)=__gsharp_id_9_segElem;
 __gsharp_array_at(__gsharp_id_4_memBags[0].__gsharp_mb_Data, 0, 1905853209u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_4_memBags[0].__gsharp_mb_Data, 0, 1905853209u),400);
 __gsharp_id_4_memBags[0].__gsharp_mb_Tag=__gsharp_add_i32(__gsharp_id_4_memBags[0].__gsharp_mb_Tag,4);
 int __gsharp_id_10_immVal = __gsharp_add_i32(__gsharp_array_at(__gsharp_array_at(__gsharp_id_5_immBags, 0, 1613115247u).__gsharp_mb_Data, 0, 1797970446u),__gsharp_array_at(__gsharp_id_5_immBags, 0, 1346464143u).__gsharp_mb_Tag);
 __gsharp_array_at(__gsharp_id_6_outTotals, 0, 812735541u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_arrBags, 0, 1656896535u).__gsharp_mb_Data, 0, 1265616302u),__gsharp_array_at(__gsharp_id_0_arrBags, 0, 446797335u).__gsharp_mb_Tag);
 __gsharp_array_at(__gsharp_id_6_outTotals, 1, 416709107u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_1_spanBags[0].__gsharp_mb_Data, 0, 753137037u),__gsharp_id_1_spanBags[0].__gsharp_mb_Tag);
 __gsharp_array_at(__gsharp_id_6_outTotals, 2, 69048061u)=__gsharp_id_8_roVal;
-__gsharp_array_at(__gsharp_id_6_outTotals, 3, 373895319u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_array_at(__gsharp_id_3_segBags[0].__gsharp_mb_Data, 0, 830964436u),__gsharp_id_3_segBags[0].__gsharp_mb_Tag),__gsharp_id_3_segBags.length);
+__gsharp_array_at(__gsharp_id_6_outTotals, 3, 373895319u)=__gsharp_add_i32(__gsharp_add_i32(__gsharp_array_at(__gsharp_segment_at(__gsharp_id_3_segBags, 0, 1744545661u).__gsharp_mb_Data, 0, 830964436u),__gsharp_segment_at(__gsharp_id_3_segBags, 0, 668783503u).__gsharp_mb_Tag),__gsharp_id_3_segBags.length);
 __gsharp_array_at(__gsharp_id_6_outTotals, 4, 2028508597u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_4_memBags[0].__gsharp_mb_Data, 0, 1091178407u),__gsharp_id_4_memBags[0].__gsharp_mb_Tag);
 __gsharp_array_at(__gsharp_id_6_outTotals, 5, 1278593049u)=__gsharp_add_i32(__gsharp_id_10_immVal,__gsharp_id_5_immBags.AsSpan().length);
 }

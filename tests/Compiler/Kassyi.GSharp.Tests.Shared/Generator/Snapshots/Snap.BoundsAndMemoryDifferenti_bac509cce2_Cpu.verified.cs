@@ -173,12 +173,17 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(190446607u, "BoundsAndMemo
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(358725282u, "BoundsAndMemoryDifferentialKernels.cs", 216, 9, "SpanSliceStartCountKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(92865170u, "BoundsAndMemoryDifferentialKernels.cs", 235, 19, "ArraySegmentBoundsKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1138658694u, "BoundsAndMemoryDifferentialKernels.cs", 236, 9, "ArraySegmentBoundsKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(691443524u, "BoundsAndMemoryDifferentialKernels.cs", 236, 18, "ArraySegmentBoundsKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1038606896u, "BoundsAndMemoryDifferentialKernels.cs", 258, 19, "MemoryBoundsKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(341802738u, "BoundsAndMemoryDifferentialKernels.cs", 259, 9, "MemoryBoundsKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(269151394u, "BoundsAndMemoryDifferentialKernels.cs", 280, 23, "SharedMemoryBoundsKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(799288901u, "BoundsAndMemoryDifferentialKernels.cs", 281, 13, "SharedMemoryBoundsKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(324860038u, "BoundsAndMemoryDifferentialKernels.cs", 305, 19, "InlineArrayBoundsKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(740645634u, "BoundsAndMemoryDifferentialKernels.cs", 306, 9, "InlineArrayBoundsKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1717957110u, "BoundsAndMemoryDifferentialKernels.cs", 306, 18, "InlineArrayBoundsKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(446153075u, "BoundsAndMemoryDifferentialKernels.cs", 300, 13, "InlineArrayBoundsKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(837739233u, "BoundsAndMemoryDifferentialKernels.cs", 301, 13, "InlineArrayBoundsKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1360132296u, "BoundsAndMemoryDifferentialKernels.cs", 302, 13, "InlineArrayBoundsKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(154424669u, "BoundsAndMemoryDifferentialKernels.cs", 325, 40, "NullArrayOptionalValidKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1196463267u, "BoundsAndMemoryDifferentialKernels.cs", 329, 31, "NullArrayOptionalValidKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(424568846u, "BoundsAndMemoryDifferentialKernels.cs", 335, 9, "NullArrayOptionalValidKernel", "G#: a null array is read"),
@@ -2670,7 +2675,7 @@ if(__gsharp_id_4_t>=__gsharp_id_3_rows)
 __gsharp_state = -1;return;
 }
 int __gsharp_id_5_idx = __gsharp_array_at(__gsharp_id_1_indices, __gsharp_id_4_t, 92865170u);
-__gsharp_array_at(__gsharp_id_2_dst, __gsharp_id_4_t, 1138658694u)=__gsharp_add_i32(__gsharp_id_0_seg[__gsharp_id_5_idx],__gsharp_id_0_seg.length);
+__gsharp_array_at(__gsharp_id_2_dst, __gsharp_id_4_t, 1138658694u)=__gsharp_add_i32(__gsharp_segment_at(__gsharp_id_0_seg, __gsharp_id_5_idx, 691443524u),__gsharp_id_0_seg.length);
 __gsharp_state=-1;
 return;
 }
@@ -3747,12 +3752,12 @@ __gsharp_state = -1;return;
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__DiffCanaryInlineHolder __gsharp_id_4_holder = {};
 for(int __gsharp_id_5_i = 0;__gsharp_id_5_i<4;__gsharp_id_5_i=__gsharp_add_i32(__gsharp_id_5_i,1))
 {
-__gsharp_id_4_holder.__gsharp_mb_Pre[__gsharp_id_5_i]=__gsharp_sub_i32((-100),__gsharp_id_5_i);
-__gsharp_id_4_holder.__gsharp_mb_Buf[__gsharp_id_5_i]=__gsharp_add_i32(__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_3_t,10),__gsharp_id_5_i),1);
-__gsharp_id_4_holder.__gsharp_mb_Post[__gsharp_id_5_i]=__gsharp_add_i32(100,__gsharp_id_5_i);
+__gsharp_id_4_holder.__gsharp_mb_Pre[__gsharp_element_index(__gsharp_id_5_i, 4, 446153075u)]=__gsharp_sub_i32((-100),__gsharp_id_5_i);
+__gsharp_id_4_holder.__gsharp_mb_Buf[__gsharp_element_index(__gsharp_id_5_i, 4, 837739233u)]=__gsharp_add_i32(__gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_3_t,10),__gsharp_id_5_i),1);
+__gsharp_id_4_holder.__gsharp_mb_Post[__gsharp_element_index(__gsharp_id_5_i, 4, 1360132296u)]=__gsharp_add_i32(100,__gsharp_id_5_i);
 }
 int __gsharp_id_6_idx = __gsharp_array_at(__gsharp_id_0_indices, __gsharp_id_3_t, 324860038u);
-__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_3_t, 740645634u)=__gsharp_id_4_holder.__gsharp_mb_Buf[__gsharp_id_6_idx];
+__gsharp_array_at(__gsharp_id_1_dst, __gsharp_id_3_t, 740645634u)=__gsharp_id_4_holder.__gsharp_mb_Buf[__gsharp_element_index(__gsharp_id_6_idx, 4, 1717957110u)];
 __gsharp_state=-1;
 return;
 }

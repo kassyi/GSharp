@@ -1593,6 +1593,7 @@ internal static class __gsharp_sites
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(679512134u, "CSharp1And2ArraysKernels.cs", 232, 13, "ArrayNewLocalKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1934220409u, "CSharp1And2ArraysKernels.cs", 229, 48, "ArrayNewLocalKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1267509476u, "CSharp1And2ArraysKernels.cs", 239, 13, "ArrayNewLocalCallKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(776040143u, "CSharp1And2ArraysKernels.cs", 239, 37, "ArrayNewLocalCallKernel", "G#: a null array is passed to the non-nullable parameter 'a' of ArrayNewLocal. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
 };

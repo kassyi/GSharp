@@ -95,7 +95,9 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(658733366u, "ArrayViewMemb
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(222084928u, "ArrayViewMemberKernels.cs", 18, 9, "MemorySliceKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1888845802u, "ArrayViewMemberKernels.cs", 19, 9, "MemorySliceKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1907498986u, "ArrayViewMemberKernels.cs", 26, 9, "SegmentSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1763188674u, "ArrayViewMemberKernels.cs", 26, 16, "SegmentSliceKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(683210088u, "ArrayViewMemberKernels.cs", 27, 9, "SegmentSliceKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1574137395u, "ArrayViewMemberKernels.cs", 27, 16, "SegmentSliceKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(447193258u, "ArrayViewMemberKernels.cs", 28, 9, "SegmentSliceKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(61531206u, "ArrayViewMemberKernels.cs", 35, 9, "ImmutableSliceKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1555053147u, "ArrayViewMemberKernels.cs", 35, 16, "ImmutableSliceKernel", "G#: a null array is read"),
@@ -381,8 +383,8 @@ finally
 #pragma warning restore CS8500
 public const string SegmentSliceKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ArrayViewMemberKernels__SegmentSliceKernel(GSharpArray<int> __gsharp_id_0_seg, GSharpArray<int> __gsharp_id_1_r, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-__gsharp_array_at(__gsharp_id_1_r, 0, 1907498986u)=__gsharp_id_0_seg.template CheckedSlice<GSharpErrorCode::InvalidOperation>(1)[0];
-__gsharp_array_at(__gsharp_id_1_r, 1, 683210088u)=__gsharp_id_0_seg.template CheckedSlice<GSharpErrorCode::InvalidOperation>(1,2)[1];
+__gsharp_array_at(__gsharp_id_1_r, 0, 1907498986u)=__gsharp_segment_at(__gsharp_id_0_seg.template CheckedSlice<GSharpErrorCode::InvalidOperation>(1), 0, 1763188674u);
+__gsharp_array_at(__gsharp_id_1_r, 1, 683210088u)=__gsharp_segment_at(__gsharp_id_0_seg.template CheckedSlice<GSharpErrorCode::InvalidOperation>(1,2), 1, 1574137395u);
 __gsharp_array_at(__gsharp_id_1_r, 2, 447193258u)=__gsharp_id_0_seg.template CheckedSlice<GSharpErrorCode::InvalidOperation>(2).length;
 }
 ";

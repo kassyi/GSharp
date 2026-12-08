@@ -60,6 +60,8 @@ internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Tab
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(138539502u, "SpanSortKernels.cs", 135, 25, "SortSegmentsKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(590135038u, "SpanSortKernels.cs", 141, 13, "SortSegmentsKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1565766581u, "SpanSortKernels.cs", 135, 13, "SortSegmentsKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1185204335u, "SpanSortKernels.cs", 141, 49, "SortSegmentsKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(166922133u, "SpanSortKernels.cs", 277, 33, "SortTrappingComparisonKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(451616303u, "SpanSortKernels.cs", 277, 33, "SortTrappingComparisonKernel", "Value cannot be null. (Parameter 'source')"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(506488466u, "SpanSortKernels.cs", 277, 74, "SortTrappingComparisonKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
@@ -2080,12 +2082,12 @@ int __gsharp_id_1_segment = __gsharp_add_i32(__gsharp_mul_i32((int)blockIdx.x,(i
 int __gsharp_id_2_buffer[33]{};
 for(int __gsharp_id_3_i = 0;__gsharp_id_3_i<33;__gsharp_id_3_i=__gsharp_add_i32(__gsharp_id_3_i,1))
 {
-__gsharp_id_2_buffer[__gsharp_id_3_i]=__gsharp_array_at(__gsharp_id_0_data, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_1_segment,33),__gsharp_id_3_i), 138539502u);
+__gsharp_id_2_buffer[__gsharp_element_index(__gsharp_id_3_i, 33, 1565766581u)]=__gsharp_array_at(__gsharp_id_0_data, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_1_segment,33),__gsharp_id_3_i), 138539502u);
 }
 __gsharp_sort(__gsharp_id_2_buffer);
 for(int __gsharp_id_4_i = 0;__gsharp_id_4_i<33;__gsharp_id_4_i=__gsharp_add_i32(__gsharp_id_4_i,1))
 {
-__gsharp_array_at(__gsharp_id_0_data, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_1_segment,33),__gsharp_id_4_i), 590135038u)=__gsharp_id_2_buffer[__gsharp_id_4_i];
+__gsharp_array_at(__gsharp_id_0_data, __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_1_segment,33),__gsharp_id_4_i), 590135038u)=__gsharp_id_2_buffer[__gsharp_element_index(__gsharp_id_4_i, 33, 1185204335u)];
 }
 __gsharp_state=-1;
 return;

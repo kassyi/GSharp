@@ -205,9 +205,9 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__Suspen
 static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__SuspendWithBuffer,__gsharp_mb_Tag)==16,""Kassyi.GSharp.Tests.Shared.Syntax.SuspendWithBuffer.Tag: offset"");
 #endif
 inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingValueParameterKernels__MutateInlineArrayElementThenSync(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__SuspendWithBuffer __gsharp_id_0_v, int __gsharp_id_1_index){
-__gsharp_id_0_v.__gsharp_mb_Buffer[__gsharp_id_1_index]=__gsharp_add_i32(__gsharp_id_0_v.__gsharp_mb_Buffer[__gsharp_id_1_index],100);
+__gsharp_id_0_v.__gsharp_mb_Buffer[__gsharp_element_index(__gsharp_id_1_index, 4, ""Index was outside the bounds of the array. at SuspendingValueParameterKernels.cs(81,9)"")]=__gsharp_add_i32(__gsharp_id_0_v.__gsharp_mb_Buffer[__gsharp_element_index(__gsharp_id_1_index, 4, ""Index was outside the bounds of the array. at SuspendingValueParameterKernels.cs(81,9)"")],100);
 __syncthreads();
-return __gsharp_add_i32(__gsharp_id_0_v.__gsharp_mb_Buffer[__gsharp_id_1_index],__gsharp_id_0_v.__gsharp_mb_Tag);
+return __gsharp_add_i32(__gsharp_id_0_v.__gsharp_mb_Buffer[__gsharp_element_index(__gsharp_id_1_index, 4, ""Index was outside the bounds of the array. at SuspendingValueParameterKernels.cs(83,16)"")],__gsharp_id_0_v.__gsharp_mb_Tag);
 }
 
 #ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__SuspendVector2__
@@ -863,6 +863,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2077714335u, "SuspendingVa
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(300451482u, "SuspendingValueParameterKernels.cs", 148, 9, "StructFieldWriteKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(758239877u, "SuspendingValueParameterKernels.cs", 157, 9, "RefExtensionWriteKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1519430785u, "SuspendingValueParameterKernels.cs", 167, 9, "NestedFieldWriteKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1865245796u, "SuspendingValueParameterKernels.cs", 176, 9, "InlineArrayElementWriteKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1766914405u, "SuspendingValueParameterKernels.cs", 178, 9, "InlineArrayElementWriteKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1127577037u, "SuspendingValueParameterKernels.cs", 187, 9, "PrefixIncrementFieldKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(437287829u, "SuspendingValueParameterKernels.cs", 196, 9, "RefFieldArgumentKernel", "G#: a null array is read"),
@@ -1359,7 +1360,7 @@ __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_tid = (int)threadIdx.x;
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__SuspendWithBuffer __gsharp_id_2_v = {};
 int __gsharp_id_3_index = __gsharp_id_1_tid&3;
-__gsharp_id_2_v.__gsharp_mb_Buffer[__gsharp_id_3_index]=__gsharp_id_1_tid;
+__gsharp_id_2_v.__gsharp_mb_Buffer[__gsharp_element_index(__gsharp_id_3_index, 4, 1865245796u)]=__gsharp_id_1_tid;
 __gsharp_id_2_v.__gsharp_mb_Tag=10000;
 __gsharp_array_at(__gsharp_id_0_output, __gsharp_id_1_tid, 1766914405u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__SuspendingValueParameterKernels__MutateInlineArrayElementThenSync(__gsharp_id_2_v,__gsharp_id_3_index);
 }

@@ -2581,6 +2581,7 @@ internal static class __gsharp_sites
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(679512134u, "CSharp1And2ArraysKernels.cs", 232, 13, "ArrayNewLocalKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1934220409u, "CSharp1And2ArraysKernels.cs", 229, 48, "ArrayNewLocalKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1267509476u, "CSharp1And2ArraysKernels.cs", 239, 13, "ArrayNewLocalCallKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(776040143u, "CSharp1And2ArraysKernels.cs", 239, 37, "ArrayNewLocalCallKernel", "G#: a null array is passed to the non-nullable parameter 'a' of ArrayNewLocal. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
 };
@@ -2611,7 +2612,7 @@ int __gsharp_id_2_t = (int)threadIdx.x;
 int __gsharp_id_3_x[4]{};
 for(int __gsharp_id_4_i = 0;__gsharp_id_4_i<4;__gsharp_id_4_i=__gsharp_add_i32(__gsharp_id_4_i,1))
 {
-__gsharp_id_3_x[__gsharp_id_4_i]=__gsharp_mul_i32(__gsharp_id_4_i,__gsharp_id_2_t);
+__gsharp_id_3_x[__gsharp_element_index(__gsharp_id_4_i, 4, 1934220409u)]=__gsharp_mul_i32(__gsharp_id_4_i,__gsharp_id_2_t);
 }
 int __gsharp_id_5_r = __gsharp_add_i32(__gsharp_id_3_x[3],4);
 __gsharp_array_at(__gsharp_id_0_o, __gsharp_id_2_t, 679512134u)=__gsharp_id_5_r;

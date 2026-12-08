@@ -394,6 +394,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(445856467u, "InArgumentAli
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(160274643u, "InArgumentAliasDifferentialKernels.cs", 116, 9, "NestedInlineElementKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(197360316u, "InArgumentAliasDifferentialKernels.cs", 125, 18, "IndexMovedByCalleeKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(716716819u, "InArgumentAliasDifferentialKernels.cs", 128, 9, "IndexMovedByCalleeKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1357393643u, "InArgumentAliasDifferentialKernels.cs", 128, 44, "IndexMovedByCalleeKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(75285435u, "InArgumentAliasDifferentialKernels.cs", 136, 17, "ValueElementKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1910584499u, "InArgumentAliasDifferentialKernels.cs", 138, 9, "ValueElementKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1628498710u, "InArgumentAliasDifferentialKernels.cs", 138, 47, "ValueElementKernel", "G#: a null array is passed to the non-nullable parameter 'calls' of MakeInline. G# checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
@@ -1697,7 +1698,7 @@ __gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__AliasInline4 __gsharp_i
 __gsharp_id_3_buf[0]=__gsharp_array_at(__gsharp_id_0_xs, __gsharp_id_2_tid, 197360316u)&0x3FF;
 __gsharp_id_3_buf[1]=5000;
 int __gsharp_id_4_i = 0;
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 716716819u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex(&__gsharp_id_3_buf[__gsharp_id_4_i],&__gsharp_id_3_buf[0],&__gsharp_id_4_i);
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_tid, 716716819u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex(&__gsharp_id_3_buf[__gsharp_element_index(__gsharp_id_4_i, 4, 1357393643u)],&__gsharp_id_3_buf[0],&__gsharp_id_4_i);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

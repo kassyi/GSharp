@@ -67,6 +67,8 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(513367975u, "MarshalingOve
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1724974383u, "MarshalingOverlapDifferentialKernels.cs", 95, 13, "ThreeChainedSlicesKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1179530687u, "MarshalingOverlapDifferentialKernels.cs", 97, 13, "ThreeChainedSlicesKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1674980007u, "MarshalingOverlapDifferentialKernels.cs", 108, 13, "MemoryAndSegmentKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(184746516u, "MarshalingOverlapDifferentialKernels.cs", 108, 27, "MemoryAndSegmentKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(694822922u, "MarshalingOverlapDifferentialKernels.cs", 109, 13, "MemoryAndSegmentKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(729606853u, "MarshalingOverlapDifferentialKernels.cs", 110, 13, "MemoryAndSegmentKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1364046863u, "MarshalingOverlapDifferentialKernels.cs", 120, 13, "IntAndLongViewsKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1202574375u, "MarshalingOverlapDifferentialKernels.cs", 122, 13, "IntAndLongViewsKernel", "G#: a null array is read"),
@@ -95,6 +97,8 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(930649153u, "MarshalingOve
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(670151417u, "MarshalingOverlapDifferentialKernels.cs", 224, 27, "InArrayAndLongMemoryKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1875446762u, "MarshalingOverlapDifferentialKernels.cs", 236, 13, "InArrayAndUintSegmentKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1077553u, "MarshalingOverlapDifferentialKernels.cs", 237, 13, "InArrayAndUintSegmentKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1820986068u, "MarshalingOverlapDifferentialKernels.cs", 237, 27, "InArrayAndUintSegmentKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2071907606u, "MarshalingOverlapDifferentialKernels.cs", 238, 13, "InArrayAndUintSegmentKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1408610417u, "MarshalingOverlapDifferentialKernels.cs", 239, 13, "InArrayAndUintSegmentKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(943912449u, "MarshalingOverlapDifferentialKernels.cs", 239, 27, "InArrayAndUintSegmentKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(155686819u, "MarshalingOverlapDifferentialKernels.cs", 256, 13, "TwoArraysSliceAndStructKernel", "G#: a null array is read"),
@@ -2723,8 +2727,8 @@ __gsharp_switch_1_state_0:
 if((int)threadIdx.x==0)
 {
 __gsharp_id_0_memory[1]=__gsharp_add_i32(__gsharp_id_0_memory[1],10);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 1674980007u)=__gsharp_id_1_segment[0];
-__gsharp_id_1_segment[1]=__gsharp_add_i32(__gsharp_id_1_segment[1],100);
+__gsharp_array_at(__gsharp_id_2_observed, 0, 1674980007u)=__gsharp_segment_at(__gsharp_id_1_segment, 0, 184746516u);
+__gsharp_segment_at(__gsharp_id_1_segment, 1, 694822922u)=__gsharp_add_i32(__gsharp_segment_at(__gsharp_id_1_segment, 1, 694822922u),100);
 __gsharp_array_at(__gsharp_id_2_observed, 1, 729606853u)=__gsharp_id_0_memory[2];
 }
 __gsharp_state=-1;
@@ -6314,8 +6318,8 @@ __gsharp_switch_1_state_0:
 if((int)threadIdx.x==0)
 {
 __gsharp_array_at(__gsharp_id_0_ints, 2, 1875446762u)=__gsharp_add_i32(__gsharp_array_at(__gsharp_id_0_ints, 2, 1875446762u),8);
-__gsharp_array_at(__gsharp_id_2_observed, 0, 1077553u)=__gsharp_id_1_uints[1];
-__gsharp_id_1_uints[2]+=5u;
+__gsharp_array_at(__gsharp_id_2_observed, 0, 1077553u)=__gsharp_segment_at(__gsharp_id_1_uints, 1, 1820986068u);
+__gsharp_segment_at(__gsharp_id_1_uints, 2, 2071907606u)+=5u;
 __gsharp_array_at(__gsharp_id_2_observed, 1, 1408610417u)=__gsharp_array_at(__gsharp_id_0_ints, 3, 943912449u);
 }
 __gsharp_state=-1;

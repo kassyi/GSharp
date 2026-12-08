@@ -198,6 +198,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1509595294u, "NarrowIntege
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1139404794u, "NarrowIntegerDifferentialKernels.cs", 403, 9, "TargetEvaluationOrderMatrixKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(623899006u, "NarrowIntegerDifferentialKernels.cs", 413, 9, "TargetEvaluationOrderMatrixKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(272806510u, "NarrowIntegerDifferentialKernels.cs", 414, 9, "TargetEvaluationOrderMatrixKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(990727434u, "NarrowIntegerDifferentialKernels.cs", 420, 14, "TargetEvaluationOrderMatrixKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1067566222u, "NarrowIntegerDifferentialKernels.cs", 421, 9, "TargetEvaluationOrderMatrixKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1396048402u, "NarrowIntegerDifferentialKernels.cs", 422, 9, "TargetEvaluationOrderMatrixKernel", "G#: a null array is read"),
 };
@@ -1564,7 +1565,7 @@ __gsharp_id_11_s3[0]=10;
 __gsharp_id_11_s3[1]=20;
 int __gsharp_id_12_i3 = 0;
 ([&]() {
-auto&& __gsharp_seq_4 = __gsharp_id_11_s3[__gsharp_id_12_i3];
+auto&& __gsharp_seq_4 = __gsharp_id_11_s3[__gsharp_element_index(__gsharp_id_12_i3, 2, 990727434u)];
 auto __gsharp_tuple_0 = 1;
 auto __gsharp_tuple_1 = __gsharp_id_4_v;
 __gsharp_id_12_i3 = __gsharp_tuple_0;

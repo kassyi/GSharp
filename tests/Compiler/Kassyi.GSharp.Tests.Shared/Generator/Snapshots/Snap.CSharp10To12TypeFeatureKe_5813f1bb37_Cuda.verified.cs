@@ -571,6 +571,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1107520810u, "CSharp10To12
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(900608530u, "CSharp10To12TypeFeatureKernels.cs", 317, 9, "RequiredMembersKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1076157374u, "CSharp10To12TypeFeatureKernels.cs", 337, 9, "InlineArrayStructKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(18413922u, "CSharp10To12TypeFeatureKernels.cs", 345, 9, "InlineArrayStructKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(857121784u, "CSharp10To12TypeFeatureKernels.cs", 341, 13, "InlineArrayStructKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1750975890u, "CSharp10To12TypeFeatureKernels.cs", 359, 9, "StaticAbstractMemberKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(244091942u, "CSharp10To12TypeFeatureKernels.cs", 361, 9, "StaticAbstractMemberKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1745331070u, "CSharp10To12TypeFeatureKernels.cs", 375, 9, "GlobalUsingKernel", "G#: a null array is read"),

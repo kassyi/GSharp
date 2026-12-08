@@ -109,7 +109,7 @@ __gsharp_id_4_w[__gsharp_id_6_i]=(unsigned int)(__gsharp_shl_i32(__gsharp_array_
 }
 for(int __gsharp_id_7_i = 16;__gsharp_id_7_i<64;__gsharp_id_7_i++)
 {
-__gsharp_id_4_w[__gsharp_id_7_i]=__gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__MessageSigma1(__gsharp_id_4_w[__gsharp_sub_i32(__gsharp_id_7_i,2)])+__gsharp_id_4_w[__gsharp_sub_i32(__gsharp_id_7_i,7)]+__gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__MessageSigma0(__gsharp_id_4_w[__gsharp_sub_i32(__gsharp_id_7_i,15)])+__gsharp_id_4_w[__gsharp_sub_i32(__gsharp_id_7_i,16)];
+__gsharp_id_4_w[__gsharp_id_7_i]=__gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__MessageSigma1(__gsharp_id_4_w[__gsharp_element_index(__gsharp_sub_i32(__gsharp_id_7_i,2), 64, ""Index was outside the bounds of the array. at Sha256Kernels.cs(67,34)"")])+__gsharp_id_4_w[__gsharp_element_index(__gsharp_sub_i32(__gsharp_id_7_i,7), 64, ""Index was outside the bounds of the array. at Sha256Kernels.cs(67,46)"")]+__gsharp_fn_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__MessageSigma0(__gsharp_id_4_w[__gsharp_element_index(__gsharp_sub_i32(__gsharp_id_7_i,15), 64, ""Index was outside the bounds of the array. at Sha256Kernels.cs(67,71)"")])+__gsharp_id_4_w[__gsharp_element_index(__gsharp_sub_i32(__gsharp_id_7_i,16), 64, ""Index was outside the bounds of the array. at Sha256Kernels.cs(67,84)"")];
 }
 unsigned int __gsharp_id_8_a = 0x6a09e667;
 unsigned int __gsharp_id_9_b = 0xbb67ae85;
