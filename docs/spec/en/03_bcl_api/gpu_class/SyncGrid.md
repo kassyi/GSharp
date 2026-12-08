@@ -152,9 +152,10 @@ Where the GPU would never complete the grid sync, or does not define it, the CPU
 | :--- | :--- |
 | A block finishes while other blocks wait at `Gpu.SyncGrid` (every thread of the block returned before it) | `G#: block (0,0,0) of Kernels.EarlyExitKernel finished while other blocks wait at Gpu.SyncGrid; on the GPU the grid sync never completes` |
 | Thread 0 of a block finishes while the other threads of its block wait at `Gpu.SyncGrid` (the GPU's grid sync waits for thread 0 of every block) | `G#: thread (0,0,0) of block (1,0,0) of Kernels.Kernel finished while other threads of its block wait at Gpu.SyncGrid; on the GPU the grid sync never completes` |
+| A thread waits at `Gpu.SyncThreads` while another thread of its block waits at `Gpu.SyncGrid` (managed execution on the stack model, `GSharpManagedBarrierModel=Stack`, only; the other CPU paths do not check it yet) | `G#: thread (0,0,0) of block (0,0,0) of Kernels.MixedKernel waits at Gpu.SyncThreads at Kernels.cu.cs(13,33) while thread (1,0,0) of its block waits at Gpu.SyncGrid at Kernels.cu.cs(14,9); every thread of a block must wait at the same barrier, or the GPU may never complete the launch. Move Gpu.SyncThreads out of the branch that depends on the thread; remove it only where Gpu.SyncGrid follows it directly` |
 | A kernel that is not `[GpuKernel(Cooperative = true)]` reaches `Gpu.SyncGrid` through a device function | `G#: Gpu.SyncGrid reached in Kernels.Kernel, which is not [GpuKernel(Cooperative = true)]` |
 
-The first two are what the GPU leaves waiting forever; the CPU paths report the block that finished first. Other threads of a block that finish before a grid sync are not checked.
+The first two are what the GPU leaves waiting forever; the CPU paths report the block that finished first. Other threads of a block that finish before a grid sync are not checked. The split between `Gpu.SyncThreads` and `Gpu.SyncGrid` is reported for the first block that stops with threads at both, naming the lowest-numbered thread of each kind and the place of its barrier; a thread that has finished is not counted at the block barrier.
 
 ```csharp
 [GpuKernel(Cooperative = true)]
