@@ -37,28 +37,8 @@ internal sealed class InstanceSymbolMap
     /// <summary>
     /// <paramref name="type"/> with the mapped type parameters replaced; itself when none occurs in it.
     /// </summary>
-    public ITypeSymbol Substitute(ITypeSymbol type)
-    {
-        switch (type)
-        {
-            case ITypeParameterSymbol parameter:
-                return _arguments.TryGetValue(parameter.OriginalDefinition, out var argument) ? argument : type;
-            case IArrayTypeSymbol array:
-                var element = Substitute(array.ElementType);
-                return ReferenceEquals(element, array.ElementType)
-                    ? type
-                    : _compilation.CreateArrayTypeSymbol(element, array.Rank);
-            case IPointerTypeSymbol pointer:
-                var pointed = Substitute(pointer.PointedAtType);
-                return ReferenceEquals(pointed, pointer.PointedAtType)
-                    ? type
-                    : _compilation.CreatePointerTypeSymbol(pointed);
-            case INamedTypeSymbol named:
-                return SubstituteNamed(named);
-            default:
-                return type;
-        }
-    }
+    public ITypeSymbol Substitute(ITypeSymbol type) =>
+        TypeParameterSubstitution.Substitute(type, new DictionaryTypeArguments(_arguments), _compilation);
 
     /// <summary>
     /// <paramref name="symbol"/>, read in the generic declaration, as the instance reads it: a type substituted, a
@@ -295,38 +275,8 @@ internal sealed class InstanceSymbolMap
         return changed ? result.ConstructedFrom.Construct(arguments) : method;
     }
 
-    private ITypeSymbol SubstituteNamed(INamedTypeSymbol named)
-    {
-        var containing = named.ContainingType is { } outer ? Substitute(outer) as INamedTypeSymbol : null;
-        var changed = containing is not null && !ReferenceEquals(containing, named.ContainingType);
-        var arguments = new ITypeSymbol[named.TypeArguments.Length];
-        for (var i = 0; i < arguments.Length; i++)
-        {
-            arguments[i] = Substitute(named.TypeArguments[i]);
-            changed |= !ReferenceEquals(arguments[i], named.TypeArguments[i]);
-        }
-
-        if (!changed)
-        {
-            return named;
-        }
-
-        var definition = named.OriginalDefinition;
-        if (containing is not null && !ReferenceEquals(containing, named.ContainingType))
-        {
-            definition = containing.GetTypeMembers(named.Name, named.Arity)
-                .AsStackEnumerable()
-                .FirstOrDefault(named.OriginalDefinition,
-                    static (t, d) => t.OriginalDefinition.IsEqualTo(d)) ?? definition;
-        }
-
-        return arguments.Length == 0 ? definition : definition.Construct(arguments);
-    }
-
     private static ISymbol? FindMember(INamedTypeSymbol type, ISymbol member) =>
-        type.GetMembers(member.Name)
-            .AsStackEnumerable()
-            .FirstOrDefault(member.OriginalDefinition, static (m, d) => m.OriginalDefinition.IsEqualTo(d));
+        TypeParameterSubstitution.FindCorrespondingMember(type, member);
 
     // Outermost containing type first, the order of GenericInstance.TypeArguments
     private static ImmutableArray<ITypeParameterSymbol> CollectTypeParameters(IMethodSymbol definition)
