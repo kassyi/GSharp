@@ -54,7 +54,7 @@ public class LambdaCaptureDiagnosticsTests
                 (Analyzer, 614, 13, 614, 24),
                 (Analyzer, 643, 9, 643, 22),
                 (Analyzer, 652, 9, 652, 22),
-                (Analyzer, 666, 13, 666, 24)
+                (Analyzer, 667, 13, 667, 24)
             ];
         var actual = diagnostics.Ranges(GSharpDiagnostics.CapturedVariableOutlivesScope.Id);
 
@@ -148,7 +148,7 @@ public class LambdaCaptureDiagnosticsTests
     public void CapturedVariable_BodyDoesNotBind_ReportsLikeTheStateMachine()
     {
         var source = RoslynTestUtility.ReadTestCase(StateMachine)
-            .Replace("int j = e + t;", "int j = e + t + undefinedName;", StringComparison.Ordinal);
+            .Replace("int t = ThreadIndex.X;", "int t = ThreadIndex.X; int unbound = undefinedName;", StringComparison.Ordinal);
 
         var reported = RunRuleOnStateMachineCase(source, "BarrierInLoopKernel");
 
@@ -156,8 +156,9 @@ public class LambdaCaptureDiagnosticsTests
     }
 
     // The loop of this kernel has no barrier, so the variable is not in the frame and nothing is reported while liveness is
-    // known (the first case below); with a body that does not bind, liveness is unknown and the copy counts as in the frame,
-    // which is the only way this kernel reports
+    // known (the first case below); a statement that does not bind makes liveness unknown, and the copy then counts as in the
+    // frame, which is the only way this kernel reports. The unbound statement does not touch the captured variable, so no
+    // other path reports it
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void CapturedVariable_BodyDoesNotBindAndNothingCrossesABarrier_ReportsLikeTheStateMachine()
@@ -165,7 +166,7 @@ public class LambdaCaptureDiagnosticsTests
         var source = RoslynTestUtility.ReadTestCase(StateMachine);
         Assert.Empty(RunRuleOnStateMachineCase(source, "BarrierAfterLoopKernel"));
 
-        var broken = source.Replace("int j = e + t;", "int j = e + t + undefinedName;", StringComparison.Ordinal);
+        var broken = source.Replace("int t = ThreadIndex.X;", "int t = ThreadIndex.X; int unbound = undefinedName;", StringComparison.Ordinal);
 
         Assert.Single(RunRuleOnStateMachineCase(broken, "BarrierAfterLoopKernel"));
     }
