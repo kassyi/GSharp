@@ -146,7 +146,9 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
         }
         else
         {
-            context.Visitor.Visit(node.Expression);
+            // delegate.Invoke(x) is the call delegate(x): Roslyn binds both to the Invoke method of the delegate type
+            // (Binder_Invocation.BindDelegateInvocation), and a delegate value has no member of that name in C++
+            context.Visitor.Visit(DelegateInvocation.GetDelegateExpression(node, symbol));
         }
 
         using (context.Emitter.Writer.Parentheses())
