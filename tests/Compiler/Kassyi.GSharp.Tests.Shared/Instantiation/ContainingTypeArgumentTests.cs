@@ -13,25 +13,33 @@ public class ContainingTypeArgumentTests
 {
     private static readonly string s_source = RoslynTestUtility.ReadTestCase("Instantiation/ContainingTypeArguments.cs");
 
+    // The method's type arguments, then the expected argument of each level of the nested type, outermost first
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("OneLevel", "App.Outer<int>.Inner<string>", "System.String")]
-    [InlineData("ThreeLevels", "App.Outer<int>.Inner<long>.Deep<string>", "System.String")]
-    [InlineData("ThreeLevelsMiddle", "App.Outer<int>.Inner<float>.Deep<string>", "System.Single", "System.String")]
-    [InlineData("OuterChanges", "App.Outer<string>.Inner<string>", "System.String")]
+    [InlineData("OneLevel", "System.String", null, "System.Int32", "System.String")]
+    [InlineData("ThreeLevels", "System.String", null, "System.Int32", "System.Int64", "System.String")]
+    [InlineData("ThreeLevelsMiddle", "System.Single", "System.String", "System.Int32", "System.Single", "System.String")]
+    [InlineData("OuterChanges", "System.String", null, "System.String", "System.String")]
+    [InlineData("OuterOnlyChanges", "System.String", null, "System.String", "System.Int64", "System.Int32")]
     public void Substitute_NestedGenericParameter_KeepsTheContainingTypeArguments(
         string method,
-        string expected,
-        params string[] typeArguments)
+        string firstArgument,
+        string? secondArgument,
+        params string[] expectedLevels)
     {
         var compilation = RoslynTestUtility.CreateCompilation(s_source);
         var definition = Type(compilation, "App.Parameters").GetMembers(method).OfType<IMethodSymbol>().Single();
-        var arguments = typeArguments.Select(name => (ITypeSymbol)Type(compilation, name)).ToArray();
+        ITypeSymbol[] arguments = secondArgument is null
+            ? [Type(compilation, firstArgument)]
+            : [Type(compilation, firstArgument), Type(compilation, secondArgument)];
         var map = new InstanceSymbolMap(GenericInstance.Of(definition.Construct(arguments)), compilation);
 
         var actual = map.Substitute(definition.Parameters[0].Type);
 
-        Assert.Equal(expected, actual.ToDisplayString());
+        var expected = Nested(compilation, expectedLevels);
+        Assert.True(
+            SymbolEqualityComparer.Default.Equals(expected, actual),
+            $"Expected {expected}, got {actual}.");
     }
 
     [Theory]
@@ -48,6 +56,19 @@ public class ContainingTypeArgumentTests
             compilation, method, compilation.GetSpecialType(SpecialType.System_Single));
 
         Assert.True(copy.IsFaithful, GenericCopyTestSupport.Describe(copy));
+    }
+
+    // Outer<levels[0]>.Inner<levels[1]>.Deep<levels[2]>, as deep as levels goes
+    private static INamedTypeSymbol Nested(Compilation compilation, string[] levels)
+    {
+        string[] names = ["Inner", "Deep"];
+        var type = Type(compilation, "App.Outer`1").Construct(Type(compilation, levels[0]));
+        for (int i = 1; i < levels.Length; i++)
+        {
+            type = type.GetTypeMembers(names[i - 1]).Single().Construct(Type(compilation, levels[i]));
+        }
+
+        return type;
     }
 
     private static INamedTypeSymbol Type(Compilation compilation, string name) =>

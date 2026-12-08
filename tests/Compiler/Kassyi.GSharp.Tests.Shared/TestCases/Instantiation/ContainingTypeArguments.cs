@@ -22,6 +22,8 @@ namespace App
         public static int ThreeLevelsMiddle<T, U>(Outer<int>.Inner<T>.Deep<U> x) => 1;
 
         public static int OuterChanges<V>(Outer<V>.Inner<V> x) => 1;
+
+        public static int OuterOnlyChanges<V>(Outer<V>.Inner<long>.Deep<int> x) => 1;
     }
 
     public static class Kernels
