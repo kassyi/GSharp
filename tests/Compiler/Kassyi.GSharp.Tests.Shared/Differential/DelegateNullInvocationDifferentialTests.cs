@@ -18,15 +18,27 @@ namespace Kassyi.GSharp.Tests.Shared.Differential;
 public sealed class DelegateNullInvocationDifferentialTests
 {
     // The null delegate of every form: every thread fails, on every path
-    private static DifferentialCase NullCase(string kernel, Action<DiffBuffers, LaunchShape> launch) =>
+    private static DifferentialCase NullCase(string kernel, Action<DiffBuffers, LaunchShape> launch,
+        string? file, int? line, string? messagePart) =>
         new(DiffKernelNames.Of(typeof(DelegateEmissionDifferentialKernels), kernel))
         {
             Shape = LaunchShapes.SingleThread(),
             Seeds = [0],
             OracleExceptions = OracleExceptionMode.MatchOracle,
             // The null delegate is the null itself, which the release CUDA build carries too: the trap is on the path
-            // that only a null delegate takes
+            // that only a null delegate takes. A call in a kernel names its place in the site table of the kernel; a call in
+            // a device function names it in the message (a device function has no table)
+            // (the managed path throws the oracle's exception, which has no place; the CUDA error record carries no message
+            // text, so the place of a call in a device function reaches the host on the native path only)
             ExceptionPaths = DiffPaths.CheckedPaths(),
+            ExceptionPolicy = new ExceptionPolicy(
+                typeof(NullReferenceException),
+                messagePart is null ? DiffPath.Native | DiffPath.Cuda : DiffPath.Native)
+            {
+                SourceFile = file,
+                Line = line,
+                MessageContains = messagePart,
+            },
             Inputs = static (_, _) => new DiffBuffers()
                 .In("a", new[] { 1 }, readOnly: true)
                 .Out<int>("dst", 1, OutputPolicy.Exact),
@@ -39,27 +51,73 @@ public sealed class DelegateNullInvocationDifferentialTests
         NullCase(
             nameof(DelegateEmissionDifferentialKernels.NullLiteralArgumentKernel),
             static (b, s) => DelegateEmissionDifferentialKernels.LaunchNullLiteralArgumentKernel(
-                b.Get<int>("a"), b.Get<int>("dst"), 1, gridDimX: s.GridX, blockDimX: s.BlockX)),
+                b.Get<int>("a"), b.Get<int>("dst"), 1, gridDimX: s.GridX, blockDimX: s.BlockX),
+            null,
+            null,
+            "DelegateNullInvocationKernels.cu.cs(12,66)"),
         NullCase(
             nameof(DelegateEmissionDifferentialKernels.NullLocalArgumentKernel),
             static (b, s) => DelegateEmissionDifferentialKernels.LaunchNullLocalArgumentKernel(
-                b.Get<int>("a"), b.Get<int>("dst"), 1, gridDimX: s.GridX, blockDimX: s.BlockX)),
+                b.Get<int>("a"), b.Get<int>("dst"), 1, gridDimX: s.GridX, blockDimX: s.BlockX),
+            null,
+            null,
+            "DelegateNullInvocationKernels.cu.cs(12,66)"),
         NullCase(
             nameof(DelegateEmissionDifferentialKernels.NullInvokeLocalKernel),
             static (b, s) => DelegateEmissionDifferentialKernels.LaunchNullInvokeLocalKernel(
-                b.Get<int>("a"), b.Get<int>("dst"), 1, gridDimX: s.GridX, blockDimX: s.BlockX)),
+                b.Get<int>("a"), b.Get<int>("dst"), 1, gridDimX: s.GridX, blockDimX: s.BlockX),
+            "DelegateNullInvocationKernels.cu.cs",
+            49,
+            null),
         NullCase(
             nameof(DelegateEmissionDifferentialKernels.NullInvokeMethodKernel),
             static (b, s) => DelegateEmissionDifferentialKernels.LaunchNullInvokeMethodKernel(
-                b.Get<int>("a"), b.Get<int>("dst"), 1, gridDimX: s.GridX, blockDimX: s.BlockX)),
+                b.Get<int>("a"), b.Get<int>("dst"), 1, gridDimX: s.GridX, blockDimX: s.BlockX),
+            "DelegateNullInvocationKernels.cu.cs",
+            62,
+            null),
         NullCase(
             nameof(DelegateEmissionDifferentialKernels.NullActionInvokeKernel),
             static (b, s) => DelegateEmissionDifferentialKernels.LaunchNullActionInvokeKernel(
-                b.Get<int>("a"), b.Get<int>("dst"), 1, gridDimX: s.GridX, blockDimX: s.BlockX)),
+                b.Get<int>("a"), b.Get<int>("dst"), 1, gridDimX: s.GridX, blockDimX: s.BlockX),
+            "DelegateNullInvocationKernels.cu.cs",
+            76,
+            null),
         NullCase(
             nameof(DelegateEmissionDifferentialKernels.NullStructResultKernel),
             static (b, s) => DelegateEmissionDifferentialKernels.LaunchNullStructResultKernel(
-                b.Get<int>("a"), b.Get<int>("dst"), 1, gridDimX: s.GridX, blockDimX: s.BlockX)),
+                b.Get<int>("a"), b.Get<int>("dst"), 1, gridDimX: s.GridX, blockDimX: s.BlockX),
+            "DelegateNullInvocationKernels.cu.cs",
+            91,
+            null),
+        NullCase(
+            nameof(DelegateEmissionDifferentialKernels.NullDefaultLiteralKernel),
+            static (b, s) => DelegateEmissionDifferentialKernels.LaunchNullDefaultLiteralKernel(
+                b.Get<int>("a"), b.Get<int>("dst"), 1, gridDimX: s.GridX, blockDimX: s.BlockX),
+            "DelegateReviewKernels.cu.cs",
+            57,
+            null),
+        NullCase(
+            nameof(DelegateEmissionDifferentialKernels.NullDefaultExpressionKernel),
+            static (b, s) => DelegateEmissionDifferentialKernels.LaunchNullDefaultExpressionKernel(
+                b.Get<int>("a"), b.Get<int>("dst"), 1, gridDimX: s.GridX, blockDimX: s.BlockX),
+            "DelegateReviewKernels.cu.cs",
+            70,
+            null),
+        NullCase(
+            nameof(DelegateEmissionDifferentialKernels.NullDefaultArgumentKernel),
+            static (b, s) => DelegateEmissionDifferentialKernels.LaunchNullDefaultArgumentKernel(
+                b.Get<int>("a"), b.Get<int>("dst"), 1, gridDimX: s.GridX, blockDimX: s.BlockX),
+            null,
+            null,
+            "DelegateNullInvocationKernels.cu.cs(12,66)"),
+        NullCase(
+            nameof(DelegateEmissionDifferentialKernels.NullInArgumentKernel),
+            static (b, s) => DelegateEmissionDifferentialKernels.LaunchNullInArgumentKernel(
+                b.Get<int>("a"), b.Get<int>("dst"), 1, gridDimX: s.GridX, blockDimX: s.BlockX),
+            null,
+            null,
+            "DelegateReviewKernels.cu.cs(87,63)"),
     ];
 
     /// <summary>The names of <see cref="s_nullCases"/>.</summary>
