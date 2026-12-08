@@ -187,7 +187,7 @@ internal static class CSharpExecutionAnalysis
         }
 
         var traits = imported.Record.Traits;
-        var name = $"{method.ContainingType.Name}.{method.Name}()";
+        var name = $"{ExtensionBlocks.GetHostTypeName(method)}.{method.Name}()";
         if (traits.Suspends || traits.ReachesBlockBarrier || traits.ReachesArrivalBarrier)
         {
             return $"{name} of another assembly, which reaches a barrier or a warp collective{OneThreadAtATime}";

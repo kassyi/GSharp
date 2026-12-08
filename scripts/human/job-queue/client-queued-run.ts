@@ -756,7 +756,11 @@ export class QueuedRun {
 
   /** What the plugins' classify says of the share of this GPU turn; undefined when no plugin has an opinion. */
   private classifyShare(plugins: PluginHost): { share?: ShareMode; shareReason?: string } {
-    const resource = { name: "gpu", forcedExclusive: this.options.gpuExclusive === true };
+    const resource = {
+      name: "gpu",
+      forcedExclusive: this.options.gpuExclusive === true,
+      ...(this.options.exclusiveReason !== undefined ? { exclusiveReason: this.options.exclusiveReason } : {}),
+    };
     const classified = plugins.classify(this.options.command, resource, this.contextOf(plugins));
     return { share: classified.share, shareReason: classified.shareReason };
   }

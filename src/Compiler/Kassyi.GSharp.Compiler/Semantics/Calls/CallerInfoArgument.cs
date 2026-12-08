@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
+namespace Kassyi.GSharp.Compiler.Semantics;
 
 using Microsoft.CodeAnalysis.Operations;
 

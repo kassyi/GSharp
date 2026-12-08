@@ -43,10 +43,25 @@ internal static class DeviceMethodResults
         Exception exception)
     {
         var errorSource = $"/*\n{exception}\n*/\n#error \"Internal Compiler Error: Check comments for details\"\n";
+        var internalError = exception.ToString();
+        var header = default(HostClassHeader);
+        try
+        {
+            header = HostClassHeader.Create(methodSymbol.ContainingType, compilation);
+        }
+        catch (Exception naming) when (naming is not OperationCanceledException)
+        {
+            // [WHY] This handler runs because the transpilation failed, so it must not fail itself: a throw here would
+            // end the whole generator run (CS8785) and drop the code of every kernel, with the first failure unreported.
+            // The class is read only for the managed forms of a function, which a failed one has none of, so the empty
+            // header is never used; both failures go into the GSH0048 text.
+            internalError += $"\nThe class of the function could not be named either:\n{naming}";
+        }
+
         return new TranspiledDeviceMethodResult(
-            HostClassHeader.Create(methodSymbol.ContainingType, compilation),
+            header,
             methodSymbol.Name,
-            "", errorSource, "", errorSource, default, default, exception.ToString());
+            "", errorSource, "", errorSource, default, default, internalError);
     }
 
     /// <summary>

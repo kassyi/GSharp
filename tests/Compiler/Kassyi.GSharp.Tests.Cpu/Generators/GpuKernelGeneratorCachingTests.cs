@@ -334,8 +334,10 @@ public class GpuKernelGeneratorCachingTests(ITestOutputHelper output)
         var first = CreateDriver("Cpu").RunGenerators(before);
         var sourcesBefore = first.GetRunResult().Results.Single().GeneratedSources;
         Assert.DoesNotContain("__gsharp_managed_", GetWrapper(sourcesBefore), StringComparison.Ordinal);
+        // Add writes through its ref parameter, so its copy exists (to report the write); Sum has no version yet
         Assert.DoesNotContain(sourcesBefore,
-            static s => s.HintName.EndsWith("ManagedVersionHelpers.DeviceStateMachines.g.cs", StringComparison.Ordinal));
+            static s => s.HintName.EndsWith("ManagedVersionHelpers.DeviceStateMachines.g.cs", StringComparison.Ordinal) &&
+                        s.SourceText.ToString().Contains("ManagedVersionHelpers__Sum", StringComparison.Ordinal));
 
         var incremental = first.RunGenerators(after);
 
@@ -354,7 +356,10 @@ public class GpuKernelGeneratorCachingTests(ITestOutputHelper output)
             static s => s.HintName.EndsWith("ManagedVersionHelpers.DeviceStateMachines.g.cs", StringComparison.Ordinal));
         Assert.Contains($"public static int {managedName}(int a, int b)", version.SourceText.ToString(),
             StringComparison.Ordinal);
-        Assert.Contains("ManagedVersionHelpers.Add(ref z, x, y);", version.SourceText.ToString(),
+        // Add has a managed version of its own (it writes through its ref parameter), which the expansion calls
+        var addName = GSharpInternalNames.ManagedVersion.MethodPrefix +
+                      "TestNamespace__ManagedVersionCaching__ManagedVersionHelpers__Add";
+        Assert.Contains($"ManagedVersionHelpers.{addName}(ref z, x, y);", version.SourceText.ToString(),
             StringComparison.Ordinal);
 
         AssertSameOutput(CreateDriver("Cpu").RunGenerators(after), incremental);

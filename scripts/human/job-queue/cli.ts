@@ -33,7 +33,6 @@ import {
   wait,
 } from "./client-commands.ts";
 import { gpuSlotsProblem, loadConfig } from "./config.ts";
-import { MachineProfile } from "./machine.ts";
 import { PluginHost } from "./plugin-host.ts";
 import { remoteReset } from "./remote/control.ts";
 import { remoteSpecsFromConfig } from "./remote/spec.ts";
@@ -72,7 +71,9 @@ const Usage = [
   "            --gpu                  Wait for the turn at the GPU (one job at a time, in order), then take the GPU",
   "                                   lock (gpu-lock.js); the command's slots are then granted at once. The",
   "                                   plugins decide whether the run may share the GPU with other shared runs.",
-  "            --gpu-exclusive        --gpu, and the run uses the GPU alone, whatever the plugins decide.",
+  "            --gpu-exclusive        --gpu, and the run uses the GPU alone. A command that --gpu would share or judge",
+  "                                   is refused unless --exclusive-reason names why the GPU is needed alone.",
+  "            --exclusive-reason <w> With --gpu-exclusive: the word (a-z, 0-9, _, -; for example timing) for the log.",
   "            --local                Run on this machine; disable transparent remote CPU offload.",
   "            --remote               Require execution on a configured remote CPU worker (fails if ineligible).",
   "            --after <id>           Start only after job <id> has ended. When it failed, was cancelled or its",
@@ -297,6 +298,18 @@ export function parseArgs(argv: string[]): Options {
         options.gpu = true;
         options.gpuExclusive = true;
         break;
+      case "--exclusive-reason": {
+        const word = own[++i] ?? "";
+        if (!/^[a-z0-9_-]{1,40}$/.test(word)) {
+          usageError("--exclusive-reason needs one word of 1 to 40 characters from a-z, 0-9, _ and -.");
+        }
+        if (word.includes("shared")) {
+          // The queue drops an exclusive reason that contains "shared", so the word would be lost without a trace
+          usageError('--exclusive-reason cannot contain "shared"; choose another word.');
+        }
+        options.exclusiveReason = word;
+        break;
+      }
       case "--local":
         options.local = true;
         break;
@@ -415,6 +428,9 @@ export function parseArgs(argv: string[]): Options {
   if (options.local && options.remote) {
     usageError("--local and --remote cannot be used together.");
   }
+  if (options.exclusiveReason !== undefined && !options.gpuExclusive) {
+    usageError("--exclusive-reason goes with --gpu-exclusive alone.");
+  }
   if (options.remote && options.gpu) {
     usageError("--remote cannot be used with --gpu or --gpu-exclusive.");
   }
@@ -445,13 +461,7 @@ export async function main(argv: string[]): Promise<void> {
     } else if (options.configPath !== "") {
       options.configPath = path.resolve(options.configPath);
     }
-    const machine = new MachineProfile(undefined, undefined, loaded.config.pools);
-    if (options.slots === 0) {
-      options.slots = machine.slots;
-    }
-    if (options.memoryMb === 0) {
-      options.memoryMb = machine.memoryPoolMb;
-    }
+    // Slots and memory left at 0 are worked out by the scheduler it starts, from that scheduler's own code and config
     options.defaultTestMemoryMb = loaded.config.pools?.defaultTestMemoryMb ?? 0;
     options.remotes = remoteSpecsFromConfig(loaded.config);
     if (
