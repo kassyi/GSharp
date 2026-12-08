@@ -86,6 +86,10 @@ public class SplitOperandOrderStackDifferentialTests
                 blockDimX: c.BlockX),
             static t => ((1000 + t) * 100) + t + 1),
 
+        // A reference returned by a property or an indexer of a struct has no value case here: the native and the CUDA
+        // build fail on it with or without a split point (#2590, a ref-returning struct property or indexer reaches
+        // the C++ build without a diagnostic). The IR plan and snapshot tests cover the form.
+
         // AsSpan(1) is {20, 30, 40}, and the shuffle reads the log after Bump wrote it, 1: Slice(1, 1)[0] is 30
         ["SpanReceiverOfASplitArgument"] = SpanResult(nameof(K.SpanReceiverOfASplitArgumentKernel),
             static (d, r, c) => K.LaunchSpanReceiverOfASplitArgumentKernel(d, r, gridDimX: c.GridX,
