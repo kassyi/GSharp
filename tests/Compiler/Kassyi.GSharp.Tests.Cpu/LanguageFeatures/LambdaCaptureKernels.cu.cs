@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using Kassyi.GSharp.Core;
 
 namespace Kassyi.GSharp.Tests.Cpu.LanguageFeatures
