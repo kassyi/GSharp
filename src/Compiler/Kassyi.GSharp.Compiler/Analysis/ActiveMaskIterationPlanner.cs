@@ -3,21 +3,36 @@ using Microsoft.CodeAnalysis.Operations;
 namespace Kassyi.GSharp.Compiler.Analysis;
 
 /// <summary>
-/// Builds <see cref="ActiveMaskIterationPlan"/> for a kernel or device function body on CUDA. The calls it keys are
-/// those of <c>Warp.ActiveMask()</c> and those of a callee that takes the hidden iteration mask
-/// (<see cref="IterationMaskParameters"/>): the callee narrows its own <c>Warp.ActiveMask()</c> to the lanes that the
-/// call passes.
+/// Builds <see cref="ActiveMaskIterationPlan"/> for the body of one callable on CUDA: a kernel or device function, or a
+/// local function or lambda written in one. The calls it keys are those of the scoped <c>Warp.ActiveMask()</c> and those
+/// of a callee that takes the hidden iteration mask (<see cref="IterationMaskParameters"/>): the callee narrows its own
+/// <c>Warp.ActiveMask()</c> to the lanes that the call passes.
 /// </summary>
+/// <remarks>
+/// A plan covers the own nodes of its callable: a nested callable is skipped and gets a plan of its own, so the
+/// counters of a loop are those of the activation that runs it.
+/// </remarks>
 internal static class ActiveMaskIterationPlanner
 {
+    /// <summary>
+    /// Plans the body of <paramref name="callable"/>: a method, a local function or an anonymous function.
+    /// </summary>
+    /// <param name="callable">The declaration that holds the body; its tree is the one the plan is looked up in.</param>
+    /// <param name="body">
+    /// The block of <paramref name="callable"/>. A callable with an expression body has none: its own nodes hold no loop,
+    /// so there is nothing to key.
+    /// </param>
+    /// <param name="semanticModel">The model of the tree of <paramref name="callable"/>.</param>
+    /// <param name="isDeviceFunction">Whether the method of <paramref name="callable"/> is called with the mask of a caller.</param>
+    /// <param name="dialect">The dialect being emitted.</param>
     public static ActiveMaskIterationPlan Plan(
-        MethodDeclarationSyntax declaration,
+        SyntaxNode callable,
+        BlockSyntax? body,
         SemanticModel semanticModel,
-        IMethodSymbol method,
         bool isDeviceFunction,
         ITranspilerDialect dialect)
     {
-        if (declaration.Body is not { } body)
+        if (body is null)
         {
             return ActiveMaskIterationPlan.Empty;
         }
@@ -68,7 +83,11 @@ internal static class ActiveMaskIterationPlanner
             return ActiveMaskIterationPlan.Empty;
         }
 
-        var uniformity = TryGetUniformity(declaration, semanticModel, isDeviceFunction);
+        // [WHY] The flow graph is built for a method; a local function or lambda has none, so every loop of it that holds a
+        // call is keyed (a loop is keyed unless it is proved uniform)
+        var uniformity = callable is MethodDeclarationSyntax declaration
+            ? TryGetUniformity(declaration, semanticModel, isDeviceFunction)
+            : null;
         var targetedLabels = CollectTargetedLabels(body, semanticModel);
         var keyedByLoop = new Dictionary<LoopCandidate, IterationKey>();
         var keyedLoopsBuilder = ImmutableArray.CreateBuilder<KeyedLoop>();
@@ -212,7 +231,7 @@ internal static class ActiveMaskIterationPlanner
 
         var treeOrdinal = SemanticModelExtensions.GetSyntaxTreeOrdinal(
             semanticModel.Compilation,
-            declaration.SyntaxTree);
+            callable.SyntaxTree);
 
         return new ActiveMaskIterationPlan(
             keyedLoopsBuilder.ToImmutable(),
@@ -294,7 +313,7 @@ internal static class ActiveMaskIterationPlanner
         {
             if (node is InvocationExpressionSyntax invocation &&
                 semanticModel.GetSymbol(invocation) is IMethodSymbol callee &&
-                (SyncIntrinsicClassifier.IsWarpActiveMask(callee) ||
+                (SyncIntrinsicClassifier.IsScopedActiveMask(callee) ||
                  IterationMaskParameters.Takes(callee, dialect, semanticModel.Compilation)))
             {
                 calls.Add(invocation);

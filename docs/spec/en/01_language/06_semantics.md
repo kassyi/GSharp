@@ -174,9 +174,9 @@ Removing remaining checks for speed is always explicit: you write a marker, in t
 Every G# marker that weakens or turns off a default (a check, a stronger contract, or accuracy) follows one form: an overload of the API you already call, taking an enum argument whose value names what you give up. The default call keeps the full contract, and the overloads of the same name make the escape discoverable. For .NET APIs such as `MathF`, G# provides the overload as a C# 14 static extension member on that type. For a whole declaration such as a kernel, the marker is an enum argument on its attribute.
 
 ```csharp
-// Planned form only: these overloads and enums do not exist yet (names show the pattern).
+// Planned form only: MathAccuracy and SharedMemoryLimit do not exist yet (names show the pattern).
 MathF.Exp(x, MathAccuracy.Fast);               // C# 14 static extension overload on a .NET type
-Warp.ActiveMask(ActiveMaskScope.AnyIteration); // overload on a G# API
+Warp.ActiveMask(ActiveMaskScope.AnyIteration); // overload on a G# API (exists)
 [GpuKernel(SharedMemoryLimit.Oversized)]       // enum argument on a declaration attribute
 ```
 
@@ -196,11 +196,11 @@ A form whose GPU result the CPU cannot reproduce exactly is not supported on the
 
 Where the GPU leaves a value unspecified within bounds, the CPU paths return one valid value within those bounds, just as they do for approximate math functions. `Warp.ActiveMask()` is such a value: the GPU returns the calling lane, no lane that has exited, and any subset of the other lanes on the same path (from Volta onward, it may return fewer).
 
-On the GPU, inside a loop, the returned mask holds only lanes in the same iteration of that loop. G# compares the iteration counters of the lanes that execute the call together (`__match_any_sync`), which costs one warp instruction per call. It omits this outside loops and in loops without thread-dependent control flow.
+On the GPU, inside a loop, the returned mask holds only lanes in the same iteration of that loop. G# compares the iteration counters of the lanes that execute the call together (`__match_any_sync`), which costs one warp instruction per call. It omits this outside loops and in loops without thread-dependent control flow. `Warp.ActiveMask(ActiveMaskScope.AnyIteration)` gives up the separation: it is the plain `__activemask()`, which may also hold lanes of other iterations of the loop and costs no `__match_any_sync`. The CPU paths return the value of `Warp.ActiveMask()` for it.
 
 The same holds across calls. When a loop calls a device function that reaches `Warp.ActiveMask()` (directly or through other device functions), the caller passes its iteration's lane mask as a hidden last argument. The callee narrows `Warp.ActiveMask()` to those lanes and to the iterations of its own loops. Each call site inside a loop that reaches `Warp.ActiveMask()` costs one additional `__match_any_sync`; other calls pass a constant or forward the caller's mask.
 
-A local function that reaches `Warp.ActiveMask()` receives its caller's iteration mask in the same way. However, a loop written inside a local function or lambda is not separated by iteration, so calls inside that loop see lanes from whichever iterations meet there.
+A local function that reaches `Warp.ActiveMask()` receives its caller's iteration mask in the same way. A loop written inside a local function or lambda is separated by iteration like a loop in a kernel body: each call of the local function or lambda counts the iterations of its own loops. The remaining gap is a lambda that is invoked inside a loop of the code that holds it. A read in the lambda is narrowed to the iterations of the loops inside the lambda, and to the mask of the function that holds the lambda, but not to the iteration of the caller's loop that invokes it, so it can hold lanes of other iterations of that loop.
 
 The CPU paths return the classic value. That is the set of lanes that took the same path through thread-dependent branches since the warp last ran together ([Warp guide](../04_guides/01_warp_programming_guide.md)), and that are in the same pass of every enclosing loop the call can still return to. A pass is one trip from the start of the loop back to it.
 

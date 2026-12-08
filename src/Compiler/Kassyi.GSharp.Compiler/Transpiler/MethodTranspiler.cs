@@ -603,8 +603,8 @@ public static class MethodTranspiler
                         {
                             var iterationPlan = ActiveMaskIterationPlanner.Plan(
                                 plan.Declaration,
+                                plan.Declaration.Body,
                                 context.Query.SemanticModel,
-                                plan.Symbol,
                                 isDeviceFunction: plan.Kind != MethodEmissionKind.Kernel,
                                 context.Emitter.Dialect);
                             context.Emitter.ActiveMaskIterations = iterationPlan;

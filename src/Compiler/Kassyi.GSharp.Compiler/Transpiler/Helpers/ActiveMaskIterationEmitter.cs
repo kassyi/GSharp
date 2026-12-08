@@ -6,6 +6,74 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
 /// </summary>
 internal static class ActiveMaskIterationEmitter
 {
+    /// <summary>
+    /// Visits <paramref name="body"/>, the block of a local function or lambda, under a plan of its own: the counters of
+    /// its loops are declared at the start of the block, and the keys, resets and increments of its statements come from
+    /// that plan. The plan of the enclosing callable is current again afterwards. A block of any other owner is visited
+    /// as it is.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] A loop of a nested callable is run by the activation of that callable, not by the one of the method that
+    /// holds it, so its counters belong to the callable. The plan is made here, on the block that is emitted, so that
+    /// what is looked up is what was planned (an emitted copy of the body included).
+    /// </remarks>
+    public static void VisitCallableBody(BlockSyntax body, ref TranspileContext context)
+    {
+        if (!context.Emitter.Dialect.IsCuda ||
+            body.Parent is not { } callable ||
+            !ActiveMaskIterationPlanner.IsNestedCallable(callable))
+        {
+            context.Visitor.VisitStatementOrBlock(body);
+            return;
+        }
+
+        var enclosing = BeginCallable(callable, body, ref context, out var plan);
+        try
+        {
+            if (plan.CounterCount == 0)
+            {
+                context.Visitor.VisitStatementOrBlock(body);
+                return;
+            }
+
+            using (context.Emitter.Writer.Scope())
+            {
+                EmitDeclarations(plan, ref context);
+                context.Visitor.VisitStatementOrBlock(body);
+            }
+        }
+        finally
+        {
+            EndCallable(enclosing, ref context);
+        }
+    }
+
+    /// <summary>
+    /// Makes the plan of <paramref name="callable"/> (whose block is <paramref name="body"/>) the current one and returns
+    /// the plan that was current, for <see cref="EndCallable"/>. The caller declares the counters of
+    /// <paramref name="plan"/> at the start of the body it emits.
+    /// </summary>
+    public static ActiveMaskIterationPlan? BeginCallable(
+        SyntaxNode callable,
+        BlockSyntax body,
+        ref TranspileContext context,
+        out ActiveMaskIterationPlan plan)
+    {
+        var enclosing = context.Emitter.ActiveMaskIterations;
+        plan = ActiveMaskIterationPlanner.Plan(
+            callable,
+            body,
+            context.Query.SemanticModel,
+            isDeviceFunction: false,
+            context.Emitter.Dialect);
+        context.Emitter.ActiveMaskIterations = plan;
+        return enclosing;
+    }
+
+    /// <summary>Makes <paramref name="enclosing"/>, the result of <see cref="BeginCallable"/>, the current plan again.</summary>
+    public static void EndCallable(ActiveMaskIterationPlan? enclosing, ref TranspileContext context) =>
+        context.Emitter.ActiveMaskIterations = enclosing;
+
     public static void EmitDeclarations(ActiveMaskIterationPlan plan, ref TranspileContext context)
     {
         for (var i = 0; i < plan.CounterCount; i++)

@@ -1,0 +1,141 @@
+namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+
+public partial class EmissionShapeTests
+{
+    private const string NestedCallableCases = "ActiveMaskNestedCallableKernels";
+
+    // The iteration counter of a loop in a local function is declared at the start of the local function, and the read is
+    // keyed by it and narrowed to the hidden mask of the local function; the kernel declares no counter for it
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ActiveMaskIterations_LoopInLocalFunction_CountsInTheLocalFunction()
+    {
+        var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "LocalFunctionLoopKernel");
+        var run = kernel.IndexOf("auto __gsharp_id_2_Run = ", StringComparison.Ordinal);
+
+        Assert.True(run > 0, kernel);
+        Assert.True(kernel.IndexOf("__gsharp_iteration_0", StringComparison.Ordinal) > run, "A counter is declared before the local function");
+        Assert.Contains(
+            "auto __gsharp_id_2_Run = [&](unsigned int __gsharp_iteration_mask) {\nunsigned long long __gsharp_iteration_0 = 0ull;\n",
+            kernel,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "(__match_any_sync(__activemask(),__gsharp_iteration_0)&__gsharp_iteration_mask)",
+            kernel,
+            StringComparison.Ordinal);
+        Assert.Equal(1, CountOccurrences(kernel, "__match_any_sync"));
+        Assert.Contains("__gsharp_id_2_Run(0xFFFFFFFFu);", kernel, StringComparison.Ordinal);
+    }
+
+    // The same for a lambda; the kernel has no mask of its own, so the read is not narrowed
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ActiveMaskIterations_LoopInLambda_CountsInTheLambda()
+    {
+        var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "LambdaLoopKernel");
+        var run = kernel.IndexOf("auto __gsharp_id_2_run = ", StringComparison.Ordinal);
+
+        Assert.True(run > 0, kernel);
+        Assert.True(kernel.IndexOf("__gsharp_iteration_0", StringComparison.Ordinal) > run, "A counter is declared before the lambda");
+        Assert.Contains(
+            "auto __gsharp_id_2_run = [&]() {\nunsigned long long __gsharp_iteration_0 = 0ull;\n",
+            kernel,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "__match_any_sync(__activemask(),__gsharp_iteration_0);",
+            kernel,
+            StringComparison.Ordinal);
+        Assert.DoesNotContain("__gsharp_iteration_mask", kernel, StringComparison.Ordinal);
+    }
+
+    // The loop of the kernel and the loop of its lambda have a counter each, each declared in the scope that runs it
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMaskIterations_LoopsOfKernelAndLambda_DeclareOneCounterEach()
+    {
+        var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "LoopsOfKernelAndLambdaKernel");
+        var run = kernel.IndexOf("auto __gsharp_id_3_run = ", StringComparison.Ordinal);
+        const string Declaration = "unsigned long long __gsharp_iteration_0 = 0ull;";
+
+        var first = kernel.IndexOf(Declaration, StringComparison.Ordinal);
+        var second = kernel.IndexOf(Declaration, first + 1, StringComparison.Ordinal);
+
+        Assert.True(run > 0, kernel);
+        Assert.True(first >= 0 && first < run && second > run, "One counter before the lambda and one in it");
+        Assert.Equal(2, CountOccurrences(kernel, Declaration));
+        Assert.Contains(
+            "auto __gsharp_id_3_run = [&]() {\n" + Declaration + "\n",
+            kernel,
+            StringComparison.Ordinal);
+        Assert.Equal(2, CountOccurrences(kernel, "__match_any_sync(__activemask(),__gsharp_iteration_0)"));
+    }
+
+    // A scoped read in the body of Gpu.SyncGrid of a device function that takes the hidden mask is narrowed to it
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ActiveMaskIterations_ReadInSyncGridBody_IsNarrowedToTheOwnMask()
+    {
+        var cuda = Generate(NestedCallableCases, "Cuda");
+        var function = DeviceFunctionSource(cuda, "SyncGridBodyRead");
+
+        Assert.Contains("__gsharp_id_2_mask=(__activemask()&__gsharp_iteration_mask);", function, StringComparison.Ordinal);
+        Assert.DoesNotContain("__match_any_sync", function, StringComparison.Ordinal);
+    }
+
+    // The loop of the body of Gpu.SyncGrid in a device function is counted by a counter that belongs to the body: it is
+    // declared in the first scope of the emitted body, not at the start of the device function
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ActiveMaskIterations_LoopInSyncGridBody_CountsInTheBody()
+    {
+        var function = DeviceFunctionSource(Generate(NestedCallableCases, "Cuda"), "SyncGridBodyLoop");
+
+        Assert.Contains(
+            "__gsharp_iteration_mask){\n{\nunsigned long long __gsharp_iteration_0 = 0ull;\n",
+            function,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "(__match_any_sync(__activemask(),__gsharp_iteration_0)&__gsharp_iteration_mask)",
+            function,
+            StringComparison.Ordinal);
+        Assert.Equal(1, CountOccurrences(function, "unsigned long long __gsharp_iteration_0"));
+    }
+
+    // The unscoped overload is the plain instruction, in a loop of the kernel and in one of a local function
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMaskIterations_AnyIteration_StaysThePlainInstruction()
+    {
+        var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "AnyIterationKernel");
+
+        Assert.DoesNotContain("__match_any_sync", kernel, StringComparison.Ordinal);
+        Assert.DoesNotContain("__gsharp_iteration_0", kernel, StringComparison.Ordinal);
+        Assert.Equal(2, CountOccurrences(kernel, " = __activemask();"));
+    }
+
+    // The definition of one device function of the cases, up to the next function or the end of the C++ string. The
+    // first occurrence of its header is the forward declaration, which ends in ");" and not in "){"
+    private static string DeviceFunctionSource(string generated, string name)
+    {
+        var header = "__gsharp_fn_" + Ns + NestedCallableCases + "__" + name + "(";
+        var start = generated.IndexOf(header, StringComparison.Ordinal);
+        while (start >= 0)
+        {
+            var close = generated.IndexOf(')', start);
+            if (string.CompareOrdinal(generated, close, "){\n", 0, 3) == 0)
+            {
+                var next = generated.IndexOf("\ninline __device__", close, StringComparison.Ordinal);
+                var stringEnd = generated.IndexOf("\n\";", close, StringComparison.Ordinal);
+                var end = next >= 0 && next < stringEnd ? next : stringEnd;
+#pragma warning disable RS0030 // Category 5: cuts the CUDA C++ of one device function out of its string literal
+                return generated.Substring(start, end - start);
+#pragma warning restore RS0030
+            }
+
+            start = generated.IndexOf(header, start + header.Length, StringComparison.Ordinal);
+        }
+
+        Assert.Fail("No definition of " + name);
+        return string.Empty;
+    }
+}

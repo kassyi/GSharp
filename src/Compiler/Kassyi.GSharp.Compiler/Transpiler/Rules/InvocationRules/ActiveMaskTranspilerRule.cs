@@ -14,6 +14,14 @@ internal sealed class ActiveMaskTranspilerRule : IInvocationTranspilerRule
             return false;
         }
 
+        // Warp.ActiveMask(ActiveMaskScope.AnyIteration) is the plain instruction in every loop and function: the scope
+        // argument is a constant that names what the caller gives up, and it has no value on the GPU
+        if (!SyncIntrinsicClassifier.IsScopedActiveMask(symbol))
+        {
+            context.Emitter.Writer.Append("__activemask()");
+            return true;
+        }
+
         var expression = IterationMaskExpression.For(node, context.Emitter.ActiveMaskIterations,
             context.Emitter.IterationMaskInScope);
         if (expression.IsPlainActiveMask)

@@ -48,7 +48,26 @@ internal sealed class SyncGridMacroRule : IMacroTranspilerRule
         {
             var index = 0;
             var bodyIds = new int[statements.BodyParents.Length];
-            EmitBody(statements, bodyIndex: 0, bodyIds, ref index, ref context);
+
+            // [WHY] The body runs in the activation of the callable that holds it, but its loops are not own nodes of
+            // that callable's plan (a lambda is planned by itself), so the body is planned here and its counters are
+            // declared in the scope that holds its statements
+            if (context.Emitter.Dialect.IsCuda && lambdaExpr.Block is { } block)
+            {
+                var enclosing = ActiveMaskIterationEmitter.BeginCallable(lambdaExpr, block, ref context, out var plan);
+                try
+                {
+                    EmitBody(statements, bodyIndex: 0, bodyIds, ref index, counters: plan, ref context);
+                }
+                finally
+                {
+                    ActiveMaskIterationEmitter.EndCallable(enclosing, ref context);
+                }
+            }
+            else
+            {
+                EmitBody(statements, bodyIndex: 0, bodyIds, ref index, counters: null, ref context);
+            }
         }
 
         return true;
@@ -56,12 +75,14 @@ internal sealed class SyncGridMacroRule : IMacroTranspilerRule
 
     // Emits, in a scope, the statements of body bodyIndex from elements[index] on: its own statements, and the bodies
     // nested in it through EmitBody again. Returns with index at the first statement outside the body. A body that
-    // returns declares its done flag first; a declaration that a guard would hide is declared there too.
+    // returns declares its done flag first; a declaration that a guard would hide is declared there too. The scope of
+    // the outermost body starts with the iteration counters of counters, the plan of the body, when there is one.
     private static void EmitBody(
         SyncGridStatements statements,
         int bodyIndex,
         int[] bodyIds,
         ref int index,
+        ActiveMaskIterationPlan? counters,
         ref TranspileContext context)
     {
         var elements = statements.Elements;
@@ -69,6 +90,11 @@ internal sealed class SyncGridMacroRule : IMacroTranspilerRule
         bodyIds[bodyIndex] = context.Emitter.SyncGridBodyCounter++;
         using (context.Emitter.Writer.Scope())
         {
+            if (counters is not null)
+            {
+                ActiveMaskIterationEmitter.EmitDeclarations(counters, ref context);
+            }
+
             if (statements.BodyHasReturn(bodyIndex))
             {
                 context.Emitter.Writer.AppendLine($"bool {DoneFlagName(bodyIds[bodyIndex])} = false;");
@@ -86,7 +112,7 @@ internal sealed class SyncGridMacroRule : IMacroTranspilerRule
                 else
                 {
                     var child = statements.ChildOnPath(element.BodyIndex, bodyIndex);
-                    EmitBody(statements, child, bodyIds, ref index, ref context);
+                    EmitBody(statements, child, bodyIds, ref index, counters: null, ref context);
                 }
 
                 // The sync after a statement goes where the next statement is: after the scopes that end here, before

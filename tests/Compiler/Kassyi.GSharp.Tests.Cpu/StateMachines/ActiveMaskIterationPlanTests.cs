@@ -40,8 +40,7 @@ public class ActiveMaskIterationPlanTests
         var methodDecl = tree.GetRoot().DescendantNodes()
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
-        var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction, new GSharpCudaDialect());
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, methodDecl.Body, model, isDeviceFunction, new GSharpCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
@@ -383,8 +382,7 @@ public class ActiveMaskIterationPlanTests
         var methodDecl = tree.GetRoot().DescendantNodes()
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
-        var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, methodDecl.Body, model, isDeviceFunction: false, new GSharpCudaDialect());
 
         Assert.Empty(plan.KeyedLoops);
         Assert.Equal(0, plan.CounterCount);
@@ -509,8 +507,7 @@ public class ActiveMaskIterationPlanTests
         var methodDecl = tree.GetRoot().DescendantNodes()
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
-        var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, methodDecl.Body, model, isDeviceFunction: false, new GSharpCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
@@ -595,8 +592,7 @@ public class ActiveMaskIterationPlanTests
         var methodDecl = tree.GetRoot().DescendantNodes()
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
-        var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, methodDecl.Body, model, isDeviceFunction: false, new GSharpCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
@@ -794,8 +790,7 @@ public class ActiveMaskIterationPlanTests
         var methodDecl = tree.GetRoot().DescendantNodes()
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
-        var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, methodDecl.Body, model, isDeviceFunction: false, new GSharpCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
@@ -956,8 +951,7 @@ public class ActiveMaskIterationPlanTests
         var methodDecl = tree.GetRoot().DescendantNodes()
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
-        var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, methodDecl.Body, model, isDeviceFunction: false, new GSharpCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
@@ -1033,8 +1027,7 @@ public class ActiveMaskIterationPlanTests
         var methodDecl = tree.GetRoot().DescendantNodes()
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
-        var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, methodDecl.Body, model, isDeviceFunction: false, new GSharpCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
@@ -1242,8 +1235,7 @@ public class ActiveMaskIterationPlanTests
         var methodDecl = tree.GetRoot().DescendantNodes()
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
-        var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, methodDecl.Body, model, isDeviceFunction: false, new GSharpCudaDialect());
 
         var accesses = methodDecl.DescendantNodes()
             .OfType<ConditionalAccessExpressionSyntax>()
@@ -1355,8 +1347,7 @@ public class ActiveMaskIterationPlanTests
         var methodDecl = tree.GetRoot().DescendantNodes()
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
-        var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, methodDecl.Body, model, isDeviceFunction: false, new GSharpCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
@@ -1407,8 +1398,7 @@ public class ActiveMaskIterationPlanTests
         var methodDecl = tree.GetRoot().DescendantNodes()
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
-        var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, methodDecl.Body, model, isDeviceFunction: false, new GSharpCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is IdentifierNameSyntax { Identifier.ValueText: "Callee" })
@@ -1486,8 +1476,8 @@ public class ActiveMaskIterationPlanTests
             .Single(static m => m.Identifier.Text == "TestKernel");
         var plan = ActiveMaskIterationPlanner.Plan(
             kernel,
+            kernel.Body,
             model,
-            Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(kernel)),
             isDeviceFunction: false,
             new GSharpCudaDialect());
         var call = kernel.DescendantNodes()
