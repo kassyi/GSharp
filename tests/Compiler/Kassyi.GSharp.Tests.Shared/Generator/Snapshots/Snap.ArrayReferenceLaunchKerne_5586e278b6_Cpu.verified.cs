@@ -44,7 +44,9 @@ namespace Kassyi.GSharp.Tests.Cuda
 {
 public partial class ArrayReferenceLaunchKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp_host
+{
+internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -52,6 +54,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1060626421u, "ArrayReferen
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(112413485u, "ArrayReferenceLaunchKernels.cs", 33, 21, "AssignThenFailKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1118855116u, "ArrayReferenceLaunchKernels.cs", 34, 9, "AssignThenFailKernel", "G#: a null array is read"),
 };
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -754,7 +757,7 @@ __gsharp_first_failure?.Throw();
 }
 return;
 }
-__gsharp_delegate_AssignThenFailKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_AssignThenFailKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__AssignThenFailKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+__gsharp_delegate_AssignThenFailKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_AssignThenFailKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__AssignThenFailKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Cuda.ArrayReferenceLaunchKernels.__gsharp_host.__gsharp_sites.Table);
 fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(keys))
 fixed (global::System.Int32* __gsharp_p_1 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(src))
 fixed (global::System.Int32* __gsharp_p_2 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(dst))
@@ -792,7 +795,7 @@ global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(result, "r
 long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ArrayReferenceLaunchKernels.AssignThenFailKernel", 101376, "sm_86");
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ArrayReferenceLaunchKernels.AssignThenFailKernel", "LaunchAssignThenFailKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchAssignThenFailKernel");
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchAssignThenFailKernelPtr", "LaunchAssignThenFailKernel");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__AssignThenFailKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy*, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Cuda__ArrayReferenceLaunchKernels__AssignThenFailKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Cuda.ArrayReferenceLaunchKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy __gsharp_slot_2 = new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = dst.Data, Length = dst.Length };
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = keys.Data, Length = keys.Length }, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = src.Data, Length = src.Length }, &__gsharp_slot_2, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = result.Data, Length = result.Length });
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);

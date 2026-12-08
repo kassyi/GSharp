@@ -44,7 +44,9 @@ namespace Kassyi.GSharp.Tests.Shared.Marshaling
 {
 public partial class EnumFieldMarshalingKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp_host
+{
+internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -56,6 +58,7 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1415190558u, "EnumFieldMar
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(131428486u, "EnumFieldMarshalingKernels.cs", 69, 13, "ReadEnumFieldsKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(745657882u, "EnumFieldMarshalingKernels.cs", 70, 13, "ReadEnumFieldsKernel", "G#: a null array is read"),
 };
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -513,7 +516,7 @@ if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System
 }
 __gsharp_layout_checked_ReadEnumFieldsKernel = true;
 }
-__gsharp_delegate_ReadEnumFieldsKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_ReadEnumFieldsKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__ReadEnumFieldsKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+__gsharp_delegate_ReadEnumFieldsKernel __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_ReadEnumFieldsKernel>("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__ReadEnumFieldsKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.EnumFieldJob __gsharp_native_0 = default;
 global::System.Collections.Generic.List<global::System.IntPtr> __gsharp_allocated_ptrs_0 = new();
 try
@@ -537,7 +540,7 @@ public static unsafe void LaunchReadEnumFieldsKernelPtr(global::Kassyi.GSharp.Te
 long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "EnumFieldMarshalingKernels.ReadEnumFieldsKernel", 101376, "sm_86");
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("EnumFieldMarshalingKernels.ReadEnumFieldsKernel", "LaunchReadEnumFieldsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadEnumFieldsKernel");
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchReadEnumFieldsKernelPtr", "LaunchReadEnumFieldsKernel");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.EnumFieldJob*, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.EnumFieldJob*, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__ReadEnumFieldsKernel", __gsharp_module.NativeLibraryPath, __gsharp_sites.Table);
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.EnumFieldJob*, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.EnumFieldJob*, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__ReadEnumFieldsKernel", __gsharp_module.NativeLibraryPath, global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.__gsharp_host.__gsharp_sites.Table);
 __gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, &job);
 global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
 }
