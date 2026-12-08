@@ -199,12 +199,8 @@ internal static class CpuHostLaunchEmitter
         writer.AppendLine("try");
         using (writer.Scope())
         {
-            AliasGroupEmitter.WriteCpuConversions(writer, sharing.Aliases, toDevice: true,
-                HeldArrayWriteBack.Regions(kernel, isCuda: false));
-
-            // [WHY] The same order as the CUDA launcher: an [Out] array that shares a shadow comes after the holders
-            // that convert their elements into it (#721). The shadow of a converted T[] that a field of another
-            // parameter may hold is rented and recorded before anything is marshaled, so that the field shares it
+            // [WHY] The shadow of a converted T[] that a field of another parameter may hold is rented and recorded
+            // before anything is marshaled, the groups of converted elements included, so that the field shares it
             // (HeldArrayWriteBack.WriteCpuEarlyRecord)
             for (var i = 0; i < parameters.Length; i++)
             {
@@ -213,6 +209,12 @@ internal static class CpuHostLaunchEmitter
                     WriteEarlyShadow(writer, sharing, i);
                 }
             }
+
+            AliasGroupEmitter.WriteCpuConversions(writer, sharing.Aliases, toDevice: true,
+                HeldArrayWriteBack.Regions(kernel, isCuda: false));
+
+            // [WHY] The same order as the CUDA launcher: an [Out] array that shares a shadow comes after the holders
+            // that convert their elements into it (#721)
 
             for (var i = 0; i < parameters.Length; i++)
             {
@@ -459,11 +461,20 @@ internal static class CpuHostLaunchEmitter
                 }
 
                 // [WHY] A field that holds the same array walks its shadow too (HeldArrayResolution.ClaimCopyBack): the
-                // second walk would read elements whose array fields the first one already assigned; a field holds a T[]
+                // second walk would read elements whose array fields the first one already assigned; a field holds a T[].
+                // A null argument (an out array, an optional one) has nothing to walk and claims nothing
                 var claims = regions is not (null or "null") && shape.Container == ArrayContainerKind.Array;
-                writer.AppendLineIf(claims,
-                    $"if ({HostTypeNames.HeldArrayResolution}.ClaimCopyBack({regions}, {ArrayReferenceWriteBack.ValueBefore(shape)}))");
-                using (claims ? writer.Scope() : default)
+                var before = ArrayReferenceWriteBack.ValueBefore(shape);
+                var claim = $"{before} is not null && {HostTypeNames.HeldArrayResolution}.ClaimCopyBack({regions}, {before})";
+                // [WHY] An [Out] array that copies nothing in has a shadow of its own, which no field shares
+                // (HeldArrayWriteBack.IsCpuRecordedEarly), and it holds the kernel's writes through the argument: it
+                // claims the array, so that a field after it does not copy its unchanged shadow back, and walks its
+                // shadow even when a field before it claimed. Its elements hold no arrays (ArraySharingPlan.CopiesIn),
+                // so the second walk assigns no field twice
+                var walksAlways = claims && !sharing.CopiesIn(index);
+                writer.AppendLineIf(walksAlways, $"_ = {claim};");
+                writer.AppendLineIf(claims && !walksAlways, $"if ({claim})");
+                using (claims && !walksAlways ? writer.Scope() : default)
                 {
                     ConvertedArrayEmitter.WriteElementUnmarshalLoop(writer, shape, shape.Cpu, regions);
                 }

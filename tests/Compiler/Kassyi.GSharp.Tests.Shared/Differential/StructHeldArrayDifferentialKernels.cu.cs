@@ -509,6 +509,70 @@ public static partial class StructHeldArrayDifferentialKernels
         }
     }
 
+    /// <summary>Gives <paramref name="picked"/> the array of converted elements that the struct holds.</summary>
+    [GpuKernel]
+    public static void PickHeldLeavesKernel(HeldBag bag, out HeldLeaf[] picked)
+    {
+        picked = bag.Items;
+    }
+
+    /// <summary>Writes an element through a field of an element of <paramref name="bags"/>, beside an optional array.</summary>
+    [GpuKernel]
+    public static void WriteBagsTagBesideOptionalKernel(HeldBag[] bags, HeldLeaf[]? spare)
+    {
+        bags[0].Items[0].Tag = 7;
+    }
+
+    /// <summary>
+    /// Writes an element through a field of an element of the span (<paramref name="which"/> 0) or through the array
+    /// argument (1), when the span, the array of structs and the array argument may hold one array.
+    /// </summary>
+    [GpuKernel]
+    public static void WriteTagThroughSpanOrArgumentKernel(HeldBag[] bags, Span<HeldBag> view, HeldLeaf[] leaves,
+        int which)
+    {
+        if (which == 0)
+        {
+            view[0].Items[0].Tag = 7;
+        }
+        else
+        {
+            leaves[0].Tag = 7;
+        }
+    }
+
+    /// <summary>
+    /// Writes an element through the field of <paramref name="first"/> (<paramref name="which"/> 0) or through the array
+    /// argument (1), when the caller passes one struct twice and its field as the argument.
+    /// </summary>
+    [GpuKernel]
+    public static void WriteTagThroughTwinOrArgumentKernel(ref HeldBag first, ref HeldBag second, HeldLeaf[] leaves,
+        int which)
+    {
+        if (which == 0)
+        {
+            first.Items[0].Tag = 7;
+        }
+        else
+        {
+            leaves[0].Tag = 7;
+        }
+    }
+
+    /// <summary>Writes an element of an <c>[Out]</c> array of converted elements without arrays, which the struct may hold.</summary>
+    [GpuKernel]
+    public static void WriteOutConvertedTagKernel(ref ConvertedBag bag, [Out] ConvertedLeaf[] leaves)
+    {
+        leaves[0].Tag = 7;
+    }
+
+    /// <summary>The same, with the <c>[Out]</c> array before the struct.</summary>
+    [GpuKernel]
+    public static void WriteOutConvertedTagFirstKernel([Out] ConvertedLeaf[] leaves, ref ConvertedBag bag)
+    {
+        leaves[0].Tag = 7;
+    }
+
     /// <summary>Assigns <paramref name="value"/> to <paramref name="target"/>.</summary>
     [GpuDeviceFunction]
     private static void Store(ref int[] target, int[] value)

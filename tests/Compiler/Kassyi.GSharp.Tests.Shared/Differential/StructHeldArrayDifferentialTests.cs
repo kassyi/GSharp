@@ -1084,4 +1084,104 @@ public sealed class StructHeldArrayDifferentialTests
             Assert.Equal(1, o[0]);
         }
     }
+
+    // Leaves whose Extra arrays the launch records, so that it records more arrays than a scan of its entries covers
+    private static HeldLeaf[] ManyLeaves() =>
+        Enumerable.Range(0, 9).Select(static i => new HeldLeaf { Tag = 1, Extra = [i] }).ToArray();
+
+    // The out argument is null at the launch: the launch has many arrays, and the null one claims nothing
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void PickHeldLeaves_OutArgumentBesideManyArrays_CallerGetsTheHeldArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var bag = new HeldBag { Items = ManyLeaves() };
+            HeldLeaf[] picked = [];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchPickHeldLeavesKernel(bag, out picked, blockDimX: 1));
+            Assert.True(ReferenceEquals(bag.Items, picked), $"{path.Name}: picked is not bag.Items");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void WriteBagsTag_NullArgumentBesideManyArrays_CallerSeesTheWrite()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            HeldBag[] bags = [new() { Items = ManyLeaves() }];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchWriteBagsTagBesideOptionalKernel(bags, null,
+                blockDimX: 1));
+            Assert.True(bags[0].Items[0].Tag == 7, $"{path.Name}: bags[0].Items[0].Tag is {bags[0].Items[0].Tag}");
+        }
+    }
+
+    // A struct among overlapping arguments (a group) holds the array argument: the write through either reaches it
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void WriteTag_HolderInAGroupOfSpanAndArray_CallerSeesTheWrite(int which)
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            HeldLeaf[] shared = [new() { Tag = 1, Extra = [1] }];
+            HeldBag[] bags = [new() { Items = shared }];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchWriteTagThroughSpanOrArgumentKernel(bags,
+                bags.AsSpan(), shared, which, blockDimX: 1));
+            Assert.True(ReferenceEquals(bags[0].Items, shared), $"{path.Name}: bags[0].Items changed");
+            Assert.True(shared[0].Tag == 7, $"{path.Name}: shared[0].Tag is {shared[0].Tag}");
+        }
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void WriteTag_HolderPassedTwiceBesideItsField_CallerSeesTheWrite(int which)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            HeldLeaf[] shared = [new() { Tag = 1, Extra = [1] }];
+            var bag = new HeldBag { Items = shared };
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchWriteTagThroughTwinOrArgumentKernel(ref bag,
+                ref bag, shared, which, blockDimX: 1));
+            Assert.True(ReferenceEquals(bag.Items, shared), $"{path.Name}: bag.Items changed");
+            Assert.True(shared[0].Tag == 7, $"{path.Name}: shared[0].Tag is {shared[0].Tag}");
+        }
+    }
+
+    // An [Out] array of converted elements without arrays, which the struct also holds: the write through the
+    // argument reaches the caller whichever of the two is unmarshaled first
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WriteOutConvertedTag_ArrayInTheFieldAndAsOutArgument_CallerSeesTheWrite(bool argumentFirst)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            ConvertedLeaf[] leaves = [new() { Small = 1, Tag = 1 }];
+            var bag = new ConvertedBag { Items = leaves };
+            path.Run(() =>
+            {
+                if (argumentFirst)
+                {
+                    StructHeldArrayDifferentialKernels.LaunchWriteOutConvertedTagFirstKernel(leaves, ref bag,
+                        blockDimX: 1);
+                }
+                else
+                {
+                    StructHeldArrayDifferentialKernels.LaunchWriteOutConvertedTagKernel(ref bag, leaves, blockDimX: 1);
+                }
+            });
+            Assert.True(ReferenceEquals(bag.Items, leaves), $"{path.Name}: bag.Items changed");
+            Assert.True(leaves[0].Tag == 7, $"{path.Name}: leaves[0].Tag is {leaves[0].Tag}");
+        }
+    }
 }
