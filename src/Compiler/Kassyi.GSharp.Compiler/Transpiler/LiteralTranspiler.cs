@@ -28,10 +28,18 @@ internal static class LiteralTranspiler
     /// (<see cref="CppTypeWriter.TryAppendNullDelegate"/>); a null whose delegate type returns a delegate has no type to
     /// write and is reported. False for any other literal.
     /// </summary>
-    public static bool TryAppendDelegateNull(LiteralExpressionSyntax node, ref TranspileContext context)
+    public static bool TryAppendDelegateNull(LiteralExpressionSyntax node, ref TranspileContext context) =>
+        node.IsKind(SyntaxKind.NullLiteralExpression) &&
+        context.Query.SemanticModel.GetConvertedTypeSymbol(node) is { TypeKind: TypeKind.Delegate } type &&
+        TryAppendDelegateNull(node, type, ref context);
+
+    /// <summary>
+    /// Writes the null literal <paramref name="node"/> as a null delegate of <paramref name="type"/>, for a null that a
+    /// cast names the delegate type of: <c>(Func&lt;int, int&gt;)null</c> (a cast has no converted type on its operand).
+    /// </summary>
+    public static bool TryAppendDelegateNull(LiteralExpressionSyntax node, ITypeSymbol type, ref TranspileContext context)
     {
         if (!node.IsKind(SyntaxKind.NullLiteralExpression) ||
-            context.Query.SemanticModel.GetConvertedTypeSymbol(node) is not { TypeKind: TypeKind.Delegate } type ||
             !CppTypeWriter.IsSpelledAsAuto(context.Emitter.Dialect, type))
         {
             return false;

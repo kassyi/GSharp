@@ -168,6 +168,14 @@ public sealed class CastExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
             return;
         }
 
+        if (delegateForm == DelegateCastForm.OmitCast &&
+            targetType is not null &&
+            node.Expression.UnwrapParentheses() is LiteralExpressionSyntax nullLiteral &&
+            LiteralTranspiler.TryAppendDelegateNull(nullLiteral, targetType, ref context))
+        {
+            return;
+        }
+
         if (delegateForm != DelegateCastForm.OmitCast)
         {
             using (context.Emitter.Writer.Parentheses())
