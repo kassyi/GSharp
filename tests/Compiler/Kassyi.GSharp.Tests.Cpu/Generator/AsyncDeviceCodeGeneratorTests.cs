@@ -100,6 +100,7 @@ public class AsyncDeviceCodeGeneratorTests
         // native and CUDA text (a search in the wrong place would pass every DoesNotContain below)
         Assert.Contains("__PlainFunction(int __gsharp_id_0_t){", generated, StringComparison.Ordinal);
         Assert.Contains("__PlainFunction(int __gsharp_id_0_t);", generated, StringComparison.Ordinal);
+        Assert.Contains("__PlainFunction(int ", generated, StringComparison.Ordinal);
         Assert.DoesNotContain("PlainKernel_Source = @\"#error", generated, StringComparison.Ordinal);
 
         foreach (var name in s_leftOut)
@@ -107,9 +108,10 @@ public class AsyncDeviceCodeGeneratorTests
             Assert.DoesNotContain($"__gsharp_stackmodel_{name}", generated, StringComparison.Ordinal);
             Assert.DoesNotContain($"__gsharp_managed_{name}", generated, StringComparison.Ordinal);
             Assert.DoesNotContain($"{name}StateMachine", generated, StringComparison.Ordinal);
-            Assert.DoesNotContain($"__{name}(int __gsharp_id_0_t){{", generated, StringComparison.Ordinal);
-            Assert.DoesNotContain($"__{name}(int* __gsharp_id_0_o){{", generated, StringComparison.Ordinal);
-            Assert.DoesNotContain($"__{name}(int __gsharp_id_0_t);", generated, StringComparison.Ordinal);
+            // A declaration or a definition starts with the type of the first parameter; a call site passes a name. A
+            // suspending signature appends the frame and root after t, so the closing parenthesis is not matched
+            Assert.DoesNotContain($"__{name}(int ", generated, StringComparison.Ordinal);
+            Assert.DoesNotContain($"__{name}(int* ", generated, StringComparison.Ordinal);
         }
     }
 
