@@ -90,8 +90,8 @@ internal static class ConstantPatternTest
             return unsupported;
         }
 
-        var isNullable = inputType.UnwrapNullable() is { } underlying && !underlying.IsEqualTo(inputType);
-        var valueType = isNullable ? inputType.UnwrapNullable() : inputType;
+        var valueType = inputType.UnwrapNullable();
+        var isNullable = !valueType.IsEqualTo(inputType);
         var form = Decide(inputType, valueType, value, isNullable);
         return form == ConstantPatternForm.Unsupported
             ? unsupported
@@ -133,15 +133,19 @@ internal static class ConstantPatternTest
 
     /// <summary>
     /// Decides the test of <c>x is K</c> when the right side of the <see langword="is"/> expression is a constant (a name
-    /// such as a const local, a const field or an enum member) rather than a type; <see cref="ConstantPatternForm.Unsupported"/>
-    /// when it is a type.
+    /// such as a const local, a const field or an enum member) rather than a type.
     /// </summary>
-    public static ConstantPatternPlan PlanIsConstant(BinaryExpressionSyntax node, SemanticModel model)
+    /// <returns>
+    /// <see langword="false"/> when the right side is a type; otherwise <paramref name="plan"/> is the test, which is
+    /// <see cref="ConstantPatternForm.Unsupported"/> when the tested value has no comparison on the device.
+    /// </returns>
+    public static bool TryPlanIsConstant(BinaryExpressionSyntax node, SemanticModel model, out ConstantPatternPlan plan)
     {
         var constant = model.GetSafeConstantValue(node.Right);
         if (!constant.HasValue)
         {
-            return new ConstantPatternPlan(ConstantPatternForm.Unsupported, null, null, null);
+            plan = default;
+            return false;
         }
 
         // The constant as C# converts it to the type of the tested value
@@ -151,7 +155,8 @@ internal static class ConstantPatternTest
         }
             ? value
             : constant;
-        return Plan(model.GetTypeSymbol(node.Left), converted.Value, hasValue: true);
+        plan = Plan(model.GetTypeSymbol(node.Left), converted.Value, hasValue: true);
+        return true;
     }
 
     /// <summary>

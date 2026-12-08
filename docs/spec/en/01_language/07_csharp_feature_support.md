@@ -307,7 +307,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | `is` with a declaration pattern (`v is int i`, `n is int v` on a `Nullable`, a struct type), negated, in `while`, `&&`, `\|\|` and `?:` | 7.0 | Supported (not when the pattern variable is used after a barrier: see the row below) |
 | `is null` on a `Nullable<T>` | 7.0 | Supported |
 | `is` with a constant written as a literal (`v is 0`, `v is -16`) | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
-| `is` with a constant written as a name (`v is K`, `c is Color.Blue`) | 7.0 | Supported (a comparison with the constant) |
+| `is` with a constant written as a name (`v is K`, `c is Color.Blue`) | 7.0 | Supported (a comparison with the constant; the operand is evaluated once; a `string` operand is compared by value, so `null` and `""` differ; the `null` constant on a `string`, and an operand that is not a primitive, an enum, a string or a `Nullable<T>` of a primitive or an enum, are [GSH0003](../03_bcl_api/diagnostics/GSH0003.md)) |
 | `var` pattern (`v is var w`) | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
 | Type pattern on an `object` (`o is int i`) | 7.0 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - a boxed value is a heap object with a run-time type |
 | Pattern variable of an `is` expression used after a barrier | 7.0 | Broken: managed build fails, no diagnostic (#967) |

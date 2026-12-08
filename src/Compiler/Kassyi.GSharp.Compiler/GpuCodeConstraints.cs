@@ -376,7 +376,8 @@ internal static class GpuCodeConstraints
 
     /// <summary>
     /// The GSH0003 text for <c>x is K</c> (a constant <c>K</c>) where the tested value is not a primitive, an enum, a
-    /// string, a pointer or a <c>Nullable&lt;T&gt;</c> of those.
+    /// string or a <c>Nullable&lt;T&gt;</c> of a primitive or an enum, and for the <see langword="null"/> constant on a
+    /// string (a string that is null and the empty string are different values the device holds alike).
     /// </summary>
     public const string ConstantPatternInputNotSupported =
         "constant pattern on a value that is not a primitive, an enum or a string, or a null constant on a string";

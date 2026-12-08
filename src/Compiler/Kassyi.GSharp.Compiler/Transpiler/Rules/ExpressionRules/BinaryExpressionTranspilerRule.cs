@@ -148,9 +148,9 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         var model = context.Query.SemanticModel;
 
         // x is K where K is a constant: a name Roslyn binds as a constant pattern, which is a comparison, not a type test
-        if (node.IsKind(SyntaxKind.IsExpression) && model.GetSafeConstantValue(node.Right).HasValue)
+        if (node.IsKind(SyntaxKind.IsExpression) &&
+            ConstantPatternTest.TryPlanIsConstant(node, model, out var constantPlan))
         {
-            var constantPlan = ConstantPatternTest.PlanIsConstant(node, model);
             if (constantPlan.Form == ConstantPatternForm.Unsupported)
             {
                 context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node,

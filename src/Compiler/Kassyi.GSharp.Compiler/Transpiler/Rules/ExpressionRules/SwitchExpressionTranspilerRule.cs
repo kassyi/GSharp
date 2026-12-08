@@ -240,11 +240,12 @@ public sealed class SwitchExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         var test = ConstantPatternTest.Plan(plan.InputType, constant.Value, constant.HasValue);
         if (test.Form == ConstantPatternForm.Unsupported)
         {
-            // Roslyn binds a constant pattern only to a constant; a pattern it cannot bind is the C# compiler's error
-            ConstantPatternInput.OfTemp(input).Append(ref context);
-            context.Emitter.Writer.AppendIf(plan.InputType?.UnwrapNullable() is { } underlying &&
-                                            !underlying.IsEqualTo(plan.InputType), ".Value").Append("==");
-            context.Visitor.Visit(pattern.Expression);
+            // A Nullable of a type that has no comparison on the device is stopped at its constant today (decimal: GSH0003
+            // at the literal), so this is a guard that keeps a future type from getting an unwritten comparison: the
+            // same GSH0003 as x is K
+            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, pattern,
+                GpuCodeConstraints.ConstantPatternInputNotSupported);
+            context.Visitor.AppendUnsupportedPlaceholder(pattern);
             return;
         }
 
