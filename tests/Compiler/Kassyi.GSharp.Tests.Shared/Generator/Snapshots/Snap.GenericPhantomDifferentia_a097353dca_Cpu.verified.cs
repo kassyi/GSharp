@@ -158,7 +158,7 @@ return kept;
 public static void __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomSync_a2<T0, T1>(int a, int b, out int s)
 {
 int kept = a - b;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("GenericPhantomDifferentialKernels.cs(22,9)");
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_out(out s, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomSync_a2) = kept * 2;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomSync_a2 = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
