@@ -29,20 +29,22 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         switch (node)
         {
             case SimpleLambdaExpressionSyntax simpleLambda:
-                TranspileLambda(simpleLambda.Parameter, simpleLambda.Block, simpleLambda.ExpressionBody, ref context);
+                TranspileLambda(node, simpleLambda.Parameter, simpleLambda.Block, simpleLambda.ExpressionBody,
+                    ref context);
                 break;
             case ParenthesizedLambdaExpressionSyntax parenthesizedLambda:
-                TranspileLambda(parenthesizedLambda.ParameterList, parenthesizedLambda.Block,
+                TranspileLambda(node, parenthesizedLambda.ParameterList, parenthesizedLambda.Block,
                     parenthesizedLambda.ExpressionBody, ref context);
                 break;
             case AnonymousMethodExpressionSyntax anonymousMethod:
-                TranspileLambda(anonymousMethod.ParameterList, anonymousMethod.Block, anonymousMethod.ExpressionBody,
+                TranspileLambda(node, anonymousMethod.ParameterList, anonymousMethod.Block, anonymousMethod.ExpressionBody,
                     ref context);
                 break;
         }
     }
 
     private static void TranspileLambda(
+        AnonymousFunctionExpressionSyntax node,
         SyntaxNode? parameterOrList,
         BlockSyntax? block,
         ExpressionSyntax? expressionBody,
@@ -68,11 +70,34 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         }
         else
         {
-            context.Emitter.Writer.Append("()");
+            AppendParametersOfMissingList(node, ref context);
         }
 
         context.Emitter.Writer.Append(' ');
 
         LambdaTranspilerHelper.TranspileLambdaBody(ref context, block, expressionBody);
+    }
+
+    // An anonymous method without a parameter list ('delegate { ... }') has no signature of its own: it takes the
+    // parameters of the delegate type it converts to and does not name them (Roslyn: Binder_Lambda, a missing parameter
+    // list). The C++ lambda takes one unnamed 'auto' for each, so that the delegate type converts from it.
+    private static void AppendParametersOfMissingList(AnonymousFunctionExpressionSyntax node, ref TranspileContext context)
+    {
+        var parameterCount = node is AnonymousMethodExpressionSyntax &&
+                             context.Query.SemanticModel.GetConvertedTypeSymbol(node) is INamedTypeSymbol
+                             {
+                                 TypeKind: TypeKind.Delegate,
+                                 DelegateInvokeMethod: { } invoke
+                             }
+            ? invoke.Parameters.Length
+            : 0;
+        using (context.Emitter.Writer.Parentheses())
+        {
+            for (var i = 0; i < parameterCount; i++)
+            {
+                context.Emitter.Writer.AppendIf(i > 0, ", ");
+                context.Emitter.Writer.Append("auto");
+            }
+        }
     }
 }
