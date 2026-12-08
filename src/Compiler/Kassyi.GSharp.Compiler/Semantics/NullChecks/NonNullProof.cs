@@ -227,7 +227,7 @@ internal static class NonNullProof
         local is { IsRef: false, IsConst: false } && !VariableWrites.IsWritten(local, compilation);
 
     // A local that nothing writes after its declaration, with the initializer it was declared with
-    private static bool IsUnwrittenLocal(ILocalSymbol local, Compilation compilation,
+    internal static bool IsUnwrittenLocal(ILocalSymbol local, Compilation compilation,
         [NotNullWhen(true)] out ExpressionSyntax? initializer, [NotNullWhen(true)] out SemanticModel? initializerModel)
     {
         initializer = null;

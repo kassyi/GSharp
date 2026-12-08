@@ -460,6 +460,11 @@ Prelude:
     # The array that a C# array read (Length, an element, foreach) goes through: a null array fails with
     # NullReferenceException on every build; declared by ErrorChannel.hpp and the CUDA prelude
     ArrayRef: { Value: __gsharp_array_ref, Prelude: ErrorChannel.hpp }
+    # The call of a delegate that may be null, and the null test of a delegate; on the device the null literal of a delegate type
+    # is NullDelegate<result type>, whose call fails with NullReferenceException
+    DelegateCall: { Value: __gsharp_delegate_call, Prelude: ErrorChannel.hpp }
+    DelegateIsNull: { Value: __gsharp_delegate_is_null, Prelude: ErrorChannel.hpp }
+    NullDelegate: { Value: __gsharp_null_delegate, Prelude: ../Prelude.cu }
     # The ArraySegment<T> of a foreach: a default one has no array and fails with InvalidOperationException
     SegmentRef: { Value: __gsharp_segment_ref, Prelude: ErrorChannel.hpp }
     # The array a StackLinq query starts from: a null array fails with ArgumentNullException (source)

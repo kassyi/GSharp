@@ -26,6 +26,12 @@ public sealed class IsPatternExpressionTranspilerRule : SyntaxNodeTranspilerRule
             return;
         }
 
+        if (DelegateNullCheck.IsDelegate(context.Query.SemanticModel.GetTypeSymbol(node.Expression)) &&
+            TryTranspileDelegateNullPattern(node, ref context))
+        {
+            return;
+        }
+
         if (NullRepresentation.IsNullComparable(context.Query.SemanticModel.GetTypeSymbol(node.Expression)))
         {
             if (node.Pattern is ConstantPatternSyntax { Expression: LiteralExpressionSyntax literal } &&
@@ -45,6 +51,30 @@ public sealed class IsPatternExpressionTranspilerRule : SyntaxNodeTranspilerRule
         }
 
         context.Visitor.DefaultVisit(node);
+    }
+
+    // f is null and f is not null of a delegate
+    private static bool TryTranspileDelegateNullPattern(IsPatternExpressionSyntax node, ref TranspileContext context)
+    {
+        bool isNull;
+        if (node.Pattern is ConstantPatternSyntax { Expression: LiteralExpressionSyntax literal } &&
+            literal.IsKind(SyntaxKind.NullLiteralExpression))
+        {
+            isNull = true;
+        }
+        else if (node.Pattern is UnaryPatternSyntax { RawKind: (int)SyntaxKind.NotPattern } notPattern &&
+                 notPattern.Pattern is ConstantPatternSyntax { Expression: LiteralExpressionSyntax notLiteral } &&
+                 notLiteral.IsKind(SyntaxKind.NullLiteralExpression))
+        {
+            isNull = false;
+        }
+        else
+        {
+            return false;
+        }
+
+        NullRepresentationEmitter.AppendDelegateNullTest(node.Expression, isNull, ref context);
+        return true;
     }
 
     // x is {} and x is not {}: not null for an array or a nullable

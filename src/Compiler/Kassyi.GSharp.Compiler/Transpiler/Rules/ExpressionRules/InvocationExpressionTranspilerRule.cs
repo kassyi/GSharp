@@ -1,3 +1,5 @@
+using Kassyi.GSharp.Compiler.Backends.Cpp;
+
 namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
@@ -138,6 +140,8 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
         StructOrdering.RegisterUsedStructIfApplicable(symbol.ReturnType, ref context);
         var convertArguments = CallTargetClassifier.ConvertsArguments(symbol, context.Emitter.Dialect);
         var checks = PlanArgumentChecks(symbol, node.ArgumentList.Arguments, ref context);
+        var delegateExpression = DelegateInvocation.GetDelegateExpression(node, symbol);
+        var delegateSite = PlanDelegateSite(node, symbol, delegateExpression, ref context);
         using var sequence = EvaluationOrder.BeginCall(ref context, node.ArgumentList.Arguments, symbol,
             GetReceiver(node, symbol), spillAll: false);
         if (stackWarp.Kind == StackWarpCallKind.Collective)
@@ -148,11 +152,29 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
         {
             // delegate.Invoke(x) is the call delegate(x): Roslyn binds both to the Invoke method of the delegate type
             // (Binder_Invocation.BindDelegateInvocation), and a delegate value has no member of that name in C++
-            context.Visitor.Visit(DelegateInvocation.GetDelegateExpression(node, symbol));
+            if (delegateSite is not null)
+            {
+                // The delegate that may be null is tested in the call, after its arguments (C# throws at the call)
+                context.Emitter.Writer.Append(GSharpInternalNames.Prelude.DelegateCall);
+                using (context.Emitter.Writer.Parentheses())
+                {
+                    context.Visitor.Visit(delegateExpression);
+                }
+            }
+            else
+            {
+                context.Visitor.Visit(delegateExpression);
+            }
         }
 
         using (context.Emitter.Writer.Parentheses())
         {
+            if (delegateSite is { } site)
+            {
+                NullCheckSiteWriter.AppendSite(context.Emitter.Writer, site);
+                context.Emitter.Writer.AppendIf(symbol.Parameters.Length > 0, ", ");
+            }
+
             if (stackWarp.Kind == StackWarpCallKind.Collective)
             {
                 StackWarpEmitter.AppendCollectivePrefix(in stackWarp, symbol.Parameters.Length > 0, ref context);
@@ -170,6 +192,20 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
             }
         }
     }
+
+    // The place of the null check of the delegate that a call invokes (DelegateNullCheck), null when the call needs none.
+    // A call through ?. is checked by its conditional access
+    private static NullCheckSite? PlanDelegateSite(
+        InvocationExpressionSyntax node,
+        IMethodSymbol symbol,
+        ExpressionSyntax delegateExpression,
+        ref TranspileContext context) =>
+        DelegateInvocation.IsDelegateInvoke(symbol) &&
+        node.Expression is not MemberBindingExpressionSyntax &&
+        DelegateNullCheck.NeedsCheck(delegateExpression, context.Query.SemanticModel)
+            ? ArrayNullCheckEmitter.PlanSite(delegateExpression, null, DelegateNullCheck.SiteMessage,
+                DelegateNullCheck.TrapKind, ref context)
+            : null;
 
     // The check of each argument of a call of a device function that the parameter's nullable annotation asks for
     // (#1409): the callee reads a non-nullable array parameter without a check, so the caller checks what it has not

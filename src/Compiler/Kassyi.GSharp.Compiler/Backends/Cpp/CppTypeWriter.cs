@@ -273,9 +273,7 @@ internal static class CppTypeWriter
         // The signature of the device function that it holds: a ref, out or in parameter is a pointer, a ref result a
         // reference (MethodSignatureTranspiler)
         context.Writer.Append("std::function<");
-        context.Writer.AppendIf(invoke.RefKind == RefKind.RefReadOnly, "const ");
-        AppendType(in context, invoke.ReturnType);
-        context.Writer.AppendIf(invoke.RefKind is RefKind.Ref or RefKind.RefReadOnly, "&");
+        AppendDelegateResult(in context, invoke);
         using (context.Writer.Parentheses())
         {
             for (var i = 0; i < invoke.Parameters.Length; i++)
@@ -287,6 +285,42 @@ internal static class CppTypeWriter
         }
 
         context.Writer.Append(">");
+        return true;
+    }
+
+    // The result of the Invoke method of a delegate type: a ref result is a reference
+    private static void AppendDelegateResult<TServices>(in CppTypeContext<TServices> context, IMethodSymbol invoke)
+        where TServices : struct, ICppTypeServices
+    {
+        context.Writer.AppendIf(invoke.RefKind == RefKind.RefReadOnly, "const ");
+        AppendType(in context, invoke.ReturnType);
+        context.Writer.AppendIf(invoke.RefKind is RefKind.Ref or RefKind.RefReadOnly, "&");
+    }
+
+    /// <summary>
+    /// Writes the null of the delegate type <paramref name="delegateType"/> on the device: <c>__gsharp_null_delegate&lt;R&gt;{}</c>
+    /// with the result type <c>R</c> of its <c>Invoke</c>, a value whose call fails as C# throws
+    /// <see cref="NullReferenceException"/> (a delegate there is a closure or a function pointer, never null, so
+    /// <c>nullptr</c> would give <c>auto f = nullptr</c>).
+    /// </summary>
+    /// <returns>
+    /// <see langword="false"/>, writing nothing, when <paramref name="delegateType"/> is not a delegate type of the device
+    /// or its result is a delegate again (a result that has no name to write).
+    /// </returns>
+    public static bool TryAppendNullDelegate<TServices>(in CppTypeContext<TServices> context, ITypeSymbol delegateType)
+        where TServices : struct, ICppTypeServices
+    {
+        if (!IsSpelledAsAuto(context.Dialect, delegateType) ||
+            delegateType is not INamedTypeSymbol { DelegateInvokeMethod: { } invoke } ||
+            IsSpelledAsAuto(context.Dialect, invoke.ReturnType))
+        {
+            return false;
+        }
+
+        context.Writer.Append(GSharpInternalNames.Prelude.NullDelegate);
+        context.Writer.Append('<');
+        AppendDelegateResult(in context, invoke);
+        context.Writer.Append(">{}");
         return true;
     }
 

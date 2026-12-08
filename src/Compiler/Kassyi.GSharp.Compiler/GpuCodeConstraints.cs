@@ -186,6 +186,10 @@ internal static class GpuCodeConstraints
     /// </summary>
     public const string ExpressionTreeLambda = "lambda converted to an expression tree (heap allocation)";
 
+    /// <summary>The GSH0003 text for the null literal of a delegate type whose result is a delegate.</summary>
+    public const string NullDelegateOfDelegateResult =
+        "null of a delegate type whose result is a delegate (a delegate on the device has no type to write for it)";
+
     /// <summary>
     /// Whether <paramref name="lambda"/> is converted to an expression tree (<c>Expression&lt;Func&lt;int&gt;&gt; e =
     /// () =&gt; 1</c>, also <c>LambdaExpression</c> and <c>Expression</c>) rather than a delegate (GSH0003).

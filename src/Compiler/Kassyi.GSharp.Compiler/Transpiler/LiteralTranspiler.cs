@@ -24,6 +24,30 @@ internal static class LiteralTranspiler
     }
 
     /// <summary>
+    /// Writes <c>null</c> converted to a delegate type on the device as the null delegate of that type
+    /// (<see cref="CppTypeWriter.TryAppendNullDelegate"/>); a null whose delegate type returns a delegate has no type to
+    /// write and is reported. False for any other literal.
+    /// </summary>
+    public static bool TryAppendDelegateNull(LiteralExpressionSyntax node, ref TranspileContext context)
+    {
+        if (!node.IsKind(SyntaxKind.NullLiteralExpression) ||
+            context.Query.SemanticModel.GetConvertedTypeSymbol(node) is not { TypeKind: TypeKind.Delegate } type ||
+            !CppTypeWriter.IsSpelledAsAuto(context.Emitter.Dialect, type))
+        {
+            return false;
+        }
+
+        var typeContext = DialectTranspilerExtensions.CreateTypeContext(ref context);
+        if (!CppTypeWriter.TryAppendNullDelegate(in typeContext, type))
+        {
+            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.NullDelegateOfDelegateResult);
+            context.Visitor.AppendUnsupportedPlaceholder(node);
+        }
+
+        return true;
+    }
+
+    /// <summary>
     /// Writes the empty view of the array-like <paramref name="type"/>, <c>GSharpArray&lt;int&gt;()</c>: its <c>data</c>
     /// is <c>nullptr</c>, which is how a null array is represented.
     /// </summary>

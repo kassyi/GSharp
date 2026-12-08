@@ -1,0 +1,91 @@
+namespace Kassyi.GSharp.Compiler.Semantics;
+
+/// <summary>
+/// The null check of a delegate call: <c>f(x)</c> and <c>f.Invoke(x)</c> throw <see cref="NullReferenceException"/> when
+/// <c>f</c> is null, after the delegate and the arguments are evaluated. The delegate goes through the Prelude helper
+/// <c>__gsharp_delegate_call(&lt;delegate&gt;)(&lt;site&gt;, &lt;arguments&gt;)</c>. In a kernel body the place is a
+/// site of the kernel's error site table, so the host exception carries it on CUDA as well.
+/// </summary>
+/// <remarks>
+/// <para>
+/// On the device a delegate is the closure or function pointer it was made from, which is never null, so the helper
+/// adds no compare and no branch for it: only the null literal of a delegate type is a value of its own (a tag type
+/// whose call fails). This is the check placed in a branch that only an unmatched case reaches (semantics charter §3),
+/// not a new check of a run-time value.
+/// </para>
+/// <para>
+/// No check is emitted where the delegate cannot be null: a lambda, an anonymous method, a method group, a delegate
+/// creation, or a local that nothing writes after such an initializer.
+/// </para>
+/// </remarks>
+internal static class DelegateNullCheck
+{
+    /// <summary>The text of the error of a registered site, whose place the error site table holds.</summary>
+    public const string SiteMessage = "G#: a null delegate is invoked";
+
+    /// <summary>The trap kind of the site ID, which tells the site apart from another trap at the same place.</summary>
+    internal const string TrapKind = "DelegateNull";
+
+    /// <summary>Whether a call of <paramref name="delegateExpression"/> needs the null check.</summary>
+    public static bool NeedsCheck(ExpressionSyntax delegateExpression, SemanticModel semanticModel) =>
+        !IsProvenNonNull(delegateExpression, semanticModel);
+
+    /// <summary>
+    /// Whether <paramref name="expression"/>, of a delegate type, cannot be null where it is called (symbol-based only, as
+    /// <see cref="NonNullProof"/>).
+    /// </summary>
+    public static bool IsProvenNonNull(ExpressionSyntax expression, SemanticModel model)
+    {
+        switch (expression)
+        {
+            case ParenthesizedExpressionSyntax parenthesized:
+                return IsProvenNonNull(parenthesized.Expression, model);
+            case PostfixUnaryExpressionSyntax suppressed
+                when suppressed.IsKind(SyntaxKind.SuppressNullableWarningExpression):
+                return IsProvenNonNull(suppressed.Operand, model);
+            case CastExpressionSyntax cast:
+                return IsProvenNonNull(cast.Expression, model);
+            case ConditionalExpressionSyntax conditional:
+                return IsProvenNonNull(conditional.WhenTrue, model) && IsProvenNonNull(conditional.WhenFalse, model);
+            case AnonymousFunctionExpressionSyntax:
+            case BaseObjectCreationExpressionSyntax:
+                return true;
+            case IdentifierNameSyntax or MemberAccessExpressionSyntax:
+                return model.GetSymbol(expression) switch
+                {
+                    // A method group converted to a delegate
+                    IMethodSymbol => true,
+                    ILocalSymbol local => NonNullProof.IsUnwrittenLocal(local, model.Compilation, out var initializer,
+                                              out var initializerModel) &&
+                                          IsProvenNonNull(initializer, initializerModel),
+                    _ => false
+                };
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>
+    /// The operand that <paramref name="node"/> compares with the <c>null</c> literal when it is a delegate:
+    /// <c>f == null</c>, <c>null != f</c> and the like; <see langword="null"/> otherwise.
+    /// </summary>
+    public static ExpressionSyntax? GetNullTestOperand(BinaryExpressionSyntax node, SemanticModel model)
+    {
+        if (!node.IsKind(SyntaxKind.EqualsExpression) && !node.IsKind(SyntaxKind.NotEqualsExpression))
+        {
+            return null;
+        }
+
+        if (node.Left.IsKind(SyntaxKind.NullLiteralExpression) && IsDelegate(model.GetTypeSymbol(node.Right)))
+        {
+            return node.Right;
+        }
+
+        return node.Right.IsKind(SyntaxKind.NullLiteralExpression) && IsDelegate(model.GetTypeSymbol(node.Left))
+            ? node.Left
+            : null;
+    }
+
+    /// <summary>Whether <paramref name="type"/> is a delegate type.</summary>
+    public static bool IsDelegate(ITypeSymbol? type) => type is { TypeKind: TypeKind.Delegate };
+}

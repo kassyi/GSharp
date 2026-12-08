@@ -290,6 +290,57 @@ inline A __gsharp_array_ref(A&& array, S site)
     return static_cast<A&&>(array);
 }
 
+// The call of a delegate that may be null. C# throws NullReferenceException at the call, after the delegate and the
+// arguments are evaluated (callvirt Invoke), which an empty std::function does not: it throws std::bad_function_call,
+// which nothing catches. __gsharp_delegate_call(<delegate>)(<site>, <arguments>) tests the delegate in the call, so
+// the C++17 order is the C# order: the delegate (the postfix expression), then the arguments, then the check. The place
+// is as for __gsharp_array_ref. A std::function and a function pointer can be null; a closure cannot
+template <typename T>
+struct __gsharp_delegate_nullable : std::false_type {};
+template <typename Signature>
+struct __gsharp_delegate_nullable<std::function<Signature>> : std::true_type {};
+template <typename R, typename... P>
+struct __gsharp_delegate_nullable<R (*)(P...)> : std::true_type {};
+
+template <typename F>
+struct __gsharp_delegate_target
+{
+    F&& delegate_value;
+
+    template <typename S, typename... A>
+    inline decltype(auto) operator()(S site, A&&... args) const
+    {
+        if constexpr (__gsharp_delegate_nullable<std::remove_cv_t<std::remove_reference_t<F>>>::value)
+        {
+            if (!delegate_value)
+            {
+                __gsharp_trap_abort(GSharpErrorCode::NullReference, site);
+            }
+        }
+        return delegate_value(static_cast<A&&>(args)...);
+    }
+};
+
+template <typename F>
+inline __gsharp_delegate_target<F> __gsharp_delegate_call(F&& delegate_value)
+{
+    return __gsharp_delegate_target<F>{static_cast<F&&>(delegate_value)};
+}
+
+// delegate == null and delegate is null
+template <typename F>
+inline bool __gsharp_delegate_is_null(const F& delegate_value)
+{
+    if constexpr (__gsharp_delegate_nullable<std::remove_cv_t<F>>::value)
+    {
+        return !delegate_value;
+    }
+    else
+    {
+        return false;
+    }
+}
+
 // The ArraySegment<T> that a foreach reads: a default one has no array, which C# reports as InvalidOperationException
 // ("The underlying array is null.") when the loop starts. The place is as for __gsharp_array_ref
 template <typename A, typename S>

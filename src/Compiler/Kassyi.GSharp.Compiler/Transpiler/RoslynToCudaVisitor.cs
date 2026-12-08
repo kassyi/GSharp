@@ -447,7 +447,8 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
         {
             DefaultValue.Append(node, ref Context);
         }
-        else if (!LiteralTranspiler.TryAppendArrayNull(node, ref Context))
+        else if (!LiteralTranspiler.TryAppendArrayNull(node, ref Context) &&
+                 !LiteralTranspiler.TryAppendDelegateNull(node, ref Context))
         {
             LiteralTranspiler.Transpile(node, Context.Emitter.Writer);
         }
