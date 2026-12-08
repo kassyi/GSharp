@@ -144,7 +144,8 @@ function rootPattern(root) {
     const separator = '(?:\\\\+|/)';
     const parts = root.split(/[\\/]+/).filter(part => part.length > 0).map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     const lead = /^[\\/]/.test(root) ? separator : '';
-    return new RegExp(lead + parts.join(separator) + '(?![A-Za-z0-9_.-])', 'gi');
+    // The root ends where a separator, a quote, white space or the text follows; /work/base+assets is another folder.
+    return new RegExp(lead + parts.join(separator) + '(?=[\\\\/"\'`\\s]|$)', 'gi');
 }
 
 // The root patterns of both checkouts, each as given and as its real path, the longer first (a worktree can sit
@@ -161,15 +162,22 @@ function rootPatterns(...checkouts) {
 const headerHash = /^(﻿?\/\/ gsharp-symbols: )([0-9a-fA-F]+)/;
 const symbolHashes = /("(?:gsharp_symbols|symbols)"\s*:\s*")([0-9a-fA-F]+)(")/g;
 
-// Normalizes the text of a generated file: checkout roots to <repo>, then, when maskHash is set, the symbol hash to
-// <hash>.
-function normalize(text, roots, maskHash) {
+// The file whose hash a generated file must agree with: <name> for <name>.gsym.json, <name>.gsym.json for <name>.
+function companion(relative) {
+    return relative.endsWith('.gsym.json') ? relative.slice(0, -'.gsym.json'.length) : relative + '.gsym.json';
+}
+
+// Normalizes the text of a generated file: checkout roots to <repo>, then the symbol hash to <hash> as mask says:
+// 'source' masks the first-line header, 'symbols' the hash fields of a symbol file, null nothing.
+function normalize(text, roots, mask) {
     let result = text;
     for (const pattern of roots) {
         result = result.replace(pattern, '<repo>');
     }
-    if (maskHash) {
-        result = result.replace(headerHash, '$1<hash>').replace(symbolHashes, '$1<hash>$3');
+    if (mask === 'source') {
+        result = result.replace(headerHash, '$1<hash>');
+    } else if (mask === 'symbols') {
+        result = result.replace(symbolHashes, '$1<hash>$3');
     }
     return result;
 }
@@ -245,11 +253,15 @@ function compare(options) {
             result.differences.push(`differs: ${relative} (not valid UTF-8, compared byte for byte)`);
             continue;
         }
-        const na = normalize(a, roots, true);
-        const nb = normalize(b, roots, true);
+        // The hash is masked only when hashMismatches checked it on both sides: the source and its symbol file are in
+        // both checkouts. An orphan file keeps its hash, so a changed hash stays a difference.
+        const checked = base.has(companion(relative)) && head.has(companion(relative));
+        const mask = !checked ? null : relative.endsWith('.gsym.json') ? 'symbols' : 'source';
+        const na = normalize(a, roots, mask);
+        const nb = normalize(b, roots, mask);
         if (na !== nb) {
             result.differences.push(`differs: ${relative} (first difference on line ${firstDifferentLineOfText(na, nb)})`);
-        } else if (normalize(a, roots, false) !== normalize(b, roots, false)) {
+        } else if (normalize(a, roots, null) !== normalize(b, roots, null)) {
             result.hashOnly.push(`hash-only: ${relative}`);
         }
     }
@@ -347,6 +359,22 @@ function selfTest() {
         write(head, 'new.g.cpp', 'int fresh;\n');
         r = run({ baseBuildStart: Date.now() - 60000, headBuildStart: Date.now() - 60000 });
         check('a new one-sided file is still a difference', r.differences.length === 1 && /new\.g\.cpp/.test(r.differences[0]));
+        fs.rmSync(path.join(head, 'obj', 'new.g.cpp'));
+        write(base, 'sibling.g.cs', `const string P = "${fwd(base)}+assets/T.cs";\n`);
+        write(head, 'sibling.g.cs', `const string P = "${fwd(head)}+assets/T.cs";\n`);
+        r = run();
+        check('a folder next to the checkout root is not the root', r.differences.length === 1 && /sibling\.g\.cs/.test(r.differences[0]));
+        fs.rmSync(path.join(base, 'obj', 'sibling.g.cs'));
+        fs.rmSync(path.join(head, 'obj', 'sibling.g.cs'));
+        write(base, 'x.g.cpp', cpp(base, '1111111111111111', '// {"symbols":"1111111111111111"}'));
+        write(head, 'x.g.cpp', cpp(head, '2222222222222222', '// {"symbols":"2222222222222222"}'));
+        r = run();
+        check('a symbols field outside a symbol file is compared', r.differences.length === 1 && /x\.g\.cpp/.test(r.differences[0]));
+        reset();
+        write(base, 'orphan.g.cpp.gsym.json', sym(base, '1111111111111111'));
+        write(head, 'orphan.g.cpp.gsym.json', sym(head, '2222222222222222'));
+        r = run();
+        check('a symbol file without its source keeps its hash', r.differences.length === 1 && /orphan/.test(r.differences[0]));
     } finally {
         fs.rmSync(work, { recursive: true, force: true });
     }
