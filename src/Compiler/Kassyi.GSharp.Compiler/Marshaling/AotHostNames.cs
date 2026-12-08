@@ -88,19 +88,74 @@ internal static class AotHostNames
 
     /// <summary>
     /// The name that the native shadow struct of <paramref name="symbol"/> declares: the type name without a trailing
-    /// <c>Context</c>, as C# source spells it (<c>@struct</c>).
+    /// <c>Context</c>, as C# source spells it (<c>@struct</c>), followed by <c>_</c> and the key of each type argument
+    /// when the struct or a class around it is constructed (<c>Box&lt;int&gt;</c> is <c>Box_Int32</c>), so that two
+    /// constructions of one generic type declare different shadows.
     /// </summary>
     public static string GetNativeStructName(ISymbol symbol)
     {
-        if (symbol is not ITypeSymbol type ||
-            (!HostShadowStructs.TryGetNullableValue(type, out _) && type is not INamedTypeSymbol { IsTupleType: true }))
+        if (symbol is ITypeSymbol type &&
+            (HostShadowStructs.TryGetNullableValue(type, out _) || type is INamedTypeSymbol { IsTupleType: true }))
         {
-            return TrimContextSuffix(symbol.Name).ToCSharpIdentifier();
+            using var keyWriter = new SourceWriter();
+            keyWriter.AppendMarshalTypeKey(symbol);
+            return keyWriter.ToString();
+        }
+
+        var name = TrimContextSuffix(symbol.Name);
+        if (symbol is not INamedTypeSymbol named || !HasConstructedArguments(named))
+        {
+            return name.ToCSharpIdentifier();
         }
 
         using var writer = new SourceWriter();
-        writer.AppendMarshalTypeKey(symbol);
+        writer.Append(name);
+        AppendEnclosingClassArguments(writer, named.ContainingType);
+        AppendTypeArgumentKeys(writer, named);
         return writer.ToString();
+    }
+
+    // The arguments of the type itself and of the classes around it, up to the custom struct that the path of the
+    // native struct already names
+    private static bool HasConstructedArguments(INamedTypeSymbol named)
+    {
+        for (var level = named; level is not null; level = level.ContainingType)
+        {
+            if (level.TypeArguments.Length > 0)
+            {
+                return true;
+            }
+
+            if (level.ContainingType is { } parent && TypeLayoutCalculator.IsUserStruct(parent))
+            {
+                return false;
+            }
+        }
+
+        return false;
+    }
+
+    // Outermost first; a custom struct is a parent in the path of the native struct and ends the walk
+    private static void AppendEnclosingClassArguments(SourceWriter writer, INamedTypeSymbol? container)
+    {
+        if (container is null || TypeLayoutCalculator.IsUserStruct(container))
+        {
+            return;
+        }
+
+        AppendEnclosingClassArguments(writer, container.ContainingType);
+        AppendTypeArgumentKeys(writer, container);
+    }
+
+    // [WHY] A type argument that is itself constructed names its arity (Pair<Q<int>> is Pair_Q1_Int32, Pair<Q, int> is
+    // Pair_Q_Int32), so that two constructions of different arities do not share a name
+    private static void AppendTypeArgumentKeys(SourceWriter writer, INamedTypeSymbol type)
+    {
+        for (var i = 0; i < type.TypeArguments.Length; i++)
+        {
+            writer.Append('_');
+            AppendKey(writer, type.TypeArguments[i], asArgument: true);
+        }
     }
 
     /// <summary>
@@ -123,13 +178,22 @@ internal static class AotHostNames
     /// <summary>Appends the key of a struct in the marshaling method names: <c>Parent_Child</c> for a nested type.</summary>
     /// <remarks>
     /// A <c>Nullable&lt;T&gt;</c> is keyed <c>__gsharp_nullable_of_{key of T}</c>, which also names its shadow struct.
+    /// A constructed type is followed by the key of each type argument (<c>Box_Int32</c>).
     /// </remarks>
     public static ref readonly SourceWriter AppendMarshalTypeKey(this in SourceWriter writer, ISymbol symbol)
+    {
+        AppendKey(writer, symbol, asArgument: false);
+        return ref writer;
+    }
+
+    // asArgument: the key is that of a type argument or of something inside one, where a constructed type names its arity
+    private static void AppendKey(SourceWriter writer, ISymbol symbol, bool asArgument)
     {
         if (symbol is ITypeSymbol type && HostShadowStructs.TryGetNullableValue(type, out var value))
         {
             writer.Append(GSharpInternalNames.Launcher.NullableShadowPrefix);
-            return ref writer.AppendMarshalTypeKey(value);
+            AppendKey(writer, value, asArgument);
+            return;
         }
 
         // [WHY] Every tuple is a ValueTuple: (int, long) and (byte, long, short) need keys of their own, and (int A, int B)
@@ -142,10 +206,10 @@ internal static class AotHostNames
             for (var i = 0; i < elements.Length; i++)
             {
                 writer.AppendIf(i > 0, "_");
-                writer.AppendMarshalTypeKey(elements[i].Type);
+                AppendKey(writer, elements[i].Type, asArgument: true);
             }
 
-            return ref writer;
+            return;
         }
 
         // [WHY] The name of an array-like type says nothing of its element: Memory<int>? and Memory<float>?, and nested
@@ -153,17 +217,22 @@ internal static class AotHostNames
         if (symbol is ITypeSymbol arrayLike && arrayLike.TryGetArrayLikeElementType(out var element))
         {
             writer.Append(arrayLike is IArrayTypeSymbol ? "Array" : arrayLike.Name).Append('_');
-            return ref writer.AppendMarshalTypeKey(element);
+            AppendKey(writer, element, asArgument);
+            return;
         }
 
         if (symbol.ContainingType is { } parentType)
         {
-            writer.AppendMarshalTypeKey(parentType);
+            AppendKey(writer, parentType, asArgument);
             writer.Append('_');
         }
 
         writer.Append(symbol.Name);
-        return ref writer;
+        if (symbol is INamedTypeSymbol { TypeArguments.Length: > 0 } constructed)
+        {
+            writer.AppendIf(asArgument, constructed.TypeArguments.Length.ToString());
+            AppendTypeArgumentKeys(writer, constructed);
+        }
     }
 
     /// <summary>Appends <c>Marshal_{key}</c>.</summary>

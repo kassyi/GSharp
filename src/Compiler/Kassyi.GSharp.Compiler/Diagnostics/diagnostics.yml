@@ -475,7 +475,7 @@
 - name: DuplicateAotContextName
   id: GSH0058
   title: "Two structs share one AotContexts name"
-  messageFormat: "The structs '{0}' and '{1}' both map to '{2}' in '{3}'. Rename one of the structs; AotContexts drops a trailing 'Context', namespaces and type arguments."
+  messageFormat: "The structs '{0}' and '{1}' both map to '{2}' in '{3}'. Rename one of the structs; AotContexts drops a trailing 'Context' and namespaces, and writes the type arguments of a generic struct into its name."
   category: GSharpCompiler
   defaultSeverity: Error
   isEnabledByDefault: true

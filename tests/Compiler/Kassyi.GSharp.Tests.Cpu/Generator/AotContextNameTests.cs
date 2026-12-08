@@ -17,8 +17,8 @@ public class AotContextNameTests
     [InlineData("AotContextName_Namespaces.cs", "Cuda", 4, 30, 4, 34)]
     [InlineData("AotContextName_ContextSuffix.cs", "Cpu", 7, 19, 7, 22)]
     [InlineData("AotContextName_ContextSuffix.cs", "Cuda", 7, 19, 7, 22)]
-    [InlineData("AotContextName_GenericConstructions.cs", "Cpu", 5, 19, 5, 22)]
-    [InlineData("AotContextName_GenericConstructions.cs", "Cuda", 5, 19, 5, 22)]
+    [InlineData("AotContextName_GenericNameCollision.cs", "Cpu", 6, 19, 6, 28)]
+    [InlineData("AotContextName_GenericNameCollision.cs", "Cuda", 6, 19, 6, 28)]
     public async Task AotContext_StructsWithSameName_ReportsGSH0058(
         string file,
         string dialect,
@@ -38,13 +38,29 @@ public class AotContextNameTests
         Assert.DoesNotContain(output.GetDiagnostics(), d => d.Id == "CS0102");
     }
 
-    // A struct used by several kernels, and a generic struct used with one type argument, each keep one readable name.
+    // A struct used by several kernels keeps one readable name, and a generic struct appends its type argument.
     // The project builds only when the generated AotContexts members are unique.
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void AotContext_OneNameUsedTwice_KeepsReadableNames()
     {
         Assert.Equal("Pair", nameof(AotContextNameKernels.AotContexts.Pair));
-        Assert.Equal("Box", nameof(AotContextNameKernels.AotContexts.Box));
+        Assert.Equal("Box_Int32", nameof(AotContextNameKernels.AotContexts.Box_Int32));
+    }
+
+    // Box<int> and Box<long> declare different shadows, so no kernel class has to choose one construction
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task AotContext_TwoConstructionsOfOneGenericStruct_ReportsNothing(string dialect)
+    {
+        var source = RoslynTestUtility.ReadTestCase(Path.Combine("Generator", "AotContextName_GenericConstructions.cs"));
+
+        var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
+        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.DuplicateAotContextName.Id));
+
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(source, dialect);
+        Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
     }
 }

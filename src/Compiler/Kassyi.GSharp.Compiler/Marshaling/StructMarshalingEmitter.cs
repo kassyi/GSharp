@@ -88,8 +88,9 @@ internal static class StructMarshalingEmitter
     /// name that another struct already has is skipped and, when <paramref name="duplicates"/> is given, recorded.
     /// </summary>
     /// <remarks>
-    /// Two constructions of one generic struct (<c>Box&lt;int&gt;</c>, <c>Box&lt;long&gt;</c>) are also duplicates:
-    /// the native declaration is not generic, so each construction needs its own layout under the same name.
+    /// Two constructions of one generic struct (<c>Box&lt;int&gt;</c>, <c>Box&lt;long&gt;</c>) are not duplicates: the
+    /// native declaration is not generic, so each construction has its own layout, and its name carries the type
+    /// arguments (<c>Box_Int32</c>, <c>Box_Int64</c>).
     /// </remarks>
     internal static ImmutableArray<INamedTypeSymbol> CollectUniqueStructs(IEnumerable<IMethodSymbol> kernels,
         ImmutableArray<(INamedTypeSymbol Kept, INamedTypeSymbol Duplicate, string Name)>.Builder? duplicates)
