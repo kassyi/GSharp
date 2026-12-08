@@ -20,9 +20,14 @@ namespace Kassyi.GSharp.Runtime.Interop;
 /// </remarks>
 public sealed class DeviceArrayRegions : ILaunchArrayRegions
 {
+    // [WHY] Up to this many arrays a scan is cheaper than building an index
+    private const int ScanLimit = 8;
+
     // Created on the first Add, so that a launch whose arrays are all null or empty allocates only this object
     private List<IntPtr>? _regions;
     private Dictionary<object, Entry>? _byArray;
+    // The first array recorded at each region, built only when a launch with many arrays looks a region up
+    private Dictionary<IntPtr, object>? _byRegion;
     private List<(IntPtr HostAddress, nint ByteLength, IntPtr Region)>? _sharedViews;
     private string? _unresolvedField;
 
@@ -50,6 +55,7 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
     {
         _byArray ??= new Dictionary<object, Entry>(ReferenceEqualityComparer.Instance);
         _byArray.Add(array, new Entry(region));
+        _byRegion?.TryAdd(region, array);
         (_regions ??= []).Add(region);
     }
 
@@ -71,7 +77,10 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
     public void AddShared(object array, IntPtr region)
     {
         _byArray ??= new Dictionary<object, Entry>(ReferenceEqualityComparer.Instance);
-        _byArray.TryAdd(array, new Entry(region));
+        if (_byArray.TryAdd(array, new Entry(region)))
+        {
+            _byRegion?.TryAdd(region, array);
+        }
     }
 
     /// <summary>
@@ -199,6 +208,62 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
     }
 
     /// <inheritdoc />
+    public bool TryFindWhole<T>(GSharpArrayProxy value, [NotNullWhen(true)] out T[]? array)
+    {
+        if (_byArray is not null)
+        {
+            if (_byArray.Count <= ScanLimit)
+            {
+                return TryScanWhole(value, out array);
+            }
+
+            if (_byRegion is null)
+            {
+                _byRegion = new Dictionary<IntPtr, object>(_byArray.Count);
+                foreach (var pair in _byArray)
+                {
+                    _byRegion.TryAdd(pair.Value.Region, pair.Key);
+                }
+            }
+
+            if (_byRegion.TryGetValue(value.Data, out var first))
+            {
+                if (first is T[] candidate && candidate.Length == value.Length)
+                {
+                    array = candidate;
+                    return true;
+                }
+
+                // [WHY] Another array that the launch passed at the same region is still a match; only a lookup that
+                // finds no whole array there pays for the scan
+                return TryScanWhole(value, out array);
+            }
+        }
+
+        array = null;
+        return false;
+    }
+
+    // The array recorded at value's region with value's length, found by visiting every array
+    private bool TryScanWhole<T>(GSharpArrayProxy value, [NotNullWhen(true)] out T[]? array)
+    {
+        if (_byArray is not null)
+        {
+            foreach (var pair in _byArray)
+            {
+                if (pair.Key is T[] candidate && pair.Value.Region == value.Data && candidate.Length == value.Length)
+                {
+                    array = candidate;
+                    return true;
+                }
+            }
+        }
+
+        array = null;
+        return false;
+    }
+
+    /// <inheritdoc />
     public void MarkUnresolved(string field) => _unresolvedField ??= field;
 
     /// <inheritdoc />
@@ -226,6 +291,7 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
         }
 
         _byArray?.Clear();
+        _byRegion = null;
         _sharedViews?.Clear();
     }
 

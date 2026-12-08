@@ -247,4 +247,133 @@ public class HeldArrayResolutionTests
         Assert.Equal((IntPtr)GSharpArrayProxy.EmptyArrayData,
             HeldArrayResolution.DataBefore(regions, Array.Empty<int>(), new GSharpArrayProxy(Second, 2)));
     }
+
+    // More arrays than a launch scans: the lookups go through the index by address
+    private const int Many = 12;
+
+    private static ILaunchArrayRegions ManyRegions(bool cuda, int[][] arrays)
+    {
+        if (cuda)
+        {
+            var device = new DeviceArrayRegions();
+            for (var i = 0; i < arrays.Length; i++)
+            {
+                device.AddShared(arrays[i], First + i * 0x100);
+            }
+
+            return device;
+        }
+
+        var host = new HostArrayRegions();
+        for (var i = 0; i < arrays.Length; i++)
+        {
+            host.Record(arrays[i], First + i * 0x100);
+        }
+
+        return host;
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [MemberData(nameof(Dialects))]
+    public void Resolve_ManyArraysInReverse_ReturnsEachArray(bool cuda)
+    {
+        var arrays = Enumerable.Range(0, Many).Select(static i => new int[i + 1]).ToArray();
+        var regions = ManyRegions(cuda, arrays);
+
+        for (var i = Many - 1; i >= 0; i--)
+        {
+            var found = HeldArrayResolution.Resolve(regions, new GSharpArrayProxy(First + i * 0x100, i + 1), sizeof(int),
+                arrays[0], "S.F");
+            Assert.Same(arrays[i], found);
+        }
+
+        regions.ThrowIfUnresolved("K.M");
+    }
+
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [MemberData(nameof(Dialects))]
+    public void Resolve_ManyArraysAndAnotherLengthOrAddress_KeepsTheFieldAndReportsIt(bool cuda)
+    {
+        var arrays = Enumerable.Range(0, Many).Select(static i => new int[i + 1]).ToArray();
+        var regions = ManyRegions(cuda, arrays);
+
+        // The address of the fourth array with its length less one, then an address inside it
+        Assert.Same(arrays[0], HeldArrayResolution.Resolve(regions, new GSharpArrayProxy(First + 3 * 0x100, 3),
+            sizeof(int), arrays[0], "S.A"));
+        Assert.Same(arrays[0], HeldArrayResolution.Resolve(regions, new GSharpArrayProxy(First + 3 * 0x100 + 4, 1),
+            sizeof(int), arrays[0], "S.B"));
+
+        var error = Assert.Throws<InvalidOperationException>(() => regions.ThrowIfUnresolved("K.M"));
+        Assert.Contains("'S.A'", error.Message, StringComparison.Ordinal);
+    }
+
+    // Two arrays at one address, the first of another element type: the lookup still finds the second
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false, 1)]
+    [InlineData(true, 1)]
+    [InlineData(false, Many)]
+    [InlineData(true, Many)]
+    public void Resolve_OtherElementTypeFirstAtTheAddress_ReturnsTheArrayOfTheFieldType(bool cuda, int count)
+    {
+        var arrays = Enumerable.Range(0, count).Select(static i => new int[i + 1]).ToArray();
+        var regions = ManyRegions(cuda, arrays);
+        float[] other = [1, 2, 3];
+        if (regions is DeviceArrayRegions device)
+        {
+            device.AddShared(other, First);
+        }
+        else
+        {
+            ((HostArrayRegions)regions).Record(other, First);
+        }
+
+        Assert.Same(other, HeldArrayResolution.Resolve<float>(regions, new GSharpArrayProxy(First, 3), sizeof(float), null,
+            "S.F"));
+        regions.ThrowIfUnresolved("K.M");
+    }
+
+    // A converted array that two holders pinned separately among many arrays: each field reads its own shadow
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void DataBefore_ArrayRecordedTwiceAmongMany_IsTheAddressTheFieldHolds()
+    {
+        int[] shared = [1, 2];
+        var regions = new HostArrayRegions();
+        regions.Record(shared, First);
+        for (var i = 1; i < Many; i++)
+        {
+            regions.Record(new int[1], First + i * 0x100);
+        }
+
+        regions.Record(shared, Second);
+
+        Assert.Equal((IntPtr)Second, HeldArrayResolution.DataBefore(regions, shared, new GSharpArrayProxy(Second, 2)));
+        // The address of another array of the launch: the first address recorded for this one
+        Assert.Equal((IntPtr)First,
+            HeldArrayResolution.DataBefore(regions, shared, new GSharpArrayProxy(First + 0x100, 1)));
+    }
+
+    // An array recorded after a lookup built the index is found as well
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Resolve_ArrayRecordedAfterALookup_ReturnsIt()
+    {
+        var arrays = Enumerable.Range(0, Many).Select(static i => new int[i + 1]).ToArray();
+        var regions = (HostArrayRegions)ManyRegions(cuda: false, arrays);
+        Assert.Same(arrays[1], HeldArrayResolution.Resolve(regions, new GSharpArrayProxy(First + 0x100, 2), sizeof(int),
+            arrays[0], "S.F"));
+
+        int[] late = [7, 8];
+        regions.Record(late, Second);
+        regions.Record(late, Second + 0x100);
+
+        Assert.Same(late, HeldArrayResolution.Resolve(regions, new GSharpArrayProxy(Second + 0x100, 2), sizeof(int),
+            arrays[0], "S.F"));
+        Assert.Equal((IntPtr)(Second + 0x100),
+            HeldArrayResolution.DataBefore(regions, late, new GSharpArrayProxy(Second + 0x100, 2)));
+        regions.ThrowIfUnresolved("K.M");
+    }
 }

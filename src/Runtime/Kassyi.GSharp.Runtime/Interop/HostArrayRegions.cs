@@ -13,7 +13,7 @@ namespace Kassyi.GSharp.Runtime.Interop;
 /// it pins (<see cref="Record"/>), and the launcher records its own array arguments while they are pinned. Recording
 /// only appends to an array: a launch holds few arrays, the field of a pinned array is checked against its own address
 /// (<see cref="HeldArrayResolution.IsReassigned(ILaunchArrayRegions?, Array?, GSharpArrayProxy)"/>), and the lookups
-/// by array scan the entries, through an index built at the first lookup of a launch with many.
+/// by array and by address scan the entries, through an index built at the first lookup of a launch with many.
 /// </remarks>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
@@ -26,6 +26,11 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
     // The first entry of each array among the first _indexed entries, built only when a lookup meets many entries
     private Dictionary<object, int>? _firstEntry;
     private int _indexed;
+    // The first and the last entry at each address among the first _addressed entries, and for each of those entries
+    // the next one at its address (-1 for none), built only when a launch with many entries looks an address up
+    private Dictionary<IntPtr, (int First, int Last)>? _atAddress;
+    private int[] _nextAtAddress = [];
+    private int _addressed;
     // The arrays claimed without an entry, created only when such a claim happens
     private HashSet<object>? _unrecordedClaims;
     private string? _unresolvedField;
@@ -97,9 +102,9 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
         data = _entries[first].Data;
         if (data != preferred && preferred != IntPtr.Zero)
         {
-            for (var i = first + 1; i < _count; i++)
+            for (var i = FindAt(preferred, -1); i >= 0; i = FindAt(preferred, i))
             {
-                if (ReferenceEquals(_entries[i].Array, array) && _entries[i].Data == preferred)
+                if (ReferenceEquals(_entries[i].Array, array))
                 {
                     data = preferred;
                     break;
@@ -152,6 +157,76 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
         array = null;
         offset = -1;
         return false;
+    }
+
+    /// <inheritdoc />
+    public bool TryFindWhole<T>(GSharpArrayProxy value, [NotNullWhen(true)] out T[]? array)
+    {
+        for (var i = FindAt(value.Data, -1); i >= 0; i = FindAt(value.Data, i))
+        {
+            if (_entries[i].Array is T[] candidate && candidate.Length == value.Length)
+            {
+                array = candidate;
+                return true;
+            }
+        }
+
+        array = null;
+        return false;
+    }
+
+    // The index of the first entry after the entry at index after (-1: from the start) whose address is data, or -1
+    private int FindAt(IntPtr data, int after)
+    {
+        if (_count <= ScanLimit)
+        {
+            for (var i = after + 1; i < _count; i++)
+            {
+                if (_entries[i].Data == data)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        var atAddress = IndexAddresses();
+        if (after >= 0)
+        {
+            return _nextAtAddress[after];
+        }
+
+        return atAddress.TryGetValue(data, out var chain) ? chain.First : -1;
+    }
+
+    // Brings the index by address up to the entries recorded so far
+    private Dictionary<IntPtr, (int First, int Last)> IndexAddresses()
+    {
+        var atAddress = _atAddress ??= new Dictionary<IntPtr, (int First, int Last)>(_count);
+        if (_nextAtAddress.Length < _count)
+        {
+            Array.Resize(ref _nextAtAddress, _entries.Length);
+        }
+
+        for (; _addressed < _count; _addressed++)
+        {
+            _nextAtAddress[_addressed] = -1;
+            ref var chain = ref CollectionsMarshal.GetValueRefOrAddDefault(atAddress, _entries[_addressed].Data,
+                out var exists);
+            if (exists)
+            {
+                _nextAtAddress[chain.Last] = _addressed;
+            }
+            else
+            {
+                chain.First = _addressed;
+            }
+
+            chain.Last = _addressed;
+        }
+
+        return atAddress;
     }
 
     /// <inheritdoc />

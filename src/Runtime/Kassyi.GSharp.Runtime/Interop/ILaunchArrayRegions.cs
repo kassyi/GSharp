@@ -38,6 +38,20 @@ public interface ILaunchArrayRegions
     bool TryFindArray<T>(GSharpArrayProxy value, int elementSize, [NotNullWhen(true)] out T[]? array, out int offset);
 
     /// <summary>
+    /// Finds the <typeparamref name="T"/> array of the launch that <paramref name="value"/> covers whole: the array the
+    /// launch passed at <paramref name="value"/>'s address, with its length.
+    /// </summary>
+    /// <param name="value">The array the kernel left, as the launch read it back.</param>
+    /// <param name="array">The array, or <see langword="null"/>.</param>
+    /// <typeparam name="T">The element type of the array.</typeparam>
+    /// <returns>Whether such an array was found.</returns>
+    /// <remarks>
+    /// A launch that reassigns many fields looks each one up by address, so the cost of the launch stays linear in its
+    /// arrays.
+    /// </remarks>
+    bool TryFindWhole<T>(GSharpArrayProxy value, [NotNullWhen(true)] out T[]? array);
+
+    /// <summary>
     /// Records that the kernel assigned to <paramref name="field"/> an array that is none of the launch's, which the
     /// launcher reports after the launch's own error (<see cref="ThrowIfUnresolved"/>). The first one is kept.
     /// </summary>

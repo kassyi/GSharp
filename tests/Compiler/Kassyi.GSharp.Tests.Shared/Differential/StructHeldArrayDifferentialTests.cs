@@ -1184,4 +1184,47 @@ public sealed class StructHeldArrayDifferentialTests
             Assert.True(leaves[0].Tag == 7, $"{path.Name}: leaves[0].Tag is {leaves[0].Tag}");
         }
     }
+
+    // Twelve pairs pass 24 arrays: the launch looks every reassigned field up through the index by address
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReverseItems_ManyPairs_EachFieldHoldsTheMirroredArrayWithItsWrite()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var pairs = Enumerable.Range(0, 12).Select(static i => new HeldArrayPair { Items = [i * 10], Other = [i] })
+                .ToArray();
+            var items = pairs.Select(static p => p.Items).ToArray();
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchReverseItemsKernel(pairs, blockDimX: 1));
+            for (var i = 0; i < pairs.Length; i++)
+            {
+                var mirrored = items[pairs.Length - 1 - i];
+                Assert.True(ReferenceEquals(mirrored, pairs[i].Items), $"{path.Name}: pairs[{i}].Items is not the mirrored array");
+                Assert.True(mirrored[0] == (pairs.Length - 1 - i) * 10 + i,
+                    $"{path.Name}: pairs[{i}].Items[0] is {mirrored[0]}");
+            }
+        }
+    }
+
+    // The same for arrays of converted elements, which the CPU passes as shadows
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReverseBagItems_ManyBags_EachFieldHoldsTheMirroredArrayWithItsWrite()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var bags = Enumerable.Range(0, 12).Select(static i => new HeldBag { Items = [new HeldLeaf { Tag = i, Extra = [i] }] })
+                .ToArray();
+            var items = bags.Select(static b => b.Items).ToArray();
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchReverseBagItemsKernel(bags, blockDimX: 1));
+            for (var i = 0; i < bags.Length; i++)
+            {
+                var mirrored = items[bags.Length - 1 - i];
+                Assert.True(ReferenceEquals(mirrored, bags[i].Items), $"{path.Name}: bags[{i}].Items is not the mirrored array");
+                Assert.True(mirrored[0].Tag == 100 + i, $"{path.Name}: bags[{i}].Items[0].Tag is {mirrored[0].Tag}");
+            }
+        }
+    }
 }

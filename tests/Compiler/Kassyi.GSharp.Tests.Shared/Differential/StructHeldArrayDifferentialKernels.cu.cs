@@ -573,6 +573,42 @@ public static partial class StructHeldArrayDifferentialKernels
         leaves[0].Tag = 7;
     }
 
+    /// <summary>Reverses the order of the <c>Items</c> fields across the pairs, then adds the index to element 0 of each.</summary>
+    [GpuKernel]
+    public static void ReverseItemsKernel(HeldArrayPair[] pairs)
+    {
+        int n = pairs.Length;
+        for (int i = 0; i < n / 2; i++)
+        {
+            int[] items = pairs[i].Items;
+            pairs[i].Items = pairs[n - 1 - i].Items;
+            pairs[n - 1 - i].Items = items;
+        }
+
+        for (int i = 0; i < n; i++)
+        {
+            pairs[i].Items[0] += i;
+        }
+    }
+
+    /// <summary>Reverses the order of the converted <c>Items</c> fields across the bags, then tags element 0 of each.</summary>
+    [GpuKernel]
+    public static void ReverseBagItemsKernel(HeldBag[] bags)
+    {
+        int n = bags.Length;
+        for (int i = 0; i < n / 2; i++)
+        {
+            HeldLeaf[] items = bags[i].Items;
+            bags[i].Items = bags[n - 1 - i].Items;
+            bags[n - 1 - i].Items = items;
+        }
+
+        for (int i = 0; i < n; i++)
+        {
+            bags[i].Items[0].Tag = 100 + i;
+        }
+    }
+
     /// <summary>Assigns <paramref name="value"/> to <paramref name="target"/>.</summary>
     [GpuDeviceFunction]
     private static void Store(ref int[] target, int[] value)

@@ -113,8 +113,7 @@ public static class HeldArrayResolution
             throw ArrayReferenceMatch.FieldWithoutLaunchArrays(field);
         }
 
-        if (regions.TryFindArray<T>(value, elementSize, out var found, out var offset) && offset == 0 &&
-            found.Length == value.Length)
+        if (elementSize > 0 && regions.TryFindWhole<T>(value, out var found))
         {
             return found;
         }
