@@ -3,6 +3,42 @@ using Kassyi.GSharp.Core;
 
 namespace Kassyi.GSharp.Tests.Shared.Differential;
 
+/// <summary>An enum whose members are the constants of a constant pattern and the default of an optional parameter.</summary>
+public enum FormsColor
+{
+    Red,
+    Green,
+    Blue
+}
+
+/// <summary>A narrow flags enum, whose default value is a constant expression.</summary>
+[Flags]
+public enum FormsFlags : byte
+{
+    None = 0,
+    First = 1,
+    Second = 2,
+    Third = 4
+}
+
+/// <summary>A struct that an optional parameter takes the default of.</summary>
+public struct FormsPair
+{
+    public int A;
+    public int B;
+}
+
+/// <summary>A struct whose field has an initializer, whose <see langword="default"/> is still all zeros.</summary>
+public struct FormsInitialized
+{
+    public int A = 5;
+
+    public FormsInitialized(int a)
+    {
+        A = a;
+    }
+}
+
 /// <summary>
 /// Device functions with optional parameters, declared in a file of their own so that a call omits an argument whose
 /// default clause belongs to another syntax tree.

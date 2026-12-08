@@ -41,10 +41,28 @@ public class CSharpFormsConstantDifferentialTests
         CSharpFormsConstantDifferentialKernels.LaunchOptionalExtraKernel,
         CSharpFormsConstantDifferentialKernels.OptionalExtraColumns);
 
+    internal static readonly DifferentialCase s_isConstantExtra = Case(
+        CSharpFormsConstantDifferentialKernels.LaunchIsConstantExtraKernel,
+        CSharpFormsConstantDifferentialKernels.IsConstantExtraColumns);
+
+    internal static readonly DifferentialCase s_nullableSwitch = Case(
+        CSharpFormsConstantDifferentialKernels.LaunchNullableSwitchKernel,
+        CSharpFormsConstantDifferentialKernels.NullableSwitchColumns);
+
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void IsTest_ConstantWrittenAsAName_ComparesTheValueOnEveryPath() =>
         DifferentialRunner.Run(s_isConstantName);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void IsTest_StringOperandOnceAndConvertedConstant_HaveTheCSharpValueOnEveryPath() =>
+        DifferentialRunner.Run(s_isConstantExtra);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void SwitchExpression_NullableInputWithNullArm_MatchesOnlyANullValueOnEveryPath() =>
+        DifferentialRunner.Run(s_nullableSwitch);
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
@@ -101,7 +119,74 @@ public class CSharpFormsConstantDifferentialTests
         CSharpFormsConstantDifferentialKernels.LaunchOptionalExtraKernel(a, dst, a.Length, blockDimX: 1);
 
         // x = 5: the nullable default is Green (1) and null (-x); -0.0 is negative; ulong.MaxValue is kept; the local
-        // function adds Blue (2) and long.MinValue >> 62 (-2); the library adds Blue, -2 and 15, then Red, -2 and 15
-        Assert.Equal([6, -5, 1, 5, 5, 20 + 18], dst);
+        // function adds Blue (2) and long.MinValue >> 62 (-2); the library adds Blue, -2 and 15, then Red, -2 and 15;
+        // NaN, +infinity, -infinity and float.Epsilon keep their values; long.MinValue is exact; a default struct is
+        // all zeros even where a field has an initializer
+        Assert.Equal([6, -5, 1, 5, 5, 20 + 18, 1, 1, 1, 1, 1, 1, 5, 5, 5], dst);
+    }
+
+    private static int[] Column(int[] dst, int columns, int column)
+    {
+        var values = new int[dst.Length / columns];
+        for (var row = 0; row < values.Length; row++)
+        {
+            values[row] = dst[(row * columns) + column];
+        }
+
+        return values;
+    }
+
+    // w = 0, 1, 2 give a null string, "" and "a"; w = 3 gives NaN for the nullable double
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void IsConstantExtraKernel_KnownInputs_GivesTheCSharpValues()
+    {
+        int[] a = [0, 1, 2, 3, 4];
+        int columns = CSharpFormsConstantDifferentialKernels.IsConstantExtraColumns.Length;
+        var dst = new int[a.Length * columns];
+
+        CSharpFormsConstantDifferentialKernels.LaunchIsConstantExtraKernel(a, dst, a.Length, blockDimX: (uint)a.Length);
+
+        // null is not the empty string, "" is, and "a" is the other constant
+        Assert.Equal([0, 1, 0, 0, 1], Column(dst, columns, 0));
+        Assert.Equal([0, 0, 1, 0, 0], Column(dst, columns, 1));
+        // The operand is evaluated once: k = w + 1, and the constant 2 matches w = 1
+        Assert.Equal([1, 102, 3, 4, 5], Column(dst, columns, 2));
+        // The NaN operand matches in every row and is evaluated once
+        Assert.Equal([101, 102, 103, 104, 105], Column(dst, columns, 3));
+        // The nullable NaN matches only w = 3
+        Assert.Equal([0, 0, 0, 1, 0], Column(dst, columns, 4));
+        // The int constant 2 compared with a double, a long and a byte, and the constant 0 with an enum
+        Assert.Equal([0, 0, 1, 0, 0], Column(dst, columns, 5));
+        Assert.Equal([0, 0, 1, 0, 0], Column(dst, columns, 6));
+        Assert.Equal([0, 0, 1, 0, 0], Column(dst, columns, 7));
+        Assert.Equal([1, 0, 0, 0, 0], Column(dst, columns, 8));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void NullableSwitchKernel_KnownInputs_GivesTheCSharpValues()
+    {
+        int[] a = [0, 1, 3, 4];
+        int columns = CSharpFormsConstantDifferentialKernels.NullableSwitchColumns.Length;
+        var dst = new int[a.Length * columns];
+
+        CSharpFormsConstantDifferentialKernels.LaunchNullableSwitchKernel(a, dst, a.Length, blockDimX: (uint)a.Length);
+
+        // w = 0 and 4 are null; w = 1 and 3 hold a value, and w = 3 is the constant 3 and NaN
+        Assert.Equal([1, 10, 100, 2, 40, 300, 2, 30, 200, 1, 10, 100], dst);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void LauncherDefaultKernel_ArgumentsOmitted_UsesTheBoundDefaults()
+    {
+        int[] a = [1, 2, 3];
+        var dst = new int[a.Length];
+
+        CSharpFormsConstantDifferentialKernels.LaunchLauncherDefaultKernel(a, dst, a.Length, blockDimX: (uint)a.Length);
+
+        // Blue (2) * 100, the const expression 14 and long.MinValue (1000)
+        Assert.Equal([1215, 1216, 1217], dst);
     }
 }

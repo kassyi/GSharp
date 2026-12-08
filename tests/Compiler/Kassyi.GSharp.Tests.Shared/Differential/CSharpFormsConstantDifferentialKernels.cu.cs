@@ -3,31 +3,6 @@ using Kassyi.GSharp.Core;
 
 namespace Kassyi.GSharp.Tests.Shared.Differential;
 
-/// <summary>An enum whose members are the constants of a constant pattern and the default of an optional parameter.</summary>
-public enum FormsColor
-{
-    Red,
-    Green,
-    Blue
-}
-
-/// <summary>A narrow flags enum, whose default value is a constant expression.</summary>
-[Flags]
-public enum FormsFlags : byte
-{
-    None = 0,
-    First = 1,
-    Second = 2,
-    Third = 4
-}
-
-/// <summary>A struct that an optional parameter takes the default of.</summary>
-public struct FormsPair
-{
-    public int A;
-    public int B;
-}
-
 /// <summary>
 /// Differential kernels for C# forms that the C++ output has to write by its own rule: a constant named in an
 /// <c>is</c> test, the omitted argument of an optional parameter, and a pointer in a switch expression.
@@ -37,6 +12,10 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
     public const int FieldTwo = 2;
 
     public const int OptionalScale = 7;
+
+    public const string EmptyText = "";
+
+    public const string TextA = "a";
 
     public static readonly string[] IsConstantColumns =
     [
@@ -185,7 +164,9 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
 
     public static readonly string[] OptionalExtraColumns =
     [
-        "nullable_enum_omitted", "nullable_enum_null", "negative_zero", "ulong_max", "local_function", "other_file"
+        "nullable_enum_omitted", "nullable_enum_null", "negative_zero", "ulong_max", "local_function", "other_file",
+        "not_a_number", "positive_infinity", "negative_infinity_float", "float_epsilon", "long_min_exact",
+        "local_long_min_exact", "default_with_field_initializer", "local_default_struct", "local_default_initializer"
     ];
 
     [GpuDeviceFunction]
@@ -200,6 +181,25 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
     [GpuDeviceFunction]
     public static int OptionalUnsignedMax(int t, ulong u = ulong.MaxValue) => u == ulong.MaxValue ? t : -t;
 
+    [GpuDeviceFunction]
+    public static int OptionalNotANumber(double d = double.NaN) => d != d ? 1 : 0;
+
+    [GpuDeviceFunction]
+    public static int OptionalPositiveInfinity(double d = double.PositiveInfinity) => d > 1e308 ? 1 : 0;
+
+    [GpuDeviceFunction]
+    public static int OptionalNegativeInfinityFloat(float f = float.NegativeInfinity) => f < -3e38f ? 1 : 0;
+
+    [GpuDeviceFunction]
+    public static int OptionalFloatEpsilon(float f = float.Epsilon) => f > 0f ? 1 : 0;
+
+    [GpuDeviceFunction]
+    public static int OptionalLongMinimum(long c = long.MinValue) => c == long.MinValue ? 1 : 0;
+
+    // default is the all-zero value even for a struct whose field has an initializer
+    [GpuDeviceFunction]
+    public static int OptionalDefaultWithFieldInitializer(int t, FormsInitialized p = default) => t + p.A;
+
     /// <summary>An omitted optional argument has the value of the default clause, whatever its form (more forms).</summary>
     [GpuKernel]
     public static void OptionalExtraKernel(int[] a, int[] dst, int n)
@@ -212,13 +212,142 @@ public static unsafe partial class CSharpFormsConstantDifferentialKernels
 
         int x = (a[t] & 255) + 1;
         int Local(int v, FormsColor e = FormsColor.Blue, long c = long.MinValue) => v + (int)e + (int)(c >> 62);
+        int LocalLongMinimum(long c = long.MinValue) => c == long.MinValue ? 1 : 0;
+        int LocalDefaultStruct(int v, FormsPair p = default) => v + p.A + p.B;
+        int LocalDefaultInitialized(int v, FormsInitialized p = default) => v + p.A;
 
-        int col = t * 6;
+        int col = t * 15;
         dst[col + 0] = OptionalNullableEnum(x);
         dst[col + 1] = OptionalNullableNull(x);
         dst[col + 2] = OptionalNegativeZero();
         dst[col + 3] = OptionalUnsignedMax(x);
         dst[col + 4] = Local(x);
         dst[col + 5] = FormsOptionalLibrary.Combine(x) + FormsOptionalLibrary.Combine(x, FormsColor.Red);
+        dst[col + 6] = OptionalNotANumber();
+        dst[col + 7] = OptionalPositiveInfinity();
+        dst[col + 8] = OptionalNegativeInfinityFloat();
+        dst[col + 9] = OptionalFloatEpsilon();
+        dst[col + 10] = OptionalLongMinimum();
+        dst[col + 11] = LocalLongMinimum();
+        dst[col + 12] = OptionalDefaultWithFieldInitializer(x);
+        dst[col + 13] = LocalDefaultStruct(x);
+        dst[col + 14] = LocalDefaultInitialized(x);
+    }
+
+    public static readonly string[] IsConstantExtraColumns =
+    [
+        "string_empty", "string_a", "nullable_operand_once", "nan_operand_once", "nullable_nan", "double_from_int",
+        "long_from_int", "byte_from_int", "enum_from_zero"
+    ];
+
+    [GpuDeviceFunction]
+    public static int StringIsEmpty(string? s) => s is EmptyText ? 1 : 0;
+
+    [GpuDeviceFunction]
+    public static int StringIsA(string? s) => s is TextA ? 1 : 0;
+
+    [GpuDeviceFunction]
+    public static int? StepNullable(ref int k)
+    {
+        k++;
+        return k;
+    }
+
+    [GpuDeviceFunction]
+    public static double StepNotANumber(ref int k)
+    {
+        k++;
+        return double.NaN;
+    }
+
+    /// <summary>
+    /// <c>x is K</c> for a string input (null is not the empty string), for an operand that the test reads twice (it is
+    /// evaluated once), for a nullable NaN, and for a constant of another type than the input (it is converted to the
+    /// type of the input as C# does).
+    /// </summary>
+    [GpuKernel]
+    public static void IsConstantExtraKernel(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        const int Two = 2;
+        const int ZeroValue = 0;
+        const double NotANumber = double.NaN;
+        int w = a[t] & 7;
+        int k = w;
+        int j = w;
+        double? maybeNotANumber = w == 3 ? double.NaN : ((w & 1) == 0 ? null : w);
+        double d = w;
+        long l = w;
+        byte by = (byte)w;
+        var flags = (FormsFlags)(w & 7);
+
+        int col = t * 9;
+        dst[col + 0] = w % 3 == 0 ? StringIsEmpty(null) : (w % 3 == 1 ? StringIsEmpty("") : StringIsEmpty("a"));
+        dst[col + 1] = w % 3 == 0 ? StringIsA(null) : (w % 3 == 1 ? StringIsA("") : StringIsA("a"));
+        dst[col + 2] = (StepNullable(ref k) is Two ? 100 : 0) + k;
+        dst[col + 3] = (StepNotANumber(ref j) is NotANumber ? 100 : 0) + j;
+        dst[col + 4] = maybeNotANumber is NotANumber ? 1 : 0;
+        dst[col + 5] = d is Two ? 1 : 0;
+        dst[col + 6] = l is Two ? 1 : 0;
+        dst[col + 7] = by is Two ? 1 : 0;
+        dst[col + 8] = flags is ZeroValue ? 1 : 0;
+    }
+
+    public static readonly string[] NullableSwitchColumns = ["struct_null_arm", "int_null_and_constant", "double_null_and_nan"];
+
+    /// <summary>A switch expression on a <c>Nullable&lt;T&gt;</c> matches its <c>null</c> arm whatever <c>T</c> is.</summary>
+    [GpuKernel]
+    public static void NullableSwitchKernel(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int w = a[t] & 7;
+        FormsPair? pair = (w & 1) == 0 ? null : new FormsPair { A = w };
+        int? number = (w & 1) == 0 ? null : w;
+        double? real = w == 3 ? double.NaN : ((w & 1) == 0 ? null : w);
+
+        int col = t * 3;
+        dst[col + 0] = pair switch
+        {
+            null => 1,
+            _ => 2
+        };
+        dst[col + 1] = number switch
+        {
+            null => 10,
+            3 => 30,
+            _ => 40
+        };
+        dst[col + 2] = real switch
+        {
+            null => 100,
+            double.NaN => 200,
+            _ => 300
+        };
+    }
+
+    public static readonly string[] LauncherDefaultColumns = ["sum"];
+
+    /// <summary>The generated launcher gives an omitted default of the kernel its bound value.</summary>
+    [GpuKernel]
+    public static void LauncherDefaultKernel(int[] a, int[] dst, int n, FormsColor e = FormsColor.Blue,
+        int k = OptionalScale * 2, long c = long.MinValue)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        dst[t] = a[t] + ((int)e * 100) + k + (c == long.MinValue ? 1000 : 0);
     }
 }
