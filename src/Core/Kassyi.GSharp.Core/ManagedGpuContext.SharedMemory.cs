@@ -64,7 +64,7 @@ public static partial class ManagedGpuContext
     private static readonly object s_typeKeyedSitesLock = new();
 
     /// <summary>
-    /// Registers site keys of <see cref="SharedMemory{T}"/> creations written directly inside generic struct constructors.
+    /// Registers site keys of <see cref="SharedMemory{T}"/> creations written inside the members of generic structs.
     /// Disambiguates shared memory slots across distinct closed generic struct types (#543).
     /// For generated code only.
     /// </summary>
@@ -121,7 +121,7 @@ public static partial class ManagedGpuContext
     }
 
     /// <summary>
-    /// Restores the previous type-key salt after a generic struct constructor completes (#543). For generated code only.
+    /// Restores the previous type-key salt after a generic struct constructor completes, or after a use of a member that declares shared memory (#543). For generated code only.
     /// </summary>
     /// <typeparam name="T">The constructed struct type.</typeparam>
     /// <param name="previousSalt">The salt returned by <see cref="BeginTypeKeyScope{TKey}"/>.</param>

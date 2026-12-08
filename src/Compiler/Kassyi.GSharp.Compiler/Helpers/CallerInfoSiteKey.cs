@@ -45,22 +45,36 @@ internal static class CallerInfoSiteKey
     public static ulong ComputeConstructorSiteKey(
         SyntaxTree tree,
         TextSpan span,
+        SourceReferenceResolver? resolver) =>
+        ComputeSiteKey(tree, span, ConstructorMemberName, resolver);
+
+    /// <summary>
+    /// Computes the site key of a <c>SharedMemory&lt;T&gt;</c> creation in the member named <paramref name="memberName"/>
+    /// (the value of <see cref="System.Runtime.CompilerServices.CallerMemberNameAttribute"/> there) using FNV-1a 64.
+    /// </summary>
+    public static ulong ComputeSiteKey(
+        SyntaxTree tree,
+        TextSpan span,
+        string memberName,
         SourceReferenceResolver? resolver)
     {
         var path = GetDisplayPath(tree, span, resolver);
         var line = GetDisplayLineNumber(tree, span);
-        return ComputeConstructorSiteKey(path, line);
+        return ComputeSiteKey(path, line, memberName);
     }
 
     /// <summary>
     /// Computes the site key for a constructor call given resolved file path and line number using FNV-1a 64.
     /// </summary>
-    public static ulong ComputeConstructorSiteKey(string filePath, int lineNumber)
+    public static ulong ComputeConstructorSiteKey(string filePath, int lineNumber) =>
+        ComputeSiteKey(filePath, lineNumber, ConstructorMemberName);
+
+    private static ulong ComputeSiteKey(string filePath, int lineNumber, string memberName)
     {
         var hash = new Fnv1A64();
         hash.Append(filePath);
         hash.Append(unchecked((uint)lineNumber));
-        hash.Append(ConstructorMemberName);
+        hash.Append(memberName);
         return hash.Value;
     }
 }
