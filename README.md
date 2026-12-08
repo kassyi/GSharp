@@ -1,4 +1,4 @@
-# G# (GSharp)
+# G# (GSharp) — C# to CUDA
 
 <p align="center">
   <img src="assets/branding/banners/gsharp-hero-banner.svg" alt="G# / GSharp — C# to CUDA C++ AOT Transpiler + High-Performance Math Library" width="100%">
@@ -6,9 +6,9 @@
 
 **A zero-overhead C#-to-CUDA AOT transpiler. Write bare-metal GPU kernels in standard C#.**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![.NET 8.0](https://img.shields.io/badge/.NET-8.0-purple.svg)](https://dotnet.microsoft.com/) [![CUDA](https://img.shields.io/badge/CUDA-13%2B-green.svg)](https://developer.nvidia.com/cuda-toolkit)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![.NET 10.0](https://img.shields.io/badge/.NET-10.0-purple.svg)](https://dotnet.microsoft.com/) [![CUDA](https://img.shields.io/badge/CUDA-13%2B-green.svg)](https://developer.nvidia.com/cuda-toolkit)
 
-🔥 **Highlights:**
+**Highlights:**
 - **Zero-Allocation Architecture:** 100% value-type (`struct`) driven, absolutely no garbage collection overhead on the device.
 - **10.7x Speedup vs CPU:** Outperforms standard `System.Numerics` + PLINQ by over 10.7x in vectorized data processing, achieving 109+ Million elements/sec on a single GPU.
 - **Multi-Precision Compute:** 4 million digits of pi in 9.2 s end to end, base conversion included (about 430,000 digits/s); the Chudnovsky binary splitting phase alone runs at about 1.6 million digits/s (RTX 3070 Ti, `Henicos.Benchmarks gpu-pi 4000000`).
@@ -53,7 +53,7 @@ Details: [Prerequisites & Installation](docs/spec/en/00_getting_started/01_prere
 
 ## Quick Start (Hello GPU)
 
-Here’s a self-contained C# program that renders a 1080p Mandelbrot set (over 500 million operations) across thousands of GPU cores. The Mandelbrot kernel of the benchmark suite (1024×1024, 1000 iterations) runs **as fast as its hand-written CUDA C++ equivalent**: 0.252 ms each on an RTX 3070 Ti, kernel time measured with Nsight Compute (`ncu --metrics gpu__time_duration.sum -k regex:Mandelbrot Henicos.Benchmarks compute-bench mandelbrot`; the suite's own timer includes the host call).
+Here’s a self-contained C# program that renders a 1080p Mandelbrot set (over 500 million operations) across thousands of GPU cores. The Mandelbrot kernel of the benchmark suite (1024×1024, 1000 iterations) runs **as fast as its hand-written CUDA C++ equivalent**: 0.252 ms for G# and 0.251 ms for the hand-written kernel on an RTX 3070 Ti (median of 11 launches each, within noise), kernel time measured with the Nsight Compute CLI (`ncu --metrics gpu__time_duration.sum -k regex:Mandelbrot Henicos.Benchmarks compute-bench mandelbrot`; the suite's own timer includes the host call). Run the `ncu` of the Nsight Compute install folder: an npm package of the same name may come first on the `PATH`.
 
 ```csharp
 using Kassyi.GSharp.Core;
@@ -165,7 +165,7 @@ flowchart TD
     NVCC --> Fatbin["PTX / Fatbin Binary Payload"]
 
     subgraph HostRuntime ["Kassyi.GSharp.Runtime"]
-        Fatbin --> Sig["AotSignatureValidator (SHA256 Integrity)"]
+        Fatbin --> Sig["AotSignatureValidator (Ed25519 Signature)"]
         Sig --> Loader["GpuKernelLoader (Module Cache & CUDA Driver API)"]
         Loader -. Fallback / CPU Test .-> CpuLoader["CpuKernelLoader (Native CPU AOT)"]
     end
@@ -176,7 +176,7 @@ flowchart TD
 
 1. **Roslyn Compilation**: During `dotnet build`, the Roslyn Incremental Generator detects `[GpuKernel]` methods.
 2. **AST Transpilation**: The C# syntax tree is parsed, validated against zero-allocation rules, and emitted as optimized CUDA C++ (`.cu`).
-3. **AOT Binary Embedding**: NVCC compiles the device code into PTX / Fatbin payloads, embedded with SHA256 checksums.
+3. **Signed AOT Binary**: NVCC compiles the device code into a fatbin file, and the build appends an Ed25519 signature to it. Before the loader loads a fatbin onto the GPU, it verifies the signature against the runtime's trusted public keys, so a corrupted fatbin is never loaded (a module already loaded in the process is reused without a second check). Without `GSHARP_SIGNING_KEY`, the build signs with the development key and warns. That key is public and the runtime trusts it by default: the check catches corruption, not a deliberately replaced binary. Defending against local replacement is out of scope, since whoever can replace the fatbin can also replace the executable that loads it; obfuscate or protect the deployment separately if you need that.
 4. **Zero-Allocation Launch**: Generated wrappers marshal parameters and dispatch kernels via the CUDA Driver API with zero reflection.
 
 ---

@@ -114,11 +114,9 @@ Maps to `__shared__` memory in CUDA. Shared memory is dramatically faster than g
 
 ### One Buffer per Declaration per Block
 
-Each `new SharedMemory<T>(n)` expression in the source is **one buffer per thread block**, exactly like a CUDA `__shared__` variable, which has static storage. This holds in every dialect (CUDA, CPU, managed):
+Each `new SharedMemory<T>(n)` expression in the source is **one buffer per thread block**, exactly like a CUDA `__shared__` variable, which has static storage. This holds in every dialect (CUDA, CPU, managed). Every thread of the block that reaches the declaration sees the same buffer.
 
-- Every thread of the block that reaches the declaration sees the same buffer.
-- A `[GpuDeviceFunction]` that declares shared memory has **one** buffer for that declaration, however many places call it. Two calls of the function, from the same call site or from different ones, read and write the same memory.
-- Different declarations never share memory, even when a kernel and the device function it calls each declare one.
+A `[GpuDeviceFunction]` that declares shared memory has **one** buffer for that declaration, however many places call it. Two calls of the function, from the same call site or from different ones, read and write the same memory. Different declarations never share memory, even when a kernel and the device function it calls each declare one.
 
 ```csharp
 [GpuDeviceFunction]
@@ -139,11 +137,11 @@ public static void ExchangeKernel(int[] data)
 }
 ```
 
-**Why it matters.** The CPU and managed dialects allocate shared memory at run time instead of reserving it statically. If they allocated by call site or by the order of allocations, a caller and its callee could receive the same buffer, or a device function called from two places could receive two buffers, and the same kernel would compute different results on the CPU and on the GPU. To keep the CUDA semantics, the compiler gives every declaration a **site key**: the 64-bit FNV-1a hash of the documentation comment ID of the declaring method and the ordinal of the declaration in that method. The CPU runtime looks the block's buffer up by that key alone; the managed runtime looks it up by that key and by the element type. The key is computed from the generic definition, so the instantiations of a generic device function share the buffer of a declaration on the CPU, and on CUDA when the declaration is dynamic (see [Generic device functions](#generic-device-functions)).
+The CPU and managed dialects allocate shared memory at run time, not statically. To keep one buffer per declaration, the compiler gives every declaration a **site key**: a 64-bit FNV-1a hash of the declaring method's documentation comment ID and the declaration's ordinal. The native CPU runtime looks up buffers by site key. The managed runtime looks up static buffers by site key and element type. For generic device functions, the key comes from the generic definition (see [Generic device functions](#generic-device-functions)).
 
-Under managed execution a static declaration has a buffer of its own, and the dynamic declarations of a block share one array of `sharedMemBytes`, placed with the CUDA rules; a region never moves, so the `SharedMemory<T>` a thread already holds stays valid while other threads declare more shared memory. A dynamic declaration that is reached again with a larger size, for example a device function whose dynamic size differs between calls, grows only while its region is the last one placed, as on CUDA (see [Growing a declaration](#growing-a-declaration)).
+Under managed execution, each static declaration gets its own buffer, while dynamic declarations share one `sharedMemBytes` array placed by the CUDA rules. Regions never move, so an existing `SharedMemory<T>` stays valid as other threads declare more shared memory. A dynamic declaration grows in place only when it is the last region placed (see [Growing a declaration](#growing-a-declaration)).
 
-Managed execution runs a device function that never reaches a barrier as ordinary C#, without the compiler's rewrite. There the constructor identifies the declaration by its file, line and method name (`[CallerFilePath]`, `[CallerLineNumber]`, `[CallerMemberName]`), the only facts about the caller that C# passes to a constructor; it cannot see parameter types or the position within a line. Two `SharedMemory<T>` declarations of one method, or of overloads of one name, written on the same line therefore share a buffer in managed execution; the analyzer reports them as [GSH0063](../diagnostics/GSH0063.md). Write each declaration on its own line. Such a declaration is also treated as static, even when its count is not a constant: managed execution cannot tell, so it does not place it in `sharedMemBytes` and does not check it; the native CPU path and CUDA do.
+Managed execution runs barrier-free device functions as ordinary C#, without rewriting them. It identifies each declaration there by `[CallerFilePath]`, `[CallerLineNumber]`, and `[CallerMemberName]`. So two `SharedMemory<T>` declarations on the same line (in one method, or in overloads of the same name) share a buffer and trigger [GSH0063](../diagnostics/GSH0063.md): put each declaration on its own line. Managed mode also treats such declarations as static (not placed in or checked against `sharedMemBytes`), whereas native CPU and CUDA check them normally.
 
 ### Dynamic Shared Memory
 
@@ -161,15 +159,20 @@ On CUDA the compiler carves every dynamic declaration out of the one dynamic buf
 
 1. **One region per declaration per block.** A declaration reached again (a second call of the device function, another caller, a loop, recursion) returns the same region.
 2. **On CUDA, placed in the order a thread first reaches each declaration.** The first dynamic declaration a thread reaches starts at offset 0; each one it reaches later for the first time starts after the end of the previous one. The order is the run-time order, not the order in the source: a region in a device function is placed where the thread is when it first calls that function.
-3. **On CUDA, aligned to 16 bytes.** Each region starts at a multiple of `max(alignof(T), 16)` bytes, and the dynamic buffer itself is 16-byte aligned, so `cp.async` (`Gpu.CopyAsync`) and 16-byte vector loads and stores are aligned for every element of a 16-byte type. Static declarations are not part of the dynamic buffer and do not count toward `sharedMemBytes`.
-4. **Device functions.** A dynamic declaration in a `[GpuDeviceFunction]` is placed in the same buffer as those of the kernel that calls it, and never overlaps them. A device function called from two kernels is placed independently in each kernel's launch.
+3. **On CUDA, aligned to 16 bytes.** Each region starts at a multiple of `max(alignof(T), 16)` bytes, and the dynamic buffer itself is 16-byte aligned.
+4. **Device functions.** A dynamic declaration in a `[GpuDeviceFunction]` is placed in the same buffer as those of the kernel that calls it, and never overlaps them.
 
-The other dialects place regions differently, so a layout computed for CUDA does not describe them:
+With the alignment of rule 3, `cp.async` (`Gpu.CopyAsync`) and 16-byte vector loads and stores are aligned for every element of a 16-byte type. Static declarations are not part of the dynamic buffer and do not count toward `sharedMemBytes`. Under rule 4, a device function called from two kernels is placed independently in each kernel's launch.
 
-- The CPU (native) runtime keeps one table per block: the first thread of the block to reach a dynamic declaration places its region with the CUDA arithmetic (rules 2 and 3) in a buffer of exactly `sharedMemBytes`, so a launch that CUDA rejects for its size fails on the CPU too. Static declarations get a buffer each, are not counted in `sharedMemBytes`, and have no limit of size or number on the CPU.
-- Managed execution places the dynamic declarations like the native CPU path: one array of `sharedMemBytes` per block, with the CUDA arithmetic. A static declaration gets an array of its own.
+The other dialects place regions differently, so a layout computed for CUDA does not describe them.
 
-On CUDA every thread of a kernel keeps a table of the regions, with one entry (slot) for each dynamic declaration the kernel can reach, numbered in the order of the site keys; the offsets in it are filled in the run-time order above. A device function that reaches a dynamic declaration receives the table as a hidden last parameter. Such a device function therefore cannot be passed as a delegate (a method group, as in `Func<int, int> f = Scratch;`) and cannot be reached from a member of a struct (a method, a computed property, an operator): the compiler reports [GSH0003](../diagnostics/GSH0003.md), in every dialect, because the analyzer checks the CUDA translation. Call it directly, from a kernel, another device function, or a local function or lambda written inside one of them.
+The CPU (native) runtime keeps one table per block. The first thread of the block to reach a dynamic declaration places its region with the CUDA arithmetic (rules 2 and 3), in a buffer of exactly `sharedMemBytes`. So a launch that CUDA rejects for its size fails on the CPU too. Static declarations get a buffer each, are not counted in `sharedMemBytes`, and have no limit of size or number on the CPU.
+
+Managed execution places the dynamic declarations like the native CPU path: one array of `sharedMemBytes` per block, with the CUDA arithmetic. A static declaration gets an array of its own.
+
+On CUDA, each thread keeps a region table with one slot per reachable dynamic declaration (ordered by site key), populated in run-time order. Any device function that reaches a dynamic declaration receives this table as a hidden last parameter.
+
+Because of that hidden parameter, such a device function cannot be passed as a delegate (`Func<int, int> f = Scratch;`) or called from a struct member (method, computed property, or operator). The compiler reports [GSH0003](../diagnostics/GSH0003.md) in every dialect; call it directly from a kernel, another device function, or a local function/lambda inside one.
 
 #### Computing `sharedMemBytes`
 
@@ -217,25 +220,26 @@ G#: sharedMemBytes 101377 plus 0 bytes of static shared memory exceeds the 10137
 
 #### Growing a declaration
 
-A declaration reached again with a larger count grows its region:
+A declaration reached again with a larger count grows its region. On CUDA and the CPU, while the region is the last one placed, it grows in place and keeps its contents. A region first reached with a count of 0 starts at the current end of the buffer, so it can grow in place as long as no other region is placed after it.
 
-- CUDA and the CPU: while the region is the last one placed, it grows in place and keeps its contents. A region first reached with a count of 0 starts at the current end of the buffer, so it can grow in place as long as no other region is placed after it.
-- CUDA: when another region has been placed after it, the region cannot move (moving would need every thread of the block at the same point), so the launch traps.
-- CPU: when another region has been placed after it, the launch throws `InvalidOperationException`, as CUDA traps.
-- Managed: as the native CPU path, the launch throws `InvalidOperationException`.
+When another region has been placed after it, the paths differ. On CUDA the region cannot move (moving would need every thread of the block at the same point), so the check fails: on `sm_70` and later the failing thread records the error and exits, and the launch throws `InvalidOperationException`; the thread traps only when error recording is unavailable (see Run-time checks below). On the CPU, the launch throws the same `InvalidOperationException`. Managed execution does the same as the native CPU path and throws `InvalidOperationException`.
 
 Declare a region that grows last, or declare it with its largest count first.
 
 #### Run-time checks
 
 | Condition | CUDA | CPU (native) | Managed |
-| --- | --- | --- | --- |
-| The regions end past `sharedMemBytes` | Trap | `ArgumentOutOfRangeException` naming the declaration, the bytes it needs and `sharedMemBytes` | The same exception (not for a declaration in a device function that managed execution does not rewrite, see above) |
-| A negative count | `ArgumentOutOfRangeException` ("the count of a shared memory declaration is negative"), in every build | The same exception, naming the count and the declaration | The same exception, naming the count and the declaration |
-| A count of 0 | Empty region | Empty region | Empty region; an element access throws `IndexOutOfRangeException` |
-| A larger count for a region that is not the last | Trap | `InvalidOperationException` | The same exception |
+| :--- | :--- | :--- | :--- |
+| The regions end past `sharedMemBytes` | Throws `ArgumentOutOfRangeException` (`sm_70+`) / Trap (`< sm_70`) | `ArgumentOutOfRangeException` naming the declaration, the bytes it needs, and `sharedMemBytes` | Same exception (except in unrewritten barrier-free device functions) |
+| A negative count | Throws `ArgumentOutOfRangeException` (`sm_70+`) / Trap (`< sm_70`), in every build | Same exception, naming the count and declaration | Same exception, naming the count and declaration |
+| A count of 0 | Empty region | Empty region | Empty region; element access throws `IndexOutOfRangeException` |
+| A larger count for a region that is not the last | Throws `InvalidOperationException` (`sm_70+`) / Trap (`< sm_70`) | `InvalidOperationException` | Same exception |
 
-A negative count fails on every path before anything is placed; then the check is `bytes > sharedMemBytes || offset + bytes > sharedMemBytes`. A static declaration of a negative constant count is a compile-time error instead ([GSH0117](../diagnostics/GSH0117.md)). The CPU paths do not require a separate opt-in above 48 KB (they accept up to the target GPU's opt-in limit directly), and check `sharedMemBytes` against the opt-in limit of the target GPUs from `GSharpTargetArchitectures` before any thread runs. On sm_70 and later, a failed check records its error and ends the thread without a GPU fault: the launch throws the exception named in the table (`ArgumentOutOfRangeException`, `InvalidOperationException`) and the process keeps its CUDA context, so the next launch runs. Only a thread that cannot record its error (no error record for the launch, or before sm_70) executes a trap, which surfaces as a `CudaException` and leaves the CUDA context of the process unusable. Size `sharedMemBytes` from the calculation above, and keep counts non-negative.
+A negative count fails first on every path, before placement. (A negative constant count on a static declaration is compile error [GSH0117](../diagnostics/GSH0117.md).) Bounds are then checked with `bytes > sharedMemBytes || offset + bytes > sharedMemBytes`.
+
+On `sm_70` and later, a failed check on CUDA records the error and ends the thread without faulting the GPU. The launch throws the .NET exception listed above, and the CUDA context stays healthy for later launches. Only when error recording is unavailable (no error record for the launch, or `< sm_70`) does the thread execute a hardware trap. The trap surfaces as `CudaException` and poisons the CUDA context.
+
+CPU paths accept up to the target GPU's opt-in limit directly, checked against `GSharpTargetArchitectures` before any thread runs. Always size `sharedMemBytes` with the alignment formula above, and keep counts non-negative.
 
 #### Threads must reach dynamic declarations alike
 
@@ -300,12 +304,11 @@ Violations are either statically blocked by Roslyn Analyzers at compile-time or 
 
 #### Hardware-Level Emulation Limitations (Undefined Behaviors)
 
-While the G# Source Generator ensures C# language-level safety and control flow fidelity, simulating the physical CUDA SIMT architecture on a standard CPU (.NET) introduces unavoidable hardware-level discrepancies. It is physically impossible to emulate all undefined behaviors. Representative limitations include:
+While the G# Source Generator ensures C# language-level safety and control flow fidelity, simulating the physical CUDA SIMT architecture on a standard CPU (.NET) introduces unavoidable hardware-level discrepancies. It is physically impossible to emulate all undefined behaviors. Two representative limitations follow.
 
-1. **Memory Consistency Model (Data Race Concealment)**
-   CPUs (e.g., x64) enforce a relatively strong memory model (like Total Store Order), while GPUs operate on a very Weak Memory Model. If a kernel contains data races (e.g., missing explicit memory fences `Gpu.ThreadFence()`), the CPU emulator may coincidentally execute it correctly, thereby concealing the bug. The bug will only manifest as data corruption or deadlocks when deployed to the actual GPU.
-2. **Floating-Point (FP32) & FMA Precision**
-   GPU hardware utilizes specialized arithmetic units (e.g., for Fast Math `__sinf`, `__expf`, and hardware FMA) which differ algorithmically from standard CPU `.NET` `MathF` libraries. Consequently, Golden Master tests comparing floating-point outputs between the CPU emulator and actual GPU execution will typically mismatch at the lowest bits (ULP differences).
+The CPU can hide data races (memory consistency model). CPUs such as x64 enforce a relatively strong memory model (like Total Store Order), while GPUs use a very weak memory model. If a kernel contains data races (for example, missing explicit memory fences `Gpu.ThreadFence()`), the CPU emulator may run it correctly by chance and so hide the bug. The bug shows up as data corruption or deadlocks only on the actual GPU.
+
+Floating-point (FP32) and FMA results differ in the lowest bits. GPU hardware uses specialized arithmetic units (for example, for Fast Math `__sinf`, `__expf`, and hardware FMA) whose algorithms differ from the standard CPU `.NET` `MathF` libraries. So Golden Master tests that compare floating-point outputs between the CPU emulator and actual GPU execution will typically mismatch at the lowest bits (ULP differences).
 
 ## See also
 

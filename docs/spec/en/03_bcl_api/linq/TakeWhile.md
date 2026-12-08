@@ -80,6 +80,33 @@ A `StackEnumerable<TEnumerator, TSource>` that contains elements from the input 
 `ArgumentNullException`<br>
 `predicate` is `null`.
 
+## Examples
+
+> [!NOTE]
+> Requires assemblies: Kassyi.ZeroAlloc.Linq
+
+```csharp
+using System;
+using Kassyi.ZeroAlloc.Linq;
+
+// Execution Context: Host (CPU) (Console output and state overloads are host-only)
+int[] values = [2, 4, 7, 1, 9];
+
+// Take leading elements < 5 (2, 4 -> sum = 6)
+int leadingSum = values
+    .AsStackEnumerable()
+    .TakeWhile(x => x < 5)
+    .Sum();
+
+// Indexed predicate: take while value > index
+int leadingCount = values
+    .AsStackEnumerable()
+    .TakeWhile((x, idx) => x > idx)
+    .Count();
+
+Console.WriteLine($"Leading sum: {leadingSum}, Leading count: {leadingCount}");
+```
+
 ## Remarks
 
 This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the G# Transpiler.

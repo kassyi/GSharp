@@ -47,6 +47,14 @@
     ir:     spill(cursor++) check(data[cursor++]) split(IncrementAcrossBarrier(ref data[cursor++], published))
     syntax: spill(cursor++) split(IncrementAcrossBarrier(ref data[cursor++], published))
 #991 a location C# checks before the split
+  IrReceiverOrderCases.cs Cases.IndexWritesAnotherVariable: SetAfterBarrier(ref d[u = t], 5);
+    ir:     spill(u = t) check(d[u = t]) split(SetAfterBarrier(ref d[u = t], 5))
+    syntax: spill(u = t) split(SetAfterBarrier(ref d[u = t], 5))
+#991 a location C# checks before the split
+  IrReceiverOrderCases.cs Cases.PureIndex: SetAfterBarrier(ref d[t], 5);
+    ir:     check(d[t]) split(SetAfterBarrier(ref d[t], 5))
+    syntax: split(SetAfterBarrier(ref d[t], 5))
+#991 a location C# checks before the split
   IrSpillPlannerCases.cs Cases.RefElementOfASplit: SuspendRef(ref a[i], 1);
     ir:     check(a[i]) split(SuspendRef(ref a[i], 1))
     syntax: split(SuspendRef(ref a[i], 1))
@@ -143,6 +151,14 @@
     ir:     check(s[i]) split(SyncThenCount(counts))
     syntax: split(SyncThenCount(counts))
 #991 a location C# checks before the split
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.PureIndexKernel: SetAfterBarrier(ref d[t], 5);
+    ir:     check(d[t]) split(SetAfterBarrier(ref d[t], 5))
+    syntax: split(SetAfterBarrier(ref d[t], 5))
+#991 a location C# checks before the split
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.PureIndexWithMaskKernel: SetAfterBarrier(ref d[t], 5);
+    ir:     check(d[t]) split(SetAfterBarrier(ref d[t], 5))
+    syntax: split(SetAfterBarrier(ref d[t], 5))
+#991 a location C# checks before the split
   StackBodyScopedCases.cs ScopedKernels.ScopedSpanKernel: s[0] = Warp.ActiveMask();
     ir:     check(s[0]) split(Warp.ActiveMask())
     syntax: split(Warp.ActiveMask())
@@ -170,6 +186,34 @@
   SplitOperandOrderDifferentialKernels.cu.cs SplitOperandOrderDifferentialKernels.OperandOrderKernel: cells[NextIndex(counter, l)].F = SyncThen(l + 1);
     ir:     spill(NextIndex(counter, l)) check(cells[NextIndex(counter, l)]) spill(l + 1) split(SyncThen(l + 1))
     syntax: spill(l + 1) split(SyncThen(l + 1))
+#991 a location C# checks before the split + #991 the array of an element, which the index of the element writes
+  IrReceiverOrderCases.cs Cases.IndexCallReplacesArray: AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1);
+    ir:     spill(d) split(ReplaceArrayAndReturnZero(ref d, other)) spill(ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X) check(d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X]) split(AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1))
+    syntax: split(ReplaceArrayAndReturnZero(ref d, other)) spill(ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X) split(AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1))
+#991 a location C# checks before the split + #991 the array of an element, which the index of the element writes
+  IrReceiverOrderCases.cs Cases.IndexWritesReceiver: SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5);
+    ir:     spill(d) spill((d = other).Length - other.Length + t) check(d[(d = other).Length - other.Length + t]) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
+    syntax: spill((d = other).Length - other.Length + t) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
+#991 a location C# checks before the split + #991 the array of an element, which the index of the element writes
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayKernel: SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5);
+    ir:     spill(d) spill((d = other).Length - other.Length + t) check(d[(d = other).Length - other.Length + t]) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
+    syntax: spill((d = other).Length - other.Length + t) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
+#991 a location C# checks before the split + #991 the array of an element, which the index of the element writes
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayTransitiveKernel: SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5);
+    ir:     spill(d) spill((d = other).Length - other.Length + t) check(d[(d = other).Length - other.Length + t]) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
+    syntax: spill((d = other).Length - other.Length + t) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
+#991 a location C# checks before the split + #991 the array of an element, which the index of the element writes
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayWithMaskKernel: SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5);
+    ir:     spill(d) spill((d = other).Length - other.Length + t) check(d[(d = other).Length - other.Length + t]) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
+    syntax: spill((d = other).Length - other.Length + t) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
+#991 a location C# checks before the split + #991 the array of an element, which the index of the element writes
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.IndexCallReplacesArrayKernel: AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1);
+    ir:     spill(d) split(ReplaceArrayAndReturnZero(ref d, other)) spill(ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X) check(d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X]) split(AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1))
+    syntax: split(ReplaceArrayAndReturnZero(ref d, other)) spill(ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X) split(AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1))
+#991 a location C# checks before the split + #991 the array of an element, which the index of the element writes
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.IndexCallReplacesArrayWithMaskKernel: AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1);
+    ir:     spill(d) split(ReplaceArrayAndReturnZero(ref d, other)) spill(ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X) check(d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X]) split(AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1))
+    syntax: split(ReplaceArrayAndReturnZero(ref d, other)) spill(ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X) split(AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1))
 #991 a part of a target location that the split may change
   IrDecisionSiteOracleCases.cu.cs SiteOracleKernels.ParenthesizedSpillKernel: (Pick(b))[Bar()]++;
     ir:     spill(Pick(b)) split(Bar())
@@ -218,6 +262,30 @@
   ReconvergenceJumpNestedFunctionKernels.cu.cs ReconvergenceJumpNestedFunctionKernels.MiddleGotoAroundLocalFunctionSplitKernel: result[tid] = LocalSplit() ^ lambdaSplit() ^ Warp.ActiveMask();
     ir:     spill(result) spill(tid) spill(LocalSplit() ^ lambdaSplit()) split(Warp.ActiveMask())
     syntax: spill(LocalSplit() ^ lambdaSplit()) split(Warp.ActiveMask())
+#991 a part of a target location that the split may change + #991 the array of an element, which the index of the element writes
+  IrReceiverOrderCases.cs Cases.IndexWritesReceiverOfAssignment: d[(d = other).Length - other.Length + t] = Suspend();
+    ir:     spill(d) spill((d = other).Length - other.Length + t) split(Suspend())
+    syntax: split(Suspend())
+#991 a part of a target location that the split may change + #991 the array of an element, which the index of the element writes
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayOfTargetKernel: d[(d = other).Length - other.Length + t] = Reduce5();
+    ir:     spill(d) spill((d = other).Length - other.Length + t) split(Reduce5())
+    syntax: split(Reduce5())
+#991 a part of a target location that the split may change + #991 the array of an element, which the index of the element writes
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayOfTargetWithMaskKernel: d[(d = other).Length - other.Length + t] = Reduce5();
+    ir:     spill(d) spill((d = other).Length - other.Length + t) split(Reduce5())
+    syntax: split(Reduce5())
+#991 a part of a target location that the split may change + #991 the array of an element, which the index of the element writes + #991 the read of a compound assignment target
+  IrReceiverOrderCases.cs Cases.IndexWritesReceiverOfCompound: d[(d = other).Length - other.Length + t] += Suspend();
+    ir:     spill(d) spill((d = other).Length - other.Length + t) spill(d[(d = other).Length - other.Length + t]) split(Suspend())
+    syntax: split(Suspend())
+#991 a part of a target location that the split may change + #991 the array of an element, which the index of the element writes + #991 the read of a compound assignment target
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayOfCompoundKernel: d[(d = other).Length - other.Length + t] += Reduce5();
+    ir:     spill(d) spill((d = other).Length - other.Length + t) spill(d[(d = other).Length - other.Length + t]) split(Reduce5())
+    syntax: split(Reduce5())
+#991 a part of a target location that the split may change + #991 the array of an element, which the index of the element writes + #991 the read of a compound assignment target
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayOfCompoundWithMaskKernel: d[(d = other).Length - other.Length + t] += Reduce5();
+    ir:     spill(d) spill((d = other).Length - other.Length + t) spill(d[(d = other).Length - other.Length + t]) split(Reduce5())
+    syntax: split(Reduce5())
 #991 a part of a target location that the split may change + #991 the read of a compound assignment target
   IrDecisionSiteOracleCases.cu.cs SiteOracleKernels.ShuffleKernel: (Pick(b)!)[0] += Warp.ShuffleSync(m, v, 1);
     ir:     spill(Pick(b)) spill((Pick(b)!)[0]) split(Warp.ShuffleSync(m, v, 1))
@@ -283,6 +351,26 @@
     ir:     spill(Pick(b)) split(Bar())
     syntax: split(Bar())
 #991 an earlier operand of an operation that does not split
+  IrReceiverOrderCases.cs Cases.OutDeclarationAfterEarlierArgument: result[l] = Pair(data[l], SuspendWithOut(out int z) + z);
+    ir:     spill(data[l]) split(SuspendWithOut(out int z))
+    syntax: split(SuspendWithOut(out int z))
+#991 an earlier operand of an operation that does not split
+  IrReceiverOrderCases.cs Cases.OutDeclarationInABranchBesideALocalOfTheName: data[0] = Pair(data[0], SuspendWithOut(out int z) + z);
+    ir:     spill(data[0]) split(SuspendWithOut(out int z))
+    syntax: split(SuspendWithOut(out int z))
+#991 an earlier operand of an operation that does not split
+  IrReceiverOrderCases.cs Cases.OutDeclarationInABranchWithoutBraces: data[0] = Pair(data[0], SuspendWithOut(out int z) + z);
+    ir:     spill(data[0]) split(SuspendWithOut(out int z))
+    syntax: split(SuspendWithOut(out int z))
+#991 an earlier operand of an operation that does not split
+  IrReceiverOrderCases.cs Cases.OutDeclarationInAnExpressionBody: => Pair(data[0], SuspendWithOut(out int z) + z)
+    ir:     spill(data[0]) split(SuspendWithOut(out int z))
+    syntax: split(SuspendWithOut(out int z))
+#991 an earlier operand of an operation that does not split
+  IrReceiverOrderCases.cs Cases.OutDeclarationNameShadowedByALambdaLocal: data[l] = Pair(data[l], SuspendWithOut(out int y) + y);
+    ir:     spill(data[l]) split(SuspendWithOut(out int y))
+    syntax: split(SuspendWithOut(out int y))
+#991 an earlier operand of an operation that does not split
   IrSpillPlannerCases.cs Cases.EarlierArgumentOfACallThatDoesNotSplit: result[0] = Pair(a[0], Suspend());
     ir:     spill(a[0]) split(Suspend())
     syntax: split(Suspend())
@@ -311,6 +399,30 @@
     ir:     spill(Add3(d, l)) spill(Double(d, l)) spill(d[l]) split(Warp.ShuffleSync(Full, d[l], l))
     syntax: spill(d[l]) split(Warp.ShuffleSync(Full, d[l], l))
 #991 an earlier operand of an operation that does not split
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchBesideALocalOfTheNameKernel: result[t] = Pair(result[t], WriteTargetAndWaitWithOut(out int y, result) + y);
+    ir:     spill(result[t]) split(WriteTargetAndWaitWithOut(out int y, result))
+    syntax: split(WriteTargetAndWaitWithOut(out int y, result))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchBesideALocalOfTheNameWithMaskKernel: result[t] = Pair(result[t], WriteTargetAndWaitWithOut(out int y, result) + y);
+    ir:     spill(result[t]) split(WriteTargetAndWaitWithOut(out int y, result))
+    syntax: split(WriteTargetAndWaitWithOut(out int y, result))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchWithoutBracesKernel: result[t] = Pair(result[t], WriteTargetAndWaitWithOut(out int y, result) + y);
+    ir:     spill(result[t]) split(WriteTargetAndWaitWithOut(out int y, result))
+    syntax: split(WriteTargetAndWaitWithOut(out int y, result))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchWithoutBracesWithMaskKernel: result[t] = Pair(result[t], WriteTargetAndWaitWithOut(out int y, result) + y);
+    ir:     spill(result[t]) split(WriteTargetAndWaitWithOut(out int y, result))
+    syntax: split(WriteTargetAndWaitWithOut(out int y, result))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.OutDeclarationNameShadowedByALambdaLocalKernel: result[t] = Pair(result[t], WriteTargetAndWaitWithOut(out int y, result) + y);
+    ir:     spill(result[t]) split(WriteTargetAndWaitWithOut(out int y, result))
+    syntax: split(WriteTargetAndWaitWithOut(out int y, result))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.OutDeclarationNameShadowedByALambdaLocalWithMaskKernel: result[t] = Pair(result[t], WriteTargetAndWaitWithOut(out int y, result) + y);
+    ir:     spill(result[t]) split(WriteTargetAndWaitWithOut(out int y, result))
+    syntax: split(WriteTargetAndWaitWithOut(out int y, result))
+#991 an earlier operand of an operation that does not split
   StateMachineVisibility.cs LibSm.WaitSpilled: => UseSecret(MakeSecret(tid), WaitInner(buffer, tid))
     ir:     spill(MakeSecret(tid)) split(WaitInner(buffer, tid))
     syntax: split(WaitInner(buffer, tid))
@@ -318,6 +430,10 @@
   SuspendingCallFrameSadPath.cs SpillOwner.SpillF: => SpillUse(SpillMake(data), SpillWait(data))
     ir:     spill(SpillMake(data)) split(SpillWait(data))
     syntax: split(SpillWait(data))
+#991 an earlier operand of an operation that does not split + #991 the copy of a read-only receiver that the method writes
+  IrReceiverOrderCases.cs Cases.TwoCopiedCallsOnTheSameInReceiver: => Pair(p.AddGet(Suspend()), p.AddGet(SuspendValue(SetXAndReturn(ref alias, 500))))
+    ir:     spill(p) split(Suspend()) spill(p.AddGet(Suspend())) spill(p) spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500)))
+    syntax: split(Suspend()) spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500)))
 #991 an earlier operand of an operation that does not split + #991 the read of a compound assignment target
   IrSpillPlannerCases.cs Cases.CompoundThenReadSameElement: r[l] = Triple(a[l] += Warp.ShuffleSync(0xffffffffu, x, 0), a[l], Warp.ShuffleSync(0xffffffffu, y, 0));
     ir:     spill(a[l]) split(Warp.ShuffleSync(0xffffffffu, x, 0)) spill(a[l] += Warp.ShuffleSync(0xffffffffu, x, 0)) spill(a[l]) split(Warp.ShuffleSync(0xffffffffu, y, 0))
@@ -330,6 +446,50 @@
   IrSpillPlannerCases.cs Cases.LeftOperandOfAConditionalSplit: result[0] = a[0] + (c ? Suspend() : 0);
     ir:     spill(a[0]) cond{split(Suspend())|}
     syntax: cond{split(Suspend())|}
+#991 an operand before a split inside ?: / && / || is evaluated before it
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.AddOnInReceiver: => p.AddGet(c ? Warp.ShuffleSync(Full, SetXAndReturn(ref alias, 500), 0) : 0)
+    ir:     spill(p) cond{spill(SetXAndReturn(ref alias, 500)) split(Warp.ShuffleSync(Full, SetXAndReturn(ref alias, 500), 0))|}
+    syntax: cond{spill(SetXAndReturn(ref alias, 500)) split(Warp.ShuffleSync(Full, SetXAndReturn(ref alias, 500), 0))|}
+#991 an operand before a split inside ?: / && / || is evaluated before it
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.AddOnInReceiverWithMask: return p.AddGet(c ? Warp.ShuffleSync(Full, SetXAndReturn(ref alias, 500), 0) : 0);
+    ir:     spill(p) cond{spill(SetXAndReturn(ref alias, 500)) split(Warp.ShuffleSync(Full, SetXAndReturn(ref alias, 500), 0))|}
+    syntax: cond{spill(SetXAndReturn(ref alias, 500)) split(Warp.ShuffleSync(Full, SetXAndReturn(ref alias, 500), 0))|}
+#991 the copy of a read-only receiver that the method writes
+  IrReceiverOrderCases.cs Cases.InReceiverOfASplitArgument: => p.AddGet(c ? SuspendValue(SetXAndReturn(ref alias, 500)) : 0)
+    ir:     spill(p) cond{spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500)))|}
+    syntax: cond{spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500)))|}
+#991 the copy of a read-only receiver that the method writes
+  IrReceiverOrderCases.cs Cases.InReceiverOfASplitCall: => p.AddGet(SuspendValue(SetXAndReturn(ref alias, 500)))
+    ir:     spill(p) spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500)))
+    syntax: spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500)))
+#991 the copy of a read-only receiver that the method writes
+  IrReceiverOrderCases.cs Cases.InReceiverOfASuspendingMethod: => p.SuspendingAdd(SuspendValue(SetXAndReturn(ref alias, 500)))
+    ir:     spill(p) spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500))) split(p.SuspendingAdd(SuspendValue(SetXAndReturn(ref alias, 500))))
+    syntax: spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500))) split(p.SuspendingAdd(SuspendValue(SetXAndReturn(ref alias, 500))))
+#991 the copy of a read-only receiver that the method writes
+  IrReceiverOrderCases.cs Cases.InReceiverOfASuspendingMethodWithAPlainArgument: => p.SuspendingAdd(SetXAndReturn(ref alias, 500))
+    ir:     spill(p) spill(SetXAndReturn(ref alias, 500)) split(p.SuspendingAdd(SetXAndReturn(ref alias, 500)))
+    syntax: spill(SetXAndReturn(ref alias, 500)) split(p.SuspendingAdd(SetXAndReturn(ref alias, 500)))
+#991 the copy of a read-only receiver that the method writes
+  IrReceiverOrderCases.cs Cases.InReceiverOfASuspendingMethodWithARefArgument: => p.SuspendingCombine(ref alias)
+    ir:     spill(p) split(p.SuspendingCombine(ref alias))
+    syntax: split(p.SuspendingCombine(ref alias))
+#991 the copy of a read-only receiver that the method writes
+  IrReceiverOrderCases.cs Cases.InReceiverWithEarlierArgument: => p.AddGet(data[0] + SuspendValue(SetXAndReturn(ref alias, 500)))
+    ir:     spill(p) spill(data[0]) spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500)))
+    syntax: spill(data[0]) spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500)))
+#991 the copy of a read-only receiver that the method writes
+  IrReceiverOrderCases.cs Cases.ReadonlyFieldReceiver: => h.Inner.AddGet(SuspendValue(SetXAndReturn(ref alias, 500)))
+    ir:     spill(h.Inner) spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500)))
+    syntax: spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500)))
+#991 the copy of a read-only receiver that the method writes
+  IrReceiverOrderCases.cs Cases.TwoCallsOnTheSameInReceiver: => p.AddGet(Suspend()) + p.ReadGet(SuspendValue(SetXAndReturn(ref alias, 500)))
+    ir:     spill(p) split(Suspend()) spill(p.AddGet(Suspend())) spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500)))
+    syntax: split(Suspend()) spill(p.AddGet(Suspend())) spill(SetXAndReturn(ref alias, 500)) split(SuspendValue(SetXAndReturn(ref alias, 500)))
+#991 the copy of a read-only receiver that the method writes
+  IrSpillPlannerCases.cs Cases.ReadOnlyReceiverOfAMutatingMethod: => c.Add(Suspend())
+    ir:     spill(c) split(Suspend())
+    syntax: split(Suspend())
 #991 the read of a compound assignment target
   IrSpillPlannerCases.cs Cases.CompoundElementTarget: a[l] += Warp.ShuffleSync(0xffffffffu, Bump(a, l), 0);
     ir:     spill(a[l]) spill(Bump(a, l)) split(Warp.ShuffleSync(0xffffffffu, Bump(a, l), 0))
