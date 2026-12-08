@@ -15,6 +15,7 @@ public struct DelegatePair
 public delegate long DelegateWideOp(int x);
 
 /// <summary>Kernels whose delegates have a result type that differs from the argument type, in a kernel and in a device function.</summary>
+[SkipSnapshotConsistency("One class in five files: the kernels use device functions of the other files, so no file compiles alone")]
 public static partial class DelegateEmissionDifferentialKernels
 {
     // The argument of the delegates: 16 bits of the input, so that the products below stay inside a long
