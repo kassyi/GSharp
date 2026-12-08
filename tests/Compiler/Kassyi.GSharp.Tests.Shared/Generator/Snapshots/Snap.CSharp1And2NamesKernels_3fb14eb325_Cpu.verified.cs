@@ -859,7 +859,7 @@ global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.AttrStruct s = n
 {
 X = t
 };
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2NamesKernels.cs(402,13)");
 int r = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.AttributesOnDeviceCodeKernels.NoInl(s.X) + global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.AttributesOnDeviceCodeKernels.Inl(t);
 return r;
 }
@@ -1657,7 +1657,7 @@ int near = 21;
 int far = 22;
 int small = 23;
 int interface_ = 24;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2NamesKernels.cs(210,13)");
 int r = auto + register + signed + template + typename + delete + friend + typedef + and + or + not + xor + inline + mutable + asm + NULL + max + printf + threadIdx + INT_MAX + near + far + small + interface_;
 r += global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.CppKeywordIdentifiersKernels.Use(1, 2, 3) + global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.CppKeywordIdentifiersKernels.min(r, 5) + global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.CppKeywordIdentifiersKernels.abs(-r);
 return r;
@@ -2438,7 +2438,7 @@ global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.int4 i = new glo
 x = t,
 w = 1
 };
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2NamesKernels.cs(264,13)");
 int r = (int)f.x + (int)(f.y * 2) + d.x + i.x + i.w;
 return r;
 }
@@ -3212,7 +3212,7 @@ public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFea
 int x1 = t;
 int y2 = 2;
 int \u0061bc = 3;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2NamesKernels.cs(41,13)");
 int r = x1 + y2 * 10 + abc * 100;
 return r;
 }
@@ -3934,7 +3934,7 @@ global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.NsVec v = new gl
 {
 X = t
 };
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2NamesKernels.cs(306,13)");
 int r = v.X + global::System.Math.Abs(t - 16);
 return r;
 }
@@ -4669,7 +4669,7 @@ global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.NsVec3 w = new g
 {
 X = 2
 };
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2NamesKernels.cs(348,13)");
 int r = w.X * 10 + global::System.Math.Max(t, 3) + global::System.Math.Min(t, 9);
 return r;
 }
@@ -5397,7 +5397,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ObsoleteCallKernels__ObsoleteCallAfterBarrier(int t, int[] a)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2NamesKernels.cs(447,13)");
 #pragma warning disable CS0618
 int r = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.ObsoleteCallKernels.Old(t);
 #pragma warning restore CS0618
@@ -6168,7 +6168,7 @@ global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Verb v = new glo
 @ref = 4,
 @in = 5
 };
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2NamesKernels.cs(92,13)");
 int r = @class + @int + v.__gsharp_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__Verb__event(3) + v.@in + global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.VerbatimIdentifiersKernels.@new(t);
 return r;
 }

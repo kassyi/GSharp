@@ -371,7 +371,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ForMultiPartKernels__ForMultiPartAfterBarrier(int t, int[] a)
 {
 int r = 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2ControlFlowKernels.cs(140,13)");
 for (int i = 0, j = t; i < j; i++, j--)
 r += j - i;
 int k = t;
@@ -854,7 +854,7 @@ i++;
 goto loop;
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2ControlFlowKernels.cs(281,13)");
 goto skip;
 r = -1;
 skip:
@@ -1334,7 +1334,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__NestedBreakContinueKernels__NestedBreakContinueAfterBarrier(int t, int[] a)
 {
 int r = 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2ControlFlowKernels.cs(201,13)");
 for (int i = 0; i < 4; i++)
 {
 for (int j = 0; j < 4; j++)
@@ -1810,7 +1810,7 @@ public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFea
 {
 const int K = 5;
 int r = K * t;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2ControlFlowKernels.cs(46,13)");
 {
 int x = 1;
 r += x;
@@ -2285,7 +2285,7 @@ private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__S
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ThrowNotTakenKernels__ThrowNotTakenAfterBarrier(int t, int[] a)
 {
 int r = t;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2ControlFlowKernels.cs(93,13)");
 if (t > 1000)
 throw new global::System.InvalidOperationException("never");
 r += global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[2], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ThrowNotTakenKernels__ThrowNotTakenAfterBarrier);

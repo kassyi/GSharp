@@ -989,7 +989,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EnumArithmeticKernels__EnumArithmeticAfterBarrier(int t, int[] a)
 {
 global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Ea e = (global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Ea)(t & 3);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2MembersKernels.cs(154,13)");
 global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Ea n = e + 1;
 int d = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Ea.Three - e;
 int r = (int)n + d * 10;
@@ -1721,7 +1721,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__EnumFlagsKernels__EnumFlagsAfterBarrier(int t, int[] a)
 {
 global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl f = (global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl)(t & 7);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2MembersKernels.cs(291,13)");
 f |= global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.C;
 f &= ~global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.A;
 f ^= global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Fl.B;
@@ -2468,7 +2468,7 @@ global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Ei i = (t & 1) =
 global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Eu u = (t & 1) == 0 ? global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Eu.A : global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Eu.B;
 global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.El l = (t & 1) == 0 ? global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.El.A : global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.El.B;
 global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Eul ul = (t & 1) == 0 ? global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Eul.A : global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Eul.B;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2MembersKernels.cs(238,13)");
 long r = (int)b + (int)sb + (int)s + (int)us + (long)i + (long)u + (long)l + (long)ul;
 r += (b == global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Eb.B ? 1 : 0) + (i > global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Ei.A ? 10 : 0) + (ul >= global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Eul.B ? 100 : 0);
 b++;
@@ -3209,7 +3209,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__GenericStructCtorKernels__GenericStructCtorAfterBarrier(int t, int[] a)
 {
 global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.BoxC<int> b = new global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.BoxC<int>(t);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2MembersKernels.cs(380,13)");
 int r = b.V;
 return r;
 }
@@ -3954,7 +3954,7 @@ global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.BoxF<float> f = 
 {
 V = t * 0.5f
 };
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2MembersKernels.cs(425,13)");
 int r = b.V + b.Tag + (int)f.V;
 return r;
 }
@@ -4715,7 +4715,7 @@ global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Wrap<global::Kas
 w.Inner = p;
 global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Wrap<global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Wrap<int>> ww = new global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Wrap<global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Wrap<int>>();
 ww.Inner.Inner = 9;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2MembersKernels.cs(480,13)");
 int r = w.Inner.First + (int)(w.Inner.Second * 2) + ww.Inner.Inner * 100;
 return r;
 }
@@ -5828,7 +5828,7 @@ public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFea
 {
 global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.P2 s = new global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.P2();
 s.Init(t);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2MembersKernels.cs(103,13)");
 s.Q += 1;
 int r = s.P + s.Q;
 return r;
@@ -6579,7 +6579,7 @@ public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFea
 {
 global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.P1 s = new global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.P1();
 s.V = t;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2MembersKernels.cs(47,13)");
 s.V += 2;
 s.V++;
 int r = s.V + s.Twice;
@@ -7325,7 +7325,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__StaticClassHelperKernels__StaticClassHelperAfterBarrier(int t, int[] a)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2MembersKernels.cs(338,13)");
 int r = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Util.Twice(t) + global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Util.Inner.Thrice(t) + global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Util.K;
 return r;
 }

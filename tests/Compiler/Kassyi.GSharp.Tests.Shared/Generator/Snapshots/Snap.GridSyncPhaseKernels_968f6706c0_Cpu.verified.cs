@@ -102,7 +102,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 }
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public static void __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Core__GridSyncPhaseKernels__WaitForGrid() => global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_grid_barrier();
+public static void __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Core__GridSyncPhaseKernels__WaitForGrid() => global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_grid_barrier("GridSyncPhaseKernels.cs(92,41)");
 
 }
 }

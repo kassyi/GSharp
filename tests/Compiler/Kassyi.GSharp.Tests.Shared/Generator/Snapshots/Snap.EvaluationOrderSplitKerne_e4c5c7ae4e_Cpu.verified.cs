@@ -143,7 +143,7 @@ private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__S
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderSplitKernels__ReadAfterBarrier(int[] a, int index)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("EvaluationOrderSplitKernels.cs(57,9)");
 return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[index], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderSplitKernels__ReadAfterBarrier);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Syntax__EvaluationOrderSplitKernels__ReadAfterBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]

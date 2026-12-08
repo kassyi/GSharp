@@ -305,7 +305,7 @@ public static unsafe int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Diff
 {
 int before = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in x, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref target, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite + 1) = before + 7;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("InArgumentAliasDifferentialKernels.cs(21,9)");
 return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in x, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite + 2);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
@@ -321,7 +321,7 @@ public static unsafe int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Diff
 {
 int before = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in x, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref target, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite + 1) = before + 7;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("InArgumentAliasDifferentialKernels.cs(30,9)");
 return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in x, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite + 2);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
@@ -338,7 +338,7 @@ public static unsafe int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Diff
 int before = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in x, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex);
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref target, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex + 1) = before + 7;
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref index, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex + 2) = 1;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("InArgumentAliasDifferentialKernels.cs(41,9)");
 return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in x, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex + 3);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex = new global::Kassyi.GSharp.Core.ManagedRaceSite[]

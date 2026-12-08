@@ -500,7 +500,7 @@ private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tes
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__ConditionalAccessDifferentialKernels__BarrierEvaluation(ref int evaluations)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("ConditionalAccessDifferentialKernels.cs(215,13)");
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref evaluations, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__ConditionalAccessDifferentialKernels__BarrierEvaluation)++;
 return 1;
 }
@@ -513,7 +513,7 @@ private static readonly int __gsharp_race_first_site_stack_Kassyi__GSharp__Tests
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static global::Kassyi.GSharp.Tests.Shared.Differential.ConditionalPoint? __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__ConditionalAccessDifferentialKernels__BarrierPickPoint(int selector, ref int evaluations)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("ConditionalAccessDifferentialKernels.cs(223,13)");
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref evaluations, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Differential__ConditionalAccessDifferentialKernels__BarrierPickPoint)++;
 return selector == 0 ? null : new global::Kassyi.GSharp.Tests.Shared.Differential.ConditionalPoint
 {

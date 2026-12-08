@@ -316,7 +316,7 @@ global::System.Func<int, int> f = delegate (int x)
 {
 return x * 2 + 1;
 };
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2DelegatesKernels.cs(190,13)");
 int r = f(t);
 return r;
 }
@@ -756,7 +756,7 @@ global::System.Func<int> f = delegate
 {
 return k + t;
 };
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2DelegatesKernels.cs(239,13)");
 k = 5;
 int r = f();
 k = 100;
@@ -1224,7 +1224,7 @@ global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.RefOp f = delega
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_update_ref(ref x, __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodOutRefKernels__AnonymousMethodOutRefAfterBarrier) += 5;
 };
 int r = t;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2DelegatesKernels.cs(289,13)");
 f(ref r);
 f(ref r);
 return r;
@@ -1660,7 +1660,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncAfterBarrier(int t, int[] a)
 {
 global::System.Func<int, int> f = global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.DelegateFuncKernels.Sq;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2DelegatesKernels.cs(68,13)");
 int r = f(t - 16);
 return r;
 }
@@ -2836,7 +2836,7 @@ return (long)x * 3;
 global::System.Action<int> g = delegate (int x)
 {
 };
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2DelegatesKernels.cs(149,13)");
 g(t);
 long r = f(t);
 return r;

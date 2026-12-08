@@ -696,7 +696,7 @@ public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFea
 {
 bool b = t % 3 != 0;
 int r = 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2SwitchKernels.cs(44,13)");
 switch (b)
 {
 case true:
@@ -1468,7 +1468,7 @@ public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFea
 {
 int v = t % 4;
 int r = 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2SwitchKernels.cs(163,13)");
 switch (v)
 {
 case 1:
@@ -2281,7 +2281,7 @@ public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFea
 int k = t % 4;
 global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Color c = (global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Color)(k == 0 ? 0 : k == 1 ? 5 : k == 2 ? 6 : 77);
 int r = 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2SwitchKernels.cs(373,13)");
 switch (c)
 {
 case global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.Color.Red:
@@ -3069,7 +3069,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__SwitchLoopContinueKernels__SwitchLoopContinueAfterBarrier(int t, int[] a)
 {
 int r = 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2SwitchKernels.cs(304,13)");
 for (int i = 0; i < 4; i++)
 {
 switch ((t + i) % 3)
@@ -3877,7 +3877,7 @@ r += 1000;
 
 done:
 r += 5;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2SwitchKernels.cs(246,13)");
 r += 6;
 return r;
 }
@@ -4996,7 +4996,7 @@ public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFea
 {
 ulong v = ulong.MaxValue - (ulong)(t % 3);
 int r = 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2SwitchKernels.cs(101,13)");
 switch (v)
 {
 case ulong.MaxValue:

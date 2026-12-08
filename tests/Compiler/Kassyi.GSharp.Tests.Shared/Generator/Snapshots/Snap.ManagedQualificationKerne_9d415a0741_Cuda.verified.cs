@@ -3399,9 +3399,9 @@ A = value,
 B = global::Kassyi.GSharp.Tests.Shared.Core.Qualification.QualifyMath.Twice(value)
 };
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref buffer[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__Qualification__QualifyMath__ExchangeWithNext) = pair.A + pair.B;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("ManagedQualificationKernels.cs(79,13)");
 int next = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in buffer[(tid + 1) % global::Kassyi.GSharp.Tests.Shared.Core.Qualification.QualifyConstants.Count], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__Qualification__QualifyMath__ExchangeWithNext + 1);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("ManagedQualificationKernels.cs(81,13)");
 return next;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Core__Qualification__QualifyMath__ExchangeWithNext = new global::Kassyi.GSharp.Core.ManagedRaceSite[]

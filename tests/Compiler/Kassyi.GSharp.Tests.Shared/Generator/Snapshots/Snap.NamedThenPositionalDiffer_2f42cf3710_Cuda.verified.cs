@@ -153,7 +153,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Differential__NamedThenPositionalDifferentialKernels__SubAcrossBarrier(int a, int b = 10)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("NamedThenPositionalDifferentialKernels.cs(31,9)");
 return a - b;
 }
 

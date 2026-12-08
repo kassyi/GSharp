@@ -602,7 +602,7 @@ public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Core__Devic
 {
 var inner = new global::Kassyi.GSharp.Core.SharedMemory<int>(n, 0x84b31862e77be173UL, "DeviceDynamicSharedMemoryKernels.cs(16,21)");
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref inner[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingHelper) = val * 2;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("DeviceDynamicSharedMemoryKernels.cs(18,9)");
 return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inner[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingHelper + 1);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingHelper = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
@@ -617,7 +617,7 @@ public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Core__Devic
 {
 var inner = new global::Kassyi.GSharp.Core.SharedMemory<int>(n, 0x5e40b7025ff4f720UL, "DeviceDynamicSharedMemoryKernels.cs(38,21)");
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref inner[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__TwoKernelHelper) = val * 2;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("DeviceDynamicSharedMemoryKernels.cs(40,9)");
 return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in inner[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__TwoKernelHelper + 1);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__TwoKernelHelper = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
@@ -636,7 +636,7 @@ if (write)
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingPersistHelper) = val;
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("DeviceDynamicSharedMemoryKernels.cs(94,9)");
 return global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s[global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_rem_i32((global::Kassyi.GSharp.Core.ThreadIndex.X + 1), n)], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingPersistHelper + 1);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingPersistHelper = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
@@ -656,9 +656,9 @@ if (tid >= writeStart && tid < count)
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref s[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowHelper) = val * 2;
 }
 
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("DeviceDynamicSharedMemoryKernels.cs(163,9)");
 int r = tid < count ? global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in s[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowHelper + 1) : 0;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("DeviceDynamicSharedMemoryKernels.cs(165,9)");
 return r;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowHelper = new global::Kassyi.GSharp.Core.ManagedRaceSite[]

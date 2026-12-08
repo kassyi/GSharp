@@ -135,7 +135,7 @@ private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__S
 public static void __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier(int[] source, int[] output)
 {
 int tid = global::Kassyi.GSharp.Core.ThreadIndex.X;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("ReadOnlyArraySuspensionKernels.cs(23,9)");
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(output, tid, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in source[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier + 1), __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier);
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier = new global::Kassyi.GSharp.Core.ManagedRaceSite[]

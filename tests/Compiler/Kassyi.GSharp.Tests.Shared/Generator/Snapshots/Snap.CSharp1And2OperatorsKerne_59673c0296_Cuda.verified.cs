@@ -372,7 +372,7 @@ private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__S
 public static long __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOpsAfterBarrier(int t, int[] a)
 {
 int x = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[2], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOpsAfterBarrier) + t;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2OperatorsKernels.cs(296,13)");
 long r = (x & t) | (global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[4], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOpsAfterBarrier + 1) ^ ~t);
 uint u = (uint)global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[3], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__BitwiseOpsKernels__BitwiseOpsAfterBarrier + 2) + (uint)t;
 r += u & 0xF0F0F0F0u | ~u;
@@ -830,7 +830,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__CharArithKernels__CharArithAfterBarrier(int t, int[] a)
 {
 char c = 'a';
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2OperatorsKernels.cs(354,13)");
 c++;
 int r = c + t;
 r += (char)(c + 1) > 'b' ? 1 : 0;
@@ -1282,7 +1282,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 public static long __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__IntegerPromotionKernels__IntegerPromotionAfterBarrier(int t, int[] a)
 {
 byte x = (byte)(200 + t % 5), y = 100;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2OperatorsKernels.cs(63,13)");
 long r = x + y;
 short s = 30000;
 r += s + s;
@@ -1749,7 +1749,7 @@ public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFea
 {
 int r = 0;
 int i = int.MaxValue - 3 - (t & 3);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2OperatorsKernels.cs(238,13)");
 for (; i > 0; i++)
 r++;
 int j = int.MinValue + (t & 3);
@@ -2197,7 +2197,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 public static double __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UintUlongArithKernels__UintUlongArithAfterBarrier(int t, int[] a)
 {
 uint u = (uint)t;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2OperatorsKernels.cs(128,13)");
 double r = u - 5;
 ulong ul = ulong.MaxValue / (ulong)(t + 1);
 r += ul;
@@ -2663,7 +2663,7 @@ private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__S
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnaryOpsKernels__UnaryOpsAfterBarrier(int t, int[] a)
 {
 int m = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in a[3], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__UnaryOpsKernels__UnaryOpsAfterBarrier);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2OperatorsKernels.cs(185,13)");
 int r = -t + +t - ~t + (t == 0 ? 0 : 1);
 r += -m;
 r += ~m;

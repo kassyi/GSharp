@@ -150,9 +150,9 @@ private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__S
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__Syntax__ForUnrollBarrierKernels__Neighbor(int[] buffer, int tid, int value)
 {
 global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref buffer[tid], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__ForUnrollBarrierKernels__Neighbor) = value;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("ForUnrollBarrierKernels.cs(21,9)");
 int r = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in buffer[(tid + 1) % 4], __gsharp_race_first_site_stack_Kassyi__GSharp__Tests__Shared__Syntax__ForUnrollBarrierKernels__Neighbor + 1);
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("ForUnrollBarrierKernels.cs(23,9)");
 return r;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_stack_Kassyi__GSharp__Tests__Shared__Syntax__ForUnrollBarrierKernels__Neighbor = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
