@@ -79,7 +79,9 @@ namespace Kassyi.GSharp.Tests.Shared.Marshaling
 {
 public partial class EnumFieldMarshalingKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp_host
+{
+internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -91,6 +93,12 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1415190558u, "EnumFieldMar
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(131428486u, "EnumFieldMarshalingKernels.cs", 69, 13, "ReadEnumFieldsKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(745657882u, "EnumFieldMarshalingKernels.cs", 70, 13, "ReadEnumFieldsKernel", "G#: a null array is read"),
 };
+}
+internal static partial class __gsharp_functions
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ReadEnumFieldsKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__ReadEnumFieldsKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_WriteEnumFieldsKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__WriteEnumFieldsKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -289,10 +297,9 @@ __gsharp_array_at(__gsharp_id_0_job.__gsharp_mb_Data, 6, 745657882u)=(__gsharp_i
 }
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_ReadEnumFieldsKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__ReadEnumFieldsKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 private static bool __gsharp_layout_checked_ReadEnumFieldsKernel;
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerReadEnumFieldsKernel() => global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.__gsharp_hfunc_ReadEnumFieldsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerReadEnumFieldsKernel() => global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ReadEnumFieldsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -317,7 +324,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.__gsharp_hfunc_ReadEnumFieldsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ReadEnumFieldsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "EnumFieldMarshalingKernels.ReadEnumFieldsKernel");
 global::Kassyi.GSharp.Runtime.Interop.DeviceArrayRegions __gsharp_device_arrays = new();
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -359,7 +366,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("EnumFieldMarshalingKernels.ReadEnumFieldsKernel", "LaunchReadEnumFieldsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReadEnumFieldsKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.__gsharp_hfunc_ReadEnumFieldsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ReadEnumFieldsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "EnumFieldMarshalingKernels.ReadEnumFieldsKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -434,10 +441,9 @@ if((int)threadIdx.x==0)
 }
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_WriteEnumFieldsKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__WriteEnumFieldsKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 private static bool __gsharp_layout_checked_WriteEnumFieldsKernel;
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerWriteEnumFieldsKernel() => global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.__gsharp_hfunc_WriteEnumFieldsKernel.Resolve();
+public static void WarmupFunctionPointerWriteEnumFieldsKernel() => global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_WriteEnumFieldsKernel.Resolve();
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -465,7 +471,7 @@ return;
 }
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.__gsharp_hfunc_WriteEnumFieldsKernel.Resolve();
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_WriteEnumFieldsKernel.Resolve();
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "EnumFieldMarshalingKernels.WriteEnumFieldsKernel");
 global::Kassyi.GSharp.Runtime.Interop.DeviceArrayRegions __gsharp_device_arrays = new();
 global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
@@ -594,7 +600,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("EnumFieldMarshalingKernels.WriteEnumFieldsKernel", "LaunchWriteEnumFieldsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchWriteEnumFieldsKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.__gsharp_hfunc_WriteEnumFieldsKernel.Resolve();
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_WriteEnumFieldsKernel.Resolve();
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "EnumFieldMarshalingKernels.WriteEnumFieldsKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

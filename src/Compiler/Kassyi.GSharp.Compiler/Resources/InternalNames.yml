@@ -98,9 +98,9 @@ StackModel:
     # (__gsharp_stackaccessor_<path>_<n>). A prefix of its own, so that the stubs of a function's stack form and of its
     # managed version never share a name.
     AccessorPrefix: __gsharp_stackaccessor_
-    # The block barrier of a stack form: the GPU thread waits in it until the scheduler runs it again.
+    # The block barrier of a stack form: the GPU thread waits in it until the scheduler runs it again. It takes the place of the barrier in the source.
     BlockBarrier: { Value: __gsharp_stack_block_barrier, Managed: ManagedGpuContext.Stack.cs }
-    # The grid barrier of a stack form: the GPU thread waits in it until every block reaches the end of the phase.
+    # The grid barrier of a stack form: the GPU thread waits in it until every block reaches the end of the phase. It takes the place of the grid sync in the source.
     GridBarrier: { Value: __gsharp_stack_grid_barrier, Managed: ManagedGpuContext.Stack.cs }
 
 RaceAccess:
@@ -376,9 +376,13 @@ Launcher:
     # The using alias of the module context class (AotModuleNames.GetModuleContextName) in a CPU build, which holds the
     # path of the native library for the whole assembly
     ModuleContext: __gsharp_module
-    # The nested class of a kernel class that holds its error site table: a class of its own, so that its initialization
-    # does not wait for the static initializers of the user's class
+    # The nested root class of a kernel class that holds the classes of its generated static fields, and those classes:
+    # the error site table, the CUDA function fields of the launchers and the module fields. Each holder is a class of
+    # its own, so that its initialization does not wait for the static initializers of the user's class
+    GeneratedRoot: __gsharp_host
     ErrorSiteHolder: __gsharp_sites
+    FunctionHolder: __gsharp_functions
+    ModuleHolder: __gsharp_modules
     PinnedHandle: __gsharp_handle
     ContextIndex: __gsharp_context_index
     ThreadAtBlockBarrier: __gsharp_thread_at_block_barrier

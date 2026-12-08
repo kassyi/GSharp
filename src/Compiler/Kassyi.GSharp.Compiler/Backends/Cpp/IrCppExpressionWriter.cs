@@ -1,4 +1,5 @@
 using Kassyi.GSharp.Compiler.Ir;
+using Kassyi.GSharp.Compiler.Ir.Decisions;
 using Kassyi.GSharp.Compiler.Ir.Expressions;
 
 namespace Kassyi.GSharp.Compiler.Backends.Cpp;
@@ -19,6 +20,25 @@ internal static class IrCppExpressionWriter
             writer.Append('(');
         }
 
+        WriteWithoutParentheses(expression, in context);
+
+        for (var i = 0; i < expression.Parentheses; i++)
+        {
+            writer.Append(')');
+        }
+    }
+
+    /// <summary>
+    /// Writes <paramref name="expression"/> without the parentheses the source had around it, where the C++ form
+    /// brings its own (the arguments of a call). A conversion that writes no cast of its own is looked through: the
+    /// parentheses are those of the expression it converts.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The expression is one the writer does not spell.</exception>
+    public static void WriteUnwrapped(IrExpression expression, in IrCppContext context) =>
+        WriteWithoutParentheses(IrCppOperand.Unconverted(expression), in context);
+
+    private static void WriteWithoutParentheses(IrExpression expression, in IrCppContext context)
+    {
         switch (expression)
         {
             case IrConstant constant:
@@ -27,14 +47,24 @@ internal static class IrCppExpressionWriter
             case IrVariableReference reference:
                 IrCppLeafWriter.WriteVariable(reference, in context);
                 break;
+            case IrUnary unary:
+                IrCppUnaryWriter.Write(unary, in context);
+                break;
+            case IrBinary binary:
+                IrCppBinaryWriter.Write(binary, in context);
+                break;
+            case IrLogical logical:
+                IrCppBinaryWriter.Write(logical, in context);
+                break;
+            case IrConditional conditional:
+                IrCppConditionalWriter.Write(conditional, in context);
+                break;
+            case IrConversion conversion:
+                IrCppConversionWriter.Write(conversion, in context);
+                break;
             default:
                 throw new InvalidOperationException(
                     $"The writer does not spell the expression at offset {expression.Source.Start}.");
-        }
-
-        for (var i = 0; i < expression.Parentheses; i++)
-        {
-            writer.Append(')');
         }
     }
 }
