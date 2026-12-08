@@ -14,7 +14,16 @@ The analyzer reports a barrier that only some threads of a block (or of the grid
 
 ## 5.1 Values and branches
 
-The analysis is a forward data flow on the control flow graph of the method, with lambda and local function bodies and the bodies of `Gpu.ForUnroll` and `Gpu.SyncGrid` spliced in (`SplicedFlowBuilder`). A local function body is spliced at each call (a recursive call excepted): its parameters start with the variance of the arguments of that call, and what it returns, or leaves in a `ref` / `out` parameter, becomes the result or the argument of the call. A device function, a property or indexer getter with a body in the compilation and a member of a struct the compilation declares are summarized per argument mask (`UniformityValueReader.GetCalleeSummary`); their bodies read the fields of `this` as uniform, so the receiver's variance is added to the result. A lambda is spliced where it is created, so a call through a delegate is not tied to a body: its result and its `ref` / `out` arguments are thread-variant. A lambda that a call takes (a StackLinq operator, a device function with a delegate parameter) is as variant as what it returns when its own parameters, and those of the lambdas that enclose it, are taken as uniform, since the call decides what it passes them: it adds what it captures and the thread indices it reads. A local that the body declares is computed under the same assumption (`UniformitySolver.EvaluateAssigned`). The assumption holds only as far as the memory reads are tracked: an element that the threads wrote differently, read in the body or from the receiver of the call, is not followed, nor is a lambda given as a method group or a local function, or a capture written after the lambda is created and before the call that runs it. Every value has a variance:
+The analysis is a forward data flow on the method's control flow graph, with lambda bodies, local functions, and the bodies of `Gpu.ForUnroll` and `Gpu.SyncGrid` spliced in (`SplicedFlowBuilder`). Each call or closure kind propagates variance differently:
+
+| Call / Closure Kind | How Variance Is Propagated |
+| :--- | :--- |
+| **Local function** | Spliced at each call site (except recursive calls). Parameters start with the call's argument variance, and returned or `ref` / `out` values propagate back to the call. |
+| **Device function, struct member, or getter** | Summarized per argument mask (`UniformityValueReader.GetCalleeSummary`) when the body is in the compilation. Bodies read `this` fields as uniform, so the receiver's variance is merged into the result. |
+| **Inline lambda** (StackLinq or delegate-taking device function) | Evaluated with its own parameters (and enclosing lambda parameters) assumed uniform (`UniformitySolver.EvaluateAssigned`), adding captured variables and thread indices it reads. Does not follow thread-variant memory elements, method groups / local functions passed as delegates, or captures written between creation and invocation. |
+| **Delegate call** | Because lambdas are spliced where created rather than at indirect call sites, a delegate invocation is not tied to a body: its return value and `ref` / `out` arguments are treated as thread-variant. |
+
+Every value has a variance:
 
 | Variance | Meaning |
 | :--- | :--- |
@@ -37,7 +46,9 @@ A memory is named by the variable it is reached through, and each memory is a va
 - a `SharedMemory<T>` local that is not a copy of another;
 - a `ref` or `out` parameter of a device function, so that its caller learns whether the callee left the location written.
 
-A local of array, span or `SharedMemory<T>` type that is assigned another memory refers to it (`int[] alias = buffer;`, or each of `a` and `b` for `flag ? a : b`), and so does a flow capture of the control flow graph (the array of `a[i] = c ? x : y`, captured before the value branches), and so does a ref local bound to an element (`ref int first = ref buffer[0];`). Writes and reads through them reach every memory they may refer to; a ref local bound to a location that is not followed (a pointer) may reach any memory. An array a local creates (a stack array) belongs to its thread and is not memory.
+Aliases also track their underlying memory: an array, span, or `SharedMemory<T>` local assigned another memory (`int[] alias = buffer;`, or both branches of `flag ? a : b`), a CFG flow capture (the array in `a[i] = c ? x : y`), and a `ref` local bound to an element (`ref int first = ref buffer[0];`).
+
+Reads and writes through these aliases reach every memory they may refer to. A `ref` local bound to an untracked location (such as a pointer) may reach any memory. Stack arrays created locally belong to one thread and are not shared memory.
 
 ### What writes and what lowers
 

@@ -16,14 +16,14 @@ This document details the internal compiler implementation, data layout, and mat
 
 ## 4.1 GpuBigFloat Architecture
 
-## 2.1 Overview & Core Architecture
+### 4.1.1 Overview & Core Architecture
 
 Arbitrary-precision GPU floating-point operations require predictable memory access, zero dynamic heap allocations, and zero dynamic dispatch. The module defines two primary floating-point value types:
 
 1. **`GpuBigUFloat`**: Unsigned arbitrary-precision floating-point number.
 2. **`GpuBigFloat`**: Signed arbitrary-precision floating-point number wrapping `GpuBigUFloat`.
 
-### 2.1.1 Structural Layout & Memory Safety
+#### 4.1.1.1 Structural Layout & Memory Safety
 
 The floating-point types are small host-side structs with sequential layout (`[StructLayout(LayoutKind.Sequential)]`).
 The digits are not in the struct: the significand is a `GpuBigUInt`, a handle to limbs in GPU device memory.
@@ -65,11 +65,11 @@ public readonly struct GpuBigFloat
   `Dispose()` returns the buffer to the workspace pool.
 - **Fixed-Size Integers**: `GpuBigUInt<TSize>` is a different type: a value type whose limbs are an inline array
   (`TSize`, such as `LimbBuffer4`) in the struct itself, with no device allocation. It backs the fixed-width integers
-  of [§2.7.1](#271-concrete-fixed-size-wrappers) (`GpuUInt128`, `GpuUInt256`, `GpuUInt512`).
+  of [§4.1.7.1](#4171-concrete-fixed-size-wrappers) (`GpuUInt128`, `GpuUInt256`, `GpuUInt512`).
 
 ---
 
-## 2.2 Radix Point Alignment (Bit-Shifting)
+### 4.1.2 Radix Point Alignment (Bit-Shifting)
 
 When performing addition ($A + B$) or subtraction ($A - B$), the operands must be aligned to a common radix point before significand operations.
 
@@ -77,7 +77,7 @@ Given two operands:
 $$A = (-1)^{S_A} \cdot M_A \cdot 2^{E_A}$$
 $$B = (-1)^{S_B} \cdot M_B \cdot 2^{E_B}$$
 
-### 2.2.1 Alignment Algorithm
+#### 4.1.2.1 Alignment Algorithm
 
 1. **Exponent Comparison**:
    Calculate the exponent difference $\Delta E = |E_A - E_B|$.
@@ -93,9 +93,9 @@ $$B = (-1)^{S_B} \cdot M_B \cdot 2^{E_B}$$
 
 ---
 
-## 2.3 Normalization & Rounding
+### 4.1.3 Normalization & Rounding
 
-### 2.3.1 Normalization Process
+#### 4.1.3.1 Normalization Process
 
 Following an arithmetic operation, the resulting significand $M_{\text{raw}}$ may overflow (carry out) or underflow (leading zeros). Normalization adjusts $M_{\text{raw}}$ so that its Most Significant Bit (MSB) aligns with the top bit of the allocated significand size:
 
@@ -106,13 +106,13 @@ Following an arithmetic operation, the resulting significand $M_{\text{raw}}$ ma
    If subtraction results in leading zeros, compute Leading Zero Count $\text{LZC}(M_{\text{raw}})$, shift $M_{\text{raw}}$ left by $\text{LZC}$, and decrement $E$:
    $$M_{\text{norm}} = M_{\text{raw}} \ll \text{LZC}, \quad E_{\text{norm}} = E_{\text{common}} - \text{LZC}$$
 
-### 2.3.2 Rounding
+#### 4.1.3.2 Rounding
 
 There is one rounding, toward zero, and no rounding mode. A result keeps $p = 32n$ bits for the $n$ words of its significand and the discarded low bits are dropped, so a value that fits in $p$ bits is exact. See [Rounding](../03_bcl_api/math_bignum/gpu_big_float/00_index.md#rounding) for the operations it covers and the exponent overflow rule.
 
 ---
 
-## 2.4 Algorithmic Complexity
+### 4.1.4 Algorithmic Complexity
 
 Because floating-point operations ultimately delegate to integer significand arithmetic (plus exponent manipulation and bit-alignment), the computational time complexity scales with the configured precision ($N$ words):
 
@@ -122,7 +122,7 @@ Because floating-point operations ultimately delegate to integer significand ari
 
 ---
 
-## 2.5 Boundary Conditions & Edge Cases
+### 4.1.5 Boundary Conditions & Edge Cases
 
 | Boundary Condition | Expected Behavior |
 | :--- | :--- |
@@ -135,7 +135,7 @@ Because floating-point operations ultimately delegate to integer significand ari
 
 ---
 
-## 2.6 Preconditions & Invariants
+### 4.1.6 Preconditions & Invariants
 
 1. **Unmanaged Type Constraint**: Type parameter `TSize` must be `unmanaged` to allow raw memory copy and GPU kernel execution.
 2. **Static Alignment Invariant**: Field offsets for `Significand`, `Exponent`, and `IsNegative` are fixed at compile time.
@@ -143,11 +143,11 @@ Because floating-point operations ultimately delegate to integer significand ari
 
 ---
 
-## 2.7 C# 12 Ergonomics & Developer Experience (DX)
+### 4.1.7 C# 12 Ergonomics & Developer Experience (DX)
 
 To provide an intuitive, zero-allocation developer experience natively in C#, the module leverages advanced C# 12 features such as `[InlineArray]` and `[CollectionBuilder]`.
 
-### 2.7.1 Concrete Fixed-Size Wrappers
+#### 4.1.7.1 Concrete Fixed-Size Wrappers
 
 Instead of requiring users to specify generic size parameters (e.g., `GpuBigUInt<LimbBuffer4>`) and define
 `global using` aliases, the module provides ready-to-use concrete wrapper types for common precisions:
@@ -157,7 +157,7 @@ Instead of requiring users to specify generic size parameters (e.g., `GpuBigUInt
 These structs act as ultra-thin, zero-overhead wrappers around `GpuBigUInt<LimbBuffer4>`, `GpuBigUInt<LimbBuffer8>`, and
 `GpuBigUInt<LimbBuffer16>`. They provide implicit conversions and operator overloads for seamless arithmetic.
 
-### 2.7.2 Zero-Allocation Collection Expressions
+#### 4.1.7.2 Zero-Allocation Collection Expressions
 
 Traditional C# arrays (`new uint[] { 1, 2 }`) allocate memory on the managed heap, which is strictly prohibited for GPU device-side execution. To solve this, the module implements zero-allocation initialization using C# 12 Collection Expressions:
 
@@ -245,31 +245,23 @@ The Newton mega-kernels multiply inside one cooperative launch of `G` blocks of 
 one of two digit widths:
 
 | Kernel | Digits | Primes | Transform length `M` |
-| :- | :- | -: | :- |
+| :--- | :--- | ---: | :--- |
 | `InverseSqrtNewtonRaphsonMegaKernel`, `ReciprocalNewtonRaphsonMegaKernel` | 32-bit (the words of the operands, reduced modulo each prime) | 3 | the smallest power of two that holds the words of the product, at least 2 (`TransformLengthFor32`) |
 | `ModPowNttMegaKernel` | 16-bit (two digits per word) | 2 | the power of two that holds twice the words of the product (`TransformLengthFor16`) |
 
-The primes are residue columns of `M` words each that lie back to back in one buffer (`NttResidues.Words`, `3M` or `2M`
-words; the twiddle tables likewise, always the tables of all three primes: a kernel of two columns reads the first two),
-and every pass of a transform runs all the columns before the next grid sync. A product of at most
-`CooperativeMegaKernelLauncher.MaxProductWords` (`2^24`) words is exact: its coefficients are sums of at most that many
-terms below `(2^32 - 1)^2`, and `2^24 * (2^32 - 1)^2 < P1 * P2 * P3`, so the three primes recover every coefficient
-(`NttPrimeArithmetic.ReconstructCrt3`, Garner's algorithm: each coefficient is a 96-bit value in three words); the two
-primes of 16-bit digits recover coefficients below `2^57`. The 32-bit digits halve `M` for the same product (the 16-bit
-digits need two coefficients per word) for 1.5 times as many columns, and the transform of `M / 2` points is less than
-half the work of `M` once `M` is large (above `2^16` points the transposes and two of the four grid syncs go too).
-Modular exponentiation keeps two columns of 16-bit digits: it runs in one block, which cannot spread a third column
-over blocks, and a transform of one row takes more butterfly stages with three columns than with two. The same
-inputs give the same results in every digit width: the product is an exact integer in all of them.
+The primes are stored as contiguous residue columns of `M` words in one buffer (`NttResidues.Words`, `3M` or `2M` words). Twiddle tables always hold all three primes; two-column kernels read the first two. Every pass runs all columns before the next grid sync, and every digit width yields the exact same integer product.
 
-The three-prime carry resolution (`ExecuteResolveNttCarries3Word`) adds, to output word `i`, the low word of coefficient
-`i`, the middle word of coefficient `i - 1` and the high word of coefficient `i - 2` (below `2^34` in all: the high word of a coefficient is below `2^24`), and then runs
-the same block-wise scan as the two-prime one (`ResolveChunkCarries`, one static shared-memory allocation for both).
+| Aspect | 3-Prime (32-bit digits) | 2-Prime (16-bit digits) |
+| :--- | :--- | :--- |
+| **Exactness & CRT** | Exact up to `MaxProductWords` (`2^24`) words (`2^24 * (2^32 - 1)^2 < P1 * P2 * P3`). Reconstructed as 96-bit 3-word coefficients via Garner's algorithm (`NttPrimeArithmetic.ReconstructCrt3`). | Recovers coefficients below `2^57`. |
+| **Transform trade-off** | Halves `M` (1.5× columns), cutting total work by >50% at large `M` and avoiding transposes plus two grid syncs above `2^16`. | Used by `ModPowNttMegaKernel`: runs in one block (cannot spread a third column across blocks) where two columns need fewer butterfly stages. |
+| **Carry resolution** | `ExecuteResolveNttCarries3Word` sums low(`i`), mid(`i - 1`), and high(`i - 2`) (total `< 2^34`, high `< 2^24`), then runs `ResolveChunkCarries`. | Runs `ResolveChunkCarries` directly (shares one static shared-memory allocation with the 3-prime path). |
+
 `GpuBigIntNttKernels` runs a transform in one of three shapes (the syncs below are per transform, all columns
 together):
 
 | `M` | Shape | Grid syncs per transform |
-| :- | :- | -: |
+| :--- | :--- | ---: |
 | `<= SharedRowMaxTransformLength` (1024) | One shared-memory row, on one block | 1 |
 | `<= StridedColumnMaxTransformLength` (`2^16`) | `N1 x N2` (row-major, `N2` the smallest power of two with `N2^2 >= M`): the `N2` columns of length `N1` in place, then the `N1` rows of length `N2` | 2 |
 | larger | The same split with two transposes through `TemporaryBuffer` around the rows of length `N1` | 4 |
@@ -281,26 +273,21 @@ together):
   `ModPow`, `R̂` (`Kept2`) and `Q̂` (`Kept3`) are transformed once on `StartWord == 0` (persisting across chunked
   launches) and `x̂Sq` (`Kept1`) once per exponent bit.
 
-  | Kernel | Transforms per iteration / bit (before) | Transforms per iteration / bit (after) |
-  | :- | -: | -: |
-  | `InverseSqrtNewtonRaphsonMegaKernel` | 9 (6 forward + 3 inverse) | 6 (3 forward + 3 inverse; final correction 9 → 5) |
-  | `ReciprocalNewtonRaphsonMegaKernel` | 6 (4 forward + 2 inverse) | 4 (2 forward + 2 inverse; final correction 3 → 2) |
-  | `ModPowNttMegaKernel` (bit 1 / bit 0) | 18 / 9 | 12 / 6 |
+| Kernel | Transforms per iteration / bit (before) | Transforms per iteration / bit (after) |
+| :--- | ---: | ---: |
+| `InverseSqrtNewtonRaphsonMegaKernel` | 9 (6 forward + 3 inverse) | 6 (3 forward + 3 inverse; final correction 9 → 5) |
+| `ReciprocalNewtonRaphsonMegaKernel` | 6 (4 forward + 2 inverse) | 4 (2 forward + 2 inverse; final correction 3 → 2) |
+| `ModPowNttMegaKernel` (bit 1 / bit 0) | 18 / 9 | 12 / 6 |
 
-- **Residue columns in one pass**: `ExecuteNttSharedRow` transforms all the columns
-  (`NumberTheoreticTransform.ResidueCount`) in one pass, with no grid sync between them: column `k` lives in its own
-  range of the buffers, its modulus is `PrimeModulusAt(k)`, and its element and twiddle indices start at `k * M`. It
-  chooses between two layouts of the rows once per launch, from values every thread shares: when the rows of one
-  column that a block takes (`ceil(rows / G)`) are fewer than the rows of a batch (and there are several columns), the
-  rows of all the columns are one row space of `ResidueCount * rows` rows (the columns back to back, `rows` a power of
-  two: the `N1` or `N2` of the split, or 1) and block `b` takes the global rows `b + kG`, so a batch holds rows of
-  different columns and the time of the pass no longer grows with the number of columns; the column of a row is
-  `g >> log2(rows)`, resolved once per batch (with rows of fewer than 64 points the threads of a warp may belong to
-  different columns). Otherwise each column fills its batches by itself and the columns go one after the other, with
-  the modulus the same for the whole block and row 0 of column `k` on block `(k * rows) mod G`. The transposes move all the matrices in one pass (`TransposeTileBatches`'s `matrixCount`),
-  and `TemporaryBuffer` holds one slot of the columns (`3M` or `2M` words). The inverse transform's scale `1 / M` modulo
-  each prime is passed in (`Ntt.InverseLength1`, `Ntt.InverseLength2`, `Ntt.InverseLength3`), computed once on the host,
-  so the CRT step raises nothing to a power per thread. The public `NumberTheoreticTransform` kernels keep their single column when `ResidueCount` is 0 or 1.
+- **Residue columns in one pass**: `ExecuteNttSharedRow` transforms all columns (`NumberTheoreticTransform.ResidueCount`) in one pass without a grid sync between them. Column `k` uses modulus `PrimeModulusAt(k)` with element and twiddle indices starting at `k * M`. Public `NumberTheoreticTransform` kernels keep a single column when `ResidueCount <= 1`.
+  - **Row-space layout selection** (chosen once per launch from uniform values):
+
+| Layout | When Selected | How Rows Are Distributed |
+| :--- | :--- | :--- |
+| **Combined row space** | `ResidueCount > 1` and `ceil(rows / G) < rowsPerBatch` | All columns form one `ResidueCount * rows` space; block `b` takes global rows `b + kG` and resolves column `g >> log2(rows)` per batch (a warp may span columns when row length `< 64`). Pass time no longer scales with column count. |
+| **Per-column batches** | Otherwise | Each column fills its own batches sequentially with one modulus per block, placing row 0 of column `k` on block `(k * rows) mod G`. |
+
+  - **Transposes and inverse scaling**: `TransposeTileBatches` moves all `matrixCount` matrices in one pass using a single-slot `TemporaryBuffer` (`3M` or `2M` words). Host-precomputed `1 / M` moduli (`Ntt.InverseLength1`..`3`) avoid per-thread modular exponentiation in CRT.
 - **Rows in batches**: `ExecuteNttSharedRow` gives each butterfly one thread, so a block holds
   `rowsPerBatch = max(1, floor(B / (L / 2)))` rows of `L` points at once and synchronizes once per batch instead of once
   per row. Block `b` takes rows `b + kG` (counted from the first block of its column, or in the row space of all the columns), `k = 0 .. ceil((rows - b) / G) - 1`;
@@ -320,20 +307,12 @@ together):
   - up to `2^16` points reading the columns in place is faster than transposing them, and from `2^17` transposing is
     faster, at every block size of 512 threads or more.
 - **Shared memory**: the launcher passes `(R + R / 32) * 4 + 256` bytes of dynamic shared memory with
-  `R = max(2 * 1024, L)` (`L` the longest row: `M` up to 1024 points, else `max(N1, N2)`), the most any block size
-  up to 1024 threads asks for, since the size is fixed before the block size is chosen: 8704 bytes up to `2^22` points,
-  17152 at `2^23` and `2^24`, 34048 at `2^25`. The kernels add 13072 bytes of static shared memory (12672 bytes for the tiles and 400 bytes of other buffers).
-- **Block size**: the launcher (`CooperativeMegaKernelLauncher.ChooseBlockDim`) takes the smallest candidate `c` of
-  1024 / 768 / 512 / 256 threads, at most the largest that fits an SM, with `M <= 2 * SMs * c`, and else the largest
-  that fits. Under that bound every block transforms its rows in one batch (a block gets at most `2c` points, one
-  butterfly per thread), so a larger block would only make more warps wait at each barrier and put the same work on
-  fewer SMs; above it the grid is capped at one block per SM and a larger block runs fewer batches. A pass runs the
-  two residue columns one after the other, so a block holds the rows of one column at a time and the rule sees `M`,
-  not `2M` (measured: the rule on the points of both columns is no faster). The grid does count the columns,
-  `min(max(2, ceil(2M / B)), SMs)`: at least one block per column. The rule is a pure function of `M`, the SM count,
-  the largest block that fits and the candidates; the result does not depend on the block size. ModPow runs on one
-  block and applies `ChooseBlockDim` with one SM (256 threads up to 512 points, 512 at 1024, and the largest block that
-  fits above, 768 on sm_86 with 78 registers per thread).
+  `R = max(2 * 1024, L)` (`L` is the longest row: `M` up to 1024 points, else `max(N1, N2)`), giving 8704 bytes up to `2^22` points,
+  17152 at `2^23`–`2^24`, and 34048 at `2^25`. Kernels add 13072 bytes of static shared memory (12672 for tiles, 400 for other buffers).
+- **Block size (`CooperativeMegaKernelLauncher.ChooseBlockDim`)**: pure function of `M`, SM count, largest fitting block, and candidates (`1024 / 768 / 512 / 256`); results never depend on block size.
+  - **Candidate rule**: picks the smallest fitting candidate `c` with `M <= 2 * SMs * c` (else the largest fitting block). Below this bound every block finishes in one batch (`<= 2c` points per block); above it the grid caps at one block per SM and larger blocks run fewer batches.
+  - **Grid sizing**: the rule evaluates `M` (not `2M`, as columns run sequentially per block), while grid size accounts for columns via `min(max(2, ceil(2M / B)), SMs)` (at least one block per column).
+  - **Single-block `ModPow`**: calls `ChooseBlockDim` with `SMs = 1` (256 threads up to 512 points, 512 at 1024, and the largest fitting block above—768 on `sm_86` at 78 registers/thread).
 - **Registers**: a block of 1024 threads fits an SM only with at most 64 registers per thread (61 for the inverse square
   root, and 64 for the reciprocal: exactly the limit, with no margin). The occupancy test (`MegaKernelOccupancyTests`) asks the driver whether each mega-kernel
   fits with 1024 threads (ModPow with 768) at the least and the most shared memory, since the launcher otherwise

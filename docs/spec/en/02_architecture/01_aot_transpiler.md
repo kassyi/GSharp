@@ -45,6 +45,27 @@ Structs with the same name in different C# namespaces never share a C++ name: th
 > [!NOTE]
 > To prevent Multiple Definition errors (e.g., `class has already been defined`) when multiple kernels utilizing the same struct are JIT-compiled together in a shared dynamic source string, the generator automatically wraps every emitted struct definition with a preprocessor header guard named after the struct's C++ name (e.g., `#ifndef __GSHARP_STRUCT___gsharp_ty_Math__Vector2__`).
 
+#### Struct Construction and Member Lowering
+
+| C# Construct | Lowered C++ Form | Notes |
+| :--- | :--- | :--- |
+| Declared struct constructor (including primary constructor) | `__gsharp_ctor_*(...)` | Runs field and property initializers in declaration order, then the constructor body. Captured primary-constructor parameters are stored at C#'s hidden-field offsets. |
+| `Vector2/3/4`, `Float2/3/4` component constructors | C++ brace init (`float3{x, y, z}`) | Scalar-broadcast and composite `Vector` constructors call dialect prelude functions. |
+| `new S()` (no declared parameterless constructor) | `default(S)` | No initializers run. Inside generic structs, `new T()` invokes the type argument's parameterless constructor when declared. |
+| Object initializer (`new() { X = 1 }`) and `with` expression | IIFE lambda (`[&]() { ... }()`) | Constructs or copies a temporary once, assigns members in written order, and returns the result. |
+| `field`-keyword property | Backing field `__gsharp_bf_*` + accessor member functions | Constructors and initializers targeting getter-only properties write the backing field directly; compound assignments read via the getter and write the backing field. |
+
+Named arguments written out of parameter order are evaluated in written order via sequencing temporaries (§1.6.1). Constructors without a body in the compilation (for example, a non-exported constructor from another assembly or `new Vector3(span)`) are reported as **GSH0003**.
+
+#### Struct Layout Computation and Host-Device Verification
+
+G# computes both CLR host layout and C++ device layout from a single ordered member list: instance fields, auto-property backing fields, `fixed` buffers, `[InlineArray(N)]` elements, captured primary-constructor hidden fields, and field-like event backing fields (rejected as [GSH0078](../03_bcl_api/diagnostics/GSH0078.md) because delegates have no device representation).
+
+- **Referenced Assemblies (ECMA-335 Metadata)**: Because `[StructLayout]` and `[FieldOffset]` are pseudo-custom attributes omitted by Roslyn's `GetAttributes()` on metadata symbols, G# reads layout kind, `Pack`, `Size`, and field offsets directly from the referenced assembly's ECMA-335 `TypeDef`, `ClassLayout`, and `FieldLayout` metadata tables.
+- **C++ Layout Emission**: `Pack > 0` wraps the C++ struct in `#pragma pack(push, Pack)` / `#pragma pack(pop)` (CUDA `__align__` vector types ignore `#pragma pack` in nvcc, causing host/device divergence). `LayoutKind.Explicit` emits shared-offset fields as anonymous `union`s and fills gaps with padding arrays. `StructLayout.Size` emits trailing padding rounded up to `alignof`, checked at C++ compile time via `static_assert` on `sizeof`, `alignof`, and every field's `offsetof`.
+- **Identical (Block Copy) & `LayoutGuard`**: When layout is statically known (`Sequential` or `Explicit`, no array or reference fields), size and every member offset/size match on host and device, and all nested structs are identical, G# block-copies the struct. At first launch, the generated launcher runs `LayoutGuard` once per kernel (`Unsafe.SizeOf<T>()` and `Unsafe.ByteOffset` per accessible non-pointer field), throwing `InvalidOperationException` if CLR layout diverges.
+- **Converted (`AotContexts`) & Mirror Structs**: When host and device layouts differ (vector alignment padding, `Size` rounding, `LayoutKind.Auto`, or array fields), G# emits a `LayoutKind.Explicit` shadow struct in `AotContexts` (§1.4.4). To copy hidden primary-constructor fields, `field`-keyword backing fields, or inaccessible (`private` / cross-assembly `internal`) fields without invoking accessors, the launcher uses a generated mirror struct (matching layout kind, `Pack`, `Size`, and `[FieldOffset]`) after verifying its size and field offsets against the original struct. Arrays of converted structs marshal through pooled `ArrayPool<byte>` buffers and report [GSH0080](../03_bcl_api/diagnostics/GSH0080.md).
+
 ### 1.2.2 Parameter Filtering
 
 The transpiler analyzes parameter attributes during signature generation.
@@ -187,7 +208,26 @@ public partial class MyKernels
 }
 ```
 
-6. **Launch Limits**: Before any work, every launcher (CUDA, native CPU and managed, and the `[CudaImport]` / YAML `moduleName` launchers of external modules) checks the launch dimensions against the limits that every GPU enforces, through `LaunchLimits.CheckLaunch`: each dimension at least 1, `gridDimX` at most 2^31 - 1, `gridDimY` and `gridDimZ` at most 65535, `blockDimX` and `blockDimY` at most 1024, `blockDimZ` at most 64, and at most 1024 threads per block. A launch beyond them throws `ArgumentOutOfRangeException` whose `ParamName` is the dimension, on every path; the CUDA path no longer leaves it to the driver's `CUDA_ERROR_INVALID_VALUE`. In addition, the CPU launchers (native, managed and the C# execution, and the C# execution of a CUDA build) check `sharedMemBytes` plus the static shared memory of the kernel (taken as 0 for now) against the smallest shared memory per block with opt-in over the GPUs the fatbin may run on (§1.5.1), through `LaunchLimits.CheckTargetSharedMemory` (the native and managed launchers make it in the same call as the dimension check, `LaunchLimits.CheckCpuLaunch`), and throw `ArgumentOutOfRangeException` (`ParamName` `sharedMemBytes`) before any thread runs (for example, `G#: sharedMemBytes 101377 plus 0 bytes of static shared memory exceeds the 101376 bytes of shared memory per block of the target GPU sm_86 (GSharpTargetArchitectures); the GPU rejects the launch with CUDA_ERROR_INVALID_VALUE (Kernels.ReduceKernel).`); the CUDA path checks the real device instead (`DynamicSharedMemoryOptIn`). For a kernel with `AllowOversizedSharedMemory`, the generator takes the limit of each target GPU from its oversized shared memory configuration when it has one (compute capability 10.7: 334848 bytes), so the constant of the CPU check is raised only when every target GPU has one. A kernel without the property gets the same constant as before; when the two limits differ, its check also receives the oversized limit, to name the property in the message. The CUDA launcher of a kernel with the property calls `DynamicSharedMemoryOptIn.Prepare` with `allowsOversizedSharedMemory: true`: a request above the opt-in limit of the device sets `CU_FUNC_ATTRIBUTE_SHARED_MEMORY_MODE` to `ALLOW_OVERSIZED_SHARED_MEMORY` once per function, when the device reports an oversized limit (`CuDeviceAttribute.MaxOversizedSharedMemoryPerBlock`) that holds the request. The CPU paths accept every launch that the GPU accepts and reject what any of the declared target GPUs rejects, and the run time or the memory of the machine never adds a limit. The launcher counts the blocks of the grid in 64 bits and the native CPU launcher runs them with a 64-bit loop. The managed path still keeps a context for every thread of the grid in one array, so a launch with more threads than `Array.MaxLength` throws `NotSupportedException` there (an implementation limit of that path, tracked in #1443).
+#### Launch Limits
+
+Before any work, every launcher (CUDA, native CPU, managed, and `[CudaImport]` / YAML `moduleName` launchers) checks dimensions through `LaunchLimits.CheckLaunch`, throwing `ArgumentOutOfRangeException` (`ParamName` set to the dimension) instead of deferring to `CUDA_ERROR_INVALID_VALUE`:
+
+| Parameter | Minimum | Maximum | Notes |
+| :--- | ---: | ---: | :--- |
+| `gridDimX` | 1 | $2^{31} - 1$ | Grid block counts use 64-bit loops in the native CPU launcher |
+| `gridDimY` | 1 | 65535 |  |
+| `gridDimZ` | 1 | 65535 |  |
+| `blockDimX` | 1 | 1024 |  |
+| `blockDimY` | 1 | 1024 |  |
+| `blockDimZ` | 1 | 64 | Total threads per block (`X * Y * Z`) must be at most 1024 |
+
+The managed path stores per-thread contexts in one array, so a launch with more threads than `Array.MaxLength` throws `NotSupportedException` there (#1443).
+
+#### Dynamic Shared Memory Opt-In
+
+- **CUDA path (`DynamicSharedMemoryOptIn`)**: Checks `sharedMemBytes` against the real device. For kernels with `AllowOversizedSharedMemory`, the launcher calls `DynamicSharedMemoryOptIn.Prepare` with `allowsOversizedSharedMemory: true`, setting `CU_FUNC_ATTRIBUTE_SHARED_MEMORY_MODE` to `ALLOW_OVERSIZED_SHARED_MEMORY` once per function when the device reports a sufficient `CuDeviceAttribute.MaxOversizedSharedMemoryPerBlock`.
+- **CPU paths (`LaunchLimits.CheckTargetSharedMemory` / `CheckCpuLaunch`)**: Native, managed, and C# execution launchers check `sharedMemBytes` plus static shared memory (currently 0) against the smallest opt-in limit over the target GPUs in `GSharpTargetArchitectures` (§1.5.1), throwing `ArgumentOutOfRangeException` (`ParamName: sharedMemBytes`) before any thread runs.
+- **`AllowOversizedSharedMemory` on CPU**: Uses each target GPU's oversized limit when available (334848 bytes on compute capability 10.7), raising the CPU constant only when every target GPU supports it. Kernels without the property keep the standard limit and name the property in the error message whenever the two limits differ.
 
 ### 1.4.2 Ahead-Of-Time (AOT) Fatbin Loading
 
@@ -202,21 +242,47 @@ The launcher generates `unsafe` memory marshaling code to construct the kernel p
 
 - **Array Marshaling**: If a parameter is an array, the launcher automatically computes its byte size, allocates GPU memory (`cuMemAlloc_v2`), pins the host array (`GCHandle.Alloc`), and copies the data Host-to-Device (`cuMemcpyHtoD_v2`).
 
-### 1.4.4 Deep Struct Marshaling
+### 1.4.4 Deep Struct Marshaling & `AotContexts` Architecture
 
-To support advanced contexts (e.g., `NttContext` in GpuBigInt) containing managed arrays (`T[]`), the transpiler implements a recursive Deep Struct Marshaling protocol.
+For structs whose host and device layouts diverge—including context structs containing managed arrays (`T[]`)—the generator emits a nested `AotContexts` static partial class inside the user's `partial` kernel class (enforced by `GSH0036`):
 
-When a struct parameter is detected, the `GpuKernelGenerator` recursively traverses its AST graph to locate any internal `IArrayTypeSymbol` fields. If found, the generator emits:
+```csharp
+namespace UserNamespace
+{
+    public partial class MyKernels
+    {
+        // 1. Nested AOT Context for Interop and Custom Struct Layouts
+        public static partial class AotContexts
+        {
+            // Emitted shadow struct with explicit field offsets matching CUDA alignment
+            [StructLayout(LayoutKind.Explicit, Size = 16)]
+            public unsafe partial struct CustomPoint
+            {
+                [FieldOffset(0)] public float X;
+                [FieldOffset(4)] public float Y;
+            }
 
-1. **Shadow Structures**: A native proxy struct (e.g., `__Native_NttContext`) where all `T[]` fields are replaced with `IntPtr`.
-2. **Deep Allocation**: During invocation, `Marshal_NttContext` performs a deep traversal. For every non-null host array field (including arrays of custom structs), it computes the total byte length, issues `cuMemAlloc_v2`, pins the host array with `GCHandle`, executes a `cuMemcpyHtoD_v2`, and injects the resulting GPU device pointer into the corresponding `IntPtr` field of the shadow structure. If it is an array of custom structs, it dynamically allocates a temporary shadow array (`__Native_T[]`) on the host, recursively marshals each element, and then pins and copies the shadow array to the device.
-3. **Data Recovery**: After kernel execution, `Unmarshal_NttContext` traverses the shadow struct and issues `cuMemcpyDtoH_v2` calls to pull modified array data from the GPU back into the host's managed arrays before cleaning up the handles.
+            public static unsafe void Marshal_CustomPoint(...) { ... }
+        }
+
+        // 2. High-Level Launch Stub (Managed Types)
+        public static unsafe void LaunchMyKernel(ref CustomPoint point, ...) { ... }
+
+        // 3. Low-Level Launch Stub (Native/Device Pointers)
+        public static unsafe void LaunchMyKernelPtr(IntPtr pointPtr, ...) { ... }
+    }
+}
+```
+
+- **Shadow Structures (`AotContexts.<Name>`)**: Each converted struct is emitted as a `LayoutKind.Explicit` shadow struct named after the C# struct with any trailing `Context` suffix, namespace, and type arguments stripped (name collisions report [GSH0058](../03_bcl_api/diagnostics/GSH0058.md)). Every `T[]` field becomes a 16-byte `GSharpArrayProxy` (device pointer, length, and flags) on the host and a 16-byte `GSharpArray<T>` in emitted C++.
+- **CUDA Deep Marshaling & `DeviceArrayRegions` Aliasing**: `Marshal_<Key>` tracks host arrays by reference in the launch's `DeviceArrayRegions` table so aliased fields across struct members or arguments share one device buffer. It allocates via `cuMemAllocAsync`, pins each host array with `GCHandle.Alloc(..., GCHandleType.Pinned)` around `cuMemcpyHtoDAsync_v2` (and `cuMemcpyDtoHAsync_v2` in `Unmarshal_<Key>`), and frees all device regions in the launcher's `finally` block via `DeviceArrayRegions.Free`. Arrays of structs containing array fields warn [GSH0081](../03_bcl_api/diagnostics/GSH0081.md).
+- **Native CPU Marshaling**: `Marshal_<Key>` pins each non-null host array (or converted element shadow array) with `GCHandle.Alloc(..., GCHandleType.Pinned)`, records the handle in a per-argument `List<IntPtr>`, passes the pinned address in place, and frees every handle in `finally`.
+- **Internal Encapsulation vs. Low-Level Interop**: Most callers use `Launch*` and never touch `AotContexts`. Advanced callers using `Launch*Ptr`, direct `cuLaunchKernel`, or zero-copy VRAM buffers can reference `MyKernels.AotContexts.<Name>` directly.
 
 > [!IMPORTANT]
-> This implicit deep marshaling empowers developers to pass complex, nested C# objects into the GPU without manually writing verbose and unsafe P/Invoke memory management code.
-> However, deep marshaling applies **only to the standard `Launch*` (host-array) path**. The zero-allocation
-> `Launch*Ptr` overload (which expects pre-allocated device pointers) takes the native shadow struct
-> (`AotContexts.<Name>`), whose array fields are device pointers, so a struct that contains managed arrays (`T[]`)
+> Implicit deep marshaling applies **only to the standard `Launch*` (host-array) path**. The zero-allocation
+> `Launch*Ptr` overload takes the native shadow struct (`AotContexts.<Name>`), whose array fields are 16-byte
+> `GSharpArrayProxy` descriptors holding pre-allocated device pointers, so a struct containing managed arrays (`T[]`)
 > does not convert to its parameter type and the call does not compile.
 
 ```csharp
@@ -244,10 +310,9 @@ MyKernels.LaunchProcess(ref ctx);
 MyKernels.LaunchProcessPtr(ctx);
 ```
 
-- **Scalar Marshaling**: Primitive types are passed directly using zero-allocation pointer pinning via the `fixed` statement (e.g., `fixed (float* p = &val)`). This completely eliminates the need for expensive heap allocations (such as `Marshal.AllocHGlobal`).
-- **Execution & Cleanup**: The launcher invokes the runtime via `CpuKernelLoader.LoadAotKernel` (or `GpuKernelLoader.LoadAotKernel` for GPU execution) and subsequently dispatches the execution logic (e.g., `cuLaunchKernel`). Post-execution, it automatically copies the array data back Device-to-Host (`cuMemcpyDtoH_v2`) and frees all allocated device memory.
-- **Compile-time Constants**: Parameters marked with `[GpuConstexpr]` (`GpuConstexprAttribute`) are marshaled as
-  ordinary arguments: the candidate values are not used yet, and the specialized entry points are not emitted.
+- **Scalar Marshaling**: Primitive types are passed directly using zero-allocation pointer pinning via the `fixed` statement (e.g., `fixed (float* p = &val)`), avoiding heap allocations such as `Marshal.AllocHGlobal`.
+- **Execution & Cleanup**: The launcher invokes `CpuKernelLoader.LoadAotKernel` or `GpuKernelLoader.LoadAotKernel`, dispatches the kernel (e.g., `cuLaunchKernel`), copies mutated arrays back Device-to-Host (`cuMemcpyDtoH_v2`), and frees allocated device memory.
+- **Compile-time Constants**: Parameters marked with `[GpuConstexpr]` (`GpuConstexprAttribute`) are marshaled as ordinary arguments: candidate values are not yet specialized into separate entry points.
 
 ### 1.4.5 CPU Launcher Generation (`WriteCpuLauncher`)
 
@@ -278,7 +343,9 @@ The `GpuKernelGenerator` reads several MSBuild properties via `AnalyzerConfigOpt
 
 ### 1.5.1 Target GPU Architectures (`GSharpTargetArchitectures`)
 
-`GSharpTargetArchitectures` selects the GPU code that nvcc puts into the fatbin, and sets the per-block shared memory limit that the generator writes into the CPU launchers (`LaunchLimits.CheckTargetSharedMemory`). It is read by both the `GSharpCompileCuda` target and the source generator (`build_property.GSharpTargetArchitectures`) and is a list of entries separated by `;`. Each entry takes one of the forms below; `code=sm_XY` adds native code (SASS) for compute capability X.Y, and `code=compute_XY` adds PTX that the driver compiles (JIT) for the GPU at load time. `XY` is the compute capability without the dot (`89`, `100`), optionally followed by `a` or `f` (`sm_90a`, which keeps the suffix on the PTX as well).
+`GSharpTargetArchitectures` selects the GPU code that nvcc puts into the fatbin and sets the per-block shared memory limit written into CPU launchers (`LaunchLimits.CheckTargetSharedMemory`). Both the `GSharpCompileCuda` target and the source generator (`build_property.GSharpTargetArchitectures`) read this `;`-separated list.
+
+Each entry uses one of the forms below. `code=sm_XY` adds native SASS for compute capability X.Y, and `code=compute_XY` adds PTX that the driver JIT-compiles at load time. `XY` is the compute capability without the dot (`89`, `100`), optionally followed by `a` or `f` (`sm_90a`, which keeps the suffix on PTX as well).
 
 | Entry | nvcc options |
 | :--- | :--- |
@@ -406,61 +473,26 @@ return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
 }());
 ```
 
-## 1.4 Host Launcher Stub & `AotContexts` Architecture
-
-The `GpuKernelGenerator` enhances every class containing `[GpuKernel]` or `[GpuDeviceFunction]` methods using Roslyn `partial class` source generation (enforced by rule `GSH0036`).
-
-Instead of emitting a separate `*Wrapper` class, the generator directly injects launch helper methods and interop metadata into the user's kernel class:
-
-```csharp
-namespace UserNamespace
-{
-    public partial class MyKernels
-    {
-        // 1. Nested AOT Context for Interop and Custom Struct Layouts
-        public static partial class AotContexts
-        {
-            // Emitted shadow struct with explicit field offsets matching CUDA alignment
-            [StructLayout(LayoutKind.Explicit, Size = 16)]
-            public unsafe partial struct CustomPoint
-            {
-                [FieldOffset(0)] public float X;
-                [FieldOffset(4)] public float Y;
-            }
-
-            public static unsafe void Marshal_CustomPoint(...) { ... }
-        }
-
-        // 2. High-Level Launch Stub (Managed Types)
-        public static unsafe void LaunchMyKernel(ref CustomPoint point, ...) { ... }
-
-        // 3. Low-Level Launch Stub (Native/Device Pointers)
-        public static unsafe void LaunchMyKernelPtr(IntPtr pointPtr, ...) { ... }
-    }
-}
-```
-
-### 1.4.1 Role of `AotContexts`
-
-- **Internal Encapsulation**: For 95% of application developers, `AotContexts` is an internal implementation detail managed entirely by `LaunchMyKernel(...)`.
-- **Advanced Low-Level Interoperability**: For advanced scenarios (e.g., custom C++ Native P/Invoke, direct `cuLaunchKernel` invocations, or explicit zero-copy VRAM buffer allocation), developers can explicitly reference `MyKernels.AotContexts.CustomPoint` to interact directly with memory-aligned native struct representations.
-- **Readable Names**: Unlike the C++ names, `AotContexts` names stay readable: the C# name of the struct without a trailing `Context`, without its namespace and without type arguments. Two different structs used by one kernel class that map to the same name (`N1.Pair` and `N2.Pair`, `FooContext` and `Foo`, `Box<int>` and `Box<long>`) are reported as [GSH0058](../03_bcl_api/diagnostics/GSH0058.md).
-
 ## 1.7 Device Code Across Assemblies (`[assembly: GpuDeviceExport]`)
 
-A kernel can call a `[GpuDeviceFunction]` of a referenced assembly, use its structs (with their constructors, computed properties and `Dispose`), and the native module still compiles as one translation unit, so nvcc and the C++ compiler inline across the assembly boundary.
+A kernel can call a `[GpuDeviceFunction]` of a referenced assembly and use its structs (with constructors, computed properties, and `Dispose`). The native module still compiles as one translation unit so nvcc and the host C++ compiler can inline across assembly boundaries.
 
-- **Library side**: the generator of the declaring assembly writes one `[assembly: GpuDeviceExport(...)]` per device function and per struct (`GSharpSharedDeviceExports.g.cs`). A record holds the transpiled text for CUDA and for C++, the global C++ names the text refers to (per dialect), the defined names (the constructors of a struct), and what the analyses of a consumer need: whether the function suspends at a barrier, reaches a block barrier, depends on parallel execution (GSH0035), reaches dynamic shared memory, and what a call writes (the effect for the C# order of evaluation). A struct is recorded by the assembly that declares it; the definition of a struct that no G# assembly records (a `Kassyi.GSharp.Core` vector type) stays in the text of the records that name it, under its include guard.
-- **Consumer side**: the generator reads the records of its references from metadata (no file I/O), finds the records that its own text names (`__gsharp_fn_` / `__gsharp_ty_` / `__gsharp_ctor_`), follows their references, and places the imported text before its own device code: the declarations of the functions, the structs, the `Dispose` definitions, then the bodies (on the CPU dialects, the body of a suspending callee before its caller's, whose frame embeds the callee's). Only what is reached is copied.
-- **Managed fallback**: the CPU wrapper calls the C# method of a library function; for a function that suspends, it calls the managed state machine that the library emits with its records (in the partial class that declares the function, as visible as the function: `public` when the function and its containing types are, otherwise `internal`; when the frame holds a private nested type of the class, the frame is `private`, the library emits `__gsharp_number_frame_` and `__gsharp_enter_` entries with the function's accessibility and records `PrivateManagedFrame`, and a consumer holds the frame as `object?` and runs the function through those entries). The library leaves the state machine out, and records so, when it could not compile: a containing type that is not `partial`, a file-local type that its body names, that its frame would hold or that contains it, or a suspending callee without one. A consumer whose managed form needs it gets GSH0089. For a function that does not suspend and expands an operator macro (directly or through a call), the library emits its managed version (`__gsharp_managed_{path}`, with the function's own accessibility) and records so (`ManagedVersion`); a consumer's managed code calls that version.
-- **Versions**: each record carries a hash of the preludes, `InternalNames.yml` and the record format. A record written by another G# version, or one that the library's build could not transpile for the consumer's dialect, is not imported.
-- **Diagnostics**: a use that the native module cannot import is reported at the use, also when the problem is in a record that the used one reaches: no record ([GSH0088](../03_bcl_api/diagnostics/GSH0088.md)), a record of another G# version or one that failed in the dialect ([GSH0089](../03_bcl_api/diagnostics/GSH0089.md)), or a C++ name that two assemblies give to the same C# path ([GSH0090](../03_bcl_api/diagnostics/GSH0090.md)). An iterator of another assembly is GSH0003.
+| Side / Aspect | Mechanism |
+| :--- | :--- |
+| **Library side** | Emits one `[assembly: GpuDeviceExport(...)]` per device function and struct in `GSharpSharedDeviceExports.g.cs`, storing CUDA and C++ text, referenced and defined global names (`__gsharp_ctor_*`), and consumer analysis facts (barrier suspension, block barriers, parallel execution / GSH0035, dynamic shared memory, write effects). Structs not recorded by any G# assembly (e.g., `Kassyi.GSharp.Core` vectors) remain inline under their include guards. |
+| **Consumer side** | Reads records from assembly metadata (zero file I/O), traverses referenced `__gsharp_fn_` / `__gsharp_ty_` / `__gsharp_ctor_` names, and emits only reachable declarations, structs, `Dispose` definitions, and bodies before local device code (placing suspending callees before callers on CPU dialects). |
+| **Versioning** | Each record carries a hash of the preludes, `InternalNames.yml`, and record format. Records from another G# version or failed dialect transpilations are skipped. |
+| **Diagnostics** | Unimportable transitive uses report at the call/use site: missing record ([GSH0088](../03_bcl_api/diagnostics/GSH0088.md)), version mismatch or dialect failure ([GSH0089](../03_bcl_api/diagnostics/GSH0089.md)), duplicate C++ name across assemblies ([GSH0090](../03_bcl_api/diagnostics/GSH0090.md)), or cross-assembly iterator ([GSH0003](../03_bcl_api/diagnostics/GSH0003.md)). |
+
+- **Managed fallback (suspending functions)**: The library emits a managed state machine in the declaring `partial` class with the function's accessibility (`public` if all enclosing types are `public`, else `internal`). If the frame holds a `private` nested type, the frame stays `private` and the library exports `__gsharp_number_frame_` and `__gsharp_enter_` entry points (`PrivateManagedFrame`), letting consumers hold the frame as `object?`.
+- **Managed fallback (omissions & operator macros)**: State machines are omitted (and consumers needing them report [GSH0089](../03_bcl_api/diagnostics/GSH0089.md)) if a containing type is non-`partial`, a file-local type appears in the body or frame, or a suspending callee lacks one. Non-suspending functions that expand an operator macro emit `__gsharp_managed_{path}` (`ManagedVersion`) for managed callers.
 
 ## 1.8 Build Properties (`GSharpCheckedBuild`)
 
 The MSBuild property `<GSharpCheckedBuild>true</GSharpCheckedBuild>` configures the transpiler and launcher stubs for synchronized device assertion and exception checking:
 
-- **Immediate Launch Synchronization**: In checked builds, the CUDA launcher stub calls `LaunchErrorRecords.SynchronizeAndThrowIfLaunchError(hStream, epoch)` immediately following kernel launches, which synchronizes the stream and raises any device trap or invariant failure at the call site as a standard .NET exception before control returns. While the stream is being captured into a CUDA graph, the launch has not run and the call neither synchronizes (a capturing stream refuses it) nor reads a record: the error of a replay, with its source location, is thrown by the synchronization after the graph launch, as in the release build. An owned launch epoch was taken while the stream was not capturing, so only a launch without one (a captured launch, or one that found every record in use) queries `cuStreamIsCapturing`.
+- **Immediate Launch Synchronization**: In checked builds, the CUDA launcher calls `LaunchErrorRecords.SynchronizeAndThrowIfLaunchError(hStream, epoch)` right after launch to synchronize the stream and throw any device error as a .NET exception before returning.
+- **CUDA Graph Capture**: While a stream is capturing, the launch has not executed, so the launcher neither synchronizes nor reads a record; replay errors throw on post-graph synchronization (as in release builds). Owned launch epochs are only acquired outside capture, so only launches without one query `cuStreamIsCapturing`.
 - **Header Preprocessor Macro**: The compiler automatically defines `#define GSHARP_CHECKED 1` at the beginning of the emitted native module prelude, enabling device-side bounds checks and assertions.
 - **On-demand prelude headers**: A type of the base class library that only some modules use (a `string`, held as a view of UTF-16 code units) is defined in its own header, which is appended to the prelude of a module only when the module's device code names that type. A module that does not use it compiles not one byte more.
 - **Scope Division with Issue #716**: The device error channel (#729) provides the core runtime exception channel, slot recording, block coordinate decoding, error site registration, and standard .NET exception mapping plumbing. Issue #716 builds upon this foundation by adding comprehensive device-side invariant assertions and structured bounds diagnostics across standard library math and collection primitives.

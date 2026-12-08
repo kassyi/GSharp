@@ -114,6 +114,27 @@ A CUDA `__shared__` variable has static storage: one buffer per declaration per 
 
 A region does not move when other declarations are allocated, so a span handed to one thread stays valid while other threads declare further shared memory. A later request for the same declaration may be smaller (it receives the start of the region) or larger: a larger request, such as a device function called again with a larger dynamic size, grows the region and keeps its contents. Only that declaration's region moves, and generated code declares a `SharedMemory<T>` again after every barrier, so no thread keeps a span into the old storage. See [One Buffer per Declaration per Block](../memory/SharedMemory.md#one-buffer-per-declaration-per-block).
 
+## Examples
+
+> [!NOTE]
+> Requires assemblies: Kassyi.GSharp.Core, Kassyi.GSharp.Runtime
+
+```csharp
+using System;
+using Kassyi.GSharp.Core;
+using Kassyi.GSharp.Runtime;
+
+// Execution Context: Host (CPU)
+// Do not mutate ManagedGpuContext directly; select the managed CPU path via GpuExecution.
+using (GpuExecution.Use(KernelExecution.Managed))
+{
+    Console.WriteLine($"Execution mode: {GpuExecution.Current}");
+    // Any generated Launch{Kernel}(...) call inside this scope initializes ManagedGpuContext
+    // for each simulated GPU thread and tears it down automatically when the launch completes.
+    Console.WriteLine($"ManagedGpuContext active on caller thread: {ManagedGpuContext.IsActive}");
+}
+```
+
 ## Remarks
 
 `ManagedGpuContext` underpins G#'s Bulk Synchronous Parallel (BSP) CPU fallback scheduler. The generated managed launcher sets the context of each GPU thread before it steps it; user code does not set it. When `IsActive` is `true` on the current thread, device intrinsics such as [`ThreadIndex`](ThreadIndex.md), [`BlockIndex`](BlockIndex.md), [`SharedMemory<T>`](../memory/SharedMemory.md), and [`Gpu.SyncThreads`](../gpu_class/SyncThreads.md) operate against thread-local emulated state instead of throwing `GpuOnlyException`. The members stay public because the generated code, which is part of the user's assembly, writes them; `[EditorBrowsable(EditorBrowsableState.Never)]` only hides them from IntelliSense, so code that calls them itself is not prevented, and G# does not support it. The class provides supporting APIs for grid lifecycle (`InitializeGrid`, `EndGrid`), dynamic/static shared memory management (`AllocateSharedMemory`, `AllocateDynamicSharedMemory`, `FindDynamicSharedMemory`), and warp execution synchronization (`ResetWarpExchange`, `MarkWarpLaneExited`, `WarpCanRun`, `WarpStall`).

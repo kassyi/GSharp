@@ -452,6 +452,9 @@ public static void EvaluateTo(
 
 ## Examples
 
+> [!NOTE]
+> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+
 ### 1. Scalar and Transcendental Projections (`Select*`)
 
 ```csharp

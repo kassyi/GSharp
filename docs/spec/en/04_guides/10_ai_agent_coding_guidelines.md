@@ -13,7 +13,7 @@ AI agents often indiscriminately apply the `unsafe` keyword to kernels.
 **✅ Correct Definition:**
 
 ```csharp
-public static class MyKernels
+public static partial class MyKernels
 {
     [GpuKernel]
     public static void ProcessData(float[] data) { ... }

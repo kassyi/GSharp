@@ -68,6 +68,27 @@ The number of elements to omit from the end of the sequence.
 
 A stack-allocated enumerable containing elements with the last `count` elements omitted.
 
+## Examples
+
+> [!NOTE]
+> Requires assemblies: Kassyi.ZeroAlloc.Linq
+
+```csharp
+using System;
+using Kassyi.ZeroAlloc.Linq;
+
+// Execution Context: Host (CPU) or G# Kernel (GPU)
+int[] values = [10, 20, 30, 40, 50];
+
+// Omit the last 2 elements and sum the prefix (10 + 20 + 30 = 60)
+int prefixSum = values
+    .AsStackEnumerable()
+    .SkipLast(2)
+    .Sum();
+
+Console.WriteLine($"Prefix sum: {prefixSum}");
+```
+
 ## Remarks
 
 This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the G# Transpiler.

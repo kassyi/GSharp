@@ -122,6 +122,9 @@ A stack-allocated enumerable wrapping a `SpanEnumerator<T>`.
 
 ## Examples
 
+> [!NOTE]
+> Requires assemblies: Kassyi.GSharp.Core, Kassyi.ZeroAlloc.Linq
+
 ```csharp
 using Kassyi.GSharp.Core;
 using Kassyi.ZeroAlloc.Linq;

@@ -72,7 +72,12 @@ GpuBigInt result = parallelSumExpr.Evaluate();
 ```
 
 ### 3.3 Vectorized Batch Operations (`AsVectorizedEnumerable`)
-* **Capabilities**: Enforces coalesced memory streaming for high-throughput batch operations on both `GpuBigIntArray` (`IGpuBigIntVectorExpression`) and `GpuBigFloatArray` (`IGpuBigFloatVectorExpression`), writing into result buffers that the expression keeps and lends as a view (or into a `targetResult`). Supports scalar batch projections (`SelectAdd`, `SelectSubtract`, `SelectMultiply`, `SelectDivide`, and `SelectModulo` on `GpuBigIntArray`), element-wise zip operations (`ZipAdd`, `ZipSubtract`, `ZipMultiply`, `ZipDivide`, and `ZipModulo` on `GpuBigIntArray`), slicing (`Skip`, `Take`), stream compaction (`Where` on both), and full-vector reductions (`Sum`, `Max`, `Min`, `Average`, `Count`). The number of elements a `Where` selects is computed on the device and the host does not wait for it: the reductions, `Any` / `All`, `Skip` / `Take` and the element-wise operations after it use only the selected elements, `Length` throws (use `Capacity`, `TryGetLength` or `Count`), and `Evaluate` reads the count once and returns exactly the selected elements.
+* **Capabilities**: Enforces coalesced memory streaming for high-throughput batch operations on both `GpuBigIntArray` (`IGpuBigIntVectorExpression`) and `GpuBigFloatArray` (`IGpuBigFloatVectorExpression`), writing into result buffers that the expression keeps and lends as a view (or into a `targetResult`):
+  * **Scalar batch projections**: `SelectAdd`, `SelectSubtract`, `SelectMultiply`, `SelectDivide`, and `SelectModulo` (on `GpuBigIntArray`).
+  * **Element-wise zip operations**: `ZipAdd`, `ZipSubtract`, `ZipMultiply`, `ZipDivide`, and `ZipModulo` (on `GpuBigIntArray`).
+  * **Slicing and stream compaction**: `Skip`, `Take`, and `Where` (on both types).
+  * **Full-vector reductions**: `Sum`, `Max`, `Min`, `Average`, and `Count`.
+  * **`Where` device-count behavior**: The number of selected elements is computed on the device without blocking the host. Downstream reductions, `Any` / `All`, `Skip` / `Take`, and element-wise operations process only the selected elements. `Length` throws (use `Capacity`, `TryGetLength`, or `Count`), and `Evaluate` reads the count once and returns exactly the selected elements.
 
 ```csharp
 // Supported: Multiplies or divides each element by a scalar value in parallel (SIMD)

@@ -75,6 +75,33 @@ The asynchronous members of `GpuBigUInt` (`ToHostArrayAsync` and others) are not
 | --- | --- |
 | `implicit operator GpuBigUIntView(GpuBigUInt)` | Converts an owned `GpuBigUInt` to a view of its buffer without copying. |
 
+## Examples
+
+> [!NOTE]
+> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+
+```csharp
+using System;
+using Kassyi.GSharp.Stdlib.GpuMath;
+using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+
+// Execution Context: Host (CPU)
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var array = new GpuBigUIntArray(workspace, length: 2, wordsPerElement: 4);
+using var a = new GpuBigUInt(workspace, [10u]);
+using var b = new GpuBigUInt(workspace, [32u]);
+using var sum = new GpuBigUInt(workspace, numWords: 4);
+
+array.GetElement(0).CopyFrom(a);
+array.GetElement(1).CopyFrom(b);
+
+// Views and owned values mix seamlessly; copy out with ToOwned() to outlive the array
+GpuBigIntMath.Add(array.GetElement(0), array.GetElement(1), sum);
+using GpuBigUInt kept = array.GetElement(0).ToOwned();
+
+Console.WriteLine($"Sum: {sum.ToBigInteger()}, Kept: {kept.ToBigInteger()}");
+```
+
 ## See also
 
 - [GpuBigUIntArrayView](GpuBigUIntArrayView.md), [GpuBigIntView](GpuBigIntView.md), [GpuBigIntArrayView](GpuBigIntArrayView.md)

@@ -68,6 +68,27 @@ The number of elements to take from the end of the sequence.
 
 A stack-allocated enumerable containing the last `count` elements.
 
+## Examples
+
+> [!NOTE]
+> Requires assemblies: Kassyi.ZeroAlloc.Linq
+
+```csharp
+using System;
+using Kassyi.ZeroAlloc.Linq;
+
+// Execution Context: Host (CPU) or G# Kernel (GPU)
+int[] values = [10, 20, 30, 40, 50];
+
+// Take the last 2 elements and sum them (40 + 50 = 90)
+int suffixSum = values
+    .AsStackEnumerable()
+    .TakeLast(2)
+    .Sum();
+
+Console.WriteLine($"Suffix sum: {suffixSum}");
+```
+
 ## Remarks
 
 This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the G# Transpiler.

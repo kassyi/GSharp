@@ -95,19 +95,49 @@ _(Note: These functions adhere to IEEE-754 precision. For raw, uncompromised spe
 | `Math.Floor` / `MathF.Floor` | `floorf` | `floor` |
 | `Math.Pow` / `MathF.Pow` | `powf` | `pow` |
 
-`Math.Max` / `Math.Min` (and `MathF`, `float.Max`, `double.Max`) give the .NET result on every path: NaN when either input is NaN, and `+0.0` is larger than `-0.0` (IEEE 754:2019 `maximum` / `minimum`). The C `fmaxf` / `fmax` return the other input for a NaN, so they are not used for these. On compute capability 8.0 and newer, the `float` overloads are one instruction (PTX `max.NaN.f32`), the cost of `fmaxf`; the `double` overloads add a NaN test. `float.MaxNumber` / `MinNumber` and `double.MaxNumber` / `MinNumber` (IEEE `maximumNumber` / `minimumNumber`: a NaN input is ignored, `+0.0` is larger than `-0.0`) compile to `fmaxf` / `fmax`, which are one instruction for both types; use them when NaN inputs need no propagation. `Math.Clamp` compares the value with `min` first, as .NET does, so `Math.Clamp(NaN, 0, 1)` is NaN and the sign of a zero value is kept. The NaN that a CUDA result holds can have a different payload from the .NET one; compare with `IsNaN`.
+#### NaN, Rounding, and Integer Overloads
 
-`Math.Round` and `MathF.Round` round half to even, like the C# default (`Math.Round(2.5)` is `2`). They map to `rint` / `rintf`, not to `round`, which rounds half away from zero. Only the single-argument `double` and `float` overloads are supported. The overloads with a digits argument or a `MidpointRounding` argument, and `decimal`, are reported as [`GSH0109`](diagnostics/GSH0109.md).
+- **`Math.Max` / `Math.Min` vs. `MaxNumber` / `MinNumber`**: `Math.Max`, `Math.Min`, `MathF.Max`, `MathF.Min`, `float.Max`, and `double.Max` follow .NET / IEEE 754:2019 `maximum` / `minimum` (returns NaN if either input is NaN; `+0.0 > -0.0`). On sm_80+, `float` uses a single `max.NaN.f32` instruction; `double` adds a NaN check. `float.MaxNumber` / `MinNumber` and `double.MaxNumber` / `MinNumber` map to `fmaxf` / `fmax` (one instruction for both types, ignoring NaN inputs). Use `float.IsNaN` rather than payload equality because CUDA NaN payloads can differ from .NET.
+- **`Math.Clamp`**: Compares against `min` first as .NET does, so `Math.Clamp(float.NaN, 0f, 1f)` is `NaN` and the sign of zero is preserved.
+- **`Math.Round` / `MathF.Round`**: Round half to even (`Math.Round(2.5) == 2`) via `rint` / `rintf` (not `round`). Only single-argument `double` and `float` overloads are supported; overloads taking digits, `MidpointRounding`, or `decimal` report [`GSH0109`](diagnostics/GSH0109.md).
+- **Integer math and constants**: `Math.Min`, `Math.Max`, and `Math.Clamp` also support `sbyte`, `byte`, `short`, `ushort`, `int`, `uint`, `long`, `ulong`, `nint`, and `nuint`. `Math.Abs` (`sbyte`, `short`, `int`, `long`, `nint`) throws `OverflowException` on `MinValue` as in C#. `Math.Sign` supports `sbyte`, `short`, `int`, `long`, and `nint`. Constants (`Math.PI`, `Math.E`, `MathF.PI`) emit their literal values.
+- **Unmapped members**: The C++ dialect maps the same members as CUDA. Any other member or generic math overload (such as `Math.Round(double, int)`, `MathF.Cbrt`, `int.Max`, or `float.Clamp`) reports [`GSH0109`](diagnostics/GSH0109.md).
 
-`Math.Min` and `Math.Max` also support `sbyte`, `byte`, `short`, `ushort`, `int`, `uint`, `long`, `ulong`, `nint` and `nuint` (`min` / `max` for `int`, `__gsharp_min_int` / `__gsharp_max_int` for the other integer types), `Math.Abs` of `int`, `long`, `short`, `sbyte` and `nint` maps to a helper that throws `OverflowException` for the minimum value as C# does (`__gsharp_abs_i32`, `__gsharp_abs_i64`, `__gsharp_abs_i16`, `__gsharp_abs_i8`), `Math.Sign` supports `sbyte`, `short`, `int`, `long` and `nint` (`__gsharp_sign_int`), and `Math.Clamp` (`float`, `double`, and the 10 integer types above) maps to `__gsharp_clamp`. The constants (`Math.PI`, `Math.E`, `MathF.PI`) are written as their values. The C++ dialect maps the same members as the CUDA dialect. Any other member or overload (for example `Math.Round(double, int)` or `MathF.Cbrt`), and the generic math members of the numeric types that the dialect does not list (`int.Max`, `float.Clamp`), are reported as [`GSH0109`](diagnostics/GSH0109.md), with the parameter types, the dialect that does not map it, and the mapped members to use instead.
+```csharp
+// Execution Context: G# Kernel (GPU)
+float a = float.NaN;
+float b = 3.5f;
+
+float propagated = MathF.Max(a, b);       // NaN (IEEE maximum, matches .NET)
+float ignored    = float.MaxNumber(a, b); // 3.5f (single fmaxf instruction)
+```
 
 ---
 
 ## 10.4 `System.MemoryExtensions.Sort`
 
-`Sort` sorts the span (and the items) in place, in the thread that calls it. It is not a cooperative sort: when every thread of a launch calls it on the same span, every thread sorts that span at the same time, which is a data race. To sort a shared span once, call it from one thread, for example under `if ((ThreadIndex.X | ThreadIndex.Y | ThreadIndex.Z | BlockIndex.X | BlockIndex.Y | BlockIndex.Z) == 0)`.
+`Sort` sorts a span (and optional paired items) in place on the calling thread. It is **not** a cooperative sort: calling it from every thread on the same span causes a data race. Guard shared-span sorts so only one thread runs them (for example `if ((ThreadIndex.X | ThreadIndex.Y | ThreadIndex.Z | BlockIndex.X | BlockIndex.Y | BlockIndex.Z) == 0)`).
 
-The sort is a port of the .NET introsort (`ArraySortHelper`; the algorithm is the one of dotnet/runtime commit `e750854de9`, MIT License, see `THIRD-PARTY-NOTICES.txt`), shared by the CUDA and CPU dialects. A comparer struct is copied once and that one copy is used for the whole sort, as .NET 10 does (it boxes the comparer once). It allocates nothing, and every path gives the order of .NET, including the order of equal keys and of their items (the sort is not stable, but it is the same unstable order). For `float` and `double`, NaN keys come first and `-0.0` equals `0.0`, as in .NET.
+- **Algorithm and determinism**: Both CUDA and CPU dialects use a zero-allocation port of .NET's introsort (`ArraySortHelper`, dotnet/runtime commit `e750854de9`, MIT License; see `THIRD-PARTY-NOTICES.txt`). Every path produces the exact same order as .NET, including equal-key order, NaN keys first, and `-0.0 == 0.0`.
+- **Comparer lifetime**: A comparer struct is copied once and reused for the entire sort, matching .NET 10.
+
+```csharp
+// Execution Context: G# Kernel (GPU)
+public readonly struct DescendingIntComparer : IComparer<int>
+{
+    public int Compare(int x, int y) => y.CompareTo(x);
+}
+
+[GpuKernel]
+public static void SortSlices(int[] data, int sliceLen)
+{
+    int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+    Span<int> slice = data.AsSpan(tid * sliceLen, sliceLen);
+
+    slice.Sort(new DescendingIntComparer()); // ✅ Custom IComparer<T> struct
+    slice.Sort((x, y) => x.CompareTo(y));    // ✅ Inline Comparison<T> lambda
+}
+```
 
 | Overload | Supported form |
 | :--- | :--- |

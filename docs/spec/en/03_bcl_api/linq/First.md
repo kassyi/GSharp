@@ -223,6 +223,25 @@ Thrown when `predicate` is `null`.
 
 **Execution Target:** Host-only (CPU) operation. Cannot be transpiled or invoked within GPU kernels.
 
+## Examples
+
+> [!NOTE]
+> Requires assemblies: Kassyi.ZeroAlloc.Linq
+
+```csharp
+using System;
+using Kassyi.ZeroAlloc.Linq;
+
+// Execution Context: Host (CPU) or G# Kernel (GPU)
+int[] values = [5, 10, 15, 20];
+
+int first = values.AsStackEnumerable().First();
+int firstOverTen = values.AsStackEnumerable().First(x => x > 10);
+int missingOrZero = values.AsStackEnumerable().FirstOrDefault(x => x > 100);
+
+Console.WriteLine($"First: {first}, >10: {firstOverTen}, >100: {missingOrZero}");
+```
+
 ## Remarks
 
 This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the G# Transpiler.

@@ -42,59 +42,116 @@ public sealed class GpuOperatorMacroAttribute : Attribute
 
 ## Attributes
 
-### `[CudaIntrinsic(string targetName)]`
+### `CudaIntrinsicAttribute`
 
-Maps a specific C# method, property, or field directly to a CUDA C++ intrinsic or function call.
-
-### `[CudaIntrinsicPattern(string pattern)]`
-
-A Class/Struct-level attribute used to map all members of a type to a C++ pattern.
-The `{0}` token represents the lowercase name of the invoked member.
-
-- _Example_: `[CudaIntrinsicPattern("threadIdx.{0}")]` maps `ThreadIndex.X` to `threadIdx.x`.
-
-### `[BclIntrinsicMap]`
-
-An assembly-level attribute used by the transpiler to map specific BCL method signatures directly to GPU hardware intrinsics without runtime reflection.
+Maps a C# method, property, or field directly to a CUDA C++ intrinsic or function call.
 
 ```csharp
-public BclIntrinsicMapAttribute(
-    string bclTypeFullName,
-    string methodName,
-    string[] parameterTypeFullNames,
-    string cudaIntrinsicName);
+[AttributeUsage(AttributeTargets.Method | AttributeTargets.Property | AttributeTargets.Field, Inherited = false)]
+public sealed class CudaIntrinsicAttribute(string targetName) : Attribute
+{
+    public string TargetName { get; }
+}
 ```
 
-- **`BclTypeFullName`** (_string_): Gets the fully qualified name of the target BCL type (e.g., `System.Numerics.BitOperations`).
-- **`MethodName`** (_string_): Gets the name of the method within the target BCL type.
-- **`ParameterTypeFullNames`** (_IReadOnlyList\<string\>_): Gets the list of fully qualified parameter type names used to resolve the specific method overload.
-- **`CastFirstArgumentTo`** (_string?_): Gets or sets an optional C++ type cast applied to the first argument before calling the intrinsic (e.g., `unsigned int`).
-- **`CudaIntrinsicName`** (_string_): Gets the CUDA C++ or PTX intrinsic function name to emit (e.g., `__popc`).
+```csharp
+[CudaIntrinsic("__popc")]
+public static int PopCount(uint value) => 0;
+```
 
-### `[GpuOperatorMacro]`
+### `CudaIntrinsicPatternAttribute`
 
-Maps C# operator overloads (like `+` or `*`) to specific GPU device functions via `TargetType` and `TargetMethod`.
+Maps all members of a class or struct to a CUDA C++ pattern, replacing `{0}` with the lowercase member name.
 
-An assignment `c = a + b` becomes a call `TargetMethod(c, a, b)`, or `TargetMethod(ctx, c, a, b)` when the method takes a context of a value type first (the one parameter or local of that type in scope). When `TargetMethod` is overloaded, G# picks the overload the way C# overload resolution would for a call with the operator's types (the return type for the result, the parameter types for the operands), not by declaration order:
+```csharp
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct, Inherited = false)]
+public sealed class CudaIntrinsicPatternAttribute(string pattern) : Attribute
+{
+    public string Pattern { get; }
+}
+```
 
-- A candidate is a static, non-generic `[GpuDeviceFunction]` method of that name with one parameter per result and operand, optionally after the context.
-- A value parameter accepts an implicit conversion (user-defined conversions included). A `ref`, `out`, `in` or `ref readonly` parameter accepts only its own type, and only the result may be `ref` or `out`.
-- Among the candidates that apply, G# chooses the one that is a better function member than every other, as C# does: no operand converts better to the other candidate, and at least one converts better to it. A conversion is better when the operand's type is the parameter type and the other parameter type is not; otherwise when its parameter type is the better conversion target (it converts implicitly to the other parameter type and not back, or it is a signed integral type and the other an unsigned one). A built-in conversion is not better than a user-defined one in itself: `Shl(uint[], uint[], long)` and `Shl(uint[], uint[], ShiftCount)` for an `int` shift are ambiguous, as they are in C#. When the parameter types are the same, a value parameter is better than an `in` or `ref readonly` one.
-- No applicable overload, two equally good ones (for example the same parameters with and without a context), or an assignment target that does not convert to the chosen result parameter is reported as GSH0003, with the reason.
+```csharp
+[CudaIntrinsicPattern("threadIdx.{0}")]
+public struct ThreadIndex
+{
+    public static int X => 0; // Emits threadIdx.x
+}
+```
 
-An operator macro is expanded only as the right side of an assignment statement (inside parentheses and casts, if any), or as an operand of an operator macro there. An operator macro used anywhere else (a statement of its own such as `++x;`, the initializer of a declaration, an argument) is reported as GSH0003.
+### `BclIntrinsicMapAttribute`
 
-An operator macro used as an operand of another one (`c = c - (a - b)`) is computed into a temporary first, in the C# order of evaluation, when its target takes the result as a `ref` or `out` parameter of an unmanaged type (`Combine(ref Value result, Value left, Value right)`). An operand before it that its call could change is evaluated into a temporary before the call. A target that writes the result into the storage of the assignment target (`Add(uint[] result, ...)`) has no temporary to compute into, and the nested use is reported as GSH0003.
+An assembly-level attribute that maps a BCL method signature directly to a GPU hardware intrinsic without runtime reflection.
 
-A `&&` or `||` whose `&` or `|` is an operator macro keeps its C# meaning (C# spec §12.14.3): `c = a && b` is `T.false(a) ? a : T.&(a, b)`, and `c = a || b` is `T.true(a) ? a : T.|(a, b)`. The left operand is evaluated once into a temporary and tested with the type's `operator false` (for `&&`) or `operator true` (for `||`); when the test holds, `c` receives the left operand and the right operand is not evaluated; otherwise the target method is called with the temporary and the right operand. G# emits that `operator true` or `operator false` as a device function, from the body you wrote, for a struct or `ref struct` whose `&` or `|` is an operator macro. The forms above apply: `a && b` may be the right side of an assignment statement or an operand of an operator macro there, and an operator macro among its operands is computed into a temporary (in the right operand, only when the test fails).
+```csharp
+[AttributeUsage(AttributeTargets.Assembly, AllowMultiple = true)]
+public sealed class BclIntrinsicMapAttribute : Attribute
+{
+    public BclIntrinsicMapAttribute(
+        string bclTypeFullName,
+        string methodName,
+        string[] parameterTypeFullNames,
+        string cudaIntrinsicName);
+}
+```
 
-A compound assignment whose operator or right side is an operator macro (`c += a + b` would otherwise compute `c = a + b`), an increment or decrement operator macro (`r = ++x`), and an operator macro applied to nullable operands (a lifted operator) are reported as GSH0003. Write `t = a + b; c = c + t;` instead of `c += a + b`.
+| Property | Type | Description |
+| :--- | :--- | :--- |
+| `BclTypeFullName` | `string` | Fully qualified name of the target BCL type (e.g., `System.Numerics.BitOperations`). |
+| `MethodName` | `string` | Name of the method within the target BCL type. |
+| `ParameterTypeFullNames` | `IReadOnlyList<string>` | Fully qualified parameter type names used to resolve the exact overload. |
+| `CastFirstArgumentTo` | `string?` | Optional C++ type cast applied to the first argument (e.g., `unsigned int`). |
+| `CudaIntrinsicName` | `string` | CUDA C++ or PTX intrinsic function name to emit (e.g., `__popc`). |
 
-The target method writes the result into the storage that the assignment target holds; it does not assign the target. A target that is a local or an `out` parameter not assigned before the assignment (`Value c; c = a + b;`), or a field of a struct local that is not fully assigned, has no storage and is reported as GSH0003: assign it first. A target method that takes the result as an `out` parameter assigns it, so the target may be unassigned there.
+### `GpuOperatorMacroAttribute`
 
-The managed path of the CPU dialect expands an operator macro the same way, into the C# call of the chosen overload (its value operands cast to the overload's parameter types, so that C# calls the same overload). A `[GpuDeviceFunction]` that does not suspend runs there as the method you wrote, except one whose body expands an operator macro, or calls a device function that does: G# emits a *managed version* of it (`__gsharp_managed_{path}`, in the partial class that declares it, hidden from IntelliSense), and the managed kernels and the other managed versions call that instead. Calling such a function from host code outside a kernel launch still runs your method, whose operator throws `GpuOnlyException`.
+Maps a C# operator overload (such as `+` or `*`) to a `[GpuDeviceFunction]` target via `TargetType` and `TargetMethod`.
 
-The target method need not be accessible where the operator is used (the attribute names it): the managed path calls a target that it cannot name through a generated `[UnsafeAccessor]` stub. The one target it cannot reach is one whose declaring struct is not accessible there either (the runtime names an inaccessible type only when it is a class); that use is reported as GSH0003 on the CPU dialect and in a library that exports its device code.
+```csharp
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
+public sealed class GpuOperatorMacroAttribute : Attribute
+{
+    public GpuOperatorMacroAttribute(Type targetType, string targetMethod);
+    public Type TargetType { get; }
+    public string TargetMethod { get; }
+}
+```
+
+An assignment `c = a + b` expands to `TargetMethod(c, a, b)`, or `TargetMethod(ctx, c, a, b)` when the target takes a value-type context parameter first (matching the single parameter or local of that type in scope).
+
+```csharp
+// ✅ Expanded as the right side of an assignment statement
+c = a + b;
+
+// ✅ Nested use when the target takes 'ref'/'out' unmanaged result
+c = c - (a - b);
+
+// ❌ Compound assignment, increment/decrement, or standalone use (GSH0003)
+c += a + b; // Write: t = a + b; c = c + t;
+++x;
+```
+
+#### Overload Resolution
+
+When `TargetMethod` is overloaded, G# selects the best overload using C# overload resolution rules (using the operator's return type for the result and its parameter types for operands), not declaration order:
+
+- **Candidates**: Static, non-generic `[GpuDeviceFunction]` methods of that name with one parameter per result and operand (optionally preceded by the context).
+- **Parameter matching**: Value parameters accept implicit conversions (including user-defined conversions). `ref`, `out`, `in`, and `ref readonly` parameters require an exact type match, and only the result parameter may be `ref` or `out`.
+- **Better function member**: The winning candidate must have no operand that converts better to another candidate and at least one operand that converts better to it. Exact type matches win; otherwise, the better conversion target wins (implicit conversion one way only, or signed integral over unsigned integral). Built-in conversions do not beat user-defined ones (`Shl(uint[], uint[], long)` vs `Shl(uint[], uint[], ShiftCount)` for an `int` shift is ambiguous). For equal types, a value parameter beats `in` / `ref readonly`.
+- **Errors**: No applicable overload, an ambiguity (such as identical signatures with and without a context), or an assignment target that does not convert to the result parameter reports [GSH0003](../diagnostics/GSH0003.md).
+
+#### Expansion and Nesting Rules
+
+- **Allowed positions**: Only as the right-hand side of an assignment statement (inside parentheses or casts) or as an operand of another operator macro there. Standalone expressions (`++x;`), declaration initializers, and call arguments report [GSH0003](../diagnostics/GSH0003.md).
+- **Nested macros**: A nested macro (`c = c - (a - b)`) evaluates into a temporary in C# evaluation order when its target takes the result as a `ref` or `out` parameter of an unmanaged type (`Combine(ref Value result, Value left, Value right)`). Earlier operands that the call could mutate are saved to temporaries first. Targets that write into existing storage (`Add(uint[] result, ...)`) have no temporary, so nesting them reports [GSH0003](../diagnostics/GSH0003.md).
+- **Short-circuit `&&` and `||`**: When `&` or `|` is an operator macro, `c = a && b` follows C# §12.14.3 (`T.false(a) ? a : T.&(a, b)`) and `c = a || b` follows `T.true(a) ? a : T.|(a, b)`. The left operand evaluates once into a temporary; G# emits `operator true` / `operator false` as device functions. Nested operator macros in the right operand run only when the test fails.
+- **Disallowed forms**: Compound assignments whose operator or right side is a macro (`c += a + b`), increment/decrement macros (`r = ++x`), and lifted nullable operators report [GSH0003](../diagnostics/GSH0003.md).
+- **Target storage**: Unless the target takes the result as `out`, the assignment target must already be assigned before the assignment (`Value c; c = a + b;` and unassigned struct local fields report [GSH0003](../diagnostics/GSH0003.md)).
+
+#### Managed CPU Execution and Accessibility
+
+- **Managed path**: Expands each operator macro into the C# call to the chosen overload (casting value operands to match). For any non-suspending `[GpuDeviceFunction]` that expands an operator macro (or calls one that does), G# emits a hidden managed version that managed kernels invoke; direct host calls still run your original method and throw `GpuOnlyException`.
+- **Accessibility**: Target methods need not be accessible at the call site; the managed path calls inaccessible targets via a generated `[UnsafeAccessor]` stub. However, if the declaring `struct` itself is inaccessible (the runtime only supports inaccessible `class` types), G# reports [GSH0003](../diagnostics/GSH0003.md) on the CPU dialect and in libraries exporting device code.
 
 ## Examples
 
