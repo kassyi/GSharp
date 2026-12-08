@@ -278,6 +278,52 @@ public static partial class ManagedGpuContext
     }
 
     /// <summary>
+    /// Throws <see cref="BlockBarrierWhileGridSync"/> when a thread of a block waits at <c>Gpu.SyncThreads</c> while
+    /// another thread of it waits at <c>Gpu.SyncGrid</c>. For generated code only: the managed launcher of a kernel with
+    /// a state machine calls it where no thread of the block can run, before it releases the block barrier.
+    /// </summary>
+    /// <param name="atBlockBarrier">Whether each thread of the launch waits at a block barrier.</param>
+    /// <param name="atGridSync">Whether each thread of the launch waits at the grid sync.</param>
+    /// <param name="blockStart">The index in the arrays of the block's first thread.</param>
+    /// <param name="threadsPerBlock">The number of threads of a block.</param>
+    /// <param name="kernel">The kernel, as <c>Type.Method</c>.</param>
+    /// <param name="blockX">The block's index in X.</param>
+    /// <param name="blockY">The block's index in Y.</param>
+    /// <param name="blockZ">The block's index in Z.</param>
+    /// <param name="blockDimX">The number of threads of a block in X.</param>
+    /// <param name="blockDimY">The number of threads of a block in Y.</param>
+    /// <param name="barrierPlaces">The place of the <c>Gpu.SyncThreads</c> that the kernel reaches, or the candidates.</param>
+    /// <param name="gridSyncPlaces">The place of the <c>Gpu.SyncGrid</c> that the kernel reaches, or the candidates.</param>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static void ThrowIfBlockBarrierWhileGridSync(bool[] atBlockBarrier, bool[] atGridSync, int blockStart,
+        int threadsPerBlock, string kernel, int blockX, int blockY, int blockZ, uint blockDimX, uint blockDimY,
+        string barrierPlaces, string gridSyncPlaces)
+    {
+        var barrierThread = -1;
+        var gridSyncThread = -1;
+        for (var t = 0; t < threadsPerBlock; t++)
+        {
+            if (atBlockBarrier[blockStart + t])
+            {
+                if (barrierThread < 0)
+                {
+                    barrierThread = t;
+                }
+            }
+            else if (atGridSync[blockStart + t] && gridSyncThread < 0)
+            {
+                gridSyncThread = t;
+            }
+        }
+
+        if (barrierThread >= 0 && gridSyncThread >= 0)
+        {
+            throw BlockBarrierWhileGridSync(kernel, blockX, blockY, blockZ, blockDimX, blockDimY, barrierThread,
+                barrierPlaces, gridSyncThread, gridSyncPlaces);
+        }
+    }
+
+    /// <summary>
     /// Sets the thread coordinates of the GPU thread that the current host thread runs, and marks the context active.
     /// </summary>
     /// <param name="ctx">The GPU thread execution context.</param>

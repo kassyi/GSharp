@@ -56,6 +56,7 @@ internal static class CooperativeLauncherTranspiler
                     context.Emitter.Writer.AppendLine("#pragma omp single");
                     using (context.Emitter.Writer.Scope())
                     {
+                        WriteBarrierSplitReport(step, ref context);
                         context.Emitter.Writer.Append(
                             $"{NextGridPhase} = {EndGridPhase}(&{Error}, {BlockStatus}.data(), {TotalBlocks}, ");
                         context.Emitter.Writer.Append($"{GridDimX}, {GridDimY}, ");
@@ -73,6 +74,25 @@ internal static class CooperativeLauncherTranspiler
         {
             HostLauncherTranspiler.WriteAllocationFailure(ref context);
         }
+    }
+
+    // [WHY] The blocks run in parallel, and the error slot keeps the report that came first in time. The blocks that wait
+    // at Gpu.SyncThreads and at Gpu.SyncGrid at once are therefore marked while they run and reported here, after the
+    // phase, in block order, so that the lowest block is named whatever the schedule (#2421). The report comes before the
+    // end of the phase, which then sees the error and ends the launch.
+    // __gsharp_report_block_barrier_split(&__gsharp_error, <status>, <blocks>, <contexts>, <threads>, <dimensions>, <kernel>, <places>);
+    private static void WriteBarrierSplitReport(in HostLauncherTranspiler.KernelStep step,
+        ref TranspileContext context)
+    {
+        context.Emitter.Writer.Append(
+            $"{ReportBlockBarrierSplit}(&{Error}, {BlockStatus}.data(), {TotalBlocks}, {GridContexts}.data(), " +
+            $"{ThreadsPerBlock}, {GridDimX}, {GridDimY}, {BlockDimX}, {BlockDimY}, ");
+        CppStringLiteral.Append(context.Emitter.Writer, step.MessageName);
+        context.Emitter.Writer.Append(", ");
+        CppStringLiteral.Append(context.Emitter.Writer, step.BlockBarrierPlaces);
+        context.Emitter.Writer.Append(", ");
+        CppStringLiteral.Append(context.Emitter.Writer, step.GridSyncPlaces);
+        context.Emitter.Writer.AppendLine(");");
     }
 
     // #pragma omp for: every block runs until its threads reach the grid sync or finish
@@ -106,6 +126,7 @@ internal static class CooperativeLauncherTranspiler
 
                 context.Emitter.Writer.AppendLine($"std::atomic<bool> {AnyActive}{{true}};");
                 context.Emitter.Writer.AppendLine($"bool {GridSyncReached} = false;");
+                context.Emitter.Writer.AppendLine($"bool {BarrierSplit} = false;");
                 HostLauncherTranspiler.WriteRoundDeclaration(step, ref context);
                 // [WHY] A thread that reached the grid sync waits there while the other threads of the block go on to
                 // it: they may need more steps (a shuffle or a block barrier before it). The block's part of the phase
@@ -120,9 +141,12 @@ internal static class CooperativeLauncherTranspiler
                 }
 
                 context.Emitter.Writer.AppendLine(
-                    $"{BlockStatus}[{BlockLoopIndex}] = {GridSyncReached} ? {BlockAtGridSync} : {BlockFinished};");
-                // The grid sync of the GPU waits for thread 0 of every block
-                context.Emitter.Writer.AppendLine($"if ({GridSyncReached} && {Contexts}[0].{State} == -1)");
+                    $"{BlockStatus}[{BlockLoopIndex}] = {BarrierSplit} ? {BlockBarrierSplit} : " +
+                    $"({GridSyncReached} ? {BlockAtGridSync} : {BlockFinished});");
+                // The grid sync of the GPU waits for thread 0 of every block; a split block is reported first, as in the
+                // managed launcher
+                context.Emitter.Writer.AppendLine(
+                    $"if (!{BarrierSplit} && {GridSyncReached} && {Contexts}[0].{State} == -1)");
                 using (context.Emitter.Writer.Scope())
                 {
                     context.Emitter.Writer.Append(

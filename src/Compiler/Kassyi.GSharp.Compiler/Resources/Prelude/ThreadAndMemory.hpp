@@ -264,6 +264,9 @@ inline void* __gsharp_allocate_smem_dynamic(unsigned long long siteKey, long lon
 // completes; the CPU paths report both.
 constexpr uint8_t __gsharp_block_at_grid_sync = 1;
 constexpr uint8_t __gsharp_block_finished = 2;
+// A block whose threads wait at Gpu.SyncThreads and at Gpu.SyncGrid at once (#2421): on the GPU the grid barrier waits at
+// __syncthreads inside, which the block barrier of the other threads would pair with, so the launch may never complete
+constexpr uint8_t __gsharp_block_barrier_split = 3;
 
 // Reports thread 0 of a block that finished while the block's other threads wait at a grid sync
 inline void __gsharp_report_representative_finished(GSharpErrorSlot* error, int32_t bx, int32_t by, int32_t bz,
@@ -303,6 +306,66 @@ inline bool __gsharp_end_grid_phase(GSharpErrorSlot* error, const uint8_t* statu
         return false;
     }
     return anyWaiting;
+}
+
+// Whether a thread of the block waits at Gpu.SyncThreads while another waits at Gpu.SyncGrid; the launcher asks it where no
+// thread of the block can run, before it releases the block barrier
+template <typename TContext>
+inline bool __gsharp_block_barrier_meets_grid_sync(const TContext* contexts, int32_t threads) {
+    bool atBarrier = false;
+    bool atGridSync = false;
+    for (int32_t t = 0; t < threads; t++) {
+        if (contexts[t].__gsharp_yielded_for_block_barrier) {
+            atBarrier = true;
+        } else if (contexts[t].__gsharp_yielded_for_grid_sync) {
+            atGridSync = true;
+        }
+    }
+    return atBarrier && atGridSync;
+}
+
+// Reports the lowest block of the phase that __gsharp_block_barrier_split marks, naming its lowest thread of each kind,
+// unless the launch already failed. The blocks run in parallel, so the report is made after the phase, in block order,
+// as __gsharp_end_grid_phase does; the text is the one of ManagedGpuContext.BlockBarrierWhileGridSync
+template <typename TContext>
+inline void __gsharp_report_block_barrier_split(GSharpErrorSlot* error, const uint8_t* status, int64_t totalBlocks,
+                                                const TContext* gridContexts, int32_t threadsPerBlock,
+                                                uint32_t gridDimX, uint32_t gridDimY, uint32_t blockDimX,
+                                                uint32_t blockDimY, const char* kernel, const char* barrierPlaces,
+                                                const char* gridSyncPlaces) {
+    if (error->HasError()) {
+        return;
+    }
+    for (int64_t block = 0; block < totalBlocks; block++) {
+        if (status[block] != __gsharp_block_barrier_split) {
+            continue;
+        }
+        const TContext* contexts = gridContexts + (size_t)block * threadsPerBlock;
+        int32_t barrierThread = -1;
+        int32_t gridSyncThread = -1;
+        for (int32_t t = 0; t < threadsPerBlock; t++) {
+            if (contexts[t].__gsharp_yielded_for_block_barrier) {
+                if (barrierThread < 0) {
+                    barrierThread = t;
+                }
+            } else if (contexts[t].__gsharp_yielded_for_grid_sync && gridSyncThread < 0) {
+                gridSyncThread = t;
+            }
+        }
+        uint32_t b = (uint32_t)barrierThread;
+        uint32_t g = (uint32_t)gridSyncThread;
+        int32_t x = (int32_t)(block % gridDimX);
+        int32_t y = (int32_t)((block / gridDimX) % gridDimY);
+        int32_t z = (int32_t)(block / ((int64_t)gridDimX * gridDimY));
+        char text[1024];
+        std::snprintf(text, sizeof(text),
+                      "G#: thread (%u,%u,%u) of block (%d,%d,%d) of %s waits at Gpu.SyncThreads at %s while thread (%u,%u,%u) of its block waits at Gpu.SyncGrid at %s; every thread of a block must wait at the same barrier, or the GPU may never complete the launch. Move Gpu.SyncThreads out of the branch that depends on the thread; remove it only where Gpu.SyncGrid follows it directly",
+                      b % blockDimX, b / blockDimX % blockDimY, b / (blockDimX * blockDimY), x, y, z, kernel,
+                      barrierPlaces, g % blockDimX, g / blockDimX % blockDimY, g / (blockDimX * blockDimY),
+                      gridSyncPlaces);
+        error->Report(GSharpErrorCode::InvalidOperation, text);
+        return;
+    }
 }
 
 // Gpu.ThreadFence, ThreadFenceBlock and ThreadFenceSystem: the threads of a launch share host memory, so each is a full

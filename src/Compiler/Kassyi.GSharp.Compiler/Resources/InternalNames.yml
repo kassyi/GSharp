@@ -351,6 +351,9 @@ Launcher:
     NextGridPhase: __gsharp_next_grid_phase
     # Whether a thread of the block reached Gpu.SyncGrid in the last step
     GridSyncReached: __gsharp_grid_sync_reached
+    # Set by the launcher of a cooperative kernel when no thread of a block can run while some wait at Gpu.SyncThreads and
+    # others at Gpu.SyncGrid (#2421)
+    BarrierSplit: __gsharp_barrier_split
     StructArgumentPrefix: __gsharp_arg_
     LayoutProbe: __gsharp_layout_probe
     # The round of a block, and whether a thread ran in it, in a kernel that reaches a warp collective (#1468)
@@ -511,6 +514,11 @@ Prelude:
     BlockFinished: { Value: __gsharp_block_finished, Prelude: ThreadAndMemory.hpp }
     EndGridPhase: { Value: __gsharp_end_grid_phase, Prelude: ThreadAndMemory.hpp }
     ReportRepresentativeFinished: { Value: __gsharp_report_representative_finished, Prelude: ThreadAndMemory.hpp }
+    # A block whose threads wait at Gpu.SyncThreads and at Gpu.SyncGrid at once (#2421): the status of the block, the check
+    # that finds it and the report that names the lowest such block after the phase
+    BlockBarrierSplit: { Value: __gsharp_block_barrier_split, Prelude: ThreadAndMemory.hpp }
+    BlockBarrierMeetsGridSync: { Value: __gsharp_block_barrier_meets_grid_sync, Prelude: ThreadAndMemory.hpp }
+    ReportBlockBarrierSplit: { Value: __gsharp_report_block_barrier_split, Prelude: ThreadAndMemory.hpp }
     # A CPU SharedMemory<T> declaration: a constant count is static (a buffer of its own), any other count is dynamic (a
     # region of the launch's sharedMemBytes); the native launcher resets the arena of each block
     AllocateStaticSharedMemory: { Value: __gsharp_allocate_smem_static, Prelude: ThreadAndMemory.hpp }

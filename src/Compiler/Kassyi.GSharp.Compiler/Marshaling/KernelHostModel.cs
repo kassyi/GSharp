@@ -131,6 +131,16 @@ internal readonly record struct KernelHostModel
     /// </summary>
     public int GridScratchSlotBytes { get; init; }
 
+    /// <summary>
+    /// How the report of a block whose threads wait at <c>Gpu.SyncThreads</c> and at <c>Gpu.SyncGrid</c> names the place
+    /// of the <c>Gpu.SyncThreads</c> that the kernel reaches (<see cref="BarrierSitePlaces.Describe"/>); empty for a
+    /// kernel that is not cooperative, which has no grid sync to split from.
+    /// </summary>
+    public string BlockBarrierPlaces { get; init; }
+
+    /// <summary>The same for the <c>Gpu.SyncGrid</c> that the kernel reaches.</summary>
+    public string GridSyncPlaces { get; init; }
+
     /// <summary>The parameter types of <c>Launch{Name}</c> as C# compares overloads (<see cref="LauncherSignatures"/>).</summary>
     public string ManagedParameterTypes { get; init; }
 
@@ -193,6 +203,7 @@ internal readonly record struct KernelHostModel
             : null;
         var hasLauncher = unavailableReason is null;
         var (managedMode, managedReason) = PlanManagedMode(kernel, model);
+        var (blockBarrierPlaces, gridSyncPlaces) = DescribeBarrierPlaces(kernel, model);
 
         return new KernelHostModel
         {
@@ -225,6 +236,8 @@ internal readonly record struct KernelHostModel
                 .AsStackEnumerable()
                 .Any(static p => KernelHostNames.IsReservedLaunchParameterName(p.Name)),
             MessageName = KernelHostNames.GetMessageName(kernel),
+            BlockBarrierPlaces = blockBarrierPlaces,
+            GridSyncPlaces = gridSyncPlaces,
             CSharpExecutionObstacle = model != null
                 ? CSharpExecutionAnalysis.FindObstacle(kernel, model.Compilation)
                 : null,
@@ -247,6 +260,19 @@ internal readonly record struct KernelHostModel
             CudaLayoutGuards = hasLauncher ? CollectLayoutGuards(kernel, HostDialects.Cuda) : default,
             CpuLayoutGuards = hasLauncher ? CollectLayoutGuards(kernel, HostDialects.Cpu) : default
         };
+    }
+
+    // The places that the report of a split block names; only a cooperative kernel has a grid sync to be split from
+    private static (string BlockBarriers, string GridSyncs) DescribeBarrierPlaces(IMethodSymbol kernel,
+        SemanticModel? model)
+    {
+        if (model is null || !kernel.IsCooperativeKernel())
+        {
+            return (string.Empty, string.Empty);
+        }
+
+        var (blockBarriers, gridSyncs) = BarrierSitePlaces.Collect(kernel, model.Compilation);
+        return (BarrierSitePlaces.Describe(blockBarriers), BarrierSitePlaces.Describe(gridSyncs));
     }
 
     // <kernel> cannot be launched: the type '<T>' of field '<path>' is not accessible from '<class>' (GSH0108).
