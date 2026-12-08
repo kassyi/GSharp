@@ -35,12 +35,14 @@ namespace Kassyi.GSharp.Compiler.Ir.Splitting;
 internal sealed class IrSpillPlanner
 {
     private readonly IrSplitMarks _marks;
+    private readonly IMethodSymbol _enclosing;
     private IrSpillFallback _fallback;
 
-    private IrSpillPlanner(Compilation compilation, IrSplitMarks marks)
+    private IrSpillPlanner(Compilation compilation, IrSplitMarks marks, IMethodSymbol enclosing)
     {
         Compilation = compilation;
         _marks = marks;
+        _enclosing = enclosing;
         _fallback = marks.Fallback;
     }
 
@@ -54,7 +56,7 @@ internal sealed class IrSpillPlanner
     public static IrSpillPlan Plan(IrMethod method, Compilation compilation)
     {
         var plans = ImmutableArray.CreateBuilder<IrStatementSpillPlan>();
-        PlanStatement(method.Body, compilation, plans);
+        PlanStatement(method.Body, compilation, method.Symbol, plans);
         return new IrSpillPlan(plans.ToImmutable());
     }
 
@@ -62,7 +64,7 @@ internal sealed class IrSpillPlanner
     public bool Holds(IrNode node) => _marks.Holds(node);
 
     // A block, an if and a while hold statements of their own; the condition is evaluated before them
-    private static void PlanStatement(IrStatement statement, Compilation compilation,
+    private static void PlanStatement(IrStatement statement, Compilation compilation, IMethodSymbol enclosing,
         ImmutableArray<IrStatementSpillPlan>.Builder plans)
     {
         switch (statement)
@@ -70,28 +72,28 @@ internal sealed class IrSpillPlanner
             case IrBlock block:
                 foreach (var inner in block.Statements)
                 {
-                    PlanStatement(inner, compilation, plans);
+                    PlanStatement(inner, compilation, enclosing, plans);
                 }
 
                 return;
             case IrIf @if:
-                PlanExpression(@if, @if.Condition, compilation, plans);
-                PlanStatement(@if.Then, compilation, plans);
+                PlanExpression(@if, @if.Condition, compilation, enclosing, plans);
+                PlanStatement(@if.Then, compilation, enclosing, plans);
                 if (@if.Else is { } @else)
                 {
-                    PlanStatement(@else, compilation, plans);
+                    PlanStatement(@else, compilation, enclosing, plans);
                 }
 
                 return;
             case IrWhile @while:
-                PlanExpression(@while, @while.Condition, compilation, plans);
-                PlanStatement(@while.Body, compilation, plans);
+                PlanExpression(@while, @while.Condition, compilation, enclosing, plans);
+                PlanStatement(@while.Body, compilation, enclosing, plans);
                 return;
             case IrOpaqueStatement opaque:
                 PlanOpaque(opaque, plans);
                 return;
             default:
-                PlanExpression(statement, ExpressionOf(statement), compilation, plans);
+                PlanExpression(statement, ExpressionOf(statement), compilation, enclosing, plans);
                 return;
         }
     }
@@ -121,7 +123,7 @@ internal sealed class IrSpillPlanner
 
     // The plan of the one expression of a statement, when it holds a split
     private static void PlanExpression(IrStatement statement, IrExpression? expression, Compilation compilation,
-        ImmutableArray<IrStatementSpillPlan>.Builder plans)
+        IMethodSymbol enclosing, ImmutableArray<IrStatementSpillPlan>.Builder plans)
     {
         if (expression is null)
         {
@@ -135,7 +137,7 @@ internal sealed class IrSpillPlanner
             return;
         }
 
-        var planner = new IrSpillPlanner(compilation, marks);
+        var planner = new IrSpillPlanner(compilation, marks, enclosing);
         var steps = ImmutableArray.CreateBuilder<IrSpillStep>();
         if (IsLocation(expression))
         {
@@ -199,10 +201,17 @@ internal sealed class IrSpillPlanner
     // evaluates the operands before its last split-holding one before the split
     private void PlanCall(IrCall call, ImmutableArray<IrSpillStep>.Builder steps)
     {
-        // Without the enclosing method a readonly field a constructor writes counts as copied too: such a call only
-        // falls back to the syntax-based lowering
-        if (IrReadOnlyReceivers.IsCopiedBeforeTheCall(call.Receiver, call.Method, enclosing: null) &&
-            HoldsAny(call.Arguments))
+        // [WHY] C# calls a member that is not readonly on a hidden copy of a read-only variable, taken where the
+        // receiver is evaluated (C# §12.8.10.2): the copy is the value of the receiver before the arguments, so an
+        // argument that writes the variable does not reach the call. A ref struct cannot be copied into a temporary,
+        // and a receiver that holds a split is not a location the IR rebuilds: both stay on the syntax passes
+        var copied = call.Receiver is { } receiver &&
+                     IrReadOnlyReceivers.IsCopiedBeforeTheCall(receiver, call.Method, _enclosing) &&
+                     (HoldsAny(call.Arguments) ||
+                      (call.Classification.Split.IsSplit && ArgumentsMayWriteReceiver(receiver, call)))
+            ? receiver
+            : null;
+        if (copied is not null && (copied.Type.IsRefLikeType || _marks.Holds(copied)))
         {
             Fail(IrSpillFallback.ReadOnlyVariableReceiver);
             return;
@@ -211,7 +220,7 @@ internal sealed class IrSpillPlanner
         var operands = IrOperandLists.Of(call.Receiver, call.Arguments);
         if (!call.Classification.Split.IsSplit)
         {
-            PlanOperands(operands, IrSpillRole.EarlierOperand, steps);
+            PlanOperands(operands, IrSpillRole.EarlierOperand, steps, copiedReceiver: copied);
             return;
         }
 
@@ -222,6 +231,12 @@ internal sealed class IrSpillPlanner
             var later = IrOperandLists.Union(effects, index + 1, effects.Length);
             var others = IrOperandLists.Union(effects, 0, index).Union(later);
             var role = index < receivers ? IrSpillRole.SplitReceiver : IrSpillRole.SplitArgument;
+            if (operands[index] == copied)
+            {
+                steps.Add(new IrSpillValue(operands[index], role, false));
+                continue;
+            }
+
             PlanBefore(operands[index], new IrSpillContext(others, later, role, false), steps);
         }
 
@@ -237,8 +252,10 @@ internal sealed class IrSpillPlanner
     /// <param name="steps">The steps planned so far.</param>
     /// <param name="storeTarget">The operand that is the target of a simple assignment, which C# checks when it
     /// stores the value (<see cref="IrLocationCheck.AtStore"/>).</param>
+    /// <param name="copiedReceiver">The operand that is the receiver C# calls a member on a copy of: it is evaluated
+    /// as that copy, a value, not as a location.</param>
     public void PlanOperands(IrExpression[] operands, IrSpillRole role, ImmutableArray<IrSpillStep>.Builder steps,
-        IrExpression? storeTarget = null)
+        IrExpression? storeTarget = null, IrExpression? copiedReceiver = null)
     {
         var last = Array.FindLastIndex(operands, _marks.Holds);
         if (last < 0)
@@ -251,6 +268,12 @@ internal sealed class IrSpillPlanner
         {
             var rest = IrOperandLists.Union(effects, index + 1, last + 1);
             var forced = IsForcedByConditional(operands, index, last);
+            if (operands[index] == copiedReceiver)
+            {
+                steps.Add(new IrSpillValue(operands[index], role, forced));
+                continue;
+            }
+
             var check = operands[index] == storeTarget ? IrLocationCheck.AtStore : IrLocationCheck.WhereSelected;
             PlanBefore(operands[index], new IrSpillContext(rest, rest, role, forced), steps, check);
         }
@@ -421,6 +444,17 @@ internal sealed class IrSpillPlanner
             IrCoalesce coalesce => _marks.Holds(coalesce.WhenNull),
             _ => false
         };
+
+    // [WHY] A call that splits evaluates its arguments before it, so an argument that writes the receiver reaches the
+    // call unless the copy of the receiver was taken first. No form reaches this today: a call that splits on a struct
+    // receiver is a suspending instance method (GSH0066 at its declaration, GSH0107 when it is not a device function,
+    // GSH0003 as an extension call, GSH0123 as a generic one). The rule keeps the plan right when a form is accepted
+    private bool ArgumentsMayWriteReceiver(IrExpression receiver, IrCall call)
+    {
+        var arguments = IrOperandLists.EffectsOf(IrOperandLists.Of(null, call.Arguments), Compilation);
+        return IrStayInPlace.EffectsOf(receiver, Compilation)
+            .InterferesWith(IrOperandLists.Union(arguments, 0, arguments.Length));
+    }
 
     private bool HoldsAny(ImmutableArray<IrArgument> arguments) =>
         arguments
