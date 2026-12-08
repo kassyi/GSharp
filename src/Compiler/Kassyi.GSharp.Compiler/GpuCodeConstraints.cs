@@ -46,6 +46,11 @@ internal static class GpuCodeConstraints
     public const string InstanceOnReferenceTypeReason =
         "is declared on a reference type (device code has no class instances; mark the method as 'static')";
 
+    /// <summary>The GSH0066 reason for an instance device function that is a member of an extension block.</summary>
+    public const string InstanceInExtensionBlockReason =
+        "is an instance member of an extension block (declare a static method with a 'this' parameter in the class " +
+        "around the block, or mark a static member of the block)";
+
     /// <summary>The GSH0066 reason for an instance device function that is not an ordinary method.</summary>
     public const string InstanceNotOrdinaryReason =
         "is not an ordinary method (mark an ordinary static [GpuDeviceFunction] instead)";
@@ -67,6 +72,11 @@ internal static class GpuCodeConstraints
         if (method.IsStatic || !method.HasAttribute(KnownAttributes.GpuDeviceFunction))
         {
             return null;
+        }
+
+        if (ExtensionBlocks.IsExtensionBlock(method.ContainingType))
+        {
+            return InstanceInExtensionBlockReason;
         }
 
         if (method.ContainingType is not { IsValueType: true })
