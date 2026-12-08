@@ -1,3 +1,4 @@
+using Kassyi.GSharp.Compiler.Instantiation;
 using Kassyi.GSharp.Compiler.Models;
 
 namespace Kassyi.GSharp.Compiler.Marshaling;
@@ -271,6 +272,14 @@ internal readonly record struct KernelHostModel
         if (model is null)
         {
             return (ManagedKernelMode.Copy, null);
+        }
+
+        // An async kernel has no copy (GSH0046, AsyncDefinitions)
+        if (AsyncDefinitions.IsLeftOut(kernel, model.Compilation))
+        {
+            return (ManagedKernelMode.Unavailable,
+                $"{kernel.Name} cannot run on the managed path of the CPU dialect: an async kernel is not supported " +
+                $"({GSharpDiagnostics.AsyncYieldInKernelProhibited.Id}).");
         }
 
         if (FileLocalNames.FindBlock(kernel, model.Compilation) is { } block)

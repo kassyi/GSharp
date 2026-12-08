@@ -3,17 +3,13 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
 /// <summary>The constructs that the scan of a kernel or suspending device function checks node by node (<see cref="KernelBarrierValidator"/>).</summary>
 internal static class KernelConstructChecks
 {
-    /// <summary>Validates the method header: the async modifier (GSH0046) and, for a device function, the iterator shape.</summary>
+    /// <summary>
+    /// Validates the method header: for a device function, the iterator shape. The async modifier (GSH0046) is not
+    /// checked here: <c>AsyncDefinitions</c> finds every async declaration, including those that never reach
+    /// this scan.
+    /// </summary>
     internal static void ValidateKernelHeader(KernelBarrierScan scan)
     {
-        // GSH0046: async keyword on a kernel or a device function
-        if (scan.Method.Modifiers.Any(SyntaxKind.AsyncKeyword))
-        {
-            scan.Context.ReportDiagnostic(
-                GSharpDiagnostics.AsyncYieldInKernelProhibited,
-                scan.Method.Identifier.GetLocation());
-        }
-
         if (!scan.IsKernel)
         {
             DeviceIteratorChecks.ValidateDeviceIteratorHeader(scan);
