@@ -21,16 +21,71 @@ const StyleCodes: Record<Exclude<Style, "">, string> = {
 /** The background of a selected line behind the timeline and the blanks (256-color dark grey). */
 const SelectedBackground = "48;5;237";
 
-/** East Asian wide and fullwidth characters take two cells in a terminal. */
+/**
+ * The emoji and symbols below U+2E80 that East Asian Width gives W (Unicode 16 EastAsianWidth.txt), as [first, last]. A terminal
+ * draws them in two cells; counted as one, a line holding one (a chat question with ✅) wraps and pushes the header off
+ * the top of the screen.
+ */
+const WideSymbols: readonly (readonly [number, number])[] = [
+  [0x231a, 0x231b],
+  [0x2329, 0x232a],
+  [0x23e9, 0x23ec],
+  [0x23f0, 0x23f0],
+  [0x23f3, 0x23f3],
+  [0x25fd, 0x25fe],
+  [0x2614, 0x2615],
+  [0x2630, 0x2637],
+  [0x2648, 0x2653],
+  [0x267f, 0x267f],
+  [0x268a, 0x268f],
+  [0x2693, 0x2693],
+  [0x26a1, 0x26a1],
+  [0x26aa, 0x26ab],
+  [0x26bd, 0x26be],
+  [0x26c4, 0x26c5],
+  [0x26ce, 0x26ce],
+  [0x26d4, 0x26d4],
+  [0x26ea, 0x26ea],
+  [0x26f2, 0x26f3],
+  [0x26f5, 0x26f5],
+  [0x26fa, 0x26fa],
+  [0x26fd, 0x26fd],
+  [0x2705, 0x2705],
+  [0x270a, 0x270b],
+  [0x2728, 0x2728],
+  [0x274c, 0x274c],
+  [0x274e, 0x274e],
+  [0x2753, 0x2755],
+  [0x2757, 0x2757],
+  [0x2795, 0x2797],
+  [0x27b0, 0x27b0],
+  [0x27bf, 0x27bf],
+  [0x2b1b, 0x2b1c],
+  [0x2b50, 0x2b50],
+  [0x2b55, 0x2b55],
+];
+
+/**
+ * East Asian wide and fullwidth characters take two cells in a terminal. Above the Basic Multilingual Plane the emoji
+ * blocks and the CJK extensions count as wide as a whole: a narrow symbol among them counted as two only leaves a cell
+ * blank at the end of the line, while a wide one counted as one wraps it.
+ */
 function charWidth(code: number): number {
   const wide =
     (code >= 0x1100 && code <= 0x115f) ||
+    WideSymbols.some(([first, last]) => code >= first && code <= last) ||
     (code >= 0x2e80 && code <= 0xa4cf) ||
+    (code >= 0xa960 && code <= 0xa97c) ||
     (code >= 0xac00 && code <= 0xd7a3) ||
     (code >= 0xf900 && code <= 0xfaff) ||
-    (code >= 0xfe30 && code <= 0xfe4f) ||
+    (code >= 0xfe10 && code <= 0xfe19) ||
+    (code >= 0xfe30 && code <= 0xfe6b) ||
     (code >= 0xff00 && code <= 0xff60) ||
-    (code >= 0xffe0 && code <= 0xffe6);
+    (code >= 0xffe0 && code <= 0xffe6) ||
+    (code >= 0x16fe0 && code <= 0x1b2ff) ||
+    (code >= 0x1d300 && code <= 0x1d376) ||
+    (code >= 0x1f000 && code <= 0x1faff) ||
+    (code >= 0x20000 && code <= 0x3fffd);
   return wide ? 2 : 1;
 }
 
