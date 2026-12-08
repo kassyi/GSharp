@@ -213,31 +213,112 @@ flowchart LR
 
 ### Precision-Doubling Inverse Square Root
 
-For a `SqrtFloor` root of $n$ words wider than `GpuWorkspace.SqrtPrecisionDoublingThresholdWords`, the half-precision inverse square root of the top $w = n + 1$ words $A$ of the operand (bit length $32w$ or $32w - 1$) is computed from the host with ordinary launches (`GpuBigIntDivRem.InverseSqrtDoubling.cs`):
+This section applies to a `SqrtFloor` root wider than `GpuWorkspace.SqrtPrecisionDoublingThresholdWords`.
 
-- **Scale**: the stage of $p$ working words holds $Y$, an approximation of $Y^\ast(p) = 2^{16w - 2 + 32p} / \sqrt{A}$ in $p$ words.
-- **Schedule**: $p_K = p_y = \max(3, \lfloor n / 2 \rfloor + 1)$ for the Karp-Markstein step (any $p_K \ge 3$ is supported), $p_{k-1} = \lceil p_k / 2 \rceil + 1$ (2 before a stage of 3 words), down to a first stage of 2 words. The first stage reads `InitialGuess(A, 16w + 62)` (about 30 correct bits) directly into its top two words.
-- **One stage** ($d_w = \max(2, \lceil p / 2 \rceil)$, four floors, all other products exact):
-  - $S = \lfloor Y^2 / 2^{32(p - 1)} \rfloor$ (first floor);
-  - $A_k = \lfloor A / 2^{32(w - p - 1)} \rfloor$, the top $p + 1$ words of $A$ (second floor);
-  - $D = \lfloor (2^{64p + 60} - A_k S) / 2^{32p + 60} \rfloor$, signed (third floor);
-  - $\Delta Y = \lfloor Y_t D / 2^{32 d_w + 1} \rfloor$, $Y_t$ the top $d_w$ words of $Y$ (fourth floor), and $Y' = Y + \Delta Y$.
-- **Signed values without a synchronization**: $D$ is kept as $D + 2^{32 d_w - 1}$, non-negative for every $|D| < 2^{32 d_w - 1}$, and $Y_t D$ as $Y_t (D + 2^{32 d_w - 1}) - Y_t \cdot 2^{32 d_w - 1}$ modulo $2^{32(p + d_w + 1)}$, so every step uses the unsigned multiplication, shift and modular addition already on the device. Debug builds check the bound on $D$ on the device (`BigIntWideOps.CheckFitsBits`); release builds launch nothing for it.
-- **Result**: the last stage $Y$ at $p_y$ working words feeds the Karp-Markstein step directly (no full-width $\tilde{x}$ shift).
-- **Error bounds**: $|D| < 2^{32 d_w - 1}$ in every stage (at least 24 bits to spare), $|Y_k - Y^\ast(p_k)| \le 5/4 + 2^{-21}$ for every stage $p_k \ge 3$, proved for $w \ge 2$ under the initial-guess error of at most $5 \cdot 2^{-32}$ (provable, about $2^{-29.678}$) with $x_0 \le x^\ast$.
-- **Contract**: with $P = 16w - 2 + 32 p_y$ ($= 16n + 14 + 32 p_y$, the exponent of $Y^\ast(p_y)$), $y = Y - 2$ stays at most 3 below $\lfloor 2^P / \sqrt{A} \rfloor$ and never above it, which feeds the Karp-Markstein step; `ApproximateInverseSqrt` always uses the cooperative mega-kernel.
+#### Problem
+
+Let $n$ be the number of words of the root, and let $A$ be the top $w = n + 1$ words of the operand, so that $A$ has $32w$ or $32w - 1$ bits. We want an approximation of $1 / \sqrt{A}$ at the precision the square root step needs. At a precision of $p$ words, the target value is
+
+$$Y^\ast(p) = \frac{2^{16w - 2 + 32p}}{\sqrt{A}}.$$
+
+#### Method
+
+Newton's method for $1 / \sqrt{A}$ replaces an approximation $Y$ by a correction proportional to $Y\,(1 - A Y^2)$. Each step roughly doubles the number of correct bits, so there is no point in running early steps at full precision. The iteration therefore runs in stages $p_1 < p_2 < \dots < p_K$ of growing precision, each with about twice the words of the one before:
+
+$$p_K = p_y = \max\left(3, \left\lfloor \frac{n}{2} \right\rfloor + 1\right), \qquad p_{k-1} = \left\lceil \frac{p_k}{2} \right\rceil + 1.$$
+
+The one exception is a stage of 3 words, for which the formula would give 3 again: it is preceded by a stage of 2 words. The schedule thus ends at a first stage of $p_1 = 2$ words, whose value comes from an initial guess with about 30 correct bits.
+
+#### One stage in fixed point
+
+Let $p$ be the precision of the stage, $d_w = \max(2, \lceil p / 2 \rceil)$, and $Y_t$ the top $d_w$ words of $Y$. A stage computes, in this order,
+
+$$S = \left\lfloor \frac{Y^2}{2^{32(p - 1)}} \right\rfloor, \qquad A_k = \left\lfloor \frac{A}{2^{32(w - p - 1)}} \right\rfloor,$$
+
+$$D = \left\lfloor \frac{2^{64p + 60} - A_k S}{2^{32p + 60}} \right\rfloor, \qquad \Delta Y = \left\lfloor \frac{Y_t D}{2^{32 d_w + 1}} \right\rfloor,$$
+
+and sets $Y' = Y + \Delta Y$.
+
+Here $S$ is $Y^2$ scaled to $p$ words and $A_k$ is $A$ cut to $p + 1$ words. $D$ is the scaled residual $1 - A Y^2$, which can be negative, and $\Delta Y$ is the Newton correction. These four floors are the only roundings in a stage; every other product is exact.
+
+#### Error bound
+
+**Proposition.** Let $w \ge 2$, and let the initial guess $x_0$ satisfy $x_0 \le x^\ast$ with an error of at most $5 \cdot 2^{-32}$. Then in every stage
+
+$$|D| < 2^{32 d_w - 1},$$
+
+with at least 24 bits to spare, and every stage with $p_k \ge 3$ satisfies
+
+$$\left|Y_k - Y^\ast(p_k)\right| \le \frac{5}{4} + 2^{-21}.$$
+
+The assumed error of the initial guess is provable (it is about $2^{-29.678}$).
+
+**Corollary.** Let $P = 16w - 2 + 32 p_y = 16n + 14 + 32 p_y$ be the exponent of $Y^\ast(p_y)$, and let $y = Y - 2$, where $Y$ is the value of the last stage. Then
+
+$$0 \le \left\lfloor \frac{2^P}{\sqrt{A}} \right\rfloor - y \le 3,$$
+
+that is, $y$ is never above the true inverse root and at most 3 below it. This is the input of the square root step below.
+
+#### Implementation notes
+
+- The host runs the stages with ordinary launches (`GpuBigIntDivRem.InverseSqrtDoubling.cs`); `ApproximateInverseSqrt` always uses the cooperative mega-kernel.
+- The first stage reads `InitialGuess(A, 16w + 62)` directly into its top two words.
+- The device has only unsigned multiplication, shifts and modular addition. $D$ is therefore stored as $D + 2^{32 d_w - 1}$, which is non-negative by the proposition, and the product is formed as $Y_t (D + 2^{32 d_w - 1}) - Y_t \cdot 2^{32 d_w - 1}$ modulo $2^{32(p + d_w + 1)}$. No synchronization is needed for the sign.
+- Debug builds check the bound on $D$ on the device (`BigIntWideOps.CheckFitsBits`); release builds launch nothing for it.
+- The last stage feeds the square root step directly, without a full-width shift of $\tilde{x}$.
 
 ### Karp-Markstein Square Root
 
-Above `GpuWorkspace.SqrtPrecisionDoublingThresholdWords`, `SqrtFloor` (`GpuBigIntDivRem.SqrtKarpMarkstein.cs`) stops the precision doubling at $p_y = \max(3, \lfloor n / 2 \rfloor + 1)$ working words for a root of $n$ words ($w = n + 1$, $A = \lfloor a / 2^{32(n - 1)} \rfloor$, $j = \lfloor n / 2 \rfloor$):
+This section applies to `SqrtFloor` above `GpuWorkspace.SqrtPrecisionDoublingThresholdWords` (`GpuBigIntDivRem.SqrtKarpMarkstein.cs`).
 
-- **Constants**: aligned to word boundaries from the minimal $(h, P, u, T) = (16n + 1, 32n + 7, 48n + 7, 32n - 1)$ by taking $h = 16(n + 1)$, $P = 16n + 14 + 32 p_y$, $u = 32n - 1 + 32 p_y$, and $T = 32n - 1$ ($u - T = 32 p_y$). The lower-bound proof is monotone in $h$ and $P - h$, so the margin holds with slack.
-- **Half-precision inverse**: $y = Y - 2$, where $Y$ is the last stage at $p_y \ge 3$ words ($|Y - Y^\ast(p_y)| \le 5/4 + 2^{-21}$). Thus $0 \le \lfloor 2^P / \sqrt{A} \rfloor - y \le 3$, never above the root.
-- **Half-precision root and step**:
-  - $A_t = \lfloor A / 2^{32j} \rfloor$ ($\lceil n / 2 \rceil + 1$ words), $s_0 = \lfloor A_t y / 2^{P - 32j} \rfloor$ ($\lfloor n / 2 \rfloor + 1$ words), $s = s_0 \cdot 2^{16n - 16}$.
-  - $d_{hi} = A - s_0^2$ (checked subtraction, $\lceil n / 2 \rceil + 1$ words, $< 2^{16n + 21}$), $d' = \lfloor d_{hi} / 2^{31} \rfloor = \lfloor (a - s^2) / 2^T \rfloor$ ($\lceil n / 2 \rceil$ words, $< 2^{16n - 10}$, checked in Debug by `BigIntWideOps.CheckFitsBits`).
-  - $\delta = \lfloor y d' / 2^{32 p_y} \rfloor$ (borrowed top $\lceil n / 2 \rceil$ words of $y d'$, no copy), $r'' = s + \delta$ (checked addition, $n$ words).
-- **Error bound and correction**: $r'' - \lfloor \sqrt{a} \rfloor \in \{-1, 0\}$ for every $n \ge 1$, so `SqrtFloorCorrection` finishes in 0 or 1 step. $a - r''^2$ is taken from $r''^2$ because a squaring costs less than the two products of $d - 2 s \delta - \delta^2$ on this NTT.
+#### Problem
+
+Let $a$ be the operand and $n$ the number of words of its root. We want $\lfloor \sqrt{a} \rfloor$. Write
+
+$$w = n + 1, \qquad A = \left\lfloor \frac{a}{2^{32(n - 1)}} \right\rfloor, \qquad j = \left\lfloor \frac{n}{2} \right\rfloor.$$
+
+#### Method
+
+Running the precision doubling all the way to full precision would be wasteful. The Karp–Markstein idea is to stop at half precision: a half-precision root $s$ and the half-precision inverse root $y$ from the previous section give the full root by one correction proportional to $y\,(a - s^2)$.
+
+#### Constants
+
+The proof needs four exponents $(h, P, u, T)$. The smallest ones that work are $(16n + 1,\ 32n + 7,\ 48n + 7,\ 32n - 1)$. G# rounds them up to word boundaries:
+
+$$h = 16(n + 1), \qquad P = 16n + 14 + 32 p_y, \qquad u = 32n - 1 + 32 p_y, \qquad T = 32n - 1,$$
+
+so that $u - T = 32 p_y$. The lower-bound proof is monotone in $h$ and in $P - h$, so the rounded constants keep the margin.
+
+#### Algorithm
+
+Take $y = Y - 2$ from the previous section, so that $0 \le \lfloor 2^P / \sqrt{A} \rfloor - y \le 3$.
+
+1. Half-precision root:
+
+   $$A_t = \left\lfloor \frac{A}{2^{32j}} \right\rfloor, \qquad s_0 = \left\lfloor \frac{A_t\, y}{2^{P - 32j}} \right\rfloor, \qquad s = s_0 \cdot 2^{16n - 16}.$$
+
+2. Remainder:
+
+   $$d_{hi} = A - s_0^2, \qquad d' = \left\lfloor \frac{d_{hi}}{2^{31}} \right\rfloor = \left\lfloor \frac{a - s^2}{2^T} \right\rfloor.$$
+
+3. Correction:
+
+   $$\delta = \left\lfloor \frac{y\, d'}{2^{32 p_y}} \right\rfloor, \qquad r'' = s + \delta.$$
+
+#### Error bound
+
+**Proposition.** For every $n \ge 1$,
+
+$$r'' - \left\lfloor \sqrt{a} \right\rfloor \in \{-1, 0\}.$$
+
+So `SqrtFloorCorrection` needs at most one step to reach $\lfloor \sqrt{a} \rfloor$.
+
+#### Implementation notes
+
+- Word counts: $A_t$ has $\lceil n / 2 \rceil + 1$ words, $s_0$ has $\lfloor n / 2 \rfloor + 1$, $d'$ has $\lceil n / 2 \rceil$, and $r''$ has $n$.
+- $d_{hi}$ is a checked subtraction, below $2^{16n + 21}$. $d'$ stays below $2^{16n - 10}$, which Debug builds check with `BigIntWideOps.CheckFitsBits`. $r''$ is a checked addition.
+- $\delta$ is the top $\lceil n / 2 \rceil$ words of $y d'$, read in place without a copy.
+- The correction computes $a - r''^2$ from $r''^2$: on this NTT one squaring costs less than the two products of $d - 2 s \delta - \delta^2$.
 
 ### Cooperative Mega-Kernel NTT
 
