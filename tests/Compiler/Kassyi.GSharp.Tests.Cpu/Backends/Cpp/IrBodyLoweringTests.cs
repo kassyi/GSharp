@@ -29,7 +29,8 @@ public class IrBodyLoweringTests
         "Empty", "Declarations", "ReturnsConstant", "ReturnsLocal", "ExpressionBody", "IfElse", "IfWithoutBraces",
         "EarlyReturn", "WhileFlag", "NestedBlock", "MultiDeclarator", "SiblingBlocks", "ConstantForms", "VarDeclaration",
         "NullArray",
-        "StructLocal"
+        "StructLocal", "Arithmetic", "Division", "Conversions", "RefParameterRead", "WhileCondition",
+        "UnsignedShifts"
     ];
 
     // The reason and detail of each method of the reason cases, derived from the order of IrBodyIneligibility and the
@@ -50,7 +51,7 @@ public class IrBodyLoweringTests
     [InlineData("BarrierInBody", "SplitCall", "BlockBarrier")]
     [InlineData("BarrierThenForeach", "SplitCall", "BlockBarrier")]
     [InlineData("SplitInsideRemovedCall", "RemovedCall", "")]
-    [InlineData("DefaultConstant", "UnsupportedForm", "NativePlain:IrConversion/Transparent")]
+    [InlineData("DefaultConstant", "UnsupportedForm", "NativePlain:IrConstant/Unwritten")]
     [Scenario(TestScenario.SadPath)]
     public void TryLower_ReasonCases_ReportTheFirstReasonInTheOrderOfTheTable(string name, string reason,
         string detail)
@@ -78,17 +79,17 @@ public class IrBodyLoweringTests
         Assert.Equal(result.Unsupported[0].ToString(), result.Detail);
     }
 
-    // The conversion of the default literal, then the three constants the syntax route spells by their position
+    // The three constants the syntax route spells by their position; the conversion of the default literal is spelled
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public void TryLower_DefaultConstants_ListTheConversionAndTheUnwrittenConstants()
+    public void TryLower_DefaultConstants_ListTheUnwrittenConstants()
     {
         var result = Lower(ReasonCases, ReasonType, "DefaultConstant");
 
         Assert.Equal(
         [
-            "NativePlain:IrConversion/Transparent", "NativePlain:IrConstant/Unwritten",
-            "NativePlain:IrConstant/Unwritten", "NativePlain:IrConstant/Unwritten"
+            "NativePlain:IrConstant/Unwritten", "NativePlain:IrConstant/Unwritten",
+            "NativePlain:IrConstant/Unwritten"
         ], result.Unsupported.Select(static key => key.ToString()));
     }
 
