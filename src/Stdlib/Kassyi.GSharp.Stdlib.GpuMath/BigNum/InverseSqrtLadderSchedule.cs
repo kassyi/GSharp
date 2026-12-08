@@ -97,14 +97,29 @@ internal sealed class InverseSqrtLadderSchedule
     /// <returns>The schedule.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="operandWords"/> is below 1 or
     /// <paramref name="marginWords"/> is negative.</exception>
-    /// <exception cref="ArgumentException">The product of the last level has more than
-    /// <see cref="CooperativeMegaKernelLauncher.MaxProductWords"/> words.</exception>
+    /// <exception cref="ArgumentException">The product <c>A_k * S</c> of the last level, <c>p_F + 1 + min(p_F + 1,
+    /// h)</c> words, has more than <see cref="CooperativeMegaKernelLauncher.MaxProductWords"/> words. The parameter
+    /// name is <paramref name="marginWords"/> when it is larger than <paramref name="operandWords"/>, else
+    /// <paramref name="operandWords"/>.</exception>
     public static InverseSqrtLadderSchedule Build(int operandWords, int marginWords)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(operandWords, 1);
         ArgumentOutOfRangeException.ThrowIfNegative(marginWords);
 
-        var lastWords = LastLevelWords(operandWords, marginWords);
+        // The widest product is A_k * S of the last level, p_F + 1 + min(p_F + 1, h) words; a mega-kernel transforms at
+        // most MaxProductWords. Computed as long: p_F alone can approach int.MaxValue.
+        var lastWordsWide = Math.Max(3L, operandWords / 2 + (long)marginWords + 1);
+        var productWords = lastWordsWide + 1 + Math.Min(lastWordsWide + 1, operandWords);
+        if (productWords > CooperativeMegaKernelLauncher.MaxProductWords)
+        {
+            throw new ArgumentException(
+                $"The ladder of {operandWords} operand words and {marginWords} margin words has a product of "
+                + $"{productWords} words, more than the {CooperativeMegaKernelLauncher.MaxProductWords} words of the "
+                + "widest mega-kernel product.",
+                marginWords > operandWords ? nameof(marginWords) : nameof(operandWords));
+        }
+
+        var lastWords = (int)lastWordsWide;
 
         // The words of each level, last level first; at most 33 for any int
         Span<int> words = stackalloc int[40];
@@ -127,21 +142,6 @@ internal sealed class InverseSqrtLadderSchedule
         }
 
         return new InverseSqrtLadderSchedule(levels, 32 * lastWords - 16 * operandWords - 32 * marginWords - 2);
-    }
-
-    // p_F = max(3, floor(h / 2) + m + 1), which must stay within the words of a mega-kernel product
-    private static int LastLevelWords(int operandWords, int marginWords)
-    {
-        var lastWords = Math.Max(3L, operandWords / 2 + (long)marginWords + 1);
-        if (lastWords > CooperativeMegaKernelLauncher.MaxProductWords)
-        {
-            throw new ArgumentException(
-                $"The ladder of {operandWords} operand words and {marginWords} margin words has a last level of "
-                + $"{lastWords} words, more than the {CooperativeMegaKernelLauncher.MaxProductWords} words of "
-                + "the widest product.");
-        }
-
-        return (int)lastWords;
     }
 
     // The row of the level of p words that takes Y_q of q words, in a ladder whose last level transforms lastLength

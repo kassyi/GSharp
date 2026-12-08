@@ -161,37 +161,7 @@ internal static class InverseSqrtLadderReference
 
         foreach (var level in trace.Levels)
         {
-            var row = level.Row;
-            var at = $"{where} p={row.P}";
-            var exponent = 32 * operandWords - 4 + 64 * row.P; // Y*(p)^2 * X = 2^exponent
-
-            // The invariant is one-sided: the entry is at most Y*(p) (read on the squared values, so that no
-            // rounding enters) and the exit is strictly below it.
-            Assert.True(level.EntryY * level.EntryY * operand <= BigInteger.One << exponent, $"{at}: entry above Y*");
-            Assert.True(level.Y * level.Y * operand < BigInteger.One << exponent, $"{at}: exit not strictly below Y*");
-
-            // The unsigned subtraction never borrows.
-            Assert.True(level.Residual.Sign >= 0, $"{at}: R is negative");
-
-            // D fits its dw words with 22 bits to spare.
-            Assert.True(DFits(level), $"{at}: D = {level.D} does not fit 32 * {row.Dw} - 22 bits");
-
-            // A cyclic product of the (p + dw + 2) words of the unscaled R recovers R: the same words less the words
-            // that A_k lacks in the scaled residual.
-            var cyclicWords = row.AWords + row.Dw + 1;
-            var modulus = (BigInteger.One << (32 * cyclicWords)) - 1;
-            var yq = level.EntryY >> (32 * (row.P - row.Q));
-            var product = (operand >> (32 * row.AFirstWord)) * Shift(yq * yq, 32 * row.SFirstWord);
-            var recovered = ((BigInteger.One << row.OneBit) % modulus - product % modulus + modulus) % modulus;
-            Assert.True(level.Residual < modulus && recovered == level.Residual, $"{at}: cyclic product");
-
-            // The error of the level: at most 99 at the seed level, 9/4 + 2^-16 above, as (Y + e)^2 X >= 2^exponent
-            // (the second form scaled by 2^32 to stay in integers).
-            var reachesTarget = row.P == 2
-                ? (level.Y + 99) * (level.Y + 99) * operand >= BigInteger.One << exponent
-                : Square((level.Y << 16) + 9 * (BigInteger.One << 14) + 1) * operand
-                    >= BigInteger.One << (exponent + 32);
-            Assert.True(reachesTarget, $"{at}: error above the bound");
+            AssertLevelProperties(operand, operandWords, level, where);
         }
 
         // The guard bits and the width of the result
@@ -203,6 +173,43 @@ internal static class InverseSqrtLadderReference
         // The contract: 0 <= floor(2^B / sqrt(X)) - x <= 1
         var error = FloorScaledInverseSqrt(operand, 32 * (operandWords + marginWords)) - trace.X;
         Assert.True(error >= 0 && error <= 1, $"{where}: floor(2^B / sqrt(X)) - x = {error}");
+    }
+
+    // The checks of one level: the one-sided invariant at entry and exit, R >= 0, the width of D, the cyclic product
+    // and the error bound
+    private static void AssertLevelProperties(BigInteger operand, int operandWords, Level level, string where)
+    {
+        var row = level.Row;
+        var at = $"{where} p={row.P}";
+        var exponent = 32 * operandWords - 4 + 64 * row.P; // Y*(p)^2 * X = 2^exponent
+
+        // The invariant is one-sided: the entry is at most Y*(p) (read on the squared values, so that no
+        // rounding enters) and the exit is strictly below it.
+        Assert.True(level.EntryY * level.EntryY * operand <= BigInteger.One << exponent, $"{at}: entry above Y*");
+        Assert.True(level.Y * level.Y * operand < BigInteger.One << exponent, $"{at}: exit not strictly below Y*");
+
+        // The unsigned subtraction never borrows.
+        Assert.True(level.Residual.Sign >= 0, $"{at}: R is negative");
+
+        // D fits its dw words with 22 bits to spare.
+        Assert.True(DFits(level), $"{at}: D = {level.D} does not fit 32 * {row.Dw} - 22 bits");
+
+        // A cyclic product of the (p + dw + 2) words of the unscaled R recovers R: the same words less the words
+        // that A_k lacks in the scaled residual.
+        var cyclicWords = row.AWords + row.Dw + 1;
+        var modulus = (BigInteger.One << (32 * cyclicWords)) - 1;
+        var yq = level.EntryY >> (32 * (row.P - row.Q));
+        var product = (operand >> (32 * row.AFirstWord)) * Shift(yq * yq, 32 * row.SFirstWord);
+        var recovered = ((BigInteger.One << row.OneBit) % modulus - product % modulus + modulus) % modulus;
+        Assert.True(level.Residual < modulus && recovered == level.Residual, $"{at}: cyclic product");
+
+        // The error of the level: at most 99 at the seed level, 9/4 + 2^-16 above, as (Y + e)^2 X >= 2^exponent
+        // (the second form scaled by 2^32 to stay in integers).
+        var reachesTarget = row.P == 2
+            ? (level.Y + 99) * (level.Y + 99) * operand >= BigInteger.One << exponent
+            : Square((level.Y << 16) + 9 * (BigInteger.One << 14) + 1) * operand
+                >= BigInteger.One << (exponent + 32);
+        Assert.True(reachesTarget, $"{at}: error above the bound");
     }
 
     /// <summary>Whether <c>0 &lt;= D &lt; 2^(32 dw - 22)</c> holds for <paramref name="level"/>.</summary>

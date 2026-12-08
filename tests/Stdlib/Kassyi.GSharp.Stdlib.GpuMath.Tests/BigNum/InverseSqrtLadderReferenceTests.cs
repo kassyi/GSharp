@@ -62,7 +62,7 @@ public class InverseSqrtLadderReferenceTests
     // the error of the level, the guard bits and 0 <= floor(2^B / sqrt(X)) - x <= 1.
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `p = p / 2 + 1` -> `p = (p + 1) / 2`
     // input: any shape with an even level above 2 words; D no longer fits its words
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:CreateLevel `SFirstWord: 2 * q - p - 1` -> `SFirstWord: p % 2 == 0 ? 0 : 2 * q - p - 1`
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:CreateLevel `SFirstWord: 2 * q - p - 1` -> `SFirstWord: p >= 4 && p % 2 == 0 ? 0 : 2 * q - p - 1`
     // input: any shape with an even level above 2 words
     [Theory]
     [Scenario(TestScenario.Boundary)]

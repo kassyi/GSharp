@@ -131,7 +131,7 @@ public class InverseSqrtLadderScheduleTests
     // S is the p + 1 words of Y_q^2 from SFirstWord up, A_k is the top a words of X, the constant is 2^(64p + 60) with
     // the zero words that A_k lacks (padWords) taken off, and D and dY are cut at the bits that scale each to its
     // words.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:CreateLevel `SFirstWord: 2 * q - p - 1` -> `SFirstWord: p % 2 == 0 ? 0 : 2 * q - p - 1`
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:CreateLevel `SFirstWord: 2 * q - p - 1` -> `SFirstWord: p >= 4 && p % 2 == 0 ? 0 : 2 * q - p - 1`
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:CreateLevel `DShiftBits: 32 * a + 28` -> `DShiftBits: 32 * a + 29`
     // input: any shape; p = 4 has q = 3 and an even p
     [Theory]
@@ -203,13 +203,41 @@ public class InverseSqrtLadderScheduleTests
         Assert.Throws<ArgumentOutOfRangeException>(() => InverseSqrtLadderSchedule.Build(operandWords, marginWords));
     }
 
+    // The widest product A_k * S of the last level, p_F + 1 + min(p_F + 1, h) words, is at most 2^24 (the most a
+    // mega-kernel transforms); one word more is an error that names the larger of the two parameters. The guard
+    // compares the product, not the words of the last level: h = 2^24 - 2 has a last level of only 2^23 words.
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `productWords > CooperativeMegaKernelLauncher.MaxProductWords` -> `productWords >= CooperativeMegaKernelLauncher.MaxProductWords`
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `productWords > CooperativeMegaKernelLauncher.MaxProductWords` -> `productWords > long.MaxValue`
+    // input: (2^24 - 3, 0) has exactly 2^24 words and passes; (2^24 - 2, 0) has two more
     [Theory]
     [Scenario(TestScenario.SadPath)]
-    [InlineData(1 << 24, 0)]
-    [InlineData(int.MaxValue, int.MaxValue)]
-    [InlineData(1, 1 << 24)]
-    public void Build_ProductBeyondTheMegaKernelLimit_ThrowsArgumentException(int operandWords, int marginWords)
+    [InlineData((1 << 24) - 2, 0, "operandWords")]
+    [InlineData(1 << 24, 0, "operandWords")]
+    [InlineData(1, 1 << 24, "marginWords")]
+    [InlineData(1 << 23, 1 << 23, "operandWords")]
+    [InlineData(int.MaxValue, int.MaxValue, "operandWords")]
+    public void Build_ProductBeyondTheMegaKernelLimit_ThrowsArgumentExceptionNamingTheParameter(
+        int operandWords, int marginWords, string parameterName)
     {
-        Assert.Throws<ArgumentException>(() => InverseSqrtLadderSchedule.Build(operandWords, marginWords));
+        var exception = Assert.Throws<ArgumentException>(
+            () => InverseSqrtLadderSchedule.Build(operandWords, marginWords));
+
+        Assert.Equal(parameterName, exception.ParamName);
+    }
+
+    // The product of exactly 2^24 words is still allowed: h = 2^24 - 3 has p_F = 2^23 - 1 and a product of
+    // 2^23 + 2^23 words, and its last level transforms 2^24 points.
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `productWords > CooperativeMegaKernelLauncher.MaxProductWords` -> `productWords >= CooperativeMegaKernelLauncher.MaxProductWords`
+    // input: (2^24 - 3, 0)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData((1 << 24) - 3, 0)]
+    [InlineData(1, (1 << 24) - 3)]
+    public void Build_ProductOfExactlyTheMegaKernelLimit_BuildsTheLadder(int operandWords, int marginWords)
+    {
+        var schedule = InverseSqrtLadderSchedule.Build(operandWords, marginWords);
+
+        Assert.Equal(1 << 24, schedule.Levels[^1].Length);
+        Assert.Equal(0, schedule.Levels[^1].TwiddleShift);
     }
 }
