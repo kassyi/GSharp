@@ -374,6 +374,13 @@ internal static class GpuCodeConstraints
         "generic method that uses default of a type parameter, instantiated with SharedMemory<T> " +
         "(a SharedMemory<T> has no size until it is declared with new SharedMemory<T>(count))";
 
+    /// <summary>
+    /// The GSH0003 text for a store through the pointer of <c>fixed (char* p = "text")</c>: C# changes the interned
+    /// string, which the device holds as a read-only constant.
+    /// </summary>
+    public const string FixedStringWrite =
+        "write through the pointer of a fixed statement over a string (the device holds a string as a read-only constant)";
+
     /// <summary>The GSH0003 text for a stack array whose size is not a constant.</summary>
     public const string DynamicArraySize = "dynamic array size";
 
