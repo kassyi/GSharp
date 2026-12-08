@@ -136,8 +136,9 @@ public class ManagedRaceRangeTests
     }
 
     // The detector starts a new epoch of a block when the block starts and each time a barrier releases its threads. The
-    // stack form starts the block once. The state machine runs its grid loop once more after the last thread has ended,
-    // which starts every block once again: two starts per block, whatever the number of barriers
+    // stack form starts the block once (a kernel with no barrier has no stack form and runs on the state machine). The
+    // state machine runs its grid loop once more after the last thread has ended, which starts every block once again:
+    // two starts per block, whatever the number of barriers
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(0, 1u)]
@@ -174,8 +175,9 @@ public class ManagedRaceRangeTests
             capture.Dispose();
         }
 
+        // A kernel with no barrier has no stack form, so the stack build runs it on the state machine as well
 #if GSHARP_MANAGED_STACK
-        const int startsPerBlock = 1;
+        var startsPerBlock = barriers == 0 ? 2 : 1;
 #else
         const int startsPerBlock = 2;
 #endif
