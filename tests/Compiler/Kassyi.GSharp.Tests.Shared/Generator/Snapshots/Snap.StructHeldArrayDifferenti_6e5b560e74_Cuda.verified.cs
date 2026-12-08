@@ -163,7 +163,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref Items, 
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__HeldMethodPair__Replace = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("StructHeldArrayDifferentialKernels.cs", 696, 9, "Replace", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructHeldArrayDifferentialKernels.cs", 701, 9, "Replace", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__HeldMethodPair__Replace = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__HeldMethodPair__Replace);
 
@@ -190,7 +190,7 @@ global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref target,
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__Store = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("StructHeldArrayDifferentialKernels.cs", 616, 9, "Store", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("StructHeldArrayDifferentialKernels.cs", 621, 9, "Store", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__Store = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__Store);
 
@@ -314,13 +314,15 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1047898645u, "StructHeldAr
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1704875919u, "StructHeldArrayDifferentialKernels.cs", 585, 13, "ReverseItemsKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1185981089u, "StructHeldArrayDifferentialKernels.cs", 590, 13, "ReverseItemsKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(540133271u, "StructHeldArrayDifferentialKernels.cs", 590, 13, "ReverseItemsKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2129666355u, "StructHeldArrayDifferentialKernels.cs", 598, 17, "ReverseBagItemsKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1160940898u, "StructHeldArrayDifferentialKernels.cs", 601, 32, "ReverseBagItemsKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2112957770u, "StructHeldArrayDifferentialKernels.cs", 602, 13, "ReverseBagItemsKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(379706839u, "StructHeldArrayDifferentialKernels.cs", 602, 29, "ReverseBagItemsKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1724754780u, "StructHeldArrayDifferentialKernels.cs", 603, 13, "ReverseBagItemsKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(87343374u, "StructHeldArrayDifferentialKernels.cs", 608, 13, "ReverseBagItemsKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(871734022u, "StructHeldArrayDifferentialKernels.cs", 608, 13, "ReverseBagItemsKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1271029567u, "StructHeldArrayDifferentialKernels.cs", 600, 17, "ReverseBagItemsKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1196203010u, "StructHeldArrayDifferentialKernels.cs", 603, 32, "ReverseBagItemsKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(363563174u, "StructHeldArrayDifferentialKernels.cs", 604, 13, "ReverseBagItemsKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1698006991u, "StructHeldArrayDifferentialKernels.cs", 604, 29, "ReverseBagItemsKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1366327876u, "StructHeldArrayDifferentialKernels.cs", 605, 13, "ReverseBagItemsKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(957798471u, "StructHeldArrayDifferentialKernels.cs", 610, 17, "ReverseBagItemsKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1779070381u, "StructHeldArrayDifferentialKernels.cs", 610, 17, "ReverseBagItemsKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1903501235u, "StructHeldArrayDifferentialKernels.cs", 612, 17, "ReverseBagItemsKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2011973113u, "StructHeldArrayDifferentialKernels.cs", 612, 17, "ReverseBagItemsKernel", "G#: a null array is read"),
 };
 }
 internal static partial class __gsharp_functions
@@ -20403,16 +20405,19 @@ static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__
 #endif
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__ReverseBagItemsKernel(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__HeldBag> __gsharp_id_0_bags, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-int __gsharp_id_1_n = __gsharp_array_ref(__gsharp_id_0_bags, 2129666355u).length;
+int __gsharp_id_1_n = __gsharp_array_ref(__gsharp_id_0_bags, 1271029567u).length;
 for(int __gsharp_id_2_i = 0;__gsharp_id_2_i<__gsharp_id_1_n/2;__gsharp_id_2_i++)
 {
-GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__HeldLeaf> __gsharp_id_3_items = __gsharp_array_at(__gsharp_id_0_bags, __gsharp_id_2_i, 1160940898u).__gsharp_mb_Items;
-__gsharp_array_at(__gsharp_id_0_bags, __gsharp_id_2_i, 2112957770u).__gsharp_mb_Items=__gsharp_array_at(__gsharp_id_0_bags, __gsharp_sub_i32(__gsharp_sub_i32(__gsharp_id_1_n,1),__gsharp_id_2_i), 379706839u).__gsharp_mb_Items;
-__gsharp_array_at(__gsharp_id_0_bags, __gsharp_sub_i32(__gsharp_sub_i32(__gsharp_id_1_n,1),__gsharp_id_2_i), 1724754780u).__gsharp_mb_Items=__gsharp_id_3_items;
+GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Differential__HeldLeaf> __gsharp_id_3_items = __gsharp_array_at(__gsharp_id_0_bags, __gsharp_id_2_i, 1196203010u).__gsharp_mb_Items;
+__gsharp_array_at(__gsharp_id_0_bags, __gsharp_id_2_i, 363563174u).__gsharp_mb_Items=__gsharp_array_at(__gsharp_id_0_bags, __gsharp_sub_i32(__gsharp_sub_i32(__gsharp_id_1_n,1),__gsharp_id_2_i), 1698006991u).__gsharp_mb_Items;
+__gsharp_array_at(__gsharp_id_0_bags, __gsharp_sub_i32(__gsharp_sub_i32(__gsharp_id_1_n,1),__gsharp_id_2_i), 1366327876u).__gsharp_mb_Items=__gsharp_id_3_items;
 }
 for(int __gsharp_id_4_i = 0;__gsharp_id_4_i<__gsharp_id_1_n;__gsharp_id_4_i++)
 {
-__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_bags, __gsharp_id_4_i, 871734022u).__gsharp_mb_Items, 0, 87343374u).__gsharp_mb_Tag=__gsharp_add_i32(100,__gsharp_id_4_i);
+if(__gsharp_array_ref(__gsharp_array_at(__gsharp_id_0_bags, __gsharp_id_4_i, 1779070381u).__gsharp_mb_Items, 957798471u).length>0)
+{
+__gsharp_array_at(__gsharp_array_at(__gsharp_id_0_bags, __gsharp_id_4_i, 2011973113u).__gsharp_mb_Items, 0, 1903501235u).__gsharp_mb_Tag=__gsharp_add_i32(100,__gsharp_id_4_i);
+}
 }
 }
 ";
