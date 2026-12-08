@@ -146,12 +146,15 @@ internal static class IrCppSpellingComparer
             spelling.Method + " [" + Describe(expression, syntax) + "]");
     }
 
-    // Whether a node below the expression is one the writer has no row for on the route of the profile
+    // Whether a node below the expression is one the writer has no row for on the route of the profile. A child
+    // written as its value does not write its own operands, so the walk does not go below it
     private static bool HasUnspellableOperand(IrNode node, CppBodyProfile profile)
     {
         foreach (var child in IrNodeChildren.Of(node))
         {
-            if (!IrCppSupport.Of(child, node, profile).IsSupported || HasUnspellableOperand(child, profile))
+            var support = IrCppSupport.Of(child, node, profile);
+            if (!support.IsSupported ||
+                (support.Shape is not ("Folded" or "FoldedBool") && HasUnspellableOperand(child, profile)))
             {
                 return true;
             }
