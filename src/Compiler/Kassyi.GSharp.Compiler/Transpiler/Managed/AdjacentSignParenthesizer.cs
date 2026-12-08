@@ -16,19 +16,12 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// </remarks>
 internal sealed class AdjacentSignParenthesizer : CSharpSyntaxRewriter
 {
-    public static readonly AdjacentSignParenthesizer Instance = new();
-
-    private AdjacentSignParenthesizer()
-    {
-    }
-
     public override SyntaxNode? VisitPrefixUnaryExpression(PrefixUnaryExpressionSyntax node)
     {
         var visited = base.VisitPrefixUnaryExpression(node) as PrefixUnaryExpressionSyntax ?? node;
         var operatorText = visited.OperatorToken.Text;
         var operand = visited.Operand;
-        if (operatorText.Length == 0 ||
-            operatorText[operatorText.Length - 1] is not ('+' or '-') ||
+        if (operatorText[operatorText.Length - 1] is not ('+' or '-') ||
             operand is ParenthesizedExpressionSyntax ||
             !BeginsWith(operand, operatorText[operatorText.Length - 1]))
         {

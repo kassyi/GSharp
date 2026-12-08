@@ -18,7 +18,7 @@ internal static class ManagedStateMachineEmitter
 #pragma warning disable RS0030 // Final emission of a node; the text is not parsed, compared, or edited afterwards
     // Generated code is left-aligned (transpiler-emission §3), so the normalized source has no indentation
     internal static string ToSource(SyntaxNode node) =>
-        (AdjacentSignParenthesizer.Instance.Visit(node) ?? node).NormalizeWhitespace(indentation: "").ToFullString();
+        (new AdjacentSignParenthesizer().Visit(node) ?? node).NormalizeWhitespace(indentation: "").ToFullString();
 #pragma warning restore RS0030
 
     // The storage of a local declared again on every resume (ResumeLocals), before the state switch:

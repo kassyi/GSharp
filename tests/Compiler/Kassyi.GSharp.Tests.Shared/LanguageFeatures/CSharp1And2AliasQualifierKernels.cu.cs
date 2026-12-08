@@ -28,6 +28,63 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             o[t] = u.X + t;
         }
 
+        [GpuKernel]
+        public static void AliasQualifierCallKernel(int[] o, int[] a)
+        {
+            int t = ThreadIndex.X;
+            o[t] = AliasQualifier(t, a);
+        }
+
+        // The alias-qualified names stand after the barrier, in a statement that the state machine resumes
+        [GpuDeviceFunction]
+        public static int AliasQualifierNamesAfterBarrier(int t, int[] a)
+        {
+            Gpu.SyncThreads();
+            ZNsAlias::ZNsVec2 u = new ZNsAlias::ZNsVec2 { X = 3 };
+            return u.X + t;
+        }
+
+        [GpuKernel]
+        public static void AliasQualifierNamesAfterBarrierKernel(int[] o, int[] a)
+        {
+            int t = ThreadIndex.X;
+            o[t] = AliasQualifierNamesAfterBarrier(t, a);
+        }
+
+        // The host reference of the loop below: the same statements without the barrier, which the host cannot run
+        [GpuDeviceFunction]
+        public static int AliasQualifierInLoop(int t, int[] a)
+        {
+            int sum = 0;
+            for (int i = 0; i < 3; i++)
+            {
+                ZNsAlias::ZNsVec2 u = new ZNsAlias::ZNsVec2 { X = i };
+                sum += u.X + t;
+            }
+            return sum;
+        }
+
+        // The alias-qualified names stand in a loop that holds a barrier
+        [GpuDeviceFunction]
+        public static int AliasQualifierInBarrierLoop(int t, int[] a)
+        {
+            int sum = 0;
+            for (int i = 0; i < 3; i++)
+            {
+                Gpu.SyncThreads();
+                ZNsAlias::ZNsVec2 u = new ZNsAlias::ZNsVec2 { X = i };
+                sum += u.X + t;
+            }
+            return sum;
+        }
+
+        [GpuKernel]
+        public static void AliasQualifierInBarrierLoopKernel(int[] o, int[] a)
+        {
+            int t = ThreadIndex.X;
+            o[t] = AliasQualifierInBarrierLoop(t, a);
+        }
+
         [GpuDeviceFunction]
         public static int AliasQualifierAfterBarrier(int t, int[] a)
         {
@@ -52,6 +109,28 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         {
             ZNsAlias::ZNsBox<int> w = new ZNsAlias::ZNsBox<int> { V = 4 };
             return w.V + t;
+        }
+
+        [GpuKernel]
+        public static void AliasQualifierGenericCallKernel(int[] o, int[] a)
+        {
+            int t = ThreadIndex.X;
+            o[t] = AliasQualifierGeneric(t, a);
+        }
+
+        [GpuDeviceFunction]
+        public static int AliasQualifierGenericNamesAfterBarrier(int t, int[] a)
+        {
+            Gpu.SyncThreads();
+            ZNsAlias::ZNsBox<int> w = new ZNsAlias::ZNsBox<int> { V = 4 };
+            return w.V + t;
+        }
+
+        [GpuKernel]
+        public static void AliasQualifierGenericNamesAfterBarrierKernel(int[] o, int[] a)
+        {
+            int t = ThreadIndex.X;
+            o[t] = AliasQualifierGenericNamesAfterBarrier(t, a);
         }
 
         [GpuDeviceFunction]

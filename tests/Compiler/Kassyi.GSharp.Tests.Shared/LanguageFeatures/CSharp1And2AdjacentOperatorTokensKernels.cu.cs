@@ -5,7 +5,8 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
 {
     // The managed path writes the kernel body again as C# text; a form is spelled so that the text means what the source meant.
 
-    // NegatedNegation: a unary minus applied to a unary minus, which printed without a space is a decrement
+    // NegatedNegation: a unary minus applied to a unary minus, which printed without a space is a decrement.
+    // The kernel body and the device function spell the same statements; keep them identical, the tests compare them.
     public static partial class NegatedNegationKernels
     {
         [GpuDeviceFunction]
@@ -25,6 +26,32 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             int r = q-- - -q + - -q;
             r += q * 1000;
             o[t] = r;
+        }
+
+        [GpuKernel]
+        public static void NegatedNegationCallKernel(int[] o, int[] a)
+        {
+            int t = ThreadIndex.X;
+            o[t] = NegatedNegation(t, a);
+        }
+
+        // The operand is read from the input, so that the extremes of int reach the operators
+        [GpuDeviceFunction]
+        public static int NegatedNegationBoundary(int t, int[] a)
+        {
+            int q = a[t];
+            int r = - -q;
+            r ^= q - -q;
+            r ^= + +q;
+            r ^= q + +q;
+            return r;
+        }
+
+        [GpuKernel]
+        public static void NegatedNegationBoundaryKernel(int[] o, int[] a)
+        {
+            int t = ThreadIndex.X;
+            o[t] = NegatedNegationBoundary(t, a);
         }
 
         [GpuDeviceFunction]
@@ -102,6 +129,13 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
             r += - -p-- - - -p;
             r += p * 1000;
             o[t] = r;
+        }
+
+        [GpuKernel]
+        public static void AdjacentOperatorTokensCallKernel(int[] o, int[] a)
+        {
+            int t = ThreadIndex.X;
+            o[t] = AdjacentOperatorTokens(t, a);
         }
 
         [GpuDeviceFunction]

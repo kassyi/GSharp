@@ -47,7 +47,8 @@ public class CSharp1And2AdjacentOperatorTokensTests : SpanKernelPathTestBase
     [Category(TestCategory.Syntax)]
     [Scenario(TestScenario.HappyPath)]
     public void NegatedNegation_AfterBarrierInDeviceFunction_MatchesHostResult(bool managed) =>
-        RunAndCompare(managed, NegatedNegationKernels.NegatedNegation,
+        RunAndCompare(managed, NegatedNegationKernels.NegatedNegation, // the host cannot run the barrier: the twin without it has the same body
+            
             (o, a) => NegatedNegationKernels.LaunchNegatedNegationAfterBarrierKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
 
     [SkippableTheory]
@@ -65,6 +66,74 @@ public class CSharp1And2AdjacentOperatorTokensTests : SpanKernelPathTestBase
     [Category(TestCategory.Syntax)]
     [Scenario(TestScenario.HappyPath)]
     public void AdjacentOperatorTokens_AfterBarrierInDeviceFunction_MatchesHostResult(bool managed) =>
-        RunAndCompare(managed, AdjacentOperatorTokensKernels.AdjacentOperatorTokens,
+        RunAndCompare(managed, AdjacentOperatorTokensKernels.AdjacentOperatorTokens, // the host cannot run the barrier: the twin without it has the same body
+            
             (o, a) => AdjacentOperatorTokensKernels.LaunchAdjacentOperatorTokensAfterBarrierKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void NegatedNegation_CalledDeviceFunctionWithoutBarrier_MatchesHostResult(bool managed) =>
+        RunAndCompare(managed, NegatedNegationKernels.NegatedNegation,
+            (o, a) => NegatedNegationKernels.LaunchNegatedNegationCallKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void AdjacentOperatorTokens_CalledDeviceFunctionWithoutBarrier_MatchesHostResult(bool managed) =>
+        RunAndCompare(managed, AdjacentOperatorTokensKernels.AdjacentOperatorTokens,
+            (o, a) => AdjacentOperatorTokensKernels.LaunchAdjacentOperatorTokensCallKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void NegatedNegation_IntegerExtremesAsOperand_WrapsLikeCSharp(bool managed)
+    {
+        // The input holds int.MinValue and int.MaxValue; the host evaluates the same statements, which wrap
+        int[] expected = new int[CSharp1And2Input.ThreadCount];
+        int[] input = CSharp1And2Input.Create();
+        for (int t = 0; t < expected.Length; t++)
+        {
+            expected[t] = NegatedNegationKernels.NegatedNegationBoundary(t, input);
+        }
+        Assert.Contains(int.MinValue, input);
+
+        var output = new int[CSharp1And2Input.ThreadCount];
+        Run(managed, () => NegatedNegationKernels.LaunchNegatedNegationBoundaryKernel(output, CSharp1And2Input.Create(), blockDimX: CSharp1And2Input.ThreadCount));
+
+        Assert.Equal(expected, output);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void NegativeOperandOfConstField_AdjacentSigns_MatchesHostResult(bool managed)
+    {
+        // The kernel of ConstFieldLiteralTests, run on the managed path as well: its managed copy once read "--x"
+        int x = 10;
+        int[] ints = new int[6];
+        long[] longs = new long[1];
+        float[] singles = new float[2];
+
+        Run(managed, () => ConstFieldLiteralKernels.LaunchNegativeOperandKernel(ints, longs, singles, [x], blockDimX: 1));
+
+        Assert.Equal(
+            [
+                x - ConstFieldLiteralKernels.Negative,
+                x - -5,
+                - -x,
+                x + +x,
+                x - -x * 2,
+                x - - -x
+            ],
+            ints);
+    }
 }

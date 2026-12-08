@@ -37,7 +37,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | `#pragma warning` and `#pragma checksum` in the file of a kernel | 2 | Supported |
 | `#region` / `#endregion` in a body that has a barrier | 1 | Broken: generated C# does not compile (#2492) |
 | `#error` | 1 | Not applicable: the directive stops every build of the file |
-| `extern alias` | 2 | Not probed: the test projects declare no aliased reference |
+| `extern alias` (`X::Type` of an extern alias) | 2 | Not supported on the managed path: the name stays as written and the generated file has no `extern alias` directive, so its build fails (not probed: the test projects declare no aliased reference) |
 | The undocumented keywords for varargs and typed references | 1 | Not probed: undocumented keywords with no device meaning |
 | Comments, also ones that end in a backslash or hold `//` inside a string or a `char` | 1 | Supported |
 | Identifiers spelled with `\u` escapes (that name an ASCII identifier) and verbatim names (`@class`, `@int`) | 1 | Supported |
@@ -45,7 +45,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | Names of C++ keywords and macros (`auto`, `register`, `signed`, `template`) and of CUDA types (`float2`, `dim3`, `int4`) for locals, parameters, structs and device functions | 1 | Supported |
 | Identifier that contains `__` | 1 | Not supported yet: [GSH0055](../03_bcl_api/diagnostics/GSH0055.md) (#916) |
 | `using` alias of a type or a static type (`using M = System.Math;`), `global::` qualifier, `namespace A.B` and `namespace A { namespace B { } }` | 1, 2 | Supported |
-| `::` alias qualifier (`Alias::Type`), also of a generic type | 2 | Supported |
+| `::` alias qualifier of a `using` alias (`Alias::Type`), also of a generic type | 2 | Supported |
 | Attributes on a device function (`[MethodImpl]`, `[Obsolete]`, the `return:` target, a user-defined attribute) and a call to an `[Obsolete]` function | 1 | Supported |
 | `[module: ...]` attribute in the file of a kernel | 1 | Supported |
 | Kernel in a nested static class, kernel class split over two files (`partial`), `[GpuDeviceFunction]` in a separate static class | 1, 2 | Supported |

@@ -58,4 +58,49 @@ public class CSharp1And2AliasQualifierTests : SpanKernelPathTestBase
     public void AliasQualifier_GenericTypeAfterBarrier_MatchesHostResult(bool managed) =>
         RunAndCompare(managed, AliasQualifierGenericKernels.AliasQualifierGeneric,
             (o, a) => AliasQualifierGenericKernels.LaunchAliasQualifierGenericAfterBarrierKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void AliasQualifier_CalledDeviceFunctionWithoutBarrier_MatchesHostResult(bool managed) =>
+        RunAndCompare(managed, AliasQualifierKernels.AliasQualifier,
+            (o, a) => AliasQualifierKernels.LaunchAliasQualifierCallKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void AliasQualifier_NamesAfterBarrier_MatchesHostResult(bool managed) =>
+        RunAndCompare(managed, AliasQualifierKernels.AliasQualifier,
+            (o, a) => AliasQualifierKernels.LaunchAliasQualifierNamesAfterBarrierKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void AliasQualifier_InLoopWithBarrier_MatchesHostResult(bool managed) =>
+        RunAndCompare(managed, AliasQualifierKernels.AliasQualifierInLoop,
+            (o, a) => AliasQualifierKernels.LaunchAliasQualifierInBarrierLoopKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void AliasQualifier_GenericCalledDeviceFunctionWithoutBarrier_MatchesHostResult(bool managed) =>
+        RunAndCompare(managed, AliasQualifierGenericKernels.AliasQualifierGeneric,
+            (o, a) => AliasQualifierGenericKernels.LaunchAliasQualifierGenericCallKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void AliasQualifier_GenericNamesAfterBarrier_MatchesHostResult(bool managed) =>
+        RunAndCompare(managed, AliasQualifierGenericKernels.AliasQualifierGeneric,
+            (o, a) => AliasQualifierGenericKernels.LaunchAliasQualifierGenericNamesAfterBarrierKernel(o, a, blockDimX: CSharp1And2Input.ThreadCount));
 }
