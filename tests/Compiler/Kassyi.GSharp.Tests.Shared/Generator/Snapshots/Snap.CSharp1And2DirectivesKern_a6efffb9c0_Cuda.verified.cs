@@ -186,7 +186,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__ModuleAttributeKernels__ModuleAttributeAfterBarrier(int t, int[] a)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2DirectivesKernels.cs(207,13)");
 int r = t;
 return r;
 }
@@ -601,7 +601,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFeatures__CSharp1And2__PragmaChecksumKernels__PragmaChecksumAfterBarrier(int t, int[] a)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2DirectivesKernels.cs(170,13)");
 int r = t;
 return r;
 }
@@ -1034,7 +1034,7 @@ public static int __gsharp_stackmodel_Kassyi__GSharp__Tests__Shared__LanguageFea
 int unused = 5;
 #pragma warning restore CS0219
 int r = t;
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier();
+global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("CSharp1And2DirectivesKernels.cs(124,13)");
 #line 5000 "line-directive.cs"
 r += 1;
 #line default

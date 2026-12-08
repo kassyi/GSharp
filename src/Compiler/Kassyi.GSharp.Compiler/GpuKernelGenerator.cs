@@ -392,6 +392,17 @@ public class GpuKernelGenerator : IIncrementalGenerator
         var host = KernelHostModel.Create(methodSymbol, StructMarshalingEmitter.RenderStructs(methodSymbol),
             context.SemanticModel);
 
+        // An async kernel has no copy in any dialect (AsyncDefinitions); the analyzer reports GSH0046 at the same places
+        if (AsyncDefinitions.IsLeftOut(methodSymbol, context.SemanticModel.Compilation))
+        {
+            var errorSource = NativeModuleAssembler.FormatTranspileFailures(
+                DeviceMethodResults.CreateAsyncFailures(methodSymbol)
+                    .AsStackEnumerable()
+                    .Select(static failure => failure.Format())
+                    .ToArray());
+            return new TranspiledKernelResult(header, host, errorSource, errorSource, "", default, default, "");
+        }
+
         try
         {
             var cudaFailures = new FailureCollector();
@@ -484,6 +495,11 @@ public class GpuKernelGenerator : IIncrementalGenerator
         // A generic device function that uses its type parameters is not lowered or transpiled as it is written
         // (GenericDefinitions); the analyzer reports GSH0123 at the same name
         var compilation = context.SemanticModel.Compilation;
+        if (AsyncDefinitions.IsLeftOut(methodSymbol, compilation))
+        {
+            return DeviceMethodResults.LeftOutAsync(methodSymbol, compilation);
+        }
+
         if (GenericDefinitions.IsLeftOut(methodSymbol, compilation))
         {
             var (bodyDeclaration, _) = GetBodyDeclaration(methodDeclaration, methodSymbol, context.SemanticModel);

@@ -341,7 +341,9 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Expression-bodied constructor, accessors and method of a struct | 7.0 | Supported |
 | Struct indexer whose accessors are expression-bodied (`get => ...`, `set => ...`) | 7.0 | Broken: native build fails, no diagnostic (#1033) |
 | Expression-bodied finalizer | 7.0 | Not applicable: a class cannot be created in device code |
-| Generalized async return type (`async ValueTask<int>`) | 7.0 | Not supported: [GSH0004](../03_bcl_api/diagnostics/GSH0004.md) - a device function returns a value, not a resumable host task |
+| Generalized async return type (`async ValueTask<int>`) | 7.0 | Not supported: [GSH0004](../03_bcl_api/diagnostics/GSH0004.md) (a device function returns a value, not a resumable host task) and [GSH0046](../03_bcl_api/diagnostics/GSH0046.md) (the function is async), both at the method name |
+| Generalized async return type with its own `[AsyncMethodBuilder]`, in an `async` device function that has no `await` | 7.0 | Not supported yet: [GSH0046](../03_bcl_api/diagnostics/GSH0046.md) (#2588) - the builder would have to run, which needs generic device functions and calls through an interface constraint |
+| `async` local function, lambda or anonymous method inside a kernel or device function | 5, 7.0 | Not supported: [GSH0046](../03_bcl_api/diagnostics/GSH0046.md), reported at the local function or at the `async` keyword; the enclosing kernel or device function gets no copy |
 | `async Main | 7.1 | Not applicable: a host entry point, not device code |
 | `default` literal | 7.1 | Supported |
 | Non-trailing named arguments (`Mix(a: t, 2, c: 3)`) | 7.2 | Supported |
@@ -532,7 +534,7 @@ The compiler builds against Roslyn 5.9 and parses the syntax of C# 13 to 15. Fea
 | `ref` local in an iterator (not used after a `yield`) | 13 | Broken: build fails, no diagnostic (#2504) |
 | Address of a local or parameter (`&local`) in an iterator | 13 | Not applicable: C# rejects it (CS9239) |
 | Pointer operations in an `unsafe` block of an iterator (not across a `yield`) | 13 | Supported |
-| `async` method, `async` kernel, `await` | 13 | Not supported: [GSH0046](../03_bcl_api/diagnostics/GSH0046.md) - a kernel is not a resumable host task |
+| `async` method, `async` kernel, `await` | 13 | Not supported: [GSH0046](../03_bcl_api/diagnostics/GSH0046.md) - a kernel is not a resumable host task; an `async` device function (with or without `await`) is reported at its name and gets no copy. Lowering an `async` function without `await` through its builder is planned in #2588 (Lower await-less async device functions through their AsyncMethodBuilder) |
 | `where T : allows ref struct` | 13 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) |
 | Ref struct implementing an interface, direct call of its device function | 13 | Supported |
 | Ref struct implementing an interface, called through a generic constraint | 13 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) |
