@@ -1,0 +1,153 @@
+#nullable enable
+using Kassyi.GSharp.Compiler.Ir;
+using Kassyi.GSharp.Compiler.Ir.Classifying;
+using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.GSharp.Compiler.Ir.Splitting;
+
+namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+
+/// <summary>
+/// Verifies the split plan of the IR for a location that a call, a property or an indexer selects, and for a span that
+/// a call makes (#991): C# selects them before the operands that come after them, and a stack keeps the reference or
+/// the span across the split, where the frame of the state machine cannot.
+/// </summary>
+[Category(TestCategory.Compiler)]
+public class IrReferenceOrderPlanTests
+{
+    private const string Cases = "Ir/IrReferenceOrderCases.cs";
+
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("RefCallTarget",
+        "ref[TargetPart](GetSlot(values, log, i)) cond{split(Right(log, i))}")]
+    [InlineData("RefCallFieldTarget",
+        "ref[TargetPart](GetHolder(holders, log, t)) split(ReduceLog(log, t))")]
+    [InlineData("RefCallFieldArgument",
+        "ref[SplitArgument](GetHolder(holders, log, t)) spill[SplitArgument](LogValue(log, t)) " +
+        "split(AddAfterBarrier(ref GetHolder(holders, log, t).X, LogValue(log, t)))")]
+    [InlineData("RefCallCompoundTarget",
+        "ref[TargetPart](GetSlotInt(values, log, i)) spill[CompoundRead](GetSlotInt(values, log, i)) " +
+        "split(ReduceLog(log, i)) store(GetSlotInt(values, log, i) += ReduceLog(log, i))")]
+    [InlineData("InlineArrayElementArgument",
+        "ref[SplitArgument](SelectInlineHolder(holders, j).Buffer[0]) spill[SplitArgument](j++) " +
+        "split(AddAfterBarrier(ref SelectInlineHolder(holders, j).Buffer[0], j++))")]
+    [InlineData("RefPropertyArgument",
+        "ref[SplitArgument](holder.Current) spill[SplitArgument](holder.Index++) " +
+        "split(AddAfterBarrier(ref holder.Current, holder.Index++))")]
+    [InlineData("RefIndexerArgument",
+        "ref[SplitArgument](holder[holder.Index]) spill[SplitArgument](holder.Index++) " +
+        "split(AddAfterBarrier(ref holder[holder.Index], holder.Index++))")]
+    [InlineData("RefCallTargetInABranch",
+        "ref[TargetPart](GetSlot(values, log, i)) cond{split(Right(log, i))}")]
+    public void Plan_ReferenceSelectedBeforeASplitOnTheStack_IsKeptAsAReference(string kernel, string expected)
+    {
+        Assert.Equal(expected, PrintLast(kernel, IrSpillForm.Stack));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_RefReadOnlyCallOnTheStack_IsKeptAsAReference()
+    {
+        Assert.Equal(
+            "ref[SplitArgument](GetReadOnlySlot(values, log, i)) spill[SplitArgument](LogValue(log, i)) " +
+            "split(ReadInAfterBarrier(in GetReadOnlySlot(values, log, i), LogValue(log, i), result))",
+            PrintLast("RefReadOnlyCallArgument", IrSpillForm.Stack));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Plan_SpanMadeByACallOnTheStack_IsEvaluatedBeforeTheSplitArgument()
+    {
+        Assert.Equal(
+            "spill[EarlierOperand](data.AsSpan(Bump(ref log))) " +
+            "split(Warp.ShuffleSync(0xFFFFFFFFu, log, 0))",
+            PrintLast("SpanReceiverOfASplitArgument", IrSpillForm.Stack));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_SpanElementWhoseIndexWritesTheSpanSource_MakesTheSpanBeforeTheIndex()
+    {
+        Assert.Equal(
+            "spill[TargetPart](result.AsSpan(t - log)) spill[TargetPart](Bump(ref log) - 1) " +
+            "check(result.AsSpan(t - log)[Bump(ref log) - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, log, 0))",
+            PrintLast("SpanIndexWritesReceiver", IrSpillForm.Stack));
+    }
+
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("RefCallTarget", "LocationNotRebuildable")]
+    [InlineData("RefCallFieldTarget", "LocationNotRebuildable")]
+    [InlineData("RefCallFieldArgument", "LocationNotRebuildable")]
+    [InlineData("RefCallCompoundTarget", "LocationNotRebuildable")]
+    [InlineData("InlineArrayElementArgument", "LocationNotRebuildable")]
+    [InlineData("RefPropertyArgument", "LocationNotRebuildable")]
+    [InlineData("RefIndexerArgument", "LocationNotRebuildable")]
+    [InlineData("RefReadOnlyCallArgument", "LocationNotRebuildable")]
+    [InlineData("RefCallTargetInABranch", "LocationNotRebuildable")]
+    [InlineData("SpanReceiverOfASplitArgument", "RefLikeOperand")]
+    public void Plan_ReferenceOrSpanOnTheFrame_LeavesTheStatementToTheSyntaxPasses(string kernel, string expected)
+    {
+        var last = Plan(kernel, IrSpillForm.Frame).Statements[^1];
+
+        Assert.Equal(Enum.Parse<IrSpillFallback>(expected), last.Fallback);
+        Assert.Empty(last.Steps);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Frame")]
+    [InlineData("Stack")]
+    public void Plan_LocationThatHoldsASplit_LeavesTheStatementToTheSyntaxPasses(string form)
+    {
+        var last = Plan("RefCallHoldsASplit", Enum.Parse<IrSpillForm>(form)).Statements[^1];
+
+        Assert.Equal(IrSpillFallback.LocationNotRebuildable, last.Fallback);
+        Assert.Empty(last.Steps);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Cases_Compile_WithoutErrors()
+    {
+        var errors = IrTestCases.Compile(Cases)
+            .GetDiagnostics()
+            .Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            .Select(static diagnostic => diagnostic.ToString())
+            .ToArray();
+
+        Assert.Empty(errors);
+    }
+
+    private static IrSpillPlan Plan(string kernel, IrSpillForm form)
+    {
+        var compilation = IrTestCases.Compile(Cases);
+        var method = IrTestCases.Build(Cases, "IrReferenceOrderCases.Cases", kernel);
+        return IrSpillPlanner.Plan(IrClassifier.Classify(method, compilation), compilation, form);
+    }
+
+    private static string PrintLast(string kernel, IrSpillForm form)
+    {
+        var last = Plan(kernel, form).Statements[^1];
+        Assert.Equal(IrSpillFallback.None, last.Fallback);
+        return Print(last.Steps);
+    }
+
+    // spill[<role>](<source>), ref[<role>](<source>), split(<source>), check(<source>), store(<source>),
+    // cond{<branch>|<branch>}
+    private static string Print(IEnumerable<IrSpillStep> steps) =>
+        string.Join(" ", steps.Select(static step => step switch
+        {
+            IrSpillValue spill => $"spill[{spill.Role}]({Source(step.Node)})",
+            IrSpillReference reference => $"ref[{reference.Role}]({Source(step.Node)})",
+            IrSpillSplit => $"split({Source(step.Node)})",
+            IrSpillCheck => $"check({Source(step.Node)})",
+            IrSpillCompoundStore => $"store({Source(step.Node)})",
+            IrSpillConditional conditional =>
+                "cond{" + string.Join("|", conditional.Branches.Select(static branch => Print(branch))) + "}",
+            _ => throw new InvalidOperationException("Unknown step " + step.GetType().Name)
+        }));
+
+    private static string Source(IrExpression node) =>
+        node.Source.ToLocation(IrTestCases.Compile(Cases)).SourceTree?.GetText().ToString(node.Source.Span) ?? "";
+}
