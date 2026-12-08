@@ -110,6 +110,69 @@ public class ManagedRaceRangeTests
         Assert.Equal([Threads * 4, Threads * 4], launch.Select(static r => (int)r.Length).ToArray());
     }
 
+    // The ranges are made at launch, before the kernel runs: a null array must not throw there (it has no range)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void NullArrayUnusedKernel_ManagedPath_RunsAndRegistersAnEmptyRange()
+    {
+        var output = new int[Threads];
+
+        var capture = ManagedRaceCapture.Begin();
+        try
+        {
+            ManagedKernelRun.Run(() =>
+                ManagedRaceRangeKernels.LaunchNullArrayUnusedKernel(null!, output, blockDimX: Threads));
+        }
+        finally
+        {
+            capture.Dispose();
+        }
+
+        Assert.Equal(Enumerable.Range(1, Threads).ToArray(), output);
+        // The null array is handed over as an empty range, which the detector drops
+        var launch = Assert.Single(capture.Launches);
+        Assert.Equal(["a", "output"], launch.Select(static r => r.Name).ToArray());
+        Assert.Equal(0, (int)launch[0].Length);
+        Assert.Equal(Threads * 4, (int)launch[1].Length);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void NullArrayUnusedKernel_DefaultPath_Runs()
+    {
+        var output = new int[Threads];
+
+        ManagedRaceRangeKernels.LaunchNullArrayUnusedKernel(null!, output, blockDimX: Threads);
+
+        Assert.Equal(Enumerable.Range(1, Threads).ToArray(), output);
+    }
+
+    // A kernel that reads the null array keeps the error it has without the registration
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void NullArrayReadKernel_ManagedPath_ThrowsWhereTheKernelReadsIt()
+    {
+        var output = new int[Threads];
+
+        var failure = Record.Exception(() => ManagedKernelRun.Run(() =>
+            ManagedRaceRangeKernels.LaunchNullArrayReadKernel(null!, output, blockDimX: Threads)));
+
+        Assert.NotNull(failure);
+        Assert.IsType<NullReferenceException>(failure);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void NullArrayReadKernel_DefaultPath_Throws()
+    {
+        var output = new int[Threads];
+
+        var failure = Record.Exception(() =>
+            ManagedRaceRangeKernels.LaunchNullArrayReadKernel(null!, output, blockDimX: Threads));
+
+        Assert.NotNull(failure);
+    }
+
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void ScalarKernel_OnlyAScalarAndTheOutput_RegistersTheOutputOnly()

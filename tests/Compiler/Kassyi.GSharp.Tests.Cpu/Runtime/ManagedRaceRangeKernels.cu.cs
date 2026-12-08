@@ -44,6 +44,25 @@ public static partial class ManagedRaceRangeKernels
         output[t] += 1;
     }
 
+    // An array argument that is null: the launch must not look at it unless the kernel does
+    [GpuKernel]
+    public static void NullArrayUnusedKernel(int[] a, int[] output)
+    {
+        int t = ThreadIndex.X;
+        output[t] = t;
+        Gpu.SyncThreads();
+        output[t] += 1;
+    }
+
+    [GpuKernel]
+    public static void NullArrayReadKernel(int[] a, int[] output)
+    {
+        int t = ThreadIndex.X;
+        output[t] = a[t];
+        Gpu.SyncThreads();
+        output[t] += 1;
+    }
+
     // Only a scalar and the output
     [GpuKernel]
     public static void ScalarKernel(int n, int[] output)
