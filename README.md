@@ -176,7 +176,7 @@ flowchart TD
 
 1. **Roslyn Compilation**: During `dotnet build`, the Roslyn Incremental Generator detects `[GpuKernel]` methods.
 2. **AST Transpilation**: The C# syntax tree is parsed, validated against zero-allocation rules, and emitted as optimized CUDA C++ (`.cu`).
-3. **Signed AOT Binary**: NVCC compiles the device code into a fatbin file, and the build appends an Ed25519 signature to it. At run time the loader verifies the signature against the trusted public keys before it loads the fatbin onto the GPU, so a corrupted or replaced binary is rejected. Without `GSHARP_SIGNING_KEY`, the build signs with the development key and warns.
+3. **Signed AOT Binary**: NVCC compiles the device code into a fatbin file, and the build appends an Ed25519 signature to it. Before the loader loads a fatbin onto the GPU, it verifies the signature against the runtime's trusted public keys, so a corrupted fatbin is never loaded (a module already loaded in the process is reused without a second check). Without `GSHARP_SIGNING_KEY`, the build signs with the development key and warns. That key is public and the runtime trusts it by default, so the check catches corruption, not a deliberately replaced binary.
 4. **Zero-Allocation Launch**: Generated wrappers marshal parameters and dispatch kernels via the CUDA Driver API with zero reflection.
 
 ---
