@@ -66,17 +66,23 @@ public class GSharpArrayProxyTests
         Assert.Equal("length", error.ParamName);
     }
 
-    // An empty buffer allocates nothing; as a kernel argument it is an empty array, not a null one
+    // As a kernel argument an empty buffer is an empty array, not a null one, with an address of its own: two empty
+    // buffers are two arrays, and one buffer gives the same address every time, as its device pointer
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void GpuBufferToProxy_AnEmptyBufferIsAnEmptyArray()
+    public void GpuBufferToProxy_AnEmptyBufferIsAnEmptyArrayOfItsOwn()
     {
         using var buffer = new GpuBuffer<int>(0);
+        using var other = new GpuBuffer<int>(0);
 
         var proxy = buffer.ToProxy();
 
-        Assert.Equal(GSharpArrayProxy.EmptyArrayData, proxy.Data);
+        Assert.NotEqual(IntPtr.Zero, proxy.Data);
         Assert.Equal(0, proxy.Length);
+        Assert.Equal(buffer.DevicePointer, proxy.Data);
+        Assert.Equal(proxy, buffer.ToProxy());
+        Assert.NotEqual(proxy.Data, other.ToProxy().Data);
+        Assert.NotEqual(GSharpArrayProxy.EmptyArrayData, proxy.Data);
     }
 
     [Fact]

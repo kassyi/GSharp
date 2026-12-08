@@ -10,6 +10,10 @@ internal static class KernelLaunchEmitter
     // (DeviceArrayRegions, ArraySharingMode.Table)
     private const string DeviceArrays = GSharpInternalNames.Launcher.DeviceArrays;
 
+    // The addresses of the empty arrays of a launch without DeviceArrayRegions (EmptyArrayAddresses), created on the
+    // first empty array
+    private const string EmptyArrays = GSharpInternalNames.Launcher.EmptyArrays;
+
     internal const string KernelParams = GSharpInternalNames.Launcher.KernelParams;
 
     // The epoch of the launch, passed as the hidden last kernel parameter
@@ -58,6 +62,8 @@ internal static class KernelLaunchEmitter
         // arrays the others already copied (#707, #721)
         writer.AppendLineIf(plan.UsesTable,
             $"{StructMarshalingEmitter.DeviceArrayRegionsType} {DeviceArrays} = new();");
+        writer.AppendLineIf(UsesOwnEmptyArrays(kernel, plan, isDevicePtr),
+            $"{HostTypeNames.EmptyArrayAddresses}? {EmptyArrays} = null;");
         AliasGroupEmitter.WriteDeclaration(writer, plan.Aliases);
         foreach (var shape in kernel.Parameters)
         {
@@ -303,6 +309,7 @@ internal static class KernelLaunchEmitter
         }
 
         writer.AppendLineIf(plan.UsesTable, $"{DeviceArrays}.Free(hStream);");
+        writer.AppendLineIf(UsesOwnEmptyArrays(kernel, plan, isDevicePtr), $"{EmptyArrays}?.Free(hStream);");
         ArrayReferenceWriteBack.WriteCudaFree(writer, kernel);
         AliasGroupEmitter.WriteCudaFree(writer, plan.Aliases);
 
@@ -457,7 +464,7 @@ internal static class KernelLaunchEmitter
         writer.AppendLine($"int {size} = checked({lenExpr} * sizeof({element}));");
 
         WriteProxyDeclaration(writer, shape);
-        WriteArrayReference(writer, plan.Parameters, shape, proxy);
+        WriteNullProxy(writer, proxy);
         writer.AppendLine($"((int*)({proxy} + 1))[0] = {lenExpr};");
         WriteReservedWord(writer, proxy);
 
@@ -472,7 +479,8 @@ internal static class KernelLaunchEmitter
             writer.AppendLine($"{proxy}[0] = {device};");
         }
 
-        WriteEmptyArrayFolding(writer, plan.Parameters, shape, proxy);
+        WriteEmptyArrayAddress(writer, plan, shape, proxy);
+        ArrayReferenceWriteBack.WriteCudaUnassignedProxy(writer, plan.Parameters, shape, proxy);
         WriteArgumentPointer(writer, shape, paramIndex);
     }
 
@@ -549,71 +557,57 @@ internal static class KernelLaunchEmitter
         writer.AppendLine($"{KernelParams}[{paramIndex}] = {GetArgumentPointer(shape)};");
     }
 
-    // __gsharp_proxy_<ord>[0] = <null test> ? IntPtr.Zero : (IntPtr)GSharpArrayProxy.EmptyArrayData[ + <stride> * (<ord> + 1)];
-    // [if (<not the variable of a ref array>)] __gsharp_proxy_<ord>[0] = (IntPtr)GSharpArrayProxy.UnassignedArrayData;   (an out array)
+    // __gsharp_proxy_<ord>[0] = IntPtr.Zero;   a copied array replaces it with its region, an empty one with its address
+    // (WriteEmptyArrayAddress)
+    private static void WriteNullProxy(SourceWriter writer, string proxy) =>
+        writer.AppendLine($"{proxy}[0] = {IntPtrType}.Zero;");
+
+    // else if (<name> is not null) __gsharp_proxy_<ord>[0] = <empty arrays>.AddressOf(<name>, hStream);   a T[]
+    // else if (!<null test>) __gsharp_proxy_<ord>[0] = <empty arrays>.ViewAddressOf<E>(<memory>, hStream);   a view
+    // else if (!<null test>) __gsharp_proxy_<ord>[0] = <empty arrays>.NewAddress(hStream);   a span
     // [WHY] A null array (or a span-like value over none) is a null pointer, and an empty array a non-null one that is
-    // never dereferenced, so that the device tells them apart as C# does; a copied array replaces it with its region.
-    // With a ref / out array in the launch, each empty argument has an address of its own: the launcher finds the array
-    // that the kernel assigned by its address, and one address for every empty array would give the first of them
-    // (ArrayReferenceMatch). The plain EmptyArrayData is left out of the offsets (the first parameter has one stride on
-    // it): an empty array that a struct argument holds has it, and no argument that is another array may share it. The
-    // offset is a constant: a non-empty array costs nothing.
-    // An out array has no value for the kernel to read: its slot starts as the unassigned marker, which tells a kernel
-    // that stopped before it assigned the parameter from one that assigned null.
-    private static void WriteArrayReference(SourceWriter writer, EquatableArray<KernelParameterShape> parameters,
+    // never dereferenced, so that the device tells them apart as C# does (#706). The address of an empty array is the
+    // launch's address of that object (EmptyArrayAddresses): every holder of one object, an argument or a struct field,
+    // gets the same address and every other object another, so that the device compares them as C# does and the launcher
+    // tells which of them the kernel assigned to a ref / out array (ArrayReferenceMatch, #2600). It follows the size test,
+    // so a non-empty array costs nothing. A span names no array: it gets an address no other value has.
+    private static void WriteEmptyArrayAddress(SourceWriter writer, in ArraySharingPlan plan,
         in KernelParameterShape shape, string proxy)
     {
-        writer.Append($"{proxy}[0] = {shape.NullTestExpression} ? ");
-        writer.Append($"{IntPtrType}.Zero : ({IntPtrType}){ArrayProxyType}.EmptyArrayData");
-        writer.AppendIf(ArrayReferenceWriteBack.HasSlots(parameters),
-            $" + {ArrayProxyType}.EmptyArrayDataStride * {(shape.Ordinal + 1).ToString(CultureInfo.InvariantCulture)}");
-        writer.AppendLine(";");
-        ArrayReferenceWriteBack.WriteCudaUnassignedProxy(writer, parameters, shape, proxy);
-    }
-
-    // else if (<name> is not null && ReferenceEquals(<name>, <struct argument><access to the array field>)) __gsharp_proxy_<ord>[0] = (IntPtr)EmptyArrayData;   for each public array field of a struct argument
-    // else if (<name> is not null && ReferenceEquals(<name>, <earlier array>)) __gsharp_proxy_<ord>[0] = (IntPtr)EmptyArrayData + <stride> * (<earlier ord> + 1);
-    // [WHY] The empty arguments of a launch with a ref / out array have an address of each parameter (WriteArrayReference),
-    // but one array object passed for two parameters is one array on the device as well, as it is for a non-empty array
-    // (WriteRegion): it takes the address of the first parameter that holds it. The comparison runs only for an array that
-    // is not copied (null or empty), so a non-empty array costs nothing; a null array keeps the null address.
-    // An empty array that a struct argument holds has the plain address EmptyArrayData (the struct is marshaled by its
-    // own Marshal_ method, which knows no parameter, and no argument has that address otherwise): the array that the
-    // struct holds takes that address too, tested first, so that it is the same address for every holder. The struct is
-    // read as the caller passed it. This is the case for the first parameter as well.
-    private static void WriteEmptyArrayFolding(SourceWriter writer, EquatableArray<KernelParameterShape> parameters,
-        in KernelParameterShape shape, string proxy)
-    {
-        if (shape.Container != ArrayContainerKind.Array || !ArrayReferenceWriteBack.HasSlots(parameters))
+        var table = plan.UsesTable
+            ? $"{DeviceArrays}.EmptyArrays"
+            : $"({EmptyArrays} ??= new {HostTypeNames.EmptyArrayAddresses}())";
+        var element = ConvertedArrayEmitter.GetElementTypeName(shape);
+        var value = shape.ValueExpression;
+        switch (shape.Container)
         {
-            return;
-        }
-
-        for (var k = 0; k < parameters.Length; k++)
-        {
-            if (parameters[k] is not { IsCustomStruct: true, IsArray: false, IsNullableValue: false, RefKind: not RefKind.Out })
-            {
-                continue;
-            }
-
-            foreach (var path in parameters[k].HeldArrayPaths)
-            {
-                writer.Append($"else if ({shape.Identifier} is not null && {ReferenceEqualsMethod}({shape.Identifier}, {parameters[k].Identifier}{path})) ");
-                writer.AppendLine($"{proxy}[0] = ({IntPtrType}){ArrayProxyType}.EmptyArrayData;");
-            }
-        }
-
-        for (var k = 0; k < shape.Ordinal; k++)
-        {
-            if (parameters[k].IsArray && parameters[k].Container == ArrayContainerKind.Array)
-            {
-                writer.Append($"else if ({shape.Identifier} is not null && {ReferenceEqualsMethod}({shape.Identifier}, {parameters[k].Identifier})) ");
-                writer.Append($"{proxy}[0] = ({IntPtrType}){ArrayProxyType}.EmptyArrayData");
-                writer.Append($" + {ArrayProxyType}.EmptyArrayDataStride * {(k + 1).ToString(CultureInfo.InvariantCulture)}");
-                writer.AppendLine(";");
-            }
+            case ArrayContainerKind.Array:
+                writer.AppendLine(
+                    $"else if ({shape.Identifier} is not null) {proxy}[0] = {table}.AddressOf({shape.Identifier}, hStream);");
+                return;
+            case ArrayContainerKind.Span:
+            case ArrayContainerKind.ReadOnlySpan:
+                writer.AppendLine($"else if (!{shape.NullTestExpression}) {proxy}[0] = {table}.NewAddress(hStream);");
+                return;
+            default:
+                var memory = shape.Container switch
+                {
+                    ArrayContainerKind.ArraySegment => $"global::System.MemoryExtensions.AsMemory({value})",
+                    ArrayContainerKind.ImmutableArray => $"{value}.AsMemory()",
+                    _ => value
+                };
+                writer.AppendLine(
+                    $"else if (!{shape.NullTestExpression}) {proxy}[0] = {table}.ViewAddressOf<{element}>({memory}, hStream);");
+                return;
         }
     }
+
+    // Whether the launcher declares its own EmptyArrayAddresses: it copies array-like arguments and has no
+    // DeviceArrayRegions, whose table it uses otherwise
+    private static bool UsesOwnEmptyArrays(in KernelHostModel kernel, in ArraySharingPlan plan, bool isDevicePtr) =>
+        !isDevicePtr && !plan.UsesTable && kernel.Parameters
+            .AsStackEnumerable()
+            .Any(static shape => shape.IsArray);
 
     // ((int*)(__gsharp_proxy_<ord> + 1))[1] = 0;
     // [WHY] The 4 bytes after the length (GSharpArray::flags) are reserved; stackalloc is not zeroed under
@@ -756,7 +750,7 @@ internal static class KernelLaunchEmitter
         writer.AppendLine($"int {size} = checked({lenExpr} * sizeof({ConvertedArrayEmitter.GetElementShadowPath(shape, shape.Cuda)}));");
 
         WriteProxyDeclaration(writer, shape);
-        WriteArrayReference(writer, plan.Parameters, shape, proxy);
+        WriteNullProxy(writer, proxy);
         writer.AppendLine($"((int*)({proxy} + 1))[0] = {lenExpr};");
         WriteReservedWord(writer, proxy);
 
@@ -773,7 +767,8 @@ internal static class KernelLaunchEmitter
             writer.AppendLine($"{proxy}[0] = {device};");
         }
 
-        WriteEmptyArrayFolding(writer, plan.Parameters, shape, proxy);
+        WriteEmptyArrayAddress(writer, plan, shape, proxy);
+        ArrayReferenceWriteBack.WriteCudaUnassignedProxy(writer, plan.Parameters, shape, proxy);
         WriteArgumentPointer(writer, shape, paramIndex);
     }
 

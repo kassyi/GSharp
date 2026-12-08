@@ -2,13 +2,19 @@ namespace Kassyi.GSharp.Tests.Shared.Transpiler;
 
 // The launchers of a kernel with a ref or out array parameter that the kernel may assign take the error of the launch
 // without throwing it, give the caller what the kernel assigned, and throw the error last; an out array keeps the value
-// it had until the kernel's C# execution is past, and its slot starts as the unassigned marker; each empty argument of a
-// CUDA launch has an address of its own (TestCases/Transpiler/Emission/RefArrayLaunchShapeKernels.cu.cs)
+// it had until the kernel's C# execution is past, and its slot starts as the unassigned marker; each empty array of a
+// CUDA launch has the launch's address of that object (TestCases/Transpiler/Emission/RefArrayLaunchShapeKernels.cu.cs)
 public partial class EmissionShapeTests
 {
     private const string RefArrayShapes = "RefArrayLaunchShapeKernels";
     private const string Records = "global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.";
     private const string Failure = "__gsharp_launch_failure";
+    private const string OwnEmptyArrays = "(__gsharp_empty_arrays ??= new global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses())";
+    private const string TableEmptyArrays = "__gsharp_device_arrays.EmptyArrays";
+
+    // else if (<name> is not null) __gsharp_proxy_<ordinal>[0] = <table>.AddressOf(<name>, hStream);
+    private static string EmptyAddress(string table, string name, int ordinal) =>
+        $"else if ({name} is not null) __gsharp_proxy_{ordinal}[0] = {table}.AddressOf({name}, hStream);";
 
     [Theory]
     [Scenario(TestScenario.HappyPath)]
@@ -81,18 +87,23 @@ public partial class EmissionShapeTests
         Assert.Contains("__gsharp_proxy_3[0] = (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.UnassignedArrayData;",
             launcher, StringComparison.Ordinal);
 
-        // Each empty argument: one stride further per parameter, from one stride (the plain address is left to the arrays
-        // that a struct argument holds)
-        const string Empty = "global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData";
-        Assert.Contains($"__gsharp_proxy_0[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(first) ? global::System.IntPtr.Zero : (global::System.IntPtr){Empty} + global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayDataStride * 1;",
-            launcher, StringComparison.Ordinal);
-        foreach (var ordinal in (int[])[2, 3, 4])
+        // Each array starts as null and, when it is empty, takes the launch's address of its object after the size
+        // test; the out array's marker follows, so that it replaces the address of a cleared variable
+        foreach (var (name, ordinal) in ((string, int)[])[("first", 0), ("second", 1), ("a", 2), ("dst", 3)])
         {
-            Assert.Contains($"(global::System.IntPtr){Empty} + global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayDataStride * {ordinal};",
-                launcher, StringComparison.Ordinal);
+            var start = launcher.IndexOf($"__gsharp_proxy_{ordinal}[0] = global::System.IntPtr.Zero;", StringComparison.Ordinal);
+            var size = launcher.IndexOf($"if (__gsharp_size_{ordinal} > 0)", StringComparison.Ordinal);
+            var empty = launcher.IndexOf(EmptyAddress(OwnEmptyArrays, name, ordinal), StringComparison.Ordinal);
+            Assert.True(start >= 0 && size > start && empty > size, $"{name}: null, size test and empty address are not in this order.");
         }
 
-        Assert.DoesNotContain($"(global::System.IntPtr){Empty};", launcher, StringComparison.Ordinal);
+        var dstEmpty = launcher.IndexOf(EmptyAddress(OwnEmptyArrays, "dst", 3), StringComparison.Ordinal);
+        Assert.True(launcher.IndexOf("__gsharp_proxy_3[0] = (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.UnassignedArrayData;",
+            StringComparison.Ordinal) > dstEmpty, "The unassigned marker does not follow the empty address of the out array.");
+        Assert.Contains("global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses? __gsharp_empty_arrays = null;", launcher,
+            StringComparison.Ordinal);
+        Assert.Contains("__gsharp_empty_arrays?.Free(hStream);", launcher, StringComparison.Ordinal);
+        Assert.DoesNotContain("EmptyArrayData", launcher, StringComparison.Ordinal);
     }
 
     // A failure before the kernel ran gives the out variable the value it had: the guard opens after the clearing and ends
@@ -137,66 +148,41 @@ public partial class EmissionShapeTests
         Assert.DoesNotContain("__gsharp_out_pending", launcher, StringComparison.Ordinal);
     }
 
-    // The array that a struct argument holds has the plain empty address, which no other argument has, and an empty array
-    // of the launch that is that array takes it before it takes the address of an earlier parameter: the first parameter
-    // too
-    [Fact]
-    [Scenario(TestScenario.Boundary)]
-    public void CudaLauncherWithSlots_EmptyArrayThatAStructHolds_TakesThePlainEmptyAddress()
-    {
-        var launcher = PointerLauncher(Generate(RefArrayShapes, "Cuda"), "LaunchHeldKernel").ToString();
-
-        const string Prefix = "global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.";
-        const string Plain = "(global::System.IntPtr)" + Prefix + "EmptyArrayData;";
-        foreach (var (name, ordinal) in ((string, int)[])[("first", 0), ("a", 1)])
-        {
-            var held = launcher.IndexOf($"else if ({name} is not null && global::System.Object.ReferenceEquals({name}, holder.Items)) __gsharp_proxy_{ordinal}[0] = {Plain}",
-                StringComparison.Ordinal);
-            Assert.True(held >= 0, $"The held array is not tested for {name}.");
-            var address = launcher.IndexOf($"__gsharp_proxy_{ordinal}[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull({name})",
-                StringComparison.Ordinal);
-            Assert.True(address >= 0, $"The address of {name} is not set where this test looks for it.");
-            Assert.True(held > address, "The held array is tested before the address of the parameter is set.");
-        }
-
-        // Before the earlier parameters, whose address is one stride per parameter
-        var heldA = launcher.IndexOf("ReferenceEquals(a, holder.Items)) __gsharp_proxy_1[0] = ", StringComparison.Ordinal);
-        var earlier = launcher.IndexOf(
-            $"else if (a is not null && global::System.Object.ReferenceEquals(a, first)) __gsharp_proxy_1[0] = (global::System.IntPtr){Prefix}EmptyArrayData + {Prefix}EmptyArrayDataStride * 1;",
-            StringComparison.Ordinal);
-        Assert.True(heldA >= 0 && earlier > heldA, "The held array is not tested before the earlier parameters.");
-        Assert.DoesNotContain("holder", PointerLauncher(Generate(RefArrayShapes, "Cuda"), "LaunchSlotKernel").ToString(),
-            StringComparison.Ordinal);
-    }
-
-    // Two fields of one struct type are two paths: the walk stops at a struct that is on the path above it, not at one it
-    // has met on another branch
-    [Fact]
-    [Scenario(TestScenario.Boundary)]
-    public void CudaLauncherWithSlots_TwoFieldsOfOneStructType_AreBothHeldPaths()
-    {
-        var launcher = PointerLauncher(Generate(RefArrayShapes, "Cuda"), "LaunchHeldTwinKernel").ToString();
-
-        foreach (var access in (string[])["twin.A.Items", "twin.B.Items"])
-        {
-            Assert.Contains($"global::System.Object.ReferenceEquals(a, {access})) __gsharp_proxy_1[0] = ",
-                launcher, StringComparison.Ordinal);
-        }
-    }
-
-    // A held array is named as it is written: four structs deep, after a Nullable field (?. does not read the value of
-    // one without), and in a Nullable struct argument
+    // A launch with a struct that holds arrays takes the empty arrays' addresses from its table of regions, which the
+    // struct's Marshal_ uses too: one object has one address wherever it is held, at any depth, in a Nullable, in a
+    // private field, with no comparison against the struct's fields in the launcher
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("LaunchHeldDeepKernel", "deep.A.B.C.Items")]
-    [InlineData("LaunchHeldNullableFieldKernel", "holder.Inner?.Items")]
-    [InlineData("LaunchHeldNullableArgumentKernel", "holder?.Items")]
-    public void CudaLauncherWithSlots_EmptyArrayThatAStructHoldsDeepOrNullable_IsReadAsItIsWritten(string name, string access)
+    [InlineData("LaunchHeldKernel")]
+    [InlineData("LaunchHeldDeepKernel")]
+    [InlineData("LaunchHeldTwinKernel")]
+    [InlineData("LaunchHeldNullableFieldKernel")]
+    [InlineData("LaunchHeldNullableArgumentKernel")]
+    public void CudaLauncherWithAHolder_EmptyArrays_TakeTheAddressOfTheLaunchTable(string name)
     {
-        var launcher = PointerLauncher(Generate(RefArrayShapes, "Cuda"), name).ToString();
+        var generated = Generate(RefArrayShapes, "Cuda");
+        var launcher = PointerLauncher(generated, name).ToString();
 
-        Assert.Contains($"global::System.Object.ReferenceEquals(a, {access})) __gsharp_proxy_1[0] = (global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;",
-            launcher, StringComparison.Ordinal);
+        Assert.Contains(EmptyAddress(TableEmptyArrays, "first", 0), launcher, StringComparison.Ordinal);
+        Assert.Contains(EmptyAddress(TableEmptyArrays, "a", 1), launcher, StringComparison.Ordinal);
+        Assert.DoesNotContain("ReferenceEquals(a,", launcher, StringComparison.Ordinal);
+        Assert.DoesNotContain("__gsharp_empty_arrays", launcher, StringComparison.Ordinal);
+        Assert.Contains(
+            "native.Items.Data = deviceArrays != null ? deviceArrays.EmptyAddressOf(host.Items, hStream) : " +
+            "global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;",
+            generated, StringComparison.Ordinal);
+    }
+
+    // An empty segment that a struct holds takes its address from the launch table by its array and offset, as the
+    // empty arrays that structs hold do
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void CudaLauncherWithAHolder_EmptySegmentField_TakesTheAddressOfTheLaunchTable()
+    {
+        var generated = Generate(RefArrayShapes, "Cuda");
+
+        Assert.Contains("native.Items.Data = deviceArrays != null ? deviceArrays.EmptyViewAddressOf<", generated,
+            StringComparison.Ordinal);
     }
 
     // The caller may pass one variable for the out array and a ref array of its type: then the variable keeps the
@@ -263,8 +249,8 @@ public partial class EmissionShapeTests
             launcher, StringComparison.Ordinal);
     }
 
-    // A kernel with no slot gets the launchers every kernel had: the error is thrown where it is read, and the empty
-    // arrays keep the one address
+    // A kernel with no slot gets the launchers every kernel had: the error is thrown where it is read; its empty arrays
+    // take the launch's addresses all the same, since two of them are two arrays with or without a slot
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData("Cuda")]
@@ -279,5 +265,10 @@ public partial class EmissionShapeTests
         Assert.DoesNotContain("EmptyArrayDataStride", launcher, StringComparison.Ordinal);
         Assert.DoesNotContain("UnassignedArrayData", launcher, StringComparison.Ordinal);
         Assert.Contains(dialect == "Cuda" ? "ThrowIfLaunchError" : "ThrowIfNativeError", launcher, StringComparison.Ordinal);
+        if (dialect == "Cuda")
+        {
+            Assert.Contains(EmptyAddress(OwnEmptyArrays, "first", 0), launcher, StringComparison.Ordinal);
+            Assert.Contains(EmptyAddress(OwnEmptyArrays, "second", 1), launcher, StringComparison.Ordinal);
+        }
     }
 }

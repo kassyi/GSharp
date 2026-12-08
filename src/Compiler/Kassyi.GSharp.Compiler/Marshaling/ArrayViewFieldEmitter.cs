@@ -117,7 +117,10 @@ internal static class ArrayViewFieldEmitter
     // <span> view = <span of host>; if (!ArrayPinning.IsNull(view)) { int size = ...; if (size > 0)
     // { if (deviceArrays != null && deviceArrays.TryGetViewRegion(view, out IntPtr region)) { <native>.Data = region; }
     //   else { cuMemAllocAsync(out <native>.Data, size, hStream); deviceArrays?.AddOwned(<native>.Data); <copy> } }
-    // else { <native>.Data = GSharpArrayProxy.EmptyArrayData; } <native>.Length = view.Length; }
+    // else { <native>.Data = deviceArrays != null ? deviceArrays.EmptyViewAddressOf<E>(<memory of host>, hStream)
+    //   : GSharpArrayProxy.EmptyArrayData; } <native>.Length = view.Length; }
+    // [WHY] An empty view gets the launch's address of its array and offset (DeviceArrayRegions.EmptyViewAddressOf):
+    // the address of the array itself when that is empty, so that it is one with the array as in C# (#2600)
     private static void WriteCudaMarshal(SourceWriter writer, ArrayFieldView view, string host, string native)
     {
         writer.AppendLine($"{view.SpanTypeName} {View} = {view.SpanExpression(host)};");
@@ -158,7 +161,9 @@ internal static class ArrayViewFieldEmitter
             writer.AppendLine("else");
             using (writer.Scope())
             {
-                writer.AppendLine($"{native}.Data = {HostTypeNames.ArrayProxy}.EmptyArrayData;");
+                const string CudaArrays = StructMarshalingEmitter.CudaArraysParameter;
+                writer.AppendLine(
+                    $"{native}.Data = {CudaArrays} != null ? {CudaArrays}.EmptyViewAddressOf<{view.ElementTypeName}>({view.MemoryExpression(host)}, hStream) : {HostTypeNames.ArrayProxy}.EmptyArrayData;");
             }
 
             writer.AppendLine($"{native}.Length = {View}.Length;");

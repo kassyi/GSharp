@@ -17,6 +17,10 @@ namespace Kassyi.GSharp.Runtime.Interop;
 /// argument copies its region back only once (<see cref="TryClaimCopyBack"/>). The launcher frees each owned region
 /// once after the launch (<see cref="Free"/>). A launch whose only holders are array arguments compares them pairwise
 /// instead and has no table.
+/// <para>
+/// An empty array has no region: it gets an address of its own that is never dereferenced (<see cref="EmptyAddressOf"/>,
+/// <see cref="EmptyViewAddressOf{T}"/>), the same for every holder of one object, as a region is (#2600).
+/// </para>
 /// </remarks>
 public sealed class DeviceArrayRegions
 {
@@ -24,6 +28,34 @@ public sealed class DeviceArrayRegions
     private List<IntPtr>? _regions;
     private Dictionary<object, Entry>? _byArray;
     private List<(IntPtr HostAddress, nint ByteLength, IntPtr Region)>? _sharedViews;
+    private EmptyArrayAddresses? _empties;
+
+    /// <summary>
+    /// Gets the address of the empty array <paramref name="array"/> in this launch: the same address for every holder of
+    /// one object, and a different one for every other object (<see cref="EmptyArrayAddresses.AddressOf"/>).
+    /// </summary>
+    /// <param name="array">The empty array, compared by reference.</param>
+    /// <param name="hStream">The stream of the launch.</param>
+    /// <returns>A non-null address that is never dereferenced.</returns>
+    public IntPtr EmptyAddressOf(object array, IntPtr hStream) =>
+        (_empties ??= new EmptyArrayAddresses()).AddressOf(array, hStream);
+
+    /// <summary>
+    /// Gets the address of the empty view <paramref name="view"/> in this launch
+    /// (<see cref="EmptyArrayAddresses.ViewAddressOf{T}"/>): the address of its array when that array is empty itself.
+    /// </summary>
+    /// <param name="view">The empty view.</param>
+    /// <param name="hStream">The stream of the launch.</param>
+    /// <typeparam name="T">The element type.</typeparam>
+    /// <returns>A non-null address that is never dereferenced.</returns>
+    public IntPtr EmptyViewAddressOf<T>(ReadOnlyMemory<T> view, IntPtr hStream) =>
+        (_empties ??= new EmptyArrayAddresses()).ViewAddressOf(view, hStream);
+
+    /// <summary>
+    /// The addresses of the empty arrays of this launch, for the launcher's array-like arguments whose array has no
+    /// name (<see cref="EmptyArrayAddresses.NewAddress"/>).
+    /// </summary>
+    public EmptyArrayAddresses EmptyArrays => _empties ??= new EmptyArrayAddresses();
 
     /// <summary>Gets the region already allocated for <paramref name="array"/> in this launch.</summary>
     /// <param name="array">The host array, compared by reference.</param>
@@ -155,7 +187,10 @@ public sealed class DeviceArrayRegions
         return true;
     }
 
-    /// <summary>Frees every recorded region on <paramref name="hStream"/> and forgets them.</summary>
+    /// <summary>
+    /// Frees every recorded region, and the chunks of the empty arrays' addresses, on <paramref name="hStream"/> and
+    /// forgets them.
+    /// </summary>
     /// <param name="hStream">The stream of the launch.</param>
     public void Free(IntPtr hStream)
     {
@@ -172,6 +207,7 @@ public sealed class DeviceArrayRegions
 
         _byArray?.Clear();
         _sharedViews?.Clear();
+        _empties?.Free(hStream);
     }
 
     // The region of one host array, and whether an array argument already copied it back

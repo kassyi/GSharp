@@ -298,6 +298,9 @@ Launcher:
     CudaContextScope: __gsharp_cuda_context_scope
     # The CUDA launcher's DeviceArrayRegions: one device region per host array that its struct arguments hold (#707)
     DeviceArrays: __gsharp_device_arrays
+    # The addresses of the empty arrays of a CUDA launch without DeviceArrayRegions (EmptyArrayAddresses, #2600),
+    # created on the first empty array
+    EmptyArrays: __gsharp_empty_arrays
     # The arguments of a launch that overlap (HostAliasGroups, #857): the groups, the pinned address, byte length and
     # element size of each compared argument, and the pinned pointer of each, followed by the parameter ordinal; on the
     # CPU, the copy that the [In] members of a group share and the element index of a member in it

@@ -67,15 +67,17 @@ public sealed class GpuBuffer<T> : IDisposable where T : unmanaged
     /// Returns the array argument that passes this buffer to a <c>Launch{Kernel}Ptr</c> launcher or a shadow struct
     /// field: the kernel sees an array of <see cref="Length"/> elements.
     /// </summary>
-    /// <remarks>An empty buffer becomes an empty array, not a null one, as an empty C# array does.</remarks>
+    /// <remarks>
+    /// An empty buffer becomes an empty array, not a null one, as an empty C# array does. Every buffer has an allocation of
+    /// its own, an empty one too, so that two buffers are two arrays on the device and one buffer is the same array in
+    /// every launch, as two C# arrays compare.
+    /// </remarks>
     /// <returns>The device pointer and the length of the buffer.</returns>
     /// <exception cref="ObjectDisposedException">The buffer has been disposed.</exception>
     public GSharpArrayProxy ToProxy()
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
-        return Length == 0
-            ? new GSharpArrayProxy(GSharpArrayProxy.EmptyArrayData, 0)
-            : new GSharpArrayProxy(_devicePointer, Length);
+        return new GSharpArrayProxy(_devicePointer, Length);
     }
 
     /// <summary>Converts <paramref name="buffer"/> with <see cref="ToProxy"/>; <see langword="null"/> becomes a null array.</summary>
@@ -98,23 +100,20 @@ public sealed class GpuBuffer<T> : IDisposable where T : unmanaged
         var byteSize = checked((nint)length * sizeof(T));
         _byteSize = byteSize;
 
-        if (_byteSize <= 0)
-        {
-            GC.SuppressFinalize(this);
-            return;
-        }
-
+        // [WHY] An empty buffer is an array too: one byte gives it an address that no other buffer or array has for its
+        // lifetime, so that the device compares two empty buffers as two arrays (#2600)
+        var allocatedSize = Math.Max(_byteSize, 1);
         if (GpuKernelLoader.IsCpuFallbackMode)
         {
             _isCpuFallback = true;
             _owningContext = IntPtr.Zero;
-            _devicePointer = Marshal.AllocHGlobal(_byteSize);
+            _devicePointer = Marshal.AllocHGlobal(allocatedSize);
             return;
         }
 
         using var scope = new GpuKernelLoader.CudaContextScope();
         CudaException.ThrowIfError(CudaDriverApi.cuCtxGetCurrent(out _owningContext));
-        CudaException.ThrowIfError(CudaDriverApi.cuMemAlloc_v2(out _devicePointer, _byteSize));
+        CudaException.ThrowIfError(CudaDriverApi.cuMemAlloc_v2(out _devicePointer, allocatedSize));
     }
 
     /// <summary>

@@ -130,15 +130,6 @@ internal readonly record struct KernelParameterShape
     /// </summary>
     public string? HeldArraysMethodName { get; init; }
 
-    /// <summary>
-    /// The accesses (<c>.Items</c>, <c>.Inner.Items</c>, <c>?.Items</c> after a <c>Nullable</c>) of the public
-    /// <c>T[]</c> fields that a user struct parameter with <see cref="HasArrayFields"/> holds, through public struct
-    /// fields at any depth: what the launcher appends to the parameter's name to tell that an empty array of the launch
-    /// is one that the struct holds (<c>ReferenceEquals(array, struct.Items)</c>). Properties, non-public fields and
-    /// the elements of an array parameter are not looked at.
-    /// </summary>
-    public EquatableArray<string> HeldArrayPaths { get; init; }
-
     /// <summary>How the parameter crosses to the CUDA device.</summary>
     public ParameterTransfer Cuda { get; init; }
 
@@ -386,7 +377,6 @@ internal readonly record struct KernelParameterShape
             HasArrayFields = hasArrayFields,
             HoldsViewFields = HostShadowStructs.HoldsViewFields(marshaledType),
             HoldsSeveralArrayLikes = HostShadowStructs.HoldsSeveralArrayLikes(marshaledType),
-            HeldArrayPaths = hasArrayFields ? CollectHeldArrayPaths(marshaledType) : default,
             CpuHoldsArrayMethodName = hasArrayFields
                 ? AotHostNames.GetQualifiedHoldsArrayMethodName(marshaledType, kernelClass)
                 : null,
@@ -396,54 +386,6 @@ internal readonly record struct KernelParameterShape
             Cuda = ParameterTransfer.Create(marshaledType, HostDialects.Cuda, kernelClass),
             Cpu = ParameterTransfer.Create(marshaledType, HostDialects.Cpu, kernelClass)
         };
-    }
-
-    // The accesses of the public T[] fields of a user struct, through public struct fields that hold arrays
-    // [WHY] The launcher reads them from the caller's value; a field it cannot name from the generated code (private or
-    // internal) is not read, so an empty array held there keeps the address of its own parameter. There is no depth
-    // limit (a held array at any depth is one the device must compare), but a struct that holds itself (CS0523, which the
-    // compiler still sees in the code it reports on) ends the walk where it meets itself on the path. The access after a
-    // Nullable is ?. (a Nullable without a value holds no array): the generated check compiles for it and never reads
-    // .Value of an empty one
-    private static EquatableArray<string> CollectHeldArrayPaths(ITypeSymbol type)
-    {
-        var paths = ImmutableArray.CreateBuilder<string>();
-        CollectHeldArrayPaths(type, "", null, paths);
-        return paths.ToImmutable().AsEquatableArray();
-    }
-
-    private static void CollectHeldArrayPaths(ITypeSymbol type, string prefix, StructPath? structPath,
-        ImmutableArray<string>.Builder paths)
-    {
-        if (type.UnwrapNullable() is not INamedTypeSymbol named)
-        {
-            return;
-        }
-
-        using var step = StructPath.Enter(structPath, named);
-        if (step.IsCycle)
-        {
-            return;
-        }
-
-        var connector = HostShadowStructs.TryGetNullableValue(type, out _) ? "?." : ".";
-        foreach (var member in named.GetMembers())
-        {
-            if (member is not IFieldSymbol { IsStatic: false, IsConst: false, DeclaredAccessibility: Accessibility.Public } field)
-            {
-                continue;
-            }
-
-            var path = prefix + connector + field.Name.ToCSharpIdentifier();
-            if (field.Type is IArrayTypeSymbol { Rank: 1 })
-            {
-                paths.Add(path);
-            }
-            else if (HostShadowStructs.HoldsArrayFields(field.Type))
-            {
-                CollectHeldArrayPaths(field.Type, path, step.Path, paths);
-            }
-        }
     }
 
     // An array-like value: T[], Span, Memory, ArraySegment, ImmutableArray and their read-only forms

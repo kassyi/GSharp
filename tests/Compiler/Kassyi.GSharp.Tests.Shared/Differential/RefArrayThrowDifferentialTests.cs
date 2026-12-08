@@ -473,7 +473,7 @@ public sealed class RefArrayThrowDifferentialTests
         }
     }
 
-    // An empty array that a struct argument holds has the plain empty address, which no parameter's own address is: the
+    // An empty array that a struct argument holds takes its address from the same launch table as the arguments: the
     // device compares the first array, the ref array at ordinal 1 and the held array as C# does, for every choice of one
     // of three empty arrays for each of them (27 combinations, all three comparisons)
     [SkippableFact]

@@ -419,7 +419,7 @@ internal static class WrapperEmitter
     /// <c>GSharpArrayProxy.ThrowIfInvalid</c> call each: a proxy with a negative length, or with no data and a length
     /// other than 0, describes no array and is rejected. Any other
     /// proxy is passed as it is: <c>Data == 0</c> is a null array, and an empty array has a non-null <c>Data</c>
-    /// (<c>GSharpArrayProxy.EmptyArrayData</c>). One proxy variable passed for two <c>ref</c> / <c>out</c> array
+    /// (an empty <c>GpuBuffer&lt;T&gt;</c> has an allocation of its own). One proxy variable passed for two <c>ref</c> / <c>out</c> array
     /// parameters of different types is rejected as well (<see cref="ArrayReferenceWriteBack.WritePointerProxyAliasChecks"/>).
     /// </summary>
     internal static void WritePointerArrayArgumentChecks(SourceWriter writer, in KernelHostModel kernel)

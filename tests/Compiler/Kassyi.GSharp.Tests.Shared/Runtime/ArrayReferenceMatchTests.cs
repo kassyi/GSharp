@@ -12,37 +12,11 @@ namespace Kassyi.GSharp.Tests.Shared.Runtime;
 [Collection(TestCollections.DeviceExclusive)]
 public sealed class ArrayReferenceMatchTests
 {
-    // The parameter space of a kernel is 32,764 bytes (GSH0064) and a parameter takes at least a byte
-    private const int MaxKernelParameters = 32764;
-
     // A device address, never dereferenced here
     private static readonly nint ArrayBase = (nint)0x7000_0000_1000L;
 
-    private static nint EmptyAt(int ordinal) =>
-        GSharpArrayProxy.EmptyArrayData + GSharpArrayProxy.EmptyArrayDataStride * (ordinal + 1);
-
-    // The launcher gives each empty argument the address of its ordinal: they must differ, keep the alignment of the one
-    // everyone had, differ from that plain address (the empty arrays that a struct argument holds have it), and stay
-    // where no allocation lies and away from the unassigned marker and from null
-    [Fact]
-    [Scenario(TestScenario.Boundary)]
-    public void EmptyArrayData_EveryParameterOrdinal_HasAnAddressOfItsOwn()
-    {
-        var seen = new HashSet<nint>();
-        for (var ordinal = 0; ordinal < MaxKernelParameters; ordinal++)
-        {
-            var address = EmptyAt(ordinal);
-            Assert.True(seen.Add(address), $"ordinal {ordinal} repeats an address");
-            Assert.Equal((nint)0, address % 256);
-            Assert.NotEqual(GSharpArrayProxy.EmptyArrayData, address);
-            Assert.InRange(address, GSharpArrayProxy.EmptyArrayData, GSharpArrayProxy.EmptyArrayDataStride * (MaxKernelParameters + 1));
-        }
-
-        Assert.DoesNotContain(GSharpArrayProxy.EmptyArrayData, seen);
-        Assert.Equal(GSharpArrayProxy.EmptyArrayData + GSharpArrayProxy.EmptyArrayDataStride, EmptyAt(0));
-        Assert.DoesNotContain(GSharpArrayProxy.UnassignedArrayData, seen);
-        Assert.NotEqual((nint)0, GSharpArrayProxy.UnassignedArrayData);
-    }
+    // The address that a launch gives its (index + 1)-th distinct empty array (EmptyArrayAddresses)
+    private static nint EmptyAt(int index) => EmptyArrayAddresses.SyntheticAddressAt(index + 1);
 
     // An empty value matches the empty argument it has the address of, and no other; a value lying within no argument
     // matches none, whatever the element size
@@ -63,7 +37,7 @@ public sealed class ArrayReferenceMatchTests
         }
     }
 
-    // The plain empty address belongs to the empty arrays that a struct argument holds: no parameter's own address is it
+    // The plain empty address belongs to a Marshal_ call without a launch: no empty array of a launch has it
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void OffsetIn_PlainEmptyAddress_MatchesNoParameterAddress()

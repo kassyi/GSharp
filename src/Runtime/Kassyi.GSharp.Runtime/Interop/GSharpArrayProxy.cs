@@ -7,32 +7,36 @@ namespace Kassyi.GSharp.Runtime.Interop;
 /// Used for marshalling span/array arguments to explicit layout AOT context structs.
 /// </summary>
 /// <remarks>
-/// A null array is <c>Data == 0</c>; an empty array has a non-null <see cref="Data"/> that is never dereferenced
-/// (<see cref="EmptyArrayData"/> on CUDA, the pinned address of the empty array on the CPU), so the device tells the two
-/// apart as C# does (#706). A CUDA launch of a kernel with a <c>ref</c> or <c>out</c> array parameter gives each empty
-/// argument an address of its own (<see cref="EmptyArrayDataStride"/>), and keeps <see cref="EmptyArrayData"/> itself
-/// for the empty arrays that a struct argument holds.
+/// A null array is <c>Data == 0</c>; an empty array has a non-null <see cref="Data"/> that is never dereferenced (the
+/// pinned address of the empty array on the CPU), so the device tells the two apart as C# does (#706). A CUDA launch gives
+/// each distinct empty array or view the address of its own that <see cref="EmptyArrayAddresses"/> hands out, the same
+/// address to every holder of one object (arguments, struct fields, elements), so that the device compares them as C#
+/// does and the launcher tells which of them a kernel assigned (<see cref="ArrayReferenceMatch"/>).
 /// </remarks>
 [StructLayout(LayoutKind.Explicit, Size = 16)]
 public struct GSharpArrayProxy
 {
     /// <summary>
-    /// The <see cref="Data"/> of an empty array on CUDA: a non-null address that is never dereferenced, aligned for any
-    /// element type, which no allocation returns (<c>cuMemAlloc</c> rejects zero bytes).
+    /// The base of the <see cref="Data"/> addresses of empty arrays on CUDA, and the address of an empty array that a
+    /// <c>Marshal_</c> call without a launch table marshals: a non-null address that is never dereferenced, aligned for
+    /// any element type. A launch gives its empty arrays the addresses above it (<see cref="EmptyArrayAddresses"/>).
     /// </summary>
     public const nint EmptyArrayData = 256;
 
     /// <summary>
-    /// The distance between the <see cref="Data"/> addresses that a CUDA launch of a kernel with a <c>ref</c> or
-    /// <c>out</c> array parameter gives its empty arguments: the empty argument at parameter <c>n</c> has
-    /// <see cref="EmptyArrayData"/> + (<c>n</c> + 1) * <see cref="EmptyArrayDataStride"/>, so that the launcher tells
-    /// which of them the kernel assigned (<see cref="ArrayReferenceMatch"/>); <see cref="EmptyArrayData"/> itself is
-    /// left to the empty arrays that a struct argument holds (the struct marshaling gives them that address and knows no
-    /// parameter). A multiple of 256, so that it keeps the alignment of <see cref="EmptyArrayData"/>; the parameter space
-    /// of a kernel (32,764 bytes, GSH0064) bounds the parameter count, so the addresses stay at most 256 * 32,765 bytes
-    /// (about 8 MiB), where no allocation lies, and never reach <see cref="UnassignedArrayData"/>.
+    /// The distance between the <see cref="Data"/> addresses that a CUDA launch gives its distinct empty arrays: the k-th
+    /// one (k from 1) has <see cref="EmptyArrayData"/> + k * <see cref="EmptyArrayDataStride"/> while that stays below
+    /// <see cref="EmptyArrayDataLimit"/>. A multiple of 256, so that it keeps the alignment of <see cref="EmptyArrayData"/>.
     /// </summary>
     public const nint EmptyArrayDataStride = 256;
+
+    /// <summary>
+    /// The end of the null partition, the lowest 64 KiB of the address space that Windows never maps and Linux leaves
+    /// unmapped by default (<c>vm.mmap_min_addr</c>): no device or host allocation lies below it under unified addressing,
+    /// so an empty array's address below it is no region of any array. Past it, a launch takes the addresses of its empty
+    /// arrays from a chunk it allocates (<see cref="EmptyArrayAddresses"/>).
+    /// </summary>
+    public const nint EmptyArrayDataLimit = 65536;
 
     /// <summary>
     /// The <see cref="Data"/> that a launcher puts in the slot of an <c>out</c> array parameter before the launch: the
