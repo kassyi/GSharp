@@ -17,6 +17,20 @@ internal static class SymbolExtensions
         return symbol;
     }
 
+    /// <summary>
+    /// Whether <paramref name="method"/> carries <c>[GpuDeviceFunction]</c>: on its original definition (the reduced
+    /// form of an extension method and a construction both resolve to it), or on either part of a partial method.
+    /// </summary>
+    public static bool HasDeviceFunctionAttribute(this IMethodSymbol method)
+    {
+        var original = (method.ReducedFrom ?? method).OriginalDefinition;
+        return original.HasAttribute(KnownAttributes.GpuDeviceFunction) ||
+               (original.PartialImplementationPart is { } implementation &&
+                implementation.HasAttribute(KnownAttributes.GpuDeviceFunction)) ||
+               (original.PartialDefinitionPart is { } definition &&
+                definition.HasAttribute(KnownAttributes.GpuDeviceFunction));
+    }
+
     public static bool IsSystemNamespace(this INamespaceSymbol? ns) =>
         ns is { Name: TypeConstants.SystemNamespace, ContainingNamespace.IsGlobalNamespace: true };
 
