@@ -545,8 +545,8 @@ public sealed class StructHeldArrayDifferentialTests
         }
     }
 
-    // The out variable held another argument, or the struct's other field, before the call: the launch passes null for
-    // it, so its copy back claims nothing, and the arrays it held get their own writes
+    // The out variable held another argument, or the struct's other field, before the call: that array still gets the
+    // elements the kernel wrote into it, and the out variable gets the argument the kernel assigned
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(false)]
