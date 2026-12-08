@@ -77,7 +77,7 @@ public class IrCppRouteTests(ITestOutputHelper output)
     [Scenario(TestScenario.HappyPath)]
     public void Generate_DeviceDivision_CarriesTheMessageInsteadOfASite(bool onCuda)
     {
-        var compilation = RoslynTestUtility.CreateCompilationAt("C:/Program Files/Git/__dummy__/IrCppDeviceFunctions.cs",
+        var compilation = RoslynTestUtility.CreateCompilationAt("/__dummy__/IrCppDeviceFunctions.cs",
             RoslynTestUtility.ReadTestCase(DeviceFunctionCases));
         var method = IrTestCases.FindMethod(compilation, DeviceFunctionType, "Division");
         ITranspilerDialect dialect = onCuda ? new GSharpCudaDialect() : new StandardCppDialect();
@@ -105,7 +105,7 @@ public class IrCppRouteTests(ITestOutputHelper output)
     [Scenario(TestScenario.HappyPath)]
     public void Generate_DeviceDivisionWithATable_NumbersTheSitesLikeTheLegacyRoute(bool onCuda)
     {
-        var compilation = RoslynTestUtility.CreateCompilationAt("C:/Program Files/Git/__dummy__/IrCppDeviceFunctions.cs",
+        var compilation = RoslynTestUtility.CreateCompilationAt("/__dummy__/IrCppDeviceFunctions.cs",
             RoslynTestUtility.ReadTestCase(DeviceFunctionCases));
         var method = IrTestCases.FindMethod(compilation, DeviceFunctionType, "Division");
         ITranspilerDialect dialect = onCuda ? new GSharpCudaDialect() : new StandardCppDialect();
