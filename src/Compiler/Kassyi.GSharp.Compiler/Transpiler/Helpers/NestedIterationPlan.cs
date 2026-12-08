@@ -1,5 +1,3 @@
-using System.Diagnostics;
-
 namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
 
 /// <summary>
@@ -19,7 +17,8 @@ internal static class NestedIterationPlan
         ref TranspileContext context,
         [NotNullWhen(true)] out ActiveMaskIterationPlan? plan)
     {
-        var emitter = context.Emitter;
+        // The emitter is a struct: a copy would lose the plans that are kept for the next emission of the same body
+        ref var emitter = ref context.Emitter;
         if (!emitter.Dialect.IsCuda || emitter.ActiveMaskScope is not { } scope || !scope.Contains(block))
         {
             plan = null;
@@ -27,9 +26,11 @@ internal static class NestedIterationPlan
         }
 
         emitter.NestedIterationPlans ??= [];
-        if (emitter.NestedIterationPlans.TryGetValue(block, out plan))
+        // A plan is numbered from the counter where its body was first emitted; a body emitted again from another counter
+        // gets a new plan
+        if (emitter.NestedIterationPlans.TryGetValue(block, out plan) &&
+            plan.FirstCounter == emitter.NextIterationCounter)
         {
-            Debug.Assert(plan.FirstCounter == emitter.NextIterationCounter, "A body is emitted again from the same counter.");
             return true;
         }
 

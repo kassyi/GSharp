@@ -11,7 +11,8 @@ internal static class CountedLoopKeys
         BlockSyntax methodBody,
         SemanticModel semanticModel,
         UniformityAnalysis? uniformity,
-        [NotNullWhen(true)] out ILocalSymbol? loopVariable)
+        [NotNullWhen(true)] out ILocalSymbol? loopVariable,
+        bool unobservedIsVariant = false)
     {
         loopVariable = null;
         if (uniformity == null ||
@@ -30,7 +31,7 @@ internal static class CountedLoopKeys
             return false;
         }
 
-        if (uniformity.IsThreadVariant(initializerValue))
+        if (unobservedIsVariant ? uniformity.IsThreadVariantOrUnobserved(initializerValue) : uniformity.IsThreadVariant(initializerValue))
         {
             return false;
         }

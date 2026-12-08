@@ -34,40 +34,64 @@ internal sealed class ActiveMaskPlanScope(MethodDeclarationSyntax declaration, b
 
     /// <summary>
     /// Whether the uniformity analysis of the method answers for the loops of <paramref name="nestedBody"/>. The analysis
-    /// splices a lambda where it is created, so it reads a captured variable as the lambda's creation saw it. A lambda
-    /// that reads a captured variable which the method writes outside the lambda (after the creation, before a call)
-    /// can run with another value, and the analysis then answers too uniformly: the plan keys every loop instead.
-    /// A local function is spliced where it is called and has no such gap.
+    /// splices a lambda where it is created, so it reads a captured variable as the lambda's creation saw it; a local
+    /// function may be called from such a lambda. A function that reads a variable of the method which the method
+    /// writes anywhere (before or after the creation, inside the function itself, or in another function) can run with
+    /// another value, and the analysis then answers too uniformly: the plan keys every loop instead. The same holds when
+    /// any function around the body is of that kind. A write the rule cannot follow counts as a write.
     /// </summary>
     public bool IsUniformityTrusted(BlockSyntax nestedBody, SemanticModel semanticModel)
     {
-        SyntaxNode? body = Declaration.Body ?? (SyntaxNode?)Declaration.ExpressionBody;
-        if (nestedBody.Parent is not AnonymousFunctionExpressionSyntax lambda || body is null)
+        SyntaxNode? root = Declaration.Body ?? (SyntaxNode?)Declaration.ExpressionBody;
+        if (root is null)
         {
             return true;
         }
 
-        if (semanticModel.AnalyzeDataFlow(lambda) is not { Succeeded: true } flow)
+        var writes = GetWrites(root, semanticModel);
+        for (var node = nestedBody.Parent; node is not null && node != root; node = node.Parent)
         {
-            return false;
-        }
-
-        var captured = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
-        foreach (var symbol in flow.CapturedInside)
-        {
-            if (flow.ReadInside.Contains(symbol, SymbolEqualityComparer.Default))
+            if (node is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax))
             {
-                captured.Add(symbol);
+                continue;
+            }
+
+            foreach (var descendant in node.DescendantNodes())
+            {
+                if (descendant is not IdentifierNameSyntax captured)
+                {
+                    continue;
+                }
+
+                var variable = semanticModel.GetSymbolInfo(captured).Symbol;
+                if (variable is not (ILocalSymbol or IParameterSymbol) ||
+                    variable.DeclaringSyntaxReferences.IsDefaultOrEmpty ||
+                    node.Span.Contains(variable.DeclaringSyntaxReferences[0].Span))
+                {
+                    continue;
+                }
+
+                if (writes.UnknownWrite || writes.WritesThroughRefLocal || writes.Symbols.Contains(variable))
+                {
+                    return false;
+                }
             }
         }
 
-        if (captured.Count == 0)
+        return true;
+    }
+
+    private MethodWrites? _writes;
+
+    private MethodWrites GetWrites(SyntaxNode root, SemanticModel semanticModel)
+    {
+        if (_writes is { } known)
         {
-            return true;
+            return known;
         }
 
-        // The lambda's own writes count too: a second call of the lambda reads what the first call wrote
-        foreach (var node in body.DescendantNodes())
+        var writes = new MethodWrites();
+        foreach (var node in root.DescendantNodes())
         {
             var written = node switch
             {
@@ -81,44 +105,142 @@ internal sealed class ActiveMaskPlanScope(MethodDeclarationSyntax declaration, b
                 ArgumentSyntax argument when argument.RefKindKeyword.IsKind(SyntaxKind.RefKeyword) ||
                                              argument.RefKindKeyword.IsKind(SyntaxKind.OutKeyword) =>
                     argument.Expression,
+                InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax member } invocation
+                    when MutatesReceiver(invocation, member, semanticModel) => member.Expression,
                 _ => null
             };
 
-            if (written != null && WritesCaptured(written, captured, semanticModel))
+            if (written != null)
             {
-                return false;
+                CollectWritten(written, writes, semanticModel);
             }
         }
 
-        return true;
+        _writes = writes;
+        return writes;
     }
 
-    // A write to the variable itself counts, so does a write to a field of a value type variable, or through a ref local
-    // (which may alias it). A write to an element or to a field of a reference type leaves the variable's own value
-    private static bool WritesCaptured(ExpressionSyntax target, HashSet<ISymbol> captured, SemanticModel semanticModel)
+    // A call on a value type receiver that may change the receiver: an instance method that is not readonly, or an
+    // extension method that takes the receiver by ref. A call the model cannot bind counts
+    private static bool MutatesReceiver(
+        InvocationExpressionSyntax invocation,
+        MemberAccessExpressionSyntax member,
+        SemanticModel semanticModel)
+    {
+        if (semanticModel.GetTypeInfo(member.Expression).Type is { IsReferenceType: true })
+        {
+            return false;
+        }
+
+        if (semanticModel.GetSymbolInfo(invocation).Symbol is not IMethodSymbol method)
+        {
+            return true;
+        }
+
+        if (method.IsExtensionMethod)
+        {
+            return (method.ReducedFrom ?? method).Parameters is [{ RefKind: RefKind.Ref }, ..];
+        }
+
+        return !method.IsStatic && !method.IsReadOnly && method.ContainingType is { IsReadOnly: false };
+    }
+
+    // The variable that a write to target changes. A write to an element or a field through a reference type leaves the
+    // variable's own value; every other target the rule does not know counts as a write of an unknown variable
+    private static void CollectWritten(ExpressionSyntax target, MethodWrites writes, SemanticModel semanticModel)
     {
         switch (target)
         {
             case ParenthesizedExpressionSyntax parenthesized:
-                return WritesCaptured(parenthesized.Expression, captured, semanticModel);
+                CollectWritten(parenthesized.Expression, writes, semanticModel);
+                break;
+            case RefExpressionSyntax refExpression:
+                CollectWritten(refExpression.Expression, writes, semanticModel);
+                break;
+            case ConditionalExpressionSyntax conditional:
+                CollectWritten(conditional.WhenTrue, writes, semanticModel);
+                CollectWritten(conditional.WhenFalse, writes, semanticModel);
+                break;
             case TupleExpressionSyntax tuple:
                 foreach (var argument in tuple.Arguments)
                 {
-                    if (WritesCaptured(argument.Expression, captured, semanticModel))
-                    {
-                        return true;
-                    }
+                    CollectWritten(argument.Expression, writes, semanticModel);
                 }
 
-                return false;
+                break;
+            case DeclarationExpressionSyntax declaration:
+                CollectDesignation(declaration.Designation, writes, semanticModel);
+                break;
             case IdentifierNameSyntax name:
-                return semanticModel.GetSymbolInfo(name).Symbol is { } symbol &&
-                       (captured.Contains(symbol) || symbol is ILocalSymbol { RefKind: not RefKind.None });
+                if (semanticModel.GetSymbolInfo(name).Symbol is { } symbol)
+                {
+                    writes.Symbols.Add(symbol);
+                    writes.WritesThroughRefLocal |= symbol is ILocalSymbol { RefKind: not RefKind.None };
+                }
+                else
+                {
+                    writes.UnknownWrite = true;
+                }
+
+                break;
             case MemberAccessExpressionSyntax member:
-                return semanticModel.GetTypeInfo(member.Expression).Type is { IsValueType: true } &&
-                       WritesCaptured(member.Expression, captured, semanticModel);
+                CollectThroughReceiver(member.Expression, writes, semanticModel);
+                break;
+            case ElementAccessExpressionSyntax element:
+                CollectThroughReceiver(element.Expression, writes, semanticModel);
+                break;
             default:
-                return false;
+                writes.UnknownWrite = true;
+                break;
         }
+    }
+
+    private static void CollectThroughReceiver(ExpressionSyntax receiver, MethodWrites writes, SemanticModel semanticModel)
+    {
+        switch (semanticModel.GetTypeInfo(receiver).Type)
+        {
+            case { IsReferenceType: true }:
+                break;
+            case { IsValueType: true }:
+                CollectWritten(receiver, writes, semanticModel);
+                break;
+            default:
+                writes.UnknownWrite = true;
+                break;
+        }
+    }
+
+    private static void CollectDesignation(VariableDesignationSyntax designation, MethodWrites writes, SemanticModel semanticModel)
+    {
+        switch (designation)
+        {
+            case SingleVariableDesignationSyntax single:
+                if (semanticModel.GetDeclaredSymbol(single) is { } declared)
+                {
+                    writes.Symbols.Add(declared);
+                }
+                else
+                {
+                    writes.UnknownWrite = true;
+                }
+
+                break;
+            case ParenthesizedVariableDesignationSyntax parenthesized:
+                foreach (var variable in parenthesized.Variables)
+                {
+                    CollectDesignation(variable, writes, semanticModel);
+                }
+
+                break;
+        }
+    }
+
+    private sealed class MethodWrites
+    {
+        public HashSet<ISymbol> Symbols { get; } = new(SymbolEqualityComparer.Default);
+
+        public bool WritesThroughRefLocal { get; set; }
+
+        public bool UnknownWrite { get; set; }
     }
 }

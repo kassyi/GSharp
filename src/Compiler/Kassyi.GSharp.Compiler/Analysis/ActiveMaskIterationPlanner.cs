@@ -114,7 +114,8 @@ internal static class ActiveMaskIterationPlanner
             }
 
             if (loop.StructuredLoop is ForStatementSyntax forLoop &&
-                CountedLoopKeys.TryGetCountedLoopVariable(forLoop, body, semanticModel, uniformity, out var loopVariable))
+                CountedLoopKeys.TryGetCountedLoopVariable(
+                    forLoop, body, semanticModel, uniformity, out var loopVariable, unobservedIsVariant: isNested))
             {
                 keyedByLoop[loop] = IterationKey.ForLoopVariable(loopVariable);
                 keyedLoopsBuilder.Add(new KeyedLoop(
