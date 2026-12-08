@@ -64,6 +64,12 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             return;
         }
 
+        // A lifted operator (p + q of int?) has no C++ operator: it tests HasValue and operates on the values, as C# lowers it
+        if (LiftedOperatorEmitter.TryAppendBinary(node, operation, ref context))
+        {
+            return;
+        }
+
         // A floating-point remainder, which C++ has no operator for, is fmod of the operands converted to its type (#727)
         if (operation is { Type: { } remainderType } && FloatingPointRemainder.GetHelper(operation) is { } remainder)
         {

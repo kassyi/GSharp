@@ -1,0 +1,114 @@
+#nullable enable
+using System.Runtime.CompilerServices;
+using Kassyi.GSharp.Core;
+
+namespace Kassyi.GSharp.Tests.Shared.Differential;
+
+/// <summary>
+/// Differential tests of the lifted operators of <c>Nullable&lt;T&gt;</c>: the kernel runs its own C# as the oracle on
+/// the managed, native and CUDA paths. The operands are null on some rows of the input, so a launch covers a null and a
+/// value on either side.
+/// </summary>
+public class NullableLiftedOperatorDifferentialTests
+{
+    private const int Rows = 64;
+
+    private static DifferentialCase Case(
+        Int32RowsLaunch launch,
+        string[] columns,
+        Action<DiffBuffers, LaunchShape>? reference = null,
+        [CallerArgumentExpression(nameof(launch))] string launchExpression = "") =>
+        DiffCases.Create(
+            launch,
+            inputs: (rng, rows) => new DiffBuffers()
+                .In("a", DiffValues.Int32(rng, rows))
+                .Out<int>("dst", rows, columns, OutputPolicy.Exact),
+            shapes: LaunchShapes.OneDimensionalMatrix(Rows),
+            reference: reference,
+            launchExpression: launchExpression);
+
+    internal static readonly DifferentialCase s_arithmetic = Case(
+        NullableLiftedOperatorDifferentialKernels.LaunchLiftedArithmeticKernel,
+        ["add", "subtract_one", "multiply", "divide", "remainder", "and", "or", "xor", "shift_left", "shift_right",
+            "short_add", "null_literal_add"]);
+
+    internal static readonly DifferentialCase s_comparison = Case(
+        NullableLiftedOperatorDifferentialKernels.LaunchLiftedComparisonKernel,
+        ["less", "less_or_equal", "greater", "greater_or_equal", "equal", "not_equal", "less_than_constant",
+            "equal_constant", "greater_than_null", "nan_equal", "nan_not_equal", "nan_less", "mixed_sign_equal",
+            "mixed_sign_less"]);
+
+    internal static readonly DifferentialCase s_booleanLogic = Case(
+        NullableLiftedOperatorDifferentialKernels.LaunchLiftedBooleanLogicKernel,
+        ["and", "or", "xor", "equal_true", "not_equal_false", "equal_nullable", "and_true", "false_or"]);
+
+    internal static readonly DifferentialCase s_limits = Case(
+        NullableLiftedOperatorDifferentialKernels.LaunchLiftedArithmeticAtTheLimitsKernel,
+        ["max_plus_one", "min_minus_one", "max_times_two", "min_times_minus_one", "null_divided_by_zero",
+            "short_max_plus_one", "byte_max_doubled"]);
+
+    internal static readonly DifferentialCase s_operandOrder = Case(
+        NullableLiftedOperatorDifferentialKernels.LaunchLiftedOperandOrderKernel,
+        ["sum", "arithmetic_order", "comparison_order_and_result"]);
+
+    internal static readonly DifferentialCase s_splitByBarrier = Case(
+        NullableLiftedOperatorDifferentialKernels.LaunchLiftedOperandsSplitByBarrierKernel,
+        ["sum", "less"],
+        reference: static (buffers, shape) =>
+        {
+            // The kernel reaches Gpu.SyncThreads(), so C# cannot run it as its own oracle.
+            var a = buffers.Get<int>("a");
+            var dst = buffers.Get<int>("dst");
+            static int? AfterBarrier(int digit, int value) => (value & 1) != 0 ? value + digit : null;
+            for (int t = 0; t < shape.Rows; t++)
+            {
+                int x = a[t];
+                int? sum = AfterBarrier(1, x) + AfterBarrier(2, x >> 1);
+                bool less = AfterBarrier(3, x) < AfterBarrier(4, x >> 1);
+                dst[t * 2] = sum ?? int.MinValue;
+                dst[t * 2 + 1] = less ? 1 : 0;
+            }
+        });
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.HappyPath)]
+    public void NullableOperations_LiftedArithmetic_MatchesTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_arithmetic);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.HappyPath)]
+    public void NullableOperations_LiftedComparison_MatchesTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_comparison);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.HappyPath)]
+    public void NullableOperations_LiftedBooleanLogic_MatchesTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_booleanLogic);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void NullableOperations_LiftedArithmeticAtTheLimits_WrapsAsCSharp() =>
+        DifferentialRunner.Run(s_limits);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void NullableOperations_LiftedOperandsWithSideEffects_EvaluateOnceLeftToRight() =>
+        DifferentialRunner.Run(s_operandOrder);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void NullableOperations_LiftedOperandsThatReachABarrier_MatchTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_splitByBarrier);
+}
