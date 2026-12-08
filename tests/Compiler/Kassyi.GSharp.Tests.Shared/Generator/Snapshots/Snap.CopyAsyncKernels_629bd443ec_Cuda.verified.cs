@@ -80,7 +80,9 @@ namespace Kassyi.GSharp.Tests.Shared.Core
 {
 public partial class CopyAsyncKernels
 {
-private static class __gsharp_sites
+internal static partial class __gsharp_host
+{
+internal static class __gsharp_sites
 {
 internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
 {
@@ -93,6 +95,13 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1791199922u, "CopyAsyncKer
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1215815655u, "CopyAsyncKernels.cs", 55, 13, "CopyAsyncTwoGroupsKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(402997399u, "CopyAsyncKernels.cs", 62, 13, "CopyAsyncTwoGroupsKernel", "G#: a null array is read"),
 };
+}
+internal static partial class __gsharp_functions
+{
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_CopyAsyncIntKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncIntKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_CopyAsyncVector4Kernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncVector4Kernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_CopyAsyncTwoGroupsKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncTwoGroupsKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
+}
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -110,9 +119,8 @@ __syncthreads();
 __gsharp_array_at(__gsharp_id_1_output, __gsharp_id_2_tid, 1907871598u)=__gsharp_id_3_smem[__gsharp_sub_i32(31,__gsharp_id_2_tid)];
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_CopyAsyncIntKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncIntKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerCopyAsyncIntKernel() => global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_hfunc_CopyAsyncIntKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerCopyAsyncIntKernel() => global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_CopyAsyncIntKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -122,7 +130,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CopyAsyncKernels.CopyAsyncIntKernel", "it reaches SharedMemory<T>, and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_hfunc_CopyAsyncIntKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_CopyAsyncIntKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CopyAsyncKernels.CopyAsyncIntKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -222,7 +230,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CopyAsyncKernels.CopyAsyncIntKernel", "LaunchCopyAsyncIntKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchCopyAsyncIntKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_hfunc_CopyAsyncIntKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_CopyAsyncIntKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CopyAsyncKernels.CopyAsyncIntKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -268,9 +276,8 @@ __syncthreads();
 __gsharp_array_at(__gsharp_id_1_output, __gsharp_id_2_tid, 394350368u)=__gsharp_id_3_smem[(__gsharp_add_i32(__gsharp_id_2_tid,1))%32];
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_CopyAsyncVector4Kernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncVector4Kernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerCopyAsyncVector4Kernel() => global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_hfunc_CopyAsyncVector4Kernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerCopyAsyncVector4Kernel() => global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_CopyAsyncVector4Kernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -280,7 +287,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CopyAsyncKernels.CopyAsyncVector4Kernel", "it reaches SharedMemory<T>, and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_hfunc_CopyAsyncVector4Kernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_CopyAsyncVector4Kernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CopyAsyncKernels.CopyAsyncVector4Kernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -380,7 +387,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CopyAsyncKernels.CopyAsyncVector4Kernel", "LaunchCopyAsyncVector4KernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchCopyAsyncVector4Kernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_hfunc_CopyAsyncVector4Kernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_CopyAsyncVector4Kernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CopyAsyncKernels.CopyAsyncVector4Kernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -443,9 +450,8 @@ __gsharp_array_at(__gsharp_id_1_output, __gsharp_id_2_tid, 402997399u)=__gsharp_
 }
 }
 ";
-private static readonly global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction __gsharp_hfunc_CopyAsyncTwoGroupsKernel = new global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction("__gsharp_k_Kassyi__GSharp__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncTwoGroupsKernel", global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest.GetFatbin);
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerCopyAsyncTwoGroupsKernel() => global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_hfunc_CopyAsyncTwoGroupsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_sites.Table);
+public static void WarmupFunctionPointerCopyAsyncTwoGroupsKernel() => global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_CopyAsyncTwoGroupsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_host.__gsharp_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -455,7 +461,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CopyAsyncKernels.CopyAsyncTwoGroupsKernel", "it reaches SharedMemory<T>, and the C# execution runs one GPU thread at a time");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_hfunc_CopyAsyncTwoGroupsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_CopyAsyncTwoGroupsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CopyAsyncKernels.CopyAsyncTwoGroupsKernel");
 global::System.IntPtr __gsharp_d_0 = global::System.IntPtr.Zero;
 global::System.IntPtr __gsharp_d_1 = global::System.IntPtr.Zero;
@@ -555,7 +561,7 @@ global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CopyAsyncKernels.CopyAsyncTwoGroupsKernel", "LaunchCopyAsyncTwoGroupsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchCopyAsyncTwoGroupsKernel");
 using (global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new())
 {
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_hfunc_CopyAsyncTwoGroupsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_sites.Table);
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_CopyAsyncTwoGroupsKernel.Resolve(global::Kassyi.GSharp.Tests.Shared.Core.CopyAsyncKernels.__gsharp_host.__gsharp_sites.Table);
 global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, sharedMemBytes, "CopyAsyncKernels.CopyAsyncTwoGroupsKernel");
 uint __gsharp_epoch = global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try

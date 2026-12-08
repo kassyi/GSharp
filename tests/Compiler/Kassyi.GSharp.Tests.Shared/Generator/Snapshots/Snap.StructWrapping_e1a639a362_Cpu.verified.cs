@@ -4,7 +4,13 @@
 namespace Kassyi.GSharp.Tests.Shared.Generator;
 unsafe partial class TestInvoker
 {
-private static readonly global::System.Lazy<byte[]> __gsharp_module_my_ufatbin = new(() => global::System.IO.File.ReadAllBytes(global::System.IO.Path.Combine(global::System.AppContext.BaseDirectory, "my_fatbin")));
+internal static partial class __gsharp_host
+{
+internal static partial class __gsharp_modules
+{
+internal static readonly global::System.Lazy<byte[]> __gsharp_module_my_ufatbin = new(() => global::System.IO.File.ReadAllBytes(global::System.IO.Path.Combine(global::System.AppContext.BaseDirectory, "my_fatbin")));
+}
+}
 public static partial void LaunchMyKernel(float[] a, float[] b, float scalarValue, uint gridDimX, uint blockDimX)
 {
 if (a is null){
@@ -15,7 +21,7 @@ throw new global::System.ArgumentNullException("b");
 }
 global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(gridDimX, 1, 1, blockDimX, 1, 1, "TestInvoker.LaunchMyKernel");
 using global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new();
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.LoadAotKernel(__gsharp_module_my_ufatbin.Value, "MyKernel");
+global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::Kassyi.GSharp.Tests.Shared.Generator.TestInvoker.__gsharp_host.__gsharp_modules.__gsharp_module_my_ufatbin.Value, "MyKernel");
 global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups? __gsharp_aliases = null;
 try
 {
