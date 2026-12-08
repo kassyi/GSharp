@@ -192,6 +192,21 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
         Assert.Contains("LocalFunctionStatement", entry.Detail);
     }
 
+    // A block lambda held in a delegate local keeps a device function off the IR route on CUDA for the same reason: the IR
+    // route writes no iteration plan of a nested body
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Eligibility_CudaDeviceFunctionWithBlockLambdaInDelegateLocal_TakesNoIrRoute()
+    {
+        var entry = Assert.Single(
+            s_cudaEntries.Value,
+            static entry => entry.Method.Method == "WarpActiveMaskDifferentialKernels.RunBreakBlockInLambdaLocal");
+
+        Assert.True(entry.InPopulation);
+        Assert.Equal(IrBodyIneligibility.OpaqueNode, entry.Reason);
+        Assert.Contains("ParenthesizedLambdaExpression", entry.Detail);
+    }
+
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void Eligibility_Corpus_ReachesTheWriterRows()

@@ -3,6 +3,8 @@ using System.Collections.Immutable;
 using System.Linq;
 using Kassyi.GSharp.Compiler.Analysis;
 using Kassyi.GSharp.Compiler.Dialects;
+using Kassyi.GSharp.Compiler.Transpiler;
+using Kassyi.GSharp.Compiler.Transpiler.Helpers;
 using Kassyi.GSharp.Compiler.Transpiler.Helpers.NullChecks;
 using Kassyi.GSharp.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
@@ -1538,7 +1540,9 @@ public class ActiveMaskIterationPlanTests
             int firstCounter = 0,
             string methodSignature = "public static void TestKernel(uint[] result, int n)",
             bool isDeviceFunction = false,
-            bool isExpressionBody = false)
+            bool isExpressionBody = false,
+            int blockIndex = 0,
+            string declarations = "")
     {
         var methodBody = isExpressionBody ? $"=> {kernelBody};" : $"{{ {kernelBody} }}";
         var source = $$"""
@@ -1552,6 +1556,8 @@ public class ActiveMaskIterationPlanTests
                 {{methodSignature}}
                 {{methodBody}}
             }
+
+            {{declarations}}
             """;
 
         var compilation = RoslynTestUtility.CreateCompilation(source);
@@ -1562,7 +1568,8 @@ public class ActiveMaskIterationPlanTests
             .Single(static m => m.Identifier.Text == "TestKernel");
         var body = tree.GetRoot().DescendantNodes()
             .OfType<BlockSyntax>()
-            .First(static b => b.Parent is LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax);
+            .Where(static b => b.Parent is LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax)
+            .ElementAt(blockIndex);
         var scope = new ActiveMaskPlanScope(methodDecl, isDeviceFunction);
         var plan = ActiveMaskIterationPlanner.Plan(body, scope, model, new GSharpCudaDialect(), firstCounter, isNested: true);
         var calls = body.DescendantNodes()
@@ -1782,6 +1789,153 @@ public class ActiveMaskIterationPlanTests
 
         Assert.Empty(plan.KeyedLoops);
         Assert.False(plan.TryGetKeys(Assert.Single(calls), out _));
+    }
+
+    private const string BoundLoop = "for (int i = 0; i < m; i++) { result[t + 32 * i] = Warp.ActiveMask(); }";
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("int t = ThreadIndex.X; int m = 4; void Run() { " + BoundLoop + " } System.Action call = () => Run(); m = (t & 3) + 1; call();", 0)]
+    [InlineData("int t = ThreadIndex.X; int m = 4; System.Action outer = () => { void Run() { " + BoundLoop + " } Run(); }; m = (t & 3) + 1; outer();", 1)]
+    [InlineData("int t = ThreadIndex.X; int m = 4; System.Action outer = () => { int k = m; System.Action inner = () => { for (int i = 0; i < k; i++) { result[t + 32 * i] = Warp.ActiveMask(); } }; inner(); }; m = (t & 3) + 1; outer();", 1)]
+    [InlineData("int t = ThreadIndex.X; int m = 4; void Run() { " + BoundLoop + " } System.Action set = () => { m = (t & 3) + 1; }; m = 4; set(); Run();", 0)]
+    public void PlanNested_BodyThatReadsAVariableTheMethodWritesAroundACreatedLambda_KeysTheLoop(string kernelBody, int blockIndex)
+    {
+        var (plan, calls, _) = PlanNested(kernelBody, blockIndex: blockIndex);
+
+        Assert.Single(plan.KeyedLoops);
+        Assert.True(plan.TryGetKeys(Assert.Single(calls), out _));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void PlanNested_LocalFunctionThatReadsAVariableOnlyInitialized_LeavesTheLoopUnkeyed()
+    {
+        var (plan, calls, _) = PlanNested(
+            "int t = ThreadIndex.X; int m = 4; void Run() { " + BoundLoop + " } Run();");
+
+        Assert.Empty(plan.KeyedLoops);
+        Assert.False(plan.TryGetKeys(Assert.Single(calls), out _));
+    }
+
+    private const string BoundStruct = """
+        public struct Bound
+        {
+            public int N;
+            public void Set(int v) { N = v; }
+            public readonly int Get() => N;
+            public int this[int i] { get => N; set => N = value; }
+        }
+
+        public static class Helpers
+        {
+            public static void Out(out int x) { x = ThreadIndex.X & 3; }
+            public static ref int First(int[] x) => ref x[0];
+        }
+        """;
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("bound.Set((t & 3) + 1);")]
+    [InlineData("bound[0] = (t & 3) + 1;")]
+    public void PlanNested_StructLocalChangedByAMethodOrIndexerAfterTheLambda_KeysTheLoop(string write)
+    {
+        var (plan, calls, _) = PlanNested(
+            "int t = ThreadIndex.X; var bound = new Bound { N = 4 }; System.Action run = () => " +
+            "{ for (int i = 0; i < bound.N; i++) { result[t + 32 * i] = Warp.ActiveMask(); } }; " + write + " run();",
+            declarations: BoundStruct);
+
+        Assert.Single(plan.KeyedLoops);
+        Assert.True(plan.TryGetKeys(Assert.Single(calls), out _));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void PlanNested_StructLocalReadByAReadonlyMethodAfterTheLambda_LeavesTheLoopUnkeyed()
+    {
+        var (plan, calls, _) = PlanNested(
+            "int t = ThreadIndex.X; var bound = new Bound { N = 4 }; System.Action run = () => " +
+            "{ for (int i = 0; i < bound.N; i++) { result[t + 32 * i] = Warp.ActiveMask(); } }; int g = bound.Get(); run();",
+            declarations: BoundStruct);
+
+        Assert.Empty(plan.KeyedLoops);
+        Assert.False(plan.TryGetKeys(Assert.Single(calls), out _));
+    }
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("(t > 0 ? ref a : ref b) = (t & 3) + 1;")]
+    [InlineData("(a, b) = (t & 3, 1);")]
+    [InlineData("(a) = (t & 3) + 1;")]
+    [InlineData("Helpers.Out(out a);")]
+    [InlineData("++a;")]
+    [InlineData("a -= 1;")]
+    public void PlanNested_VariableWrittenByAnUncommonTargetAfterTheLambda_KeysTheLoop(string write)
+    {
+        var (plan, calls, _) = PlanNested(
+            "int t = ThreadIndex.X; int a = 4; int b = 4; System.Action run = () => " +
+            "{ for (int i = 0; i < a; i++) { result[t + 32 * i] = Warp.ActiveMask(); } }; " + write + " run();",
+            declarations: BoundStruct);
+
+        Assert.Single(plan.KeyedLoops);
+        Assert.True(plan.TryGetKeys(Assert.Single(calls), out _));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void PlanNested_WriteThroughARefReturningCallAfterTheLambda_KeysTheLoop()
+    {
+        var (plan, calls, _) = PlanNested(
+            "int t = ThreadIndex.X; int a = 4; int[] arr = null; System.Action run = () => " +
+            "{ for (int i = 0; i < a; i++) { result[t + 32 * i] = Warp.ActiveMask(); } }; Helpers.First(arr) = (t & 3) + 1; run();",
+            declarations: BoundStruct);
+
+        Assert.Single(plan.KeyedLoops);
+        Assert.True(plan.TryGetKeys(Assert.Single(calls), out _));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void TryPlan_BodyEmittedAgainFromTheSameCounter_ReusesItsPlan()
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(
+            $$"""
+            using Kassyi.GSharp.Core;
+
+            namespace TestNs;
+
+            public static class TestKernels
+            {
+                [GpuKernel]
+                public static void TestKernel(uint[] result)
+                {
+                    int t = ThreadIndex.X;
+                    void Run()
+                    {
+                        {{GotoLoopBody}}
+                    }
+
+                    Run();
+                }
+            }
+            """);
+        var tree = compilation.SyntaxTrees.Last();
+        var model = compilation.GetSemanticModel(tree);
+        var method = tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
+        var block = tree.GetRoot().DescendantNodes().OfType<LocalFunctionStatementSyntax>().Single().Body
+            ?? throw new InvalidOperationException("The local function of the test case has a block body.");
+        using var visitor = RoslynToCudaVisitor.Rent(new GSharpCudaDialect(), model);
+        ref var context = ref visitor.Context;
+        context.Emitter.ActiveMaskScope = new ActiveMaskPlanScope(method, isDeviceFunction: false);
+
+        Assert.True(NestedIterationPlan.TryPlan(block, ref context, out var first));
+        Assert.True(NestedIterationPlan.TryPlan(block, ref context, out var second));
+        context.Emitter.NextIterationCounter = 3;
+        Assert.True(NestedIterationPlan.TryPlan(block, ref context, out var fromAnotherCounter));
+
+        Assert.Same(first, second);
+        Assert.NotSame(first, fromAnotherCounter);
+        Assert.Equal(3, fromAnotherCounter.FirstCounter);
     }
 
     [Fact]

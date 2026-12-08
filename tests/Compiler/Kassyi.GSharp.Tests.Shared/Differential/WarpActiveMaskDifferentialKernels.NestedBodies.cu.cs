@@ -175,7 +175,9 @@ public static partial class WarpActiveMaskDifferentialKernels
         Outer();
     }
 
-    // The same, in two local functions that call each other: the lanes reach the loop through a different number of calls
+    // The same, in two local functions that call each other: every lane reaches the loop through the same number of calls
+    // (the counter of a call starts at 0, so lanes at different depths would share keys; the parity kernel below checks
+    // that split without a nested body)
     [GpuKernel]
     public static void BreakBlockInConstantLoopInMutuallyRecursiveLocalFunctionsKernel(uint[] result)
     {
@@ -204,7 +206,7 @@ public static partial class WarpActiveMaskDifferentialKernels
 
         void Again(int depth) => Run(depth);
 
-        Run(t & 1);
+        Run(2);
     }
 
     // A local function with a loop of its own, called inside the goto loop of the kernel. The call passes the iteration of the
@@ -470,4 +472,167 @@ public static partial class WarpActiveMaskDifferentialKernels
     [GpuKernel]
     public static void BreakBlockInConstantLoopInLambdaOfExpressionBodyDeviceFunctionKernel(uint[] result) =>
         RunBreakBlockInLambdaOfExpressionBody(result, ThreadIndex.X);
+
+    // The goto loop of the local function kernel, with the condition reading a variable that the kernel writes after it
+    // makes the lambda that calls the local function: the lambda is spliced where the variable is 0
+    [GpuKernel]
+    public static void GotoLoopInLocalFunctionCalledFromLambdaKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        int m = 0;
+
+        void Run()
+        {
+            int p = -1;
+        L1:
+            p++;
+            result[t + 32 * p] = Warp.ActiveMask();
+            for (int i = 0; i < 2; i++)
+            {
+                if (p < 1 && m == i + 1)
+                {
+                    goto L1;
+                }
+
+                result[t + 32 * (2 + 2 * p + i)] = Warp.ActiveMask();
+            }
+
+            result[t + 192] = Warp.ActiveMask();
+            result[t + 224] = (uint)p;
+        }
+
+        System.Action call = () => Run();
+        m = t & 3;
+        call();
+    }
+
+    // The local function is declared inside such a lambda
+    [GpuKernel]
+    public static void GotoLoopInLocalFunctionOfLambdaKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        int m = 0;
+        System.Action outer = () =>
+        {
+            void Run()
+            {
+                int p = -1;
+            L1:
+                p++;
+                result[t + 32 * p] = Warp.ActiveMask();
+                for (int i = 0; i < 2; i++)
+                {
+                    if (p < 1 && m == i + 1)
+                    {
+                        goto L1;
+                    }
+
+                    result[t + 32 * (2 + 2 * p + i)] = Warp.ActiveMask();
+                }
+
+                result[t + 192] = Warp.ActiveMask();
+                result[t + 224] = (uint)p;
+            }
+
+            Run();
+        };
+
+        m = t & 3;
+        outer();
+    }
+
+    // The loop is in a lambda that reads a local of a lambda that reads the variable the kernel writes
+    [GpuKernel]
+    public static void GotoLoopInLambdaOfLambdaKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        int m = 0;
+        System.Action outer = () =>
+        {
+            int k = m;
+            System.Action inner = () =>
+            {
+                int p = -1;
+            L1:
+                p++;
+                result[t + 32 * p] = Warp.ActiveMask();
+                for (int i = 0; i < 2; i++)
+                {
+                    if (p < 1 && k == i + 1)
+                    {
+                        goto L1;
+                    }
+
+                    result[t + 32 * (2 + 2 * p + i)] = Warp.ActiveMask();
+                }
+
+                result[t + 192] = Warp.ActiveMask();
+                result[t + 224] = (uint)p;
+            };
+
+            inner();
+        };
+
+        m = t & 3;
+        outer();
+    }
+
+    // A lambda writes the variable, then the local function that holds the loop reads it
+    [GpuKernel]
+    public static void GotoLoopInLocalFunctionAfterLambdaWriteKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        int m = 0;
+
+        void Run()
+        {
+            int p = -1;
+        L1:
+            p++;
+            result[t + 32 * p] = Warp.ActiveMask();
+            for (int i = 0; i < 2; i++)
+            {
+                if (p < 1 && m == i + 1)
+                {
+                    goto L1;
+                }
+
+                result[t + 32 * (2 + 2 * p + i)] = Warp.ActiveMask();
+            }
+
+            result[t + 192] = Warp.ActiveMask();
+            result[t + 224] = (uint)p;
+        }
+
+        System.Action set = () => { m = t & 3; };
+        m = 0;
+        set();
+        Run();
+    }
+
+    [GpuDeviceFunction]
+    public static void RunBreakBlockInLambdaLocal(uint[] result, int t)
+    {
+        System.Action run = () =>
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                result[t + 32 * i] = Warp.ActiveMask();
+                if (i == (t & 3))
+                {
+                    result[t + 128] = Warp.ActiveMask();
+                    break;
+                }
+            }
+
+            result[t + 160] = Warp.ActiveMask();
+        };
+
+        run();
+    }
+
+    // The same, in a block lambda held in a delegate local of a device function
+    [GpuKernel]
+    public static void BreakBlockInConstantLoopInLambdaOfDeviceFunctionKernel(uint[] result) =>
+        RunBreakBlockInLambdaLocal(result, ThreadIndex.X);
 }
