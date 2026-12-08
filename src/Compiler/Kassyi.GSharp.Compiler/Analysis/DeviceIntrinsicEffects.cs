@@ -30,18 +30,24 @@ internal static class DeviceIntrinsicEffects
 
     /// <summary>
     /// Whether <paramref name="method"/> is a Core <c>Gpu</c> intrinsic that needs the address of the variable it is given
-    /// by reference itself, not the address of a copy: <c>ConvertToSharedMemory</c> (turns it into a number),
-    /// <c>CopyAsync</c> (the hardware writes the destination and reads the source later), <c>LoadCachedGlobal</c> and
-    /// <c>StoreCachedGlobal</c> (the address must be in global memory) and every <c>MBarrier</c> operation (the barrier
-    /// object lives at that address).
+    /// by reference itself, not the address of a copy: <c>ConvertToSharedMemory</c> (turns it into a number), every
+    /// <c>CopyAsync</c> operation (the hardware writes the destination and reads the source later),
+    /// <c>LoadCachedGlobal</c> and <c>StoreCachedGlobal</c> (the address must be in global memory) and every
+    /// <c>MBarrier</c> operation (the barrier object lives at that address). Only a member with a reference or pointer
+    /// parameter can be given an address.
     /// </summary>
 #pragma warning disable HNT0003 // The Gpu type is checked with its namespace
     internal static bool IsAddressIntrinsic(IMethodSymbol method) =>
         method.ContainingType is { Name: TypeConstants.GpuType, ContainingType: null } gpu &&
         gpu.ContainingNamespace.IsCoreNamespace() &&
+        // [WHY] By prefix: a new copy or barrier member missed here would run on a copy that is gone when the hardware
+        // writes it, while a member wrongly matched only keeps a call off the copy
         (method.Name.StartsWith("MBarrier", StringComparison.Ordinal) ||
-         method.Name is "ConvertToSharedMemory" or TypeConstants.GpuMacros.CopyAsync or "LoadCachedGlobal"
-             or "StoreCachedGlobal");
+         method.Name.StartsWith(TypeConstants.GpuMacros.CopyAsync, StringComparison.Ordinal) ||
+         method.Name is "ConvertToSharedMemory" or "LoadCachedGlobal" or "StoreCachedGlobal") &&
+        method.Parameters
+            .AsStackEnumerable()
+            .Any(static parameter => parameter.RefKind != RefKind.None || parameter.Type is IPointerTypeSymbol);
 #pragma warning restore HNT0003
 
     // The math of System (Math, MathF, the methods of the primitive types), System.Numerics, FastMath, Gpu.NotNull

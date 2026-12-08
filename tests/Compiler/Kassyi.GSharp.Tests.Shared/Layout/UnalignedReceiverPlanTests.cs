@@ -295,7 +295,9 @@ public class UnalignedReceiverPlanTests
             "Kassyi.GSharp.Tests.Shared.TestCases.Layout.UnalignedCaseInner") ?? throw new System.InvalidOperationException();
         var member = type.GetMembers("ReductionRead").OfType<IMethodSymbol>().Single();
 
-        Assert.NotEqual(DeviceFunctionEffect.None, DeviceFunctionEffects.Classify(member, model.Compilation));
+        // [WHY] Memory, not RefParameters or None: the reduction writes through the array; DeviceFunctionEffect has only write
+        // effects, so a read of X alone gives None
+        Assert.Equal(DeviceFunctionEffect.Memory, DeviceFunctionEffects.Classify(member, model.Compilation));
         Assert.True(SuspensionAnalysis.ReachesCommunication(member, model.Compilation));
         Assert.False(PlanCall("ElementReadOnlyReduction").Planned);
     }
@@ -304,11 +306,17 @@ public class UnalignedReceiverPlanTests
     [Scenario(TestScenario.Boundary)]
     [InlineData("MBarrierArriveExpectTx", true)] // not in the real Gpu type: matched by the MBarrier prefix
     [InlineData("MBarrierTryWait", true)]
-    [InlineData("CopyAsyncCommitGroup", false)] // takes no address: CopyAsync is matched by its whole name
-    public void IsAddressIntrinsic_MemberOfAStandInGpuType_MatchesTheMBarrierPrefix(string member, bool expected)
+    [InlineData("CopyAsyncBulk", true)] // not in the real Gpu type: matched by the CopyAsync prefix
+    [InlineData("CopyAsyncRaw", true)] // pointer parameters, not references
+    [InlineData("CopyAsyncCommitGroup", false)] // a CopyAsync member without a reference or pointer parameter
+    [InlineData("MBarrierPendingCount", false)] // an MBarrier member without one
+    public void IsAddressIntrinsic_MemberOfAStandInGpuType_MatchesThePrefixesWithAnAddressParameter(string member,
+        bool expected)
     {
         // mutant: the MBarrier prefix is replaced by the names MBarrierInit, MBarrierArrive and MBarrierWait
-        // mutant: CopyAsync is matched as a prefix
+        // mutant: CopyAsync is matched by its whole name (CopyAsyncBulk)
+        // mutant: the reference or pointer parameter is not required (CopyAsyncCommitGroup, MBarrierPendingCount)
+        // mutant: a pointer parameter does not count (CopyAsyncRaw)
         var (_, tree, model) = RoslynTestUtility.GetTestCaseContext("Layout/UnalignedReceiverGpuStandIn.cs");
         var declaration = tree.GetRoot().DescendantNodes()
             .OfType<MethodDeclarationSyntax>()

@@ -1,10 +1,22 @@
 namespace Kassyi.GSharp.Core;
 
-// A stand-in for the Core Gpu type, compiled on its own: mbarrier members that the real Gpu type does not have, which the
-// MBarrier prefix of DeviceIntrinsicEffects.IsAddressIntrinsic must still match, and a CopyAsync member that takes no
-// address
+// A stand-in for the Core Gpu type, compiled on its own: mbarrier and asynchronous copy members that the real Gpu type
+// does not have, which the prefixes of DeviceIntrinsicEffects.IsAddressIntrinsic must still match, and members of those
+// prefixes that take no address
 public static class Gpu
 {
+    public static void CopyAsyncBulk(ref int destination, in int source)
+    {
+    }
+
+    public static unsafe void CopyAsyncRaw(int* destination, int* source)
+    {
+    }
+
+    public static void MBarrierPendingCount(ulong state)
+    {
+    }
+
     public static void MBarrierArriveExpectTx(ref ulong barrier, uint bytes)
     {
     }
