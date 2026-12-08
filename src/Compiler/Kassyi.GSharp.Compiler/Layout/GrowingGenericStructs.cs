@@ -29,6 +29,47 @@ internal static class GrowingGenericStructs
         NamesItself(named.OriginalDefinition);
 
     /// <summary>
+    /// The same question as <see cref="IsLargerConstruction{T}"/> for one struct that is open: whether
+    /// <paramref name="later"/> is a construction that grows out of <paramref name="earlier"/> of a definition whose
+    /// members name a construction of itself.
+    /// </summary>
+    internal static bool IsLargerConstructionOf(INamedTypeSymbol later, INamedTypeSymbol earlier) =>
+        later is { IsGenericType: true, TypeKind: TypeKind.Struct } &&
+        GrowsOutOf(later, earlier) &&
+        NamesItself(later.OriginalDefinition);
+
+    /// <summary>
+    /// For a walk that keeps the depth of each struct it has open: whether <paramref name="type"/> is a larger
+    /// construction of one of them (as <see cref="IsLargerConstruction{T}"/>), and the depth of the shallowest one.
+    /// </summary>
+    internal static bool TryFindGrownFrom(INamedTypeSymbol type, Dictionary<ITypeSymbol, int> open, out int depth)
+    {
+        depth = int.MaxValue;
+        if (type is not { IsGenericType: true, TypeKind: TypeKind.Struct } || open.Count == 0)
+        {
+            return false;
+        }
+
+        var found = false;
+        foreach (var entry in open)
+        {
+            if (entry.Value < depth && entry.Key is INamedTypeSymbol earlier && GrowsOutOf(type, earlier))
+            {
+                depth = entry.Value;
+                found = true;
+            }
+        }
+
+        if (found && !NamesItself(type.OriginalDefinition))
+        {
+            depth = int.MaxValue;
+            return false;
+        }
+
+        return found;
+    }
+
+    /// <summary>
     /// For a layout walk, which follows fields by value: whether <paramref name="structType"/> is a construction of a
     /// definition that holds a construction of itself by value (the CS0523 rule), and <paramref name="path"/> holds
     /// another construction of it. <c>V&lt;V&lt;int&gt;&gt;</c> of

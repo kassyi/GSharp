@@ -21,17 +21,32 @@ internal static class TransferPlanner
     public static TransferPlan Plan(ITypeSymbol type, ITranspilerDialect dialect) =>
         PlanType(type, dialect, new PlanScope());
 
-    // The state of one Plan call: the structs being planned around the current one, and the finished plans of the
-    // structs below, which a struct held twice shares instead of planning again (the plan is an immutable tree)
+    // The state of one Plan call: the structs being planned around the current one with their depth (the outermost is
+    // 0), and the plans of the structs below that are finished, which a struct held twice shares instead of planning
+    // again (the plan is an immutable tree). The same plans are kept for later calls (StructLayoutCache.AddPlan)
     private sealed class PlanScope
     {
-        public HashSet<ITypeSymbol> InProgress { get; } = new(SymbolEqualityComparer.Default);
+        public Dictionary<ITypeSymbol, int> Open { get; } = new(SymbolEqualityComparer.Default);
 
-        public Dictionary<ITypeSymbol, TransferPlan> Finished { get; } = new(SymbolEqualityComparer.Default);
+        public Dictionary<ITypeSymbol, CachedStructPlan> Finished { get; } = new(SymbolEqualityComparer.Default);
 
-        // How many occurrences were cut to a reference to an enclosing plan: a plan that contains one depends on the
-        // structs around it and is not shared
-        public int Cuts { get; set; }
+        // The frame of the struct being planned; a frame of depth -1 stands for the type that Plan was asked about
+        public PlanFrame Current { get; set; } = new(-1, null);
+    }
+
+    // What the planning of one struct has met below it. [WHY] A plan is shared only when it came out as it would for
+    // the struct alone: no occurrence below it may be cut to a struct that is open around it (LowestCut), and the
+    // structs it met are what a later context must not have open (CachedStructPlan.ConflictsWith)
+    private sealed class PlanFrame(int depth, PlanFrame? parent)
+    {
+        public int Depth { get; } = depth;
+
+        public PlanFrame? Parent { get; } = parent;
+
+        // The depth of the shallowest open struct that an occurrence below was cut to; int.MaxValue when there is none
+        public int LowestCut { get; set; } = int.MaxValue;
+
+        public HashSet<INamedTypeSymbol> Structs { get; } = new(SymbolEqualityComparer.Default);
     }
 
     private static TransferPlan PlanType(ITypeSymbol type, ITranspilerDialect dialect, PlanScope scope)
@@ -68,15 +83,10 @@ internal static class TransferPlanner
         {
             // [WHY] A struct cannot contain itself by value (CS0523), only through an array; the plan is a tree, so the
             // inner occurrence refers back to the enclosing plan by name
-            if (scope.Finished.TryGetValue(structType, out var finished))
+            scope.Current.Structs.Add(structType);
+            if (TryFindOpen(structType, scope.Open, out var openDepth))
             {
-                return finished;
-            }
-
-            if (GrowingGenericStructs.IsLargerConstruction(structType, scope.InProgress) ||
-                !scope.InProgress.Add(structType))
-            {
-                scope.Cuts++;
+                scope.Current.LowestCut = Math.Min(scope.Current.LowestCut, openDepth);
                 return new TransferPlan.StructRef(
                     structType.GetFullyQualifiedCsharpName(),
                     AotHostNames.GetAotStructPath(structType),
@@ -85,18 +95,81 @@ internal static class TransferPlanner
                 );
             }
 
-            var cutsBefore = scope.Cuts;
-            var plan = PlanStruct(structType, dialect, scope);
-            scope.InProgress.Remove(structType);
-            if (scope.Cuts == cutsBefore)
+            if (TryReuse(structType, dialect, scope, out var reused))
             {
-                scope.Finished.Add(structType, plan);
+                scope.Current.Structs.UnionWith(reused.Structs);
+                return reused.Plan;
             }
 
-            return plan;
+            return PlanOpenedStruct(structType, dialect, scope);
         }
 
         return Unsupported($"'{TypeLayoutCalculator.FormatTypeName(type)}' has no layout on the device");
+    }
+
+    // Whether the struct is open around the current one, or is a larger construction of one that is (a walk over it
+    // would never end); the depth of the shallowest such struct, so that a plan with this cut is known to depend on it
+    private static bool TryFindOpen(INamedTypeSymbol structType, Dictionary<ITypeSymbol, int> open, out int depth)
+    {
+        var found = open.TryGetValue(structType, out depth);
+        if (!found)
+        {
+            depth = int.MaxValue;
+        }
+
+        if (GrowingGenericStructs.TryFindGrownFrom(structType, open, out var grownFromDepth))
+        {
+            depth = Math.Min(depth, grownFromDepth);
+            found = true;
+        }
+
+        return found;
+    }
+
+    // The plan this struct came out with before, if it is the same in the context of the current one: a struct that
+    // the plan met is not open around it (a plan that met an open struct cut there, or would have)
+    private static bool TryReuse(INamedTypeSymbol structType, ITranspilerDialect dialect, PlanScope scope,
+        [NotNullWhen(true)] out CachedStructPlan? reused)
+    {
+        if ((scope.Finished.TryGetValue(structType, out reused) ||
+             StructLayoutCache.TryGetPlan(structType, dialect, out reused)) &&
+            !reused.ConflictsWith(scope.Open))
+        {
+            return true;
+        }
+
+        reused = null;
+        return false;
+    }
+
+    // Plans a struct that is not open and has no plan to reuse, one level deeper than the current one. The plan is
+    // kept when no occurrence below it was cut to a struct around it: it is then the plan of the struct alone
+    private static TransferPlan PlanOpenedStruct(INamedTypeSymbol structType, ITranspilerDialect dialect,
+        PlanScope scope)
+    {
+        var parent = scope.Current;
+        var frame = new PlanFrame(scope.Open.Count, parent);
+        frame.Structs.Add(structType);
+        scope.Open.Add(structType, frame.Depth);
+        scope.Current = frame;
+
+        var plan = PlanStruct(structType, dialect, scope);
+
+        scope.Current = parent;
+        scope.Open.Remove(structType);
+        parent.LowestCut = Math.Min(parent.LowestCut, frame.LowestCut);
+        parent.Structs.UnionWith(frame.Structs);
+
+        // [WHY] A plan that is Unsupported ends at the first member that is, so the structs it met are not all of the
+        // struct's: another context could meet other ones first. It is planned again where it is asked for
+        if (frame.LowestCut >= frame.Depth && plan is not TransferPlan.Unsupported)
+        {
+            var finished = new CachedStructPlan(plan, frame.Structs);
+            scope.Finished[structType] = finished;
+            StructLayoutCache.AddPlan(structType, dialect, finished);
+        }
+
+        return plan;
     }
 
     // A primitive, an enum, a pointer or a type of the dialect's type map: one block when both sides have its size

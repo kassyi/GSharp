@@ -13,19 +13,92 @@ namespace Kassyi.GSharp.Compiler.Layout;
 /// </remarks>
 internal static class StructLayoutCache
 {
-    private static readonly ConditionalWeakTable<INamedTypeSymbol, DialectEntries> s_layouts = new();
+    private static readonly ConditionalWeakTable<INamedTypeSymbol, DialectEntries<StructLayoutInfo>> s_layouts = new();
+    private static readonly ConditionalWeakTable<INamedTypeSymbol, DialectEntries<CachedStructPlan>> s_plans = new();
     private static readonly ConditionalWeakTable<INamedTypeSymbol, StrongBox<HostLayout>> s_hostLayouts = new();
+    private static readonly ConditionalWeakTable<IAssemblySymbol, ConstructionTables> s_constructions = new();
 
     /// <summary>The layout kept for <paramref name="structType"/> under <paramref name="dialect"/>, if there is one.</summary>
     public static bool TryGet(INamedTypeSymbol structType, ITranspilerDialect dialect, out StructLayoutInfo layout)
     {
         layout = default;
-        return s_layouts.TryGetValue(structType, out var entries) && entries.TryGet(dialect.Name, out layout);
+        if (s_layouts.TryGetValue(structType, out var entries) && entries.TryGet(dialect.Name, out layout))
+        {
+            return true;
+        }
+
+        if (!IsConstruction(structType))
+        {
+            return false;
+        }
+
+        var layouts = GetConstructions(structType).Layouts;
+        DialectEntries<StructLayoutInfo>? byValue;
+        lock (layouts)
+        {
+            if (!layouts.TryGetValue(structType, out byValue))
+            {
+                return false;
+            }
+        }
+
+        return byValue.TryGet(dialect.Name, out layout);
     }
 
     /// <summary>Keeps <paramref name="layout"/>; a second result for the same struct and dialect is the same value.</summary>
-    public static void Add(INamedTypeSymbol structType, ITranspilerDialect dialect, StructLayoutInfo layout) =>
-        s_layouts.GetValue(structType, static _ => new DialectEntries()).Set(dialect.Name, layout);
+    public static void Add(INamedTypeSymbol structType, ITranspilerDialect dialect, StructLayoutInfo layout)
+    {
+        s_layouts.GetValue(structType, static _ => new DialectEntries<StructLayoutInfo>()).Set(dialect.Name, layout);
+        if (IsConstruction(structType))
+        {
+            var layouts = GetConstructions(structType).Layouts;
+            DialectEntries<StructLayoutInfo>? byValue;
+            lock (layouts)
+            {
+                if (!layouts.TryGetValue(structType, out byValue))
+                {
+                    byValue = new DialectEntries<StructLayoutInfo>();
+                    layouts.Add(structType, byValue);
+                }
+            }
+
+            byValue.Set(dialect.Name, layout);
+        }
+    }
+
+    // [WHY] Roslyn builds a new symbol for every use of a construction, so the same construction reached by two members
+    // (G<Node> in A and in B) is two symbols and the table above misses on the second. Held by a chain of constructions
+    // each twice, that is the exponential growth that the table is there to prevent; a construction is therefore also
+    // found by value. The tables of a compilation live as long as its assembly symbol.
+    private static bool IsConstruction(INamedTypeSymbol structType) =>
+        !ReferenceEquals(structType, structType.OriginalDefinition) &&
+        structType.OriginalDefinition.ContainingAssembly is not null;
+
+    private static ConstructionTables GetConstructions(INamedTypeSymbol structType) =>
+        s_constructions.GetValue(structType.OriginalDefinition.ContainingAssembly, static _ => new ConstructionTables());
+
+    private sealed class ConstructionTables
+    {
+        public Dictionary<INamedTypeSymbol, DialectEntries<StructLayoutInfo>> Layouts { get; } =
+            new(SymbolEqualityComparer.Default);
+
+        public Dictionary<INamedTypeSymbol, HostLayout> Hosts { get; } = new(SymbolEqualityComparer.Default);
+    }
+
+    /// <summary>
+    /// The transfer plan kept for <paramref name="structType"/> under <paramref name="dialect"/>, if there is one. It is
+    /// found by the symbol itself, not by an equal one: a plan is also kept per call of the planner, by value.
+    /// </summary>
+    public static bool TryGetPlan(INamedTypeSymbol structType, ITranspilerDialect dialect,
+        [NotNullWhen(true)] out CachedStructPlan? plan)
+    {
+        plan = null;
+        return s_plans.TryGetValue(structType, out var entries) && entries.TryGet(dialect.Name, out plan);
+    }
+
+    /// <summary>Keeps <paramref name="plan"/>; a second plan for the same struct and dialect is the same value.</summary>
+    public static void AddPlan(INamedTypeSymbol structType, ITranspilerDialect dialect, CachedStructPlan plan) =>
+        s_plans.GetValue(structType, static _ => new DialectEntries<CachedStructPlan>()).Set(dialect.Name, plan);
 
     /// <summary>The host layout kept for <paramref name="structType"/>, if there is one; it does not depend on the dialect.</summary>
     public static bool TryGetHost(INamedTypeSymbol structType, out HostLayout layout)
@@ -36,21 +109,40 @@ internal static class StructLayoutCache
             return true;
         }
 
+        if (IsConstruction(structType))
+        {
+            var hosts = GetConstructions(structType).Hosts;
+            lock (hosts)
+            {
+                return hosts.TryGetValue(structType, out layout);
+            }
+        }
+
         layout = default;
         return false;
     }
 
     /// <summary>Keeps the host layout of <paramref name="structType"/>.</summary>
-    public static void AddHost(INamedTypeSymbol structType, HostLayout layout) =>
+    public static void AddHost(INamedTypeSymbol structType, HostLayout layout)
+    {
         s_hostLayouts.GetValue(structType, _ => new StrongBox<HostLayout>(layout));
+        if (IsConstruction(structType))
+        {
+            var hosts = GetConstructions(structType).Hosts;
+            lock (hosts)
+            {
+                hosts[structType] = layout;
+            }
+        }
+    }
 
     // The dialects that ask are few (CUDA and C++), so a list under a lock is enough; two threads that compute the same
     // layout at once store the same value
-    private sealed class DialectEntries
+    private sealed class DialectEntries<T>
     {
-        private readonly List<(string Dialect, StructLayoutInfo Layout)> _entries = [];
+        private readonly List<(string Dialect, T Value)> _entries = [];
 
-        public bool TryGet(string dialect, out StructLayoutInfo layout)
+        public bool TryGet(string dialect, [MaybeNullWhen(false)] out T value)
         {
             lock (_entries)
             {
@@ -58,17 +150,17 @@ internal static class StructLayoutCache
                 {
                     if (entry.Dialect == dialect)
                     {
-                        layout = entry.Layout;
+                        value = entry.Value;
                         return true;
                     }
                 }
             }
 
-            layout = default;
+            value = default;
             return false;
         }
 
-        public void Set(string dialect, StructLayoutInfo layout)
+        public void Set(string dialect, T value)
         {
             lock (_entries)
             {
@@ -80,7 +172,7 @@ internal static class StructLayoutCache
                     }
                 }
 
-                _entries.Add((dialect, layout));
+                _entries.Add((dialect, value));
             }
         }
     }
