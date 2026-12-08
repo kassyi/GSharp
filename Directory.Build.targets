@@ -56,7 +56,9 @@
   -->
   <PropertyGroup Condition="'$(GSharpCompilerServerPerWorktree)' != 'false' and '$(SharedCompilationId)' == ''">
     <_GSharpCompilerServerKey>$(MSBuildThisFileDirectory)|$(MSBuildExtensionsPath)|$(NETCoreSdkVersion)|$(RoslynTasksAssembly)</_GSharpCompilerServerKey>
-    <SharedCompilationId>gsharp-$([MSBuild]::StableStringHash('$(_GSharpCompilerServerKey.ToLowerInvariant())').ToString('x8'))</SharedCompilationId>
+    <!-- Windows and macOS paths ignore case (p:\ and P:/ are one worktree); Linux paths do not -->
+    <_GSharpCompilerServerKey Condition="!$([MSBuild]::IsOSPlatform('Linux'))">$(_GSharpCompilerServerKey.ToLowerInvariant())</_GSharpCompilerServerKey>
+    <SharedCompilationId>gsharp-$([MSBuild]::StableStringHash('$(_GSharpCompilerServerKey)').ToString('x8'))</SharedCompilationId>
   </PropertyGroup>
 
   <!-- copy the SDK's compiler folder to a new folder -> add the setting to the server's runtimeconfig.json -> point the
