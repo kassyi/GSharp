@@ -88,10 +88,14 @@ internal static class ManagedRaceMessage
     private static string Describe(in RaceLocation location)
     {
         var range = location.Range;
+        var part = range.FindPart(location.Address);
         var size = range.Granule.ToString(CultureInfo.InvariantCulture) + " bytes";
-        var offset = ((long)(location.Address - range.Start)).ToString(CultureInfo.InvariantCulture);
-        return range.Kind switch
+        var offset = ((long)(location.Address - part.Start)).ToString(CultureInfo.InvariantCulture);
+        return part.Kind switch
         {
+            // Two regions of shared memory have a byte 12 each: a named region says which
+            RaceRangeKind.SharedMemory when part.Name != ManagedRaceDetector.SharedMemoryName =>
+                $"byte {offset} of shared memory region {part.Name} ({size})",
             RaceRangeKind.SharedMemory => $"byte {offset} of shared memory ({size})",
             RaceRangeKind.DeviceHeap => $"byte {offset} of a block of the device heap ({size})",
             _ => DescribeArgument(range, location)

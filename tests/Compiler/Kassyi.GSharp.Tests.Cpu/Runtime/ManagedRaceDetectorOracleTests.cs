@@ -40,6 +40,7 @@ public class ManagedRaceDetectorOracleTests
     private const int Seed = 20261208;
     private const int ProgramCount = 500;
     private const int StepBudget = 8;
+    private const int MaxExecutions = 2520;
     private static readonly int[] s_threadIds = [0, 1, 2, 32];
 
     private enum Kind
@@ -74,7 +75,9 @@ public class ManagedRaceDetectorOracleTests
     public void Detector_EveryExecutionOfGeneratedPrograms_AgreesWithHappensBefore()
     {
         var random = new Random(Seed);
+        // The rig keeps the memory; every run of a program begins and ends its own launch
         var rig = new RaceDetectorRig();
+        rig.Probe.EndLaunch();
         var failures = new List<string>();
         var executions = 0L;
 
@@ -82,10 +85,13 @@ public class ManagedRaceDetectorOracleTests
         {
             var program = Generate(random);
             var expected = Judge(program);
+            Assert.True(StepCount(program) <= StepBudget, $"program {index} has {StepCount(program)} steps");
+            var executionsOfProgram = 0;
             foreach (var execution in Enumerate(program))
             {
                 executions++;
-                var actual = Run(rig, program, execution);
+                executionsOfProgram++;
+                var actual = Run(rig, program, expected, execution);
                 var message = Compare(expected, actual);
                 if (message is not null)
                 {
@@ -94,6 +100,7 @@ public class ManagedRaceDetectorOracleTests
                 }
             }
 
+            Assert.True(executionsOfProgram <= MaxExecutions, $"program {index} has {executionsOfProgram} executions");
             if (failures.Count > 0)
             {
                 break;
@@ -138,11 +145,18 @@ public class ManagedRaceDetectorOracleTests
         Assert.True(widths >= 30, $"programs with an atomic of eight bytes: {widths}");
     }
 
-    private static string? Compare((bool Race, bool Mark) expected, (bool Race, bool Mark) actual)
+    private static string? Compare(Analysis expected, (bool Race, bool Mark, int First, int Second) actual)
     {
         if (expected.Race != actual.Race)
         {
             return expected.Race ? "the detector missed a race" : "the detector reported a race that is none";
+        }
+
+        // The two accesses that the report names must be a pair that nothing orders and that conflicts: a report of an
+        // ordered pair, in a program that has a real race elsewhere, is a false report too
+        if (actual.Race && !expected.Pairs.Contains((Math.Min(actual.First, actual.Second), Math.Max(actual.First, actual.Second))))
+        {
+            return $"the report names the steps {actual.First} and {actual.Second}, which are not an unordered conflicting pair";
         }
 
         if (!actual.Race && expected.Mark && !actual.Mark)
@@ -157,26 +171,35 @@ public class ManagedRaceDetectorOracleTests
     {
         var budget = StepBudget;
         var collectives = new List<(int Participants, bool Shuffle, bool Barrier)>();
+        // A collective is taken only when its steps and the two accesses that every program has still fit in the budget
+        const int MinAccesses = 2;
         if (random.Next(100) < 55)
         {
             var mask = random.Next(2) == 0 ? 0b111 : (new[] { 0b011, 0b101, 0b110 })[random.Next(3)];
-            collectives.Add((mask, false, false));
-            budget -= 2 * int.PopCount(mask);
+            if (budget - (2 * int.PopCount(mask)) >= MinAccesses)
+            {
+                collectives.Add((mask, false, false));
+                budget -= 2 * int.PopCount(mask);
+            }
         }
 
-        if (random.Next(100) < 20 && budget >= 6)
+        if (random.Next(100) < 20 && budget - 4 >= MinAccesses)
         {
             collectives.Add((0b011, false, false));
             budget -= 4;
         }
 
-        if (random.Next(100) < 25 && budget >= 4)
+        if (random.Next(100) < 25)
         {
-            collectives.Add((random.Next(2) == 0 ? 0b111 : 0b011, true, false));
-            budget -= 2 * int.PopCount(collectives[^1].Participants);
+            var mask = random.Next(2) == 0 ? 0b111 : 0b011;
+            if (budget - (2 * int.PopCount(mask)) >= MinAccesses)
+            {
+                collectives.Add((mask, true, false));
+                budget -= 2 * int.PopCount(mask);
+            }
         }
 
-        if (random.Next(100) < 30 && budget >= 4)
+        if (random.Next(100) < 30 && budget - 4 >= MinAccesses)
         {
             collectives.Add((0, false, true));
             budget -= 4;
@@ -195,7 +218,7 @@ public class ManagedRaceDetectorOracleTests
             accesses[t] = [];
         }
 
-        for (var left = Math.Max(budget, 2); left > 0; left--)
+        for (var left = budget; left > 0; left--)
         {
             accesses[random.Next(4)].Add(RandomAccess(random));
         }
@@ -318,9 +341,23 @@ public class ManagedRaceDetectorOracleTests
 
     private static bool IsAtomic(Step step) => step.Kind is Kind.AtomicRead or Kind.Atomic;
 
-    // Whether the program has a pair of conflicting accesses that happens-before does not order, and whether it has an
-    // unordered pair of atomic operations that need not give the same result in every order
-    private static (bool Race, bool Mark) Judge(Program program)
+    private static int StepCount(Program program) => program.Threads.Sum(static steps => steps.Length);
+
+    // What the oracle knows of a program: whether it has a pair of conflicting accesses that happens-before does not order
+    // (and which pairs, by the number of the step), and whether it has an unordered pair of atomic operations that need
+    // not give the same result in every order
+    private sealed class Analysis
+    {
+        public bool Race { get; set; }
+
+        public bool Mark { get; set; }
+
+        public HashSet<(int, int)> Pairs { get; } = [];
+
+        public int[][] NodeOf { get; set; } = [];
+    }
+
+    private static Analysis Judge(Program program)
     {
         var nodes = new List<(int Thread, int Index)>();
         var node = new int[4][];
@@ -333,6 +370,8 @@ public class ManagedRaceDetectorOracleTests
                 nodes.Add((t, k));
             }
         }
+
+        var analysis = new Analysis { NodeOf = node };
 
         var n = nodes.Count;
         var reach = new bool[n, n];
@@ -395,7 +434,6 @@ public class ManagedRaceDetectorOracleTests
             }
         }
 
-        bool race = false, mark = false;
         for (var a = 0; a < n; a++)
         {
             var first = program.Threads[nodes[a].Thread][nodes[a].Index];
@@ -417,17 +455,18 @@ public class ManagedRaceDetectorOracleTests
                 var bothAtomic = IsAtomic(first) && IsAtomic(second);
                 if (!bothAtomic && (IsWrite(first) || IsWrite(second)))
                 {
-                    race = true;
+                    analysis.Race = true;
+                    analysis.Pairs.Add((a, b));
                 }
 
                 if (bothAtomic && (first.Kind == Kind.Atomic || second.Kind == Kind.Atomic) && !Commute(first, second))
                 {
-                    mark = true;
+                    analysis.Mark = true;
                 }
             }
         }
 
-        return (race, mark);
+        return analysis;
     }
 
     private static bool Commute(Step first, Step second) =>
@@ -524,11 +563,20 @@ public class ManagedRaceDetectorOracleTests
         }
     }
 
-    private static (bool Race, bool Mark) Run(RaceDetectorRig rig, Program program, List<(int Thread, int Index)> execution)
+    private static (bool Race, bool Mark, int First, int Second) Run(RaceDetectorRig rig, Program program, Analysis analysis,
+        List<(int Thread, int Index)> execution)
     {
         var probe = rig.Probe;
         probe.BeginLaunch(new ManagedRaceRange(rig.Base, RaceDetectorRig.Elements * sizeof(int), sizeof(int), "a"));
         probe.BeginBlock();
+
+        // The site of an access is the number of its step plus one, so that a report names the pair it is about
+        var asked = new List<int>();
+        probe.SetSiteResolver(site =>
+        {
+            asked.Add(site);
+            return new ManagedRaceSite("oracle", site, 1, "step", ManagedRaceAccessKind.Read);
+        });
         var barrierSeen = new HashSet<int>();
         try
         {
@@ -536,28 +584,29 @@ public class ManagedRaceDetectorOracleTests
             {
                 var step = program.Threads[thread][index];
                 var tid = s_threadIds[thread];
+                var site = analysis.NodeOf[thread][index] + 1;
                 switch (step.Kind)
                 {
                     case Kind.Read:
-                        probe.Read(tid, rig.At(step.Element), 4);
+                        probe.Read(tid, rig.At(step.Element), 4, site);
                         break;
                     case Kind.Write:
-                        probe.Write(tid, rig.At(step.Element), 4);
+                        probe.Write(tid, rig.At(step.Element), 4, site);
                         break;
                     case Kind.AtomicRead:
-                        probe.AtomicRead(tid, rig.At(step.Element), 4);
+                        probe.AtomicRead(tid, rig.At(step.Element), 4, site);
                         break;
                     case Kind.Atomic:
-                        probe.Atomic(tid, rig.At(step.Element), step.Width, step.Family, 1, 0, step.UsesResult);
+                        probe.Atomic(tid, rig.At(step.Element), step.Width, step.Family, 1, 0, step.UsesResult, site);
                         break;
                     case Kind.ReadByte:
-                        probe.Read(tid, rig.Base + 1, 1);
+                        probe.Read(tid, rig.Base + 1, 1, site);
                         break;
                     case Kind.WriteByte:
-                        probe.Write(tid, rig.Base + 1, 1);
+                        probe.Write(tid, rig.Base + 1, 1, site);
                         break;
                     case Kind.Read8:
-                        probe.Read(tid, rig.Base, 8);
+                        probe.Read(tid, rig.Base, 8, site);
                         break;
                     case Kind.Arrive when !program.IsShuffle[step.Instance]:
                         probe.Arrive(tid, Slot(step.Instance, tid));
@@ -573,10 +622,16 @@ public class ManagedRaceDetectorOracleTests
         }
         catch (GpuDataRaceException)
         {
-            return (true, probe.OrderDependent);
+            // A site of 0 is no site: a report that cannot name an access of the program fails the pair check
+            var reported = asked.Select(static site => site - 1).Distinct().ToArray();
+            return (true, probe.OrderDependent, reported.Length > 0 ? reported[0] : -1, reported.Length > 1 ? reported[1] : -1);
+        }
+        finally
+        {
+            probe.EndLaunch();
         }
 
-        return (false, probe.OrderDependent);
+        return (false, probe.OrderDependent, -1, -1);
     }
 
     private static int Slot(int instance, int tid) => (instance * 64) + tid;
