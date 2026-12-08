@@ -26,7 +26,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
             // Exported unless the project turns it off, as the generator reads it
             var exports = !(globalOptions.TryGetValue("build_property.GSharpExportDeviceCode", out var export) &&
                             string.Equals(export, "false", StringComparison.OrdinalIgnoreCase));
-            var bothOnStacks = CpuBarrierModels.Read(globalOptions).BothOnStacks;
+            var models = CpuBarrierModels.Read(globalOptions);
             // The launch limits of the target GPUs, resolved once per compilation from the MSBuild property
             globalOptions.TryGetValue("build_property.GSharpTargetArchitectures", out var architectures);
             var targetLimits = GpuArchitectureLimits.Resolve(architectures);
@@ -36,7 +36,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
             // that several GPU methods write
             var reportedOutside = new ConcurrentDictionary<(string Id, Location Location), byte>();
             start.RegisterSyntaxNodeAction(
-                context => AnalyzeMethod(context, dialect, exports, targetLimits, bothOnStacks, reportedTypes,
+                context => AnalyzeMethod(context, dialect, exports, targetLimits, models, reportedTypes,
                     reportedOutside),
                 SyntaxKind.MethodDeclaration);
             // An operator or an accessor that is GPU code is a method of its type as well: that type is reopened too
@@ -49,14 +49,14 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
                 SyntaxKind.AddAccessorDeclaration,
                 SyntaxKind.RemoveAccessorDeclaration);
             start.RegisterSyntaxNodeAction(
-                context => AnalyzeDestructor(context, dialect, exports, targetLimits, bothOnStacks),
+                context => AnalyzeDestructor(context, dialect, exports, targetLimits, models),
                 SyntaxKind.DestructorDeclaration);
         });
     }
 
     // A finalizer marked as GPU code is reported by its rule (GpuFinalizerRule); the generator does not emit it
     private static void AnalyzeDestructor(SyntaxNodeAnalysisContext context, ITranspilerDialect dialect, bool exports,
-        in TargetLimits targetLimits, bool bothOnStacks)
+        in TargetLimits targetLimits, CpuBarrierModels models)
     {
         var destructor = (DestructorDeclarationSyntax)context.Node;
         if (context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(destructor) is not { } symbol ||
@@ -66,7 +66,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
         }
 
         var validationContext = new ValidationContext(context.SemanticModel, symbol, context.ReportDiagnostic, dialect,
-            exports, targetLimits, bothOnStacks);
+            exports, targetLimits, models.BothOnStacks, models);
         using var walker = GpuKernelValidationWalker.Rent(validationContext);
         walker.Visit(destructor);
     }
@@ -144,7 +144,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
     }
 
     private static void AnalyzeMethod(SyntaxNodeAnalysisContext context, ITranspilerDialect dialect, bool exports,
-        in TargetLimits targetLimits, bool bothOnStacks, ConcurrentDictionary<TypeDeclarationSyntax, byte> reportedTypes,
+        in TargetLimits targetLimits, CpuBarrierModels models, ConcurrentDictionary<TypeDeclarationSyntax, byte> reportedTypes,
         ConcurrentDictionary<(string Id, Location Location), byte> reportedOutside)
     {
         var methodDeclaration = (MethodDeclarationSyntax)context.Node;
@@ -184,7 +184,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
 
         // Single-pass traversal of the AST to minimize time complexity and zero allocations
         var validationContext = new ValidationContext(context.SemanticModel, methodSymbol, diagnostics.Add, dialect,
-            exports, targetLimits, bothOnStacks);
+            exports, targetLimits, models.BothOnStacks, models);
         using (var walker = GpuKernelValidationWalker.Rent(validationContext))
         {
             walker.Visit(methodDeclaration);

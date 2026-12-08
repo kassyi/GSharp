@@ -12,7 +12,7 @@ internal static class StatementTranspilers
         context.Emitter.Writer.Append("auto ");
         CppNameResolver.AppendDeclaredName(node, node.Identifier, ref context);
         context.Emitter.Writer.Append(" = ");
-        var plan = LambdaCapture.Create(node.Body, node.ExpressionBody?.Expression);
+        var plan = LambdaCapture.Create(node, node.Body, node.ExpressionBody?.Expression, ref context);
         LambdaCapture.Append(context.Emitter.Writer, plan);
         var method = context.Query.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(node);
         // A local function that reaches Warp.ActiveMask() takes the iteration mask as its last parameter, as a device
@@ -27,6 +27,7 @@ internal static class StatementTranspilers
             context.Visitor.Visit(node.ParameterList);
         }
 
+        LambdaCapture.AppendSpecifiers(context.Emitter.Writer, plan);
         context.Emitter.Writer.Append(' ');
         RefLocals.AppendReferenceReturn(method, ref context);
 

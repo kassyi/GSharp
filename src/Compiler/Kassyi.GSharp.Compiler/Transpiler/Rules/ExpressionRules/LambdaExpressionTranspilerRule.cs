@@ -29,26 +29,27 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         switch (node)
         {
             case SimpleLambdaExpressionSyntax simpleLambda:
-                TranspileLambda(simpleLambda.Parameter, simpleLambda.Block, simpleLambda.ExpressionBody, ref context);
+                TranspileLambda(simpleLambda, simpleLambda.Parameter, simpleLambda.Block, simpleLambda.ExpressionBody, ref context);
                 break;
             case ParenthesizedLambdaExpressionSyntax parenthesizedLambda:
-                TranspileLambda(parenthesizedLambda.ParameterList, parenthesizedLambda.Block,
+                TranspileLambda(parenthesizedLambda, parenthesizedLambda.ParameterList, parenthesizedLambda.Block,
                     parenthesizedLambda.ExpressionBody, ref context);
                 break;
             case AnonymousMethodExpressionSyntax anonymousMethod:
-                TranspileLambda(anonymousMethod.ParameterList, anonymousMethod.Block, anonymousMethod.ExpressionBody,
+                TranspileLambda(anonymousMethod, anonymousMethod.ParameterList, anonymousMethod.Block, anonymousMethod.ExpressionBody,
                     ref context);
                 break;
         }
     }
 
     private static void TranspileLambda(
+        AnonymousFunctionExpressionSyntax function,
         SyntaxNode? parameterOrList,
         BlockSyntax? block,
         ExpressionSyntax? expressionBody,
         ref TranspileContext context)
     {
-        var plan = LambdaCapture.Create(block, expressionBody);
+        var plan = LambdaCapture.Create(function, block, expressionBody, ref context);
         LambdaCapture.Append(context.Emitter.Writer, plan);
 
         if (parameterOrList != null)
@@ -71,6 +72,7 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             context.Emitter.Writer.Append("()");
         }
 
+        LambdaCapture.AppendSpecifiers(context.Emitter.Writer, plan);
         context.Emitter.Writer.Append(' ');
 
         LambdaTranspilerHelper.TranspileLambdaBody(ref context, block, expressionBody);

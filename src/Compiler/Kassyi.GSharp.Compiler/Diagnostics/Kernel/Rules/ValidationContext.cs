@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Kassyi.GSharp.Compiler.Analysis;
+using Kassyi.GSharp.Compiler.Models;
 using Kassyi.GSharp.Compiler.Targets;
 
 namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
@@ -18,6 +19,7 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
 /// Whether both CPU barrier models (<c>GSharpNativeBarrierModel</c> and <c>GSharpManagedBarrierModel</c>) are
 /// <c>Stack</c>.
 /// </param>
+/// <param name="barrierModels">The barrier models of the CPU paths, or null when the project does not set them.</param>
 internal readonly struct ValidationContext(
     SemanticModel semanticModel,
     IMethodSymbol methodSymbol,
@@ -25,7 +27,8 @@ internal readonly struct ValidationContext(
     ITranspilerDialect? dialect = null,
     bool exportsDeviceCode = true,
     TargetLimits targetLimits = default,
-    bool bothOnStacks = false)
+    bool bothOnStacks = false,
+    CpuBarrierModels? barrierModels = null)
 {
     private sealed class MethodAnalysisCache
     {
@@ -51,6 +54,9 @@ internal readonly struct ValidationContext(
     /// <c>Stack</c>.
     /// </summary>
     public readonly bool BothOnStacks = bothOnStacks;
+
+    /// <summary>The barrier models of the CPU paths (<c>GSharpNativeBarrierModel</c>, <c>GSharpManagedBarrierModel</c>).</summary>
+    public readonly CpuBarrierModels? BarrierModels = barrierModels;
 
     /// <summary>
     /// Whether the method being checked has a managed form that calls the managed state machines of the suspending

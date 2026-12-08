@@ -1,0 +1,399 @@
+#nullable enable
+using System;
+using System.Runtime.CompilerServices;
+using Kassyi.GSharp.Core;
+
+namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+
+public partial struct CaptureCounter
+{
+    public int X;
+
+    [GpuDeviceFunction]
+    public void Add(int n) => X += n;
+}
+
+public struct CaptureBuffer
+{
+    public int First;
+
+    public int this[int i]
+    {
+        get => First;
+        set => First = value;
+    }
+}
+
+public struct CaptureGetter
+{
+    public int X;
+
+    public int P
+    {
+        get
+        {
+            X += 1;
+            return X;
+        }
+    }
+}
+
+[InlineArray(2)]
+public struct CaptureInline
+{
+    private int _element;
+}
+
+public partial struct CaptureDisposable : IDisposable
+{
+    public int S;
+
+    [GpuDeviceFunction]
+    public void Dispose() => S = 0;
+}
+
+// GSH0127: a lambda kept after the scope of a captured variable that can differ from a copy
+[SkipSnapshotConsistency("Analyzer test case: LambdaCaptureDiagnosticsTests")]
+public static partial class LambdaCaptureFormsKernels
+{
+    // Reported: written after the lambda is made
+    [GpuDeviceFunction]
+    public static int WrittenAfterCapture(int t)
+    {
+        Func<int> k = () => 0;
+        int[] eSource = [t, 1];
+        foreach (int e in eSource)
+        {
+            int j = e;
+            j += 1;
+            k = () => j;
+            j += 1000;
+        }
+
+        return k();
+    }
+
+    // Reported: a method of the struct variable changes it after the lambda is made
+    [GpuDeviceFunction]
+    public static int StructMutatedAfterCapture(int t)
+    {
+        Func<int> k = () => 0;
+        CaptureCounter[] cSource = [new CaptureCounter { X = t }];
+        foreach (CaptureCounter c in cSource)
+        {
+            k = () => c.X;
+            c.Add(5);
+        }
+
+        return k();
+    }
+
+    // Reported: the lambda writes the variable
+    [GpuDeviceFunction]
+    public static int WrittenInLambda(int t)
+    {
+        Func<int> k = () => 0;
+        for (int i = 0; i < 2; i++)
+        {
+            int j = t + i;
+            if (i == 1)
+            {
+                k = () => j++;
+            }
+        }
+
+        return k();
+    }
+
+    // Reported: the variable of a for statement is one variable for the whole loop and changes with each iteration
+    [GpuDeviceFunction]
+    public static int ForVariable(int t)
+    {
+        Func<int> k = () => 0;
+        for (int i = 0; i < 3; i++)
+        {
+            if (i == 1)
+            {
+                k = () => i + t;
+            }
+        }
+
+        return k();
+    }
+
+    // Reported: the delegate is declared outside the loop, so a copy made for a call inside it is not the same as C#'s
+    [GpuDeviceFunction]
+    public static int HolderOutsideCalledInIteration(int t)
+    {
+        Func<int> k = () => 0;
+        int sum = 0;
+        for (int i = 0; i < 3; i++)
+        {
+            int j = t + i;
+            k = () => j;
+            j += 1;
+            sum += k();
+        }
+
+        return sum;
+    }
+
+    // Reported: an indexer of a struct that is not readonly writes it
+    [GpuDeviceFunction]
+    public static int StructIndexerSetAfterCapture(int t)
+    {
+        Func<int> k = () => 0;
+        for (int i = 0; i < 2; i++)
+        {
+            CaptureBuffer v = default;
+            v[0] = t + i;
+            if (i == 1)
+            {
+                k = () => v[0];
+            }
+
+            v[0] = 99;
+        }
+
+        return k();
+    }
+
+    // Reported: the end of the scope disposes a struct that is not readonly, which writes it
+    [GpuDeviceFunction]
+    public static int UsingStructVariable(int t)
+    {
+        Func<int> k = () => 0;
+        {
+            using var r = new CaptureDisposable { S = t + 5 };
+            k = () => r.S;
+        }
+
+        return k();
+    }
+
+    // Reported: the argument of the call is written by the call that keeps the lambda
+    [GpuDeviceFunction]
+    public static int Twice(Func<int> f) => f() * 2;
+
+    [GpuDeviceFunction]
+    public static int FrozenWrittenInCreationStatement(int t)
+    {
+        Func<int> k = () => 0;
+        {
+            int acc = 1;
+            acc = Twice(k = () => acc);
+        }
+
+        return k();
+    }
+
+    // Not reported: a goto enters the block again, which makes a new variable that nothing writes
+    [GpuDeviceFunction]
+    public static int BlockReenteredByGoto(int t)
+    {
+        Func<int> k = () => 0;
+        int n = 0;
+    Again:
+        {
+            int j = n++ + t;
+            if (j == t)
+            {
+                k = () => j;
+            }
+
+            if (n < 2)
+            {
+                goto Again;
+            }
+        }
+
+        return k();
+    }
+
+    // Reported: the lambda calls a local function that captures a variable of the iteration
+    [GpuDeviceFunction]
+    public static int LocalFunctionCapturingIterationLocal(int t)
+    {
+        Func<int> k = () => 0;
+        for (int i = 0; i < 3; i++)
+        {
+            int j = t + i;
+            int F() => j;
+            if (i == 1)
+            {
+                k = () => F();
+            }
+        }
+
+        return k();
+    }
+
+    // Reported: written after the lambda in the same block
+    [GpuDeviceFunction]
+    public static int AccumulatorWrittenAfterLambda(int t)
+    {
+        Func<int> k = () => 0;
+        {
+            int acc = t;
+            k = () => acc;
+            acc += 1;
+        }
+
+        return k();
+    }
+
+    // Reported: an accumulator that a later iteration writes, with the lambda made in the loop
+    [GpuDeviceFunction]
+    public static int AccumulatorFrozenInLoop(int t)
+    {
+        Func<int> k = () => 0;
+        {
+            int acc = 0;
+            int[] eSource = [t, 1, 2];
+            foreach (int e in eSource)
+            {
+                acc += e;
+                if (e == 1)
+                {
+                    k = () => acc;
+                }
+            }
+        }
+
+        return k();
+    }
+
+    // Not reported: another lambda captures the delegate, which may run at any time, and the copy is what C# reads
+    [GpuDeviceFunction]
+    public static int CapturedHolderOfLambda(int t)
+    {
+        Func<int> k = () => 0;
+        Func<int> show = () => k();
+        int[] eSource = [t, 1];
+        foreach (int e in eSource)
+        {
+            int j = e;
+            j += 1;
+            k = () => j;
+        }
+
+        return show();
+    }
+
+    // Not reported: nothing writes the variable after its declaration
+    [GpuDeviceFunction]
+    public static int NeverWritten(int t)
+    {
+        Func<int> k = () => 0;
+        int[] eSource = [t, 1];
+        foreach (int e in eSource)
+        {
+            k = () => e;
+        }
+
+        return k();
+    }
+
+    // Not reported: the writes are all before the lambda is made
+    [GpuDeviceFunction]
+    public static int WrittenBeforeCapture(int t)
+    {
+        Func<int> k = () => 0;
+        int[] eSource = [t, 1];
+        foreach (int e in eSource)
+        {
+            int j = e;
+            j += 1;
+            k = () => j;
+        }
+
+        return k();
+    }
+
+    // Not reported: the lambda stays in the scope of the variable
+    [GpuDeviceFunction]
+    public static int StaysInScope(int t)
+    {
+        int sum = 0;
+        for (int i = 0; i < 3; i++)
+        {
+            int j = t + i;
+            Func<int> k = () => j;
+            j += 1;
+            sum += k();
+        }
+
+        return sum;
+    }
+
+    // Not reported: the delegate and the variable are in the same scope
+    [GpuDeviceFunction]
+    public static int SameScope(int t)
+    {
+        int j = t;
+        Func<int> k = () => j;
+        j += 1;
+        return k();
+    }
+
+    // Reported: a backward goto inside the block of the variable runs its declaration again, which writes the one variable
+    // that the lambda captured, while the delegate lives after the block
+    [GpuDeviceFunction]
+    public static int DeclarationRunAgainByGoto(int t)
+    {
+        Func<int> k = () => 0;
+        int n = 0;
+        {
+        Again:
+            n += 0;
+            int j = n++ + t;
+            if (j == t)
+            {
+                k = () => j;
+            }
+
+            if (n < 2)
+            {
+                goto Again;
+            }
+        }
+
+        return k();
+    }
+
+    // Reported: a getter of a struct that is not readonly writes the variable after the lambda is made
+    [GpuDeviceFunction]
+    public static int StructGetterAfterCapture(int t)
+    {
+        Func<int> k = () => 0;
+        CaptureGetter[] source = [new CaptureGetter { X = t }];
+        foreach (CaptureGetter c in source)
+        {
+            k = () => c.X;
+            int seen = c.P;
+        }
+
+        return k();
+    }
+
+    // Reported: an element of an inline array that becomes a writable span after the lambda is made
+    [GpuDeviceFunction]
+    public static int InlineArrayWrittenAfterCapture(int t)
+    {
+        Func<int> k = () => 0;
+        for (int i = 0; i < 2; i++)
+        {
+            CaptureInline buffer = default;
+            buffer[0] = t;
+            if (i == 1)
+            {
+                k = () => buffer[0];
+            }
+
+            Span<int> view = buffer;
+            view[0] = 5;
+        }
+
+        return k();
+    }
+}

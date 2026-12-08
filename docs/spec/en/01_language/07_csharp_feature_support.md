@@ -242,9 +242,9 @@ Each form that can run was run in a device function, inline in a kernel, and wit
 | Index initializer on a struct indexer (`new S { [0] = t }`) | 6 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2518) |
 | Expression lambda, statement lambda, lambda converted to a user-defined delegate type, `Action` / `Func` local called with call syntax | 3 | Supported |
 | Lambda that captures a local changed after the lambda is created, or changes a captured local | 3 | Supported (called after a barrier too) |
-| Lambda that captures a `foreach` variable or a local declared in a loop body (a new variable per iteration) | 3, 5 | Broken: a lambda called after its iteration has ended sees the last iteration on the native CPU path (called within its own iteration it gives the C# value), CUDA build fails, no diagnostic (#2482) |
+| Lambda that captures a `foreach` variable or a local declared in a loop body (a new variable per iteration) | 3, 5 | Supported on the CPU paths: a lambda kept after its iteration gets a copy of the variable when nothing writes it after the lambda is made, otherwise [GSH0127](../03_bcl_api/diagnostics/GSH0127.md). Storing a delegate in a variable outside the loop stops the CUDA build (#2251) |
 | Lambda that captures the `for` variable | 3 | Broken: CUDA build fails, no diagnostic (#2251) |
-| Lambda that outlives the block of its captured local | 3 | Broken: reads a dead reference on the native CPU path (#2482) |
+| Lambda that outlives the block of its captured local | 3 | Supported on the CPU paths when nothing writes the local after the lambda is made (the closure holds a copy), otherwise [GSH0127](../03_bcl_api/diagnostics/GSH0127.md); a state machine kernel that keeps the variable in its frame across a barrier is also GSH0127 unless both CPU barrier models are `Stack` |
 | `Func<A, R>` with a result type other than the argument type (`Func<int, long>`) | 3 | Broken: wrong result on the native CPU path (#2483) |
 | Lambda that returns a struct (`Func<int, Pair>`) | 3 | Broken: native CPU build fails, no diagnostic (#2483) |
 | Lambda passed to a device function with a `Func<>` parameter | 3 | Broken: CUDA build fails, no diagnostic (#2251) |
@@ -546,7 +546,7 @@ The compiler builds against Roslyn 5.9 and parses the syntax of C# 13 to 15. Fea
 | Generic extension on `ReadOnlySpan<T>` called on an array | 14 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) |
 | `nameof` of an unbound generic type (`nameof(List<>)`) | 14 | Supported |
 | Lambda parameter modifiers without a type: `(ref x)`, `(in x)`, `(x, out r)`, `(ref readonly x)` | 14 | Supported |
-| Lambda `(scoped s) => ...` (or `s => ...`) whose parameter is a `Span<T>` | 14 | Broken: CUDA build fails, no diagnostic (#2505) |
+| Lambda `(scoped s) => ...` (or `s => ...`) whose parameter is a `Span<T>` | 14 | Supported (the lambda parameter is written with its inferred type) |
 | Partial constructor in a struct | 14 | Supported |
 | Partial event in a struct, accessors without a delegate field, declared and not subscribed | 14 | Supported |
 | `+=` / `-=` on a partial event with accessors | 14 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - read as delegate combination (#2548) |

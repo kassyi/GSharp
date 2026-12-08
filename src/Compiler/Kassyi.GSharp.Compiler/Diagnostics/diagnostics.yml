@@ -897,6 +897,14 @@
   defaultSeverity: Error
   isEnabledByDefault: true
 
+- name: CapturedVariableOutlivesScope
+  id: GSH0127
+  title: "A captured variable outlives the scope that declares it"
+  messageFormat: "The delegate that captures '{0}' is kept after the end of the scope that declares '{0}', {1}. C# gives each run of that scope its own '{0}' and keeps it while the delegate lives; G# keeps a captured variable in the C++ scope that declares it, without a heap. Copy the value into a local that is not written after the delegate is created, or declare the variable that holds the delegate inside that scope and call it there."
+  category: GSharpTranspiler
+  defaultSeverity: Error
+  isEnabledByDefault: true
+
 - name: StackLinqChainTooDeep
   id: SLQ0001
   title: "StackLinq method chain is too deep"

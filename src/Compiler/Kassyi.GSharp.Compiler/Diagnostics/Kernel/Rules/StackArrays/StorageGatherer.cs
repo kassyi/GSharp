@@ -9,7 +9,8 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 /// </summary>
 /// <remarks>
 /// A source is a stack array local (its own storage), a local or value parameter that holds storages, a
-/// <c>stackalloc</c>, or a collection expression converted to a span. Any other expression passes the references of the
+/// <c>stackalloc</c>, a collection expression converted to a span, or a lambda or local function converted to a delegate
+/// (it refers to the C++ variables that it captures by reference, and to what they hold). Any other expression passes the references of the
 /// children that <see cref="AddChildren"/> names, one row per syntax kind; a kind without a row carries none. A child read
 /// as a value is followed only when its type can hold a reference (<see cref="IsCarrier"/>), so an index, a length or an
 /// argument of another type carries none.
@@ -18,6 +19,7 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
 {
     private readonly Dictionary<ITypeSymbol, bool> _carriers = new(SymbolEqualityComparer.Default);
     private readonly Stack<ChildList> _childLists = new();
+    private readonly Dictionary<SyntaxNode, ImmutableArray<CapturedSymbol>> _captures = new();
 
     public ImmutableArray<Storage> StorageOf(ExpressionSyntax value)
     {
@@ -74,6 +76,9 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
             case StackAllocArrayCreationExpressionSyntax or ImplicitStackAllocArrayCreationExpressionSyntax:
                 storages.Add(new Storage(CppScopes.GetScope(value), StackArrayEscapeRule.StackAllocName));
                 return true;
+            case AnonymousFunctionExpressionSyntax lambda:
+                AddCaptureStorages(lambda, storages);
+                return true;
             // A collection expression to a span, or to an array outside a declaration, is a stack array as well
             case CollectionExpressionSyntax when model.GetTypeInfo(value).ConvertedType.IsArrayLikeType():
                 storages.Add(new Storage(CppScopes.GetScope(value), StackArrayEscapeRule.CollectionExpressionName));
@@ -84,7 +89,7 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
     }
 
     // One row per syntax kind: the children that may carry the reference of the node's value, and how
-    private static void AddChildren(ExpressionSyntax node, ChildList children)
+    private void AddChildren(ExpressionSyntax node, ChildList children)
     {
         switch (node)
         {
@@ -136,11 +141,18 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
         children.Add((prefix.Operand, prefix.IsKind(SyntaxKind.AddressOfExpression) ? Carry.Address : Carry.Value));
     }
 
-    private static void AddCallChildren(InvocationExpressionSyntax invocation, ChildList children)
+    private void AddCallChildren(InvocationExpressionSyntax invocation, ChildList children)
     {
         if (invocation.Expression is MemberAccessExpressionSyntax method)
         {
             children.Add((method.Expression, Carry.Value));
+        }
+
+        // A delegate that returns a delegate returns what its lambda returned, which may capture what the lambda captures
+        if (model.GetSymbol(invocation) is IMethodSymbol { MethodKind: MethodKind.DelegateInvoke } &&
+            invocation.Expression is not MemberAccessExpressionSyntax)
+        {
+            children.Add((invocation.Expression, Carry.Value));
         }
 
         AddArguments(invocation.ArgumentList, children);
@@ -206,6 +218,15 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
     private void GatherLocal(IdentifierNameSyntax identifier, ImmutableArray<Storage>.Builder storages, bool address)
     {
         var symbol = model.GetSymbol(identifier);
+        // A local function that is converted to a delegate refers to what it captures
+        if (symbol is IMethodSymbol { MethodKind: MethodKind.LocalFunction } function &&
+            TypeOf(identifier) is { TypeKind: TypeKind.Delegate } &&
+            function.TryGetDeclaringSyntax<LocalFunctionStatementSyntax>(out var functionDeclaration))
+        {
+            AddCaptureStorages(functionDeclaration, storages);
+            return;
+        }
+
         if (symbol is ILocalSymbol local && StackArrayLocals.IsStackArray(local, out var declarator))
         {
             storages.Add(new Storage(CppScopes.GetScope(declarator), local.Name));
@@ -254,6 +275,9 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
                 return false;
             case IArrayTypeSymbol or IPointerTypeSymbol:
                 return true;
+            // A delegate refers to the variables that its lambda captures
+            case { TypeKind: TypeKind.Delegate }:
+                return true;
         }
 
         if (type.IsArrayLikeType())
@@ -286,9 +310,123 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
         return carries;
     }
 
+    /// <summary>A variable or local function that a lambda or local function captures, and how.</summary>
+    /// <param name="Symbol">The captured local, parameter or local function.</param>
+    /// <param name="ViaLocalFunction">
+    /// Whether the capture is the one of a local function that the function calls, not of the function itself.
+    /// </param>
+    internal readonly record struct CapturedSymbol(ISymbol Symbol, bool ViaLocalFunction);
+
+    /// <summary>
+    /// What <paramref name="function"/> (a lambda, an anonymous method or a local function) captures from the scopes around
+    /// it: the locals and value parameters that it or a nested function names and does not declare, the local functions
+    /// that it names (their C++ objects are locals of the scope that declares them), and the locals that those local
+    /// functions capture in turn.
+    /// </summary>
+    public ImmutableArray<CapturedSymbol> CapturesOf(SyntaxNode function)
+    {
+        if (_captures.TryGetValue(function, out var known))
+        {
+            return known;
+        }
+
+        var captured = ImmutableArray.CreateBuilder<CapturedSymbol>();
+        var seenFunctions = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
+        ScanCaptures(function, viaLocalFunction: false, captured, seenFunctions);
+        var result = captured.ToImmutable();
+        _captures[function] = result;
+        return result;
+    }
+
+    private void ScanCaptures(
+        SyntaxNode root,
+        bool viaLocalFunction,
+        ImmutableArray<CapturedSymbol>.Builder captured,
+        HashSet<ISymbol> seenFunctions)
+    {
+        foreach (var node in root.DescendantNodes())
+        {
+            if (node is not IdentifierNameSyntax identifier)
+            {
+                continue;
+            }
+
+            var symbol = model.GetSymbol(identifier);
+            switch (symbol)
+            {
+                case ILocalSymbol { IsConst: false, IsRef: false } or IParameterSymbol { RefKind: RefKind.None }
+                    when IsDeclaredOutside(symbol, root):
+                    AddCaptured(captured, new CapturedSymbol(symbol, viaLocalFunction));
+                    break;
+                case IMethodSymbol { MethodKind: MethodKind.LocalFunction } called
+                    when IsDeclaredOutside(called, root) && seenFunctions.Add(called) &&
+                         called.TryGetDeclaringSyntax<LocalFunctionStatementSyntax>(out var declaration):
+                    AddCaptured(captured, new CapturedSymbol(called, viaLocalFunction));
+                    ScanCaptures(declaration, viaLocalFunction: true, captured, seenFunctions);
+                    break;
+            }
+        }
+    }
+
+    private static void AddCaptured(ImmutableArray<CapturedSymbol>.Builder captured, CapturedSymbol entry)
+    {
+        if (!captured
+                .AsStackEnumerable()
+                .Any(entry, static (c, e) => c.ViaLocalFunction == e.ViaLocalFunction &&
+                                             SymbolEqualityComparer.Default.Equals(c.Symbol, e.Symbol)))
+        {
+            captured.Add(entry);
+        }
+    }
+
+    // Whether the declaration of symbol lies outside root
+    private static bool IsDeclaredOutside(ISymbol symbol, SyntaxNode root) =>
+        symbol.DeclaringSyntaxReferences.Length > 0 &&
+        symbol.DeclaringSyntaxReferences[0] is var reference &&
+        (reference.SyntaxTree != root.SyntaxTree || !root.Span.Contains(reference.Span));
+
+    // The storages of a lambda or local function converted to a delegate: each captured variable lives in the scope of one
+    // instance of it, and what that variable holds is held as well; a captured stack array is a stack array storage
+    private void AddCaptureStorages(SyntaxNode function, ImmutableArray<Storage>.Builder storages)
+    {
+        foreach (var (symbol, viaLocalFunction) in CapturesOf(function))
+        {
+            if (symbol is ILocalSymbol local && StackArrayLocals.IsStackArray(local, out var declarator))
+            {
+                storages.Add(new Storage(CppScopes.GetScope(declarator), local.Name));
+            }
+            else if (CppScopes.InstanceScope(symbol) is { } scope)
+            {
+                storages.Add(new Storage(scope, symbol.Name, symbol, function, viaLocalFunction));
+            }
+
+            if (symbol is not IMethodSymbol && held.TryGetValue(symbol, out var heldStorages))
+            {
+                storages.AddRange(heldStorages);
+            }
+        }
+
+        // The C++ object of a local function that is converted lives in the scope that declares it
+        if (function is LocalFunctionStatementSyntax declaration &&
+            model.GetDeclaredSymbol(declaration) is { } functionSymbol)
+        {
+            storages.Add(new Storage(CppScopes.GetScope(declaration), functionSymbol.Name, functionSymbol, function));
+        }
+    }
+
+    /// <summary>The first stack array storage of <paramref name="storages"/>; a captured variable is not one.</summary>
     public static bool TryFirst(ImmutableArray<Storage> storages, out Storage storage)
     {
-        storage = storages.Length > 0 ? storages[0] : default;
-        return storages.Length > 0;
+        foreach (var candidate in storages)
+        {
+            if (!candidate.IsCaptured)
+            {
+                storage = candidate;
+                return true;
+            }
+        }
+
+        storage = default;
+        return false;
     }
 }

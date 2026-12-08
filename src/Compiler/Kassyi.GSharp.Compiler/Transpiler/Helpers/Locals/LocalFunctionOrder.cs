@@ -133,7 +133,7 @@ internal sealed class LocalFunctionOrder
     private static void WriteGroup(IReadOnlyList<StatementSyntax> statements, IReadOnlyList<int> group,
         ref TranspileContext context)
     {
-        var groupPlan = CreateGroupCapturePlan(statements, group);
+        var groupPlan = CreateGroupCapturePlan(statements, group, ref context);
         foreach (var member in group)
         {
             WriteImplementation((LocalFunctionStatementSyntax)statements[member], group, statements, in groupPlan,
@@ -143,28 +143,33 @@ internal sealed class LocalFunctionOrder
         foreach (var member in group)
         {
             WriteForwarder((LocalFunctionStatementSyntax)statements[member], group, statements, useSelves: false,
-                ref context);
+                groupPlan.KeptPastScope, ref context);
         }
     }
 
     private static LambdaCapturePlan CreateGroupCapturePlan(IReadOnlyList<StatementSyntax> statements,
-        IReadOnlyList<int> group)
+        IReadOnlyList<int> group, ref TranspileContext context)
     {
         var capturesContext = false;
         var capturesRoot = false;
+        var keptPastScope = false;
+        var byValue = ImmutableArray.CreateBuilder<CppName>();
         foreach (var member in group)
         {
             var function = (LocalFunctionStatementSyntax)statements[member];
-            var memberPlan = LambdaCapture.Create(function.Body, function.ExpressionBody?.Expression);
+            var memberPlan = LambdaCapture.Create(function, function.Body, function.ExpressionBody?.Expression,
+                ref context);
             capturesContext |= memberPlan.CapturesContext;
             capturesRoot |= memberPlan.CapturesRoot;
-            if (capturesContext && capturesRoot)
+            keptPastScope |= memberPlan.KeptPastScope;
+            if (!memberPlan.ByValue.IsDefaultOrEmpty)
             {
-                break;
+                byValue.AddRange(memberPlan.ByValue);
             }
         }
 
-        return new LambdaCapturePlan(capturesContext, capturesRoot);
+        return new LambdaCapturePlan(capturesContext, capturesRoot,
+            byValue.Count == 0 ? default : byValue.ToImmutable(), keptPastScope);
     }
 
     // auto <impl> = <capture>(auto& <self a>, auto& <self b>, <parameters>) -> <return type> { <forwarders> <body> };
@@ -187,7 +192,9 @@ internal sealed class LocalFunctionOrder
         }
 
         AppendParameters(function, ref context);
-        writer.Append(") -> ");
+        writer.Append(')');
+        LambdaCapture.AppendSpecifiers(writer, groupPlan);
+        writer.Append(" -> ");
         RefLocals.AppendReturnType(method, ref context);
         writer.AppendLine();
         var previousMaskInScope = context.Emitter.IterationMaskInScope;
@@ -199,7 +206,7 @@ internal sealed class LocalFunctionOrder
                 foreach (var other in group)
                 {
                     WriteForwarder((LocalFunctionStatementSyntax)statements[other], group, statements,
-                        useSelves: true, ref context);
+                        useSelves: true, copiesClosures: false, ref context);
                 }
 
                 LambdaTranspilerHelper.TranspileLambdaBody(ref context, function.Body,
@@ -216,7 +223,7 @@ internal sealed class LocalFunctionOrder
 
     // auto <name> = <capture>(<parameters>) -> <return type> { return <impl>(<impls>, <arguments>); };
     private static void WriteForwarder(LocalFunctionStatementSyntax function, IReadOnlyList<int> group,
-        IReadOnlyList<StatementSyntax> statements, bool useSelves, ref TranspileContext context)
+        IReadOnlyList<StatementSyntax> statements, bool useSelves, bool copiesClosures, ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
         var method = context.Query.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(function);
@@ -227,7 +234,8 @@ internal sealed class LocalFunctionOrder
         // [WHY] On state-machine CPU dialects, a delegate created from the forwarder can outlive the state function
         // where the stack-local implementation lambdas live. Because the forwarder body only forwards parameters to
         // <impl>/<self>, capturing by value ([=]) copies the closure objects without referencing stack locals.
-        writer.Append(context.Emitter.Dialect.EmulatesThreadsWithStateMachine() ? "[=]" : "[&]");
+        // A group that is kept past the scope of its implementation objects copies them as well
+        writer.Append(copiesClosures || context.Emitter.Dialect.EmulatesThreadsWithStateMachine() ? "[=]" : "[&]");
         writer.Append('(');
         AppendParameters(function, ref context);
         writer.Append(") -> ");

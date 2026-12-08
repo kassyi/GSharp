@@ -103,6 +103,61 @@ internal static class CppScopes
         };
     }
 
+    /// <summary>
+    /// The node whose end ends one instance of <paramref name="variable"/>: the shorter of its C++ scope and the C# lifetime
+    /// of one instance of it, or null when the variable has no declaration in source.
+    /// </summary>
+    /// <remarks>
+    /// C# makes a new variable each time a loop body runs and for each iteration of a <c>foreach</c>, and the variable lives
+    /// as long as a delegate that captured it (Roslyn: <c>ClosureConversion</c> gives the scope that holds captured
+    /// variables a frame object of its own for each time it is entered). The C++ closure refers to the one C++ variable of
+    /// the scope. A <c>foreach</c> variable and a variable that a loop condition or increment declares are in one instance
+    /// per iteration, so their instance is the body; a variable of a <c>for</c> initializer is one for the whole statement; a
+    /// variable of an <c>if</c> condition or an expression statement leaks to the enclosing block, where
+    /// <see cref="GetScope"/> finds it; a catch variable lives in its block.
+    /// </remarks>
+    public static SyntaxNode? InstanceScope(ISymbol variable)
+    {
+        if (variable.DeclaringSyntaxReferences.Length == 0)
+        {
+            return null;
+        }
+
+        var declaration = variable.DeclaringSyntaxReferences[0].GetSyntax();
+        if (variable is IParameterSymbol)
+        {
+            return BodyScope(declaration);
+        }
+
+        if (declaration is CommonForEachStatementSyntax forEachDeclaration)
+        {
+            return forEachDeclaration.Statement;
+        }
+
+        for (var node = declaration; node.Parent is { } parent; node = parent)
+        {
+            switch (parent)
+            {
+                case CommonForEachStatementSyntax forEach when node != forEach.Expression && node != forEach.Statement:
+                    return forEach.Statement;
+                case ForStatementSyntax forStatement when node != forStatement.Statement:
+                    return forStatement.Condition == node || (node is ExpressionSyntax expression && forStatement.Incrementors.Contains(expression))
+                        ? forStatement.Statement
+                        : forStatement;
+                case WhileStatementSyntax whileStatement when node == whileStatement.Condition:
+                    return whileStatement.Statement;
+                case DoStatementSyntax doStatement when node == doStatement.Condition:
+                    return doStatement.Statement;
+                case CatchClauseSyntax catchClause when node != catchClause.Block:
+                    return catchClause.Block;
+                case BlockSyntax or SwitchSectionSyntax or AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax:
+                    return GetScope(declaration);
+            }
+        }
+
+        return GetScope(declaration);
+    }
+
     public static bool IsProperAncestor(SyntaxNode outer, SyntaxNode inner)
     {
         for (var current = inner.Parent; current != null; current = current.Parent)
