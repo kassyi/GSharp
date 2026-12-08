@@ -53,7 +53,7 @@ Details: [Prerequisites & Installation](docs/spec/en/00_getting_started/01_prere
 
 ## Quick Start (Hello GPU)
 
-Here’s a self-contained C# program that renders a 1080p Mandelbrot set (over 500 million operations) across thousands of GPU cores. The Mandelbrot kernel of the benchmark suite (1024×1024, 1000 iterations) runs **as fast as its hand-written CUDA C++ equivalent**: 0.252 ms each on an RTX 3070 Ti, kernel time measured with Nsight Compute (`ncu --metrics gpu__time_duration.sum -k regex:Mandelbrot Henicos.Benchmarks compute-bench mandelbrot`; the suite's own timer includes the host call).
+Here’s a self-contained C# program that renders a 1080p Mandelbrot set (over 500 million operations) across thousands of GPU cores. The Mandelbrot kernel of the benchmark suite (1024×1024, 1000 iterations) runs **as fast as its hand-written CUDA C++ equivalent**: 0.252 ms for G# and 0.251 ms for the hand-written kernel on an RTX 3070 Ti (median of 11 launches each, within noise), kernel time measured with the Nsight Compute CLI (`ncu --metrics gpu__time_duration.sum -k regex:Mandelbrot Henicos.Benchmarks compute-bench mandelbrot`; the suite's own timer includes the host call). Run the `ncu` of the Nsight Compute install folder: an npm package of the same name may come first on the `PATH`.
 
 ```csharp
 using Kassyi.GSharp.Core;
