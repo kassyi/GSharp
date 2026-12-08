@@ -69,8 +69,8 @@ Lifecycle of resources allocated and scoped within a single method execution.
 | :--- | :--- | :--- |
 | **Discarded Allocation** | `new GpuWorkspace(1024);` | ❌ **Error (`GSH0067`)**: Immediate leak. Instantiated without binding or scope management. |
 | **Undisposed Local** | `var ctx = new GpuWorkspace(1024);` | ❌ **Error (`GSH0068`)**: Local variable leaves scope without invoking `Dispose()`. |
-| **Scoped Disposal (Standard)** | `using var ctx = new GpuWorkspace(1024);` | ⭕ **OK**: Guaranteed automatic disposal upon scope exit. |
-| **Explicit Manual Disposal** | `var ctx = ...; ctx.Dispose();` | ⭕ **OK**: Satisfies disposal criteria (Warning may suggest `using` preference). |
+| **Scoped Disposal (Standard)** | `using var ctx = new GpuWorkspace(1024);` | ✅ **OK**: Guaranteed automatic disposal upon scope exit. |
+| **Explicit Manual Disposal** | `var ctx = ...; ctx.Dispose();` | ✅ **OK**: Satisfies disposal criteria (Warning may suggest `using` preference). |
 
 **Code Examples:**
 
@@ -85,12 +85,12 @@ void BadScope() {
     var ctx = new GpuWorkspace(1024);
 } // ctx leaks here
 
-// ⭕ OK: Guaranteed automatic disposal upon scope exit.
+// ✅ OK: Guaranteed automatic disposal upon scope exit.
 void GoodScope() {
     using var ctx = new GpuWorkspace(1024);
 }
 
-// ⭕ OK: Satisfies disposal criteria (Warning may suggest `using` preference).
+// ✅ OK: Satisfies disposal criteria (Warning may suggest `using` preference).
 void ManualScope() {
     var ctx = new GpuWorkspace(1024);
     ctx.Dispose();
@@ -108,26 +108,26 @@ Patterns where the allocating method does not dispose of the resource, but clean
 
 | Pattern | Code Example | Analyzer Evaluation & Diagnostics |
 | :--- | :--- | :--- |
-| **Return Value Transfer** | `return new GpuWorkspace(1024);` | ⭕ **OK**: Ownership propagates to the caller. The call-site variable is now subject to Layer 1 validation. |
-| **Output Parameter (`out`)** | `out var ctx = new GpuWorkspace(1024);` | ⭕ **OK**: Ownership propagates to the caller's target variable. |
-| **Deferred Enumeration (`yield`)** | `yield return new GpuWorkspace(1024);` | ⭕ **OK**: Ownership transfers to the `IEnumerable` consumer. The consumer must explicitly dispose the yielded items. |
+| **Return Value Transfer** | `return new GpuWorkspace(1024);` | ✅ **OK**: Ownership propagates to the caller. The call-site variable is now subject to Layer 1 validation. |
+| **Output Parameter (`out`)** | `out var ctx = new GpuWorkspace(1024);` | ✅ **OK**: Ownership propagates to the caller's target variable. |
+| **Deferred Enumeration (`yield`)** | `yield return new GpuWorkspace(1024);` | ✅ **OK**: Ownership transfers to the `IEnumerable` consumer. The consumer must explicitly dispose the yielded items. |
 
 **Code Examples:**
 
 ```csharp
 // Execution Context: Host (CPU)
 
-// ⭕ OK: Ownership propagates to the caller. The call-site variable is now subject to Layer 1 validation.
+// ✅ OK: Ownership propagates to the caller. The call-site variable is now subject to Layer 1 validation.
 public GpuWorkspace CreateContext() {
     return new GpuWorkspace(1024);
 }
 
-// ⭕ OK: Ownership propagates to the caller's target variable.
+// ✅ OK: Ownership propagates to the caller's target variable.
 public void TryCreate(out GpuWorkspace ctx) {
     ctx = new GpuWorkspace(1024);
 }
 
-// ⭕ OK: Ownership transfers to the `IEnumerable` consumer. The consumer must explicitly dispose the yielded items.
+// ✅ OK: Ownership transfers to the `IEnumerable` consumer. The consumer must explicitly dispose the yielded items.
 public IEnumerable<GpuWorkspace> GenerateContexts() {
     yield return new GpuWorkspace(1024);
 }
@@ -150,7 +150,7 @@ Patterns where resources are retained as class fields and their lifecycle is tie
 | :--- | :--- | :--- |
 | **Missing `IDisposable` on Class** | `class A { GpuWorkspace _c = new(); }` | ❌ **Error (GSH0020)**: Class `A` holds a disposable GPU resource but does not implement `IDisposable`. |
 | **Undisposed Field in `Dispose()`** | `class A : IDisposable { GpuWorkspace _c = new(); public void Dispose() { } }` | ❌ **Error (GSH0022)**: The `Dispose()` method must explicitly invoke `.Dispose()` on the owned `IGpuResourceScope` (note: `GSH0021` is obsolete/disabled). |
-| **Clean Chained Disposal** | `class A : IDisposable { ... public void Dispose() { _c.Dispose(); } }` | ⭕ **OK**: Layer 3 validation passed. Resource lifecycle is safely chained. |
+| **Clean Chained Disposal** | `class A : IDisposable { ... public void Dispose() { _c.Dispose(); } }` | ✅ **OK**: Layer 3 validation passed. Resource lifecycle is safely chained. |
 | **Unsafe Field Overwrite** | `_c = new GpuWorkspace(1024);` (Reassignment) | ❌ **Antipattern**: Reassigning an owned field without prior disposal leaks the previous instance (note: `GSH0022` is `UndisposedGpuScope` in `Dispose()`, not field reassignment). |
 
 **Code Examples:**
@@ -170,7 +170,7 @@ class B : IDisposable {
     public void Dispose() { }
 }
 
-// ⭕ OK: Layer 3 validation passed. Resource lifecycle is safely chained.
+// ✅ OK: Layer 3 validation passed. Resource lifecycle is safely chained.
 class C : IDisposable {
     GpuWorkspace _c = new GpuWorkspace(1024);
     public void Dispose() {
@@ -197,7 +197,7 @@ Patterns where an existing resource is injected from the outside. Distinguishes 
 | Pattern | Code Example | Analyzer Evaluation & Diagnostics |
 | :--- | :--- | :--- |
 | **Standard Injection (Borrowing)** | `public A(GpuWorkspace c) { _c = c; }` | **Default: Borrowed**: Class `A` does not own `_c`. Calling `_c.Dispose()` inside `A.Dispose()` is flagged as a double-dispose hazard. |
-| **Explicit Ownership Transfer** | `public A([TakesOwnership] GpuWorkspace c)` | ⭕ **OK**: Explicit attribute transfers ownership. Class `A` is now required to dispose of `_c` in its `Dispose()` implementation. |
+| **Explicit Ownership Transfer** | `public A([TakesOwnership] GpuWorkspace c)` | ✅ **OK**: Explicit attribute transfers ownership. Class `A` is now required to dispose of `_c` in its `Dispose()` implementation. |
 
 **Code Examples:**
 
@@ -210,7 +210,7 @@ public class A(GpuWorkspace c) {
     private readonly GpuWorkspace _c = c;
 }
 
-// ⭕ OK: Explicit attribute transfers ownership.
+// ✅ OK: Explicit attribute transfers ownership.
 // Class `B` is now required to dispose of `_c` in its `Dispose()` implementation.
 public class B([TakesOwnership] GpuWorkspace c) : IDisposable {
     private readonly GpuWorkspace _c = c;
@@ -227,7 +227,7 @@ Aggregation of multiple disposable GPU instances.
 | Pattern | Code Example | Analyzer Evaluation & Diagnostics |
 | :--- | :--- | :--- |
 | **Collection Ingestion** | `var list = new List<GpuWorkspace>(); list.Add(new GpuWorkspace(1024));` | **Not Tracked**: Collection element ownership is not currently tracked by the analyzer. |
-| **Manual Loop Disposal** | `foreach (var c in list) c.Dispose();` | ⭕ **Required**: The developer must manually ensure exhaustive traversal and disposal. |
+| **Manual Loop Disposal** | `foreach (var c in list) c.Dispose();` | ✅ **Required**: The developer must manually ensure exhaustive traversal and disposal. |
 
 **Code Examples:**
 
@@ -238,7 +238,7 @@ Aggregation of multiple disposable GPU instances.
 var list = new List<GpuWorkspace>();
 list.Add(new GpuWorkspace(1024));
 
-// ⭕ Required: The developer must manually ensure exhaustive traversal and disposal.
+// ✅ Required: The developer must manually ensure exhaustive traversal and disposal.
 class SafeContainer : IDisposable {
     List<GpuWorkspace> _list = new();
     public void Dispose() {
@@ -256,7 +256,7 @@ Handling partial failures during object initialization when multiple resources a
 | Pattern | Code Example | Analyzer Evaluation & Diagnostics |
 | :--- | :--- | :--- |
 | **Unguarded Multi-Allocation** | `_c1 = new GpuWorkspace(1024); _c2 = new GpuWorkspace(1024); /* If _c2 throws, _c1 leaks */` | ❌ **Error**: Multiple allocations in a constructor must be wrapped in `try { ... } catch { _c1?.Dispose(); throw; }`. |
-| **Safe Factory Pattern** | `public static A Create() { ... }` | ⭕ **OK**: Preferred architecture. Assembles resources within a protected `using`/`try` scope before constructing `A`. |
+| **Safe Factory Pattern** | `public static A Create() { ... }` | ✅ **OK**: Preferred architecture. Assembles resources within a protected `using`/`try` scope before constructing `A`. |
 
 **Code Examples:**
 
@@ -273,7 +273,7 @@ class UnsafeAlloc : IDisposable {
     public void Dispose() { _c1.Dispose(); _c2.Dispose(); }
 }
 
-// ⭕ OK: Preferred architecture using a Safe Factory Pattern.
+// ✅ OK: Preferred architecture using a Safe Factory Pattern.
 class SafeAlloc : IDisposable {
     GpuWorkspace _c1, _c2;
     private SafeAlloc([TakesOwnership] GpuWorkspace c1, [TakesOwnership] GpuWorkspace c2) {
@@ -302,8 +302,8 @@ Honoring C#'s foundational philosophy: **"Safe by default, explicitly bounded in
 | Pattern | Code Example | Analyzer Evaluation & Transpilation Behavior |
 | :--- | :--- | :--- |
 | **Unbounded Pointer Operation** | `int* ptr = ...;` (Without `unsafe` block) | ❌ **C# Compile Error**: Prohibited by standard C# language semantics. |
-| **Stack Allocation (`stackalloc`)** | `unsafe { int* p = stackalloc int[10]; }` | ⭕ **OK (No Warning)**: The storage is a C++ local array declared before the statement (`int __gsharp_stackalloc_1[10];`), and `p` points to it after it is zero-filled, as C# does. Reclaimed on scope exit; keeping `p` beyond the scope is GSH0091. |
-| **Memory Pinning (`fixed`)** | `unsafe { fixed (byte* p = arr) { ... } }` | ⭕ **OK (No Warning)**: GC pinning and unpinning are scoped to the block. Fully safe. |
+| **Stack Allocation (`stackalloc`)** | `unsafe { int* p = stackalloc int[10]; }` | ✅ **OK (No Warning)**: The storage is a C++ local array declared before the statement (`int __gsharp_stackalloc_1[10];`), and `p` points to it after it is zero-filled, as C# does. Reclaimed on scope exit; keeping `p` beyond the scope is GSH0091. |
+| **Memory Pinning (`fixed`)** | `unsafe { fixed (byte* p = arr) { ... } }` | ✅ **OK (No Warning)**: GC pinning and unpinning are scoped to the block. Fully safe. |
 | **Dynamic Device-side Allocation** | `unsafe { void* p = Gpu.Unsafe.Malloc(sz); }` | **Warning (GSH0029)**: Emits a compiler warning: _"Manual unmanaged memory allocation detected. Ensure corresponding Free is called."_ Preserves developer freedom for advanced kernel development. |
 
 **Code Examples:**
@@ -314,13 +314,13 @@ Honoring C#'s foundational philosophy: **"Safe by default, explicitly bounded in
 // ❌ C# Compile Error: Prohibited by standard C# language semantics.
 int* ptr = ...;
 
-// ⭕ OK (No Warning): The storage is a C++ local array declared before the statement, zero-filled as in C#.
+// ✅ OK (No Warning): The storage is a C++ local array declared before the statement, zero-filled as in C#.
 // Reclaimed on scope exit.
 unsafe {
     int* p = stackalloc int[10];
 }
 
-// ⭕ OK (No Warning): GC pinning and unpinning are scoped to the block. Fully safe.
+// ✅ OK (No Warning): GC pinning and unpinning are scoped to the block. Fully safe.
 unsafe {
     fixed (byte* p = arr) {
         // Use p safely

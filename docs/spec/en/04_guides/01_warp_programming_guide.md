@@ -244,7 +244,7 @@ public static void DeadlockExample(int val)
 [GpuKernel]
 public static void SafeActiveMaskExample(int val)
 {
-    // ⭕ SAFE: Warp.ActiveMask() in a divergent branch returns the lanes that run it together (0x0000FFFF on CUDA and the
+    // ✅ SAFE: Warp.ActiveMask() in a divergent branch returns the lanes that run it together (0x0000FFFF on CUDA and the
     // CPU dialects); a mask from Warp.BallotSync(0xFFFFFFFFu, ThreadIndex.X < 16) before the branch is defined on every
     // target
     if (ThreadIndex.X < 16)
