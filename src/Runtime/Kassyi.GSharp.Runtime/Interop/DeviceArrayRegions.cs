@@ -27,8 +27,11 @@ public sealed class DeviceArrayRegions
     // Created on the first Add, so that a launch whose arrays are all null or empty allocates only this object
     private List<IntPtr>? _regions;
     private Dictionary<object, Entry>? _byArray;
-    private List<(IntPtr HostAddress, nint ByteLength, IntPtr Region)>? _sharedViews;
-    private EmptyArrayAddresses? _empties;
+    // [WHY] The tables that few launches need share one field, so that a launch without them allocates no more than
+    // before they existed
+    private SideTables? _side;
+
+    private EmptyArrayAddresses Empties => (_side ??= new SideTables()).Empties ??= new EmptyArrayAddresses();
 
     /// <summary>
     /// Gets the address of the empty array <paramref name="array"/> in this launch: the same address for every holder of
@@ -38,7 +41,7 @@ public sealed class DeviceArrayRegions
     /// <param name="hStream">The stream of the launch.</param>
     /// <returns>A non-null address that is never dereferenced.</returns>
     public IntPtr EmptyAddressOf(object array, IntPtr hStream) =>
-        (_empties ??= new EmptyArrayAddresses()).AddressOf(array, hStream);
+        Empties.AddressOf(array, hStream);
 
     /// <summary>
     /// Gets the address of the empty view <paramref name="view"/> in this launch
@@ -49,13 +52,13 @@ public sealed class DeviceArrayRegions
     /// <typeparam name="T">The element type.</typeparam>
     /// <returns>A non-null address that is never dereferenced.</returns>
     public IntPtr EmptyViewAddressOf<T>(ReadOnlyMemory<T> view, IntPtr hStream) =>
-        (_empties ??= new EmptyArrayAddresses()).ViewAddressOf(view, hStream);
+        Empties.ViewAddressOf(view, hStream);
 
     /// <summary>
     /// The addresses of the empty arrays of this launch, for the launcher's array-like arguments whose array has no
     /// name (<see cref="EmptyArrayAddresses.NewAddress"/>).
     /// </summary>
-    public EmptyArrayAddresses EmptyArrays => _empties ??= new EmptyArrayAddresses();
+    public EmptyArrayAddresses EmptyArrays => Empties;
 
     /// <summary>Gets the region already allocated for <paramref name="array"/> in this launch.</summary>
     /// <param name="array">The host array, compared by reference.</param>
@@ -115,11 +118,11 @@ public sealed class DeviceArrayRegions
     /// <param name="region">The device address of the view's first element.</param>
     public void AddSharedView(IntPtr hostAddress, nint byteLength, IntPtr region)
     {
-        _sharedViews ??= [];
+        var sharedViews = (_side ??= new SideTables()).SharedViews ??= [];
         var entry = (hostAddress, byteLength, region);
-        if (!_sharedViews.Contains(entry))
+        if (!sharedViews.Contains(entry))
         {
-            _sharedViews.Add(entry);
+            sharedViews.Add(entry);
         }
     }
 
@@ -132,7 +135,7 @@ public sealed class DeviceArrayRegions
     /// <returns>Whether <paramref name="view"/> has a shared group region.</returns>
     public unsafe bool TryGetViewRegion<T>(ReadOnlySpan<T> view, out IntPtr region)
     {
-        if (_sharedViews is null || view.IsEmpty || RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+        if (_side?.SharedViews is not { } sharedViews || view.IsEmpty || RuntimeHelpers.IsReferenceOrContainsReferences<T>())
         {
             region = IntPtr.Zero;
             return false;
@@ -142,7 +145,7 @@ public sealed class DeviceArrayRegions
         {
             var hostAddress = (IntPtr)ptr;
             var byteLength = (nint)view.Length * Unsafe.SizeOf<T>();
-            foreach (var entry in _sharedViews)
+            foreach (var entry in sharedViews)
             {
                 if (entry.HostAddress == hostAddress && entry.ByteLength == byteLength)
                 {
@@ -206,8 +209,15 @@ public sealed class DeviceArrayRegions
         }
 
         _byArray?.Clear();
-        _sharedViews?.Clear();
-        _empties?.Free(hStream);
+        _side?.SharedViews?.Clear();
+        _side?.Empties?.Free(hStream);
+    }
+
+    // The views that share a region with another argument, and the addresses of the empty arrays
+    private sealed class SideTables
+    {
+        public List<(IntPtr HostAddress, nint ByteLength, IntPtr Region)>? SharedViews;
+        public EmptyArrayAddresses? Empties;
     }
 
     // The region of one host array, and whether an array argument already copied it back
