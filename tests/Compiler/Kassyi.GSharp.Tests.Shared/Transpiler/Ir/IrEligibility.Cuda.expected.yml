@@ -14,16 +14,16 @@
 #   nativeOnly:   the methods that take the IR route of NativePlain and not of Cuda, and why not (what Cuda
 #                 does with them): the reason, or NotInPopulation and the emission kind
 kinds:
-  Kernel: 5071
+  Kernel: 5098
   DeviceFunction: 1786
-  SuspendingDeviceFunction: 569
+  SuspendingDeviceFunction: 572
   Iterator: 126
 reasons:
   None: 434
   IrNotBuilt: 0
   StrykerMutant: 2
   SplitCall: 0
-  OpaqueNode: 353
+  OpaqueNode: 356
   RemovedCall: 3
   Macro: 13
   SharedMemoryLocal: 24
@@ -33,8 +33,8 @@ opaque:
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 25}
   - {key: "UnsupportedOperation/ElementAccessExpression", count: 21}
   - {key: "UnsupportedOperation/ForEachStatement", count: 20}
+  - {key: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 18}
   - {key: "UnsupportedOperation/IdentifierName", count: 17}
-  - {key: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 17}
   - {key: "UnsupportedOperation/SwitchStatement", count: 17}
   - {key: "UnsupportedOperation/SwitchExpression", count: 14}
   - {key: "UnsupportedOperation/LocalDeclarationStatement", count: 13}
@@ -46,11 +46,11 @@ opaque:
   - {key: "UnsupportedOperation/AnonymousMethodExpression", count: 8}
   - {key: "UnsupportedOperation/LabeledStatement", count: 7}
   - {key: "UnsupportedOperation/YieldReturnStatement", count: 7}
+  - {key: "UnsupportedShape/InvocationExpression", count: 7}
+  - {key: "UnsupportedOperation/LocalFunctionStatement", count: 6}
   - {key: "UnsupportedOperation/WithExpression", count: 6}
   - {key: "UnsupportedShape/IdentifierName", count: 6}
-  - {key: "UnsupportedShape/InvocationExpression", count: 6}
   - {key: "UnsupportedOperation/ConditionalAccessExpression", count: 5}
-  - {key: "UnsupportedOperation/LocalFunctionStatement", count: 5}
   - {key: "UnsupportedShape/IsPatternExpression", count: 5}
   - {key: "UnsupportedShape/ObjectCreationExpression", count: 5}
   - {key: "Invalid/InvocationExpression", count: 4}
