@@ -14,7 +14,7 @@ description: "This specification defines the complete matrix of C# memory manage
 
 This specification defines the complete matrix of C# memory management patterns (ownership, lifecycle, disposal, and unsafe escape hatches) enforced by G#.
 
-By encoding these rules into Roslyn Diagnostic Analyzers (`DisposableOwnershipAnalyzer` and `LocalDisposableOwnershipAnalyzer`), G# guarantees **zero VRAM leaks and zero false positives** at compile-time without requiring a garbage collector on the GPU.
+By encoding these rules into Roslyn Diagnostic Analyzers (`DisposableOwnershipAnalyzer` and `LocalDisposableOwnershipAnalyzer`), G# reports VRAM leaks at compile time, without requiring a garbage collector on the GPU. The cases the analyzers do not track yet are marked **Not Tracked** below (Layer 5).
 
 ### 11.1.1 Strict Ownership Model
 
@@ -38,10 +38,10 @@ public class GpuBigIntLeafExpression(GpuBigInt value) : IGpuBigIntExpression
 The analyzer then enforces two rules on the receiving class. It _must_ implement `IDisposable` (`GSH0020`), and it _must_ explicitly call `.Dispose()` on that resource in its own `Dispose()` method (`GSH0022`, `UndisposedGpuScope`). Note that `GSH0021` is obsolete and disabled by default.
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Host (CPU)
 // Example: Moving / Ownership Transfer
 // GpuBigInt MUST implement IDisposable because it takes ownership of `value`.
-public readonly struct GpuBigInt([TakesOwnership] GpuBigUInt value) : IDisposable
+public readonly struct GpuBigInt([TakesOwnership] GpuBigUInt value, bool isNegative) : IDisposable
 {
     // ❌ ERROR (GSH0022) if Dispose is missing or doesn't dispose `value`.
     // Note: Dispose() is only invoked on the Host side.
@@ -205,7 +205,7 @@ Patterns where an existing resource is injected from the outside. Distinguishes 
 **Code Examples:**
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Host (CPU)
 
 // Default (Borrowed): Class `A` does not own `_c`.
 // Calling `_c.Dispose()` inside `A.Dispose()` is flagged as a double-dispose hazard.
@@ -344,7 +344,7 @@ unsafe {
 
 ## 11.9 Conclusion: Absolute Safety Harmonized with Developer Freedom
 
-G# implements these 7 layers as static Roslyn Diagnostic Analyzers. In standard code, they eliminate human-error VRAM leaks by 100% at compile-time. In advanced systems code, explicit `unsafe` scopes preserve the full expressiveness and power of low-level GPU programming.
+G# implements these 7 layers as static Roslyn Diagnostic Analyzers. In standard code, they catch human-error VRAM leaks at compile time, except the cases marked Not Tracked. In advanced systems code, explicit `unsafe` scopes preserve the full expressiveness and power of low-level GPU programming.
 
 This achieves a memory management architecture that brings C#'s expressive ergonomics and safety directly to bare-metal CUDA execution.
 

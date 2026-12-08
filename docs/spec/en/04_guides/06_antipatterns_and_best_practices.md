@@ -139,8 +139,9 @@ When multiple threads need to modify a shared variable, C# developers reach for 
 
 First, the C# `lock (obj)` keyword translates to `Monitor.Enter`, which requires reference types and OS-level thread management. Attempting to use `lock` inside a `[GpuKernel]` will result in a **compile-time error**.
 
-When developers realize this, they often try to build a manual spin-lock using `Interlocked` operations. However, because of the SIMT architecture (see Warp Divergence), if Thread 0 acquires a spin-lock, and Thread 1 (in the same warp) tries to acquire it, Thread 1 will spin.
-Because Thread 1 is spinning, the instruction pointer for the _entire warp_ is stuck on the spin loop. Thread 0 will **never** be allowed to execute the unlock instruction. This results in an immediate, unrecoverable **Deadlock**.
+When developers realize this, they often build a spin lock with `Interlocked` operations. On GPUs before Volta (sm_70), the threads of a warp shared one instruction pointer: when Thread 0 held the lock and Thread 1 of the same warp spun on it, Thread 0 never reached the unlock, and the kernel deadlocked.
+
+Since Volta, the GPU schedules the threads of a warp independently, so the holder of the lock does make progress; every architecture G# builds for (sm_75 and newer) behaves this way. A spin lock is still the wrong tool. The waiting threads serialize on one address and keep their warp busy, and a thread that holds the lock across `Gpu.SyncThreads()` deadlocks the block, because the threads spinning on the lock never reach the barrier.
 
 ### ✅ Best Practice in G#
 
@@ -161,11 +162,11 @@ public static void ProcessWithLock(object syncRoot, ref int sharedTotal, int loc
     }
 }
 
-// ❌ Bad: Manual Spin-locks (Deadlock Hazard)
+// ❌ Bad: Manual Spin-locks (serialized, deadlock across barriers)
 [GpuKernel]
 public static void ProcessWithSpinLock(ref int lockValue, ref int sharedTotal, int localValue) {
-    // A spinning thread prevents the lock-holder in the same warp from making progress!
-    while (Interlocked.CompareExchange(ref lockValue, 1, 0) != 0) { } // Deadlock hazard
+    // Waiting threads serialize on lockValue and keep their warp busy.
+    while (Interlocked.CompareExchange(ref lockValue, 1, 0) != 0) { } // Spin
 
     sharedTotal += localValue; // Critical section
 
@@ -177,7 +178,7 @@ public static void ProcessWithSpinLock(ref int lockValue, ref int sharedTotal, i
 [GpuKernel]
 public static void ProcessWithAtomics(ref int sharedTotal, int localValue) {
     // Instead of locking a mutex to safely update, use hardware atomics directly on the data.
-    // G# maps standard .NET Interlocked directly to PTX atomic instructions.
+    // Gpu.AtomicAdd (and Interlocked.Add) compile to one hardware atomic instruction.
     Gpu.AtomicAdd(ref sharedTotal, localValue);
 }
 ```
