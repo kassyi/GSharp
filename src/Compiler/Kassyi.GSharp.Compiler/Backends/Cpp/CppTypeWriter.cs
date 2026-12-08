@@ -101,6 +101,11 @@ internal static class CppTypeWriter
         if (typeSymbol.IsSharedMemoryType())
         {
             AppendStorageType(in context, typeSymbol);
+            if (parameterSymbol is { RefKind: RefKind.In or RefKind.RefReadOnlyParameter })
+            {
+                // The handle is readonly, its elements are not: int* const* (#2406)
+                context.Writer.Append(" const");
+            }
         }
         else if (parameterSymbol is not null && StackLinqParameterTypes.IsTemplated(parameterSymbol))
         {

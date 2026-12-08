@@ -137,8 +137,12 @@ internal static class RefLocals
     // [const ]<type>* , the type of the pointer that the ref local holds
     internal static void WriteType(ILocalSymbol local, ref TranspileContext context)
     {
-        context.Emitter.Writer.AppendIf(local.RefKind == RefKind.RefReadOnly, "const ");
-        context.Emitter.Dialect.AppendType(ref context, local.Type);
+        // A SharedMemory<T> is the pointer to its memory: the ref local holds a T**, and a readonly one a T* const*
+        // (the handle is readonly, the elements are not; #2406)
+        var isSharedMemory = local.Type.IsSharedMemoryType();
+        context.Emitter.Writer.AppendIf(local.RefKind == RefKind.RefReadOnly && !isSharedMemory, "const ");
+        SharedMemoryStorageType.Append(ref context, local.Type);
+        context.Emitter.Writer.AppendIf(local.RefKind == RefKind.RefReadOnly && isSharedMemory, " const");
         context.Emitter.Writer.Append("* ");
     }
 }
