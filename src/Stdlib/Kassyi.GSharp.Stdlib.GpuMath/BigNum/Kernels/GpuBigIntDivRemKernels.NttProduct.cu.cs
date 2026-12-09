@@ -72,9 +72,9 @@ public static partial class GpuBigIntDivRemKernels
 
     /// <summary>
     /// Multiplies <paramref name="left"/> and <paramref name="right"/> pointwise in the NTT domain into
-    /// <paramref name="destination"/>, every residue column modulo its own prime. <paramref name="destination"/> may
-    /// alias <paramref name="left"/> or <paramref name="right"/>, and <paramref name="left"/> may equal
-    /// <paramref name="right"/> for squaring. Ends with a grid synchronization.
+    /// <paramref name="destination"/>, every residue column modulo its own prime, at the full length of the table of
+    /// the context. <paramref name="destination"/> may alias <paramref name="left"/> or <paramref name="right"/>, and
+    /// <paramref name="left"/> may equal <paramref name="right"/> for squaring. Ends with a grid synchronization.
     /// </summary>
     [GpuDeviceFunction]
     internal static void ExecuteNttPointwiseResidues(
@@ -83,21 +83,37 @@ public static partial class GpuBigIntDivRemKernels
         NttResidues right,
         NttResidues destination)
     {
-        var m = core.Ntt.TransformLength;
+        ExecuteNttPointwiseResidues(core, core.Ntt.TransformLength, left, right, destination);
+    }
+
+    /// <summary>
+    /// Multiplies <paramref name="left"/> and <paramref name="right"/> pointwise in the NTT domain into
+    /// <paramref name="destination"/>, every residue column of <paramref name="length"/> words modulo its own prime.
+    /// <paramref name="destination"/> may alias <paramref name="left"/> or <paramref name="right"/>, and
+    /// <paramref name="left"/> may equal <paramref name="right"/> for squaring. Ends with a grid synchronization.
+    /// </summary>
+    [GpuDeviceFunction]
+    internal static void ExecuteNttPointwiseResidues(
+        NewtonRaphsonContext core,
+        int length,
+        NttResidues left,
+        NttResidues right,
+        NttResidues destination)
+    {
         var leftWords = Gpu.NotNull(left.Words);
         var rightWords = Gpu.NotNull(right.Words);
         var destinationWords = Gpu.NotNull(destination.Words);
 
-        // The residue column of an element is its index divided by the transform length, a power of two.
-        int log2M = 0;
-        while ((1 << log2M) < m)
+        // The residue column of an element is its index divided by the length, a power of two.
+        int log2Length = 0;
+        while ((1 << log2Length) < length)
         {
-            log2M++;
+            log2Length++;
         }
 
-        Gpu.GridStrideLoop(core.Ntt.ResidueCount * m, index =>
+        Gpu.GridStrideLoop(core.Ntt.ResidueCount * length, index =>
         {
-            var modulus = PrimeModulusAt(index >> log2M);
+            var modulus = PrimeModulusAt(index >> log2Length);
             destinationWords[index] = ModMul(leftWords[index], rightWords[index], modulus);
         });
         Gpu.SyncGrid();
