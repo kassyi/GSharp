@@ -32,8 +32,8 @@ public static partial class RefArrayLaunchShapeKernels
         m = other;
     }
 
-    // A ref array at ordinal 1 and a struct argument that holds an array: an empty ref array that is the array the struct
-    // holds takes the plain empty address
+    // A ref array at ordinal 1 and a struct argument that holds an array: the launch has a table of regions, whose
+    // addresses of empty arrays the struct's Marshal_ and the array arguments share
     [GpuKernel]
     public static void HeldKernel(int[] first, ref int[] a, ShapeHolder holder)
     {
@@ -41,8 +41,8 @@ public static partial class RefArrayLaunchShapeKernels
         first[0] = 1;
     }
 
-    // The array that a struct holds four structs deep, through a Nullable field, and in a Nullable struct argument: each
-    // is named from the generated code as it is written in C#
+    // The array that a struct holds four structs deep, through a Nullable field, and in a Nullable struct argument: the
+    // launcher does not name it, the table finds it by its object
     [GpuKernel]
     public static void HeldDeepKernel(int[] first, ref int[] a, ShapeDeep4 deep)
     {
@@ -50,7 +50,7 @@ public static partial class RefArrayLaunchShapeKernels
         first[0] = 1;
     }
 
-    // Two fields of one struct type: each is a path of its own
+    // Two fields of one struct type
     [GpuKernel]
     public static void HeldTwinKernel(int[] first, ref int[] a, ShapeTwin twin)
     {
@@ -70,6 +70,14 @@ public static partial class RefArrayLaunchShapeKernels
     {
         a = first;
         first[0] = holder.HasValue ? 1 : 0;
+    }
+
+    // A struct that holds a segment: its empty view takes the address of its array and offset from the same table
+    [GpuKernel]
+    public static void HeldSegmentKernel(int[] first, ref int[] a, ShapeSegmentHolder holder)
+    {
+        a = first;
+        first[0] = holder.Items.Count;
     }
 
     // No slot: the launchers are the ones every kernel has
@@ -114,4 +122,9 @@ public struct ShapeTwin
 public struct ShapeNullableHolder
 {
     public ShapeHolder? Inner;
+}
+
+public struct ShapeSegmentHolder
+{
+    public ArraySegment<int> Items;
 }

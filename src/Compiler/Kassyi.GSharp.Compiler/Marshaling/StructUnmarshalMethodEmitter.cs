@@ -255,8 +255,8 @@ internal static class StructUnmarshalMethodEmitter
     // if (<native>.Data == IntPtr.Zero) <host> = default;
     // [WHY] The kernel assigned a null array to the field (a null array has no address). The marshaled arrays are
     // pinned or copied in place, so the host array keeps its elements, but the field itself must become what the
-    // kernel wrote, as C# does (#1841). An array the launcher marshaled is never at address 0: an empty array gets
-    // EmptyArrayData and a null host array stays null.
+    // kernel wrote, as C# does (#1841). An array the launcher marshaled is never at address 0: an empty array gets a
+    // non-null address of its own (EmptyArrayAddresses) and a null host array stays null.
     private static void WriteNullArrayAssigned(SourceWriter writer, string host, string native)
     {
         writer.AppendLine($"if ({native}.Data == global::System.IntPtr.Zero)");

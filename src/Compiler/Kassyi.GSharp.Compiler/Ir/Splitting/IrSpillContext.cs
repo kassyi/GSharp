@@ -24,4 +24,12 @@ internal readonly record struct IrSpillContext(ExpressionEffects Others, Express
         Role is IrSpillRole.SplitArgument or IrSpillRole.SplitReceiver
             ? this
             : this with { Role = IrSpillRole.TargetPart };
+
+    /// <summary>
+    /// The context of a part of a location evaluated before the later parts of the same location: those parts run
+    /// after it and before the split too, so what they read and write counts as both other and later operands.
+    /// </summary>
+    /// <param name="laterParts">What the later parts of the location read and write.</param>
+    public IrSpillContext BeforeLaterParts(in ExpressionEffects laterParts) =>
+        this with { Others = Others.Union(laterParts), Later = Later.Union(laterParts) };
 }

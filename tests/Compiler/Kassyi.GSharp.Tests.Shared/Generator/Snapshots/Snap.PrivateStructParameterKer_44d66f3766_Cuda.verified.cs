@@ -137,7 +137,7 @@ handle.Free();
 }
 else
 {
-native.Values.Data = global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
+native.Values.Data = deviceArrays != null ? deviceArrays.EmptyAddressOf(host.Values, hStream) : global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;
 }
 native.Values.Length = host.Values.Length;
 }

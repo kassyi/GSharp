@@ -5,7 +5,8 @@ namespace Kassyi.GSharp.Compiler.Ir.Bodies;
 /// pre-order, the first opaque node, removed calls, the first macro, and shared-memory locals.
 /// </summary>
 internal sealed class IrBodyScanResult(bool hasStrykerMutant, ImmutableArray<IrSplitKind> splitCalls,
-    string firstOpaqueDetail, bool hasRemovedCall, string firstMacroDetail, bool hasSharedMemoryLocal)
+    string firstOpaqueDetail, bool hasRemovedCall, string firstMacroDetail, bool hasSharedMemoryLocal,
+    int inPlaceBarriers = 0, IrSplitKind? firstOtherSplit = null)
 {
     // The scan reasons in the order they are checked (the order of IrBodyIneligibility)
     private static readonly IrBodyIneligibility[] s_order =
@@ -23,6 +24,18 @@ internal sealed class IrBodyScanResult(bool hasStrykerMutant, ImmutableArray<IrS
 
     /// <summary>The split kinds of the non-removed split calls encountered in pre-order.</summary>
     public ImmutableArray<IrSplitKind> SplitCalls { get; } = splitCalls;
+
+    /// <summary>
+    /// How many of <see cref="SplitCalls"/> are a bare block barrier that stands alone as a statement
+    /// (<see cref="IrInPlaceBarrier"/>).
+    /// </summary>
+    public int InPlaceBarriers { get; } = inPlaceBarriers;
+
+    /// <summary>
+    /// The kind of the first split call that is not such a barrier statement; <see langword="null"/> when there is
+    /// none.
+    /// </summary>
+    public IrSplitKind? FirstOtherSplit { get; } = firstOtherSplit;
 
     /// <summary>The detail of the first opaque node encountered; empty when none was found.</summary>
     public string FirstOpaqueDetail { get; } = firstOpaqueDetail;
@@ -62,6 +75,10 @@ internal sealed class IrBodyScanResult(bool hasStrykerMutant, ImmutableArray<IrS
                 return true;
             case IrBodyIneligibility.SplitCall when splits == IrSplitPolicy.ExcludeEverySplit && !SplitCalls.IsEmpty:
                 detail = SplitCalls[0].ToString();
+                return true;
+            case IrBodyIneligibility.SplitCall
+                when splits == IrSplitPolicy.BlockBarrierInPlace && FirstOtherSplit is { } other:
+                detail = other.ToString();
                 return true;
             case IrBodyIneligibility.OpaqueNode when FirstOpaqueDetail.Length > 0:
                 detail = FirstOpaqueDetail;

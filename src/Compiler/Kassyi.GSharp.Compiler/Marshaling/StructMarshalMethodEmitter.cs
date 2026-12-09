@@ -146,13 +146,16 @@ internal static class StructMarshalMethodEmitter
             }
 
             // [WHY] An empty array is not null (#706): cuMemAlloc rejects zero bytes, so it gets a non-null address
-            // that is never dereferenced, as Rust's NonNull::dangling() for an empty slice. It is not an allocation,
-            // so it never enters the table of the launch (which frees what it holds); Unmarshal_ copies nothing back
-            // for it (size 0)
+            // that is never dereferenced, as Rust's NonNull::dangling() for an empty slice. The launch gives each empty
+            // array object one address (DeviceArrayRegions.EmptyAddressOf), so that every holder of it, a field or an
+            // argument, has that address and every other empty array another one, as C# compares them (#2600); a call
+            // without the launch's table gives the plain address. Unmarshal_ copies nothing back for it (size 0)
             writer.AppendLine("else");
             using (writer.Scope())
             {
-                writer.AppendLine($"{native}.Data = {ArrayProxy}.EmptyArrayData;");
+                const string Regions = StructMarshalingEmitter.CudaArraysParameter;
+                writer.AppendLine(
+                    $"{native}.Data = {Regions} != null ? {Regions}.EmptyAddressOf({host}, hStream) : {ArrayProxy}.EmptyArrayData;");
             }
 
             writer.AppendLine($"{native}.Length = {host}.Length;");

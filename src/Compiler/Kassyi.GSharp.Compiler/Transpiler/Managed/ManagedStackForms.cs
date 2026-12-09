@@ -276,7 +276,7 @@ internal static class ManagedStackFormCollector
             }
 
             if (site.Callee.MethodKind is not (MethodKind.Ordinary or MethodKind.ReducedExtension) ||
-                !SuspensionAnalysis.HasDeviceFunctionAttribute(site.Callee) ||
+                !site.Callee.HasDeviceFunctionAttribute() ||
                 !SuspensionAnalysis.IsSuspendingFunction(site.Callee, compilation))
             {
                 continue;

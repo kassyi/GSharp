@@ -41,6 +41,18 @@ public static class ArrayReferenceMatch
     }
 
     /// <summary>
+    /// Gets the empty array that <paramref name="value"/> is the address of in <paramref name="table"/>: the array that a
+    /// kernel took from a struct field, or from another argument, and assigned to a <c>ref</c> or <c>out</c> array
+    /// parameter. No argument has its address, so <see cref="OffsetIn"/> finds none.
+    /// </summary>
+    /// <param name="table">The empty arrays of the launch, or <see langword="null"/> when it had none.</param>
+    /// <param name="value">The array that the kernel left in the parameter, as the launch read it back.</param>
+    /// <typeparam name="T">The element type of the parameter.</typeparam>
+    /// <returns>The empty array, or <see langword="null"/> when <paramref name="value"/> is none of them.</returns>
+    public static T[]? EmptyArrayAt<T>(EmptyArrayAddresses? table, GSharpArrayProxy value) =>
+        value.Length == 0 && table?.OwnerAt(value.Data) is T[] array ? array : null;
+
+    /// <summary>
     /// Throws when <paramref name="stream"/> is being captured into a CUDA graph: a launch that hands an assigned array
     /// back synchronizes to read it, and a captured copy would record the address of a buffer that ends with the
     /// launcher.

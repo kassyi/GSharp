@@ -45,6 +45,27 @@ The number of elements to skip before returning the remaining elements.
 
 A `StackEnumerable<TEnumerator, TSource>` that contains elements that occur after the specified index in the input sequence.
 
+## Examples
+
+> [!NOTE]
+> Requires assemblies: Kassyi.ZeroAlloc.Linq
+
+```csharp
+using System;
+using Kassyi.ZeroAlloc.Linq;
+
+// Execution Context: Host (CPU) (Console output and state overloads are host-only)
+int[] values = [10, 20, 30, 40, 50];
+
+// Bypass the first 2 elements and sum the rest (30 + 40 + 50 = 120)
+int tailSum = values
+    .AsStackEnumerable()
+    .Skip(2)
+    .Sum();
+
+Console.WriteLine($"Tail sum: {tailSum}");
+```
+
 ## Remarks
 
 This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the G# Transpiler.

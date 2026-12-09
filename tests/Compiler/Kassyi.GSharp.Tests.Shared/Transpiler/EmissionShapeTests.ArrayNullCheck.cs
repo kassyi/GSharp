@@ -99,13 +99,15 @@ public partial class EmissionShapeTests
             Assert.Contains($"((int*)(__gsharp_proxy_{ordinal} + 1))[1] = 0;", launcher, StringComparison.Ordinal);
         }
 
-        Assert.Contains(
-            "__gsharp_proxy_1[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(bias) ? " +
-            "global::System.IntPtr.Zero : " +
-            "(global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;",
-            launcher,
-            StringComparison.Ordinal
-        );
+        // A null array stays at address 0; an empty one, after the size test, gets the launch's address of that object
+        var nullProxy = launcher.IndexOf("__gsharp_proxy_1[0] = global::System.IntPtr.Zero;", StringComparison.Ordinal);
+        var sizeTest = launcher.IndexOf("if (__gsharp_size_1 > 0)", StringComparison.Ordinal);
+        var empty = launcher.IndexOf(
+            "else if (bias is not null) __gsharp_proxy_1[0] = (__gsharp_empty_arrays ??= new " +
+            "global::Kassyi.GSharp.Runtime.Interop.EmptyArrayAddresses()).AddressOf(bias, hStream);",
+            StringComparison.Ordinal);
+        Assert.True(nullProxy >= 0 && sizeTest > nullProxy && empty > sizeTest,
+            "The null address, the size test and the empty array's address are not in this order.");
         Assert.DoesNotContain("NullReadsAsEmpty", launcher, StringComparison.Ordinal);
     }
 

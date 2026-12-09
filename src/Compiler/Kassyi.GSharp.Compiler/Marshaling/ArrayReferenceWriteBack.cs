@@ -532,7 +532,8 @@ internal static class ArrayReferenceWriteBack
     /// <c>Launch{Kernel}Ptr</c>, the argument it resolves to for <c>Launch{Kernel}</c>. Then throws the error of the
     /// launch (<see cref="WriteCudaFailure"/>), if there was one.
     /// </summary>
-    public static void WriteCudaAssignments(SourceWriter writer, in KernelHostModel kernel, bool isDevicePtr)
+    public static void WriteCudaAssignments(SourceWriter writer, in KernelHostModel kernel, bool isDevicePtr,
+        string emptyTable)
     {
         if (isDevicePtr)
         {
@@ -549,7 +550,7 @@ internal static class ArrayReferenceWriteBack
             return;
         }
 
-        WriteResolutions(writer, kernel, Plan(kernel), new Sources(IsCuda: true, Cpu: default));
+        WriteResolutions(writer, kernel, Plan(kernel), new Sources(IsCuda: true, Cpu: default, emptyTable));
     }
 
     // Exception? __gsharp_launch_failure = <Take...Error>;
@@ -682,7 +683,9 @@ internal static class ArrayReferenceWriteBack
 
     // Where the values come from: the CUDA launcher's proxies and read-back copies, or the CPU launcher's slots and the
     // arguments of its native call
-    private readonly record struct Sources(bool IsCuda, CpuNativeArgumentPlan Cpu);
+    // EmptyTable: the expression of the launch's EmptyArrayAddresses (null when it has none), which finds the empty array
+    // that a kernel took from a struct field; CUDA only
+    private readonly record struct Sources(bool IsCuda, CpuNativeArgumentPlan Cpu, string? EmptyTable = null);
 
     // <type> __gsharp_assigned_<n> = <resolution>; ... then <name> = __gsharp_assigned_<n>; for each target
     private static void WriteResolutions(SourceWriter writer, in KernelHostModel kernel,
@@ -773,9 +776,19 @@ internal static class ArrayReferenceWriteBack
                 writer.Append("else ");
             }
 
-            writer.AppendLine(
-                $"{assigned} = {Failure} is null ? throw {Match}.NotAnArgument({Literal(kernel.MessageName)}, " +
-                $"{Literal(shape.Name)}) : {unchanged};");
+            // [WHY] An empty array that a struct argument holds is no argument and has no region, but the launch's table
+            // knows the object behind its address (#2600): the kernel assigned that array, and C# gives it to the caller
+            var notFound = $"{Failure} is null ? throw {Match}.NotAnArgument({Literal(kernel.MessageName)}, " +
+                $"{Literal(shape.Name)}) : {unchanged}";
+            if (sources.EmptyTable is { } table && shape is { Container: ArrayContainerKind.Array, IsCudaConvertedArray: false })
+            {
+                var element = ConvertedArrayEmitter.GetElementTypeName(shape);
+                writer.AppendLine($"{assigned} = {Match}.EmptyArrayAt<{element}>({table}, {value}) ?? ({notFound});");
+            }
+            else
+            {
+                writer.AppendLine($"{assigned} = {notFound};");
+            }
         }
     }
 

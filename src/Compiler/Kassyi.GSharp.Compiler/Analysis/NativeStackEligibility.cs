@@ -230,7 +230,7 @@ internal static class NativeStackEligibility
     private static bool IsSuspendingDeviceFunctionSite(CalleeSite site, Compilation compilation) =>
         !CalleeSite.IsOperatorMacro(site, compilation) && // see CalleeSite.IsOperatorMacro (#2273)
         site.Callee.MethodKind is MethodKind.Ordinary or MethodKind.ReducedExtension &&
-        SuspensionAnalysis.HasDeviceFunctionAttribute(site.Callee) &&
+        site.Callee.HasDeviceFunctionAttribute() &&
         SuspensionAnalysis.IsSuspendingFunction(site.Callee, compilation);
 
     private static void EnqueueSuspendingCallees(
