@@ -282,6 +282,36 @@ export interface RemoteOffloadContribution {
   readonly resetCleanDirs?: readonly string[];
 }
 
+/** Which holder a process is (ExternalMemoryHolder.identify). */
+export interface ExternalMemoryIdentity {
+  /**
+   * What the processes of one holder have in common, as long as it lives and when it is started again (a build server's
+   * pipe name): the scheduler remembers which worktree a key belongs to, so a restarted holder keeps its worktree.
+   */
+  readonly key: string;
+  /**
+   * False for a holder that no job can be blamed for (the one every checkout shares): its memory is measured but never
+   * tied to a worktree.
+   */
+  readonly attributable: boolean;
+}
+
+/**
+ * A kind of process that holds memory no job budget counts (a build server that outlives the commands that use it). The
+ * scheduler samples its processes and ties each holder to the worktree whose running job started it; the budgets of
+ * those jobs learn from how far the holder grew (history.ts). A plugin offers one as the default export of
+ * `plugins/<name>/memory-holder.ts` (the plugin folder of config.plugins[]). Unlike the hooks of QueuePlugin it is read
+ * by the scheduler, which loads this module alone and never `plugin.ts`.
+ */
+export interface ExternalMemoryHolder {
+  /** Short name for the log. */
+  readonly name: string;
+  /** Process names to sample (Windows names without ".exe", letters, digits, `_`, `.` and `-` only). */
+  readonly processNames: readonly string[];
+  /** What the command line of a sampled process says about its holder; undefined when it is not one of this plugin's. */
+  identify(commandLine: string): ExternalMemoryIdentity | undefined;
+}
+
 export interface QueuePlugin {
   /** Plugin name matching config plugins[].name. */
   readonly name: string;
