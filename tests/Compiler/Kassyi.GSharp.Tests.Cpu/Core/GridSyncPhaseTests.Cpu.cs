@@ -62,6 +62,7 @@ public partial class GridSyncPhaseTests
             exception.Message
         );
         Assert.Contains(NeverCompletes, exception.Message);
+        AssertReportedAt(exception, forceManaged, "(0,0,0)", "(1,0,0)");
         Assert.DoesNotContain(2, a);
     }
 
@@ -99,6 +100,24 @@ public partial class GridSyncPhaseTests
     private const string SplitFile = "BarrierSplitKernels.cu.cs";
 
     private static string Place(string lineAndColumn) => SplitFile + lineAndColumn;
+
+    // The coordinates that travel with the exception are those of the block and the thread that the text names, not those
+    // of the host thread that made the report after the blocks ran. The native launcher always carries them; the managed
+    // exception carries none, and when it does they must be the same
+    private static void AssertReportedAt(
+        InvalidOperationException exception, bool forceManaged, string thread, string block)
+    {
+        if (!forceManaged)
+        {
+            Assert.Equal(thread, exception.Data["GSharp.ThreadIndex"]);
+            Assert.Equal(block, exception.Data["GSharp.BlockIndex"]);
+        }
+        else if (exception.Data.Contains("GSharp.BlockIndex"))
+        {
+            Assert.Equal(thread, exception.Data["GSharp.ThreadIndex"]);
+            Assert.Equal(block, exception.Data["GSharp.BlockIndex"]);
+        }
+    }
 
     private static string SplitMessage(
         string kernel, string barrierThread, string block, string barrierPlace, string gridSyncThread,
@@ -231,6 +250,7 @@ public partial class GridSyncPhaseTests
                 Place("(152,9)")),
             exception.Message
         );
+        AssertReportedAt(exception, forceManaged, "(0,0,0)", "(2,0,0)");
     }
 
     [Theory]
@@ -252,6 +272,7 @@ public partial class GridSyncPhaseTests
                 + "finished while other threads of its block wait at Gpu.SyncGrid; " + NeverCompletes,
             exception.Message
         );
+        AssertReportedAt(exception, forceManaged, "(0,0,0)", "(2,0,0)");
     }
 
     // No thread of the block waits at the other barrier: the block barrier of one block, and a thread that finished
@@ -309,6 +330,7 @@ public partial class GridSyncPhaseTests
                 Place("(140,9)")),
             exception.Message
         );
+        AssertReportedAt(exception, forceManaged, "(2,1,0)", "(0,1,0)");
     }
 
     // The thread of each kind that the report names has x and y that differ here, the lowest at the grid sync (0,1,0) and
@@ -336,6 +358,7 @@ public partial class GridSyncPhaseTests
                 Place("(189,9)")),
             exception.Message
         );
+        AssertReportedAt(exception, forceManaged, "(0,0,0)", "(2,1,0)");
     }
 
     [Theory]

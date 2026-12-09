@@ -172,6 +172,29 @@ public class BarrierSitePlacesTests
         );
     }
 
+    // The text of a place names the file without its folder, so two files of one name with a barrier at the same line and
+    // column read alike; they are two calls, which the count of the candidates must show
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Collect_TwoFilesOfOneNameWithABarrierAtTheSamePosition_ListsBoth()
+    {
+        var compilation = RoslynTestUtility.CreateCompilationAt(
+            ("First/Waiter.cs", RoslynTestUtility.ReadTestCase("Analysis/BarrierSitePlacesSameNameFirst.cs")),
+            ("Second/Waiter.cs", RoslynTestUtility.ReadTestCase("Analysis/BarrierSitePlacesSameNameSecond.cs"))
+        );
+        var kernel = (compilation.GetTypeByMetadataName("BarrierSitePlacesSameNameCases.Kernels") ??
+                      throw new InvalidOperationException("Type 'Kernels' not found."))
+            .GetMembers("TwoFilesOfOneNameKernel")
+            .OfType<IMethodSymbol>()
+            .First();
+
+        var (barriers, gridSyncs) = BarrierSitePlaces.Collect(kernel, compilation);
+
+        Assert.Equal(["Waiter.cs(10,9)", "Waiter.cs(10,9)"], barriers.ToArray());
+        Assert.Single(gridSyncs);
+        Assert.Equal("one of 2 places, the first Waiter.cs(10,9)", BarrierSitePlaces.Describe(barriers));
+    }
+
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void DescribeKernel_WithoutCompilation_NamesTheUnknownPlaceOfBothKinds()
