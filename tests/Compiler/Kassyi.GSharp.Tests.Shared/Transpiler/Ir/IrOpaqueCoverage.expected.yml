@@ -702,6 +702,7 @@
 - {file: "TestCases/Analysis/BarrierSitePlacesImportedCases.cs", method: "ImportedKernels.ImportedGridSyncFirstKernel", node: "expression", reason: "Invalid", operation: "Invalid", syntax: "InvocationExpression", count: 1}
 - {file: "TestCases/Analysis/BarrierSitePlacesMoreCases.cs", method: "Kernels.LocalFunctionKernel", node: "expression", reason: "UnsupportedShape", operation: "Invocation", syntax: "InvocationExpression", count: 1}
 - {file: "TestCases/Analysis/BarrierSitePlacesMoreCases.cs", method: "Kernels.LocalFunctionKernel", node: "statement", reason: "UnsupportedOperation", operation: "LocalFunction", syntax: "LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analysis/BarrierSitePlacesSameNameFirst.cs", method: "Kernels.TwoFilesOfOneNameKernel", node: "expression", reason: "Invalid", operation: "Invalid", syntax: "InvocationExpression", count: 1}
 - {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.BarrierInLambda", node: "expression", reason: "UnsupportedOperation", operation: "DelegateCreation", syntax: "SimpleLambdaExpression", count: 1}
 - {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.MethodGroupOfBarrierFunction", node: "expression", reason: "UnsupportedOperation", operation: "DelegateCreation", syntax: "IdentifierName", count: 1}
 - {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.Parameters", node: "expression", reason: "UnsupportedOperation", operation: "ConditionalAccess", syntax: "ConditionalAccessExpression", count: 1}

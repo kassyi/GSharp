@@ -903,6 +903,25 @@ CopyMessage(msg);
 return true;
 }
 
+// Records the error with the given coordinates instead of those of the calling thread, when the slot has none yet. For
+// a report that the launcher makes about a block after the blocks ran: the calling thread then is whichever thread
+// ran last, and its coordinates would name another block than the message does
+inline bool ReportAt(GSharpErrorCode errCode, const char* msg, uint32_t tx, uint32_t ty, uint32_t tz,
+uint32_t bx, uint32_t by, uint32_t bz) noexcept {
+int32_t expected = 0;
+if (!code.compare_exchange_strong(expected, static_cast<int32_t>(errCode),
+std::memory_order_acq_rel,
+std::memory_order_relaxed)) {
+return false;
+}
+site_id = 0;
+thread_linear = (tx & 0x3FFu) | ((ty & 0x3FFu) << 10) | ((tz & 0x3FFu) << 20);
+block_x = bx;
+block_yz = (by & 0xFFFFu) | ((bz & 0xFFFFu) << 16);
+CopyMessage(msg);
+return true;
+}
+
 // Replaces the error that the calling thread reported before: the failure of a Dispose that runs while an earlier
 // failure of the same thread leaves the using, as C# replaces the exception (__gsharp_using_enter)
 inline void Replace(GSharpErrorCode errCode, const char* msg, uint32_t siteId) noexcept {
@@ -1568,7 +1587,7 @@ char text[512];
 std::snprintf(text, sizeof(text),
 ""G#: thread (0,0,0) of block (%d,%d,%d) of %s finished while other threads of its block wait at Gpu.SyncGrid; on the GPU the grid sync never completes"",
 bx, by, bz, kernel);
-error->Report(GSharpErrorCode::InvalidOperation, text);
+error->ReportAt(GSharpErrorCode::InvalidOperation, text, 0, 0, 0, (uint32_t)bx, (uint32_t)by, (uint32_t)bz);
 }
 
 // Ends a phase of the grid: true when every block waits at a grid sync, so that the next phase starts; false when every
@@ -1595,7 +1614,7 @@ char text[512];
 std::snprintf(text, sizeof(text),
 ""G#: block (%d,%d,%d) of %s finished while other blocks wait at Gpu.SyncGrid; on the GPU the grid sync never completes"",
 x, y, z, kernel);
-error->Report(GSharpErrorCode::InvalidOperation, text);
+error->ReportAt(GSharpErrorCode::InvalidOperation, text, 0, 0, 0, (uint32_t)x, (uint32_t)y, (uint32_t)z);
 return false;
 }
 return anyWaiting;
@@ -1669,7 +1688,10 @@ gridSyncPlaces);
 if (head >= 0 && (size_t)head + sizeof(advice) - 1 <= slotTextBytes) {
 std::memcpy(text + head, advice, sizeof(advice));
 }
-error->Report(GSharpErrorCode::InvalidOperation, text);
+// The coordinates of the slot are those of the block that the text names and of the thread that it names first:
+// the calling thread ran some other block last
+error->ReportAt(GSharpErrorCode::InvalidOperation, text, b % blockDimX, b / blockDimX % blockDimY,
+b / (blockDimX * blockDimY), (uint32_t)x, (uint32_t)y, (uint32_t)z);
 return;
 }
 }
