@@ -5,10 +5,10 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
 /// reciprocal, and the correction of the remainder. Nothing calls them from a modular exponentiation yet.
 /// </summary>
 /// <remarks>
-/// With <c>β = 2^32</c>, <c>M = modulus &lt;&lt; lz</c> (top bit set) and <c>r = floor(β^(2n) / M)</c> (<c>n + 1</c> words),
-/// one reduction of <c>a &lt; M·β^n</c> takes <c>h</c> = the top <c>n + 1</c> words of <c>a</c>, <c>q</c> = words
-/// <c>n + 1</c> and up of <c>h·r</c> and the remainder <c>a - q·M</c>, which lies in <c>[0, 3M)</c>. The correction
-/// brings that remainder into <c>[0, M)</c>.
+/// With <c>β = 2^32</c>, <c>M = modulus &lt;&lt; lz</c> (top bit set) and <c>r = floor(β^(2n) / M)</c>
+/// (<c>n + 1</c> words), one reduction of <c>a &lt; M·β^n</c> takes <c>h</c> = the top <c>n + 1</c> words of
+/// <c>a</c>, <c>q</c> = words <c>n + 1</c> and up of <c>h·r</c> and the remainder <c>a - q·M</c>, which lies in
+/// <c>[0, 3M)</c>. The correction brings that remainder into <c>[0, M)</c>.
 /// </remarks>
 internal static class NWordBarrett
 {
@@ -23,8 +23,8 @@ internal static class NWordBarrett
     /// <returns>The constants; the caller disposes them.</returns>
     /// <exception cref="DivideByZeroException">The modulus is zero.</exception>
     /// <remarks>
-    /// <c>r</c> is exact: the reciprocal kernel corrects its Newton estimate into <c>[0, M)</c> of remainder, whatever the
-    /// precision of the estimate, and reports a failure at the next read of the stream. For <c>M = 2^(32n-1)</c>
+    /// <c>r</c> is exact: the reciprocal kernel corrects its Newton estimate into <c>[0, M)</c> of remainder, whatever
+    /// the precision of the estimate, and reports a failure at the next read of the stream. For <c>M = 2^(32n-1)</c>
     /// (a power of two) <c>r = 2·β^n</c> exactly, which <c>n + 1</c> words hold. Reads the bit length of the modulus
     /// (one host read).
     /// </remarks>

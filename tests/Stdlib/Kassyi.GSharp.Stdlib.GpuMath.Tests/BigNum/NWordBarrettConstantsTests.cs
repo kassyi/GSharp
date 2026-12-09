@@ -82,8 +82,8 @@ public class NWordBarrettConstantsTests
         Assert.Equal(BigInteger.One << (32 * words + 1), constants.Reciprocal.ToBigInteger());
     }
 
-    // mutant: NWordBarrett.cs:ComputeConstants `if (modulusBits == 0) { throw ... }` -> removed (a zero modulus reaches
-    // the shift with 32n leading zero bits)
+    // The contract only: without the zero check of ComputeConstants, a zero modulus is shifted to 0 and the initial
+    // guess of the reciprocal throws the same DivideByZeroException, so no one-line change of the check turns this red.
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void ComputeConstants_ZeroModulus_ThrowsDivideByZeroException()
@@ -95,8 +95,8 @@ public class NWordBarrettConstantsTests
         Assert.Throws<DivideByZeroException>(() => NWordBarrett.ComputeConstants(gpuModulus));
     }
 
-    // The top bit alone, just above it, all ones, 2^(32n) - 2^(16n) + 1, 2^(32(n-1)) + 1 (31 leading zero bits), and random
-    // values of full width and of 31 leading zero bits.
+    // The top bit alone, just above it, all ones, 2^(32n) - 2^(16n) + 1, 2^(32(n-1)) + 1 (31 leading zero bits), and
+    // random values of full width and of 31 leading zero bits.
     private static List<BigInteger> Moduli(Random random, int words)
     {
         var top = BigInteger.One << (32 * words - 1);

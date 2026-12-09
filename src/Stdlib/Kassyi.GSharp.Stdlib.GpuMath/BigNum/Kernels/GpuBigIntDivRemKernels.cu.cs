@@ -16,7 +16,10 @@ public static partial class GpuBigIntDivRemKernels
     /// <summary>The correction status written when the integer square root correction does not converge.</summary>
     public const uint SqrtCorrectionFailed = 4u;
 
-    /// <summary>The correction status written when the n-word Barrett correction does not converge or meets a negative remainder.</summary>
+    /// <summary>
+    /// The correction status written when the n-word Barrett correction does not converge or meets a negative
+    /// remainder.
+    /// </summary>
     public const uint NWordBarrettCorrectionFailed = 5u;
 
     /// <summary>The most subtractions of the modulus that the n-word Barrett correction makes.</summary>
@@ -122,9 +125,10 @@ public static partial class GpuBigIntDivRemKernels
     /// Moves the remainder of an n-word Barrett step into <c>[0, modulus)</c> by subtracting the modulus at most
     /// <see cref="NWordBarrettMaxCorrections"/> times.
     /// </summary>
-    /// <param name="remainder">The remainder <c>a - q * modulus</c> in <paramref name="remainderWords"/> words, corrected in
-    /// place. It is in <c>[0, 3 * modulus)</c>; the top word is 0 afterwards.</param>
-    /// <param name="remainderWords">The word count of <paramref name="remainder"/>: <paramref name="modulusWords"/> + 1.</param>
+    /// <param name="remainder">The remainder <c>a - q * modulus</c> in <paramref name="remainderWords"/> words,
+    /// corrected in place. It is in <c>[0, 3 * modulus)</c>; the top word is 0 afterwards.</param>
+    /// <param name="remainderWords">The word count of <paramref name="remainder"/>:
+    /// <paramref name="modulusWords"/> + 1.</param>
     /// <param name="modulus">The modulus; it does not overlap <paramref name="remainder"/>.</param>
     /// <param name="modulusWords">The word count of <paramref name="modulus"/>.</param>
     /// <param name="status">The workspace's correction status words.</param>

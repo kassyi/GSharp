@@ -63,9 +63,9 @@ public class NWordBarrettReferenceTests
 
     // Random x, y < M (the values of the ladder), a = x * y: the step stays in the cuts, the remainder is in [0, 3M)
     // and the deficit is at most 2.
-    // mutant: NWordBarrettReference.Reduce `product >> ((words + 1) * BitsPerWord)` -> `product >> (words * BitsPerWord)`
-    // (q is a factor of beta too large, so the remainder is negative: the quotient check, the remainder range check
-    // and the deficit range check in AssertStep fail)
+    // mutant: NWordBarrettReference.Reduce `product >> ((words + 1) * BitsPerWord)`
+    // -> `product >> (words * BitsPerWord)` (q is a factor of beta too large, so the remainder is negative: the
+    // quotient check, the remainder range check and the deficit range check in AssertStep fail)
     [Theory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData(1, 11)]
@@ -158,7 +158,8 @@ public class NWordBarrettReferenceTests
         Assert.True(result.H < BigInteger.One << (32 * (words + 1)), "h has more than n + 1 words");
         Assert.Equal(q, result.Quotient);
         Assert.Equal(a - q * normalized, result.Remainder);
-        Assert.True(result.Remainder.Sign >= 0 && result.Remainder < 3 * normalized, "the remainder is outside [0, 3M)");
+        Assert.True(
+            result.Remainder.Sign >= 0 && result.Remainder < 3 * normalized, "the remainder is outside [0, 3M)");
         Assert.InRange(result.Deficit, 0, 2);
     }
 

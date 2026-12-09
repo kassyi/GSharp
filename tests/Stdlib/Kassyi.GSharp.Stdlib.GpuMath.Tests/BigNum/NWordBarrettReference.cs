@@ -8,9 +8,12 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 /// With <c>β = 2^32</c>, <c>M = modulus &lt;&lt; lz</c> (top bit set in <c>n</c> words) and
 /// <c>r = floor(β^(2n) / M)</c> (<c>n + 1</c> words), a value <c>a &lt; M·β^n</c> is reduced in these cuts:
 /// <list type="bullet">
-/// <item><description><c>h</c>: the top <c>n + 1</c> words of the <c>2n</c>-word <c>a</c>, that is <c>a >> (32·(n - 1))</c>.</description></item>
-/// <item><description><c>q</c>: the words <c>n + 1</c> and up of <c>h·r</c>, that is <c>(h·r) >> (32·(n + 1))</c>.</description></item>
-/// <item><description><c>remainder</c>: <c>a - q·M</c> before any correction; it is <c>(a mod M) + deficit·M</c>.</description></item>
+/// <item><description><c>h</c>: the top <c>n + 1</c> words of the <c>2n</c>-word <c>a</c>, that is
+/// <c>a >> (32·(n - 1))</c>.</description></item>
+/// <item><description><c>q</c>: the words <c>n + 1</c> and up of <c>h·r</c>, that is
+/// <c>(h·r) >> (32·(n + 1))</c>.</description></item>
+/// <item><description><c>remainder</c>: <c>a - q·M</c> before any correction; it is
+/// <c>(a mod M) + deficit·M</c>.</description></item>
 /// </list>
 /// </remarks>
 internal static class NWordBarrettReference

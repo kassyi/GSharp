@@ -135,8 +135,8 @@ public class NWordBarrettCorrectionTests
     }
 
     // mutant: GpuBigIntDivRemKernels.cu.cs:NWordBarrettCorrectionKernel the negative check
-    // `if ((remainder[remainderWords - 1] & 0x80000000u) != 0)` and its block -> removed (CorrectIntoDivisorRange adds M
-    // and returns M - 1 silently)
+    // `if ((remainder[remainderWords - 1] & 0x80000000u) != 0)` and its block -> removed (CorrectIntoDivisorRange adds
+    // M until the value is in range and reports success: -1 becomes M - 1 and -(2M - 1) becomes 1)
     [SkippableTheory]
     [Scenario(TestScenario.SadPath)]
     [InlineData(33, true)]
