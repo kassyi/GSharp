@@ -67,6 +67,11 @@ export interface LegacyClientsConfig {
   testMemoryMb?: number;
 }
 
+export interface CompilerMemoryConfig {
+  /** MB assumed for the compile memory of a command with no learned value anywhere. Default 3800. */
+  unknownMb?: number;
+}
+
 export interface QueueConfig {
   /** Config format version. Currently 1. */
   version: 1;
@@ -86,6 +91,7 @@ export interface QueueConfig {
   resources?: Record<string, ResourceConfig>;
   remotes?: Record<string, RemoteWorkerConfig>;
   legacyClients?: LegacyClientsConfig;
+  compilerMemory?: CompilerMemoryConfig;
 }
 
 export interface LoadConfigOptions {
@@ -120,6 +126,7 @@ const TopLevelKeys = new Set([
   "resources",
   "remotes",
   "legacyClients",
+  "compilerMemory",
 ]);
 const PluginKeys = new Set(["name", "options"]);
 const PoolsKeys = new Set(["coresPerSlot", "minimumSlots", "memoryShare", "defaultTestMemoryMb"]);
@@ -127,6 +134,7 @@ const ResourceKeys = new Set(["slots", "lock", "probe", "holderWatch"]);
 const LockKeys = new Set(["seats"]);
 const ProbeKeys = new Set(["argv", "min", "timeoutMs", "settleMs"]);
 const LegacyClientsKeys = new Set(["testPattern", "testMemoryMb"]);
+const CompilerMemoryKeys = new Set(["unknownMb"]);
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -353,6 +361,21 @@ function validateLegacyClients(raw: unknown, warn: (message: string) => void): L
   return legacy;
 }
 
+function validateCompilerMemory(raw: unknown, warn: (message: string) => void): CompilerMemoryConfig {
+  if (!isPlainObject(raw)) {
+    throw new Error("config compilerMemory must be an object");
+  }
+  warnUnknownKeys(raw, CompilerMemoryKeys, "compilerMemory", warn);
+  const compilerMemory: CompilerMemoryConfig = {};
+  if (raw.unknownMb !== undefined) {
+    if (typeof raw.unknownMb !== "number" || !Number.isFinite(raw.unknownMb) || raw.unknownMb < 0) {
+      throw new Error("config compilerMemory.unknownMb must be a non-negative finite number");
+    }
+    compilerMemory.unknownMb = raw.unknownMb;
+  }
+  return compilerMemory;
+}
+
 /**
  * Validates a raw parsed config object.
  * Unknown keys emit warnings via `warn` and are ignored for forward compatibility.
@@ -447,6 +470,9 @@ export function validateConfig(raw: unknown, warn: (message: string) => void = (
   }
   if (raw.legacyClients !== undefined) {
     config.legacyClients = validateLegacyClients(raw.legacyClients, warn);
+  }
+  if (raw.compilerMemory !== undefined) {
+    config.compilerMemory = validateCompilerMemory(raw.compilerMemory, warn);
   }
   return config;
 }
