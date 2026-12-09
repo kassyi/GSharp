@@ -162,7 +162,47 @@ internal static class ManagedRaceAccess
         return false;
     }
 
-    private static bool MayWaitOnStack(IMethodSymbol callee, Compilation compilation) =>
+    /// <summary>
+    /// Whether evaluating <paramref name="expression"/> in a stack form may make the GPU thread wait through a call that
+    /// the syntax does not show: an operator or conversion that the user defined, a constructor, or a get accessor of
+    /// a property or indexer that reaches a barrier or a warp collective (<see cref="MayWaitOnStack(ExpressionSyntax, SemanticModel)"/>
+    /// sees only the calls the user wrote).
+    /// </summary>
+    /// <param name="expression">The expression.</param>
+    /// <param name="model">The semantic model of the tree that holds it.</param>
+    /// <returns>Whether one of the implicit calls may wait.</returns>
+    public static bool MayWaitImplicitly(ExpressionSyntax expression, SemanticModel model)
+    {
+        foreach (var node in expression.DescendantNodesAndSelf(static child =>
+                     child is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
+        {
+            var implicitCallee = model.GetSafeOperation(node) switch
+            {
+                IBinaryOperation { OperatorMethod: { } method } => method,
+                IUnaryOperation { OperatorMethod: { } method } => method,
+                IConversionOperation { OperatorMethod: { } method } => method,
+                ICompoundAssignmentOperation { OperatorMethod: { } method } => method,
+                IIncrementOrDecrementOperation { OperatorMethod: { } method } => method,
+                IObjectCreationOperation { Constructor: { } constructor } => constructor,
+                IPropertyReferenceOperation { Property.GetMethod: { } getter } => getter,
+                _ => null
+            };
+            if (implicitCallee is not null && MayWaitOnStack(implicitCallee, model.Compilation))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Whether a call of <paramref name="callee"/> may make the GPU thread wait for the other threads in a stack form.
+    /// </summary>
+    /// <param name="callee">The method.</param>
+    /// <param name="compilation">The compilation that holds it.</param>
+    /// <returns>Whether it is a barrier, a warp collective, or reaches one.</returns>
+    public static bool MayWaitOnStack(IMethodSymbol callee, Compilation compilation) =>
         SyncIntrinsicClassifier.Classify(callee).Kind is SyncIntrinsicKind.BlockBarrier or SyncIntrinsicKind.GridBarrier
             or SyncIntrinsicKind.WarpShuffle or SyncIntrinsicKind.WarpCollective or SyncIntrinsicKind.AsyncBarrier ||
         SuspensionAnalysis.IsSuspendingFunction(callee, compilation) ||

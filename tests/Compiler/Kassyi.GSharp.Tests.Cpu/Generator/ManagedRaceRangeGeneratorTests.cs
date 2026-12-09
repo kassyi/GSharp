@@ -22,6 +22,9 @@ public class ManagedRaceRangeGeneratorTests
     private static readonly SyntaxTree s_tree =
         RoslynTestUtility.GetTestCaseContext("Generators/ManagedRaceRangeCases.cs").Tree;
 
+    private static readonly SyntaxTree s_waitingTree =
+        RoslynTestUtility.GetTestCaseContext("Generators/ManagedRaceWaitingValueCases.cs").Tree;
+
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void StateMachineLauncher_ArrayArguments_PinsEachAndPassesItsRangeToInitializeGrid()
@@ -150,6 +153,30 @@ public class ManagedRaceRangeGeneratorTests
         Assert.Contains("__gsharp_race_store<", kernelFile, StringComparison.Ordinal);
     }
 
+    // A compound assignment of a field and of an element, a deconstruction (two targets) and an out parameter, whose value
+    // waits, are not checked (5 sites); so are the simple assignments whose value waits behind an operator
+    // and a getter (2 sites). The simple assignment of a call that waits is written after the value, an array element is
+    // stored with it, and a plain compound assignment is checked
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void StackForm_WriteReportedBeforeAValueThatWaits_IsMarkedNotChecked()
+    {
+        var kernelFile = GetKernelFile("Stack", "WaitingValueKernels", s_waitingTree);
+
+        Assert.Equal(7, Count(kernelFile, "global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.WaitingValue"));
+        Assert.Equal(1, Count(kernelFile, "__gsharp_race_assign<"));
+    }
+
+    // The state machine puts a call that waits into a temporary before the statement: every write is reported after it
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void StateMachine_WriteWhoseValueWaits_IsChecked()
+    {
+        var kernelFile = GetKernelFile(null, "WaitingValueKernels", s_waitingTree);
+
+        Assert.Equal(0, Count(kernelFile, "ManagedRaceSiteCheck.WaitingValue"));
+    }
+
     // The block that follows the last pin of the race detector has not been closed where `marker` is written: the pinned
     // memory is still pinned there
     private static void AssertFixedScopeOpenAt(string body, string marker)
@@ -245,8 +272,10 @@ public class ManagedRaceRangeGeneratorTests
         return count;
     }
 
-    private static string GetKernelFile(string? barrierModel) =>
-        Assert.Single(Run(barrierModel), static s => s.HintName.EndsWith("__RangeKernels.g.cs", StringComparison.Ordinal))
+    private static string GetKernelFile(string? barrierModel, string kernelClass = "RangeKernels",
+        SyntaxTree? tree = null) =>
+        Assert.Single(Run(barrierModel, tree ?? s_tree),
+                s => s.HintName.EndsWith($"__{kernelClass}.g.cs", StringComparison.Ordinal))
             .SourceText;
 
     // The launcher method of the kernel, to the end of the file: the text after its name

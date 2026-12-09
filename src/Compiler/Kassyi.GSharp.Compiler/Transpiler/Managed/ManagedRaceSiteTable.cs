@@ -71,6 +71,7 @@ internal static class ManagedRaceSiteTable
     {
         RaceSiteCheck.AccessorReceiver => ", " + CheckType + ".AccessorReceiver",
         RaceSiteCheck.Volatile => ", " + CheckType + ".Volatile",
+        RaceSiteCheck.WaitingValue => ", " + CheckType + ".WaitingValue",
         _ => string.Empty
     };
 

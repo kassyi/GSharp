@@ -27,5 +27,13 @@ public enum ManagedRaceSiteCheck
     /// The site is <c>Volatile.Read</c>, <c>Volatile.Write</c> or an access to a <c>volatile</c> field, which the GPU
     /// does not treat as a plain access.
     /// </summary>
-    Volatile
+    Volatile,
+
+    /// <summary>
+    /// The site writes a location whose value may make the thread wait for the others (a compound assignment, an
+    /// increment, a deconstruction or an assignment through an <c>out</c> parameter whose value calls a barrier or a warp
+    /// collective, or reaches one through an operator, a constructor or a getter of the user's code). The write is
+    /// reported before the wait, in an epoch that the wait may end, so a check could report a race that the barrier orders.
+    /// </summary>
+    WaitingValue
 }
