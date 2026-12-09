@@ -219,4 +219,33 @@ public static partial class LaunchAliasPlanTestKernels
     public static void NullableThreeLevelOptionalViewAlone(AliasPlanNullableThreeLevelOptionalViewBag h)
     {
     }
+
+    // Two read-only views that the kernel only reads, beside a writable result
+    [GpuKernel]
+    public static void ReadOnlyViewsRead(ReadOnlySpan<int> a, ReadOnlySpan<int> b, Span<int> result)
+    {
+        result[0] = a[0] + b[0];
+    }
+
+    // The first view is pinned, so a write through the pointer can reach the second one
+    [GpuKernel]
+    public static unsafe void ReadOnlyViewPinned(ReadOnlySpan<int> a, ReadOnlySpan<int> b, Span<int> result)
+    {
+        fixed (int* p = a)
+        {
+            p[1] = 99;
+        }
+
+        result[0] = b[0];
+    }
+
+    // The first view is passed on to a device function, which the analysis does not follow
+    [GpuKernel]
+    public static void ReadOnlyViewPassedOn(ReadOnlySpan<int> a, ReadOnlySpan<int> b, Span<int> result)
+    {
+        result[0] = Sum(a) + b[0];
+    }
+
+    [GpuDeviceFunction]
+    private static int Sum(ReadOnlySpan<int> view) => view[0];
 }

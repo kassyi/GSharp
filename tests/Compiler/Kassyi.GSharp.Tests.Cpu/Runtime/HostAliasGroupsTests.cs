@@ -743,7 +743,7 @@ public class HostAliasGroupsTests
 
         Assert.Contains("element boundaries", exception.Message, StringComparison.Ordinal);
         Assert.Contains(
-            "Overlapping arguments that the kernel only reads are copied apart.",
+            "never share a copy",
             exception.Message,
             StringComparison.Ordinal);
     }

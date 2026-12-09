@@ -220,6 +220,30 @@ public class HostAliasHeldArraysTests
         }
     }
 
+    // The kernel pins the argument that holds the view, so it can write through the pointer
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.Boundary)]
+    public void AddView_ReadOnlyViewOfAnArgumentThatEscapes_IsNotReadOnly()
+    {
+        int[] backing = [1, 2, 3];
+        var held = new HostAliasHeldArrays { ViewsMayBeWritten = true };
+        try
+        {
+            held.AddView<int>(backing.AsMemory(), writable: false, deviceAlignment: 4);
+            held.Pin();
+            var traits = held.Combine(Array.Empty<byte>());
+
+            Assert.Single(traits);
+            Assert.Equal(HostAliasGroups.CopiesIn, traits[0]);
+        }
+        finally
+        {
+            held.Free();
+        }
+    }
+
     [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Runtime)]

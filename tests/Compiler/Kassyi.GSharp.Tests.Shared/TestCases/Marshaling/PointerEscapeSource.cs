@@ -1,0 +1,190 @@
+using System;
+using System.Runtime.InteropServices;
+
+namespace Kassyi.GSharp.Tests.Shared.TestCases.Marshaling;
+
+public struct EscapePoint
+{
+    public int X;
+    public int Y;
+}
+
+public struct EscapeHolder
+{
+    public ReadOnlyMemory<int> Data;
+    public int Tag;
+}
+
+public struct EscapeWithPointer
+{
+    public unsafe int* Address;
+}
+
+public static unsafe class PointerEscapeCases
+{
+    // --- The parameter p is only read: it does not escape ---
+    public static int ElementRead(ReadOnlySpan<int> p, int i) => p[i] + p.Length + (p.IsEmpty ? 1 : 0);
+
+    public static int ElementCopyOfStruct(ReadOnlySpan<EscapePoint> p)
+    {
+        var copy = p[0];
+        return copy.X + p[1].Y;
+    }
+
+    public static int LoopRead(ReadOnlySpan<int> p)
+    {
+        var sum = 0;
+        for (var i = 0; i < p.Length; i++)
+        {
+            sum += p[i];
+        }
+
+        return sum;
+    }
+
+    public static int ForEachByValue(ReadOnlySpan<int> p)
+    {
+        var sum = 0;
+        foreach (var value in p)
+        {
+            sum += value;
+        }
+
+        return sum;
+    }
+
+    public static int ElementPassedByValue(ReadOnlySpan<int> p) => Math.Max(p[0], 1);
+
+    public static int StructFieldRead(in EscapePoint p) => p.X + p.Y;
+
+    public static int HeldViewRead(EscapeHolder p) => p.Data.Span[0] + p.Tag;
+
+    public static int NotTheParameter(ReadOnlySpan<int> p, int[] q)
+    {
+        // The names below are other symbols: a local and a member of another object
+        var local = new EscapePoint { X = q[0] };
+        return local.X + p[0];
+    }
+
+    // --- The parameter p escapes ---
+    public static void PinnedSpan(ReadOnlySpan<int> p)
+    {
+        fixed (int* q = p)
+        {
+            q[1] = 99;
+        }
+    }
+
+    public static void PinnedElementAddress(ReadOnlySpan<int> p)
+    {
+        fixed (int* q = &p[1])
+        {
+            *q = 99;
+        }
+    }
+
+    public static void PinnedStructField(in EscapePoint p)
+    {
+        fixed (int* q = &p.X)
+        {
+            *q = 99;
+        }
+    }
+
+    public static void PinnedHeldView(EscapeHolder p)
+    {
+        fixed (int* q = p.Data.Span)
+        {
+            *q = 99;
+        }
+    }
+
+    public static void PassedToAFunction(ReadOnlySpan<int> p) => Touch(p);
+
+    public static void SlicedFirst(ReadOnlySpan<int> p)
+    {
+        var tail = p.Slice(1);
+        fixed (int* q = tail)
+        {
+            *q = 99;
+        }
+    }
+
+    public static void RangeSliced(ReadOnlySpan<int> p)
+    {
+        var tail = p[1..];
+        Touch(tail);
+    }
+
+    public static void KeptInALocal(ReadOnlySpan<int> p)
+    {
+        ReadOnlySpan<int> copy = p;
+        Touch(copy);
+    }
+
+    public static void ReferenceToElement(ReadOnlySpan<int> p)
+    {
+        ref readonly var element = ref p[0];
+        Touch(element);
+    }
+
+    public static void RefArgument(ReadOnlySpan<int> p) => TouchRef(ref System.Runtime.CompilerServices.Unsafe.AsRef(in p[0]));
+
+    public static void InArgument(ReadOnlySpan<int> p) => TouchIn(p[0]);
+
+    public static int ForEachByReference(ReadOnlySpan<int> p)
+    {
+        var sum = 0;
+        foreach (ref readonly var value in p)
+        {
+            sum += value;
+        }
+
+        return sum;
+    }
+
+    public static ref readonly int MarshalReference(ReadOnlySpan<int> p) => ref MemoryMarshal.GetReference(p);
+
+    public static void StructMethodCall(in EscapePoint p) => Touch(p.ToString());
+
+    public static void InLocalFunction(ReadOnlySpan<int> p)
+    {
+        void Inner()
+        {
+            fixed (int* q = p)
+            {
+                *q = 1;
+            }
+        }
+
+        Inner();
+    }
+
+    public static void PointerToAddressOfStruct(in EscapePoint p)
+    {
+        var address = &p;
+        Touch(address->X);
+    }
+
+    public static nint StructWithPointerCopy(ReadOnlySpan<EscapeWithPointer> p) => (nint)p[0].Address;
+
+    private static void Touch(ReadOnlySpan<int> view)
+    {
+    }
+
+    private static void Touch(int value)
+    {
+    }
+
+    private static void Touch(string value)
+    {
+    }
+
+    private static void TouchRef(ref int value)
+    {
+    }
+
+    private static void TouchIn(in int value)
+    {
+    }
+}

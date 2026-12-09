@@ -663,6 +663,68 @@ public static partial class MarshalingOverlapDifferentialKernels
             observed[1] = b[0].A;
         }
     }
+
+    // --- A read-only argument that the kernel pins or takes the address of is no read-only argument: a write through
+    // the pointer is seen through every argument that overlaps it, so it is compared as a writable one ---
+    [GpuKernel]
+    public static unsafe void FixedWriteReadOnlyViewKernel(
+        ReadOnlySpan<int> a,
+        ReadOnlySpan<int> b,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            fixed (int* p = a)
+            {
+                p[1] = 99;
+            }
+
+            observed[0] = b[0];
+            observed[1] = a[1];
+        }
+    }
+
+    // The pointer is taken in a device function that the kernel passes the view to
+    [GpuKernel]
+    public static void FixedWriteInDeviceFunctionKernel(
+        ReadOnlySpan<int> a,
+        ReadOnlySpan<int> b,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            PokeSecond(a);
+            observed[0] = b[0];
+            observed[1] = a[1];
+        }
+    }
+
+    [GpuDeviceFunction]
+    private static unsafe void PokeSecond(ReadOnlySpan<int> view)
+    {
+        fixed (int* p = view)
+        {
+            p[1] = 99;
+        }
+    }
+
+    // The address of an element is taken and the view is only read otherwise
+    [GpuKernel]
+    public static unsafe void AddressOfElementWriteKernel(
+        ReadOnlySpan<int> a,
+        ReadOnlySpan<int> b,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            fixed (int* p = &a[1])
+            {
+                *p = 55;
+            }
+
+            observed[0] = b[0];
+        }
+    }
 }
 
 /// <summary>

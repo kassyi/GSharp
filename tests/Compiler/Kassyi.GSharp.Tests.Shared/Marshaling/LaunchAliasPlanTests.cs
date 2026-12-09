@@ -30,7 +30,8 @@ public class LaunchAliasPlanTests
             "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.LaunchAliasPlanTestKernels");
         Assert.NotNull(type);
         var method = type.GetMembers(methodName).OfType<IMethodSymbol>().Single();
-        var model = KernelHostModel.Create(method, default);
+        var semanticModel = SharedCompilation.GetSemanticModel(method.DeclaringSyntaxReferences.Single().SyntaxTree);
+        var model = KernelHostModel.Create(method, default, semanticModel);
         var cuda = ArraySharingPlan.ForCuda(model, isDevicePtr: false).Aliases;
         var cpu = ArraySharingPlan.ForCpu(model).Aliases;
         return (cuda, cpu, model);
@@ -1208,4 +1209,35 @@ public class LaunchAliasPlanTests
             loadContext.Unload();
         }
     }
+
+    // The traits of the first two candidates (a and b) of the kernel, on CUDA and on the CPU
+    private static (byte A, byte B) ReadOnlyBits(string methodName, bool cuda)
+    {
+        var (cudaPlan, cpuPlan, _) = PlanFor(methodName);
+        var plan = cuda ? cudaPlan : cpuPlan;
+        return ((byte)(plan.Traits[plan.Candidates.IndexOf(0)] & LaunchAliasPlan.ReadOnly),
+            (byte)(plan.Traits[plan.Candidates.IndexOf(1)] & LaunchAliasPlan.ReadOnly));
+    }
+
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Traits_ReadOnlyViewsTheKernelOnlyReads_AreReadOnly(bool cuda) =>
+        Assert.Equal((LaunchAliasPlan.ReadOnly, LaunchAliasPlan.ReadOnly), ReadOnlyBits("ReadOnlyViewsRead", cuda));
+
+    // fixed (int* p = a) { p[1] = 99; } writes the memory of b: a is a writer, and only b keeps the bit
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Traits_ReadOnlyViewThatTheKernelPins_IsNotReadOnly(bool cuda) =>
+        Assert.Equal(((byte)0, LaunchAliasPlan.ReadOnly), ReadOnlyBits("ReadOnlyViewPinned", cuda));
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Traits_ReadOnlyViewPassedToADeviceFunction_IsNotReadOnly(bool cuda) =>
+        Assert.Equal(((byte)0, LaunchAliasPlan.ReadOnly), ReadOnlyBits("ReadOnlyViewPassedOn", cuda));
 }

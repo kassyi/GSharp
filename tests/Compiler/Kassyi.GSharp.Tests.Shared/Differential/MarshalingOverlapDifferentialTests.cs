@@ -1481,4 +1481,76 @@ public sealed class MarshalingOverlapDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void ReadOnlyOverlap_InStructBesideReadOnlyViewOfIt_MatchesTheOracleOnEveryPath() =>
         DifferentialRunner.Run(s_inStructAndReadOnlyFloats);
+
+    // A kernel that pins a read-only view writes through it, and the other view of the memory reads the write
+    internal static readonly DifferentialCase s_fixedWriteReadOnlyViews = new(
+        KernelName(nameof(MarshalingOverlapDifferentialKernels.FixedWriteReadOnlyViewKernel)))
+    {
+        Shape = LaunchShapes.SingleThread(),
+        Seeds = [0],
+        Inputs = static (_, _) => new DiffBuffers()
+            .In("backing", Backing(6), OutputPolicy.Ignore)
+            .Out<int>("observed", 2, OutputPolicy.Exact),
+        OracleIsLaunch = true,
+        Launch = static (b, s) =>
+        {
+            int[] backing = b.Get<int>("backing");
+            MarshalingOverlapDifferentialKernels.LaunchFixedWriteReadOnlyViewKernel(
+                backing.AsSpan(0, 4), backing.AsSpan(1, 4), b.Get<int>("observed"),
+                gridDimX: s.GridX, blockDimX: s.BlockX);
+        },
+    };
+
+    // The same through a device function that receives the view and pins it
+    internal static readonly DifferentialCase s_fixedWriteInDeviceFunction = new(
+        KernelName(nameof(MarshalingOverlapDifferentialKernels.FixedWriteInDeviceFunctionKernel)))
+    {
+        Shape = LaunchShapes.SingleThread(),
+        Seeds = [0],
+        Inputs = static (_, _) => new DiffBuffers()
+            .In("backing", Backing(6), OutputPolicy.Ignore)
+            .Out<int>("observed", 2, OutputPolicy.Exact),
+        OracleIsLaunch = true,
+        Launch = static (b, s) =>
+        {
+            int[] backing = b.Get<int>("backing");
+            MarshalingOverlapDifferentialKernels.LaunchFixedWriteInDeviceFunctionKernel(
+                backing.AsSpan(0, 4), backing.AsSpan(1, 4), b.Get<int>("observed"),
+                gridDimX: s.GridX, blockDimX: s.BlockX);
+        },
+    };
+
+    // The same with the address of one element
+    internal static readonly DifferentialCase s_addressOfElementWrite = new(
+        KernelName(nameof(MarshalingOverlapDifferentialKernels.AddressOfElementWriteKernel)))
+    {
+        Shape = LaunchShapes.SingleThread(),
+        Seeds = [0],
+        Inputs = static (_, _) => new DiffBuffers()
+            .In("backing", Backing(6), OutputPolicy.Ignore)
+            .Out<int>("observed", 1, OutputPolicy.Exact),
+        OracleIsLaunch = true,
+        Launch = static (b, s) =>
+        {
+            int[] backing = b.Get<int>("backing");
+            MarshalingOverlapDifferentialKernels.LaunchAddressOfElementWriteKernel(
+                backing.AsSpan(0, 4), backing.AsSpan(1, 4), b.Get<int>("observed"),
+                gridDimX: s.GridX, blockDimX: s.BlockX);
+        },
+    };
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReadOnlyOverlap_ViewPinnedAndWritten_ReadThroughTheOtherViewOnEveryPath() =>
+        DifferentialRunner.Run(s_fixedWriteReadOnlyViews);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReadOnlyOverlap_ViewPinnedAndWrittenInDeviceFunction_ReadThroughTheOtherViewOnEveryPath() =>
+        DifferentialRunner.Run(s_fixedWriteInDeviceFunction);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReadOnlyOverlap_ElementAddressWritten_ReadThroughTheOtherViewOnEveryPath() =>
+        DifferentialRunner.Run(s_addressOfElementWrite);
 }

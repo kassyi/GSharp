@@ -42,7 +42,7 @@ public sealed class ReadOnlyOverlapGroupingTests
                 blockDimX: 1));
 
         Assert.Contains("element boundaries", exception.Message, StringComparison.Ordinal);
-        Assert.Contains("only reads are copied apart", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("never share a copy", exception.Message, StringComparison.Ordinal);
     }
 
     // The writable view overlaps both read-only views, so they are one group with it and share its layout
@@ -62,5 +62,22 @@ public sealed class ReadOnlyOverlapGroupingTests
                 blockDimX: 1));
 
         Assert.Contains("element boundaries", exception.Message, StringComparison.Ordinal);
+    }
+
+    // The kernel pins a read-only view that a struct holds and writes through the pointer. The held view is compared as a
+    // writable one, so the read-only span of the same memory shares its copy and reads the write (C# reads 99, 99). The
+    // managed and native paths are not part of this check: they give the held read-only view a copy of its own.
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Launch_PinnedHeldReadOnlyMemory_WriteIsReadThroughTheOverlappingReadOnlySpan()
+    {
+        int[] backing = [1, 2, 3, 4, 5, 6];
+        var bag = new DiffReadOnlyIntMemoryBag { Data = backing.AsMemory(1, 4) };
+        var observed = new int[2];
+
+        MarshalingFieldOverlapDifferentialKernels.LaunchFixedWriteHeldReadOnlyMemoryKernel(
+            bag, backing.AsSpan(0, 4), observed, blockDimX: 1);
+
+        Assert.Equal([99, 99], observed);
     }
 }

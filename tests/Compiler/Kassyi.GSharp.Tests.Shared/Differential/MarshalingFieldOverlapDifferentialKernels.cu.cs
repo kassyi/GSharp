@@ -32,6 +32,12 @@ public struct DiffReadOnlyLongMemoryBag
     public ReadOnlyMemory<long> Data;
 }
 
+/// <summary>A struct that holds a <see cref="ReadOnlyMemory{T}"/> of <see cref="int"/>.</summary>
+public struct DiffReadOnlyIntMemoryBag
+{
+    public ReadOnlyMemory<int> Data;
+}
+
 /// <summary>A struct that holds a writable <see cref="Memory{T}"/> of <see cref="long"/>.</summary>
 public struct DiffLongMemoryBag
 {
@@ -717,6 +723,25 @@ public static partial class MarshalingFieldOverlapDifferentialKernels
             observed[1] = bags[0].Data.Span[1];
             observed[2] = view[0];
             observed[3] = view[1];
+        }
+    }
+
+    // --- A held read-only view that the kernel pins: a write through the pointer is seen through the other view ---
+    [GpuKernel]
+    public static unsafe void FixedWriteHeldReadOnlyMemoryKernel(
+        DiffReadOnlyIntMemoryBag bag,
+        ReadOnlySpan<int> view,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            fixed (int* p = bag.Data.Span)
+            {
+                p[0] = 99;
+            }
+
+            observed[0] = view[1];
+            observed[1] = bag.Data.Span[0];
         }
     }
 }
