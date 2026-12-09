@@ -635,6 +635,16 @@ public sealed class LaunchEpochTests
         using var dOther = new GpuBuffer<int>(BlockSize);
         Exception? thrown = null;
 
+        // Load the module before the capture: loading it copies to the device synchronously, which a capturing thread
+        // in Global or ThreadLocal mode may not do, so a first launch inside the capture would invalidate it. The launch
+        // writes a buffer of its own, so that dOther still shows whether the launch inside the capture ran
+        using (var dWarm = new GpuBuffer<int>(BlockSize))
+        {
+            LaunchEpochKernels.LaunchFillUnlessFailKernelPtr(-1, dWarm.ToProxy(), blockDimX: BlockSize,
+                hStream: otherStream.Handle);
+            otherStream.Synchronize();
+        }
+
         using (var graph = CapturedGraph.Capture(capturedStream, hStream =>
         {
             LaunchEpochKernels.LaunchFillUnlessFailKernelPtr(-1, dCaptured.ToProxy(), blockDimX: BlockSize,
