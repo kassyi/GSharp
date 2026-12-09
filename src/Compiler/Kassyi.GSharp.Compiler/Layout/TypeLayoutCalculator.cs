@@ -50,6 +50,8 @@ internal static class TypeLayoutCalculator
     public static TypeLayout GetDeviceLayout(ITypeSymbol type, ITranspilerDialect dialect,
         StructPath? path = null) => type switch
     {
+        // A SharedMemory<T> is a T* on the device, whatever fields its C# type has (#2163)
+        _ when type.IsSharedMemoryType() => dialect.PointerLayout,
         _ when type.IsArrayLikeType() => dialect.ArrayViewLayout,
         IPointerTypeSymbol or IFunctionPointerTypeSymbol
             or { SpecialType: SpecialType.System_IntPtr or SpecialType.System_UIntPtr } => dialect.PointerLayout,

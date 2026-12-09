@@ -251,7 +251,8 @@ internal static class StructMemberEmitter
         }
         else
         {
-            context.Emitter.Dialect.AppendType(ref context, type);
+            // A SharedMemory<T> field is the pointer to its memory, as a local is (#2163)
+            SharedMemoryStorageType.Append(ref context, type);
         }
 
         context.Emitter.Writer.AppendLine($" {name};");
