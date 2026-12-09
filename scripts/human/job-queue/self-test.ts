@@ -12,6 +12,7 @@ import { request } from "./client-connect.ts";
 import { RunHistory } from "./history.ts";
 import { type StatusJob, type StatusReply } from "./protocol.ts";
 import { JobIdChecks } from "./job-id-checks.ts";
+import { MemoryChecks } from "./memory-checks.ts";
 import { QueueHintChecks } from "./queue-hint-checks.ts";
 import { SchedulerChecks } from "./scheduler-checks.ts";
 import { FairnessChecks } from "./scheduler-fairness-checks.ts";
@@ -220,6 +221,7 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
       await named("checkStripQueueEnv", checkStripQueueEnv);
       for (const [name, check] of Object.entries({
         ...JobServerChecks,
+        ...MemoryChecks,
         ...QueueHintChecks,
         ...SharedServerChecks,
         ...ProbeChecks,
