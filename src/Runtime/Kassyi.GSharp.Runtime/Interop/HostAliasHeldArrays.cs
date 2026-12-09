@@ -60,6 +60,7 @@ public sealed class HostAliasHeldArrays
         public int CudaAlignment;
         public int Conversion;
         public bool CopiesBack;
+        public bool ReadOnly;
         public bool RequiresTypedArray;
         public CopySharer Sharer;
     }
@@ -175,6 +176,7 @@ public sealed class HostAliasHeldArrays
             CudaAlignment = cudaAlignment == 0 ? deviceAlignment : cudaAlignment,
             Conversion = conversionKey,
             CopiesBack = CopiesBack && writable,
+            ReadOnly = !writable,
             RequiresTypedArray = requiresTypedArray,
             Sharer = ShareCopyView<T>
         });
@@ -301,7 +303,9 @@ public sealed class HostAliasHeldArrays
             _heldRanges[at + 4] = entry.Alignment;
             _heldRanges[at + 5] = entry.Conversion;
             var back = entry.CopiesBack ? HostAliasGroups.CopiesBack : 0;
-            _heldTraits[i] = (byte)(HostAliasGroups.CopiesIn | back | whole);
+            // [WHY] Not CopiesBack: an [In] Memory<T> view is not copied back and the kernel still writes it
+            var readOnly = entry.ReadOnly ? HostAliasGroups.ReadOnly : 0;
+            _heldTraits[i] = (byte)(HostAliasGroups.CopiesIn | back | whole | readOnly);
             _heldCudaAlignments[i] = entry.CudaAlignment;
         }
 

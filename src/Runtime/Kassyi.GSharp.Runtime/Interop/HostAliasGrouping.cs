@@ -11,6 +11,9 @@ internal static class HostAliasGrouping
 
     private const int F = HostAliasGroups.RangeFields;
 
+    // The way out that a user of a view the kernel only reads can take
+    private const string ReadOnlyHint = "Overlapping arguments that the kernel only reads are copied apart.";
+
     // The extent, the copy directions, the conversion and the device alignment of group g, and the host and device
     // offset of each member in it
     internal static HostAliasGroup BuildGroup(ReadOnlySpan<nint> ranges, ReadOnlySpan<byte> traits, string names,
@@ -79,7 +82,8 @@ internal static class HostAliasGrouping
             throw new NotSupportedException(
                 $"The arguments '{group.Names}' overlap one memory, and the host and device layouts of their " +
                 "elements differ in different ways, so no device region holds the bytes of all of them. Use an " +
-                "element type whose device layout is its host layout, or copy one of the arguments.");
+                "element type whose device layout is its host layout, or copy one of the arguments. " +
+                ReadOnlyHint);
         }
     }
 
@@ -117,7 +121,7 @@ internal static class HostAliasGrouping
     private static NotSupportedException NotAtElementBoundaries(string names) =>
         new($"The arguments '{names}' overlap one memory at offsets that are not element boundaries of their " +
             "converted elements, so no device region holds the elements of all of them. Use an element type whose " +
-            "device layout is its host layout, or copy one of the arguments.");
+            "device layout is its host layout, or copy one of the arguments. " + ReadOnlyHint);
 
     internal static NotSupportedException NotAligned(string names) =>
         new($"The arguments '{names}' overlap one memory at offsets that are not aligned for all of their element " +

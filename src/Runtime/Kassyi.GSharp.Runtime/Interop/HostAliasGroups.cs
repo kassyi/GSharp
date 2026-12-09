@@ -21,7 +21,9 @@ namespace Kassyi.GSharp.Runtime.Interop;
 /// (<see cref="HostAliasCopies"/>, CPU). A group whose elements the launcher converts between the host and the
 /// device layout holds them converted (<see cref="HostAliasStaging"/>). Members whose layouts differ in different ways
 /// cannot share one region, and members whose offsets no region can align for all of them would be read misaligned on
-/// the device; both throw <see cref="NotSupportedException"/> instead of running with wrong values.
+/// the device; both throw <see cref="NotSupportedException"/> instead of running with wrong values. Arguments that the
+/// kernel only reads (<see cref="ReadOnly"/>) are never grouped with each other: each keeps a copy of its own, in any
+/// layout and at any offset, and joins a group only through an argument that the kernel can write.
 /// </para>
 /// </remarks>
 [EditorBrowsable(EditorBrowsableState.Never)]
@@ -44,6 +46,13 @@ public sealed class HostAliasGroups
     /// element type (<see cref="HostAliasCopies.TryGetHostView{T}"/>).
     /// </summary>
     public const byte SpanView = 16;
+
+    /// <summary>
+    /// Trait: the kernel cannot write through this argument (<c>ReadOnlySpan&lt;T&gt;</c>, <c>ReadOnlyMemory&lt;T&gt;</c>,
+    /// <c>ImmutableArray&lt;T&gt;</c>, an <c>in</c> argument). Two such arguments are not grouped, however their bytes
+    /// overlap.
+    /// </summary>
+    public const byte ReadOnly = 4;
 
     /// <summary>
     /// The number of values per argument in a range list: the pinned address, the length in bytes, the host element
@@ -263,7 +272,15 @@ public sealed class HostAliasGroups
     // are one array (the same range) are left to the launcher's identity sharing, unless a third argument joins them
     internal static bool Joins(ReadOnlySpan<nint> ranges, ReadOnlySpan<byte> traits, int i, int j)
     {
-        var a = ranges[i * RangeFields];
+        // [WHY] Two arguments that the kernel cannot write through see the caller's bytes whether they share a copy or
+        // not, so they join only through an argument that the kernel can write; each keeps a copy of its own otherwise,
+        // which also needs no common layout, element boundary or alignment
+        if ((traits[i] & traits[j] & ReadOnly) != 0)
+        {
+            return false;
+        }
+
+        var a =ranges[i * RangeFields];
         var aLength = ranges[(i * RangeFields) + 1];
         var b = ranges[j * RangeFields];
         var bLength = ranges[(j * RangeFields) + 1];

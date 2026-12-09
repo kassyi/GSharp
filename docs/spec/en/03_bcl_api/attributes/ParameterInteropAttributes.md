@@ -86,7 +86,9 @@ Overlapping views are grouped by address range into one device region addressed 
 
 Views with different element types share raw bytes, as on the host. Overlapping members whose host and device layouts differ are converted element by element into one device-layout buffer addressed by element offset. Launches without overlap allocate and copy normally.
 
-Three overlapping forms cannot share one device region and throw `NotSupportedException` naming the offending arguments:
+Arguments that the kernel only reads (`ReadOnlySpan<T>`, `ReadOnlyMemory<T>`, `ImmutableArray<T>`, `in` parameters) never join a group with each other. Each is copied apart, so overlapping read-only views work whatever their element types, offsets and layouts, and the kernel reads the same values as C#. They join a group only through an argument the kernel can write (`Span<T>`, `Memory<T>`, `[In]` arrays and views, `ref`, `out`).
+
+Three overlapping forms that include a writable argument cannot share one device region and throw `NotSupportedException` naming the offending arguments. Pass the arguments that the kernel only reads as `ReadOnlySpan<T>` to copy them apart:
 
 | Overlapping Form | Reason | Mitigation |
 | :--- | :--- | :--- |
