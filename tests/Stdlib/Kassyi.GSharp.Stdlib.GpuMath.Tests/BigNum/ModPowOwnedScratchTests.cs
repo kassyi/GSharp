@@ -172,8 +172,9 @@ public sealed class ModPowOwnedScratchTests(ITestOutputHelper output)
         var launchesBefore = workspace.ModPowGraphLaunches;
         GpuBigIntDivRem.ModPow(fixture.Base, gpuExponent, fixture.Mod, result);
 
-        // 64 set bits: 128 steps, the first eager, the rest graph launches.
-        Assert.Equal(127L, workspace.ModPowGraphLaunches - launchesBefore);
+        // 64 set bits: 64 multiplies and 63 squares (none after the top bit), 127 steps, the first eager, the rest
+        // graph launches.
+        Assert.Equal(126L, workspace.ModPowGraphLaunches - launchesBefore);
         Assert.True(expected == result.ToBigInteger(), $"{modulusBits} bits mismatch");
         workspace.ThrowIfDeviceErrors();
     }
