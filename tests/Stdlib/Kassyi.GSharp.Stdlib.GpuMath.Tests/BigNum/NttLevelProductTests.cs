@@ -55,22 +55,25 @@ public class NttLevelProductTests
     // reads only those), and above 1024 points the twiddles between the two passes of the six-step, come from the
     // table at every 2^k-th entry, the columns of the three primes Mt words apart in the table and L words apart in
     // the data.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttButterflyStep
-    //   `args.Twiddle[(residueBase + twiddleFactorIndex) << args.TwiddleShift]` -> `args.Twiddle[residueBase + twiddleFactorIndex]`
+    // mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttButterflyStep
+    //   `args.Twiddle[(residueBase + twiddleFactorIndex) << args.TwiddleShift]`
+    //   -> `args.Twiddle[residueBase + twiddleFactorIndex]`
     // input: any row with L < Mt
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttLoadAndTwiddleBefore
-    //   `args.Twiddle[(twiddleIndex1 + (ulong)residueBase) << args.TwiddleShift]` -> `args.Twiddle[twiddleIndex1 + (ulong)residueBase]`
+    // mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttLoadAndTwiddleBefore
+    //   `args.Twiddle[(twiddleIndex1 + (ulong)residueBase) << args.TwiddleShift]`
+    //   -> `args.Twiddle[twiddleIndex1 + (ulong)residueBase]`
     // input: a row with L > 1024 and L < Mt (the single row applies no twiddle between passes)
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttTwiddleAfterAndStore
-    //   `args.Twiddle[(twiddleIndex1 + (ulong)residueBase) << args.TwiddleShift]` -> `args.Twiddle[twiddleIndex1 + (ulong)residueBase]`
+    // mutant: GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttTwiddleAfterAndStore
+    //   `args.Twiddle[(twiddleIndex1 + (ulong)residueBase) << args.TwiddleShift]`
+    //   -> `args.Twiddle[twiddleIndex1 + (ulong)residueBase]`
     // input: a row with L > 1024 and L < Mt
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.NttProduct32.cu.cs:ExecuteNttResiduesToWords32
+    // mutant: GpuBigIntDivRemKernels.NttProduct32.cu.cs:ExecuteNttResiduesToWords32
     //   `level.InverseLength1, level.InverseLength2,` -> `core.Ntt.InverseLength1, core.Ntt.InverseLength2,`
     // input: any row with L < Mt (the scale is off by 2^k)
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.NttProduct32.cu.cs:ExecuteNttUnpack32Residues
+    // mutant: GpuBigIntDivRemKernels.NttProduct32.cu.cs:ExecuteNttUnpack32Residues
     //   `source[firstWord + i]` -> `source[i]`
     // input: operand B that starts after 3 other words
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.NttProduct.cu.cs:ExecuteNttPointwiseResidues
+    // mutant: GpuBigIntDivRemKernels.NttProduct.cu.cs:ExecuteNttPointwiseResidues
     //   `(1 << log2Length) < length` -> `(1 << log2Length) < core.Ntt.TransformLength`
     // input: any row with L < Mt (the columns of L words take the prime of the column of Mt words)
     [SkippableTheory]
@@ -148,7 +151,7 @@ public class NttLevelProductTests
 
     // The signatures that take no level (the callers of the existing mega-kernels) run at the length of the table with
     // the shift 0 and the inverse lengths of the context.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntNttKernels.cu.cs:CreateFullLengthLevel
+    // mutant: GpuBigIntNttKernels.cu.cs:CreateFullLengthLevel
     //   `TwiddleShift = 0,` -> `TwiddleShift = 1,`
     // input: Mt = 4096 (every product at the table length)
     [SkippableTheory]
@@ -211,10 +214,12 @@ public class NttLevelProductTests
     }
 
     // A level shift is log2(Mt / L), and the scale is 1 / L modulo each prime: L times it is 1 modulo the prime.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/NttLevelLengths.cs:Create
-    //   `InverseLength2 = primes[1].InverseOfLength(length),` -> `InverseLength2 = primes[1].InverseOfLength(tableLength),`
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/NttLevelLengths.cs:Create
-    //   `BitOperations.Log2((uint)tableLength) - BitOperations.Log2((uint)length)` -> `BitOperations.Log2((uint)length)`
+    // mutant: NttLevelLengths.cs:Create
+    //   `InverseLength2 = primes[1].InverseOfLength(length),`
+    //   -> `InverseLength2 = primes[1].InverseOfLength(tableLength),`
+    // mutant: NttLevelLengths.cs:Create
+    //   `BitOperations.Log2((uint)tableLength) - BitOperations.Log2((uint)length)`
+    //   -> `BitOperations.Log2((uint)length)`
     // input: (4096, 512), (131072, 1024) and (2, 2)
     [Theory]
     [TestTarget(ExecutionTarget.CpuExecution)]
@@ -239,7 +244,7 @@ public class NttLevelProductTests
     }
 
     // A length that is not a power of two, below 2 or above the table has no twiddle at every 2^k-th entry.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/NttLevelLengths.cs:Create
+    // mutant: NttLevelLengths.cs:Create
     //   `length > tableLength` -> `length > 2 * tableLength`
     // input: (4096, 8192), (4096, 1), (4096, 0), (4096, 3000), (3000, 1024)
     [Theory]
