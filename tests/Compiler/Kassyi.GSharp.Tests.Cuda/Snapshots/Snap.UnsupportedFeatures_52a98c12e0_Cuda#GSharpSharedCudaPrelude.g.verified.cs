@@ -1290,6 +1290,82 @@ __gsharp_inline_trap(GSharpErrorCode::NullReference, __gsharp_inline_site(site))
 }
 return static_cast<A&&>(array);
 }
+// The null of a delegate type on the device: a delegate is the closure or the function pointer it was made from, which
+// is never null, so only the literal null (and default) of a delegate type is this tag, whose call fails as C# throws
+// NullReferenceException (the delegate type is the result type R). __gsharp_delegate_call(<delegate>)(<site>, <arguments>)
+// calls the delegate; for the tag the call is the trap, so a delegate that is not null costs nothing: no compare and no
+// branch is added to it. The place is as for __gsharp_array_ref
+template <typename R>
+struct __gsharp_null_delegate {};
+
+template <typename T> T&& __gsharp_delegate_declval();
+
+template <typename F, typename... A>
+struct __gsharp_delegate_result
+{
+using type = decltype(__gsharp_delegate_declval<F&>()(__gsharp_delegate_declval<A>()...));
+};
+template <typename R, typename... A>
+struct __gsharp_delegate_result<__gsharp_null_delegate<R>, A...>
+{
+using type = R;
+};
+
+template <typename T> struct __gsharp_delegate_kind { static constexpr int value = 0; };
+template <typename T> struct __gsharp_delegate_kind<T*> { static constexpr int value = 1; };
+template <typename R> struct __gsharp_delegate_kind<__gsharp_null_delegate<R>> { static constexpr int value = 2; };
+
+template <typename F>
+struct __gsharp_delegate_target
+{
+F delegate_value;
+
+template <typename S, typename... A>
+__device__ __forceinline__ typename __gsharp_delegate_result<F, A...>::type operator()(S site, A&&... args) const
+{
+if constexpr (__gsharp_delegate_kind<F>::value == 2)
+{
+__gsharp_inline_trap(GSharpErrorCode::NullReference, __gsharp_inline_site(site));
+}
+else
+{
+return delegate_value(static_cast<A&&>(args)...);
+}
+}
+};
+
+template <typename F>
+__device__ __forceinline__ __gsharp_delegate_target<F> __gsharp_delegate_call(F delegate_value)
+{
+return __gsharp_delegate_target<F>{delegate_value};
+}
+
+// A copy of a delegate whose type has no name to write (a closure): the value that an argument held when it was
+// evaluated, not the variable that a later write changes (an in argument written as an assignment)
+template <typename F>
+__device__ __forceinline__ F __gsharp_delegate_copy(F delegate_value)
+{
+return delegate_value;
+}
+
+// delegate == null and delegate is null: a closure is never null, a function pointer is when it is nullptr, and the tag
+// is
+template <typename F>
+__device__ __forceinline__ bool __gsharp_delegate_is_null(F delegate_value)
+{
+if constexpr (__gsharp_delegate_kind<F>::value == 2)
+{
+return true;
+}
+else if constexpr (__gsharp_delegate_kind<F>::value == 1)
+{
+return delegate_value == nullptr;
+}
+else
+{
+return false;
+}
+}
 // The ArraySegment<T> that a foreach reads: a default one has no array, which C# reports as InvalidOperationException
 // (""The underlying array is null."") when the loop starts. The place is as for __gsharp_array_ref
 template <typename A, typename S>
