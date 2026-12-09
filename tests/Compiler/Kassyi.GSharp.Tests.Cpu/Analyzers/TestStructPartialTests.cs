@@ -32,7 +32,11 @@ public class TestStructPartialTests
         var separator = Path.DirectorySeparatorChar;
         foreach (var path in Directory.EnumerateFiles(testsRoot, "*.cs", SearchOption.AllDirectories))
         {
+            // Verify snapshots are generator output that no test project compiles, and they are nine tenths of the
+            // C# under tests/ (the largest about 5 MB): parsing them only raised the peak of the test host.
             if (path.Contains($"{separator}obj{separator}") || path.Contains($"{separator}bin{separator}") ||
+                path.EndsWith(".verified.cs", StringComparison.Ordinal) ||
+                path.EndsWith(".received.cs", StringComparison.Ordinal) ||
                 s_deliberateFiles.Contains(Path.GetFileName(path)))
             {
                 continue;
