@@ -55,7 +55,7 @@ internal static class ReceiverPlanner
                 IsSelf: true);
         }
 
-        if (!receiverOp.IsVariable())
+        if (!receiverOp.IsVariable() && !IsConditionalNullableValue(receiverOp))
         {
             return new ReceiverPlan(
                 ReceiverForm.Temporary,
@@ -136,6 +136,17 @@ internal static class ReceiverPlanner
             ReadOnlyCallee: true,
             IsExtensionReceiver: true);
     }
+
+    // The Value of the copy that a null-conditional access on a Nullable<S> made, or a field chain on it: a local of
+    // the lowering, so a call may change it, as C# changes the GetValueOrDefault() copy (Roslyn
+    // LocalRewriter_ConditionalAccess)
+    private static bool IsConditionalNullableValue(IOperation? operation) =>
+        operation switch
+        {
+            IConditionalAccessInstanceOperation instance => instance.Type is { IsValueType: true },
+            IFieldReferenceOperation { Instance: { } instance } => IsConditionalNullableValue(instance),
+            _ => false
+        };
 
     private static bool IsConstMemberGetter(IOperation? receiverOp, SemanticModel model, SyntaxNode fallbackNode)
     {

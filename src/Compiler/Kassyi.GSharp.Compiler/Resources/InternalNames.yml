@@ -176,6 +176,9 @@ Lowering:
     # method called on one of its bindings is the static call the semantic model chose:
     # r is { } <name> ? M(<name>[i]) : ...
     ConditionalReceiverPrefix: __gsharp_cond_receiver_
+    # The Value of the by-value copy that a null-conditional access on a Nullable<S> makes of its receiver. It has no
+    # symbol, and it is a local of the lowering that a call on it may change, as C# changes the copy
+    ConditionalReceiverValue: __gsharp_cond_value
     # The governing value of a switch statement that lowering flattens because a section holds a split point
     # (SwitchStatementFlattener); its labels are __gsharp_SwitchSection_<id>_<section> and __gsharp_SwitchEnd_<id>
     SwitchTempPrefix: __gsharp_switch_temp_
