@@ -25,7 +25,7 @@ keys:
   - {key: "NativePlain:IrBinary/Shift", compared: 107, matched: 107, legacyFailed: 0, unobservable: 22}
   - {key: "NativePlain:IrConditional/Plain", compared: 399, matched: 399, legacyFailed: 0, unobservable: 572}
   - {key: "NativePlain:IrConditional/Promoted", compared: 18, matched: 18, legacyFailed: 0, unobservable: 2}
-  - {key: "NativePlain:IrConstant/Literal", compared: 20863, matched: 20863, legacyFailed: 0, unobservable: 7}
+  - {key: "NativePlain:IrConstant/Literal", compared: 20865, matched: 20865, legacyFailed: 0, unobservable: 7}
   - {key: "NativePlain:IrConstant/Null", compared: 33, matched: 33, legacyFailed: 0, unobservable: 0}
   - {key: "NativePlain:IrConstant/Value", compared: 954, matched: 954, legacyFailed: 0, unobservable: 6}
   - {key: "NativePlain:IrConversion/Cast", compared: 846, matched: 846, legacyFailed: 0, unobservable: 673}
@@ -37,6 +37,6 @@ keys:
   - {key: "NativePlain:IrUnary/NarrowEnum", compared: 4, matched: 4, legacyFailed: 0, unobservable: 0}
   - {key: "NativePlain:IrUnary/Plain", compared: 77, matched: 77, legacyFailed: 0, unobservable: 27}
   - {key: "NativePlain:IrUnary/Promoted", compared: 5, matched: 5, legacyFailed: 0, unobservable: 0}
-  - {key: "NativePlain:IrVariableReference/Local", compared: 23531, matched: 23531, legacyFailed: 0, unobservable: 65}
-  - {key: "NativePlain:IrVariableReference/Parameter", compared: 17391, matched: 17391, legacyFailed: 0, unobservable: 197}
-  - {key: "NativePlain:IrVariableReference/RefParameter", compared: 1215, matched: 1215, legacyFailed: 0, unobservable: 0}
+  - {key: "NativePlain:IrVariableReference/Local", compared: 23536, matched: 23536, legacyFailed: 0, unobservable: 65}
+  - {key: "NativePlain:IrVariableReference/Parameter", compared: 17394, matched: 17394, legacyFailed: 0, unobservable: 197}
+  - {key: "NativePlain:IrVariableReference/RefParameter", compared: 1217, matched: 1217, legacyFailed: 0, unobservable: 0}

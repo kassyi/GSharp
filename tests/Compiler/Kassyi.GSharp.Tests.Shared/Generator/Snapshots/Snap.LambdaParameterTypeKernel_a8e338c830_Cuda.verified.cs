@@ -284,8 +284,8 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1349361269u, "LambdaParame
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(829573965u, "LambdaParameterTypeKernels.cs", 100, 13, "DoubleFromIntKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(874813503u, "LambdaParameterTypeKernels.cs", 114, 13, "LongFromIntKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2055372007u, "LambdaParameterTypeKernels.cs", 129, 13, "DelegateArgumentKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1090436803u, "LambdaParameterTypeKernels.cs", 147, 13, "WideStructInKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(418373783u, "LambdaParameterTypeKernels.cs", 154, 13, "WideStructKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1108076909u, "LambdaParameterTypeKernels.cs", 148, 13, "WideStructInKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(707382793u, "LambdaParameterTypeKernels.cs", 155, 13, "WideStructKernel", "G#: a null array is read"),
 };
 }
 internal static partial class __gsharp_functions
@@ -1189,7 +1189,7 @@ auto __gsharp_id_3_sum = [&](__gsharp_ty_Kassyi__GSharp__Tests__Shared__Language
 return __gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_4_b.__gsharp_mb_A,__gsharp_id_4_b.__gsharp_mb_B),__gsharp_id_4_b.__gsharp_mb_C),__gsharp_id_4_b.__gsharp_mb_D),__gsharp_id_4_b.__gsharp_mb_E),__gsharp_id_4_b.__gsharp_mb_F),__gsharp_id_4_b.__gsharp_mb_G),__gsharp_id_4_b.__gsharp_mb_H);
 }
 ;
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1090436803u)=__gsharp_add_i32(__gsharp_id_3_sum(__gsharp_id_0_box),__gsharp_id_2_t);
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1108076909u)=__gsharp_add_i32(__gsharp_id_3_sum(__gsharp_id_0_box),__gsharp_id_2_t);
 }
 extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__WideStructInKernel__gsharp_in_by_address(const __gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__WideBox* __gsharp_id_0_box, GSharpArray<int> __gsharp_id_1_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
@@ -1198,7 +1198,7 @@ auto __gsharp_id_3_sum = [&](__gsharp_ty_Kassyi__GSharp__Tests__Shared__Language
 return __gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_4_b.__gsharp_mb_A,__gsharp_id_4_b.__gsharp_mb_B),__gsharp_id_4_b.__gsharp_mb_C),__gsharp_id_4_b.__gsharp_mb_D),__gsharp_id_4_b.__gsharp_mb_E),__gsharp_id_4_b.__gsharp_mb_F),__gsharp_id_4_b.__gsharp_mb_G),__gsharp_id_4_b.__gsharp_mb_H);
 }
 ;
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1090436803u)=__gsharp_add_i32(__gsharp_id_3_sum((*__gsharp_id_0_box)),__gsharp_id_2_t);
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1108076909u)=__gsharp_add_i32(__gsharp_id_3_sum((*__gsharp_id_0_box)),__gsharp_id_2_t);
 }
 ";
 private static bool __gsharp_layout_checked_WideStructInKernel;
@@ -1419,7 +1419,7 @@ finally
 public const string WideStructKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__WideStructKernel(GSharpArray<int> __gsharp_id_0_o, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 418373783u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__WideStruct(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 707382793u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__WideStruct(__gsharp_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

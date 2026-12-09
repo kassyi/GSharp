@@ -242,8 +242,8 @@ new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1349361269u, "LambdaParame
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(829573965u, "LambdaParameterTypeKernels.cs", 100, 13, "DoubleFromIntKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(874813503u, "LambdaParameterTypeKernels.cs", 114, 13, "LongFromIntKernel", "G#: a null array is read"),
 new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2055372007u, "LambdaParameterTypeKernels.cs", 129, 13, "DelegateArgumentKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1090436803u, "LambdaParameterTypeKernels.cs", 147, 13, "WideStructInKernel", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(418373783u, "LambdaParameterTypeKernels.cs", 154, 13, "WideStructKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1108076909u, "LambdaParameterTypeKernels.cs", 148, 13, "WideStructInKernel", "G#: a null array is read"),
+new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(707382793u, "LambdaParameterTypeKernels.cs", 155, 13, "WideStructKernel", "G#: a null array is read"),
 };
 }
 }
@@ -2296,7 +2296,7 @@ std::function<int(__gsharp_ty_Kassyi__GSharp__Tests__Shared__LanguageFeatures__W
 return __gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_add_i32(__gsharp_id_4_b.__gsharp_mb_A,__gsharp_id_4_b.__gsharp_mb_B),__gsharp_id_4_b.__gsharp_mb_C),__gsharp_id_4_b.__gsharp_mb_D),__gsharp_id_4_b.__gsharp_mb_E),__gsharp_id_4_b.__gsharp_mb_F),__gsharp_id_4_b.__gsharp_mb_G),__gsharp_id_4_b.__gsharp_mb_H);
 }
 ;
-__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1090436803u)=__gsharp_add_i32(__gsharp_id_3_sum((*__gsharp_id_0_box)),__gsharp_id_2_t);
+__gsharp_array_at(__gsharp_id_1_o, __gsharp_id_2_t, 1108076909u)=__gsharp_add_i32(__gsharp_id_3_sum((*__gsharp_id_0_box)),__gsharp_id_2_t);
 __gsharp_state=-1;
 return;
 }
@@ -2409,8 +2409,8 @@ return;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__WideStructInKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("LambdaParameterTypeKernels.cs", 147, 13, "WideStructInKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("LambdaParameterTypeKernels.cs", 147, 24, "WideStructInKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LambdaParameterTypeKernels.cs", 148, 13, "WideStructInKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LambdaParameterTypeKernels.cs", 148, 24, "WideStructInKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__WideStructInKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__WideStructInKernel);
 
@@ -2618,7 +2618,7 @@ case 0:
 __gsharp_switch_1_state_0:
 {
 int __gsharp_id_1_t = (int)threadIdx.x;
-__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 418373783u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__WideStruct(__gsharp_id_1_t);
+__gsharp_array_at(__gsharp_id_0_o, __gsharp_id_1_t, 707382793u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__WideStruct(__gsharp_id_1_t);
 __gsharp_state=-1;
 return;
 }
@@ -2730,7 +2730,7 @@ return;
 }
 private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__WideStructKernel = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("LambdaParameterTypeKernels.cs", 154, 13, "WideStructKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("LambdaParameterTypeKernels.cs", 155, 13, "WideStructKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__WideStructKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__WideStructKernel);
 
