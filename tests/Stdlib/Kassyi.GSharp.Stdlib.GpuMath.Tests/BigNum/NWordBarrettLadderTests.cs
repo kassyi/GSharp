@@ -129,7 +129,9 @@ public class NWordBarrettLadderTests
     // mutant: NWordBarrettLadder.cs:Square `_tempBase.CopyFrom(_remainder, numWords: NumWords)`
     // -> `_tempResult.CopyFrom`
     // input: every row
+    // A Stress test: 15000 steps in all, about 8 s. Every mutant above also fails the shorter step tests of this class.
     [SkippableTheory]
+    [Category(TestCategory.Stress)]
     [Scenario(TestScenario.HappyPath)]
     [InlineData(33)]
     [InlineData(64)]
