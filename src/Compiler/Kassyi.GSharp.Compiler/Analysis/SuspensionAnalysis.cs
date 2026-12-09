@@ -726,7 +726,7 @@ internal static class SuspensionAnalysis
                DeviceExportTable.TryFindFunction(definition, compilation, out _);
     }
 
-    private static bool IsFollowedCallee(IMethodSymbol callee, Compilation compilation) =>
+    internal static bool IsFollowedCallee(IMethodSymbol callee, Compilation compilation) =>
         callee.MethodKind != MethodKind.LocalFunction &&
         (IsDeviceFunctionCallee(callee, compilation) ||
          (IsEmittedStructMember(callee) &&
@@ -740,7 +740,7 @@ internal static class SuspensionAnalysis
         method.ContainingType is { } type &&
         EmittedUserTypes.IsEmittedUserType(type);
 
-    private static bool TryGetReachableBodies(IMethodSymbol method, bool alsoKernels, Compilation compilation,
+    internal static bool TryGetReachableBodies(IMethodSymbol method, bool alsoKernels, Compilation compilation,
         out ImmutableArray<SyntaxNode> bodies)
     {
         var definition = DeviceFunctionEffects.GetDefinition(method);
