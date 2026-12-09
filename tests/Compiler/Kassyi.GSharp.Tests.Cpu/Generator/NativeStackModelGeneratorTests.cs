@@ -1,6 +1,8 @@
 #nullable enable
 using System.Threading.Tasks;
 using Kassyi.GSharp.Compiler.Aot;
+using Kassyi.GSharp.Compiler.Backends;
+using Kassyi.GSharp.Compiler.Ir.Bodies;
 using Kassyi.GSharp.Compiler.Models;
 using VerifyXunit;
 
@@ -88,6 +90,48 @@ public class NativeStackModelGeneratorTests
             Assert.DoesNotContain(GSharpInternalNames.NativeStack.Barrier, text, StringComparison.Ordinal);
             Assert.DoesNotContain(GSharpInternalNames.NativeStack.Resume, text, StringComparison.Ordinal);
         }
+    }
+
+    // The IR request changes how a kernel is written, never what is written: the trees of a stack build are the same
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void NativeStackModel_IrRequest_GeneratesTheSameTrees()
+    {
+        var options = new Dictionary<string, string>
+        {
+            ["build_property.GSharpNativeBarrierModel"] = "Stack"
+        };
+        // NativeStackKernels.cu.cs uses forms (array indexing, thread indices) that the IR route does not write yet
+        var path = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Shared", "TestCases", "Ir",
+            "IrCppStackKernels.cs");
+        var kernels = RoslynTestUtility.CreateCompilationAt(path, File.ReadAllText(path));
+        var (plainDriver, _, _) = GeneratorTestRunner.RunGenerator(kernels, "Cpu", options);
+
+        // Every tree of a compilation, the generated ones included, has the same features
+        var irOptions = new CSharpParseOptions(LanguageVersion.Preview).WithFeatures(
+            [new KeyValuePair<string, string>(IrRouteSwitch.NativeFeature, "")]);
+        var writes = new WriteCounter();
+        GeneratorDriver irDriver;
+        using (IrBodyProbe.Observe(writes))
+        {
+            (irDriver, _, _) = GeneratorTestRunner.RunGenerator(WithParseOptions(kernels, irOptions), "Cpu", options,
+                irOptions);
+        }
+
+        // At least one kernel of the file is written from the IR, or the comparison would say nothing
+        Assert.True(writes.Count > 0, "No kernel of the file took the IR route.");
+        AssertSameGeneratedTrees(plainDriver.GetRunResult(), irDriver.GetRunResult());
+    }
+
+    // The same compilation, with the given parse options on every tree
+    private static Compilation WithParseOptions(Compilation compilation, CSharpParseOptions options)
+    {
+        foreach (var tree in compilation.SyntaxTrees)
+        {
+            compilation = compilation.ReplaceSyntaxTree(tree, tree.WithRootAndOptions(tree.GetRoot(), options));
+        }
+
+        return compilation;
     }
 
     // The CUDA text never uses the stack form, so the output alone cannot show that it was not translated; the switch
@@ -366,5 +410,21 @@ public class NativeStackModelGeneratorTests
             "tests", "Compiler", "Kassyi.GSharp.Tests.Cpu", "Core", "NativeStackKernels.cu.cs");
         return RoslynTestUtility.CreateCompilationAt(path, File.ReadAllText(path))
             .WithAssemblyName("NativeStackSnapshotTest");
+    }
+}
+
+// Counts the bodies that the IR writer wrote while it is observing
+file sealed class WriteCounter : IrBodyObserver
+{
+    private int _count;
+
+    public int Count => Volatile.Read(ref _count);
+
+    public override void OnStage(IrBodyStage stage, long ticks)
+    {
+        if (stage == IrBodyStage.Write)
+        {
+            Interlocked.Increment(ref _count);
+        }
     }
 }
