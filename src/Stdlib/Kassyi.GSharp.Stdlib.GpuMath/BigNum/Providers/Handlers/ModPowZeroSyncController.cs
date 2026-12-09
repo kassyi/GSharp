@@ -288,7 +288,9 @@ internal static class ModPowZeroSyncController
             }
             catch
             {
-                // Written out (not '?.') so that the ownership analyzer (GSH0022) sees the call.
+                // Not reached while the scratch is the last allocation of the try (a failed Allocate releases its
+                // own buffers and leaves this null); kept, written out (not '?.'), so that the ownership analyzer
+                // (GSH0022) sees the release.
                 if (productScratch != null)
                 {
                     productScratch.Dispose();

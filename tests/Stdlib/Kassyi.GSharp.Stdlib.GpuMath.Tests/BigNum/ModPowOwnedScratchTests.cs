@@ -81,11 +81,13 @@ public sealed class ModPowOwnedScratchTests(ITestOutputHelper output)
         using var buffers = ModPowZeroSyncController.PrepareLadder(fixture.Base, fixture.Mod);
         Assert.NotNull(buffers.ProductScratch);
 
-        // The plain ladder (WalkLadder: low bit first, a multiply for a set bit, then a square) with every owned NTT
-        // buffer filled with 0xFFFFFFFF after each step. Every buffer of the scratch is poisoned: the operand
-        // transforms (A and B per prime), the transposition targets (one per prime) and the block carries. None is
-        // left out; each is written in full or its stale words are read as zero padding, which is what a dirty buffer
-        // would break. The product buffer and the reduction temporaries are not NTT scratch and are not poisoned here.
+        // The plain ladder in the order of WalkLadder (low bit first, a multiply for a set bit, then a square), with
+        // every owned NTT buffer filled with 0xFFFFFFFF after each step. Unlike WalkLadder, the loop also squares
+        // after the top bit and once more; those squares change only the base, not the result. Every buffer of the
+        // scratch is poisoned: the operand transforms (A and B per prime), the transposition targets (one per prime)
+        // and the block carries. None is left out; each is written in full or its stale words are read as zero
+        // padding, which is what a dirty buffer would break. The product buffer and the reduction temporaries are
+        // not NTT scratch and are not poisoned here.
         // mutant: Ntt35CarryKernels.cu.cs:ExecuteUnpack35Tiled32x32 `StoreLimb35(operand, dstIdx, val);` ->
         // `if (val != 0UL) { StoreLimb35(...); }` (the zero padding is left to what the buffer held; 8192 bits and up)
         for (var bit = 0; bit <= exponent.GetBitLength(); bit++)
@@ -231,7 +233,8 @@ public sealed class ModPowOwnedScratchTests(ITestOutputHelper output)
         GpuBigIntDivRem.ModPow(gpuBase, gpuExponent, gpuMod, result);
 
         Assert.True(expected == result.ToBigInteger(),
-            $"words {words}, lz {leadingZeroBits}, {kind}, e {exponent}: expected {expected}, actual {result.ToBigInteger()}");
+            $"words {words}, lz {leadingZeroBits}, {kind}, e {exponent}: "
+            + $"expected {expected}, actual {result.ToBigInteger()}");
         workspace.ThrowIfDeviceErrors();
     }
 
@@ -257,7 +260,8 @@ public sealed class ModPowOwnedScratchTests(ITestOutputHelper output)
 
         // The ladder holds its result, base, reciprocal, product, quotient and remainder, and the scratch buffers of
         // its products; all of them are released with it.
-        // mutant: ModPowZeroSyncController.cs:Dispose `_productScratch.Dispose();` -> removed
+        // mutant: ModPowZeroSyncController.cs:Dispose `if (_productScratch != null)` ->
+        // `if (_productScratch != null && NumWords < 0)` (removing the call instead is stopped by GSH0022)
         Assert.Equal(before.LiveBuffers + 6 + scratchBuffers, duringLife);
         Assert.Equal(before.LiveBuffers, after.LiveBuffers);
         Assert.Equal(before.LiveWords, after.LiveWords);
