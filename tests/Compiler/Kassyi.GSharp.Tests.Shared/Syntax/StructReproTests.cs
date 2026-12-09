@@ -113,11 +113,16 @@ public class StructReproTests : TranspilerTestBase
     [InlineData("Cuda")]
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.Boundary)]
-    public async Task CompileDiagnostics_GetterOfNestedStruct_ReportsNoUnsubstitutedTypeParameter(string dialect)
+    public async Task CompileDiagnostics_GetterOfNestedStruct_ReportsNothingForTheNestedStruct(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(
             "Diagnostics/ComputedPropertyGetterFailure.cu.cs", dialect);
 
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "unsubstituted type parameter"));
+        // Only the checked expression of CheckedTwice is reported; the kernel that reads the getter of the struct
+        // nested in a generic class, declared below it, has no diagnostic of any kind
+        Assert.Equal(
+            [(DiagnosticOrigin.Analyzer, 11, 25, 11, 39)],
+            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id));
+        Assert.DoesNotContain(diagnostics, static d => d.StartLine > 22);
     }
 }

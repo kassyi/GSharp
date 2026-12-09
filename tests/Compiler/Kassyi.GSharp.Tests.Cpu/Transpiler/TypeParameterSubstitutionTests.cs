@@ -146,6 +146,30 @@ public class TypeParameterSubstitutionTests
         Assert.Same(nested, Substitute(nested, unmapped, compilation));
     }
 
+    // InstanceSymbolMap.DependsOnTypeParameter tells a type that did not change by its reference, so every entrance has to
+    // return the type it was given when it holds no type parameter
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(Entrance.InstanceSymbolMap)]
+    [InlineData(Entrance.TypeArgumentMap)]
+    [InlineData(Entrance.StructTypeSubstitution)]
+    public void Substitute_TypeWithoutTypeParameters_ReturnsTheSameReferenceThroughEachEntrance(Entrance entrance)
+    {
+        var compilation = s_compilation.Value;
+        var closed = Type("Uses").GetMembers("Closed").OfType<IMethodSymbol>().Single().Parameters[0].Type;
+        var argument = Int64();
+        var actual = entrance switch
+        {
+            Entrance.InstanceSymbolMap => new InstanceSymbolMap(
+                GenericInstance.Of(Probe().Construct(argument)), compilation).Substitute(closed),
+            Entrance.TypeArgumentMap => TypeArgumentMap.Of(Probe().Construct(argument)).Substitute(closed),
+            _ => StructTypeSubstitution.SubstituteTypeParameters(closed, Type("Holder`1").Construct(argument),
+                compilation),
+        };
+
+        Assert.Same(closed, actual);
+    }
+
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void Substitute_ArrayWithoutCompilation_ReturnsTheSameReference()

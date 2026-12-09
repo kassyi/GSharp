@@ -7,8 +7,8 @@ namespace Kassyi.GSharp.Compiler.Semantics;
 internal static class StructTypeSubstitution
 {
     /// <summary>
-    /// Substitutes type parameters of <paramref name="currentStruct"/> in <paramref name="typeSymbol"/> with the
-    /// concrete type arguments of <paramref name="currentStruct"/>.
+    /// Substitutes the type parameters of <paramref name="currentStruct"/> and of the types that contain it in
+    /// <paramref name="typeSymbol"/> with their type arguments.
     /// </summary>
     internal static ITypeSymbol? SubstituteTypeParameters(ITypeSymbol? typeSymbol, INamedTypeSymbol? currentStruct,
         Compilation? compilation = null)

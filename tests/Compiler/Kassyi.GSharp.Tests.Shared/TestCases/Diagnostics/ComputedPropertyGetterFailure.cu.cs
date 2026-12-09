@@ -22,14 +22,14 @@ public static partial class ComputedPropertyGetterFailureKernels
 
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
-    public static void UnsubstitutedTypeParameterKernel(int[] data)
+    public static void NestedGetterKernel(int[] data)
     {
-        var s = new UnsubstitutedOuter<int>.Inner();
+        var s = new NestedGetterOuter<int>.Inner();
         data[0] = s.Copy;
     }
 }
 
-public static class UnsubstitutedOuter<T> where T : unmanaged
+public static class NestedGetterOuter<T> where T : unmanaged
 {
     public struct Inner
     {
