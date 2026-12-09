@@ -141,7 +141,7 @@ public class SplitOperandOrderStackDifferentialTests
             static _ => 5, static _ => 0,
             new Dictionary<DiffPath, string>
             {
-                [DiffPath.Cuda] = "the CUDA transpiler copies a span variable that is the receiver of a call before the arguments"
+                [DiffPath.Cuda] = "#2733 (CUDA copies a span variable receiver before the arguments)"
             }),
 
         ["FieldReceiverReassignedByArgumentWithMask"] =
@@ -151,7 +151,7 @@ public class SplitOperandOrderStackDifferentialTests
                 static _ => 5, static _ => 0,
                 new Dictionary<DiffPath, string>
                 {
-                    [DiffPath.Cuda] = "the CUDA transpiler copies a span that is the receiver of a call before the arguments"
+                    [DiffPath.Cuda] = "#2733 (CUDA copies a span variable receiver before the arguments)"
                 }),
 
         ["RefLocalSpanReceiverWrittenByArgumentWithMask"] =
@@ -161,7 +161,7 @@ public class SplitOperandOrderStackDifferentialTests
                 static _ => 5, static _ => 0,
                 new Dictionary<DiffPath, string>
                 {
-                    [DiffPath.Cuda] = "the CUDA transpiler copies a span that is the receiver of a call before the arguments"
+                    [DiffPath.Cuda] = "#2733 (CUDA copies a span variable receiver before the arguments)"
                 }),
     };
 
