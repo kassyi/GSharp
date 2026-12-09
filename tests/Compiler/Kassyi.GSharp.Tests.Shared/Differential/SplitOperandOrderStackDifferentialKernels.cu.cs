@@ -414,9 +414,16 @@ public static partial class SplitOperandOrderStackDifferentialKernels
         ReadInAfterBarrier(GetSlot(ref slot, log, i), LogValue(log, i), result);
     }
 
-    // The index of a span element reassigns the span variable: the element is of the span the target read first, the
-    // one of the result, and the log keeps its 0. Only this twin is a case: without the mask read the statement stays
-    // with the syntax passes, which copy no span variable and store into the log
+    // The index of a span element reassigns the span variable: C# calls the indexer on the variable after the index, so
+    // the element is of the new span, the log, and the result keeps its 0
+    [GpuKernel]
+    public static void SpanIndexReassignsSpanKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        Span<int> s = result.AsSpan(t, 1);
+        s[(s = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(Full, 5, 0);
+    }
+
     [GpuKernel]
     public static void SpanIndexReassignsSpanWithMaskKernel(int[] log, int[] result)
     {

@@ -255,7 +255,7 @@ public static class Cases
         ReadInAfterBarrier(GetSlotInt(values, log, i), LogValue(log, i), result);
     }
 
-    // The index of a span element reassigns the span variable: the element is of the span the target read first
+    // The index of a span element reassigns the span variable: C# calls the indexer on the variable after the index
     [GpuKernel]
     public static void SpanIndexReassignsSpan(int[] log, int[] result)
     {

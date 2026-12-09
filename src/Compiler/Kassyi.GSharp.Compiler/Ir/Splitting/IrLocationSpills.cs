@@ -61,10 +61,11 @@ internal static class IrLocationSpills
                 return;
             case IrPropertyReference { Property.IsIndexer: true, Receiver: { Type.IsRefLikeType: true } receiver }
                 property:
-                // [WHY] The indices run after the span and before the split: a write of the index to the span
-                // variable must not move the span the element is of
-                planner.PlanBefore(receiver, context.BeforeLaterParts(IndexEffects(property, planner.Compilation)),
-                    steps, receiverCheck);
+                // [WHY] A span variable is the receiver of its indexer by address, so an index that assigns it moves
+                // the span the element is of (C# reads the variable when it calls the indexer, after the index): the
+                // indices add nothing to what the receiver must stay clear of, unlike the array of an element, which
+                // C# loads as a value before the index
+                planner.PlanBefore(receiver, context, steps, receiverCheck);
                 foreach (var index in IrOperandLists.Of(null, property.Arguments))
                 {
                     PlanIndex(planner, index, context, steps);
@@ -120,13 +121,6 @@ internal static class IrLocationSpills
         IrOpaqueExpression { Operation: IInlineArrayAccessOperation } => true,
         _ => false
     };
-
-    // What the indices of a span element read and write: they run after the span, before the split
-    private static ExpressionEffects IndexEffects(IrPropertyReference property, Compilation compilation)
-    {
-        var effects = IrOperandLists.EffectsOf(IrOperandLists.Of(null, property.Arguments), compilation);
-        return IrOperandLists.Union(effects, 0, effects.Length);
-    }
 
     // The element is checked before the split, after its parts, unless an operation after the split checks it
     private static void AddCheck(IrExpression element, bool beforeSplit, ImmutableArray<IrSpillStep>.Builder steps)

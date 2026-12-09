@@ -90,10 +90,10 @@ public class IrReferenceOrderPlanTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void Plan_SpanElementWhoseIndexReassignsTheSpanVariable_ReadsTheSpanBeforeTheIndex()
+    public void Plan_SpanElementWhoseIndexReassignsTheSpanVariable_KeepsTheVariableInPlace()
     {
         Assert.Equal(
-            "spill[TargetPart](s) spill[TargetPart]((s = log.AsSpan(t, 1)).Length - 1) " +
+            "spill[TargetPart]((s = log.AsSpan(t, 1)).Length - 1) " +
             "check(s[(s = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))",
             PrintLast("SpanIndexReassignsSpan", IrSpillForm.Stack));
     }
@@ -138,7 +138,6 @@ public class IrReferenceOrderPlanTests
     [InlineData("RefCallReceiver", "LocationNotRebuildable")]
     [InlineData("RefCallInArgument", "LocationNotRebuildable")]
     [InlineData("SpanReceiverOfASplitArgument", "RefLikeOperand")]
-    [InlineData("SpanIndexReassignsSpan", "RefLikeOperand")]
     public void Plan_ReferenceOrSpanOnTheFrame_LeavesTheStatementToTheSyntaxPasses(string kernel, string expected)
     {
         var last = Plan(kernel, IrSpillForm.Frame).Statements[^1];
