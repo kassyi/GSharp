@@ -11,7 +11,7 @@
 #   occurrences:  every node the managed writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 5191
+  Kernel: 5207
   DeviceFunction: 1873
   SuspendingDeviceFunction: 614
   Iterator: 126
