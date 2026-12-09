@@ -130,12 +130,14 @@ internal static class IdentifierNameTranspiler
         // (#610)
         if (copyType != null)
         {
+            var named = ReceiverCopyStorage.Begin(node, symbol, ref context);
             context.Emitter.Dialect.AppendType(ref context, copyType);
             using (context.Emitter.Writer.Parentheses())
             {
                 ThisExpressionTranspilerRule.AppendSelf(ref context);
             }
 
+            ReceiverCopyStorage.End(named, ref context);
             context.Emitter.Writer.Append('.');
         }
 

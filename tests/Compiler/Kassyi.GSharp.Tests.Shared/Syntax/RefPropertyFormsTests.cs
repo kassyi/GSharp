@@ -77,7 +77,9 @@ public class RefPropertyFormsTests : SpanKernelPathTestBase
         float[] floats = [1, 2, 3, 4];
         var output = new int[1];
 
-        Run(managed, () => RefPropertyFormsKernels.LaunchValueChangesTheLocationKernel(data, floats, output, blockDimX: 1));
+        Run(
+            managed,
+            () => RefPropertyFormsKernels.LaunchValueChangesTheLocationKernel(data, floats, output, blockDimX: 1));
 
         // C# finds the location (element 0) before it evaluates the value, which moves Index to 2
         Assert.Equal([12, 20, 30, 40], data);
@@ -97,7 +99,8 @@ public class RefPropertyFormsTests : SpanKernelPathTestBase
 
         Run(managed, () => RefPropertyFormsKernels.LaunchValueChangesTheArrayKernel(data, output, blockDimX: 1));
 
-        // The location is element 0 (found before the value writes it); a second call of the getter would find element 2
+        // The location is element 0 (found before the value writes it); a second call of the getter would find
+        // element 2
         Assert.Equal([2, 0, 0, 0], data);
         Assert.Equal([2], output);
     }
@@ -213,5 +216,88 @@ public class RefPropertyFormsTests : SpanKernelPathTestBase
         // The getter runs on a copy of the in parameter: the caller's Index stays 0 and element 0 gets +1
         Assert.Equal([6, 0], data);
         Assert.Equal([0], output);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void RefProperty_FirstTargetOfADeconstruction_RunsTheGetterBeforeTheValues(bool managed)
+    {
+        var data = new int[4];
+        var output = new int[2];
+
+        Run(
+            managed,
+            () => RefPropertyReceiverKernels.LaunchDeconstructionFirstTargetKernel(data, output, blockDimX: 1));
+
+        // C# names the location (element 0, Index becomes 1) before it evaluates (holder.Index, 5)
+        Assert.Equal([1, 0, 0, 0], data);
+        Assert.Equal([1, 5], output);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void RefProperty_SecondTargetOfADeconstruction_RunsTheGetterBeforeTheValues(bool managed)
+    {
+        var data = new int[4];
+        var output = new int[2];
+
+        Run(
+            managed,
+            () => RefPropertyReceiverKernels.LaunchDeconstructionSecondTargetKernel(data, output, blockDimX: 1));
+
+        Assert.Equal([7, 0, 0, 0], data);
+        Assert.Equal([1, 1], output);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void RefProperty_DeconstructionValuesReadTheIndex_SeeTheGetterStep(bool managed)
+    {
+        var data = new int[4];
+        var output = new int[2];
+
+        Run(managed, () => RefPropertyReceiverKernels.LaunchDeconstructionBothReadsKernel(data, output, blockDimX: 1));
+
+        Assert.Equal([11, 0, 0, 0], data);
+        Assert.Equal([1, 1], output);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void RefProperty_UnscopedRefGetterOnInReceiver_KeepsEachCopyForTheMethod(bool managed)
+    {
+        var output = new int[3];
+
+        Run(managed, () => RefPropertyReceiverKernels.LaunchInReceiverReferenceKernel(output, blockDimX: 1));
+
+        // Each access of c.P / c.Q is a copy of the in parameter: 6, then 1 + 7 and 2 + 100 in two other copies;
+        // the caller's fields do not change
+        Assert.Equal([6008102, 1, 2], output);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.Boundary)]
+    public void RefProperty_UnscopedRefStepOnInReceiver_ChangesOnlyTheCopy(bool managed)
+    {
+        var output = new int[2];
+
+        Run(managed, () => RefPropertyReceiverKernels.LaunchInReceiverStepKernel(output, blockDimX: 1));
+
+        Assert.Equal([1, 1], output);
     }
 }

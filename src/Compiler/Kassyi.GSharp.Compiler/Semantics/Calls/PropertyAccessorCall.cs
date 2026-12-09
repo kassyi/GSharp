@@ -60,8 +60,16 @@ internal static class PropertyAccessorCall
     public static bool IsConstGetter(IPropertySymbol property, Compilation compilation) =>
         property.GetMethod is not { } getter ||
         getter.IsReadOnly ||
-        (!(property.ReturnsByRef && IsUnscopedRef(property, getter)) &&
+        (!ReturnsReceiverMemory(property) &&
          DeviceFunctionEffects.Classify(getter, compilation) == DeviceFunctionEffect.None);
+
+    /// <summary>
+    /// Whether the getter of <paramref name="property"/> returns a reference to a field of its receiver (a <c>ref</c>
+    /// getter marked <c>[UnscopedRef]</c>), which therefore lives as long as the receiver does. Called on the copy
+    /// that C# makes of a readonly receiver, the copy must live as long as the reference.
+    /// </summary>
+    public static bool ReturnsReceiverMemory(IPropertySymbol property) =>
+        property is { ReturnsByRef: true, GetMethod: { } getter } && IsUnscopedRef(property, getter);
 
     private static bool IsUnscopedRef(IPropertySymbol property, IMethodSymbol getter) =>
         HasUnscopedRef(property) || HasUnscopedRef(getter);
@@ -69,7 +77,11 @@ internal static class PropertyAccessorCall
     private static bool HasUnscopedRef(ISymbol symbol) =>
         symbol.GetAttributes()
             .AsStackEnumerable()
-            .Any(static a => a.AttributeClass?.Name == "UnscopedRefAttribute");
+            .Any(static a => a.AttributeClass is
+            {
+                Name: "UnscopedRefAttribute",
+                ContainingNamespace: var ns
+            } && ns.IsSystemDiagnosticsCodeAnalysis());
 
     /// <summary>
     /// The struct type of the copy that <paramref name="node"/> calls the getter of <paramref name="symbol"/> on, or

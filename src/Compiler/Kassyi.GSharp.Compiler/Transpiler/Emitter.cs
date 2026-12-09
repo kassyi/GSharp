@@ -130,6 +130,7 @@ public struct Emitter(
         public int ForEachElement;
         public int Using;
         public int StackAlloc;
+        public int ReceiverCopy;
     }
 
     /// <summary>The packed counters of the method being transpiled.</summary>
@@ -307,6 +308,13 @@ public struct Emitter(
     public Dictionary<SyntaxNode, int> DiscardStorages { get; } = new();
 
     /// <summary>
+    /// The number (<c>__gsharp_receiver_copy_&lt;n&gt;</c>) of each access of a <c>ref</c> getter on the copy of a readonly
+    /// receiver that the statement prelude declared the copy for (ReceiverCopyStorage), numbered by
+    /// <see cref="MethodCounters.ReceiverCopy"/>.
+    /// </summary>
+    public Dictionary<SyntaxNode, int> ReceiverCopies { get; } = new();
+
+    /// <summary>
     /// The number (<c>__gsharp_smem_&lt;n&gt;</c>) of each <c>SharedMemory&lt;T&gt;</c> creation that the statement
     /// prelude declared the memory for (SharedMemoryCreationLift); the count is the next number.
     /// </summary>
@@ -353,6 +361,7 @@ public struct Emitter(
     {
         Counters = default;
         DiscardStorages.Clear();
+        ReceiverCopies.Clear();
         SharedMemoryLifts.Clear();
     }
 }
