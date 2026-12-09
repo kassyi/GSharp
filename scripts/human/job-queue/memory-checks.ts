@@ -251,11 +251,43 @@ export function checkMemoryTracker(assert: AssertModule): void {
     assert.strictEqual(t.heldMb("wb"), null, "another worktree has none");
     assert.deepStrictEqual(t.finish(1), { growthMb: 300, shared: false });
     assert.strictEqual(t.finish(1), null, "a finished job is forgotten");
-    // The next job of the worktree starts from what the server holds when it is granted
+    // The next job of the worktree starts from the first sample taken while it runs
     const next = [job({ id: 2 })];
     t.observe(next);
     t.ingest(reading([proc(500, 5000, 350)]), next);
-    assert.deepStrictEqual(t.finish(2), { growthMb: 50, shared: false });
+    t.ingest(reading([proc(500, 5000, 410)]), next);
+    assert.deepStrictEqual(t.finish(2), { growthMb: 60, shared: false });
+  }
+  {
+    // What an earlier job left unseen is nobody's growth: the cached 100 MB is not the start of the next job
+    const { tracker: t } = tracker();
+    const first = [job()];
+    t.observe(first);
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chain()), first);
+    // The server grows to 500 MB and the job ends before the next sample
+    t.finish(1);
+    const second = [job({ id: 2 })];
+    t.observe(second);
+    assert.strictEqual(t.growthMb(2), null, "no sample since the grant: nothing is measured yet");
+    t.ingest(reading([proc(500, 5000, 500)]), second);
+    t.ingest(reading([proc(500, 5000, 520)]), second);
+    assert.strictEqual(t.growthMb(2), 20, "counted from the first sample taken in the run, not from the cached 100");
+  }
+  {
+    // A job that ends before any sample reached it has no growth to learn from (null), a sampled flat one has 0
+    const { tracker: t } = tracker();
+    const first = [job()];
+    t.observe(first);
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chain()), first);
+    t.finish(1);
+    const short = [job({ id: 2 })];
+    t.observe(short);
+    assert.deepStrictEqual(t.finish(2), { growthMb: null, shared: false }, "no sample during the run");
+    const flat = [job({ id: 3 })];
+    t.observe(flat);
+    t.ingest(reading([proc(500, 5000, 100)]), flat);
+    t.ingest(reading([proc(500, 5000, 100)]), flat);
+    assert.deepStrictEqual(t.finish(3), { growthMb: 0, shared: false }, "sampled and flat");
   }
   {
     // A server on the default pipe is measured but never blamed on a job, however its parents lead
@@ -635,14 +667,17 @@ export async function checkCompileMemoryInServer(assert: AssertModule): Promise<
       "the grant line says what the server held",
     );
     // A failed run stops early: it may raise the learned value, never lower it
-    await run([reading([proc(9001, 5000, 300)])], 1);
+    await run([reading([proc(9001, 5000, 300)]), reading([proc(9001, 5000, 300)])], 1);
     assert.strictEqual(
       server.history.commands[key]?.compileMb,
       240,
       "a failed run that grew nothing does not lower it",
     );
-    await run([reading([proc(9001, 5000, 700)])], 1);
+    await run([reading([proc(9001, 5000, 300)]), reading([proc(9001, 5000, 700)])], 1);
     assert.strictEqual(server.history.commands[key]?.compileMb, 400, "a failed run that grew more raises it");
+    // A run that ended before any sample reached it learns nothing, though the tracker still holds the server's last size
+    await run([]);
+    assert.strictEqual(server.history.commands[key]?.compileMb, 400, "a succeeded run with no sample leaves the value");
     // A run whose worktree had two jobs at once learns nothing
     const a = await connectRaw(port);
     const b = await connectRaw(port);

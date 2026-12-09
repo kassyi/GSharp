@@ -57,7 +57,7 @@ export interface TrackedJob {
 
 /** How a job's run went for the holders of its worktree. */
 export interface JobMemory {
-  /** How far they grew while it ran, in MB; null when no holder of its worktree was seen. */
+  /** How far they grew while it ran, in MB; null when no sample taken during the run showed a holder of its worktree. */
   growthMb: number | null;
   /** Another job of the same worktree ran at once: the growth cannot be told apart and must not be learned from. */
   shared: boolean;
@@ -81,7 +81,7 @@ interface Growth {
 interface JobTrack {
   worktree: string;
   shared: boolean;
-  /** By process (`pid:startMs`): the private MB at first sight and the largest since. */
+  /** By process (`pid:startMs`): the private MB in the first sample taken during the job and the largest since. */
   holders: Map<string, Growth>;
 }
 
@@ -198,7 +198,7 @@ export class MemoryTracker {
         this.unclaimed.delete(id);
       }
     }
-    this.observe(running);
+    this.observe(running, true);
   }
 
   private claim(
@@ -260,11 +260,13 @@ export class MemoryTracker {
   }
 
   /**
-   * Brings the per-job records up to date with the jobs that run now: a job seen for the first time starts at what the
-   * holders of its worktree hold, one that is gone is dropped, and a worktree with two jobs at once is marked shared.
-   * Also called when jobs are granted, so that a job starts at its grant and not at the next sample.
+   * Brings the per-job records up to date with the jobs that run now: one that is gone is dropped, and a worktree with
+   * two jobs at once is marked shared. Also called when jobs are granted (`fromSample` false), so that a job has its
+   * record from its grant; its start is never read from what an earlier sample held, which an earlier job may have
+   * grown or left (an unseen change would be credited to this job). A holder's start is the first sample (`fromSample`
+   * true) taken while the job runs, and a job with no such sample has no growth to tell (null), not zero.
    */
-  observe(running: readonly TrackedJob[]): void {
+  observe(running: readonly TrackedJob[], fromSample = false): void {
     const jobs = measured(running);
     for (const id of [...this.tracks.keys()]) {
       if (!jobs.some((job) => job.id === id)) {
@@ -285,6 +287,9 @@ export class MemoryTracker {
         tracks.forEach((track) => (track.shared = true));
       }
     }
+    if (!fromSample) {
+      return;
+    }
     for (const track of this.tracks.values()) {
       for (const [id, held] of this.live) {
         if (!held.attributable || this.worktreeOf.get(held.key) !== track.worktree) {
@@ -300,7 +305,7 @@ export class MemoryTracker {
     }
   }
 
-  /** How far the holders of the job's worktree have grown while it ran (null: none was seen). */
+  /** How far the holders of the job's worktree have grown while it ran (null: none was seen in a sample taken during it). */
   growthMb(jobId: number): number | null {
     const track = this.tracks.get(jobId);
     if (track === undefined || track.holders.size === 0) {

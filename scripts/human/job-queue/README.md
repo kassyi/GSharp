@@ -237,14 +237,18 @@ sequenceDiagram
     query. `ownerJob` walks up the parents of a new server (a parent made after its child is a reused pid and ends the walk,
     as does a client or command pid made after the grant) and ties the key to the worktree of the first running job's client
     or command it reaches; a server that restarts under a known key stays with its worktree, one whose walk fails is
-    unattributed. While a job runs, the tracker keeps per server of its worktree the private MB at the grant (or at first
-    sight) and the peak; the growth is the sum of peak minus start. A worktree with two running jobs at once is shared and
-    learns nothing. At the end of a run that ended by itself the growth goes into `history.json` as `compileMb` of the
+    unattributed. While a job runs, the tracker keeps per server of its worktree the private MB in the first sample taken
+    during the job (never one cached from before its grant, which an earlier job may have changed) and the peak; the growth
+    is the sum of peak minus start. A job that ended before any sample reached it has no growth (null), not zero, and
+    learns nothing, as does a worktree with two running jobs at once (shared). At the end of a run that ended by itself the growth goes into `history.json` as `compileMb` of the
     command (`learnCompileMb`: up at once, down by a fifth; a failed run stops early, so it may raise the value but never
     lowers it), found again by the same fallback keys as the run times; a
     command with none takes the median of its fallback group, else the largest learned value, else
-    `compilerMemory.unknownMb` (3800). An older history without the field loads as it is. `status --json` shows `compileMb`,
-    `compileFrom` and the running `compileGrowthMb`, and the `grant` line the worktree's server in MB.
+    `compilerMemory.unknownMb` (3800). An older history without the field loads as it is. `status --json` shows `compileMb`
+    and `compileFrom` for a local job whose value was learned (its own, or the median of a fallback group) and, when it was
+    not (the `largest` or `default` guess), only for a job with a positive test `memoryMb`; a remote job and a GPU turn
+    never show them. A local job also shows the running `compileGrowthMb` once a sample has measured it. The `grant` line
+    names the worktree's server in MB.
     The mapping has two known limits. The pipe is decided by where the project's `Directory.Build.targets` is, but the
     owner comes from the client's directory, so a build of another worktree's project run from the main checkout maps
     that worktree's pipe to the main checkout. A server that was alive when the scheduler started stays unmapped until it

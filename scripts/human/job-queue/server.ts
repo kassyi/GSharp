@@ -348,7 +348,7 @@ export class JobServer {
   }
 
   private announce(granted: ServerJob[]): void {
-    // The jobs start at their grant, not at the next sample: what the build servers hold now is where their growth counts from
+    // The jobs get their record at their grant; the growth of the build servers counts from the first sample taken after it
     this.memory.tracker.observe(this.scheduler.running);
     for (const job of granted) {
       job.phase = "running";
