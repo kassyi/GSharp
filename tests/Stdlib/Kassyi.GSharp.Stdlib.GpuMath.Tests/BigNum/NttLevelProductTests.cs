@@ -9,7 +9,8 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 //   inverse transform scaled by 1 / L, the prime of a column chosen from L) equals the BigInteger product. The level
 //   covers a single shared-memory row (L <= 1024, in both layouts of the rows: packed and by column), the strided
 //   six-step (2048 <= L <= 65536) and the transposing six-step (L = 2^17), with k = 0 and k >= 1, and operands that
-//   start at a word other than 0.
+//   start at a word other than 0. No shorter level transposes, so the rows of L = 2^17 run only in the Stress
+//   category (property-test-design §7), not shrunk.
 // - The signatures that take no level are the full-length level: they give the product of the table length.
 // - The level of a host call carries the shift log2(Mt / L) and 1 / L modulo each prime.
 // Every expected value is computed here from the operand words the test holds.
@@ -19,16 +20,23 @@ public class NttLevelProductTests
 {
     private const int JunkWordsBeforeB = 3;
 
-    public static TheoryData<int, int, uint> ProductCases()
+    // (table length, level length): 2048..65536 with k >= 1 (strided six-step), 1024 and 512 (one row), and a table of
+    // another length with the same kinds of levels.
+    public static TheoryData<int, int, uint> ProductCases() => CreateProductCases(
+    [
+        (1 << 17, 1 << 16), (1 << 17, 1 << 15), (1 << 17, 1 << 14), (1 << 17, 1 << 13),
+        (1 << 17, 1 << 12), (1 << 17, 1 << 11), (1 << 17, 1 << 10), (1 << 17, 1 << 9),
+        (1 << 12, 1 << 11), (1 << 12, 1 << 8)
+    ]);
+
+    // (table length, level length): L = 2^17 with k = 0 and k = 1, the only levels that transpose.
+    public static TheoryData<int, int, uint> TransposingProductCases() => CreateProductCases(
+    [
+        (1 << 17, 1 << 17), (1 << 18, 1 << 17)
+    ]);
+
+    private static TheoryData<int, int, uint> CreateProductCases((int Table, int Level)[] levels)
     {
-        // (table length, level length): L = 2^17 with k = 0 and k = 1 (transposes), 2048..65536 with k >= 1
-        // (strided six-step), 1024 and 512 (one row), and tables of other lengths with the same levels.
-        (int Table, int Level)[] levels =
-        [
-            (1 << 17, 1 << 17), (1 << 17, 1 << 16), (1 << 17, 1 << 15), (1 << 17, 1 << 14), (1 << 17, 1 << 13),
-            (1 << 17, 1 << 12), (1 << 17, 1 << 11), (1 << 17, 1 << 10), (1 << 17, 1 << 9),
-            (1 << 18, 1 << 17), (1 << 12, 1 << 11), (1 << 12, 1 << 8)
-        ];
         uint[] blockSizes = [1024u, 512u, 256u];
 
         var data = new TheoryData<int, int, uint>();
@@ -69,7 +77,19 @@ public class NttLevelProductTests
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Scenario(TestScenario.Boundary)]
     [MemberData(nameof(ProductCases))]
-    public void LevelProduct_ShorterThanTable_MatchesBigIntegerProduct(int tableLength, int level, uint blockSize)
+    public void LevelProduct_ShorterThanTable_MatchesBigIntegerProduct(int tableLength, int level, uint blockSize) =>
+        AssertLevelProduct(tableLength, level, blockSize);
+
+    // The six-step that transposes the matrix into the scratch buffer and back, which only L = 2^17 reaches.
+    [SkippableTheory]
+    [Category(TestCategory.Stress)]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Scenario(TestScenario.Boundary)]
+    [MemberData(nameof(TransposingProductCases))]
+    public void LevelProduct_TransposingLevel_MatchesBigIntegerProduct(int tableLength, int level, uint blockSize) =>
+        AssertLevelProduct(tableLength, level, blockSize);
+
+    private static void AssertLevelProduct(int tableLength, int level, uint blockSize)
     {
         CudaCapability.EnsureGpuAvailable();
 
@@ -84,9 +104,12 @@ public class NttLevelProductTests
             using var gpuA = new GpuBigUInt(workspace, operands.A);
             using var gpuB = new GpuBigUInt(workspace, bWithPrefix);
             using var gpuResult = new GpuBigUInt(workspace, numWordsResult);
+            // The twiddle tables stay in the cache of the handler until their context is destroyed, and the workspace
+            // runs in the shared context: the provider's handler keeps one table per length, where a new handler per
+            // case would leave one behind each time.
             using var buffers = new NttWorkspaceBuffers(
                 workspace, NttWorkspaceBuffers.MegaKernelResidueCount32, tableLength, numWordsResult, (int)blockSize,
-                new KernelAdvancedMathHandler());
+                GSharpKernelProvider.Instance.KernelAdvancedMath);
             Assert.Equal(tableLength, buffers.TransformLength);
 
             var core = BuildContext(gpuA, gpuResult, in buffers);
@@ -133,8 +156,18 @@ public class NttLevelProductTests
     [Scenario(TestScenario.HappyPath)]
     [InlineData(1 << 9)]
     [InlineData(1 << 12)]
-    [InlineData(1 << 17)]
-    public void FullLengthProduct_NoLevelGiven_MatchesBigIntegerProduct(int tableLength)
+    public void FullLengthProduct_NoLevelGiven_MatchesBigIntegerProduct(int tableLength) =>
+        AssertFullLengthProduct(tableLength);
+
+    // The same at the table length that transposes.
+    [SkippableFact]
+    [Category(TestCategory.Stress)]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Scenario(TestScenario.HappyPath)]
+    public void FullLengthProduct_TransposingTableLength_MatchesBigIntegerProduct() =>
+        AssertFullLengthProduct(1 << 17);
+
+    private static void AssertFullLengthProduct(int tableLength)
     {
         CudaCapability.EnsureGpuAvailable();
 
@@ -150,7 +183,7 @@ public class NttLevelProductTests
             using var gpuResult = new GpuBigUInt(workspace, numWordsResult);
             using var buffers = new NttWorkspaceBuffers(
                 workspace, NttWorkspaceBuffers.MegaKernelResidueCount32, tableLength, numWordsResult, (int)BlockSize,
-                new KernelAdvancedMathHandler());
+                GSharpKernelProvider.Instance.KernelAdvancedMath);
 
             var core = BuildContext(gpuA, gpuResult, in buffers);
             var gridDim = CooperativeMegaKernelLauncher.ComputeClampedGridDim(
