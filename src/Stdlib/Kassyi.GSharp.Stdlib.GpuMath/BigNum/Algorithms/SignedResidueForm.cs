@@ -17,8 +17,10 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
 /// The form removes the element <c>-1</c> of order 2: in <c>Z_N^*</c> a prover could negate a midpoint and the next
 /// witness together, keep every halving check true and flip the sign of the claimed end value. It does not remove
 /// other elements of small order. Pietrzak's soundness argument needs safe primes (section 2.3), which <c>N(E)</c> is
-/// not, so soundness against a prover that uses an element of small odd order is not claimed, and for a composite
-/// <c>N</c> the non-trivial square roots of 1 still have order 2 in this group.
+/// not. <see cref="PietrzakProofVerifier"/> therefore refuses a composite verdict whose claimed residue could be off by
+/// an element of odd order with no prime factor above <c>2^24</c> (<see cref="HalfOrderSmoothPart"/>) when <c>N</c> is
+/// prime, where every order divides <c>N - 1</c>; elements of larger order are not covered, and for a composite <c>N</c> the non-trivial square roots of 1 still have order 2 in
+/// this group.
 /// </para>
 /// </remarks>
 internal sealed class SignedResidueForm
