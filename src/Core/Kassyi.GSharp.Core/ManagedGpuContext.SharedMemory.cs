@@ -192,11 +192,18 @@ public static partial class ManagedGpuContext
     {
         var state = BlockState;
         state.PerBlockDynamic = null;
-        EndRaceLaunch(state);
-        if (state.SwappedOut is { } outer)
+        try
         {
-            state.SwappedOut = null;
-            t_blockState = outer;
+            EndRaceLaunch(state);
+        }
+        finally
+        {
+            // The launch that this one interrupted gets its state back whatever the teardown of the detector did
+            if (state.SwappedOut is { } outer)
+            {
+                state.SwappedOut = null;
+                t_blockState = outer;
+            }
         }
     }
 
