@@ -1,25 +1,29 @@
+using Kassyi.GSharp.Core;
 #if GSHARP_BOTH_STACKS
 using System;
-using Kassyi.GSharp.Core;
+#endif
 
 namespace Kassyi.GSharp.Tests.Shared.Differential;
 
+#if GSHARP_BOTH_STACKS
 /// <summary>A ref struct with a ref struct field.</summary>
 public ref struct StackOrderSpanOuter
 {
     public StackOrderSpanHolder H;
 }
 
+#endif
 /// <summary>
 /// The receiver of a call and the target of an indexer that is a span variable, or a field of one, by the root of its
-/// path (a local, a ref local, a ref parameter, a by-value parameter), the path (none, a field, a field of a field),
-/// the member (<c>Slice</c>, the indexer) and the argument that assigns the span (through the root, or through another
-/// name of the variable the root refers to). The argument holds a split. Generated from one table; the expected
-/// values are the C# of one thread, run by a reference program.
+/// path (a local, a ref local), the path (none, a field, a field of a field), the member (<c>Slice</c>, the indexer
+/// with a split in the index, the indexer with a split in the value) and the argument that assigns the span (through
+/// the root, or through another name of the variable the root refers to). The argument holds a split. Generated from
+/// one table; the expected values are the C# of one thread, run by a reference program.
 /// </summary>
 [SkipSnapshotConsistency("Built only with both CPU paths on stacks, where the state machine would reject it")]
-public static class SplitOperandOrderStackReceiverMatrixKernels
+public static partial class SplitOperandOrderStackReceiverMatrixKernels
 {
+#if GSHARP_BOTH_STACKS
     public const uint Full = 0xFFFFFFFFu;
 
     [GpuKernel]
@@ -382,5 +386,5 @@ public static class SplitOperandOrderStackReceiverMatrixKernels
         r.H.S[(v.H.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(Full, 5, 0);
     }
 
-}
 #endif
+}
