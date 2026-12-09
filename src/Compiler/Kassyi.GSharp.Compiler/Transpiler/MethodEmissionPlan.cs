@@ -1,5 +1,6 @@
 using Kassyi.GSharp.Compiler.Backends;
 using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.GSharp.Compiler.Backends.Managed;
 using Kassyi.GSharp.Compiler.Ir.Bodies;
 
 namespace Kassyi.GSharp.Compiler.Transpiler;
@@ -22,12 +23,13 @@ internal readonly struct MethodEmissionPlan
     // Shared by the copies of the plan like the lowering, so each route lowers the method to the IR once; null when
     // no IR route was asked for when the plan was made
     private readonly IrBodyCache? _irBodyCache;
+    private readonly IrManagedBodyCache? _managedBodyCache;
     private readonly IrRouteRequest _irRoutes;
 
     private MethodEmissionPlan(MethodDeclarationSyntax declaration, SemanticModel semanticModel, MethodEmissionKind kind,
         IMethodSymbol? symbol, DeferredLowering? lowering, bool isGpuKernelEntry, bool hasAutoResult,
         KernelTwoFormsPlan twoFormsPlan = default, IrBodyCache? irBodyCache = null,
-        IrRouteRequest irRoutes = IrRouteRequest.None)
+        IrRouteRequest irRoutes = IrRouteRequest.None, IrManagedBodyCache? managedBodyCache = null)
     {
         Declaration = declaration;
         SemanticModel = semanticModel;
@@ -38,6 +40,7 @@ internal readonly struct MethodEmissionPlan
         HasAutoResult = hasAutoResult;
         TwoFormsPlan = twoFormsPlan;
         _irBodyCache = irBodyCache;
+        _managedBodyCache = managedBodyCache;
         _irRoutes = irRoutes;
     }
 
@@ -174,6 +177,24 @@ internal readonly struct MethodEmissionPlan
     public bool UsesIr(CppBodyProfile profile) => GetIrBodyFor(profile) != null;
 
     /// <summary>
+    /// The result of lowering the method for the managed route, or <see langword="null"/> when the managed route was
+    /// not asked for when the plan was made. Nothing is lowered then.
+    /// </summary>
+    internal IrManagedBodyResult? GetManagedIrResult(ManagedBodyProfile profile)
+    {
+        if (_irBodyCache is not { } cache || _managedBodyCache is not { } managedCache ||
+            !IrRouteSwitch.Includes(_irRoutes, IrBodyRoute.Managed))
+        {
+            return null;
+        }
+
+        return managedCache.For(profile, cache.Front);
+    }
+
+    /// <summary>The IR body of the managed route, or <see langword="null"/> when it has none.</summary>
+    internal IrManagedBody? GetManagedIrBody(ManagedBodyProfile profile) => GetManagedIrResult(profile)?.Body;
+
+    /// <summary>
     /// The by-value parameters that the state machine copies into its frame, as symbols of the method, in the order of
     /// <see cref="LoweredStateMachine.CopiedParameters"/>.
     /// </summary>
@@ -220,7 +241,7 @@ internal readonly struct MethodEmissionPlan
 
         return new MethodEmissionPlan(declaration, semanticModel, plan.Kind, symbol, plan._lowering,
             plan.IsGpuKernelEntry, plan.HasAutoResult, plan.TwoFormsPlan,
-            new IrBodyCache(symbol, semanticModel.Compilation), routes);
+            new IrBodyCache(symbol, semanticModel.Compilation), routes, new IrManagedBodyCache());
     }
 
     private static MethodEmissionPlan CreateWithoutIr(MethodDeclarationSyntax declaration,
