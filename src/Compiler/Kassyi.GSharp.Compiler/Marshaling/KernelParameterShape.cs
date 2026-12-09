@@ -334,7 +334,13 @@ internal readonly record struct KernelParameterShape
             return shape with { RaceRange = RaceRangeKind.Span };
         }
 
-        if (shape is { Kind: KernelParameterKind.RefScalar, Container: ArrayContainerKind.None } &&
+        // A reference to a scalar, or a ref or in reference to a user struct (by value it has the ranges of its array fields
+        // only). No range for an out struct: an out scalar or struct parameter is to become a compile error
+        if (shape is { Kind: KernelParameterKind.RefScalar, Container: ArrayContainerKind.None } or
+            {
+                Kind: KernelParameterKind.CustomStruct, RefKind: RefKind.Ref or RefKind.In, IsNullableStruct: false,
+                Container: ArrayContainerKind.None
+            } &&
             type is { IsUnmanagedType: true, IsRefLikeType: false })
         {
             return shape with { RaceRange = RaceRangeKind.Reference };

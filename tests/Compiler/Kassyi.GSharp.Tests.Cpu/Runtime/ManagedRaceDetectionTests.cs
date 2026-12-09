@@ -660,4 +660,16 @@ public class ManagedRaceDetectionTests
         var ex = Record.Exception(() => ManagedKernelRun.Run(launch));
         return Assert.IsType<GpuDataRaceException>(ex);
     }
+
+    // A reference to a struct is registered like a reference to a scalar: the threads that write its field race
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void RefStructKernel_EveryThreadWritesAFieldOfTheReference_ReportsTheRace()
+    {
+        var point = new RaceDetectionPoint();
+
+        var race = Race(() => ManagedRaceDetectionKernels.LaunchRefStructKernel(ref point, blockDimX: Threads));
+
+        Assert.Contains("of p (", race.Message, StringComparison.Ordinal);
+    }
 }

@@ -188,6 +188,14 @@ public static partial class ManagedRaceDetectionKernels
         output[BlockIndex.X * BlockDimension.X + tid] = sh[(tid + 1) % BlockDimension.X];
     }
 
+    // Every thread writes a field of the struct that the reference holds, after a barrier
+    [GpuKernel]
+    public static void RefStructKernel(ref RaceDetectionPoint p)
+    {
+        Gpu.SyncThreads();
+        p.FieldX = ThreadIndex.X;
+    }
+
     // Every thread of a block writes the element of the block: a race inside the first phase
     [GpuKernel(Cooperative = true)]
     public static void CooperativeRacingKernel(int[] a, int[] output)
