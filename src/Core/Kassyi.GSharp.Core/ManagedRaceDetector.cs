@@ -880,17 +880,24 @@ internal sealed class ManagedRaceDetector
             changed[i] = !matched;
         }
 
+        // Carrying the records takes pages and can fail (an allocation): nothing goes back to the pool until the new table is
+        // the one that is published, so that a failure leaves the old table the only owner of its pages
         for (var j = 0; j < old.Length; j++)
         {
-            if (kept[j])
+            if (!kept[j])
             {
-                continue;
+                CarryRecordsOf(old[j], built, changed, move);
             }
-
-            Retire(old[j], built, changed, move);
         }
 
         Volatile.Write(ref _snapshot, new RaceRangeSnapshot(built));
+        for (var j = 0; j < old.Length; j++)
+        {
+            if (!kept[j])
+            {
+                ReleasePages(old[j]);
+            }
+        }
     }
 
     // Replaces the ranges [first, last) of the table by the ranges that the registered parts of them make now (the ranges
@@ -904,17 +911,20 @@ internal sealed class ManagedRaceDetector
         Array.Copy(ranges, last, built, first + replacement.Length, ranges.Length - last);
         for (var j = first; j < last; j++)
         {
-            Retire(ranges[j], replacement, null, RaceMove.None);
+            CarryRecordsOf(ranges[j], replacement, null, RaceMove.None);
         }
 
         Volatile.Write(ref _snapshot, new RaceRangeSnapshot(built));
+        for (var j = first; j < last; j++)
+        {
+            ReleasePages(ranges[j]);
+        }
     }
 
     // Hands the records of a range that is replaced to the new ranges that hold its bytes (those marked changed, all of
-    // them when none are marked), and gives its pages back. The pages go back to the pool at once: this assumes that only
-    // one thread of the launch runs at a time, so that no other thread is inside an access of the range that is replaced
-    // and still holds one of its pages
-    private void Retire(RaceRange old, RaceRange[] targets, bool[]? changed, in RaceMove move)
+    // them when none are marked). The pages of the range stay where they are: they go back only after the new table is
+    // published (ReleasePages), so a failure here leaves the old table the only owner of its pages
+    private void CarryRecordsOf(RaceRange old, RaceRange[] targets, bool[]? changed, in RaceMove move)
     {
         for (var i = 0; i < targets.Length; i++)
         {
@@ -923,7 +933,13 @@ internal sealed class ManagedRaceDetector
                 CarryRecords(old, targets[i], move);
             }
         }
+    }
 
+    // Gives the pages of a range that the published table no longer holds back to the pool, once each. The pages go back at
+    // once: this assumes that only one thread of the launch runs at a time, so that no other thread is inside an access of
+    // the range that is replaced and still holds one of its pages
+    private void ReleasePages(RaceRange old)
+    {
         foreach (var page in old.Pages)
         {
             if (page is not null)
