@@ -29,7 +29,6 @@ internal sealed class NWordBarrettLadder : IDisposable
     private readonly GpuBigUInt _remainder;
     private readonly Ntt35ConvolutionLauncher.NttMultiplyScratch _productScratch;
     private readonly Ntt35ConvolutionLauncher.NttMultiplyScratch _highProductScratch;
-    private readonly Ntt35ConvolutionLauncher.NttMultiplyScratch _quotientProductScratch;
 
     // Borrowed views of the buffers above; they free nothing.
     private readonly GpuBigUInt _productHigh;
@@ -66,7 +65,6 @@ internal sealed class NWordBarrettLadder : IDisposable
         GpuBigUInt remainder = default;
         Ntt35ConvolutionLauncher.NttMultiplyScratch? productScratch = null;
         Ntt35ConvolutionLauncher.NttMultiplyScratch? highProductScratch = null;
-        Ntt35ConvolutionLauncher.NttMultiplyScratch? quotientProductScratch = null;
         try
         {
             tempResult = GpuBigUInt.CreatePowerOfTwo(workspace, n, 0);
@@ -76,10 +74,11 @@ internal sealed class NWordBarrettLadder : IDisposable
             quotientProduct = new GpuBigUInt(workspace, 2 * n);
             remainder = new GpuBigUInt(workspace, n + 1);
 
-            // The argument is the product's word count: x·y and x² (2n), h·r (2n + 2) and q·M (2n).
+            // The argument is the product's word count: x·y, x² and q·M (2n) share one scratch, since they run one
+            // after the other on the stream and each product writes the parts of the scratch it reads; h·r (2n + 2)
+            // has its own.
             productScratch = Ntt35ConvolutionLauncher.NttMultiplyScratch.Allocate(workspace, 2 * n);
             highProductScratch = Ntt35ConvolutionLauncher.NttMultiplyScratch.Allocate(workspace, 2 * n + 2);
-            quotientProductScratch = Ntt35ConvolutionLauncher.NttMultiplyScratch.Allocate(workspace, 2 * n);
 
             _productHigh = product.BorrowWords(n - 1, n + 1);
             _productLow = product.BorrowWords(0, n + 1);
@@ -97,11 +96,6 @@ internal sealed class NWordBarrettLadder : IDisposable
         catch
         {
             // Written out (not '?.') so that the ownership analyzer (GSH0022) sees the calls.
-            if (quotientProductScratch != null)
-            {
-                quotientProductScratch.Dispose();
-            }
-
             if (highProductScratch != null)
             {
                 highProductScratch.Dispose();
@@ -131,7 +125,6 @@ internal sealed class NWordBarrettLadder : IDisposable
         _remainder = remainder;
         _productScratch = productScratch;
         _highProductScratch = highProductScratch;
-        _quotientProductScratch = quotientProductScratch;
     }
 
     /// <summary>Gets the workspace whose stream runs every step.</summary>
@@ -164,14 +157,11 @@ internal sealed class NWordBarrettLadder : IDisposable
     /// <summary>Gets the remainder <c>a - q·M</c>, <c>n + 1</c> words.</summary>
     internal GpuBigUInt Remainder => _remainder;
 
-    /// <summary>Gets the NTT scratch of <c>x·y</c> and <c>x²</c>.</summary>
+    /// <summary>Gets the NTT scratch of <c>x·y</c>, <c>x²</c> and <c>q·M</c>.</summary>
     internal Ntt35ConvolutionLauncher.NttMultiplyScratch ProductScratch => _productScratch;
 
     /// <summary>Gets the NTT scratch of <c>h·r</c>.</summary>
     internal Ntt35ConvolutionLauncher.NttMultiplyScratch HighProductScratch => _highProductScratch;
-
-    /// <summary>Gets the NTT scratch of <c>q·M</c>.</summary>
-    internal Ntt35ConvolutionLauncher.NttMultiplyScratch QuotientProductScratch => _quotientProductScratch;
 
     /// <summary><c>TempResult = TempResult · TempBase mod M</c>.</summary>
     public void Multiply()
@@ -231,7 +221,7 @@ internal sealed class NWordBarrettLadder : IDisposable
         Ntt35ConvolutionLauncher.Multiply(
             workspace, _productHigh, _constants.Reciprocal, _highProduct, _highProductScratch);
         Ntt35ConvolutionLauncher.Multiply(
-            workspace, _quotient, _constants.Modulus, _quotientProduct, _quotientProductScratch);
+            workspace, _quotient, _constants.Modulus, _quotientProduct, _productScratch);
 
         // a - q·M lies in [0, 3M) and 3M < β^(n + 1) / 2, so the low n + 1 words hold it exactly with the top bit 0.
         BigIntWideOps.AddSubtractModulo(_productLow, _quotientProductLow, _remainder, subtract: true);
@@ -248,7 +238,6 @@ internal sealed class NWordBarrettLadder : IDisposable
         _productLow.Dispose();
         _productHigh.Dispose();
 
-        _quotientProductScratch.Dispose();
         _highProductScratch.Dispose();
         _productScratch.Dispose();
         _remainder.Dispose();

@@ -160,7 +160,7 @@ public class NWordBarrettLadderTests
         }
     }
 
-    // The temporary buffers (a, h·r, q·M, rem) and every buffer of the three NTT scratches are filled with 0xFFFFFFFF
+    // The temporary buffers (a, h·r, q·M, rem) and every buffer of the two NTT scratches are filled with 0xFFFFFFFF
     // after each step. TempResult and TempBase are the state and M and r the constants that the steps read, so they are
     // not filled.
     // mutant: NWordBarrettLadder.cs:Multiply `_tempResult.CopyFrom(_remainder, numWords: NumWords)` -> `NumWords - 1`
@@ -301,10 +301,16 @@ public class NWordBarrettLadderTests
         }
     }
 
-    // M, r, the result, the base, a, h·r, q·M and rem (8 buffers) and the three NTT scratches are live while the
-    // ladder lives, and all of them come back when it is disposed.
-    // mutant: NWordBarrettLadder.cs:NWordBarrettLadder `_quotientProductScratch = quotientProductScratch;`
-    // -> `_quotientProductScratch = productScratch;` (the q·M scratch is never freed: 10 buffers stay live)
+    // M, r, the result, the base, a, h·r, q·M and rem (8 buffers) and two NTT scratches are live while the ladder
+    // lives, and all of them come back when it is disposed. x·y, x² and q·M share one scratch; sharing it does not
+    // change any value (an optimization of memory only), so the count of live buffers is what pins it: a ladder with
+    // a third scratch fails the first check.
+    // mutant: NWordBarrettLadder.cs:NWordBarrettLadder `_highProductScratch = highProductScratch;`
+    // -> `_highProductScratch = productScratch;` (the h·r scratch is never freed: 10 buffers stay live)
+    // mutant: NWordBarrettLadder.cs:NWordBarrettLadder
+    // `highProductScratch = Ntt35ConvolutionLauncher.NttMultiplyScratch.Allocate(workspace, 2 * n + 2);` -> the same
+    // line followed by a third `Ntt35ConvolutionLauncher.NttMultiplyScratch.Allocate(workspace, 2 * n)` (10 more
+    // live buffers)
     // Removing one Dispose call of Dispose does not build: the ownership analyzer (GSH0022) reports the field.
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
@@ -321,8 +327,7 @@ public class NWordBarrettLadderTests
 
         var ladder = new NWordBarrettLadder(NWordBarrett.ComputeConstants(gpuModulus), gpuBase);
         var during = workspace.GetMemoryStatistics();
-        var scratchBuffers = CountBuffers(ladder.ProductScratch) + CountBuffers(ladder.HighProductScratch) +
-                             CountBuffers(ladder.QuotientProductScratch);
+        var scratchBuffers = CountBuffers(ladder.ProductScratch) + CountBuffers(ladder.HighProductScratch);
         ladder.Dispose();
         var after = workspace.GetMemoryStatistics();
 
@@ -398,7 +403,7 @@ public class NWordBarrettLadderTests
         Fill(workspace, ladder.HighProduct);
         Fill(workspace, ladder.QuotientProduct);
         Fill(workspace, ladder.Remainder);
-        var scratches = new[] { ladder.ProductScratch, ladder.HighProductScratch, ladder.QuotientProductScratch };
+        var scratches = new[] { ladder.ProductScratch, ladder.HighProductScratch };
         foreach (var scratch in scratches)
         {
             foreach (var buffer in scratch.OperandA

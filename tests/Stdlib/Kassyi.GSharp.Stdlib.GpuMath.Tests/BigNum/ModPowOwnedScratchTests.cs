@@ -92,7 +92,7 @@ public sealed class ModPowOwnedScratchTests(ITestOutputHelper output)
         // The plain ladder in the order of WalkLadder (low bit first, a multiply for a set bit, then a square), with
         // every temporary buffer the ladder owns filled with 0xFFFFFFFF after each step. Unlike WalkLadder, the loop
         // also squares after the top bit and once more; those squares change only the base, not the result. Every
-        // buffer of the three NTT scratches is poisoned: the operand transforms (A and B per prime), the
+        // buffer of the two NTT scratches is poisoned: the operand transforms (A and B per prime), the
         // transposition targets (one per prime) and the block carries; so are the product a, h·r, q·M and the
         // remainder. None is left out; each is written in full or its stale words are read as zero padding, which is
         // what a dirty buffer would break. The result and the base (the state) and M and r (the constants) are not
@@ -261,17 +261,16 @@ public sealed class ModPowOwnedScratchTests(ITestOutputHelper output)
         int duringLife;
         {
             using var buffers = ModPowZeroSyncController.PrepareLadder(fixture.Base, fixture.Mod);
-            scratchBuffers = CountBuffers(buffers.ProductScratch) + CountBuffers(buffers.HighProductScratch) +
-                             CountBuffers(buffers.QuotientProductScratch);
+            scratchBuffers = CountBuffers(buffers.ProductScratch) + CountBuffers(buffers.HighProductScratch);
             duringLife = workspace.GetMemoryStatistics().LiveBuffers;
         }
 
         var after = workspace.GetMemoryStatistics();
 
         // The ladder holds M, r, its result, base, product a, h·r, q·M and remainder (8 buffers), and the buffers of
-        // its three NTT scratches; all of them are released with it.
-        // mutant: NWordBarrettLadder.cs:NWordBarrettLadder `_quotientProductScratch = quotientProductScratch;`
-        // -> `_quotientProductScratch = productScratch;` (removing a Dispose call instead is stopped by GSH0022)
+        // its two NTT scratches (x·y, x² and q·M share one); all of them are released with it.
+        // mutant: NWordBarrettLadder.cs:NWordBarrettLadder `_highProductScratch = highProductScratch;`
+        // -> `_highProductScratch = productScratch;` (removing a Dispose call instead is stopped by GSH0022)
         Assert.Equal(before.LiveBuffers + 8 + scratchBuffers, duringLife);
         Assert.Equal(before.LiveBuffers, after.LiveBuffers);
         Assert.Equal(before.LiveWords, after.LiveWords);
@@ -347,7 +346,6 @@ public sealed class ModPowOwnedScratchTests(ITestOutputHelper output)
         Fill(workspace, buffers.Remainder);
         Poison(workspace, buffers.ProductScratch);
         Poison(workspace, buffers.HighProductScratch);
-        Poison(workspace, buffers.QuotientProductScratch);
     }
 
     private static void Poison(GpuWorkspace workspace, Ntt35ConvolutionLauncher.NttMultiplyScratch scratch)
