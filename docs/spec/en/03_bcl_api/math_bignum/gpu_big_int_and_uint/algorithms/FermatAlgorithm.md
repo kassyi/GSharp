@@ -111,7 +111,7 @@ GPU context initialization fails.
 | `GetState()` / `GetStateAsync(CancellationToken)` | Returns the canonical state `u mod N`, `ResidueWords` words. |
 | `GetModulus()` | Returns `N` as a `BigInteger` (allocates `O(E)` bits). |
 | `Dispose()` | Releases the residues, the scratch buffers, the CUDA Graphs and the workspace. |
-| `static VerifyProof(FermatPrpProof)` | Verifies a proof modulo `N(E)` in `2 * (E mod 2^k) + 1 + floor(E / 2^k) + 254 * (k + 1)` modular squarings and returns a `FermatPrpVerificationResult`. Throws `ArgumentNullException` for a `null` proof. |
+| `static VerifyProof(FermatPrpProof)` | Verifies a proof modulo `N(E)` in `2 * (E mod 2^k) + 1 + floor(E / 2^k) + 254 * (k + 1)` modular squarings (plus `2 * (bitLength(L) - 1)` for a composite verdict, see `IsValid`) and returns a `FermatPrpVerificationResult`. Throws `ArgumentNullException` for a `null` proof. |
 
 Every member throws `ObjectDisposedException` after `Dispose`.
 
@@ -159,7 +159,7 @@ A dual-segment batched Pietrzak proof that the squaring chain modulo `N(E)` prod
 
 | Property | Description |
 | --- | --- |
-| `IsValid` | Whether the proof passed every domain guard and the final squaring check. |
+| `IsValid` | Whether the proof passed every domain guard and the final squaring check. A composite verdict also needs the order rule: with `L` the part of `(N - 1) / 2` made of primes up to `2^24`, the claimed `a^(N-1)` must not have an order that divides `L` (`|(u_K * a^10)^L| != |u_E^L|`), because a prover can reach a composite verdict for a prime `N` through an element of such a small order. A proof that fails the rule is invalid; repeat the test with another base. Orders with a prime factor above `2^24` are not covered. |
 | `IsProbablePrime` | `IsValid` and `u_K * a^10 = u_E (mod N)`, that is `a^(N-1) = 1 (mod N)`. |
 | `Residue64`, `CheckResidue64` | The low 64 bits of `u_K * a^10 mod N` and `u_E mod N` in the signed form `min(x, N - x)` when valid; otherwise 0. |
 | `Squarings` | The modular squarings of the verification. |
