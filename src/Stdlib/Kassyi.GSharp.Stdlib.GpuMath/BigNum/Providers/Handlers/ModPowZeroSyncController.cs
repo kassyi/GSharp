@@ -8,13 +8,15 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
 /// </summary>
 internal static class ModPowZeroSyncController
 {
-    // Interleaved sweep comparing CUDA Graph replay against the plain ladder loop across 1056 (33 words), 2048, and
-    // 8192 bits (#2346). The ratios below compare the ladder alone (graph replay vs plain loop; the setup before the
-    // ladder differs between runs by more than the gain, so the whole-ModPow ratio is noisier). At 1056 bits, 4 steps
-    // lose (0.98x and 0.99x) and 5 steps win (1.09x and 1.14x, the two 5-step cases); at 5 steps the graph also wins at
-    // 2048 bits (1.34x and 1.24x) and at 8192 bits (1.39x and 1.34x). 5 is the smallest step count that does not lose
-    // at any measured width.
-    internal const int MinimumGraphSteps = 5;
+    // Interleaved sweep comparing CUDA Graph replay against the plain ladder loop of n-word Barrett steps across 1056
+    // (33 words), 2048, and 8192 bits, 2 to 8 steps, a square-heavy and a multiply-heavy exponent per step count (the
+    // method of #2346). The ratios compare the ladder alone, plain time over graph time (the graph side includes the
+    // eager first step and both captures; the setup before the ladder differs between runs by more than the gain, so
+    // the whole-ModPow ratio is noisier). At 2 steps the graph loses at 1056 bits (0.98x, square-heavy) and at 2048
+    // bits (0.98x, multiply-heavy); at 3 steps it wins at 1056 bits (1.25x and 1.17x), 2048 bits (1.27x and 1.31x) and
+    // 8192 bits (1.26x and 1.26x), and every larger step count up to 8 wins by more. 3 is the smallest step count from
+    // which the graph does not lose at any measured width.
+    internal const int MinimumGraphSteps = 3;
 
     public static void Execute(GpuBigUInt baseVal, GpuBigUInt exp, GpuBigUInt mod, GpuBigUInt resultBuffer)
     {

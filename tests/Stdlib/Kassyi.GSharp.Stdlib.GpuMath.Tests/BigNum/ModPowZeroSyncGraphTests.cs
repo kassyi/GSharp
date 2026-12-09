@@ -288,11 +288,11 @@ public sealed class ModPowZeroSyncGraphTests
     [Scenario(TestScenario.Boundary)]
     [InlineData(0u, 0L)]
     [InlineData(1u, 0L)]
-    [InlineData(2u, 0L)]
-    [InlineData(3u, 0L)]
-    [InlineData(4u, 0L)]
-    [InlineData(5u, 0L)] // 2 multiplies + 2 squares = 4 steps
-    [InlineData(8u, 0L)] // 1 multiply + 3 squares = 4 steps
+    [InlineData(2u, 0L)] // 1 multiply + 1 square = 2 steps
+    [InlineData(3u, 2L)] // 2 multiplies + 1 square = 3 steps, first step multiply
+    [InlineData(4u, 2L)] // 1 multiply + 2 squares = 3 steps, first step square
+    [InlineData(5u, 3L)] // 2 multiplies + 2 squares = 4 steps
+    [InlineData(8u, 3L)] // 1 multiply + 3 squares = 4 steps
     [InlineData(7u, 4L)] // 3 multiplies + 2 squares = 5 steps
     [InlineData(9u, 4L)] // 2 multiplies + 3 squares = 5 steps
     public void ModPow_FewStepsAndMinimumGraphStepsBoundary_UsesExpectedPathAndMatchesReference(
@@ -309,9 +309,11 @@ public sealed class ModPowZeroSyncGraphTests
         var launchesBefore = workspace.ModPowGraphLaunches;
         GpuBigIntDivRem.ModPow(operands.Base, operands.Exp, operands.Mod, operands.Result);
 
-        // Below MinimumGraphSteps (5) the plain loop must run with 0 graph launches; at 5 steps (popcount + bit
-        // length - 1), graph playback runs.
-        // mutant: ModPowZeroSyncController.cs:MinimumGraphSteps `internal const int MinimumGraphSteps = 5;` -> `... = 0;`
+        // Below MinimumGraphSteps (3) the plain loop must run with 0 graph launches; from 3 steps (popcount + bit
+        // length - 1) on, graph playback runs all steps but the eager first one.
+        // mutant: ModPowZeroSyncController.cs:MinimumGraphSteps `MinimumGraphSteps = 3;` -> `MinimumGraphSteps = 0;`
+        // mutant: ModPowZeroSyncController.cs:MinimumGraphSteps `MinimumGraphSteps = 3;` -> `MinimumGraphSteps = 2;`
+        // mutant: ModPowZeroSyncController.cs:MinimumGraphSteps `MinimumGraphSteps = 3;` -> `MinimumGraphSteps = 4;`
         Assert.True(operands.Expected == operands.Result.ToBigInteger(), $"seed {seed}, exp {expWord} mismatch");
         Assert.Equal(expectedLaunches, workspace.ModPowGraphLaunches - launchesBefore);
         workspace.ThrowIfDeviceErrors();
@@ -323,11 +325,11 @@ public sealed class ModPowZeroSyncGraphTests
     [Scenario(TestScenario.Boundary)]
     [InlineData(2048, 0UL, -1, false)]
     [InlineData(2048, 1UL, -1, false)]
-    [InlineData(2048, 2UL, -1, false)]
-    [InlineData(2048, 3UL, -1, false)]
+    [InlineData(2048, 2UL, -1, false)] // 2 steps: plain loop
+    [InlineData(2048, 3UL, -1, false)] // 3 steps: graph
     [InlineData(2048, 3UL, -1, true)]
-    [InlineData(2048, 5UL, -1, false)] // 4 steps: plain loop
-    [InlineData(2048, 7UL, -1, false)] // 5 steps: graph
+    [InlineData(2048, 5UL, -1, false)]
+    [InlineData(2048, 7UL, -1, false)]
     [InlineData(2048, 65537UL, -1, false)]
     [InlineData(2048, 65537UL, -1, true)]
     [InlineData(2048, 0x7FFFFFFFUL, -1, false)] // 2^31 - 1
