@@ -16,6 +16,15 @@ public static partial class GpuBigIntDivRemKernels
     /// <summary>The correction status written when the integer square root correction does not converge.</summary>
     public const uint SqrtCorrectionFailed = 4u;
 
+    /// <summary>
+    /// The correction status written when the n-word Barrett correction does not converge or meets a negative
+    /// remainder.
+    /// </summary>
+    public const uint NWordBarrettCorrectionFailed = 5u;
+
+    /// <summary>The most subtractions of the modulus that the n-word Barrett correction makes.</summary>
+    public const int NWordBarrettMaxCorrections = 2;
+
     // Dummy kernel to force the generator to emit the DualNtt struct definition before we use it
     [GpuDeviceFunction]
     private static void ForceEmitDualNttForDivRem(DualNtt args)
@@ -110,6 +119,48 @@ public static partial class GpuBigIntDivRemKernels
         var delta = CorrectIntoDivisorRange(diff, rightOperand, evalWords, evalWords, 1000, status,
             ReduceZeroSyncCorrectionFailed);
         Gpu.SingleThread(() => AddSmallSigned(quotient, quotientWords, delta));
+    }
+
+    /// <summary>
+    /// Moves the remainder of an n-word Barrett step into <c>[0, modulus)</c> by subtracting the modulus at most
+    /// <see cref="NWordBarrettMaxCorrections"/> times.
+    /// </summary>
+    /// <param name="remainder">The remainder <c>a - q * modulus</c> in <paramref name="remainderWords"/> words,
+    /// corrected in place. It is in <c>[0, 3 * modulus)</c>; the top word is 0 afterwards.</param>
+    /// <param name="remainderWords">The word count of <paramref name="remainder"/>:
+    /// <paramref name="modulusWords"/> + 1.</param>
+    /// <param name="modulus">The modulus; it does not overlap <paramref name="remainder"/>.</param>
+    /// <param name="modulusWords">The word count of <paramref name="modulus"/>.</param>
+    /// <param name="status">The workspace's correction status words.</param>
+    /// <remarks>
+    /// Launched with one block; runs on the stream without a host synchronization. A remainder that is negative (the
+    /// quotient estimate was too large) or that is still not below the modulus after the corrections writes
+    /// <see cref="NWordBarrettCorrectionFailed"/> to <paramref name="status"/>: the result is then wrong, and the host
+    /// reports it at the next read of the workspace stream. The quotient is not touched.
+    /// </remarks>
+    [GpuKernel]
+    public static void NWordBarrettCorrectionKernel(uint[] remainder, int remainderWords,
+        [GpuReadOnly] uint[] modulus, int modulusWords, uint[] status)
+    {
+        if (BlockIndex.X != 0)
+        {
+            return;
+        }
+
+        if ((remainder[remainderWords - 1] & 0x80000000u) != 0)
+        {
+            // The quotient estimate exceeds the quotient, which an exact reciprocal rules out: a failure, not a step.
+            if (ThreadIndex.X == 0)
+            {
+                Gpu.AtomicAdd(ref status[0], 1u);
+                status[1] = NWordBarrettCorrectionFailed;
+            }
+
+            return;
+        }
+
+        CorrectIntoDivisorRange(remainder, modulus, remainderWords, modulusWords, NWordBarrettMaxCorrections, status,
+            NWordBarrettCorrectionFailed);
     }
 
     /// <summary>
