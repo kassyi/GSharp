@@ -68,7 +68,10 @@ internal static class FrameUnholdableSplitContexts
     public static Report? FindHeldRefStructValue(InvocationExpressionSyntax invocation, SemanticModel model,
         bool buildsCpuPaths)
     {
-        if (model.GetSafeOperation(invocation) is not IInvocationOperation call ||
+        // Most calls split nothing: the symbol decides before an operation tree is made for the call
+        if (model.GetSymbolInfo(invocation).Symbol is not IMethodSymbol callee ||
+            !Splits(callee, model.Compilation, buildsCpuPaths) ||
+            model.GetSafeOperation(invocation) is not IInvocationOperation call ||
             ClassifySplit(call, model, buildsCpuPaths) is not { } split)
         {
             return null;
@@ -205,6 +208,15 @@ internal static class FrameUnholdableSplitContexts
         return operation is IInvocationOperation call ? ClassifySplit(call, model, buildsCpuPaths) : null;
     }
 
+    // A warp shuffle is run in place by CUDA, so a project without CPU paths accepts it
+    private static bool Splits(IMethodSymbol callee, Compilation compilation, bool buildsCpuPaths)
+    {
+        var intrinsic = SyncIntrinsicClassifier.Classify(callee);
+        return intrinsic.SplitsStateMachine
+            ? intrinsic.Kind != SyncIntrinsicKind.WarpShuffle || buildsCpuPaths
+            : SuspensionAnalysis.IsSuspendingFunction(callee, compilation);
+    }
+
     private static SplitCall? ClassifySplit(IInvocationOperation call, SemanticModel model, bool buildsCpuPaths)
     {
         var callee = call.TargetMethod;
@@ -215,11 +227,7 @@ internal static class FrameUnholdableSplitContexts
             return null;
         }
 
-        // A warp shuffle is run in place by CUDA, so a project without CPU paths accepts it
-        var splits = intrinsic.SplitsStateMachine
-            ? !isWarpShuffle || buildsCpuPaths
-            : SuspensionAnalysis.IsSuspendingFunction(callee, model.Compilation);
-        if (!splits)
+        if (!Splits(callee, model.Compilation, buildsCpuPaths))
         {
             return null;
         }
