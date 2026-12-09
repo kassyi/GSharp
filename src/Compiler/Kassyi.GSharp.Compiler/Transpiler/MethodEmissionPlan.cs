@@ -191,13 +191,21 @@ internal readonly struct MethodEmissionPlan
     public bool UsesIr(CppBodyProfile profile) => GetIrBodyFor(profile) != null;
 
     /// <summary>
+    /// The method is one whose managed body the managed route may write from the IR: a device function that gets a
+    /// managed version (<see cref="HasManagedVersion"/>). The managed bodies of the other methods are the declarations
+    /// as they are, or the kernel launchers, which the syntax route writes.
+    /// </summary>
+    public bool IsInManagedIrPopulation => Kind == MethodEmissionKind.DeviceFunction && HasManagedVersion;
+
+    /// <summary>
     /// The result of lowering the method for the managed route, or <see langword="null"/> when the managed route was
-    /// not asked for when the plan was made. Nothing is lowered then.
+    /// not asked for when the plan was made or the method is not in its population
+    /// (<see cref="IsInManagedIrPopulation"/>). Nothing is lowered then.
     /// </summary>
     internal IrManagedBodyResult? GetManagedIrResult(ManagedBodyProfile profile)
     {
         if (_irBodyCache is not { } cache || _managedBodyCache is not { } managedCache ||
-            !IrRouteSwitch.Includes(_irRoutes, IrBodyRoute.Managed))
+            !IrRouteSwitch.Includes(_irRoutes, IrBodyRoute.Managed) || !IsInManagedIrPopulation)
         {
             return null;
         }

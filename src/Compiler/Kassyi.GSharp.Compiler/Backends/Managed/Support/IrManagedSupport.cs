@@ -44,6 +44,12 @@ internal static class IrManagedSupport
             unsupported.Add(IrSupportKey.Of(IrBodyRoute.Managed, node, support));
         }
 
+        // A node written as its value writes none of its operands: what is below it needs no row
+        if (support.WritesNoOperands)
+        {
+            return;
+        }
+
         foreach (var child in IrNodeChildren.Of(node))
         {
             Walk(child, node, profile, groups, unsupported);

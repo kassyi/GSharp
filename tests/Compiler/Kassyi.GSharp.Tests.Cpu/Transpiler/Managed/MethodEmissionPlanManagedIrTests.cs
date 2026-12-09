@@ -41,15 +41,31 @@ public class MethodEmissionPlanManagedIrTests
     {
         using (IrRouteSwitch.Request(IrRouteRequest.Managed))
         {
-            var plan = Plan("ManagedReturnLiteral");
+            var plan = Plan("ManagedDivideParameters");
             var profile = IrManagedInputs.Profile();
 
             var result = plan.GetManagedIrResult(profile);
 
             Assert.NotNull(result);
             Assert.Equal(IrBodyIneligibility.UnsupportedForm, result.Reason);
-            Assert.Contains(result.Unsupported, static key => key.ToString() == "Managed:IrConstant/-");
+            Assert.Contains(result.Unsupported, static key => key.ToString() == "Managed:IrReturn/-");
             Assert.Null(plan.GetManagedIrBody(profile));
+        }
+    }
+
+    // A device function without a managed version keeps its declaration on the managed path, so nothing is lowered
+    [Theory]
+    [InlineData("ManagedReturnLiteral")]
+    [InlineData("ManagedReturnParameter")]
+    [Scenario(TestScenario.Boundary)]
+    public void GetManagedIrResult_WithoutAManagedVersion_IsNull(string name)
+    {
+        using (IrRouteSwitch.Request(IrRouteRequest.Managed))
+        {
+            var plan = Plan(name);
+
+            Assert.False(plan.IsInManagedIrPopulation);
+            Assert.Null(plan.GetManagedIrResult(IrManagedInputs.Profile()));
         }
     }
 

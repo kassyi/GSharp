@@ -30,6 +30,12 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
         "                reaches a dynamic SharedMemory<T>: its signature takes the hidden table of regions)"
     ];
 
+    private static readonly string[] s_managedPopulation =
+    [
+        "  kinds:        the emission kind of every GPU method (the population is DeviceFunction with a managed",
+        "                version, the only managed bodies G# rewrites; the others keep their declarations)"
+    ];
+
     private static readonly string[] s_cudaOnlyLines =
     [
         "  nativeOnly:   the methods that take the IR route of NativePlain and not of Cuda, and why not (what Cuda",
@@ -42,9 +48,12 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
         $"{route}. IrBodyEligibilityTests.{test} builds the tables again",
         "on every run and fails on any difference; a received file goes to tmp/.",
         "",
-        .. route == IrBodyRoute.Cuda
-            ? s_cudaPopulation
-            : ["  kinds:        the emission kind of every GPU method (the population is DeviceFunction with a body)"],
+        .. route switch
+        {
+            IrBodyRoute.Cuda => s_cudaPopulation,
+            IrBodyRoute.Managed => s_managedPopulation,
+            _ => ["  kinds:        the emission kind of every GPU method (the population is DeviceFunction with a body)"]
+        },
         "  reasons:      why a method of the population takes no IR route (IrBodyIneligibility); None is eligible",
         "  opaque:       the opaque node that stops a method (reason/syntax kind), most first",
         "  split:        the kind of the split call that stops a method",
@@ -215,10 +224,12 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
     /// <summary>The scan of the corpus for the CUDA route.</summary>
     internal static IReadOnlyList<Entry> CudaEntries => s_cudaEntries.Value;
 
-    internal static IReadOnlyList<Entry> Scan(CppBodyProfile profile) => Scan(profile, LowerForCpp);
+    internal static IReadOnlyList<Entry> Scan(CppBodyProfile profile) =>
+        Scan(profile, static (plan, route) => plan.IsInIrPopulation(route), LowerForCpp);
 
-    // The population of the plain native route, lowered for the managed route
+    // The device functions with a managed version, which the managed route would write, lowered for it
     internal static IReadOnlyList<Entry> ScanManaged() => Scan(CppBodyProfile.For(new StandardCppDialect()),
+        static (plan, _) => plan.IsInManagedIrPopulation,
         static (front, _) =>
         {
             var result = IrManagedBodyLowering.TryLower(front,
@@ -238,6 +249,7 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
     /// <paramref name="lower"/> makes of each front.
     /// </summary>
     internal static IReadOnlyList<Entry> Scan(CppBodyProfile profile,
+        Func<MethodEmissionPlan, CppBodyProfile, bool> population,
         Func<IrBodyFront, CppBodyProfile, (IrBodyIneligibility Reason, string Detail,
             ImmutableArray<IrSupportKey> Unsupported)> lower)
     {
@@ -251,7 +263,7 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
                 {
                     if (model.GetDeclaredSymbol(declaration) is { } symbol && GpuExecutionSpace.IsGpuFunction(symbol))
                     {
-                        entries.Add(Classify(declaration, model, symbol, compilation, tree, profile, lower));
+                        entries.Add(Classify(declaration, model, symbol, compilation, tree, profile, population, lower));
                     }
                 }
             }
@@ -259,11 +271,12 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
         return [.. entries];
     }
 
-    // The same population as the emission plan's choice of the C++ writer: a device function body without a state
-    // machine, with a symbol and a body, not a kernel entry; a generic definition that the generator leaves out never
-    // reaches the plan
+    // The same population as the emission plan's choice of the writer (population): for C++ a device function body
+    // without a state machine, with a symbol and a body, not a kernel entry; a generic definition that the generator
+    // leaves out never reaches the plan
     private static Entry Classify(MethodDeclarationSyntax declaration, SemanticModel model, IMethodSymbol symbol,
         Compilation compilation, SyntaxTree tree, CppBodyProfile profile,
+        Func<MethodEmissionPlan, CppBodyProfile, bool> population,
         Func<IrBodyFront, CppBodyProfile, (IrBodyIneligibility Reason, string Detail,
             ImmutableArray<IrSupportKey> Unsupported)> lower)
     {
@@ -276,7 +289,7 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
         }
 
         var plan = MethodEmissionPlan.Create(declaration, model, isKernel: false);
-        if (!plan.IsInIrPopulation(profile) || GenericDefinitions.IsLeftOut(symbol, compilation))
+        if (!population(plan, profile) || GenericDefinitions.IsLeftOut(symbol, compilation))
         {
             return new Entry(method, plan.Kind, false, IrBodyIneligibility.None, "", [], false, false);
         }

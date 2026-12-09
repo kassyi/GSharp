@@ -97,7 +97,7 @@ public class IrRouteSwitchTests
     [Scenario(TestScenario.Boundary)]
     public void RequestedRoutes_AllThreeFeatures_AsksForEveryRoute()
     {
-        Assert.Equal((IrRouteRequest)7, IrRouteSwitch.RequestedRoutes(RequestingTree(IrRouteSwitch.NativeFeature,
+        Assert.Equal(IrRouteRequest.Native | IrRouteRequest.Cuda | IrRouteRequest.Managed, IrRouteSwitch.RequestedRoutes(RequestingTree(IrRouteSwitch.NativeFeature,
             IrRouteSwitch.CudaFeature, IrRouteSwitch.ManagedFeature)));
     }
 

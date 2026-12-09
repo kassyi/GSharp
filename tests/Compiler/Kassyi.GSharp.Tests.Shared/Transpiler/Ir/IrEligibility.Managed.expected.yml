@@ -2,7 +2,8 @@
 # Managed. IrBodyEligibilityTests.Eligibility_ManagedCorpus_MatchesTheExpectedFile builds the tables again
 # on every run and fails on any difference; a received file goes to tmp/.
 #
-#   kinds:        the emission kind of every GPU method (the population is DeviceFunction with a body)
+#   kinds:        the emission kind of every GPU method (the population is DeviceFunction with a managed
+#                 version, the only managed bodies G# rewrites; the others keep their declarations)
 #   reasons:      why a method of the population takes no IR route (IrBodyIneligibility); None is eligible
 #   opaque:       the opaque node that stops a method (reason/syntax kind), most first
 #   split:        the kind of the split call that stops a method
@@ -18,105 +19,71 @@ reasons:
   None: 0
   IrNotBuilt: 0
   StrykerMutant: 1
-  SplitCall: 13
-  OpaqueNode: 275
-  RemovedCall: 3
-  Macro: 6
-  SharedMemoryLocal: 27
-  UnsupportedForm: 1484
+  SplitCall: 0
+  OpaqueNode: 92
+  RemovedCall: 1
+  Macro: 4
+  SharedMemoryLocal: 23
+  UnsupportedForm: 568
 opaque:
-  - {key: "UnsupportedOperation/ForStatement", count: 35}
-  - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 24}
-  - {key: "UnsupportedOperation/ForEachStatement", count: 16}
-  - {key: "UnsupportedOperation/ElementAccessExpression", count: 14}
-  - {key: "UnsupportedOperation/SwitchExpression", count: 14}
-  - {key: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 13}
-  - {key: "UnsupportedOperation/SwitchStatement", count: 12}
-  - {key: "UnsupportedOperation/CoalesceAssignmentExpression", count: 11}
-  - {key: "UnsupportedOperation/LocalDeclarationStatement", count: 11}
-  - {key: "UnsupportedOperation/IdentifierName", count: 9}
-  - {key: "UnsupportedOperation/PointerIndirectionExpression", count: 9}
-  - {key: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 9}
-  - {key: "UnsupportedOperation/ThrowStatement", count: 8}
-  - {key: "UnsupportedOperation/YieldReturnStatement", count: 7}
-  - {key: "Invalid/InvocationExpression", count: 5}
-  - {key: "UnsupportedOperation/ConditionalAccessExpression", count: 5}
-  - {key: "UnsupportedOperation/WithExpression", count: 5}
-  - {key: "UnsupportedShape/IdentifierName", count: 5}
-  - {key: "UnsupportedShape/IsPatternExpression", count: 5}
-  - {key: "UnsupportedOperation/AnonymousMethodExpression", count: 4}
-  - {key: "UnsupportedOperation/CollectionExpression", count: 4}
-  - {key: "UnsupportedOperation/LocalFunctionStatement", count: 4}
-  - {key: "UnsupportedShape/InvocationExpression", count: 4}
-  - {key: "UnsupportedShape/ObjectCreationExpression", count: 4}
-  - {key: "UnsupportedOperation/FixedStatement", count: 3}
-  - {key: "UnsupportedOperation/UsingStatement", count: 3}
-  - {key: "Invalid/ObjectCreationExpression", count: 2}
-  - {key: "UnsupportedOperation/AwaitExpression", count: 2}
-  - {key: "UnsupportedOperation/EmptyStatement", count: 2}
-  - {key: "UnsupportedOperation/IsExpression", count: 2}
-  - {key: "UnsupportedOperation/SimpleAssignmentExpression", count: 2}
+  - {key: "UnsupportedOperation/ForStatement", count: 19}
+  - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 12}
+  - {key: "UnsupportedOperation/ElementAccessExpression", count: 10}
+  - {key: "UnsupportedOperation/PointerIndirectionExpression", count: 7}
+  - {key: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 7}
+  - {key: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 5}
+  - {key: "UnsupportedOperation/CoalesceAssignmentExpression", count: 4}
+  - {key: "UnsupportedOperation/IdentifierName", count: 4}
+  - {key: "UnsupportedOperation/LocalDeclarationStatement", count: 4}
+  - {key: "UnsupportedOperation/CollectionExpression", count: 3}
+  - {key: "UnsupportedOperation/ConditionalAccessExpression", count: 2}
+  - {key: "UnsupportedOperation/FixedStatement", count: 2}
   - {key: "UnsupportedOperation/SimpleMemberAccessExpression", count: 2}
-  - {key: "UnsupportedOperation/ThrowExpression", count: 2}
-  - {key: "UnsupportedOperation/TryStatement", count: 2}
+  - {key: "UnsupportedOperation/SwitchStatement", count: 2}
   - {key: "UnsupportedShape/ElementAccessExpression", count: 2}
-  - {key: "UnsupportedShape/SizeOfExpression", count: 2}
-  - {key: "Invalid/SimpleMemberAccessExpression", count: 1}
-  - {key: "UnsupportedOperation/AddAssignmentExpression", count: 1}
-  - {key: "UnsupportedOperation/InterpolatedStringExpression", count: 1}
-  - {key: "UnsupportedOperation/InvocationExpression", count: 1}
-  - {key: "UnsupportedOperation/LabeledStatement", count: 1}
-  - {key: "UnsupportedOperation/ObjectCreationExpression", count: 1}
+  - {key: "UnsupportedOperation/AnonymousMethodExpression", count: 1}
+  - {key: "UnsupportedOperation/ForEachStatement", count: 1}
+  - {key: "UnsupportedOperation/LocalFunctionStatement", count: 1}
   - {key: "UnsupportedOperation/RangeExpression", count: 1}
-  - {key: "UnsupportedOperation/TupleExpression", count: 1}
-  - {key: "UnsupportedOperation/TypeOfExpression", count: 1}
-  - {key: "UnsupportedShape/AddressOfExpression", count: 1}
-  - {key: "UnsupportedShape/ArrayCreationExpression", count: 1}
+  - {key: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+  - {key: "UnsupportedOperation/ThrowStatement", count: 1}
   - {key: "UnsupportedShape/SimpleMemberAccessExpression", count: 1}
 split:
-  - {key: "BlockBarrier", count: 8}
-  - {key: "SuspendingCall", count: 4}
-  - {key: "WarpShuffle", count: 1}
 firstHit:
-  - {key: "Managed:IrBlock/-", count: 1484}
+  - {key: "Managed:IrBlock/-", count: 568}
 occurrences:
-  - {key: "Managed:IrVariableReference/-", count: 4462}
-  - {key: "Managed:IrConstant/-", count: 2269}
-  - {key: "Managed:IrBinary/-", count: 2135}
-  - {key: "Managed:IrBlock/-", count: 1525}
-  - {key: "Managed:IrReturn/-", count: 1187}
-  - {key: "Managed:IrExpressionStatement/-", count: 935}
-  - {key: "Managed:IrFieldReference/-", count: 811}
-  - {key: "Managed:IrAssignment/-", count: 672}
-  - {key: "Managed:IrLocalDeclaration/-", count: 544}
-  - {key: "Managed:IrConversion/Transparent", count: 536}
-  - {key: "Managed:IrElementReference/NullChecked", count: 385}
-  - {key: "Managed:IrCompoundAssignment/-", count: 277}
-  - {key: "Managed:IrCall/DeviceFunction", count: 272}
-  - {key: "Managed:IrConditional/-", count: 197}
-  - {key: "Managed:IrStructCreation/-", count: 182}
-  - {key: "Managed:IrElementReference/None", count: 148}
-  - {key: "Managed:IrConversion/Cast", count: 144}
-  - {key: "Managed:IrPropertyReference/Other", count: 139}
-  - {key: "Managed:IrInitializedObject/-", count: 94}
-  - {key: "Managed:IrIncrement/-", count: 87}
-  - {key: "Managed:IrPropertyReference/DialectIntrinsic", count: 81}
-  - {key: "Managed:IrUnary/-", count: 71}
-  - {key: "Managed:IrCall/TargetNull", count: 62}
-  - {key: "Managed:IrPropertyReference/Getter", count: 48}
-  - {key: "Managed:IrConversion/Unsupported", count: 34}
-  - {key: "Managed:IrConversion/FloatToInteger", count: 33}
-  - {key: "Managed:IrIf/-", count: 32}
-  - {key: "Managed:IrPropertyReference/ArrayMember", count: 31}
-  - {key: "Managed:IrDefaultValue/-", count: 28}
-  - {key: "Managed:IrConversion/Folded", count: 16}
-  - {key: "Managed:IrCall/DialectIntrinsic", count: 15}
-  - {key: "Managed:IrArrayCreation/-", count: 14}
-  - {key: "Managed:IrNullTest/-", count: 14}
-  - {key: "Managed:IrLogical/-", count: 13}
-  - {key: "Managed:IrCoalesce/-", count: 10}
-  - {key: "Managed:IrCall/UnsupportedIntrinsic", count: 6}
-  - {key: "Managed:IrWhile/-", count: 5}
+  - {key: "Managed:IrVariableReference/-", count: 2548}
+  - {key: "Managed:IrConstant/-", count: 1045}
+  - {key: "Managed:IrBinary/-", count: 945}
+  - {key: "Managed:IrExpressionStatement/-", count: 696}
+  - {key: "Managed:IrBlock/-", count: 576}
+  - {key: "Managed:IrAssignment/-", count: 502}
+  - {key: "Managed:IrFieldReference/-", count: 464}
+  - {key: "Managed:IrReturn/-", count: 373}
+  - {key: "Managed:IrElementReference/NullChecked", count: 364}
+  - {key: "Managed:IrConversion/Transparent", count: 313}
+  - {key: "Managed:IrLocalDeclaration/-", count: 192}
+  - {key: "Managed:IrCompoundAssignment/-", count: 155}
+  - {key: "Managed:IrElementReference/None", count: 143}
+  - {key: "Managed:IrCall/DeviceFunction", count: 100}
+  - {key: "Managed:IrStructCreation/-", count: 74}
+  - {key: "Managed:IrConditional/-", count: 70}
+  - {key: "Managed:IrIncrement/-", count: 63}
+  - {key: "Managed:IrConversion/Cast", count: 56}
+  - {key: "Managed:IrUnary/-", count: 38}
+  - {key: "Managed:IrPropertyReference/Other", count: 33}
+  - {key: "Managed:IrConversion/FloatToInteger", count: 24}
+  - {key: "Managed:IrPropertyReference/DialectIntrinsic", count: 21}
+  - {key: "Managed:IrPropertyReference/Getter", count: 20}
+  - {key: "Managed:IrCall/TargetNull", count: 17}
+  - {key: "Managed:IrDefaultValue/-", count: 16}
+  - {key: "Managed:IrInitializedObject/-", count: 15}
+  - {key: "Managed:IrArrayCreation/-", count: 11}
+  - {key: "Managed:IrIf/-", count: 8}
+  - {key: "Managed:IrCall/DialectIntrinsic", count: 5}
+  - {key: "Managed:IrConversion/Unsupported", count: 5}
   - {key: "Managed:IrCall/BclIntrinsicMap", count: 4}
+  - {key: "Managed:IrPropertyReference/ArrayMember", count: 4}
   - {key: "Managed:IrPropertyReference/StackArrayLength", count: 3}
+  - {key: "Managed:IrConversion/Folded", count: 2}
 eligible: 0
