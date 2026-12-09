@@ -95,6 +95,11 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
             return;
         }
 
+        // [WHY] The pool is static and the compiler server never unloads an analyzer load, so a returned visitor that
+        // kept its symbols would keep their whole compilation alive for as long as the server runs (#2615)
+        _usedStructs.Clear();
+        _localVariableOverrides.Clear();
+        _activeSwitchIds.Clear();
         Context = default;
         s_pool.Add(this);
     }
@@ -249,7 +254,7 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
         else
         {
             // Implicitly typed parameter of a lambda
-            LambdaExpressionTranspilerRule.AppendImplicitParameterType(node, ref Context);
+            Rules.ExpressionRules.LambdaExpressionTranspilerRule.AppendImplicitParameterType(node, ref Context);
         }
 
         Context.Emitter.Writer.Append(' ');
