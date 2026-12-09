@@ -444,12 +444,19 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
 
         Assert.Equal(
             [
-                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 79, 9, 79, 32),
-                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 88, 9, 88, 37),
-                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 97, 9, 97, 35),
-                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 109, 9, 109, 23),
-                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 110, 9, 110, 18),
-                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 119, 9, 119, 37)
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 80, 9, 80, 32),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 89, 9, 89, 37),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 98, 9, 98, 35),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 110, 9, 110, 23),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 111, 9, 111, 18),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 120, 9, 120, 37),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 190, 9, 190, 44),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 200, 9, 200, 54),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 209, 9, 209, 54),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 218, 9, 218, 40),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 227, 48, 227, 80),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 236, 50, 236, 67),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 245, 9, 245, 60)
             ],
             actual);
     }
@@ -460,15 +467,16 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     {
         var cpu = await RunReportedAsync("Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", "Cpu");
 
-        Assert.Contains((GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 128, 9, 128, 35), cpu);
-        Assert.Equal(7, cpu.Count);
+        Assert.Contains((GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 129, 9, 129, 35), cpu);
+        Assert.Equal(14, cpu.Count);
 
         var diagnostics = await GeneratorTestRunner
             .TestAnalyzer("Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", s_analyzer)
             .WithDialect("Cpu")
             .GetDiagnosticsAsync();
         Assert.All(
-            diagnostics.Where(static d => d.Id == GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id),
+            diagnostics.Where(static d => d.Id == GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id &&
+                                          d.Location.GetLineSpan().StartLinePosition.Line == 128),
             static d => Assert.Contains(" cannot be called in a value assigned to a variable that a call or a property " +
                                         "selects by reference",
                 d.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal));
@@ -502,7 +510,10 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
             [
                 (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 41, 17, 41, 31),
                 (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 50, 42, 50, 56),
-                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 74, 42, 74, 56)
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 74, 42, 74, 56),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 85, 48, 85, 62),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 102, 70, 102, 82),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 111, 33, 111, 46)
             ],
             actual);
     }
@@ -518,7 +529,10 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
                 (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 32, 17, 32, 43),
                 (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 41, 17, 41, 31),
                 (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 50, 42, 50, 56),
-                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 74, 42, 74, 56)
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 74, 42, 74, 56),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 85, 48, 85, 62),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 102, 70, 102, 82),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 111, 33, 111, 46)
             ],
             cpu);
 
@@ -527,10 +541,28 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
             .WithDialect("Cpu")
             .GetDiagnosticsAsync();
         Assert.All(
-            diagnostics.Where(static d => d.Id == GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id),
+            diagnostics.Where(static d => d.Id == GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id &&
+                                          d.Location.GetLineSpan().StartLinePosition.Line == 31),
             static d => Assert.Contains(" cannot be called after an earlier operand of the same expression evaluated " +
                                         "a ref struct value",
                 d.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal));
+    }
+
+    // A span variable that GSH0039 reports and the span value that Slice returns on the same statement are two
+    // different values; the value is reported once and the variable is not reported as GSH0062 as well
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task RefStructValueSplit_SpanVariableChain_ReportsEachValueOnce()
+    {
+        var diagnostics = await GeneratorTestRunner
+            .TestAnalyzer("Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", s_analyzer)
+            .WithDialect("Cpu")
+            .GetDiagnosticsAsync();
+
+        var onChain = diagnostics.Where(static d => d.Location.GetLineSpan().StartLinePosition.Line == 110)
+            .Select(static d => d.Id)
+            .ToArray();
+        Assert.Equal([GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id], onChain);
     }
 
     // A field of a value passed to an in parameter without the keyword is a copy, and ref this.F names a field of the

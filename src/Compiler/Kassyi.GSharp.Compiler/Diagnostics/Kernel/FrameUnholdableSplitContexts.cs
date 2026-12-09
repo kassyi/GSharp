@@ -86,7 +86,9 @@ internal static class FrameUnholdableSplitContexts
             var held = FindHeldValue(parent, child);
             if (held != null && IsFirstSplitAfter(parent, held, child, model, buildsCpuPaths, call))
             {
-                return new Report(held.Syntax, call.TargetMethod.Name, split.Placement, RefStructValueContext);
+                // The value of a named or modified argument, not the argument with its name or modifier
+                var node = held is IArgumentOperation argument ? argument.Value.Syntax : held.Syntax;
+                return new Report(node, call.TargetMethod.Name, split.Placement, RefStructValueContext);
             }
         }
 
@@ -153,39 +155,45 @@ internal static class FrameUnholdableSplitContexts
         return true;
     }
 
-    // A statement, a lambda or a local function ends what one expression evaluates
+    // A statement ends what one expression evaluates (a call in a lambda body is reported at the call itself, so it
+    // never reaches this check)
     private static bool EndsEvaluation(IOperation operation) =>
-        operation is IAnonymousFunctionOperation or ILocalFunctionOperation ||
         operation.Syntax is StatementSyntax or MemberDeclarationSyntax;
 
-    // A call, a property or an indexer that returns by reference, and a field of such a variable. An element of a span
-    // that is a variable is the span's own, kept in a local
+    // A call, a property or an indexer that returns by reference, a ref conditional, and a field, an inline array
+    // element, a setter or a tuple element of such a variable. An element of a span that is a variable is the span's
+    // own, kept in a local
     private static bool SelectsVariableByReference(IOperation? target) => target switch
     {
         IParenthesizedOperation parenthesized => SelectsVariableByReference(parenthesized.Operand),
+        ITupleOperation tuple => tuple.Elements
+            .AsStackEnumerable()
+            .Any(SelectsVariableByReference),
         IInvocationOperation call => call.TargetMethod.RefKind != RefKind.None,
         IPropertyReferenceOperation { Property.RefKind: not RefKind.None } property =>
             property.Instance is not { Type.IsRefLikeType: true } || !property.Instance.IsVariable(),
+        // A setter that a variable selected by reference receives: C# selects the variable before the value
+        IPropertyReferenceOperation { Instance: { } instance } => SelectsVariableByReference(instance),
         IFieldReferenceOperation { Field.IsStatic: false, Instance: { } instance } =>
             SelectsVariableByReference(instance),
+        IInlineArrayAccessOperation inlineArray => SelectsVariableByReference(inlineArray.Instance),
+        // The condition runs before the variable is selected; a branch is a variable of its own
+        IConditionalOperation { IsRef: true } conditional => HasInvocation(conditional.Condition.Syntax) ||
+                                                              SelectsVariableByReference(conditional.WhenTrue) ||
+                                                              SelectsVariableByReference(conditional.WhenFalse),
         _ => false
     };
 
-    private static bool HasInvocation(ExpressionSyntax expression) =>
+    private static bool HasInvocation(SyntaxNode expression) =>
         expression.DescendantNodesAndSelf()
             .AsStackEnumerable()
             .Any(static node => node is InvocationExpressionSyntax);
 
     // The first call in evaluation order (operands before the call) that splits the state machine and that GSH0062 does
-    // not report on its own: a lambda, a local function, and a call in a context that no state is made for are not
-    // entered
+    // not report on its own: a call in a lambda, a local function or another context that no state is made for is
+    // reported at the call itself, so ClassifySplit skips it
     private static SplitCall? FindFirstSplit(IOperation operation, SemanticModel model, bool buildsCpuPaths)
     {
-        if (operation is IAnonymousFunctionOperation or ILocalFunctionOperation)
-        {
-            return null;
-        }
-
         foreach (var child in operation.ChildOperations)
         {
             if (FindFirstSplit(child, model, buildsCpuPaths) is { } found)
@@ -212,6 +220,12 @@ internal static class FrameUnholdableSplitContexts
             ? !isWarpShuffle || buildsCpuPaths
             : SuspensionAnalysis.IsSuspendingFunction(callee, model.Compilation);
         if (!splits)
+        {
+            return null;
+        }
+
+        // A device function with a by-reference argument that a call selects is reported at that argument
+        if (!isWarpShuffle && BarrierUsageAnalyzer.FindNonVariableByReferenceArgument(invocation, model) != null)
         {
             return null;
         }

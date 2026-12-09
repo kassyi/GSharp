@@ -73,4 +73,41 @@ public static partial class RefStructValueSplitKernels
         // GSH0062 once, at the span: the first split reports it
         result[ThreadIndex.X] = ReadSpan(data.AsSpan(1), Reduce(data) + Reduce(data));
     }
+
+    [GpuDeviceFunction]
+    public static int Apply(Func<int> body) => body();
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void NamedArgumentKernel(int[] data, int[] result)
+    {
+        // GSH0062 at the span only, not at the name of the argument
+        result[ThreadIndex.X] = ReadSpan(span: data.AsSpan(1), value: Reduce(data));
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void ConditionalBranchKernel(int[] data, int[] result)
+    {
+        bool first = ThreadIndex.X > 0;
+        // Only one branch of ?: runs, so a span in the other branch is not held while the split runs
+        result[ThreadIndex.X] = ReadSpan(first ? data.AsSpan(1) : data.AsSpan(Reduce(data)), 0);
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void LambdaSplitKernel(int[] data, int[] result)
+    {
+        // GSH0062 once, at the call in the lambda; the span is not reported on top of it
+        result[ThreadIndex.X] = ReadSpan(data.AsSpan(1), Apply(() => Reduce(data)));
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void SpanVariableChainKernel(int[] data, int[] result)
+    {
+        Span<int> span = data;
+        // GSH0039 for the variable; the value that Slice(1) returns is reported on its own
+        result[ThreadIndex.X] = span.Slice(1).Slice(Reduce(data), 1)[0];
+    }
 }

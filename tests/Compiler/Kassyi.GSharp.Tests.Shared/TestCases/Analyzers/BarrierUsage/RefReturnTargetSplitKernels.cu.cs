@@ -1,3 +1,4 @@
+using System;
 using Kassyi.GSharp.Core;
 
 namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
@@ -145,5 +146,132 @@ public static partial class RefReturnTargetSplitKernels
         GetSlotInt(values, log, i) += Plain(log, i);
         GetHolder(holders, log, i).X = Plain(log, i);
         values[i] += local;
+    }
+
+    [GpuDeviceFunction]
+    public static ref RefTargetInlineHolder SelectInlineHolder(RefTargetInlineHolder[] holders, int[] log, int i)
+    {
+        log[i] = log[i] * 10 + 1;
+        return ref holders[i];
+    }
+
+    [GpuDeviceFunction]
+    public static ref RefTargetSetter GetSetter(RefTargetSetter[] setters, int[] log, int i)
+    {
+        log[i] = log[i] * 10 + 1;
+        return ref setters[i];
+    }
+
+    [GpuDeviceFunction]
+    public static bool Pick(int[] log, int i)
+    {
+        log[i] = log[i] * 10 + 1;
+        return true;
+    }
+
+    [GpuDeviceFunction]
+    public static int ReduceRef(ref int target, int value)
+    {
+        Gpu.SyncThreads();
+        target += value;
+        return target;
+    }
+
+    [GpuDeviceFunction]
+    public static int Apply(Func<int> body) => body();
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void TupleTargetKernel(int[] values, int[] log)
+    {
+        int i = ThreadIndex.X;
+        int other;
+        // GSH0062: an element of a deconstruction target is selected before the value is evaluated
+        (GetSlotInt(values, log, i), other) = (ReduceLog(log, i), 1);
+        values[i] += other;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void InlineArrayTargetKernel(RefTargetInlineHolder[] holders, int[] log)
+    {
+        int j = ThreadIndex.X;
+        // GSH0062: an element of an inline array that a call returns by reference
+        SelectInlineHolder(holders, log, j).Buffer[0] = ReduceLog(log, j);
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void RefConditionalTargetKernel(int[] values, int[] other, int[] log)
+    {
+        int i = ThreadIndex.X;
+        // GSH0062: a ref conditional selects its variable before the value is evaluated
+        (Pick(log, i) ? ref values[i] : ref other[i]) = ReduceLog(log, i);
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void SetterTargetKernel(RefTargetSetter[] setters, int[] log)
+    {
+        int i = ThreadIndex.X;
+        // GSH0062: the setter of a variable that a call selects by reference
+        GetSetter(setters, log, i).Prop = ReduceLog(log, i);
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void ArgumentAndTargetKernel(int[] values, RefTargetHolder[] holders, int[] log)
+    {
+        int i = ThreadIndex.X;
+        // GSH0062 once, at the by-reference argument; the target is not reported on top of it
+        GetSlotInt(values, log, i) = ReduceRef(ref GetHolder(holders, log, i).X, 1);
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void LambdaValueKernel(int[] values, int[] log)
+    {
+        int i = ThreadIndex.X;
+        // GSH0062 once, at the call in the lambda; the target is not reported on top of it
+        GetSlotInt(values, log, i) = Apply(() => ReduceLog(log, i));
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void RefConditionalBranchCallKernel(int[] values, int[] other, int[] log, bool c)
+    {
+        int i = ThreadIndex.X;
+        // GSH0062: a branch of the ref conditional is selected by a call
+        (c ? ref GetSlotInt(values, log, i) : ref other[i]) = ReduceLog(log, i);
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void RefConditionalPlainBranchesKernel(int[] values, int[] other, int[] log, bool c)
+    {
+        int i = ThreadIndex.X;
+        // Not reported: the condition and both branches have no effect that the split could reorder
+        (c ? ref values[i] : ref other[i]) = ReduceLog(log, i);
+    }
+}
+
+[System.Runtime.CompilerServices.InlineArray(4)]
+public struct RefTargetInlineArray
+{
+    private int _element;
+}
+
+public struct RefTargetInlineHolder
+{
+    public RefTargetInlineArray Buffer;
+}
+
+public struct RefTargetSetter
+{
+    public int X;
+
+    public int Prop
+    {
+        set => X = value;
     }
 }

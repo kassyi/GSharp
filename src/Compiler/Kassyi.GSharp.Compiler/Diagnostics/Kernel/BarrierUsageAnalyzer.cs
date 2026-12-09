@@ -315,7 +315,7 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
     // rule read the same classification (SpilledArguments.ClassifyByReference). An argument of an in parameter without
     // the keyword is passed by reference too when C# passes the variable itself (#788 review, #1585). #927 is to keep
     // the reference itself instead.
-    private static ArgumentSyntax? FindNonVariableByReferenceArgument(InvocationExpressionSyntax invocation,
+    internal static ArgumentSyntax? FindNonVariableByReferenceArgument(InvocationExpressionSyntax invocation,
         SemanticModel semanticModel) =>
         invocation.ArgumentList.Arguments
             .AsStackEnumerable()
