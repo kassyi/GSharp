@@ -18,6 +18,18 @@ public struct VolatileHolder
     public int Plain;
 }
 
+public interface IHasProp
+{
+    int Prop { get; }
+}
+
+public struct PropPair : IHasProp
+{
+    public int X;
+
+    public int Prop => X;
+}
+
 public class PropertyHolder
 {
     public int Prop { get; set; }
@@ -346,6 +358,8 @@ public static unsafe class Accesses
     public static int CastPropertyRead(Pair[] a, int i) => ((Pair)a[i]).Prop;
 
     public static int RefConditionalPropertyRead(Pair[] a, Pair[] b, int i, bool c) => (c ? ref a[i] : ref b[i]).Prop;
+
+    public static int InterfaceCastPropertyRead(PropPair[] a, int i) => ((IHasProp)a[i]).Prop;
 
     public static int? ConditionalAccessPropertyRead(Pair?[] a, int i) => a[i]?.Prop;
 

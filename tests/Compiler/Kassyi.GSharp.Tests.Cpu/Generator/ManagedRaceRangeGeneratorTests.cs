@@ -16,6 +16,9 @@ namespace Kassyi.GSharp.Tests.Cpu.Generator;
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class ManagedRaceRangeGeneratorTests
 {
+    private static readonly SyntaxTree s_fallbackTree =
+        RoslynTestUtility.GetTestCaseContext("Generators/ManagedStackFallbackCases.cs").Tree;
+
     private static readonly SyntaxTree s_tree =
         RoslynTestUtility.GetTestCaseContext("Generators/ManagedRaceRangeCases.cs").Tree;
 
@@ -243,6 +246,18 @@ public class ManagedRaceRangeGeneratorTests
             .Select(static s => s.SourceText)
             .ToArray();
         Assert.DoesNotContain(listed, static text => text.Contains("StackFormGenerationFailed", StringComparison.Ordinal));
+    }
+
+    // The control of the test above: the same hint and token do list a kernel whose stack form cannot be made, so the
+    // test can fail when the form of a kernel of the race cases is not made
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void StackForm_KernelWithoutAForm_IsListedUnderTheHintAndTheToken()
+    {
+        var sources = Run("Stack", s_fallbackTree);
+
+        var listed = Assert.Single(sources, static s => s.HintName == "GSharp.StateMachineFallbacks.g.cs");
+        Assert.Contains("StackFormGenerationFailed", listed.SourceText, StringComparison.Ordinal);
     }
 
     private static int Count(string text, string part)
