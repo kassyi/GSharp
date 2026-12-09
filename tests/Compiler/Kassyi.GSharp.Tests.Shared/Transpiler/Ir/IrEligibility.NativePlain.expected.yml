@@ -10,8 +10,8 @@
 #   occurrences:  every node the C++ writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 5183
-  DeviceFunction: 1850
+  Kernel: 5241
+  DeviceFunction: 1851
   SuspendingDeviceFunction: 612
   Iterator: 126
 reasons:
@@ -23,7 +23,7 @@ reasons:
   RemovedCall: 3
   Macro: 6
   SharedMemoryLocal: 27
-  UnsupportedForm: 1009
+  UnsupportedForm: 1010
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 35}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 24}
@@ -78,7 +78,7 @@ split:
   - {key: "SuspendingCall", count: 4}
   - {key: "WarpShuffle", count: 1}
 firstHit:
-  - {key: "NativePlain:IrAssignment/-", count: 236}
+  - {key: "NativePlain:IrAssignment/-", count: 237}
   - {key: "NativePlain:IrCall/DeviceFunction", count: 156}
   - {key: "NativePlain:IrCompoundAssignment/-", count: 133}
   - {key: "NativePlain:IrStructCreation/-", count: 88}
@@ -111,7 +111,7 @@ firstHit:
   - {key: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
 occurrences:
   - {key: "NativePlain:IrFieldReference/-", count: 811}
-  - {key: "NativePlain:IrAssignment/-", count: 672}
+  - {key: "NativePlain:IrAssignment/-", count: 673}
   - {key: "NativePlain:IrElementReference/NullChecked", count: 385}
   - {key: "NativePlain:IrCompoundAssignment/-", count: 277}
   - {key: "NativePlain:IrCall/DeviceFunction", count: 272}
