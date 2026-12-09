@@ -169,4 +169,26 @@ public static partial class WarpActiveMaskCudaDifferentialKernels
             .Sum();
         result[t + 192] = (uint)sum;
     }
+
+    // The loop of BreakBlockInConstantLoopKernel in the body of Gpu.SyncGrid, which a cooperative kernel writes into the
+    // kernel body statement by statement. Slots: 0..3 per iteration, 4 the break block, 5 after
+    [GpuKernel(Cooperative = true)]
+    public static void BreakBlockInSyncGridBodyKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        Gpu.SyncGrid(() =>
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                result[t + 32 * i] = Warp.ActiveMask();
+                if (i == (t & 3))
+                {
+                    result[t + 128] = Warp.ActiveMask();
+                    break;
+                }
+            }
+
+            result[t + 160] = Warp.ActiveMask();
+        });
+    }
 }

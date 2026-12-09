@@ -1995,4 +1995,127 @@ public class ActiveMaskIterationPlanTests
         Assert.Equal(5, plan.FirstCounter);
         Assert.Equal(0, plan.CounterCount);
     }
+
+    // The loop variable that the body of a macro writes is no counted loop variable: the loop gets a counter key
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_LoopVariableWrittenInForUnrollBody_KeysTheLoopByCounter()
+    {
+        var (plan, _, _, calls) = PlanKernel("""
+            int t = ThreadIndex.X;
+            for (int i = 0; i < 4; i++)
+            {
+                result[t + 32 * i] = Warp.ActiveMask();
+                Gpu.ForUnroll(0, 1, _ => { i += (t & 1); });
+            }
+            """);
+
+        Assert.True(plan.TryGetKeys(Assert.Single(calls), out var keys));
+        var key = Assert.Single(keys);
+        Assert.Equal(IterationKeyKind.Counter, key.Kind);
+    }
+
+    private static (ActiveMaskIterationPlan Plan, ImmutableArray<InvocationExpressionSyntax> MacroCalls) PlanMacroCalls(
+        string kernelBody)
+    {
+        var (plan, method, _, _) = PlanKernel(kernelBody);
+        var macroCalls = method.DescendantNodes()
+            .OfType<InvocationExpressionSyntax>()
+            .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
+            {
+                Expression: IdentifierNameSyntax { Identifier.ValueText: "Gpu" }
+            })
+            .ToImmutableArray();
+        return (plan, macroCalls);
+    }
+
+    // The call of a macro whose body reads the mask stands for the read: a loop around it is keyed, and the call has keys
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_MacroBodyThatReadsTheMaskInsideGotoLoop_KeysTheMacroCall()
+    {
+        var (plan, macroCalls) = PlanMacroCalls("""
+            int t = ThreadIndex.X;
+            int p = -1;
+            L1:
+            p++;
+            Gpu.ForUnroll(0, 1, _ => result[t + 32 * p] = Warp.ActiveMask());
+            if (p < 1 && (t & 3) == 1)
+            {
+                goto L1;
+            }
+            """);
+
+        Assert.True(plan.TryGetKeys(Assert.Single(macroCalls), out var keys));
+        Assert.Equal(IterationKeyKind.Counter, Assert.Single(keys).Kind);
+        Assert.Equal(1, plan.CounterCount);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_MacroBodyThroughLocalFunctionThatReadsTheMask_KeysTheMacroCall()
+    {
+        var (plan, macroCalls) = PlanMacroCalls("""
+            int t = ThreadIndex.X;
+            uint Read() => Warp.ActiveMask();
+            int p = -1;
+            L1:
+            p++;
+            Gpu.SingleThread(() => { result[p] = Read(); });
+            if (p < 1 && (t & 3) == 1)
+            {
+                goto L1;
+            }
+            """);
+
+        Assert.True(plan.TryGetKeys(Assert.Single(macroCalls), out _));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_MacroBodyThatDoesNotReadTheMaskInsideGotoLoop_KeepsNoKey()
+    {
+        var (plan, macroCalls) = PlanMacroCalls("""
+            int t = ThreadIndex.X;
+            int p = -1;
+            L1:
+            p++;
+            Gpu.ForUnroll(0, 1, _ => result[t + 32 * p] = 1u);
+            if (p < 1 && (t & 3) == 1)
+            {
+                goto L1;
+            }
+            """);
+
+        Assert.False(plan.TryGetKeys(Assert.Single(macroCalls), out _));
+        Assert.Empty(plan.KeyedLoops);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void PlanNested_BreakBlockLoopInForUnrollBody_KeysTheLoopByLoopVariable()
+    {
+        var (plan, calls, _) = PlanNested("""
+            int t = ThreadIndex.X;
+            Gpu.ForUnroll(0, 1, _ =>
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    result[t + 32 * i] = Warp.ActiveMask();
+                    if (i == (t & 3))
+                    {
+                        result[t + 128] = Warp.ActiveMask();
+                        break;
+                    }
+                }
+            });
+            """,
+            firstCounter: 2);
+
+        Assert.Equal(2, calls.Length);
+        Assert.True(plan.TryGetKeys(calls[0], out var keys));
+        var key = Assert.Single(keys);
+        Assert.Equal(IterationKeyKind.LoopVariable, key.Kind);
+        Assert.Equal("i", key.LoopVariable?.Name);
+    }
 }

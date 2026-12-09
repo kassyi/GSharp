@@ -78,4 +78,82 @@ public static partial class NestedIterationKernels
 
         result[t] = Read();
     }
+
+    // A goto loop of the kernel body (counter 0) around a Gpu.ForUnroll whose body holds a goto loop of its own: the
+    // key of the call is the loop of the kernel and then the loop of the body, named by different counters
+    [GpuKernel]
+    public static void ForUnrollBodyLoopInLoopKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        int p = -1;
+    L1:
+        p++;
+        Gpu.ForUnroll(0, 1, _ =>
+        {
+            int q = -1;
+        L2:
+            q++;
+            result[t + 32 * (2 * p + q)] = Warp.ActiveMask();
+            if (q < 1 && (t & 3) == 2)
+            {
+                goto L2;
+            }
+        });
+        if (p < 1 && (t & 3) == 1)
+        {
+            goto L1;
+        }
+    }
+
+    // The same shape through a Gpu.SingleThread in the Gpu.ForUnroll: the goto loop of the SingleThread body is counter 1,
+    // and its call carries the keys of both loops
+    [GpuKernel]
+    public static void SingleThreadInForUnrollInLoopKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        int p = -1;
+    L1:
+        p++;
+        Gpu.ForUnroll(0, 1, _ =>
+        {
+            Gpu.SingleThread(() =>
+            {
+                int q = -1;
+            L2:
+                q++;
+                result[q] = Warp.ActiveMask();
+                if (q < 1 && (t & 3) == 2)
+                {
+                    goto L2;
+                }
+            });
+        });
+        if (p < 1 && (t & 3) == 1)
+        {
+            goto L1;
+        }
+    }
+
+    // A lambda made in the body of a Gpu.ForUnroll inside a keyed loop runs where it is called, not where it is made: its
+    // read of the mask keeps no key of the loop around the body
+    [GpuKernel]
+    public static void LambdaInForUnrollBodyInLoopKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        int p = -1;
+    L1:
+        p++;
+        Gpu.ForUnroll(0, 1, _ =>
+        {
+            System.Action read = () =>
+            {
+                result[t + 32 * p] = Warp.ActiveMask();
+            };
+            read();
+        });
+        if (p < 1 && (t & 3) == 1)
+        {
+            goto L1;
+        }
+    }
 }

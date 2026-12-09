@@ -400,6 +400,48 @@ public partial class EmissionShapeTests
         Assert.Contains("return (__activemask()&__gsharp_iteration_mask);", kernel, StringComparison.Ordinal);
     }
 
+    // A loop in the body of a Gpu.ForUnroll inside a keyed loop: the call reads the keys of the loop of the kernel and then
+    // the keys of the loop of the body, whose counter continues the numbering of the kernel (#2449)
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void IterationMask_LoopInForUnrollBodyInLoop_NestsTheKeysOfBothLoops()
+    {
+        var kernel = KernelSource(Generate("NestedIterationKernels", "Cuda"), "ForUnrollBodyLoopInLoopKernel");
+
+        Assert.Contains("unsigned long long __gsharp_iteration_1 = 0ull;", kernel, StringComparison.Ordinal);
+        Assert.Contains(
+            "__match_any_sync(__match_any_sync(__activemask(),__gsharp_iteration_0),__gsharp_iteration_1)",
+            kernel,
+            StringComparison.Ordinal);
+    }
+
+    // The body of a Gpu.SingleThread in the body of a Gpu.ForUnroll in a keyed loop: three nested bodies, counters 0, 1
+    // (declared in the body of the ForUnroll scope) and the keys of the outer loops in front of the inner one
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void IterationMask_LoopInSingleThreadInForUnrollInLoop_KeysWithEveryLoopAround()
+    {
+        var kernel = KernelSource(Generate("NestedIterationKernels", "Cuda"), "SingleThreadInForUnrollInLoopKernel");
+
+        Assert.Contains("unsigned long long __gsharp_iteration_0 = 0ull;", kernel, StringComparison.Ordinal);
+        Assert.Contains("unsigned long long __gsharp_iteration_1 = 0ull;", kernel, StringComparison.Ordinal);
+        Assert.Contains(
+            "__match_any_sync(__match_any_sync(__activemask(),__gsharp_iteration_0),__gsharp_iteration_1)",
+            kernel,
+            StringComparison.Ordinal);
+    }
+
+    // The key of a loop around a macro body does not follow a lambda made in the body: the lambda runs where it is called
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void IterationMask_LambdaInForUnrollBodyInLoop_KeepsNoKeyOfTheLoopAround()
+    {
+        var kernel = KernelSource(Generate("NestedIterationKernels", "Cuda"), "LambdaInForUnrollBodyInLoopKernel");
+
+        Assert.Contains("__activemask()", kernel, StringComparison.Ordinal);
+        Assert.DoesNotContain("__match_any_sync", kernel, StringComparison.Ordinal);
+    }
+
     // A method group of a helper that takes the table cannot become a delegate (GSH0003 on the method name)
     [Fact]
     [Scenario(TestScenario.SadPath)]

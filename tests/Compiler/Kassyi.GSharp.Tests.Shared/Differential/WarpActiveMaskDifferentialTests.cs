@@ -18,9 +18,10 @@ namespace Kassyi.GSharp.Tests.Shared.Differential;
 public class WarpActiveMaskDifferentialTests
 {
     // Runs the launch on every path of this build and compares the output with the expected values
-    private static void RunOnEveryPath<T>(int outputLength, Action<T[]> launch, T[] expected)
+    private static void RunOnEveryPath<T>(int outputLength, Action<T[]> launch, T[] expected,
+        IReadOnlyList<DiffPathRunner>? paths = null)
     {
-        foreach (var path in DiffPaths.Available)
+        foreach (var path in paths ?? DiffPaths.Available)
         {
             path.Preflight?.Invoke();
             var output = new T[outputLength];
@@ -3076,4 +3077,62 @@ public class WarpActiveMaskDifferentialTests
             classicBoundsFrom: 96,
             classicBoundsTo: 192,
             paths: PathsWithoutManaged());
+
+    // A loop in the body of a macro keeps the lanes of its own iterations apart, as the loop of the kernel body does. The
+    // body of a macro runs in place, so the CPU paths give the classic value too and every path is compared
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_BreakBlockInConstantLoopInForUnrollBody_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(192,
+            static output => WarpActiveMaskDifferentialKernels.LaunchBreakBlockInForUnrollBodyKernel(
+                output, blockDimX: 32),
+            WarpActiveMaskClassicMasks.BreakBlockInConstantLoop(),
+            static i => i & 31,
+            classicBoundsFrom: 128,
+            classicBoundsTo: 160);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_BreakBlockInConstantLoopInGridStrideBody_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(192,
+            static output => WarpActiveMaskDifferentialKernels.LaunchBreakBlockInGridStrideBodyKernel(
+                output, blockDimX: 32),
+            WarpActiveMaskClassicMasks.BreakBlockInConstantLoop(),
+            static i => i & 31,
+            classicBoundsFrom: 128,
+            classicBoundsTo: 160);
+
+    // Only lane 0 runs the body: every slot it writes holds its own lane, the others stay 0. The CPU paths read the mask of
+    // all 32 lanes inside the body of Gpu.SingleThread, so only CUDA is compared
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_BreakBlockInConstantLoopInSingleThreadBody_HoldsTheRunningLaneOnly() =>
+        RunOnEveryPath<uint>(8,
+            static output => WarpActiveMaskDifferentialKernels.LaunchBreakBlockInSingleThreadBodyKernel(
+                output, blockDimX: 32),
+            [1u, 0u, 0u, 0u, 1u, 1u, 0u, 0u],
+            CudaPathOnly());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_GotoLoopThroughConstantForLoopReadInForUnrollBody_RunsWithinClassicBounds() =>
+        RunWithinClassicBounds(256,
+            static output => WarpActiveMaskDifferentialKernels
+                .LaunchGotoLoopThroughConstantForLoopDifferentIterationsInForUnrollBodyKernel(output, blockDimX: 32),
+            GotoLoopThroughConstantForLoopMasks(),
+            static i => i & 31,
+            classicBoundsFrom: 96,
+            classicBoundsTo: 192);
+
+    // The goto loop of the kernel body, the goto loop of the SingleThread body and its for loop each keep their own
+    // iterations; lane 0 alone runs the inner body and goes once through each. CUDA only, as above
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_LoopsInSingleThreadInForUnrollInGotoLoop_HoldTheRunningLaneOnly() =>
+        RunOnEveryPath<uint>(8,
+            static output => WarpActiveMaskDifferentialKernels.LaunchForUnrollInSingleThreadInGotoLoopKernel(
+                output, blockDimX: 32),
+            [1u, 0u, 1u, 1u, 1u, 0u, 0u, 0u],
+            CudaPathOnly());
 }

@@ -176,4 +176,18 @@ public class WarpActiveMaskCudaDifferentialTests
         WarpActiveMaskClassicMasks.AssertWithinClassicBounds(
             output[..192], WarpActiveMaskClassicMasks.BreakBlockInConstantLoop(), static i => i & 31, 128, 160);
     }
+
+    // A loop in the body of Gpu.SyncGrid keeps the lanes of its own iterations apart (#2449)
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_BreakBlockInConstantLoopInSyncGridBody_RunsWithinClassicBounds()
+    {
+        CudaCapability.EnsureGpuAvailable();
+
+        var output = new uint[192];
+        WarpActiveMaskCudaDifferentialKernels.LaunchBreakBlockInSyncGridBodyKernel(output, blockDimX: 32);
+
+        WarpActiveMaskClassicMasks.AssertWithinClassicBounds(
+            output, WarpActiveMaskClassicMasks.BreakBlockInConstantLoop(), static i => i & 31, 128, 160);
+    }
 }
