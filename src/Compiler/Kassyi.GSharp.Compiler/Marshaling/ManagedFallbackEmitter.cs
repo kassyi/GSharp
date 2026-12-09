@@ -340,16 +340,22 @@ internal static class ManagedFallbackEmitter
                 }
             }
 
-            WriteManagedBlockBarrierRelease(writer);
+            WriteManagedBlockBarrierRelease(writer, kernel);
         }
     }
 
-    // if (!__gsharp_any_block_active) { for (<threads of the block>) { if (<waits at the block barrier>) { <release it>; __gsharp_any_block_active = true; } } }
-    private static void WriteManagedBlockBarrierRelease(SourceWriter writer)
+    // if (!__gsharp_any_block_active) { [<the check for a split block>] for (<threads of the block>) { if (<waits at the
+    // block barrier>) { <release it>; __gsharp_any_block_active = true; } } }
+    private static void WriteManagedBlockBarrierRelease(SourceWriter writer, in KernelHostModel kernel)
     {
         writer.AppendLine($"if (!{AnyBlockActive})");
         using (writer.Scope())
         {
+            if (kernel.IsCooperative)
+            {
+                WriteManagedSplitBlockCheck(writer, kernel);
+            }
+
             writer.AppendLine(
                 $"for (int {LinearThreadIndex} = {BlockLoopIndex} * {ThreadsPerBlock}; {LinearThreadIndex} < ({BlockLoopIndex} + 1) * {ThreadsPerBlock}; {LinearThreadIndex}++)");
             using (writer.Scope())
@@ -362,6 +368,19 @@ internal static class ManagedFallbackEmitter
                 }
             }
         }
+    }
+
+    // [WHY] A block barrier that some threads of the block wait at while others wait at the grid sync is undefined on the
+    // GPU (the grid barrier waits at __syncthreads inside, which the barrier would pair with), so it is an error before
+    // the barrier is released (#2421). The places are those of the Gpu.SyncThreads and Gpu.SyncGrid calls that the
+    // kernel reaches: a thread does not record which of them it waits at.
+    // ManagedGpuContext.ThrowIfBlockBarrierWhileGridSync(<waits>, <block>, <kernel>, <block coordinates>, <places>);
+    private static void WriteManagedSplitBlockCheck(SourceWriter writer, in KernelHostModel kernel)
+    {
+        writer.Append($"{ManagedNames.Context}.ThrowIfBlockBarrierWhileGridSync({ThreadAtBlockBarrier}, {ThreadAtGridSync}, ");
+        writer.Append($"{BlockLoopIndex} * {ThreadsPerBlock}, {ThreadsPerBlock}, ");
+        writer.Append($"{Literal(kernel.MessageName)}, {BlockX}, {BlockY}, {BlockZ}, blockDimX, blockDimY, ");
+        writer.AppendLine($"{Literal(kernel.BlockBarrierPlaces)}, {Literal(kernel.GridSyncPlaces)});");
     }
 
     // Cooperative: whether the block waits at the grid sync, with the check of its thread 0, or finished
