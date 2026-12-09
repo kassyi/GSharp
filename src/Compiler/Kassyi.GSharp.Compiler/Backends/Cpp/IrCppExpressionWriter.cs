@@ -1,4 +1,5 @@
 using Kassyi.GSharp.Compiler.Ir;
+using Kassyi.GSharp.Compiler.Ir.Bodies;
 using Kassyi.GSharp.Compiler.Ir.Decisions;
 using Kassyi.GSharp.Compiler.Ir.Expressions;
 
@@ -61,6 +62,10 @@ internal static class IrCppExpressionWriter
                 break;
             case IrConversion conversion:
                 IrCppConversionWriter.Write(conversion, in context);
+                break;
+            case IrCall { Classification.Split: { IsSplit: true, Kind: IrSplitKind.BlockBarrier } } barrier
+                when context.Environment.Profile.Splits == IrSplitPolicy.BlockBarrierInPlace:
+                IrCppBarrierWriter.Write(barrier, in context);
                 break;
             default:
                 throw new InvalidOperationException(
