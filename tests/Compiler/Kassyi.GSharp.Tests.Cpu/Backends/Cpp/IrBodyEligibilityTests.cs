@@ -1,6 +1,7 @@
 #nullable enable
 using Kassyi.GSharp.Compiler.Backends;
 using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.GSharp.Compiler.Backends.Managed;
 using Kassyi.GSharp.Compiler.Extensions;
 using Kassyi.GSharp.Compiler.Instantiation;
 using Kassyi.GSharp.Compiler.Ir;
@@ -47,11 +48,15 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
         "  reasons:      why a method of the population takes no IR route (IrBodyIneligibility); None is eligible",
         "  opaque:       the opaque node that stops a method (reason/syntax kind), most first",
         "  split:        the kind of the split call that stops a method",
-        "  firstHit:     the first node the C++ writer cannot spell, per method, most first",
-        "  occurrences:  every node the C++ writer cannot spell, most first",
+        $"  firstHit:     the first node the {WriterName(route)} cannot spell, per method, most first",
+        $"  occurrences:  every node the {WriterName(route)} cannot spell, most first",
         "  eligible:     the methods of the population with an IR body",
         .. route == IrBodyRoute.Cuda ? s_cudaOnlyLines : []
     ];
+
+    private static string WriterName(IrBodyRoute route) => route == IrBodyRoute.Managed ? "managed writer" : "C++ writer";
+
+    private static readonly Lazy<IReadOnlyList<Entry>> s_managedEntries = new(ScanManaged);
 
     private static readonly Lazy<IReadOnlyList<Entry>> s_entries =
         new(() => Scan(CppBodyProfile.For(new StandardCppDialect())));
@@ -68,6 +73,17 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
         output.WriteLine(rendered);
 
         IrExpectedFiles.AssertMatches(ExpectedFileFor(IrBodyRoute.NativePlain), rendered, output);
+    }
+
+    // The managed route takes the same population as the plain native route: the device functions written as declared
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Eligibility_ManagedCorpus_MatchesTheExpectedFile()
+    {
+        var rendered = Render(s_managedEntries.Value, IrBodyRoute.Managed);
+        output.WriteLine(rendered);
+
+        IrExpectedFiles.AssertMatches(ExpectedFileFor(IrBodyRoute.Managed), rendered, output);
     }
 
     [Fact]
@@ -199,7 +215,31 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
     /// <summary>The scan of the corpus for the CUDA route.</summary>
     internal static IReadOnlyList<Entry> CudaEntries => s_cudaEntries.Value;
 
-    internal static IReadOnlyList<Entry> Scan(CppBodyProfile profile)
+    internal static IReadOnlyList<Entry> Scan(CppBodyProfile profile) => Scan(profile, LowerForCpp);
+
+    // The population of the plain native route, lowered for the managed route
+    internal static IReadOnlyList<Entry> ScanManaged() => Scan(CppBodyProfile.For(new StandardCppDialect()),
+        static (front, _) =>
+        {
+            var result = IrManagedBodyLowering.TryLower(front,
+                ManagedBodyProfile.Create(new StandardCppDialect()), CancellationToken.None);
+            return (result.Reason, result.Detail, result.Unsupported);
+        });
+
+    private static (IrBodyIneligibility Reason, string Detail, ImmutableArray<IrSupportKey> Unsupported) LowerForCpp(
+        IrBodyFront front, CppBodyProfile profile)
+    {
+        var result = IrBodyLowering.TryLower(front, profile, CancellationToken.None);
+        return (result.Reason, result.Detail, result.Unsupported);
+    }
+
+    /// <summary>
+    /// The scan of the corpus over the population of <paramref name="profile"/>, with the lowering that
+    /// <paramref name="lower"/> makes of each front.
+    /// </summary>
+    internal static IReadOnlyList<Entry> Scan(CppBodyProfile profile,
+        Func<IrBodyFront, CppBodyProfile, (IrBodyIneligibility Reason, string Detail,
+            ImmutableArray<IrSupportKey> Unsupported)> lower)
     {
         var entries = new ConcurrentBag<Entry>();
         IrCoverageInputs.ForEach((compilation, trees) =>
@@ -211,7 +251,7 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
                 {
                     if (model.GetDeclaredSymbol(declaration) is { } symbol && GpuExecutionSpace.IsGpuFunction(symbol))
                     {
-                        entries.Add(Classify(declaration, model, symbol, compilation, tree, profile));
+                        entries.Add(Classify(declaration, model, symbol, compilation, tree, profile, lower));
                     }
                 }
             }
@@ -223,7 +263,9 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
     // machine, with a symbol and a body, not a kernel entry; a generic definition that the generator leaves out never
     // reaches the plan
     private static Entry Classify(MethodDeclarationSyntax declaration, SemanticModel model, IMethodSymbol symbol,
-        Compilation compilation, SyntaxTree tree, CppBodyProfile profile)
+        Compilation compilation, SyntaxTree tree, CppBodyProfile profile,
+        Func<IrBodyFront, CppBodyProfile, (IrBodyIneligibility Reason, string Detail,
+            ImmutableArray<IrSupportKey> Unsupported)> lower)
     {
         var method = IrCoverageInputs.Locate(tree, symbol);
         // The plan of a kernel is always of the kernel kind (MethodEmissionPlan.Create), and making it names the
@@ -240,8 +282,8 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
         }
 
         var front = IrBodyFronts.Create(symbol, compilation, CancellationToken.None);
-        var result = IrBodyLowering.TryLower(front, profile, CancellationToken.None);
-        var holdsSplitCall = result.Body is { Front.Classified: { } classified } &&
+        var result = lower(front, profile);
+        var holdsSplitCall = result.Reason == IrBodyIneligibility.None && front.Classified is { } classified &&
             IrNodeChildren.Exists(classified.Body,
                 static node => node is IrCall { Classification.Split.IsSplit: true });
         return new Entry(method, plan.Kind, true, result.Reason, result.Detail,
@@ -253,9 +295,12 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
     {
         var population = entries.Where(static entry => entry.InPopulation).ToArray();
         var lines = new List<string>();
-        var test = route == IrBodyRoute.Cuda
-            ? nameof(Eligibility_CudaCorpus_MatchesTheExpectedFile)
-            : nameof(Eligibility_Corpus_MatchesTheExpectedFile);
+        var test = route switch
+        {
+            IrBodyRoute.Cuda => nameof(Eligibility_CudaCorpus_MatchesTheExpectedFile),
+            IrBodyRoute.Managed => nameof(Eligibility_ManagedCorpus_MatchesTheExpectedFile),
+            _ => nameof(Eligibility_Corpus_MatchesTheExpectedFile)
+        };
         lines.AddRange(Header(route, test).Select(static line => line.Length == 0 ? "#" : "# " + line));
         lines.Add("kinds:");
         lines.AddRange(Enum.GetValues<MethodEmissionKind>()

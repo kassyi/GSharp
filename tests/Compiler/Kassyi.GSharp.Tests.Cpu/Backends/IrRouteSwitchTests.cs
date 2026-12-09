@@ -77,6 +77,54 @@ public class IrRouteSwitchTests
             IrRouteSwitch.RequestedRoutes(RequestingTree(IrRouteSwitch.NativeFeature, IrRouteSwitch.CudaFeature)));
     }
 
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void RequestedRoutes_ManagedFeature_AsksForTheManagedRoute()
+    {
+        Assert.Equal(IrRouteRequest.Managed,
+            IrRouteSwitch.RequestedRoutes(RequestingTree(IrRouteSwitch.ManagedFeature)));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void RequestedRoutes_CppAndCudaFeatures_DoNotAskForTheManagedRoute()
+    {
+        Assert.Equal(IrRouteRequest.Native | IrRouteRequest.Cuda,
+            IrRouteSwitch.RequestedRoutes(RequestingTree(IrRouteSwitch.NativeFeature, IrRouteSwitch.CudaFeature)));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void RequestedRoutes_AllThreeFeatures_AsksForEveryRoute()
+    {
+        Assert.Equal((IrRouteRequest)7, IrRouteSwitch.RequestedRoutes(RequestingTree(IrRouteSwitch.NativeFeature,
+            IrRouteSwitch.CudaFeature, IrRouteSwitch.ManagedFeature)));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Includes_ManagedRoute_NeedsTheManagedFlag()
+    {
+        Assert.True(IrRouteSwitch.Includes(IrRouteRequest.Managed, IrBodyRoute.Managed));
+        Assert.False(IrRouteSwitch.Includes(IrRouteRequest.Native | IrRouteRequest.Cuda, IrBodyRoute.Managed));
+        Assert.False(IrRouteSwitch.Includes(IrRouteRequest.Managed, IrBodyRoute.NativePlain));
+        Assert.False(IrRouteSwitch.Includes(IrRouteRequest.Managed, IrBodyRoute.NativeStack));
+        Assert.False(IrRouteSwitch.Includes(IrRouteRequest.Managed, IrBodyRoute.Cuda));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Request_Managed_IsRestoredWhenDisposed()
+    {
+        var tree = DefaultTree();
+        using (IrRouteSwitch.Request(IrRouteRequest.Managed))
+        {
+            Assert.Equal(IrRouteRequest.Managed, IrRouteSwitch.RequestedRoutes(tree));
+        }
+
+        Assert.Equal(IrRouteRequest.None, IrRouteSwitch.RequestedRoutes(tree));
+    }
+
     private static SyntaxTree DefaultTree() =>
         IrTestCases.Compile(IrBodyLoweringTests.ReasonCases).SyntaxTrees.Last();
 
