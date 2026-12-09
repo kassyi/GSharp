@@ -431,8 +431,8 @@ public sealed class ModPowZeroSyncGraphTests
         {
             workspace.Provider.BeginCapture(workspace.Stream);
             // CaptureChecks.IsCapturing(workspace) must skip nested graph capture inside a user-started capture.
-            // mutant: ModPowZeroSyncController.cs:WalkSteps `CaptureChecks.IsCapturing(buffers.Workspace) ||`
-            //   -> removed
+            // mutant: ModPowZeroSyncController.cs:WalkSteps `CaptureChecks.IsCapturing(buffers.Workspace))`
+            //   -> `false)`
             ModPowZeroSyncController.ExecuteLadder(buffers, hostExp, 2);
             graph = workspace.Provider.EndCapture(workspace.Stream);
             graphExec = workspace.Provider.InstantiateGraph(graph);

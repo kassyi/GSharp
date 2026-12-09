@@ -61,8 +61,7 @@ internal static class ModPowZeroSyncController
     {
         var counter = CountLadder(hostExp, expWords);
         if (counter.Steps < MinimumGraphSteps ||
-            CaptureChecks.IsCapturing(buffers.Workspace) ||
-            GpuKernelLoader.IsCpuFallbackMode)
+            CaptureChecks.IsCapturing(buffers.Workspace))
         {
             var plain = new PlainStep(buffers, skipFirstStep: false);
             WalkLadder(hostExp, expWords, ref plain);
