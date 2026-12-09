@@ -110,4 +110,23 @@ public static partial class RefStructValueSplitKernels
         // GSH0039 for the variable; the value that Slice(1) returns is reported on its own
         result[ThreadIndex.X] = span.Slice(1).Slice(Reduce(data), 1)[0];
     }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void SetterTargetNotHeldKernel(SpanSink sink, int[] data)
+    {
+        // Not reported: the setter target is not a value that C# holds, and the span is made after the split
+        sink.Value = data.AsSpan(Reduce(data));
+    }
+}
+
+public struct SpanSink
+{
+    private int _length;
+
+    public Span<int> Value
+    {
+        get => default;
+        set => _length = value.Length;
+    }
 }

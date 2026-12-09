@@ -253,6 +253,51 @@ public static partial class RefReturnTargetSplitKernels
         // Not reported: the condition and both branches have no effect that the split could reorder
         (c ? ref values[i] : ref other[i]) = ReduceLog(log, i);
     }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void RefConditionalBothCallsKernel(int[] values, int[] log, bool c)
+    {
+        int i = ThreadIndex.X;
+        // GSH0062: both branches are selected by a call
+        (c ? ref GetSlotInt(values, log, i) : ref GetSlotInt(values, log, i)) = ReduceLog(log, i);
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void RefConditionalIndexCallKernel(int[] values, int[] other, int[] log, bool c)
+    {
+        int i = ThreadIndex.X;
+        // GSH0062: the index of an element in a branch holds a call
+        (c ? ref values[Pick(log, i) ? 0 : 1] : ref other[0]) = ReduceLog(log, i);
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void RefConditionalFalseBranchCallKernel(int[] values, int[] other, int[] log, bool c)
+    {
+        int i = ThreadIndex.X;
+        // GSH0062: only the false branch is selected by a call
+        (c ? ref other[i] : ref GetSlotInt(values, log, i)) = ReduceLog(log, i);
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void RefConditionalTrueBranchPropertyKernel(RefTargetCursor cursor, int[] other, int[] log, bool c)
+    {
+        int i = ThreadIndex.X;
+        // GSH0062: only the true branch is selected by a ref returning property
+        (c ? ref cursor.Current : ref other[i]) = ReduceLog(log, i);
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void RefConditionalFalseBranchPropertyKernel(RefTargetCursor cursor, int[] other, int[] log, bool c)
+    {
+        int i = ThreadIndex.X;
+        // GSH0062: only the false branch is selected by a ref returning property
+        (c ? ref other[i] : ref cursor.Current) = ReduceLog(log, i);
+    }
 }
 
 [System.Runtime.CompilerServices.InlineArray(4)]

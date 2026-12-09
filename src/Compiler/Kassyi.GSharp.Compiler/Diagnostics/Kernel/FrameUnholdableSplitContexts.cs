@@ -108,6 +108,12 @@ internal static class FrameUnholdableSplitContexts
                 return null;
             }
 
+            // The target of an assignment is a variable or a setter call, not a value that an operand holds
+            if (parent is IAssignmentOperation assignment && earlier == assignment.Target)
+            {
+                continue;
+            }
+
             if (IsRefStructValue(earlier))
             {
                 return earlier;
@@ -180,8 +186,9 @@ internal static class FrameUnholdableSplitContexts
         IFieldReferenceOperation { Field.IsStatic: false, Instance: { } instance } =>
             SelectsVariableByReference(instance),
         IInlineArrayAccessOperation inlineArray => SelectsVariableByReference(inlineArray.Instance),
-        // The condition runs before the variable is selected; a branch is a variable of its own
-        IConditionalOperation { IsRef: true } conditional => HasInvocation(conditional.Condition.Syntax) ||
+        // A call in the condition or in a branch (an index of an element) runs before the value; a branch that selects a
+        // variable by reference does too
+        IConditionalOperation { IsRef: true } conditional => HasInvocation(conditional.Syntax) ||
                                                               SelectsVariableByReference(conditional.WhenTrue) ||
                                                               SelectsVariableByReference(conditional.WhenFalse),
         _ => false

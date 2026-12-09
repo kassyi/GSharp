@@ -456,7 +456,12 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
                 (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 218, 9, 218, 40),
                 (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 227, 48, 227, 80),
                 (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 236, 50, 236, 67),
-                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 245, 9, 245, 60)
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 245, 9, 245, 60),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 263, 9, 263, 78),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 272, 9, 272, 62),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 281, 9, 281, 60),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 290, 9, 290, 48),
+                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 299, 9, 299, 48)
             ],
             actual);
     }
@@ -468,7 +473,7 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
         var cpu = await RunReportedAsync("Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", "Cpu");
 
         Assert.Contains((GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 129, 9, 129, 35), cpu);
-        Assert.Equal(14, cpu.Count);
+        Assert.Equal(19, cpu.Count);
 
         var diagnostics = await GeneratorTestRunner
             .TestAnalyzer("Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", s_analyzer)
