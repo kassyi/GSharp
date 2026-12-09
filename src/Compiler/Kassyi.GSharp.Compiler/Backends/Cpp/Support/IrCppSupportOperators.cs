@@ -56,7 +56,7 @@ internal static class IrCppSupportOperators
 
         var decided = unary.Decided;
         return IrSupport.Spelled(
-            decided.Folded is not null ? "Folded"
+            decided.Folded is not null ? IrSupport.FoldedShape
             : decided.Helper is not null ? "Helper"
             : decided.NarrowEnumType is not null ? "NarrowEnum"
             : decided.PromotedType is not null ? "Promoted"
@@ -78,7 +78,7 @@ internal static class IrCppSupportOperators
         var decided = binary.Decided;
         if (decided.Folded is not null)
         {
-            return IrSupport.Spelled("Folded");
+            return IrSupport.Spelled(IrSupport.FoldedShape);
         }
 
         // The syntax route writes the operands of a delegate operator as they are; a delegate has no C++ operator
@@ -89,7 +89,7 @@ internal static class IrCppSupportOperators
 
         if (IrCppBinaryWriter.IsStringComparisonFoldedToBool(binary, out _))
         {
-            return IrSupport.Spelled("FoldedBool");
+            return IrSupport.Spelled(IrSupport.FoldedBoolShape);
         }
 
         if (!IrCppOperatorText.TryOf(binary.Operator.Kind, out _) &&
@@ -119,7 +119,7 @@ internal static class IrCppSupportOperators
         if (decided.ShiftMask != 0)
         {
             // A >>> of a signed type is not the C++ operator >>, whatever the decision says about its count
-            return IrCppBinaryWriter.IsShiftOperator(binary)
+            return IrCppShift.IsShiftOperator(binary)
                 ? IrSupport.Spelled("Shift")
                 : IrSupport.Unspelled("UnsignedShift");
         }
@@ -160,9 +160,11 @@ internal static class IrCppSupportOperators
     private static IrSupport OfConversion(IrConversion conversion, CppBodyProfile profile)
     {
         var decided = conversion.Decided;
-        if (decided.Form == IrConversionForm.Unsupported)
+        // Only the forms IrCppConversionWriter spells: a form added to the decision is not spelled until it is listed
+        if (decided.Form is not (IrConversionForm.Transparent or IrConversionForm.Folded or
+            IrConversionForm.FloatToInteger or IrConversionForm.Cast))
         {
-            return IrSupport.Unspelled("Unsupported");
+            return IrSupport.Unspelled(decided.Form.ToString());
         }
 
         if (conversion.Category == IrCategory.Location)
