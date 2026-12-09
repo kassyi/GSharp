@@ -612,8 +612,10 @@ public class CorrectionStatusTests : IDisposable
     }
 
     // The chunk wait of the ModPow mega kernel is an existing wait too: a failure recorded before the call is reported
-    // there. The failure code is written into the status word directly, because a converging Reciprocal precedes the mega
-    // kernel in ModPow.
+    // there. The exponent read-back of ExecuteModPowNttMegaKernel is a read of the stream as well and would report the
+    // failure first, so this test takes the plan before it records the failure and enters through
+    // ExecuteModPowNttMegaKernelPlanned, whose only wait is the chunk wait. The failure code is written into the status
+    // word directly, because a converging Reciprocal precedes the mega kernel in ModPow.
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Stdlib)]
@@ -636,6 +638,7 @@ public class CorrectionStatusTests : IDisposable
         // the chunk wait is the only wait in the call.
         handler.ExecuteModPowNttMegaKernel(workspace, gpuBase, gpuResult, gpuMod, gpuRecip, gpuExp, NumWords, TargetBits,
             gridDim: 1, blockDim: 256);
+        var plan = KernelAdvancedMathHandler.ReadModPowExponentPlan(workspace, gpuExp);
 
         // One failure (word 0 counts the failures) of the reciprocal correction (word 1 holds the code).
         workspace.Provider.WriteWord(status.DevicePointer, 0, 1u, workspace.Stream);
@@ -647,9 +650,51 @@ public class CorrectionStatusTests : IDisposable
         //         `status?.EndRead();` -> removed
         // input: this test
         var exception = Assert.Throws<InvalidOperationException>(() =>
-            handler.ExecuteModPowNttMegaKernel(workspace, gpuBase, gpuResult, gpuMod, gpuRecip, gpuExp, NumWords,
+            handler.ExecuteModPowNttMegaKernelPlanned(workspace, gpuBase, gpuResult, gpuMod, gpuRecip, gpuExp, in plan,
+                NumWords, TargetBits, gridDim: 1, blockDim: 256));
+        Assert.Contains("Reciprocal", exception.Message);
+    }
+
+    // The exponent read-back of ExecuteModPowNttMegaKernel waits for the stream and so reports a failure recorded before
+    // the call, before any launch: the result buffer keeps the power of the warm-up call (base^3), where a launch with
+    // the second exponent (5) would have replaced it with base^5 before its chunk wait reported the failure.
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Stdlib)]
+    [Scenario(TestScenario.SadPath)]
+    public void ModPowNttMegaKernel_PendingFailure_IsReportedAtExponentReadBackBeforeAnyLaunch()
+    {
+        const int NumWords = 2;
+        const int TargetBits = NumWords * 32 + 2 * NumWords * 32 + 512;
+        var modulus = FromWords(RandomWords(seed: 981, NumWords));
+        var baseValue = modulus - 12345;
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var gpuBase = new GpuBigUInt(workspace, ToWords(baseValue, NumWords));
+        using var gpuMod = new GpuBigUInt(workspace, ToWords(modulus, NumWords));
+        using var gpuRecip = new GpuBigUInt(workspace, ToWords((BigInteger.One << TargetBits) / modulus, TargetBits / 32 + 1));
+        using var gpuExpThree = new GpuBigUInt(workspace, [3u]);
+        using var gpuExpFive = new GpuBigUInt(workspace, [5u]);
+        using var gpuResult = new GpuBigUInt(workspace, NumWords);
+        var status = workspace.CorrectionStatus ?? throw new InvalidOperationException("The workspace has no status.");
+        var handler = new KernelAdvancedMathHandler();
+
+        handler.ExecuteModPowNttMegaKernel(workspace, gpuBase, gpuResult, gpuMod, gpuRecip, gpuExpThree, NumWords,
+            TargetBits, gridDim: 1, blockDim: 256);
+
+        workspace.Provider.WriteWord(status.DevicePointer, 0, 1u, workspace.Stream);
+        workspace.Provider.WriteWord(status.DevicePointer, 1, GpuBigIntDivRemKernels.ReciprocalCorrectionFailed,
+            workspace.Stream);
+        status.MarkPending();
+
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:ReadModPowExponentPlan
+        //         `workspace.Provider.CopyDeviceToHost(` -> `new KernelMemoryHandler().CopyDeviceToHost(` (a copy that
+        //         does not check the status; the chunk wait reports the failure after the launch)
+        // input: this test
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            handler.ExecuteModPowNttMegaKernel(workspace, gpuBase, gpuResult, gpuMod, gpuRecip, gpuExpFive, NumWords,
                 TargetBits, gridDim: 1, blockDim: 256));
         Assert.Contains("Reciprocal", exception.Message);
+        Assert.Equal(BigInteger.ModPow(baseValue, 3, modulus), gpuResult.ToBigInteger());
     }
 
     private static (GpuWorkspace Workspace, GpuBigUInt A, GpuBigUInt X, BigInteger FloorY) CreateInverseSqrtGuess(int offset)

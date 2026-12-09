@@ -261,7 +261,7 @@ public class GpuBigIntModPowTests
         ctx.Provider.BeginCapture(ctx.Stream);
         try
         {
-            // ModPow reads modulus bit length (and exponent on the zero-sync path) on the host, so it must refuse
+            // ModPow reads modulus bit length and the exponent on the host (on both paths), so it must refuse
             // capture via CaptureChecks.ThrowIfCapturing without invalidating the caller's active stream capture.
             // mutant: GpuBigIntDivRem.ModPow.cs:ModPowCore
             // `CaptureChecks.ThrowIfCapturing(baseVal.Workspace, "The bit length of the modulus and the exponent");`
