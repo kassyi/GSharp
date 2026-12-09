@@ -23,7 +23,8 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
 /// true and flipped the sign of <c>u_K</c>. <c>N</c> is not a product of safe primes, so a prover could pass the halving
 /// checks with an element of small odd order; the verifier refuses a composite verdict that such an element could have
 /// produced when its order has no prime factor above <c>2^24</c> (<see cref="FermatPrpVerificationResult.IsValid"/>).
-/// Elements of larger order are not covered. The sign of <c>a^(N-1)</c> the form leaves open does not change the
+/// The rule holds for a prime <c>N</c>, where every order divides <c>N - 1</c>; for a composite <c>N</c> an element
+/// can have a small order that does not divide <c>N - 1</c>. Elements of larger order are not covered. The sign of <c>a^(N-1)</c> the form leaves open does not change the
 /// verdict, because <c>a^(N-1) = -1 (mod N)</c> is impossible for this <c>N</c>.
 /// </para>
 /// <para>Instances are immutable; every residue buffer is defensively copied on construction.</para>
