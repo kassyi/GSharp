@@ -11,7 +11,7 @@ public struct RecursionShapeDisposable : IDisposable
     public void Dispose() => Counts[0] = Counts[0] + 1;
 }
 
-public struct RecursionShapeWalker
+public partial struct RecursionShapeWalker
 {
     public int Step;
 

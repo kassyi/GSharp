@@ -51,6 +51,17 @@ public class RecursionCyclesTests
         Assert.False(RecursionCycles.IsRecursive(Constructed("Run", "Stop"), s_compilation));
     }
 
+    // Grow<int> -> Grow<Box<int>> -> ...: the walk ends at the repeated definition instead of building larger types
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void IsRecursive_NewConstructionAtEveryTurn_EndsAndFollowsTheDefinition()
+    {
+        Assert.True(RecursionCycles.IsRecursive(
+                Method("Grow").Construct(s_compilation.GetSpecialType(SpecialType.System_Int32)), s_compilation));
+        Assert.False(RecursionCycles.IsRecursive(Method("GrowEntry"), s_compilation));
+        Assert.NotNull(RecursionCycles.Describe(Method("GrowKernel"), s_compilation));
+    }
+
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void HasRecursiveLocalFunction_LocalFunctionCallingItself_ReturnsTrue()

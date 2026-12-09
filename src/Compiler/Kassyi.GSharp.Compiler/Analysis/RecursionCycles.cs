@@ -63,11 +63,12 @@ internal static class RecursionCycles
         var start = SuspensionAnalysis.ToCanonicalDefinitionPart(kernel.GetConstructedReducedFrom() ?? kernel);
         var found = new List<IMethodSymbol>();
         var visited = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default) { start };
-        var pending = new Queue<IMethodSymbol>();
-        pending.Enqueue(start);
+        var pending = new Queue<CallPathStep>();
+        pending.Enqueue(new CallPathStep(start, caller: null));
         while (pending.Count > 0)
         {
-            var method = pending.Dequeue();
+            var step = pending.Dequeue();
+            var method = step.Function;
             if (!method.IsEqualTo(start) && IsRecursive(method, compilation))
             {
                 found.Add(method);
@@ -76,9 +77,10 @@ internal static class RecursionCycles
             AddRecursiveLocalFunctions(method, compilation, found);
             foreach (var callee in GetCallees(method, compilation))
             {
-                if (visited.Add(callee))
+                // A call that makes a new construction at every turn of a cycle of type arguments ends the walk
+                if (!CallPathStep.StopsPolymorphicRecursion(callee, step, compilation) && visited.Add(callee))
                 {
-                    pending.Enqueue(callee);
+                    pending.Enqueue(new CallPathStep(callee, step));
                 }
             }
         }
@@ -153,9 +155,21 @@ internal static class RecursionCycles
 
             next[next.Count - 1] = index + 1;
             var callee = callees[index];
-            if (callee.IsEqualTo(start) || ClosesPolymorphicCycle(path, callee, compilation))
+            if (callee.IsEqualTo(start))
             {
                 return true;
+            }
+
+            // A call that makes a new construction at every turn of a cycle of type arguments is not followed: the walk
+            // would build a larger type each time and never end. It closes a cycle only when start is on it
+            if (RepeatsPolymorphicCycle(path, callee, compilation, out var startOnCycle))
+            {
+                if (startOnCycle)
+                {
+                    return true;
+                }
+
+                continue;
             }
 
             if (visited.Add(callee))
@@ -169,10 +183,13 @@ internal static class RecursionCycles
     }
 
     // Whether callee, called by the last method of path, makes a new construction of a definition on the path at every
-    // turn of a cycle of type arguments, and the start of the path (its first method) is on that cycle: the methods from
-    // the earlier construction of the definition on are
-    private static bool ClosesPolymorphicCycle(List<IMethodSymbol> path, IMethodSymbol callee, Compilation compilation)
+    // turn of a cycle of type arguments (CallPathStep.StopsPolymorphicRecursion). startOnCycle tells whether the start of
+    // the path (its first method) is on that cycle: the cycle holds the methods from the first one of the definition of
+    // callee, so it holds the start only when that one is the start
+    private static bool RepeatsPolymorphicCycle(List<IMethodSymbol> path, IMethodSymbol callee, Compilation compilation,
+        out bool startOnCycle)
     {
+        startOnCycle = false;
         var caller = new CallPathStep(path[0], caller: null);
         for (var i = 1; i < path.Count; i++)
         {
@@ -184,10 +201,9 @@ internal static class RecursionCycles
             return false;
         }
 
-        // The cycle holds the methods from the first one of the definition of callee, so it holds the start only when
-        // that one is the start
-        var definition = GenericExpansion.GetCanonicalDefinition(callee);
-        return GenericExpansion.GetCanonicalDefinition(path[0]).IsEqualTo(definition);
+        startOnCycle = GenericExpansion.GetCanonicalDefinition(path[0])
+            .IsEqualTo(GenericExpansion.GetCanonicalDefinition(callee));
+        return true;
     }
 
     private static ImmutableArray<IMethodSymbol> GetCallees(IMethodSymbol method, Compilation compilation)

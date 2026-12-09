@@ -13,21 +13,16 @@ internal static class ManagedStackCheck
     /// </summary>
     public static MethodDeclarationSyntax Add(MethodDeclarationSyntax method, string memberName, string place)
     {
-        var check = Create(memberName, place);
-        return method
-            .WithExpressionBody(null)
-            .WithSemicolonToken(default)
-            .WithBody(WithCheck(check, method.Body, method.ExpressionBody, IsVoid(method.ReturnType)));
+        var body = WithCheck(Create(memberName, place), method.Body, method.ExpressionBody, IsVoid(method.ReturnType));
+        return method.WithBody(body).WithExpressionBody(null).WithSemicolonToken(default);
     }
 
     /// <summary>Adds the check to the start of <paramref name="function"/>, whose expression body becomes a block.</summary>
     public static LocalFunctionStatementSyntax Add(LocalFunctionStatementSyntax function, string memberName, string place)
     {
-        var check = Create(memberName, place);
-        return function
-            .WithExpressionBody(null)
-            .WithSemicolonToken(default)
-            .WithBody(WithCheck(check, function.Body, function.ExpressionBody, IsVoid(function.ReturnType)));
+        var body = WithCheck(Create(memberName, place), function.Body, function.ExpressionBody,
+            IsVoid(function.ReturnType));
+        return function.WithExpressionBody(null).WithSemicolonToken(default).WithBody(body);
     }
 
     private static bool IsVoid(TypeSyntax type) =>

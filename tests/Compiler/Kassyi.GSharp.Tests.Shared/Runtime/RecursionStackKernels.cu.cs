@@ -13,7 +13,7 @@ public struct RecursionDisposeCounter : IDisposable
 }
 
 /// <summary>A struct whose member calls itself.</summary>
-public struct RecursionDepthWalker
+public partial struct RecursionDepthWalker
 {
     public int Step;
 

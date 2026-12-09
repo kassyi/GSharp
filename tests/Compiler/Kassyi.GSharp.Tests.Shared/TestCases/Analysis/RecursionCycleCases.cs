@@ -34,8 +34,27 @@ public struct Counter
     public int Plain(int n) => n + Step;
 }
 
+public struct Box<T>
+{
+    public T Value;
+}
+
 public static class Cycles
 {
+    // Makes a new construction at every turn: Grow<int> -> Grow<Box<int>> -> Grow<Box<Box<int>>> ...
+    [GpuDeviceFunction]
+    public static int Grow<T>(int n) => n == 0 ? 0 : Grow<Box<T>>(n - 1);
+
+    // Calls into that cycle without being in it
+    [GpuDeviceFunction]
+    public static int GrowEntry(int n) => Grow<int>(n);
+
+    [GpuKernel]
+    public static void GrowKernel(int[] output)
+    {
+        output[0] = GrowEntry(3);
+    }
+
     [GpuDeviceFunction]
     public static int SelfLoop(int n) => n == 0 ? 0 : 1 + SelfLoop(n - 1);
 
