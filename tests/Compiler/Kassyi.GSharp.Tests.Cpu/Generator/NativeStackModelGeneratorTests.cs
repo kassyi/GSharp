@@ -118,8 +118,18 @@ public class NativeStackModelGeneratorTests
                 irOptions);
         }
 
-        // At least one kernel of the file is written from the IR, or the comparison would say nothing
-        Assert.True(writes.Count > 0, "No kernel of the file took the IR route.");
+        // The device functions of the file are written from the IR under either barrier model, so only the bodies the
+        // stack model adds show that a kernel with a barrier took the IR route, or the comparison would say nothing
+        var defaultModelWrites = new WriteCounter();
+        using (IrBodyProbe.Observe(defaultModelWrites))
+        {
+            GeneratorTestRunner.RunGenerator(WithParseOptions(kernels, irOptions), "Cpu",
+                new Dictionary<string, string>(), irOptions);
+        }
+
+        Assert.True(writes.Count > defaultModelWrites.Count,
+            $"No kernel with a barrier took the IR route: {writes.Count} IR bodies on the stack model, "
+            + $"{defaultModelWrites.Count} on the default model.");
         AssertSameGeneratedTrees(plainDriver.GetRunResult(), irDriver.GetRunResult());
     }
 
