@@ -220,10 +220,11 @@ public sealed class ModPowOwnedScratchTests(ITestOutputHelper output)
         var bits = words * 32 - leadingZeroBits;
         var modValue = kind == ModulusKind.PowerOfTwoPlusOne
             ? (BigInteger.One << (bits - 1)) + 1
-            : ZeroSyncOperandsBits(random, bits) | BigInteger.One;
+            : RandomWithBitLength(random, bits) | BigInteger.One;
         var baseValue = kind == ModulusKind.BaseAboveModulus
             ? (BigInteger.One << (words * 32)) - 1
-            : ZeroSyncOperandsBits(random, words * 32) % modValue;
+            : RandomWithBitLength(random, words * 32) % modValue;
+        Assert.Equal(bits, modValue.GetBitLength());
         var expected = BigInteger.ModPow(baseValue, exponent, modValue);
 
         using var gpuBase = GpuBigUInt.FromBigInteger(workspace, baseValue, words);
@@ -301,8 +302,15 @@ public sealed class ModPowOwnedScratchTests(ITestOutputHelper output)
         return scratch.OperandA.Length + scratch.OperandB.Length + scratch.TmpBufs.Length + 1;
     }
 
-    private static BigInteger ZeroSyncOperandsBits(Random random, int bits) =>
-        ZeroSyncOperands.GenerateFullWidthBigInteger(random, bits);
+    // A random value of exactly the given bit length (the top bit set), for bit counts that are not whole bytes.
+    private static BigInteger RandomWithBitLength(Random random, int bits)
+    {
+        var bytes = new byte[(bits + 7) / 8 + 1];
+        random.NextBytes(bytes);
+        bytes[^1] = 0;
+        var value = new BigInteger(bytes) & ((BigInteger.One << bits) - 1);
+        return value | (BigInteger.One << (bits - 1));
+    }
 
     private static void Poison(GpuWorkspace workspace, ModPowZeroSyncController.LadderBuffers buffers) =>
         Poison(workspace, buffers.ProductScratch);
