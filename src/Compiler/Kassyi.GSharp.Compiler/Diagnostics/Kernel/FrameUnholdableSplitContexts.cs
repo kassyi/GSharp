@@ -44,7 +44,8 @@ internal static class FrameUnholdableSplitContexts
     {
         if (!HasInvocation(assignment.Right) ||
             model.GetSafeOperation(assignment) is not IAssignmentOperation operation ||
-            !SelectsVariableByReference(operation.Target))
+            operation.Value.Syntax is not ExpressionSyntax value ||
+            !SelectsVariableByReference(operation.Target, value, model))
         {
             return null;
         }
@@ -171,28 +172,86 @@ internal static class FrameUnholdableSplitContexts
 
     // A call, a property or an indexer that returns by reference, a ref conditional, and a field, an inline array
     // element, a setter or a tuple element of such a variable. An element of a span that is a variable is the span's
-    // own, kept in a local
-    private static bool SelectsVariableByReference(IOperation? target) => target switch
+    // own, kept in a local. The value is what the target waits for: a ref conditional that the split cannot reorder is
+    // left alone
+    private static bool SelectsVariableByReference(IOperation? target, ExpressionSyntax value, SemanticModel model) =>
+        target switch
+        {
+            IParenthesizedOperation parenthesized => SelectsVariableByReference(parenthesized.Operand, value, model),
+            ITupleOperation tuple => tuple.Elements
+                .AsStackEnumerable()
+                .Any((Value: value, Model: model), static (element, s) =>
+                    SelectsVariableByReference(element, s.Value, s.Model)),
+            IInvocationOperation call => call.TargetMethod.RefKind != RefKind.None,
+            IPropertyReferenceOperation { Property.RefKind: not RefKind.None } property =>
+                property.Instance is not { Type.IsRefLikeType: true } || !property.Instance.IsVariable(),
+            // A setter that a variable selected by reference receives: C# selects the variable before the value. A ref
+            // struct value is made before the value as well and the frame cannot keep it
+            IPropertyReferenceOperation { Instance: { } instance } =>
+                IsRefStructValue(instance) || SelectsVariableByReference(instance, value, model),
+            IFieldReferenceOperation { Field.IsStatic: false, Instance: { } instance } =>
+                SelectsVariableByReference(instance, value, model),
+            IInlineArrayAccessOperation inlineArray =>
+                SelectsVariableByReference(inlineArray.Instance, value, model),
+            IConditionalOperation { IsRef: true } conditional => !StaysInPlace(conditional, value, model),
+            _ => false
+        };
+
+    // The condition and the places of the branches are read again after the split, so they stay in place only when
+    // nothing before the value could differ then: no call, no read of memory or of a variable that the value writes
+    // (a constant, or an unaliased local or by-value parameter that the value does not write)
+    private static bool StaysInPlace(IConditionalOperation conditional, ExpressionSyntax value, SemanticModel model)
     {
-        IParenthesizedOperation parenthesized => SelectsVariableByReference(parenthesized.Operand),
-        ITupleOperation tuple => tuple.Elements
-            .AsStackEnumerable()
-            .Any(SelectsVariableByReference),
-        IInvocationOperation call => call.TargetMethod.RefKind != RefKind.None,
-        IPropertyReferenceOperation { Property.RefKind: not RefKind.None } property =>
-            property.Instance is not { Type.IsRefLikeType: true } || !property.Instance.IsVariable(),
-        // A setter that a variable selected by reference receives: C# selects the variable before the value
-        IPropertyReferenceOperation { Instance: { } instance } => SelectsVariableByReference(instance),
-        IFieldReferenceOperation { Field.IsStatic: false, Instance: { } instance } =>
-            SelectsVariableByReference(instance),
-        IInlineArrayAccessOperation inlineArray => SelectsVariableByReference(inlineArray.Instance),
-        // A call in the condition or in a branch (an index of an element) runs before the value; a branch that selects a
-        // variable by reference does too
-        IConditionalOperation { IsRef: true } conditional => HasInvocation(conditional.Syntax) ||
-                                                              SelectsVariableByReference(conditional.WhenTrue) ||
-                                                              SelectsVariableByReference(conditional.WhenFalse),
-        _ => false
-    };
+        if (conditional.Syntax is not ConditionalExpressionSyntax syntax || HasInvocation(syntax))
+        {
+            return false;
+        }
+
+        // [WHY] No call writes a local that has no other name, so what the value writes among the locals is only what it
+        // assigns by name; the "every local" of an unknown call is left out, or a sync intrinsic would reject any condition
+        var effects = ExpressionEffects.Of(value, model);
+        var writes = effects.Writes;
+        writes.AllLocals = false;
+        var later = new ExpressionEffects(effects.Reads, writes, effects.MayThrow);
+        return !syntax.DescendantNodesAndSelf()
+                   .AsStackEnumerable()
+                   .Any(model, static (node, m) => node is IdentifierNameSyntax identifier &&
+                                                    !IsUnaliasedOrNotAVariable(identifier, m)) &&
+               !ExpressionEffects.Of(syntax.Condition, model).DataInterferesWith(later) &&
+               !PlaceEffects(syntax.WhenTrue, model).DataInterferesWith(later) &&
+               !PlaceEffects(syntax.WhenFalse, model).DataInterferesWith(later);
+    }
+
+    // [WHY] The place 'a[i]' is named by the variable a and the value of i; the element itself is not read when the place
+    // is chosen, so a call that writes memory does not move it (the indexer of a span reads memory in OfLocation)
+    private static ExpressionEffects PlaceEffects(ExpressionSyntax branch, SemanticModel model)
+    {
+        var place = branch is RefExpressionSyntax reference ? reference.Expression : branch;
+        if (place is not ElementAccessExpressionSyntax element)
+        {
+            return ExpressionEffects.OfLocation(place, model);
+        }
+
+        // The variable that is indexed is read as the variable alone: a span or an array variable is not its elements
+        var receiver = ExpressionEffects.Of(element.Expression, model);
+        var reads = receiver.Reads;
+        reads.Memory = false;
+        reads.AllLocals = false;
+        var effects = new ExpressionEffects(reads, default);
+        foreach (var argument in element.ArgumentList.Arguments)
+        {
+            effects = effects.Union(ExpressionEffects.Of(argument.Expression, model));
+        }
+
+        return effects;
+    }
+
+    private static bool IsUnaliasedOrNotAVariable(IdentifierNameSyntax identifier, SemanticModel model) =>
+        model.GetSymbol(identifier) is not (ILocalSymbol or IParameterSymbol) ||
+        // [WHY] An array or class variable that the conditional only indexes is named by the 'ref' of its own branches,
+        // which the alias scan counts as another name (a span is held by GSH0039); its elements are what the effect check below compares
+        model.GetTypeSymbol(identifier) is { IsReferenceType: true } or { IsRefLikeType: true } ||
+        Lowering.SpilledArguments.IsUnaliasedVariable(identifier, model);
 
     private static bool HasInvocation(SyntaxNode expression) =>
         expression.DescendantNodesAndSelf()

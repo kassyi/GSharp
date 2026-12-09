@@ -332,7 +332,7 @@ internal static class SpilledArguments
     }
 
     // A local or by-value parameter that has no other name. A name without a symbol is a temporary of lowering.
-    private static bool IsUnaliasedVariable(IdentifierNameSyntax identifier, SemanticModel? model) =>
+    internal static bool IsUnaliasedVariable(IdentifierNameSyntax identifier, SemanticModel? model) =>
         model == null ||
         model.GetSymbol(identifier) switch
         {

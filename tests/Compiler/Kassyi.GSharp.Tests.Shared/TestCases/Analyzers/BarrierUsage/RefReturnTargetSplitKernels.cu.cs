@@ -250,7 +250,7 @@ public static partial class RefReturnTargetSplitKernels
     public static void RefConditionalPlainBranchesKernel(int[] values, int[] other, int[] log, bool c)
     {
         int i = ThreadIndex.X;
-        // Not reported: the condition and both branches have no effect that the split could reorder
+        // Not reported: the condition and the branch places read only variables that the value does not write
         (c ? ref values[i] : ref other[i]) = ReduceLog(log, i);
     }
 
@@ -298,6 +298,82 @@ public static partial class RefReturnTargetSplitKernels
         // GSH0062: only the false branch is selected by a ref returning property
         (c ? ref other[i] : ref cursor.Current) = ReduceLog(log, i);
     }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void RefConditionalMemoryConditionKernel(int[] values, int[] other, int[] log)
+    {
+        int i = ThreadIndex.X;
+        // GSH0062: the condition reads memory that the value writes, and it is read again after the split
+        (log[i] > 0 ? ref values[i] : ref other[i]) = ReduceLog(log, i);
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void RefConditionalWrittenLocalKernel(int[] values, int[] other, int[] log)
+    {
+        int i = ThreadIndex.X;
+        bool c = true;
+        // GSH0062: the value writes the local that the condition reads
+        (c ? ref values[i] : ref other[i]) = (c = false) ? 0 : ReduceLog(log, i);
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void RefConditionalBranchIndexMemoryKernel(int[] values, int[] other, int[] log, bool c)
+    {
+        int i = ThreadIndex.X;
+        // GSH0062: the index of a branch reads memory that the value writes
+        (c ? ref values[log[i]] : ref other[0]) = ReduceLog(log, i);
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void RefConditionalInPlaceKernel(int[] values, int[] other, int[] log)
+    {
+        const bool useValues = true;
+        int i = ThreadIndex.X;
+        bool flag = i > 0;
+        // Not reported: a constant, and a local and a by-value parameter that the value does not write
+        (useValues ? ref values[i] : ref other[i]) = ReduceLog(log, i);
+        (flag ? ref values[i] : ref other[i]) = ReduceLog(log, i);
+        (i > 1 && flag ? ref values[i + 1] : ref other[i]) = ReduceLog(log, i);
+    }
+
+    [GpuDeviceFunction]
+    public static RefTargetBox MakeBox(int[] values, int[] log, int i)
+    {
+        log[i] = log[i] * 10 + 1;
+        return new RefTargetBox(values.AsSpan(i, 1));
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void RefStructSetterKernel(int[] values, int[] log)
+    {
+        int i = ThreadIndex.X;
+        // GSH0062: the ref struct receiver of the setter is made before the value and the frame cannot keep it
+        MakeBox(values, log, i).Prop = ReduceLog(log, i);
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void RefStructVariableSetterKernel(int[] values, int[] log)
+    {
+        int i = ThreadIndex.X;
+        var box = new RefTargetBox(values.AsSpan(i, 1));
+        // Not reported by GSH0062: the receiver is a variable (GSH0039 handles a ref struct variable)
+        box.Prop = ReduceLog(log, i);
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void RefConditionalFalseBranchIndexMemoryKernel(int[] values, int[] other, int[] log, bool c)
+    {
+        int i = ThreadIndex.X;
+        // GSH0062: the index of the false branch reads memory that the value writes
+        (c ? ref values[i] : ref other[log[i]]) = ReduceLog(log, i);
+    }
 }
 
 [System.Runtime.CompilerServices.InlineArray(4)]
@@ -318,5 +394,17 @@ public struct RefTargetSetter
     public int Prop
     {
         set => X = value;
+    }
+}
+
+public readonly ref struct RefTargetBox
+{
+    private readonly Span<int> _s;
+
+    public RefTargetBox(Span<int> s) => _s = s;
+
+    public int Prop
+    {
+        set => _s[0] = value;
     }
 }
