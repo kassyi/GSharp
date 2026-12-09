@@ -55,7 +55,6 @@ internal sealed class ManagedRaceDetector
     private readonly object _rangeLock = new();
     private readonly object _poolLock = new();
     private readonly object _extLock = new();
-    private readonly List<RaceRangePart> _parts = [];
     private readonly Stack<RacePage> _pagePool = new();
     private RaceExt?[] _exts = new RaceExt?[16];
     private WarpArrays? _warp;
@@ -155,15 +154,15 @@ internal sealed class ManagedRaceDetector
                     "A launch began while the race detector still holds the ranges of another launch.");
             }
 
-            _parts.Clear();
             _unnamedRegions = 0;
+            var parts = new List<RaceRangePart>(ranges.Length);
             foreach (var range in ranges)
             {
-                _parts.Add(new RaceRangePart(range.Start, range.Start + range.Length, range.ElementSize, range.Name,
+                parts.Add(new RaceRangePart(range.Start, range.Start + range.Length, range.ElementSize, range.Name,
                     RaceRangeKind.Argument));
             }
 
-            Rebuild(RaceMove.None);
+            Rebuild(parts, RaceMove.None);
             Volatile.Write(ref _orderDependent, 0);
             Active = true;
         }
@@ -177,8 +176,7 @@ internal sealed class ManagedRaceDetector
     {
         lock (_rangeLock)
         {
-            _parts.Clear();
-            Rebuild(RaceMove.None);
+            Rebuild([], RaceMove.None);
             Active = false;
         }
 
@@ -225,8 +223,16 @@ internal sealed class ManagedRaceDetector
                 name = "#" + Interlocked.Increment(ref _unnamedRegions).ToString(CultureInfo.InvariantCulture);
             }
 
-            _parts.Add(new RaceRangePart(start, start + length, granule, name, kind));
-            Rebuild(RaceMove.None);
+            var part = new RaceRangePart(start, start + length, granule, name, kind);
+            if (!ManagedRaceRangeBuilder.IsValid(part))
+            {
+                return;
+            }
+
+            // Only the ranges that the part overlaps are built again, as one range with it
+            var ranges = Volatile.Read(ref _snapshot).Ranges;
+            ManagedRaceRangeBuilder.FindOverlap(ranges, part.Start, part.End, out var first, out var last);
+            Splice(ranges, first, last, [ManagedRaceRangeBuilder.MergeWith(ranges, first, last, part)]);
         }
     }
 
@@ -236,11 +242,18 @@ internal sealed class ManagedRaceDetector
     {
         lock (_rangeLock)
         {
-            var index = _parts.FindIndex(part => part.Start == start);
+            // The part lies in the one range that holds its first byte; the rest of that range may fall apart without it
+            var ranges = Volatile.Read(ref _snapshot).Ranges;
+            var at = ManagedRaceRangeBuilder.FirstEndingAfter(ranges, start);
+            if (at >= ranges.Length || ranges[at].Start > start)
+            {
+                return;
+            }
+
+            var index = ManagedRaceRangeBuilder.IndexOfPart(ranges[at], start);
             if (index >= 0)
             {
-                _parts.RemoveAt(index);
-                Rebuild(RaceMove.None);
+                Splice(ranges, at, at + 1, ManagedRaceRangeBuilder.WithoutPart(ranges[at], index));
             }
         }
     }
@@ -256,15 +269,21 @@ internal sealed class ManagedRaceDetector
     {
         lock (_rangeLock)
         {
-            var index = _parts.FindIndex(part => part.Start == oldStart);
+            var parts = new List<RaceRangePart>();
+            foreach (var range in Volatile.Read(ref _snapshot).Ranges)
+            {
+                parts.AddRange(range.Parts);
+            }
+
+            var index = parts.FindIndex(part => part.Start == oldStart);
             if (index < 0)
             {
                 return;
             }
 
-            var old = _parts[index];
-            _parts[index] = old with { Start = newStart, End = newStart + newLength };
-            Rebuild(new RaceMove(old.Start, old.End, newStart));
+            var old = parts[index];
+            parts[index] = old with { Start = newStart, End = newStart + newLength };
+            Rebuild(parts, new RaceMove(old.Start, old.End, newStart));
         }
     }
 
@@ -818,10 +837,10 @@ internal sealed class ManagedRaceDetector
     // Replaces the table of ranges by the one that the registered parts make. A range that did not change keeps its pages;
     // of a range that changed (one that another range was merged with, one that grew or went) the records go to the
     // elements that hold the same bytes in the new ranges. Called with the range lock held
-    private void Rebuild(in RaceMove move)
+    private void Rebuild(List<RaceRangePart> parts, in RaceMove move)
     {
         var old = Volatile.Read(ref _snapshot).Ranges;
-        var built = ManagedRaceRangeBuilder.Build(_parts);
+        var built = ManagedRaceRangeBuilder.Build(parts);
         var kept = new bool[old.Length];
         var changed = new bool[built.Length];
         for (var i = 0; i < built.Length; i++)
@@ -847,24 +866,48 @@ internal sealed class ManagedRaceDetector
                 continue;
             }
 
-            for (var i = 0; i < built.Length; i++)
-            {
-                if (changed[i])
-                {
-                    CarryRecords(old[j], built[i], move);
-                }
-            }
-
-            foreach (var page in old[j].Pages)
-            {
-                if (page is not null)
-                {
-                    ReturnPage(page);
-                }
-            }
+            Retire(old[j], built, changed, move);
         }
 
         Volatile.Write(ref _snapshot, new RaceRangeSnapshot(built));
+    }
+
+    // Replaces the ranges [first, last) of the table by the ranges that the registered parts of them make now (the ranges
+    // that a part joined, or the pieces of one that lost a part); the other ranges are the same objects, so they keep their
+    // pages. Called with the range lock held
+    private void Splice(RaceRange[] ranges, int first, int last, RaceRange[] replacement)
+    {
+        var built = new RaceRange[ranges.Length - (last - first) + replacement.Length];
+        Array.Copy(ranges, 0, built, 0, first);
+        Array.Copy(replacement, 0, built, first, replacement.Length);
+        Array.Copy(ranges, last, built, first + replacement.Length, ranges.Length - last);
+        for (var j = first; j < last; j++)
+        {
+            Retire(ranges[j], replacement, null, RaceMove.None);
+        }
+
+        Volatile.Write(ref _snapshot, new RaceRangeSnapshot(built));
+    }
+
+    // Hands the records of a range that is replaced to the new ranges that hold its bytes (those marked changed, all of
+    // them when none are marked), and gives its pages back
+    private void Retire(RaceRange old, RaceRange[] targets, bool[]? changed, in RaceMove move)
+    {
+        for (var i = 0; i < targets.Length; i++)
+        {
+            if (changed is null || changed[i])
+            {
+                CarryRecords(old, targets[i], move);
+            }
+        }
+
+        foreach (var page in old.Pages)
+        {
+            if (page is not null)
+            {
+                ReturnPage(page);
+            }
+        }
     }
 
     // Copies the records of the elements of one range to the elements of another that hold the same bytes (the bytes of the

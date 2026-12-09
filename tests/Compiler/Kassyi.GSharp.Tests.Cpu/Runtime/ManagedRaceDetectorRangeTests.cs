@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Kassyi.GSharp.Core;
 
@@ -350,5 +351,139 @@ public class ManagedRaceDetectorRangeTests
         var exception = Race(() => probe.Write(33, start + (3 * Int), Int));
 
         Assert.Contains("byte 12 of shared memory region #1 (4 bytes)", exception.Message, StringComparison.Ordinal);
+    }
+
+    // One registration or removal of a range builds again only the ranges it touches. The lookups of the table are checked
+    // against the list of the parts that are registered: an address is held when a part covers it, and the part that a
+    // report names is the innermost one (the one with the greatest start). The steps are in no order of address: neighbours
+    // that touch, neighbours that overlap, one that bridges two ranges, two parts at one start, and the removal of the first,
+    // a middle and the last range
+    private enum Step
+    {
+        Add,
+        Remove
+    }
+
+    private static readonly (Step Step, int Start, int Length, string Name)[] s_orderedSteps =
+    [
+        (Step.Add, 40, 8, "R1"),
+        (Step.Add, 10, 10, "R2"),
+        (Step.Add, 20, 10, "R3"),
+        (Step.Add, 60, 4, "R6"),
+        (Step.Add, 0, 5, "R5"),
+        (Step.Add, 25, 20, "R4"),
+        (Step.Add, 12, 2, "R7"),
+        (Step.Add, 12, 4, "R9"),
+        (Step.Remove, 12, 0, ""),
+        (Step.Remove, 10, 0, ""),
+        (Step.Remove, 25, 0, ""),
+        (Step.Remove, 0, 0, ""),
+        (Step.Remove, 60, 0, ""),
+        (Step.Add, 5, 5, "R8"),
+        (Step.Remove, 20, 0, ""),
+        (Step.Remove, 12, 0, ""),
+        (Step.Remove, 40, 0, ""),
+        (Step.Remove, 5, 0, ""),
+        (Step.Remove, 33, 0, "")
+    ];
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void RegisterAndUnregisterRange_StepsInNoOrderOfAddress_LookUpLikeTheListOfParts()
+    {
+        const int Elements = 72;
+        var memory = GC.AllocateArray<int>(Elements, pinned: true);
+        var start = Pin(memory);
+        var probe = Start();
+        var live = new List<(int Start, int End, string Name)>();
+
+        foreach (var (step, from, length, name) in s_orderedSteps)
+        {
+            if (step == Step.Add)
+            {
+                probe.RegisterArgument(new ManagedRaceRange(start + (from * Int), length * Int, Int, name));
+                live.Add((from, from + length, name));
+            }
+            else
+            {
+                probe.UnregisterRange(start + (from * Int));
+
+                // The part registered first among those that start there goes, and a start that holds no part changes nothing
+                var index = live.FindIndex(part => part.Start == from);
+                if (index >= 0)
+                {
+                    live.RemoveAt(index);
+                }
+            }
+
+            AssertLooksUpLike(probe, start, Elements, live);
+        }
+
+        Assert.Empty(live);
+    }
+
+    // Many ranges, registered from the highest address down and removed in a stride: the table stays sorted and exact
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void RegisterAndUnregisterRange_ManyBlocksInDescendingOrder_LookUpLikeTheListOfParts()
+    {
+        const int Blocks = 120;
+        const int Stride = 4;
+        var memory = GC.AllocateArray<int>(Blocks * Stride, pinned: true);
+        var start = Pin(memory);
+        var probe = Start();
+        var live = new List<(int Start, int End, string Name)>();
+
+        for (var block = Blocks - 1; block >= 0; block--)
+        {
+            // Every third block is as long as its stride, so it touches the next one, and the others leave a gap
+            var length = block % 3 == 0 ? Stride : Stride - 1;
+            probe.RegisterArgument(new ManagedRaceRange(start + (block * Stride * Int), length * Int, Int, "B" + block));
+            live.Add((block * Stride, (block * Stride) + length, "B" + block));
+        }
+
+        AssertLooksUpLike(probe, start, Blocks * Stride, live);
+
+        for (var block = 0; block < Blocks; block += 5)
+        {
+            probe.UnregisterRange(start + (block * Stride * Int));
+            live.RemoveAll(part => part.Start == block * Stride);
+        }
+
+        AssertLooksUpLike(probe, start, Blocks * Stride, live);
+    }
+
+    // A write by thread 33 and a read by thread 0 of each element in a new epoch: a race is reported where a part covers the
+    // element, and it names the covering part with the greatest start
+    private static void AssertLooksUpLike(ManagedRaceProbe probe, nint start, int elements,
+        List<(int Start, int End, string Name)> live)
+    {
+        for (var element = 0; element < elements; element++)
+        {
+            probe.BeginBlock();
+            probe.Write(33, start + (element * Int), Int);
+            var exception = Record.Exception(() => probe.Read(0, start + (element * Int), Int));
+
+            var innermost = default((int Start, int End, string Name));
+            var held = false;
+            foreach (var part in live)
+            {
+                if (part.Start <= element && element < part.End && (!held || part.Start > innermost.Start))
+                {
+                    innermost = part;
+                    held = true;
+                }
+            }
+
+            if (held)
+            {
+                var race = Assert.IsType<GpuDataRaceException>(exception);
+                Assert.Contains(" of " + innermost.Name + " ", race.Message + " ", StringComparison.Ordinal);
+            }
+            else
+            {
+                Assert.Null(exception);
+            }
+        }
     }
 }
