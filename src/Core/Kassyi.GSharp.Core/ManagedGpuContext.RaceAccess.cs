@@ -137,8 +137,9 @@ public static partial class ManagedGpuContext
     }
 
     /// <summary>
-    /// Called by the generated code at the start of every block, before any thread of it runs; the race detector starts
-    /// a new epoch of the block there. For generated code only.
+    /// Called by the generated code each time a block starts running, before any thread of it runs: once per block, and
+    /// once per block in every grid phase of a launch that synchronizes the grid. The race detector starts a new epoch of
+    /// the block there. For generated code only.
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static void __gsharp_race_begin_block()
@@ -159,8 +160,9 @@ public static partial class ManagedGpuContext
     }
 
     /// <summary>
-    /// Called by the stack runner at the start of every block (<see cref="__gsharp_race_begin_block"/>), on the thread of
-    /// the scheduler, which has not taken the coordinates of the block.
+    /// Called by the stack runner each time a block starts running, in every grid phase
+    /// (<see cref="__gsharp_race_begin_block"/>), on the thread of the scheduler, which has not taken the coordinates of
+    /// the block.
     /// </summary>
     /// <param name="blockX">The x of the block in the grid.</param>
     /// <param name="blockY">The y of the block in the grid.</param>

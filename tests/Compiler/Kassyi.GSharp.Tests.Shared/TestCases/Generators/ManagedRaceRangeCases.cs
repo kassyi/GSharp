@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.InteropServices;
 using System.Threading;
 using Kassyi.GSharp.Core;
 
@@ -128,6 +129,17 @@ public static partial class RangeKernels
     {
         int t = ThreadIndex.X;
         a[t] = x;
+    }
+
+    // Called with a and in a[0], x refers into the copy of a that the launch makes for the group. The barrier gives the
+    // kernel a stack form
+    [GpuKernel]
+    public static void InAliasKernel([In] int[] a, in int x, int[] output)
+    {
+        int t = ThreadIndex.X;
+        output[t] = a[t];
+        Gpu.SyncThreads();
+        output[t] += x;
     }
 
     [GpuKernel]
