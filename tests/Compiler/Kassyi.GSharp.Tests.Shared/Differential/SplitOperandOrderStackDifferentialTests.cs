@@ -143,6 +143,26 @@ public class SplitOperandOrderStackDifferentialTests
             {
                 [DiffPath.Cuda] = "the CUDA transpiler copies a span variable that is the receiver of a call before the arguments"
             }),
+
+        ["FieldReceiverReassignedByArgumentWithMask"] =
+            LogAndResult(nameof(K.FieldReceiverReassignedByArgumentWithMaskKernel),
+                static (l, r, c) => K.LaunchFieldReceiverReassignedByArgumentWithMaskKernel(l, r, gridDimX: c.GridX,
+                    blockDimX: c.BlockX),
+                static _ => 5, static _ => 0,
+                new Dictionary<DiffPath, string>
+                {
+                    [DiffPath.Cuda] = "the CUDA transpiler copies a span that is the receiver of a call before the arguments"
+                }),
+
+        ["RefLocalSpanReceiverWrittenByArgumentWithMask"] =
+            LogAndResult(nameof(K.RefLocalSpanReceiverWrittenByArgumentWithMaskKernel),
+                static (l, r, c) => K.LaunchRefLocalSpanReceiverWrittenByArgumentWithMaskKernel(l, r,
+                    gridDimX: c.GridX, blockDimX: c.BlockX),
+                static _ => 5, static _ => 0,
+                new Dictionary<DiffPath, string>
+                {
+                    [DiffPath.Cuda] = "the CUDA transpiler copies a span that is the receiver of a call before the arguments"
+                }),
     };
 
     public static TheoryData<string> CaseNames => new(s_cases.Keys);

@@ -30,6 +30,12 @@ public partial struct StackOrderCounter
     }
 }
 
+/// <summary>A ref struct with a span field.</summary>
+public ref struct StackOrderSpanHolder
+{
+    public Span<int> S;
+}
+
 /// <summary>A struct with an inline array, whose element is the location that a returned reference selects.</summary>
 public struct StackOrderInlineHolder
 {
@@ -450,6 +456,37 @@ public static partial class SplitOperandOrderStackDifferentialKernels
 
         Span<int> s = result.AsSpan(t, 1);
         s.Slice((s = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0), 1)[0] = 5;
+    }
+
+    // The receiver is a field of a ref struct variable: C# passes the field by address, so the call reads the new span
+    [GpuKernel]
+    public static void FieldReceiverReassignedByArgumentWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        StackOrderSpanHolder h = default;
+        h.S = result.AsSpan(t, 1);
+        h.S.Slice((h.S = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0), 1)[0] = 5;
+    }
+
+    // The receiver is a ref local whose span an argument assigns: C# passes the span the ref local refers to by address,
+    // so the call reads the assigned span
+    [GpuKernel]
+    public static void RefLocalSpanReceiverWrittenByArgumentWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        Span<int> s = result.AsSpan(t, 1);
+        ref Span<int> r = ref s;
+        r.Slice((s = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0), 1)[0] = 5;
     }
 #endif
 }

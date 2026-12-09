@@ -24,7 +24,7 @@ public class IrReferenceOrderPlanTests
         "InlineArrayElementArgument", "RefPropertyArgument", "RefIndexerArgument", "RefReadOnlyCallArgument",
         "RefCallTargetInABranch", "SpanReceiverOfASplitArgument", "SpanIndexWritesReceiver", "RefCallReceiver",
         "RefCallInArgument", "SpanIndexReassignsSpan", "SpanReceiverReassignedByArgument",
-        "RefArgumentAfterACompoundStore"
+        "RefArgumentAfterACompoundStore", "RefLocalSpanReceiverReassignedByArgument", "RefLocalSpanReceiverWrittenByArgument"
     ];
 
     [Theory]
@@ -113,6 +113,24 @@ public class IrReferenceOrderPlanTests
     {
         Assert.Equal("spill[LeftOperand]((s = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))",
             PrintLast("SpanReceiverReassignedByArgument", IrSpillForm.Stack));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_RefLocalSpanReceiverThatAnArgumentRebinds_SelectsTheReferenceFirst()
+    {
+        Assert.Equal("ref[EarlierOperand](r) spill[LeftOperand]((r = ref s2).Length) " +
+            "split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))",
+            PrintLast("RefLocalSpanReceiverReassignedByArgument", IrSpillForm.Stack));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_RefLocalSpanReceiverWhoseSpanAnArgumentAssigns_SelectsTheReferenceFirst()
+    {
+        Assert.Equal("ref[EarlierOperand](r) spill[LeftOperand]((s = log.AsSpan(t, 1)).Length) " +
+            "split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))",
+            PrintLast("RefLocalSpanReceiverWrittenByArgument", IrSpillForm.Stack));
     }
 
     [Fact]

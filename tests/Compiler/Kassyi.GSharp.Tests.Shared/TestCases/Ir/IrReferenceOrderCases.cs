@@ -289,6 +289,29 @@ public static class Cases
         s.Slice((s = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(0xFFFFFFFFu, 1, 0), 1)[0] = 5;
     }
 
+    // The span receiver is a ref local that an argument makes refer to another span: C# binds the receiver to the span
+    // the ref local referred to before the arguments
+    [GpuKernel]
+    public static void RefLocalSpanReceiverReassignedByArgument(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        Span<int> s = result.AsSpan(t, 1);
+        Span<int> s2 = log.AsSpan(t, 1);
+        ref Span<int> r = ref s;
+        r.Slice((r = ref s2).Length - Warp.ShuffleSync(0xFFFFFFFFu, 1, 0), 1)[0] = 5;
+    }
+
+    // The span receiver is a ref local whose span an argument assigns: C# passes the span the ref local refers to by
+    // address, so the call reads the assigned span
+    [GpuKernel]
+    public static void RefLocalSpanReceiverWrittenByArgument(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        Span<int> s = result.AsSpan(t, 1);
+        ref Span<int> r = ref s;
+        r.Slice((s = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(0xFFFFFFFFu, 1, 0), 1)[0] = 5;
+    }
+
     // The location holds a split itself: neither form keeps a reference to a location that is not evaluated yet
     [GpuKernel]
     public static void RefCallHoldsASplit(int[] values, int[] log)
