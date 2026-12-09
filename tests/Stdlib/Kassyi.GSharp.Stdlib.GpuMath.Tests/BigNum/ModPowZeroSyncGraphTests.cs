@@ -29,34 +29,56 @@ public sealed class ModPowZeroSyncGraphTests
         using var operands = ZeroSyncOperands.Create(
             workspace, Seed, ZeroSyncOperands.FromWords([0x89ABCDEFu, 0x01234567u]), 2);
 
-        var manager = (DefaultGpuMemoryManager)workspace.MemoryManager;
-        using var legacyCopy = new LegacyCopyOnCapture(workspace);
-        var launchesBefore = workspace.ModPowGraphLaunches;
-        manager.Observer = legacyCopy.Observer;
-        try
+        // The ladder step takes no buffer from the pool while it is captured, so no lease can start the copy: the
+        // captured body starts it after the multiply step, while the capture that ModPow's ladder uses is active.
+        using (var buffers = ModPowZeroSyncController.PrepareLadder(operands.Base, operands.Mod))
+        using (var legacyCopy = new LegacyCopyOnCapture(workspace))
         {
-            GpuBigIntDivRem.ModPow(operands.Base, operands.Exp, operands.Mod, operands.Result);
-        }
-        finally
-        {
-            manager.Observer = null;
-            legacyCopy.Finish();
+            CapturedStreamGraph? multiplyGraph = null;
+            try
+            {
+                Assert.True(CapturedStreamGraph.TryCapture(workspace, () =>
+                {
+                    buffers.Multiply();
+                    legacyCopy.Observer.CopyIfCapturing();
+                }, out multiplyGraph));
+                multiplyGraph.Launch();
+            }
+            finally
+            {
+                legacyCopy.Finish();
+                multiplyGraph?.Dispose();
+            }
+
+            // Coverage witness: the legacy copy ran while the ladder capture was active.
+            // A mutant of this test: without the `legacyCopy.Observer.CopyIfCapturing();` call above, the copy runs
+            // after the capture and this check fails.
+            Assert.True(legacyCopy.Observer.Fired, "The legacy copy never ran during an active graph capture.");
+
+            // Neither the concurrent legacy-stream copy nor the captured step may fail.
+            // mutant: CapturedStreamGraph.cs:NonBlockingStreamFlag `private const uint NonBlockingStreamFlag = 1;`
+            // -> `private const uint NonBlockingStreamFlag = 0;` (the capture runs on a blocking stream, and the legacy
+            // copy invalidates it: CudaErrorStreamCaptureInvalidated)
+            // mutant: GpuWorkspace.cs:Stream `public IntPtr Stream => _manager?.Sessions.CurrentStream ?? _stream;`
+            // -> `public IntPtr Stream => _stream;`
+            Assert.Null(legacyCopy.Error);
+            operands.Result.CopyFrom(buffers.TempResult, numWords: ZeroSyncOperands.NumWords);
+
+            // The replayed multiply step leaves 1 · base mod M = base (the modulus has no leading zero bits and the
+            // base is below it). It is compared with the base the test drew on the host, so no readback is on both
+            // sides.
+            // mutant: NWordBarrettLadder.cs:Multiply `_tempResult.CopyFrom(_remainder, numWords: NumWords)`
+            // -> `NumWords - 1` (the top word of the result stays 0)
+            Assert.True(operands.HostBase == operands.Result.ToBigInteger(), $"seed {Seed} step mismatch");
         }
 
-        // Coverage witness: the legacy copy ran while the ladder capture was active, and graph playback ran.
+        // The ladder of the public ModPow then captures and replays its graphs.
         // Bit length 32 + 25 = 57 and popcount 20 + 12 = 32: 32 multiplies + (57 - 1) squares = 88 steps (the square
         // after the top bit is not run), minus the eager first step = 87 graph launches.
-        Assert.True(legacyCopy.Observer.Fired, "The memory observer never observed an active graph capture.");
+        var launchesBefore = workspace.ModPowGraphLaunches;
+        GpuBigIntDivRem.ModPow(operands.Base, operands.Exp, operands.Mod, operands.Result);
         Assert.Equal(87L, workspace.ModPowGraphLaunches - launchesBefore);
 
-        // Neither the concurrent legacy-stream copy nor ModPow may fail, and the result must match BigInteger.ModPow.
-        // mutant: CapturedStreamGraph.cs:TryBeginRecording `graphProvider.BeginCapture(captureStream);`
-        // -> `graphProvider.BeginCapture(workspace.BaseStream);`
-        // mutant: CapturedStreamGraph.cs:NonBlockingStreamFlag `private const uint NonBlockingStreamFlag = 1;`
-        // -> `private const uint NonBlockingStreamFlag = 0;`
-        // mutant: GpuWorkspace.cs:Stream `public IntPtr Stream => _manager?.Sessions.CurrentStream ?? _stream;`
-        // -> `public IntPtr Stream => _stream;`
-        Assert.Null(legacyCopy.Error);
         Assert.True(operands.Expected == operands.Result.ToBigInteger(), $"seed {Seed} mismatch");
         workspace.ThrowIfDeviceErrors();
     }
@@ -157,7 +179,7 @@ public sealed class ModPowZeroSyncGraphTests
         {
             // When another thread holds the workspace capture session, ExecuteLadder must fall back to the plain
             // loop (skipping the eager first step) instead of throwing InvalidOperationException.
-            // mutant: ModPowZeroSyncController.cs:ExecuteLadder
+            // mutant: ModPowZeroSyncController.cs:WalkSteps
             // `if (!TryCaptureStepGraphs(buffers, out var multiplyGraph, out var squareGraph))`
             // -> throw InvalidOperationException instead of running the plain-loop fallback
             GpuBigIntDivRem.ModPow(operands.Base, operands.Exp, operands.Mod, operands.Result);
@@ -271,11 +293,11 @@ public sealed class ModPowZeroSyncGraphTests
     [Scenario(TestScenario.Boundary)]
     [InlineData(0u, 0L)]
     [InlineData(1u, 0L)]
-    [InlineData(2u, 0L)]
-    [InlineData(3u, 0L)]
-    [InlineData(4u, 0L)]
-    [InlineData(5u, 0L)] // 2 multiplies + 2 squares = 4 steps
-    [InlineData(8u, 0L)] // 1 multiply + 3 squares = 4 steps
+    [InlineData(2u, 0L)] // 1 multiply + 1 square = 2 steps
+    [InlineData(3u, 2L)] // 2 multiplies + 1 square = 3 steps, first step multiply
+    [InlineData(4u, 2L)] // 1 multiply + 2 squares = 3 steps, first step square
+    [InlineData(5u, 3L)] // 2 multiplies + 2 squares = 4 steps
+    [InlineData(8u, 3L)] // 1 multiply + 3 squares = 4 steps
     [InlineData(7u, 4L)] // 3 multiplies + 2 squares = 5 steps
     [InlineData(9u, 4L)] // 2 multiplies + 3 squares = 5 steps
     public void ModPow_FewStepsAndMinimumGraphStepsBoundary_UsesExpectedPathAndMatchesReference(
@@ -292,9 +314,11 @@ public sealed class ModPowZeroSyncGraphTests
         var launchesBefore = workspace.ModPowGraphLaunches;
         GpuBigIntDivRem.ModPow(operands.Base, operands.Exp, operands.Mod, operands.Result);
 
-        // Below MinimumGraphSteps (5) the plain loop must run with 0 graph launches; at 5 steps (popcount + bit
-        // length - 1), graph playback runs.
-        // mutant: ModPowZeroSyncController.cs:MinimumGraphSteps `internal const int MinimumGraphSteps = 5;` -> `... = 0;`
+        // Below MinimumGraphSteps (3) the plain loop must run with 0 graph launches; from 3 steps (popcount + bit
+        // length - 1) on, graph playback runs all steps but the eager first one.
+        // mutant: ModPowZeroSyncController.cs:MinimumGraphSteps `MinimumGraphSteps = 3;` -> `MinimumGraphSteps = 0;`
+        // mutant: ModPowZeroSyncController.cs:MinimumGraphSteps `MinimumGraphSteps = 3;` -> `MinimumGraphSteps = 2;`
+        // mutant: ModPowZeroSyncController.cs:MinimumGraphSteps `MinimumGraphSteps = 3;` -> `MinimumGraphSteps = 4;`
         Assert.True(operands.Expected == operands.Result.ToBigInteger(), $"seed {seed}, exp {expWord} mismatch");
         Assert.Equal(expectedLaunches, workspace.ModPowGraphLaunches - launchesBefore);
         workspace.ThrowIfDeviceErrors();
@@ -306,11 +330,11 @@ public sealed class ModPowZeroSyncGraphTests
     [Scenario(TestScenario.Boundary)]
     [InlineData(2048, 0UL, -1, false)]
     [InlineData(2048, 1UL, -1, false)]
-    [InlineData(2048, 2UL, -1, false)]
-    [InlineData(2048, 3UL, -1, false)]
+    [InlineData(2048, 2UL, -1, false)] // 2 steps: plain loop
+    [InlineData(2048, 3UL, -1, false)] // 3 steps: graph
     [InlineData(2048, 3UL, -1, true)]
-    [InlineData(2048, 5UL, -1, false)] // 4 steps: plain loop
-    [InlineData(2048, 7UL, -1, false)] // 5 steps: graph
+    [InlineData(2048, 5UL, -1, false)]
+    [InlineData(2048, 7UL, -1, false)]
     [InlineData(2048, 65537UL, -1, false)]
     [InlineData(2048, 65537UL, -1, true)]
     [InlineData(2048, 0x7FFFFFFFUL, -1, false)] // 2^31 - 1
@@ -360,7 +384,7 @@ public sealed class ModPowZeroSyncGraphTests
         // popcount + bit length - 1 steps (0 for exponent 0); the graph path launches all but the eager first one.
         // mutant: ModPowZeroSyncController.cs:WalkLadder `j < top - 1` -> `j < top` (one launch too many)
         // mutant: ModPowZeroSyncController.cs:WalkLadder `j < top - 1` -> `j < top - 2` (a square is missing: value)
-        // mutant: ModPowZeroSyncController.cs:ExecuteLadder `if (counter.FirstIsMultiply)`
+        // mutant: ModPowZeroSyncController.cs:WalkSteps `if (counter.FirstIsMultiply)`
         // -> `if (!counter.FirstIsMultiply)`
         var steps = exponent.IsZero ? 0 : (int)(PopCount(exponent) + exponent.GetBitLength() - 1);
         var expectedLaunches = steps < ModPowZeroSyncController.MinimumGraphSteps ? 0L : steps - 1L;
@@ -380,9 +404,13 @@ public sealed class ModPowZeroSyncGraphTests
         return count;
     }
 
-    [SkippableFact]
+    // With leading zero bits in the modulus the final reduction does work, and it is captured with the steps.
+    // mutant: ModPowZeroSyncController.cs:ExecuteLadder `buffers.ReduceFinal();` -> removed (the 31 row only)
+    [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
-    public void ExecuteLadder_InsideUserStreamCapture_SkipsInternalCaptureAndReplaysCorrectly()
+    [InlineData(0)]
+    [InlineData(31)]
+    public void ExecuteLadder_InsideUserStreamCapture_SkipsInternalCaptureAndReplaysCorrectly(int leadingZeroBits)
     {
         CudaCapability.EnsureGpuAvailable();
 
@@ -390,7 +418,9 @@ public sealed class ModPowZeroSyncGraphTests
         using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
 
         const int Seed = 2351;
-        using var operands = ZeroSyncOperands.Create(workspace, Seed, (BigInteger.One << 64) - 1, 2);
+        using var operands =
+            ZeroSyncOperands.Create(workspace, Seed, (BigInteger.One << 64) - 1, 2, leadingZeroBits);
+        Assert.Equal(NumWords * 32 - leadingZeroBits, (int)operands.Mod.ToBigInteger().GetBitLength());
 
         // Run one ModPow call before stream capture so pooled buffers and loaded modules are already initialized.
         GpuBigIntDivRem.ModPow(operands.Base, operands.Exp, operands.Mod, operands.Result);
@@ -408,7 +438,8 @@ public sealed class ModPowZeroSyncGraphTests
         {
             workspace.Provider.BeginCapture(workspace.Stream);
             // CaptureChecks.IsCapturing(workspace) must skip nested graph capture inside a user-started capture.
-            // mutant: ModPowZeroSyncController.cs:ExecuteLadder `CaptureChecks.IsCapturing(buffers.Workspace) ||` -> removed
+            // mutant: ModPowZeroSyncController.cs:WalkSteps `CaptureChecks.IsCapturing(buffers.Workspace))`
+            //   -> `false)`
             ModPowZeroSyncController.ExecuteLadder(buffers, hostExp, 2);
             graph = workspace.Provider.EndCapture(workspace.Stream);
             graphExec = workspace.Provider.InstantiateGraph(graph);
