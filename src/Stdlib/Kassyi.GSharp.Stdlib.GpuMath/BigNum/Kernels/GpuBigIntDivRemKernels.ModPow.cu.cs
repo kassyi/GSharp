@@ -143,6 +143,46 @@ public static partial class GpuBigIntDivRemKernels
         ExecuteNttTransformOperand16(core, modulusExpanded, n, nttScratch.Kept3);
     }
 
+    /// <summary>
+    /// The multiply of one exponent bit: <c>result = result * base mod m</c>, with <c>T(xSquared)</c> already in
+    /// <c>nttScratch.Kept1</c>.
+    /// </summary>
+    [GpuDeviceFunction]
+    private static void ModPowMultiplyStep(
+        NewtonRaphsonContext core, uint[] axSquared, uint[] nextXUnshifted, uint[] nextXShifted,
+        uint[] modulusExpanded, int n, int targetBits, int aActualWords, int chunkSize)
+    {
+        var nttScratch = core.Workspace.NttScratch;
+        ExecuteNttMultiplyByKept16(core, axSquared, 2 * n, nttScratch.Kept1, nextXUnshifted, 4 * n, chunkSize);
+        ExecuteBarrettReductionMacro(core, nextXUnshifted, modulusExpanded,
+            targetBits, aActualWords, nextXShifted, axSquared, chunkSize);
+    }
+
+    /// <summary>
+    /// One exponent bit that is not the top set bit: the multiply when <paramref name="multiply"/> is set, then the
+    /// squaring of the base.
+    /// </summary>
+    [GpuDeviceFunction]
+    private static void ModPowSquareStep(
+        NewtonRaphsonContext core, uint[] xSquared, uint[] axSquared, uint[] nextXUnshifted, uint[] nextXShifted,
+        uint[] modulusExpanded, int n, int targetBits, int aActualWords, int chunkSize, bool multiply)
+    {
+        var nttScratch = core.Workspace.NttScratch;
+
+        // Kept1 holds x̂Sq = T(xSquared), reused by both the conditional multiply and the squaring.
+        ExecuteNttTransformOperand16(core, xSquared, 2 * n, nttScratch.Kept1);
+
+        if (multiply)
+        {
+            ModPowMultiplyStep(core, axSquared, nextXUnshifted, nextXShifted, modulusExpanded,
+                n, targetBits, aActualWords, chunkSize);
+        }
+
+        ExecuteNttMultiplyKept16(core, nttScratch.Kept1, nttScratch.Kept1, nextXUnshifted, 4 * n, chunkSize);
+        ExecuteBarrettReductionMacro(core, nextXUnshifted, modulusExpanded,
+            targetBits, aActualWords, nextXShifted, xSquared, chunkSize);
+    }
+
     [GpuKernel(Cooperative = true)]
     public static void ModPowNttMegaKernel(ModPowNttContext ctx)
     {
@@ -172,39 +212,35 @@ public static partial class GpuBigIntDivRemKernels
         for (int i = expSlice.StartWord; i < expSlice.EndWord; i++)
         {
             uint e = expSlice.Words[i];
-            // The words below the top word take the full step (multiply when the bit is set, then square) at all 32
-            // bits. The top word takes it at the bits below its top set bit, which is peeled off after the loop, so
-            // that the loop body is the same for every bit (topBit is -1 for the exponent 0: nothing is walked).
-            bool isTopWord = i == topWord;
-            int fullSteps = !isTopWord ? 32 : topBit > 0 ? topBit : 0;
-            for (int bit = 0; bit < fullSteps; bit++)
+            if (i != topWord)
             {
-                // Kept1 holds x̂Sq = T(xSquared), reused by both the conditional multiply and the squaring.
-                ExecuteNttTransformOperand16(core, xSquared, 2 * n, nttScratch.Kept1);
-
-                if ((e & 1) == 1)
+                // A word below the top word: the full step at all 32 bits, with a loop bound that the compiler knows.
+                for (int bit = 0; bit < 32; bit++)
                 {
-                    ExecuteNttMultiplyByKept16(core, axSquared, 2 * n, nttScratch.Kept1, nextXUnshifted, 4 * n,
-                        chunkSize);
-                    ExecuteBarrettReductionMacro(core, nextXUnshifted, modulusExpanded,
-                        targetBits, aActualWords, nextXShifted, axSquared, chunkSize);
+                    ModPowSquareStep(core, xSquared, axSquared, nextXUnshifted, nextXShifted, modulusExpanded,
+                        n, targetBits, aActualWords, chunkSize, (e & 1) == 1);
+                    e >>= 1;
+                }
+            }
+            else
+            {
+                // The top word: the full step at the bits below its top set bit, then the top set bit itself (topBit
+                // is -1 for the exponent 0: nothing is walked).
+                int belowTop = topBit > 0 ? topBit : 0;
+                for (int bit = 0; bit < belowTop; bit++)
+                {
+                    ModPowSquareStep(core, xSquared, axSquared, nextXUnshifted, nextXShifted, modulusExpanded,
+                        n, targetBits, aActualWords, chunkSize, (e & 1) == 1);
+                    e >>= 1;
                 }
 
-                ExecuteNttMultiplyKept16(core, nttScratch.Kept1, nttScratch.Kept1, nextXUnshifted, 4 * n, chunkSize);
-                ExecuteBarrettReductionMacro(core, nextXUnshifted, modulusExpanded,
-                    targetBits, aActualWords, nextXShifted, xSquared, chunkSize);
-
-                e >>= 1;
-            }
-
-            if (isTopWord && topBit >= 0)
-            {
-                // The top set bit: always a multiply, and the squared base is not read again, so no squaring.
-                ExecuteNttTransformOperand16(core, xSquared, 2 * n, nttScratch.Kept1);
-                ExecuteNttMultiplyByKept16(core, axSquared, 2 * n, nttScratch.Kept1, nextXUnshifted, 4 * n,
-                    chunkSize);
-                ExecuteBarrettReductionMacro(core, nextXUnshifted, modulusExpanded,
-                    targetBits, aActualWords, nextXShifted, axSquared, chunkSize);
+                if (topBit >= 0)
+                {
+                    // The top set bit: always a multiply, and the squared base is not read again, so no squaring.
+                    ExecuteNttTransformOperand16(core, xSquared, 2 * n, nttScratch.Kept1);
+                    ModPowMultiplyStep(core, axSquared, nextXUnshifted, nextXShifted, modulusExpanded,
+                        n, targetBits, aActualWords, chunkSize);
+                }
             }
         }
 
