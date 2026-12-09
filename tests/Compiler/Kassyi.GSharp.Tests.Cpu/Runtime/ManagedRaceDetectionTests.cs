@@ -375,7 +375,7 @@ public class ManagedRaceDetectionTests
 
         var race = Race(() => ManagedRaceDetectionKernels.LaunchSharedSameElementKernel(output, blockDimX: Threads));
 
-        Assert.Contains("of shared memory (4 bytes)", race.Message, StringComparison.Ordinal);
+        Assert.Contains("of shared memory region #1 (4 bytes)", race.Message, StringComparison.Ordinal);
     }
 
     [Fact]
