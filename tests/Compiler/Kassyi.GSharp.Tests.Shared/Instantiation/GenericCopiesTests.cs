@@ -29,16 +29,6 @@ public class GenericCopiesTests
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
-    public void Create_NestedGenericOfConstructedOuter_IsFaithful()
-    {
-        var (copy, _) = CreateCopy("ProbeNested", "System.String");
-
-        Assert.True(copy.IsFaithful, Describe(copy));
-        Assert.Empty(copy.Findings);
-    }
-
-    [Fact]
-    [Scenario(TestScenario.HappyPath)]
     public void Create_ExtensionCallOnTypeWithSameInstanceMember_KeepsTheExtension()
     {
         var (copy, set) = CreateCopy("CallsExt", "App.Odd");

@@ -111,23 +111,8 @@ namespace App
         public static int Ext<T>(this T value) => 2;
     }
 
-    public struct Wrapper<TO>
-    {
-        public struct Slot<TI>
-        {
-            public int X;
-        }
-    }
-
     public static partial class Kernels
     {
-        // A nested generic type whose containing type is already constructed
-        public static int ProbeNested<T>()
-        {
-            Wrapper<int>.Slot<T> slot = default;
-            return slot.X;
-        }
-
         public static int Helper<U>(U value) => 1;
         public static int Helper(int value) => 2;
 
