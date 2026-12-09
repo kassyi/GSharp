@@ -183,19 +183,16 @@ public sealed class ModPowOwnedScratchTests(ITestOutputHelper output)
 
     public static TheoryData<int, int, ModulusKind, uint> ValueCases()
     {
+        var cases =
+            from words in new[] { 40, 70 }
+            from leadingZeroBits in new[] { 0, 31 }
+            from kind in Enum.GetValues<ModulusKind>()
+            from exponent in new[] { 0u, 1u, 0xB5u }
+            select (words, leadingZeroBits, kind, exponent);
         var data = new TheoryData<int, int, ModulusKind, uint>();
-        foreach (var words in new[] { 40, 70 })
+        foreach (var (words, leadingZeroBits, kind, exponent) in cases)
         {
-            foreach (var leadingZeroBits in new[] { 0, 31 })
-            {
-                foreach (var kind in Enum.GetValues<ModulusKind>())
-                {
-                    foreach (var exponent in new[] { 0u, 1u, 0xB5u })
-                    {
-                        data.Add(words, leadingZeroBits, kind, exponent);
-                    }
-                }
-            }
+            data.Add(words, leadingZeroBits, kind, exponent);
         }
 
         return data;
