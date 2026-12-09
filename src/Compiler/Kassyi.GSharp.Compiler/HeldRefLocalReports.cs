@@ -315,7 +315,7 @@ internal static class HeldRefLocalReports
             {
                 if (CalleeSite.IsOperatorMacro(site, compilation) ||
                     site.Callee.MethodKind is not (MethodKind.Ordinary or MethodKind.ReducedExtension) ||
-                    !SuspensionAnalysis.HasDeviceFunctionAttribute(site.Callee) ||
+                    !site.Callee.HasDeviceFunctionAttribute() ||
                     !SuspensionAnalysis.IsSuspendingFunction(site.Callee, compilation))
                 {
                     continue;

@@ -93,7 +93,7 @@ internal sealed class IrSpillEquivalence
         var hoisted = AstLoweringPipeline.HoistSplitPoints(body, !symbol.ReturnsVoid,
             compilation.GetSemanticModel(body.SyntaxTree));
         var syntax = Group(IrSpillTrace.Of(hoisted.Statements, method.Text), method.Root);
-        var (planned, fallbacks, loopConditions) = PlanByStatement(plan, method);
+        var (planned, fallbacks, loopConditions) = PlanByStatement(plan, method, compilation, symbol);
         foreach (var (key, statement) in planned)
         {
             if (!fallbacks.Contains(key))
@@ -152,7 +152,7 @@ internal sealed class IrSpillEquivalence
 
     // The plans by the statement of the source they belong to (a declaration of several locals has one per local)
     private (Dictionary<TextSpan, StatementPlan> Planned, HashSet<TextSpan> Fallbacks,
-        HashSet<TextSpan> LoopConditions) PlanByStatement(IrSpillPlan plan, MethodContext method)
+        HashSet<TextSpan> LoopConditions) PlanByStatement(IrSpillPlan plan, MethodContext method, Compilation compilation, IMethodSymbol enclosing)
     {
         var planned = new Dictionary<TextSpan, StatementPlan>();
         var fallbacks = new HashSet<TextSpan>();
@@ -181,7 +181,14 @@ internal sealed class IrSpillEquivalence
 
             var receivers = IrSpillTrace.CollectStructDeviceReceivers(statementPlan.Statement);
             entry.Full.AddRange(IrSpillTrace.Of(statementPlan.Steps, method.Text));
-            entry.Reduced.AddRange(IrSpillTrace.AsSyntaxPassesDo(statementPlan.Steps, method.Text, receivers));
+            var irOnly = IrSpillTrace.CollectIrOnlySpills(statementPlan.Statement, compilation, receivers, enclosing,
+                statementPlan.Steps);
+            entry.Reduced.AddRange(IrSpillTrace.AsSyntaxPassesDo(statementPlan.Steps, method.Text, receivers, irOnly));
+            foreach (var (node, reason) in irOnly)
+            {
+                entry.IrOnlySpills[node] = reason;
+            }
+
             entry.Steps.AddRange(statementPlan.Steps);
             entry.Receivers.UnionWith(receivers);
         }
@@ -204,7 +211,8 @@ internal sealed class IrSpillEquivalence
         }
         else if (full != syntax)
         {
-            if (Reason(statement.Steps, statement.Full, syntaxTokens, statement.Receivers) is { } reason)
+            if (Reason(statement.Steps, statement.Full, syntaxTokens, statement.Receivers, statement.IrOnlySpills) is
+                { } reason)
             {
                 _known.Add(reason + "\n  " + line);
             }
@@ -233,10 +241,10 @@ internal sealed class IrSpillEquivalence
 
     // The rules of the plan that the syntax passes lack; without one, only the position of a conditional may differ
     private static string? Reason(List<IrSpillStep> steps, List<IrSpillTrace.Token> full,
-        List<IrSpillTrace.Token> syntax, HashSet<IrExpression> receivers)
+        List<IrSpillTrace.Token> syntax, HashSet<IrExpression> receivers, Dictionary<IrExpression, string> irOnly)
     {
         var reasons = new SortedSet<string>(StringComparer.Ordinal);
-        CollectReasons(steps, reasons, receivers);
+        CollectReasons(steps, reasons, receivers, irOnly);
         if (reasons.Count > 0)
         {
             return string.Join(" + ", reasons);
@@ -258,7 +266,7 @@ internal sealed class IrSpillEquivalence
             .Select(static token => token.Text);
 
     private static void CollectReasons(IEnumerable<IrSpillStep> steps, SortedSet<string> reasons,
-        HashSet<IrExpression> receivers)
+        HashSet<IrExpression> receivers, Dictionary<IrExpression, string> irOnly)
     {
         foreach (var step in steps)
         {
@@ -267,7 +275,7 @@ internal sealed class IrSpillEquivalence
                 case IrSpillConditional conditional:
                     foreach (var branch in conditional.Branches)
                     {
-                        CollectReasons(branch, reasons, receivers);
+                        CollectReasons(branch, reasons, receivers, irOnly);
                     }
 
                     if (conditional.Node is IrCoalesce)
@@ -275,6 +283,9 @@ internal sealed class IrSpillEquivalence
                         reasons.Add("#927 a ?? with a split on its right is written as an if");
                     }
 
+                    break;
+                case IrSpillValue spill when irOnly.TryGetValue(spill.Node, out var reason):
+                    reasons.Add(reason);
                     break;
                 case IrSpillValue spill when !IrSpillTrace.IsMadeBySyntaxPasses(spill, receivers):
                     reasons.Add(ReasonOf(spill));
@@ -343,5 +354,7 @@ internal sealed class IrSpillEquivalence
         public List<IrSpillStep> Steps { get; } = [];
 
         public HashSet<IrExpression> Receivers { get; } = [];
+
+        public Dictionary<IrExpression, string> IrOnlySpills { get; } = [];
     }
 }
