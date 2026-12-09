@@ -31,6 +31,41 @@ public class ManagedRaceDetectorRangeTests
         return probe;
     }
 
+    // A range replacement that fails half way (a record names an extension that is gone) leaves the old table the owner of
+    // its pages: the end of the launch gives each page back once. Before the pages went back after the new table was
+    // published, the page of the first replaced range went back twice
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void RegisterSharedMemory_ReplacementFailsHalfWay_ThePagesGoBackOnceAtTheEndOfTheLaunch()
+    {
+        var memory = GC.AllocateArray<int>(64, pinned: true);
+        var start = Pin(memory);
+        var probe = Start(new ManagedRaceRange(start, 16 * Int, Int, "first"),
+            new ManagedRaceRange(start + (32 * Int), 16 * Int, Int, "second"));
+        probe.Write(0, start, Int);
+        // Two threads write different halves of one element of the second range: its record needs an extension
+        probe.Write(0, start + (32 * Int), 2);
+        probe.Write(1, start + (32 * Int) + 2, 2);
+        Assert.True(probe.ExtensionCount > 0, "the record of the second range holds no extension");
+        probe.DropExtensions();
+
+        // The new region overlaps both, so both are replaced; the first carries its records, the second cannot
+        Assert.ThrowsAny<Exception>(() => probe.RegisterSharedMemory(start + (8 * Int), 32 * Int, Int, "joined"));
+        probe.EndLaunch();
+
+        Assert.Equal(2 * PageBytes(), probe.PooledBytes);
+    }
+
+    // The bytes that one page of the shadow takes in the pool of a detector: one element of one range, then the end
+    private static long PageBytes()
+    {
+        var memory = GC.AllocateArray<int>(4, pinned: true);
+        var probe = Start(new ManagedRaceRange(Pin(memory), 4 * Int, Int, "one"));
+        probe.Write(0, Pin(memory), Int);
+        probe.EndLaunch();
+        return probe.PooledBytes;
+    }
+
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void Access_SpanningTwoNeighbourRanges_IsCheckedAgainstTheSecondToo()

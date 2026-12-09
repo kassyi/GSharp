@@ -786,6 +786,16 @@ internal sealed class ManagedRaceDetector
         }
     }
 
+    // Empties the extension table while the records still name its slots, so that the next access to such a record fails as
+    // the detector would fail on a table it could not grow: the tests use it to make a range replacement throw half way
+    internal void DropExtensions()
+    {
+        lock (_extLock)
+        {
+            Array.Clear(_exts);
+        }
+    }
+
     private RaceExt ExtAt(int index)
     {
         lock (_extLock)

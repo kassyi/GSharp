@@ -54,6 +54,9 @@ internal sealed class ManagedRaceProbe
     /// <summary>The extensions taken in this epoch.</summary>
     public int ExtensionCount => _detector.ExtensionCount;
 
+    /// <summary>Empties the extension table, so that a record that names an extension throws when it is next read.</summary>
+    public void DropExtensions() => _detector.DropExtensions();
+
     /// <summary>The bytes of pages and extensions kept for the next launch.</summary>
     public long PooledBytes => _detector.PooledBytes;
 
