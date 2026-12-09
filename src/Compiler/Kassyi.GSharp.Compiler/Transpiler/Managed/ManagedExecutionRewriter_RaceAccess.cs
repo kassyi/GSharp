@@ -1,3 +1,5 @@
+using Microsoft.CodeAnalysis.Operations;
+
 namespace Kassyi.GSharp.Compiler.Transpiler;
 
 /// <summary>
@@ -8,7 +10,13 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// <param name="Line">The 1-based line.</param>
 /// <param name="Column">The 1-based column.</param>
 /// <param name="Kind">What the access does.</param>
-internal readonly record struct RaceSiteEntry(string File, int Line, int Column, RaceSiteKind Kind);
+/// <param name="Check">Whether the race detector checks the site.</param>
+internal readonly record struct RaceSiteEntry(
+    string File,
+    int Line,
+    int Column,
+    RaceSiteKind Kind,
+    RaceSiteCheck Check = RaceSiteCheck.Checked);
 
 internal sealed partial class ManagedExecutionRewriter
 {
@@ -23,6 +31,10 @@ internal sealed partial class ManagedExecutionRewriter
 
     private readonly List<RaceSiteEntry> _raceSites = [];
 
+    // The simple assignments of a stack form whose value may wait for the other threads, and whose target is reported
+    // after the value (<assign>): the site number and the type of the target, by assignment
+    private readonly Dictionary<SyntaxNode, (int Site, ITypeSymbol Type)> _assignments = [];
+
     // The ??= assignments whose target reports its read when it is evaluated and its write when the value is assigned:
     // the site number, the type of the target and the local that holds the address, by assignment
     private readonly Dictionary<SyntaxNode, (int Site, ITypeSymbol Type, string Stage)> _coalesceAssignments = [];
@@ -32,7 +44,25 @@ internal sealed partial class ManagedExecutionRewriter
     private readonly Dictionary<SyntaxNode, (int Site, ITypeSymbol Type, SpecialType IndexType)> _orderedStores = [];
 
     /// <summary>The access sites of the body, in the order the rewriter met them: the table its reports index.</summary>
-    public ImmutableArray<RaceSiteEntry> RaceSites => [.. _raceSites];
+    /// <exception cref="InvalidOperationException">
+    /// A report that waits for its assignment (<see cref="WrapAssign"/>) was never written: the write it stands for
+    /// would be left out of the body without a diagnostic. The ordered stores and the coalesce stages are not checked:
+    /// a leftover of those was silent before the assignment form existed, and the body is generated all the same.
+    /// </exception>
+    public ImmutableArray<RaceSiteEntry> RaceSites
+    {
+        get
+        {
+            if (_assignments.Count > 0)
+            {
+                throw new InvalidOperationException(
+                    $"{_assignments.Count} race reports were registered for an assignment that the rewriter did not " +
+                    "wrap, so the body would not report them.");
+            }
+
+            return [.. _raceSites];
+        }
+    }
 
     /// <summary>
     /// The name of the static field that holds the number of the first site of the body (the table is registered
@@ -92,12 +122,13 @@ internal sealed partial class ManagedExecutionRewriter
             ManagedRaceAtomics.GetLocationArgument(volatileCall, volatileMethod) is { } locationArgument)
         {
             return new RaceReport(null, null,
-                AddRaceSite(node, volatilePlan.IsWrite ? RaceSiteKind.Write : RaceSiteKind.Read), volatilePlan,
+                AddRaceSite(node, volatilePlan.IsWrite ? RaceSiteKind.Write : RaceSiteKind.Read, RaceSiteCheck.Volatile),
+                volatilePlan,
                 Argument: locationArgument);
         }
 
         return ManagedRaceAccess.PlanLocation(node, semanticModel) is { } location
-            ? new RaceReport(location, null, AddRaceSite(node, location.SiteKind))
+            ? new RaceReport(location, null, AddRaceSite(node, location.SiteKind, location.Check))
             : null;
     }
 
@@ -147,14 +178,14 @@ internal sealed partial class ManagedExecutionRewriter
         return roles;
     }
 
-    private int AddRaceSite(SyntaxNode node, RaceSiteKind kind)
+    private int AddRaceSite(SyntaxNode node, RaceSiteKind kind, RaceSiteCheck check = RaceSiteCheck.Checked)
     {
         var location = semanticModel.GetReportLocation(node);
         var span = location == Location.None ? default : location.GetLineSpan();
         var file = Path.GetFileName(span.Path);
         _raceSites.Add(string.IsNullOrEmpty(file)
-            ? new RaceSiteEntry(SourcePlace.Unknown, 0, 0, kind)
-            : new RaceSiteEntry(file, span.StartLinePosition.Line + 1, span.StartLinePosition.Character + 1, kind));
+            ? new RaceSiteEntry(SourcePlace.Unknown, 0, 0, kind, check)
+            : new RaceSiteEntry(file, span.StartLinePosition.Line + 1, span.StartLinePosition.Character + 1, kind, check));
         return _raceSites.Count - 1;
     }
 
@@ -204,6 +235,13 @@ internal sealed partial class ManagedExecutionRewriter
             return WrapCoalesceTarget(node, expression, location, report.Site);
         }
 
+        if (location.Use == RaceUse.Write && !location.IsOutput && FindWaitingAssignment(node) is { } waiting)
+        {
+            // The assignment writes the target and the value together (WrapAssign)
+            _assignments[waiting] = (report.Site, location.Type);
+            return visited;
+        }
+
         // <function>([in|ref] <location>, <site>)
         var (name, keyword) = location.Use switch
         {
@@ -222,6 +260,65 @@ internal sealed partial class ManagedExecutionRewriter
                 ]))
             ),
             node);
+    }
+
+    // The simple assignment <target> = <value> that node is the target of, in a stack form, when the value may wait for the
+    // other threads: the write is made after the wait, so it is reported there (an element of an array is stored with its
+    // value already, WrapOrderedStore); null for any other node
+    private AssignmentExpressionSyntax? FindWaitingAssignment(SyntaxNode node)
+    {
+        // An element of an array is checked after the value in C#, which the reference taken first would not do
+        if (bodyKind != ManagedBodyKind.StackBody ||
+            semanticModel.GetSafeOperation(node) is IArrayElementReferenceOperation)
+        {
+            return null;
+        }
+
+        var current = node;
+        while (current.Parent is ParenthesizedExpressionSyntax)
+        {
+            current = current.Parent;
+        }
+
+        return current.Parent is AssignmentExpressionSyntax
+        {
+            RawKind: (int)SyntaxKind.SimpleAssignmentExpression,
+            Right: not RefExpressionSyntax
+        } assignment &&
+               assignment.Left == current &&
+               ManagedRaceAccess.MayWaitOnStack(assignment.Right, semanticModel)
+            ? assignment
+            : null;
+    }
+
+    // <target> = <value> whose value may wait, written so that the write is reported after it:
+    // <assign>(ref <target>, <value>, <site>). The target is evaluated first, as C# does; the type of the call is that of
+    // the target, which the value converts to
+    private SyntaxNode? WrapAssign(AssignmentExpressionSyntax original, SyntaxNode? visited)
+    {
+        if (!_assignments.TryGetValue(original, out var staged) ||
+            visited is not AssignmentExpressionSyntax { Left: var left, Right: var value })
+        {
+            return visited;
+        }
+
+        _assignments.Remove(original);
+
+        // [WHY] The target type is written: the reference to the target is an exact bound of T, so a value that converts
+        // to it only as a constant (a switch expression of 1 and 2 into a byte, which has the natural type int) would give
+        // no candidate and CS0411. A type that is or contains an anonymous type (an array of them, a tuple holding one)
+        // cannot be written, and the value has exactly that type
+        SimpleNameSyntax member = ManagedRaceAccess.ContainsAnonymousType(staged.Type)
+            ? SyntaxFactory.IdentifierName(GSharpInternalNames.RaceAccess.Assign)
+            : SyntaxFactory.GenericName(
+                SyntaxFactory.Identifier(GSharpInternalNames.RaceAccess.Assign),
+                SyntaxFactory.TypeArgumentList(SyntaxFactory.SingletonSeparatedList(staged.Type.ToCsharpTypeSyntax())));
+        return WithOriginalTrivia(
+            CallRace(member,
+                ByReference(ParenthesizeConditional(left.WithoutTrivia())),
+                SyntaxFactory.Argument(value.WithoutTrivia()),
+                SyntaxFactory.Argument(CreateSite(staged.Site))),
+            original);
     }
 
     // <target> ??= <value> reports the read when the target is evaluated and the write only when the value is assigned:
