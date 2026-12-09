@@ -24,6 +24,9 @@ internal sealed class ManagedRaceCapture : IDisposable
     /// <summary>The ranges the arguments of each grid were registered with, in the order the grids started.</summary>
     public ManagedRaceRange[][] Launches => _tally.LaunchRanges();
 
+    /// <summary>What the race detector held when each grid ended, in the order the grids ended.</summary>
+    public ManagedRaceLaunchStats[] LaunchEnds => _tally.LaunchEnds();
+
     /// <summary>How many blocks have started, as the race detector is told at the start of each.</summary>
     public int BlockStarts => _tally.BlockStarts;
 

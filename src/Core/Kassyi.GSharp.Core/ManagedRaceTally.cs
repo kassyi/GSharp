@@ -9,6 +9,7 @@ internal sealed class ManagedRaceTally
     private readonly List<ManagedRaceReport> _reports = [];
     private readonly List<ManagedRaceRange[]> _launches = [];
     private readonly List<int> _reportReleases = [];
+    private readonly List<ManagedRaceLaunchStats> _launchEnds = [];
     private int _blockStarts;
     private int _barrierReleases;
 
@@ -48,6 +49,15 @@ internal sealed class ManagedRaceTally
         }
     }
 
+    /// <summary>What the detector held when each grid ended, in the order the grids ended.</summary>
+    public ManagedRaceLaunchStats[] LaunchEnds()
+    {
+        lock (_reports)
+        {
+            return [.. _launchEnds];
+        }
+    }
+
     /// <summary>
     /// How many times a block has started running: a launch that synchronizes the grid starts each block once per grid
     /// phase.
@@ -60,6 +70,14 @@ internal sealed class ManagedRaceTally
     internal void RecordBlockStart() => Interlocked.Increment(ref _blockStarts);
 
     internal void RecordBarrierRelease() => Interlocked.Increment(ref _barrierReleases);
+
+    internal void RecordLaunchEnd(in ManagedRaceLaunchStats stats)
+    {
+        lock (_reports)
+        {
+            _launchEnds.Add(stats);
+        }
+    }
 
     internal void RecordRanges(ReadOnlySpan<ManagedRaceRange> ranges)
     {

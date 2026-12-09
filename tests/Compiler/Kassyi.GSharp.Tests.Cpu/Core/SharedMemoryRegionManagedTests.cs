@@ -101,6 +101,8 @@ public class SharedMemoryRegionManagedTests : TranspilerTestBase
         {
             ManagedGpuContext.AllocateSharedMemory<int>(400UL, 4);
 
+            // The grid before it has ended, as it does in a launch
+            ManagedGpuContext.EndGrid();
             ManagedGpuContext.InitializeGrid(1);
             var larger = ManagedGpuContext.AllocateSharedMemory<int>(400UL, 16);
 
@@ -116,6 +118,8 @@ public class SharedMemoryRegionManagedTests : TranspilerTestBase
         {
             var first = ManagedGpuContext.AllocateSharedMemory<int>(450UL, 16);
 
+            // The grid before it has ended, as it does in a launch
+            ManagedGpuContext.EndGrid();
             ManagedGpuContext.InitializeGrid(1);
             var second = ManagedGpuContext.AllocateSharedMemory<int>(450UL, 4);
 
@@ -151,6 +155,8 @@ public class SharedMemoryRegionManagedTests : TranspilerTestBase
         {
             ManagedGpuContext.AllocateSharedMemory<int>(600UL, 16);
 
+            // The grid before it has ended, as it does in a launch
+            ManagedGpuContext.EndGrid();
             ManagedGpuContext.InitializeGrid(1);
             var small = ManagedGpuContext.AllocateSharedMemory<int>(600UL, 4);
             small[0] = 13;

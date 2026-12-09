@@ -53,7 +53,10 @@ internal enum RaceSiteCheck
     AccessorReceiver = 1,
 
     /// <summary><c>Volatile.Read</c>, <c>Volatile.Write</c> or an access to a <c>volatile</c> field.</summary>
-    Volatile = 2
+    Volatile = 2,
+
+    /// <summary>A write that is reported before a value that may wait for the other threads is evaluated.</summary>
+    WaitingValue = 3
 }
 
 /// <summary>

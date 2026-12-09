@@ -142,6 +142,28 @@ public static partial class RangeKernels
         output[t] += x;
     }
 
+    // The three ways to pass a user struct by reference that the kernel may read: each has the range of its one element
+    [GpuKernel]
+    public static void RefStructKernel(ref Cell c, int[] a)
+    {
+        int t = ThreadIndex.X;
+        a[t] = c.Value;
+    }
+
+    [GpuKernel]
+    public static void InStructKernel(in Cell c, int[] a)
+    {
+        int t = ThreadIndex.X;
+        a[t] = c.Value;
+    }
+
+    [GpuKernel]
+    public static void RefReadOnlyStructKernel(ref readonly Cell c, int[] a)
+    {
+        int t = ThreadIndex.X;
+        a[t] = c.Value;
+    }
+
     [GpuKernel]
     public static void ValueScalarKernel(int x, int[] a)
     {
