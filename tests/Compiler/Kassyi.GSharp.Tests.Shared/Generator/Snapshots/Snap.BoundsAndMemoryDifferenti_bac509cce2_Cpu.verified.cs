@@ -3359,7 +3359,7 @@ bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_indices;
 GSharpArray<int> __gsharp_id_1_dst;
 int __gsharp_id_2_rows;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_smem;
+int* __gsharp_id_3_smem;
 int __gsharp_id_4_tid;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__SharedMemoryBoundsKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_indices, GSharpArray<int> __gsharp_in___gsharp_id_1_dst, int __gsharp_in___gsharp_id_2_rows, __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__SharedMemoryBoundsKernel* __gsharp_ctx){

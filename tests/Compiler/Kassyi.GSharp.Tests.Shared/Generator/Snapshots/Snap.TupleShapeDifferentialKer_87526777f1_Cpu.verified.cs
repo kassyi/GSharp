@@ -4568,7 +4568,7 @@ bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_values;
 GSharpArray<int> __gsharp_id_1_o;
-Kassyi_GSharp_Core_SharedMemory<System_ValueTuple<int, int>> __gsharp_id_2_shared;
+System_ValueTuple<int, int>* __gsharp_id_2_shared;
 int __gsharp_id_3_i;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__TupleShapeDifferentialKernels__SharedTupleKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_values, GSharpArray<int> __gsharp_in___gsharp_id_1_o, __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__TupleShapeDifferentialKernels__SharedTupleKernel* __gsharp_ctx){

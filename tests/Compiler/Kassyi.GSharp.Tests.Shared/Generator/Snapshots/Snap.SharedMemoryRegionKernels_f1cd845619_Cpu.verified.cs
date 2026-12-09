@@ -28,7 +28,7 @@ int __gsharp_state = 0;
 int __gsharp_id_0_value;
 int __gsharp_id_1_count;
 int __gsharp_id_2_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_shared;
+int* __gsharp_id_3_shared;
 int __gsharp_id_4_rotated;
 };
 template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRegionKernels__RotateThroughDynamicSharedMemory(int __gsharp_in___gsharp_id_0_value, int __gsharp_in___gsharp_id_1_count, __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRegionKernels__RotateThroughDynamicSharedMemory* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result){
@@ -226,8 +226,8 @@ bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_output;
 int __gsharp_id_1_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_2_a;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_b;
+int* __gsharp_id_2_a;
+int* __gsharp_id_3_b;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRegionKernels__StaleSpanKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_output, __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRegionKernels__StaleSpanKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
@@ -538,9 +538,9 @@ bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_output;
 int __gsharp_id_1_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_2_ints;
-Kassyi_GSharp_Core_SharedMemory<double> __gsharp_id_3_doubles;
-Kassyi_GSharp_Core_SharedMemory<unsigned char> __gsharp_id_4_bytes;
+int* __gsharp_id_2_ints;
+double* __gsharp_id_3_doubles;
+unsigned char* __gsharp_id_4_bytes;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRegionKernels__MixedElementTypesKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_output, __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryRegionKernels__MixedElementTypesKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state

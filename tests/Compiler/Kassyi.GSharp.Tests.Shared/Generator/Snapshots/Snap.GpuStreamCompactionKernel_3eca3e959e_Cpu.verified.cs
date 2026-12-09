@@ -250,7 +250,7 @@ GSharpArray<unsigned int> __gsharp_id_3_blockSums;
 __gsharp_ty_Kassyi__GSharp__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntVectorKernels__ElementCountContext __gsharp_id_4_count;
 GSharpArray<unsigned int> __gsharp_id_5_total;
 bool __gsharp_id_6_flags;
-Kassyi_GSharp_Core_SharedMemory<unsigned int> __gsharp_id_7_sharedMem;
+unsigned int* __gsharp_id_7_sharedMem;
 int __gsharp_id_8_tid;
 int __gsharp_id_9_bIdx;
 int __gsharp_id_10_elementsPerBlock;

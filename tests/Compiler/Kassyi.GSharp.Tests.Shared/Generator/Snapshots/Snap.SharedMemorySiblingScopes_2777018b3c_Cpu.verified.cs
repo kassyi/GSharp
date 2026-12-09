@@ -70,7 +70,7 @@ bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_output;
 int __gsharp_id_1_branch;
 int __gsharp_id_2_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_s;
+int* __gsharp_id_3_s;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__SharedMemorySiblingScopesKernels__BarrierAfterScopesKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_output, int __gsharp_in___gsharp_id_1_branch, __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__SharedMemorySiblingScopesKernels__BarrierAfterScopesKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
@@ -402,7 +402,7 @@ bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_output;
 int __gsharp_id_1_branch;
 int __gsharp_id_2_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_s;
+int* __gsharp_id_3_s;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__SharedMemorySiblingScopesKernels__BarrierInsideScopeKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_output, int __gsharp_in___gsharp_id_1_branch, __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__SharedMemorySiblingScopesKernels__BarrierInsideScopeKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
