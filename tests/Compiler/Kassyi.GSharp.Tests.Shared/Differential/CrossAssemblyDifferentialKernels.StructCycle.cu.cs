@@ -13,6 +13,7 @@ public static partial class CrossAssemblyDifferentialKernels
         "cycle_with_outside_field",
         "cycle_of_three",
         "cycle_with_private_nested",
+        "cycle_with_one_sided_outside_field",
     ];
 
     [GpuKernel]
@@ -26,7 +27,7 @@ public static partial class CrossAssemblyDifferentialKernels
 
         int x = xs[tid] & 0x3FF;
         int y = ys[tid] & 0x3FF;
-        int o = tid * 5;
+        int o = tid * 6;
 
         r[o + 0] = LibCycleKernels.RoundTrip(x);
 
@@ -41,5 +42,8 @@ public static partial class CrossAssemblyDifferentialKernels
 
         var outer = new LibOuterCart { X = x };
         r[o + 4] = outer.RoundTrip;
+
+        var odd = new LibOddM { X = x };
+        r[o + 5] = odd.Go.Back.X;
     }
 }
