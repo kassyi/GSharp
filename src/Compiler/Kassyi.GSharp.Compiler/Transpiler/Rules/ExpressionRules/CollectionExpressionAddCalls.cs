@@ -19,6 +19,10 @@ internal static class CollectionExpressionAddCalls
         "a spread element over a source other than an array, a Span or a ReadOnlySpan in a collection expression " +
         "of a struct with Add";
 
+    private const string SpreadItemConversionUnsupported =
+        "a spread element in a collection expression of a struct with Add whose items need a conversion to the " +
+        "parameter type of Add other than a numeric or a user-defined one";
+
     private const string UnsupportedElement =
         "a with element in a collection expression of a struct with Add";
 
@@ -127,21 +131,49 @@ internal static class CollectionExpressionAddCalls
             {
                 Expression: var originalSource
             }:
-                if (!originalModel.GetTypeSymbol(originalSource).TryGetArrayLikeElementType(out _))
+                if (!originalModel.GetTypeSymbol(originalSource).TryGetArrayLikeElementType(out var itemType))
                 {
                     return new CollectionElementPlan(element, original, default, source, SpreadOverUnsupportedSource);
                 }
 
-                return new CollectionElementPlan(
-                    element,
-                    original,
-                    CollectionInitializerElements.Plan(add, source, originalSource, model, originalModel, dialect,
-                        CollectionAddSite.Expression),
-                    source,
-                    null);
+                var addPlan = CollectionInitializerElements.Plan(add, source, originalSource, model, originalModel,
+                    dialect, CollectionAddSite.Expression);
+                if (addPlan.Failure != CollectionAddFailure.None)
+                {
+                    return new CollectionElementPlan(element, original, addPlan, source, null);
+                }
+
+                return PlanItemConversion(itemType, addPlan.Arguments[0].ParameterType, model.Compilation) switch
+                {
+                    { } conversion => new CollectionElementPlan(element, original, addPlan, source, null, conversion),
+                    _ => new CollectionElementPlan(element, original, addPlan, source, SpreadItemConversionUnsupported)
+                };
             default:
                 throw new InvalidOperationException("An element of a collection expression is not mapped to the source.");
         }
+    }
+
+    // C# converts each item of a spread element to the parameter type of Add as it would an argument: an identity needs
+    // nothing, an implicit numeric or a user-defined conversion is written, any other form (a nullable, a reference or a
+    // boxing conversion) has no form here
+    private static SpreadItemConversion? PlanItemConversion(ITypeSymbol itemType, ITypeSymbol parameterType,
+        Compilation compilation)
+    {
+        var conversion = compilation.ClassifyCommonConversion(itemType, parameterType);
+        if (conversion.IsIdentity)
+        {
+            return SpreadItemConversion.None;
+        }
+
+        if (conversion is { Exists: true, IsImplicit: true, IsNumeric: true })
+        {
+            return new SpreadItemConversion(true, null);
+        }
+
+        return conversion is { Exists: true, IsImplicit: true, IsUserDefined: true, MethodSymbol: { } method } &&
+               itemType.OriginalDefinition.SpecialType != SpecialType.System_Nullable_T
+            ? new SpreadItemConversion(true, method)
+            : null;
     }
 
     // <temporaries>; <Add>(&__gsharp_tmp, <temporary>); or the loop of a spread element
@@ -184,13 +216,32 @@ internal static class CollectionExpressionAddCalls
         using (context.Emitter.Writer.Scope())
         {
             var plan = element.Add;
+            var argument = plan.Arguments[0];
+            var passed = item;
+            if (element.ItemConversion.Converts)
+            {
+                // <parameter type> __gsharp_seq_<n> = <conversion>(<item>); the argument that C# gives to Add
+                var temp = EvaluationOrder.BeginTypedDeclaration(ref context, reference: false, argument.ParameterType);
+                if (element.ItemConversion.UserDefined is { } conversion)
+                {
+                    UserDefinedConversionHelper.AppendConversionCall(conversion, item, ref context);
+                }
+                else
+                {
+                    context.Emitter.Writer.Append(item);
+                }
+
+                context.Emitter.Writer.Append("; ");
+                passed = GSharpInternalNames.Lowering.SequenceTempPrefix + temp;
+            }
+
             CppNameResolver.AppendSymbolName(plan.Method, ref context);
             using (context.Emitter.Writer.Parentheses())
             {
                 context.Emitter.Writer.AppendIf(plan.ReceiverByReference, "&");
                 context.Emitter.Writer.Append(GSharpInternalNames.Lowering.AggregateTemp).Append(',');
-                context.Emitter.Writer.AppendIf(plan.Arguments[0].ByReference, "&");
-                context.Emitter.Writer.Append(item);
+                context.Emitter.Writer.AppendIf(argument.ByReference, "&");
+                context.Emitter.Writer.Append(passed);
             }
 
             context.Emitter.Writer.Append("; ");

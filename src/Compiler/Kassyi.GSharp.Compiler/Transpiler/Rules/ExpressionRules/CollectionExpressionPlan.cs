@@ -24,9 +24,27 @@ internal readonly record struct CollectionExpressionPlan(
 /// <param name="SpreadFailure">
 /// Why a spread element has no loop (GSH0003); null when it has one, and for any other element.
 /// </param>
+/// <param name="ItemConversion">
+/// How an item of a spread element becomes the argument of the <c>Add</c>; <see cref="SpreadItemConversion.None"/> for
+/// any other element.
+/// </param>
 internal readonly record struct CollectionElementPlan(
     CollectionElementSyntax Element,
     CollectionElementSyntax Original,
     CollectionAddPlan Add,
     ExpressionSyntax? SpreadSource,
-    string? SpreadFailure);
+    string? SpreadFailure,
+    SpreadItemConversion ItemConversion = default);
+
+/// <summary>
+/// The conversion that C# applies to each item of a spread element to give it to the <c>Add</c>: none when the item
+/// already has the parameter type, an implicit numeric conversion (<see cref="UserDefined"/> is null), or the
+/// user-defined operator <see cref="UserDefined"/>.
+/// </summary>
+/// <param name="Converts">Whether the item is converted to the parameter type before the call.</param>
+/// <param name="UserDefined">The user-defined conversion operator; null for none or a numeric conversion.</param>
+internal readonly record struct SpreadItemConversion(bool Converts, IMethodSymbol? UserDefined)
+{
+    /// <summary>The item is passed as it is.</summary>
+    public static SpreadItemConversion None => default;
+}

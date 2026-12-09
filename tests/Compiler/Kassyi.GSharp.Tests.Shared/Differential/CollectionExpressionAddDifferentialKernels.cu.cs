@@ -16,7 +16,8 @@ public static partial class CollectionExpressionAddDifferentialKernels
         "single", "issue_form", "order_log", "counter", "empty_default", "empty_ctor", "ctor_with_element",
         "by_value_this", "overloads", "user_conversion", "nested", "argument", "returned", "assigned", "member",
         "conditional", "spread_array", "spread_span", "spread_empty", "initializer_instance",
-        "only_through_collection", "nullable_target",
+        "only_through_collection", "nullable_target", "spread_user_conversion", "spread_user_conversion_log",
+        "spread_in_param", "spread_short_items",
     ];
 
     public static readonly string[] AcrossBarrierColumns = ["live_sum", "live_log"];
@@ -30,7 +31,7 @@ public static partial class CollectionExpressionAddDifferentialKernels
         if (tid >= xs.Length) return;
         int x = xs[tid] & 0xFF;
         int k = 0;
-        int o = tid * 22;
+        int o = tid * 26;
 
         CollectionExpressionAddAcc single = [x];
         CollectionExpressionAddAcc issue = [x - 16, 3, 4];
@@ -79,6 +80,17 @@ public static partial class CollectionExpressionAddDifferentialKernels
         r[o + 20] = only.Sum;
         CollectionExpressionAddAcc? nullable = [x, 1];
         r[o + 21] = nullable.Value.Sum;
+
+        // C# converts each item of a spread to the parameter type of Add: a user-defined, an in-parameter and a numeric
+        // conversion
+        short[] shorts = [(short)x, 4];
+        CollectionExpressionAddWidthBag widths = [..local, x];
+        CollectionExpressionAddInBag inBag = [..local, x];
+        CollectionExpressionAddAcc narrow = [..shorts, x];
+        r[o + 22] = widths.Sum;
+        r[o + 23] = widths.Log;
+        r[o + 24] = (int)inBag.Sum;
+        r[o + 25] = narrow.Sum;
     }
 
     // Built before a barrier and read after it
@@ -226,4 +238,42 @@ public static partial class CollectionExpressionAddBagExtensions
     {
         bag.Sum += (int)(value * 4);
     }
+}
+
+// A struct that an int converts to: the items of a spread over an int array reach Add through this operator
+public partial struct CollectionExpressionAddWidth
+{
+    public int Value;
+
+    public static implicit operator CollectionExpressionAddWidth(int value) =>
+        new CollectionExpressionAddWidth { Value = (value * 3) + 1 };
+}
+
+public partial struct CollectionExpressionAddWidthBag : IEnumerable
+{
+    public int Sum;
+    public int Log;
+
+    [GpuDeviceFunction]
+    public void Add(CollectionExpressionAddWidth width)
+    {
+        Sum += width.Value;
+        Log = (Log * 16) + (width.Value & 15);
+    }
+
+    public IEnumerator GetEnumerator() => throw new System.NotSupportedException();
+}
+
+// Add takes its argument by in: the items of an int array are converted to long and passed by reference
+public partial struct CollectionExpressionAddInBag : IEnumerable
+{
+    public long Sum;
+
+    [GpuDeviceFunction]
+    public void Add(in long value)
+    {
+        Sum += value * 2;
+    }
+
+    public IEnumerator GetEnumerator() => throw new System.NotSupportedException();
 }

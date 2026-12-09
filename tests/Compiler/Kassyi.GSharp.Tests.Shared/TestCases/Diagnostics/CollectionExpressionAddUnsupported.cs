@@ -118,5 +118,23 @@ namespace CollectionExpressionAddUnsupportedTest
             MarkedBag first = [Exchange(x), x];
             output[ThreadIndex.X] = second.Sum + first.Sum;
         }
+
+        // C# converts each int of the array to int? for Add: a conversion that has no form here
+        [GpuKernel]
+        public static void SpreadItemsToNullableKernel(int[] output)
+        {
+            NullableItemBag bag = [..output];
+            output[0] = bag.Count;
+        }
+    }
+
+    public partial struct NullableItemBag : IEnumerable
+    {
+        public int Count;
+
+        [GpuDeviceFunction]
+        public void Add(int? value) { Count += value ?? 0; }
+
+        public IEnumerator GetEnumerator() => throw new NotSupportedException();
     }
 }

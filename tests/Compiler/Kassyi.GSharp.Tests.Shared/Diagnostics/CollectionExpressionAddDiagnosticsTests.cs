@@ -105,6 +105,20 @@ public class CollectionExpressionAddDiagnosticsTests
             diagnostics.Ranges(GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id));
     }
 
+    // Line 126: C# converts each int to int? for Add, a conversion that has no form here
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task SpreadItemsConvertedToNullable_ReportsGsh0003AtTheElement(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
+
+        Assert.Equal(
+            [(Analyzer, 126, 36, 126, 44)],
+            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "items need a conversion to the parameter type"));
+    }
+
     // The generator states each failure as #error at the place where the analyzer reports it
     [Theory]
     [InlineData("Cpu")]
