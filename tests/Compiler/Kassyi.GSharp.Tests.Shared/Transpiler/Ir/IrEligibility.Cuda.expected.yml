@@ -120,7 +120,7 @@ occurrences:
   - {key: "Cuda:IrCompoundAssignment/-", count: 409}
   - {key: "Cuda:IrStructCreation/-", count: 244}
   - {key: "Cuda:IrPropertyReference/Other", count: 207}
-  - {key: "Cuda:IrElementReference/None", count: 182}
+  - {key: "Cuda:IrElementReference/None", count: 183}
   - {key: "Cuda:IrPropertyReference/DialectIntrinsic", count: 143}
   - {key: "Cuda:IrInitializedObject/-", count: 136}
   - {key: "Cuda:IrIncrement/-", count: 116}

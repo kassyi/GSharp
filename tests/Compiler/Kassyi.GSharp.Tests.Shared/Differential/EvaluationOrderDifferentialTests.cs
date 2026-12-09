@@ -385,11 +385,12 @@ public class EvaluationOrderDifferentialTests
         launch: static (b, s) => K.LaunchTargetWritesValueReadsKernel(
             b.Get<int>("o"), b.Get<double>("d"), b.GetScalar<int>("k"), gridDimX: s.GridX, blockDimX: s.BlockX));
 
-    // C#: a[0] is read (7) with k = 0, the value is 0 and k becomes 1: a[0] = 7; 7 * 100 + 9 * 10 + 1 = 791
+    // C#: a[1] is chosen and read (9) with k = 1, the value is 1 and k becomes 2: a[1] = 10;
+    // 7 * 1000 + 10 * 100 + 4 * 10 + 2 = 8042 (7952 if the value ran first and the target were a[2])
     internal static readonly DifferentialCase s_valueWritesIndex = Create(
         nameof(K.ValueWritesIndexKernel),
         seeds: [0],
-        inputs: static _ => Scalars(791, 0).In("a", new[] { 7, 9 }).InScalar("k", 0),
+        inputs: static _ => Scalars(8042, 0).In("a", new[] { 7, 9, 4 }).InScalar("k", 1),
         launch: static (b, s) => K.LaunchValueWritesIndexKernel(
             b.Get<int>("o"), b.Get<int>("a"), b.GetScalar<int>("k"), gridDimX: s.GridX, blockDimX: s.BlockX));
 

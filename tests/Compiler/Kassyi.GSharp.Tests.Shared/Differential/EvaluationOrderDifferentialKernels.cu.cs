@@ -258,7 +258,7 @@ public static partial class EvaluationOrderDifferentialKernels
     private static int ValueWritesIndex(int[] a, int k)
     {
         a[k] += k++;
-        return a[0] * 100 + a[1] * 10 + k;
+        return a[0] * 1000 + a[1] * 100 + a[2] * 10 + k;
     }
 
     [GpuKernel]
