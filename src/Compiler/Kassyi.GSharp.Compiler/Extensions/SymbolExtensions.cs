@@ -49,6 +49,18 @@ internal static class SymbolExtensions
             { Name: TypeConstants.SystemNamespace, ContainingNamespace.IsGlobalNamespace: true }
         };
 
+    public static bool IsSystemDiagnosticsCodeAnalysis(this INamespaceSymbol? ns) =>
+        ns is
+        {
+            Name: "CodeAnalysis",
+            ContainingNamespace:
+            {
+                Name: "Diagnostics",
+                ContainingNamespace:
+                { Name: TypeConstants.SystemNamespace, ContainingNamespace.IsGlobalNamespace: true }
+            }
+        };
+
     public static bool IsSystemLinq(this INamespaceSymbol? ns) =>
         ns is
         {
