@@ -67,7 +67,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
         }
 
         var validationContext = new ValidationContext(context.SemanticModel, symbol, context.ReportDiagnostic, dialect,
-            exports, targetLimits, models.BothOnStacks, models);
+            exports, targetLimits, models);
         using var walker = GpuKernelValidationWalker.Rent(validationContext);
         walker.Visit(destructor);
     }
@@ -90,7 +90,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
             ReportNonPartialTypes(context, context.Node, symbol, reportedTypes);
             ReportInstanceAccessorOfExtensionBlock(context, symbol);
             var validationContext = new ValidationContext(context.SemanticModel, symbol, context.ReportDiagnostic,
-                dialect, exports, targetLimits, models.BothOnStacks, models);
+                dialect, exports, targetLimits, models);
             CapturedVariableOutlivesScopeRule.Instance.AnalyzeMember(context.Node, ref validationContext);
             StackArrayEscapeRule.Instance.AnalyzeMember(context.Node, ref validationContext);
         }
@@ -193,7 +193,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
 
         // Single-pass traversal of the AST to minimize time complexity and zero allocations
         var validationContext = new ValidationContext(context.SemanticModel, methodSymbol, diagnostics.Add, dialect,
-            exports, targetLimits, models.BothOnStacks, models);
+            exports, targetLimits, models);
         using (var walker = GpuKernelValidationWalker.Rent(validationContext))
         {
             walker.Visit(methodDeclaration);
