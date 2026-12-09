@@ -37,6 +37,6 @@ keys:
   - {key: "Cuda:IrUnary/NarrowEnum", compared: 4, matched: 4, legacyFailed: 0, unobservable: 0}
   - {key: "Cuda:IrUnary/Plain", compared: 77, matched: 77, legacyFailed: 0, unobservable: 27}
   - {key: "Cuda:IrUnary/Promoted", compared: 5, matched: 5, legacyFailed: 0, unobservable: 0}
-  - {key: "Cuda:IrVariableReference/Local", compared: 23686, matched: 23686, legacyFailed: 0, unobservable: 62}
-  - {key: "Cuda:IrVariableReference/Parameter", compared: 17542, matched: 17542, legacyFailed: 0, unobservable: 198}
+  - {key: "Cuda:IrVariableReference/Local", compared: 23689, matched: 23689, legacyFailed: 0, unobservable: 62}
+  - {key: "Cuda:IrVariableReference/Parameter", compared: 17545, matched: 17545, legacyFailed: 0, unobservable: 198}
   - {key: "Cuda:IrVariableReference/RefParameter", compared: 1270, matched: 1270, legacyFailed: 0, unobservable: 0}
