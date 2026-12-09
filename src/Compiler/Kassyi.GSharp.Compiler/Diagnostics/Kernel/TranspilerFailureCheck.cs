@@ -45,6 +45,17 @@ internal static class TranspilerFailureCheck
         ),
         // KernelSignatureRule reports a device function parameter that holds a reference to a managed object
         (GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id, static _ => true),
+        // ImportedDeviceCodeRule reports a conversion of an imported struct that has no usable record; the transpiler
+        // fails at the same conversion with the same arguments. A conversion that an operator macro's argument takes
+        // in C++ (ImportedStructMembers.ViaMacroArgument) is no C# conversion: no rule reports it
+        (
+            GSharpDiagnostics.DeviceFunctionNotExported.Id,
+            static args => args is not [_, _, ImportedStructMembers.ViaMacroArgument]
+        ),
+        (
+            GSharpDiagnostics.DeviceExportUnusable.Id,
+            static args => args is not [_, _, _, ImportedStructMembers.ViaMacroArgument]
+        ),
         // CallTargetRule reports instance device function method groups from CallTargetClassifier
         (
             GSharpDiagnostics.UnsupportedSyntax.Id,

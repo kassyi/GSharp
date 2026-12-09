@@ -41,6 +41,14 @@ internal static class UserDefinedConversionHelper
         }
 
         conversionMethod = SubstituteStructConversion(conversionMethod, ref context);
+
+        // A ref struct conversion of another assembly is a C++ member of the struct that its record defines
+        if (ImportedStructMembers.TryFailUnusableConversion(conversionMethod, expression, viaMacroArgument: false,
+                ref context))
+        {
+            return false;
+        }
+
         if (!StructConversionEmitter.IsEmittedStructConversion(conversionMethod, model.Compilation))
         {
             return false;

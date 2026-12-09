@@ -65,7 +65,7 @@ internal static class StructTranspiler
     /// <remarks>A struct without such parts is defined from metadata by the consumer, from its fields alone.</remarks>
     public static bool IsExportedOnItsOwn(INamedTypeSymbol type, Compilation compilation)
     {
-        if (!EmittedUserTypes.IsEmittedUserType(type) || type.IsGenericType || type.IsRefLikeType ||
+        if (!EmittedUserTypes.IsEmittedUserType(type) || type.IsGenericType ||
             !GeneratedMemberAccessibility.IsAtLeastInternal(type) ||
             !type.TryGetDeclaringSyntax<TypeDeclarationSyntax>(out var declaration) ||
             !compilation.ContainsSyntaxTree(declaration.SyntaxTree))
@@ -82,7 +82,8 @@ internal static class StructTranspiler
                    .Any(compilation, static (member, c) =>
                        (member is IPropertySymbol property && StructAbiMembers.HasAccessorFunctions(property)) ||
                        (member is IMethodSymbol conversion &&
-                        StructConversionEmitter.IsEmittedStructConversion(conversion, c))) ||
+                        (StructConversionEmitter.IsEmittedStructConversion(conversion, c) ||
+                         StructConversionEmitter.HasRefStructConversionBody(conversion, c)))) ||
                UsingDisposeLookup.Find(type, compilation) != null;
     }
 

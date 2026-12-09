@@ -318,6 +318,7 @@ internal static class DeviceExportEmitter
             // A conversion, or an operator true or false, defined with the struct
             if (member is IMethodSymbol method &&
                 (StructConversionEmitter.IsEmittedStructConversion(method, compilation) ||
+                 StructConversionEmitter.HasRefStructConversionBody(method, compilation) ||
                  StructTruthOperatorEmitter.IsEmittedTruthOperator(method, compilation)))
             {
                 var name = GlobalCppNames.GetFunctionName(method);

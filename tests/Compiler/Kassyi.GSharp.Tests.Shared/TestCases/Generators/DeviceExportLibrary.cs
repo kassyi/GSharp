@@ -20,6 +20,16 @@ namespace DeviceExportCase
         public float Sum => X + Y;
     }
 
+    // A ref struct whose conversions have bodies, used by no device code: recorded on its own, with the conversions
+    public ref struct RefScaled
+    {
+        public int V;
+
+        public static implicit operator RefScaled(int x) => new RefScaled { V = x * 2 };
+
+        public static explicit operator int(RefScaled s) => s.V + 1;
+    }
+
     // Fields only, used by no device code: a consumer defines it from metadata, so it is not recorded
     public struct Plain
     {

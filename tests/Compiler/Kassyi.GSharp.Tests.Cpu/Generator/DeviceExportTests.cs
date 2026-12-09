@@ -135,8 +135,9 @@ public class DeviceExportTests
     {
         var records = Run(dialect, out _, out _);
 
-        // UsedOnly through ReadUsed; Vec2 on its own (a constructor and a computed property); Plain not at all
-        Assert.Equal(["T:DeviceExportCase.UsedOnly", "T:DeviceExportCase.Vec2"],
+        // UsedOnly through ReadUsed; Vec2 on its own (a constructor and a computed property); RefScaled on its own (the
+        // bodies of its conversions); Plain not at all
+        Assert.Equal(["T:DeviceExportCase.RefScaled", "T:DeviceExportCase.UsedOnly", "T:DeviceExportCase.Vec2"],
             records.Where(static r => r.Kind == "Struct").Select(static r => r.Id).Order(StringComparer.Ordinal));
 
         var readUsed = records.Single(static r => r.Id == "M:DeviceExportCase.LibMath.ReadUsed(DeviceExportCase.UsedOnly)");
@@ -153,6 +154,17 @@ public class DeviceExportTests
         Assert.Equal(["__gsharp_ctor_DeviceExportCase__Vec2"], vec2.GetArray("DefinedNames"));
         Assert.Contains("__gsharp_ctor_DeviceExportCase__Vec2", vec2.GetString("CppBody"), StringComparison.Ordinal);
         Assert.Contains("__gsharp_mb_Sum", vec2.GetString("CudaBody"), StringComparison.Ordinal);
+
+        // A ref struct conversion with a body is a function that the record defines with the struct, so that a consumer
+        // finds it (DeviceExportTable.TryFind) and does not write the first-field member in its place
+        var refScaled = records.Single(static r => r.Id == "T:DeviceExportCase.RefScaled");
+        Assert.Equal(
+            ["M:DeviceExportCase.RefScaled.op_Implicit(System.Int32)~DeviceExportCase.RefScaled",
+             "M:DeviceExportCase.RefScaled.op_Explicit(DeviceExportCase.RefScaled)~System.Int32"],
+            refScaled.GetArray("DefinedIds"));
+        Assert.False(refScaled.GetBool("CudaFailed"));
+        Assert.False(refScaled.GetBool("CppFailed"));
+        Assert.Contains("op_uImplicit", refScaled.GetString("CudaBody"), StringComparison.Ordinal);
     }
 
     // The hash covers both preludes and the internal names without carriage returns, so a Windows and a WSL build agree;

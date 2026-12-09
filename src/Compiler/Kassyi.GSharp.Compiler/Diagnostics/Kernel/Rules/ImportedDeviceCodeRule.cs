@@ -219,30 +219,39 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
     // symbol is what the record is found by (a function, a struct, a constructor); named is what the message names
     private static void Check(ISymbol symbol, ISymbol named, Location location, ref ValidationContext context)
     {
-        var compilation = context.SemanticModel.Compilation;
+        foreach (var problem in FindProblems(symbol, named, context.SemanticModel.Compilation, context.Dialect.IsCuda,
+                     context.NeedsManagedStateMachines, context.BothOnStacks))
+        {
+            ReportProblem(problem, location, ref context);
+        }
+    }
+
+    /// <summary>
+    /// Why <paramref name="symbol"/> of another assembly cannot be used in the dialect: it has no record (GSH0088), its
+    /// record cannot be used (GSH0089, GSH0090), or a record that its text reaches cannot. Empty when it can be used.
+    /// The analyzer reports them at the use; the transpiler fails at a use that no analyzer rule walks.
+    /// </summary>
+    /// <param name="symbol">What the record is found by: a function, a struct, a constructor or a conversion.</param>
+    /// <param name="named">What the message names.</param>
+    /// <param name="compilation">The compilation that uses it.</param>
+    /// <param name="isCuda">Whether the dialect is CUDA.</param>
+    /// <param name="needsManagedStateMachines">Whether the use runs a managed state machine.</param>
+    /// <param name="bothOnStacks">Whether both CPU paths run on the stacks.</param>
+    internal static ImmutableArray<Problem> FindProblems(ISymbol symbol, ISymbol named, Compilation compilation,
+        bool isCuda, bool needsManagedStateMachines = false, bool bothOnStacks = false)
+    {
         var assemblyName = named.ContainingAssembly?.Name ?? "";
         var displayName = FormatName(named);
         if (!DeviceExportTable.TryFind(symbol, out var imported))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.DeviceFunctionNotExported, location, displayName, assemblyName);
-            return;
+            return [new Problem(GSharpDiagnostics.DeviceFunctionNotExported, [displayName, assemblyName])];
         }
 
         var index = s_indices.GetValue(compilation, static c => new ReferenceIndex(c));
-        var problem = index.CheckRecord(imported, displayName, context.Dialect.IsCuda, others: null,
-            context.NeedsManagedStateMachines, context.BothOnStacks);
-        if (problem.Descriptor == null)
-        {
-            // The records that the text reaches, each checked as the record of the use
-            foreach (var dependency in index.CheckDependencies(imported, context.Dialect.IsCuda, context.BothOnStacks))
-            {
-                ReportProblem(dependency, location, ref context);
-            }
-
-            return;
-        }
-
-        ReportProblem(problem, location, ref context);
+        var problem = index.CheckRecord(imported, displayName, isCuda, others: null, needsManagedStateMachines,
+            bothOnStacks);
+        // The records that the text reaches, each checked as the record of the use
+        return problem.Descriptor == null ? index.CheckDependencies(imported, isCuda, bothOnStacks) : [problem];
     }
 
     private static void ReportProblem(Problem problem, Location location, ref ValidationContext context)
@@ -253,7 +262,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
         }
     }
 
-    private static string FormatName(ISymbol symbol) => symbol switch
+    internal static string FormatName(ISymbol symbol) => symbol switch
     {
         IMethodSymbol { MethodKind: MethodKind.Constructor } constructor => constructor.ContainingType.Name,
         IMethodSymbol method when method.ContainingType != null => ExtensionBlocks.GetHostTypeName(method) + "." + method.Name,
@@ -261,7 +270,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
     };
 
     /// <summary>A diagnostic to report at the use, with its message arguments; none when the descriptor is null.</summary>
-    private readonly record struct Problem(DiagnosticDescriptor? Descriptor, object[] Arguments);
+    internal readonly record struct Problem(DiagnosticDescriptor? Descriptor, object[] Arguments);
 
     /// <summary>
     /// The records of every assembly that a compilation references, by the C++ names they define, and the problems of
