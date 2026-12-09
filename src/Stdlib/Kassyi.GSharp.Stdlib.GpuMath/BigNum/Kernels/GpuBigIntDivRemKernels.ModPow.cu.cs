@@ -156,7 +156,8 @@ public static partial class GpuBigIntDivRemKernels
         uint[] modulusExpanded = Gpu.NotNull(iterScratch.ModulusExpanded);
         var expSlice = ctx.Exponent;
         int n = core.Dimensions.NumberOfWords;
-        int expWords = expSlice.TotalWords;
+        int topWord = expSlice.TopWord;
+        int topBit = expSlice.TopBit;
         int targetBits = core.Dimensions.TargetBits;
         int aActualWords = 2 * n;
         int targetWords = (targetBits + 31) / 32;
@@ -171,7 +172,9 @@ public static partial class GpuBigIntDivRemKernels
         for (int i = expSlice.StartWord; i < expSlice.EndWord; i++)
         {
             uint e = expSlice.Words[i];
-            for (int bit = 0; bit < 32; bit++)
+            // The words below the top word walk all 32 bits; the top word stops at its top set bit (-1: empty walk).
+            int lastBit = i == topWord ? topBit : 31;
+            for (int bit = 0; bit <= lastBit; bit++)
             {
                 // Kept1 holds x̂Sq = T(xSquared), reused by both the conditional multiply and the squaring.
                 ExecuteNttTransformOperand16(core, xSquared, 2 * n, nttScratch.Kept1);
@@ -184,15 +187,20 @@ public static partial class GpuBigIntDivRemKernels
                         targetBits, aActualWords, nextXShifted, axSquared, chunkSize);
                 }
 
-                ExecuteNttMultiplyKept16(core, nttScratch.Kept1, nttScratch.Kept1, nextXUnshifted, 4 * n, chunkSize);
-                ExecuteBarrettReductionMacro(core, nextXUnshifted, modulusExpanded,
-                    targetBits, aActualWords, nextXShifted, xSquared, chunkSize);
+                // After the top bit (always a multiply) the squared base is never read again.
+                if (i != topWord || bit != topBit)
+                {
+                    ExecuteNttMultiplyKept16(core, nttScratch.Kept1, nttScratch.Kept1, nextXUnshifted, 4 * n,
+                        chunkSize);
+                    ExecuteBarrettReductionMacro(core, nextXUnshifted, modulusExpanded,
+                        targetBits, aActualWords, nextXShifted, xSquared, chunkSize);
+                }
 
                 e >>= 1;
             }
         }
 
-        if (expSlice.EndWord == expWords)
+        if (expSlice.EndWord == topWord + 1)
         {
             Gpu.GridStrideLoop(n, idx =>
             {

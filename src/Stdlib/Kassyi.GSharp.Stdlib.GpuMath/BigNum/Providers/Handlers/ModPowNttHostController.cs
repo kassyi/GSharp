@@ -18,6 +18,10 @@ internal static class ModPowNttHostController
             throw new DivideByZeroException();
         }
 
+        // Read before the reciprocal is queued: the stream is idle here (the line above waited for it), so the
+        // read-back costs one small copy instead of a wait for the work queued behind it.
+        var plan = KernelAdvancedMathHandler.ReadModPowExponentPlan(workspace, exp);
+
         var lz = n * 32 - bActualBits;
         using var bNorm = new GpuBigUInt(workspace, n);
         // lz is the count of leading zero bits of the modulus in its n words: only zero bits are shifted out
@@ -49,9 +53,9 @@ internal static class ModPowNttHostController
             CooperativeMegaKernelLauncher.ModPowKernelName,
             smCount: 1);
 
-        GSharpKernelProvider.Instance.KernelAdvancedMath.ExecuteModPowNttMegaKernel(
+        GSharpKernelProvider.Instance.KernelAdvancedMath.ExecuteModPowNttMegaKernelPlanned(
             workspace,
-            baseVal, resultBuffer, mod, reciprocalOfB, exp,
+            baseVal, resultBuffer, mod, reciprocalOfB, exp, in plan,
             n, targetBits,
             gridDim: 1, blockDim: shape.BlockDim);
     }

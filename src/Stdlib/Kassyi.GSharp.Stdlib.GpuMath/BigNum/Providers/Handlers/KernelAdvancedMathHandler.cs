@@ -242,7 +242,10 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
     /// <param name="reciprocalMod">
     /// The reciprocal of the modulus, scaled by <c>2^targetBits</c>, for Barrett reduction.
     /// </param>
-    /// <param name="exponent">The exponent, read a few words per launch.</param>
+    /// <param name="exponent">
+    /// The exponent. It is read back once to find its top set bit; the launches walk only the words up to that bit,
+    /// 8 words per launch.
+    /// </param>
     /// <param name="n">The number of words of the modulus.</param>
     /// <param name="targetBits">The scale of <paramref name="reciprocalMod"/> in bits.</param>
     /// <param name="gridDim">The number of blocks of each launch.</param>
@@ -260,6 +263,24 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         GpuWorkspace workspace,
         GpuBigUInt targetOperand, GpuBigUInt resultBuffer, GpuBigUInt constant,
         GpuBigUInt reciprocalMod, GpuBigUInt exponent,
+        int n, int targetBits, uint gridDim, uint blockDim)
+    {
+        ThrowIfInvalidMegaKernelBlockDim(blockDim);
+        ExecuteModPowNttMegaKernelPlanned(
+            workspace, targetOperand, resultBuffer, constant, reciprocalMod, exponent,
+            ReadModPowExponentPlan(workspace, exponent), n, targetBits, gridDim, blockDim);
+    }
+
+    /// <summary>
+    /// Runs <see cref="ExecuteModPowNttMegaKernel(GpuWorkspace, GpuBigUInt, GpuBigUInt, GpuBigUInt, GpuBigUInt, GpuBigUInt, int, int, uint, uint)"/>
+    /// with the walk over the exponent already planned by the caller, so that the caller reads the exponent back at the
+    /// moment that suits it (before it queues the reciprocal of the modulus, when the stream is idle).
+    /// </summary>
+    /// <param name="plan">The plan of <paramref name="exponent"/>, from <see cref="ReadModPowExponentPlan"/>.</param>
+    internal void ExecuteModPowNttMegaKernelPlanned(
+        GpuWorkspace workspace,
+        GpuBigUInt targetOperand, GpuBigUInt resultBuffer, GpuBigUInt constant,
+        GpuBigUInt reciprocalMod, GpuBigUInt exponent, in ModPowExponentPlan plan,
         int n, int targetBits, uint gridDim, uint blockDim)
     {
         ThrowIfInvalidMegaKernelBlockDim(blockDim);
@@ -286,7 +307,26 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
             in buffers, in iteration);
 
         workspace.RecordModPowNttBlockDim(blockDim);
-        LaunchModPowChunks(workspace, ref ctx, exponent.NumWords, gridDim, blockDim, sharedMemBytes);
+        LaunchModPowChunks(workspace, ref ctx, plan, gridDim, blockDim, sharedMemBytes);
+    }
+
+    /// <summary>
+    /// Reads the exponent back once (a copy that waits for the stream, ordered after the work that wrote the
+    /// exponent) and plans the walk over its set bits.
+    /// </summary>
+    internal static ModPowExponentPlan ReadModPowExponentPlan(GpuWorkspace workspace, GpuBigUInt exponent)
+    {
+        var expWords = exponent.NumWords;
+        var hostExp = ArrayPool<uint>.Shared.Rent(expWords);
+        try
+        {
+            workspace.Provider.CopyDeviceToHost(hostExp, exponent.DevicePointer, expWords, workspace.Stream);
+            return ModPowExponentPlan.Create(hostExp.AsSpan(0, expWords));
+        }
+        finally
+        {
+            ArrayPool<uint>.Shared.Return(hostExp);
+        }
     }
 
     private static GpuBigIntDivRemKernels.AotContexts.ModPowNtt BuildModPowContext(
@@ -331,7 +371,8 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         Exponent = new GpuBigIntDivRemKernels.AotContexts.ExponentSlice
         {
             Words = exponent.ToProxy(),
-            TotalWords = exponent.NumWords,
+            TopWord = 0,
+            TopBit = -1,
             StartWord = 0,
             EndWord = 0
         }
@@ -340,15 +381,16 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
     internal static void LaunchModPowChunks(
         GpuWorkspace workspace,
         ref GpuBigIntDivRemKernels.AotContexts.ModPowNtt ctx,
-        int totalWords, uint gridDim, uint blockDim, uint sharedMemBytes)
+        in ModPowExponentPlan plan, uint gridDim, uint blockDim, uint sharedMemBytes)
     {
         NttWorkspaceBuffers.ThrowIfUnsupportedResidueCount(
             ctx.Core.Ntt.ResidueCount, NttWorkspaceBuffers.MegaKernelResidueCount16);
-        const int ChunkWords = 8;
-        for (int start = 0; start < totalWords; start += ChunkWords)
+        ctx.Exponent.TopWord = plan.TopWord;
+        ctx.Exponent.TopBit = plan.TopBit;
+        for (int start = 0; start < plan.EffectiveWords; start += ModPowExponentPlan.ChunkWords)
         {
             ctx.Exponent.StartWord = start;
-            ctx.Exponent.EndWord = Math.Min(start + ChunkWords, totalWords);
+            ctx.Exponent.EndWord = Math.Min(start + ModPowExponentPlan.ChunkWords, plan.EffectiveWords);
 
             GpuBigIntDivRemKernels.LaunchModPowNttMegaKernelPtr(
                 ctx,

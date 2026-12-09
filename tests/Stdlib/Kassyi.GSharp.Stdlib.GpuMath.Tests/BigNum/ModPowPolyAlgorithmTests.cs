@@ -167,7 +167,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
     // A 9-word exponent (288 bits) spans two ModPowNttMegaKernel launches (chunkWords = 8: [0, 8) and [8, 9)).
     // The second launch continues the state initialized at StartWord == 0 (TempResult, TempBase, Kept2, Kept3).
     // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.ModPow.cu.cs:ModPowNttMegaKernel
-    //   `if (expSlice.StartWord == 0)` -> `if (expSlice.StartWord == 0 && expSlice.EndWord == expWords)`
+    //   `if (expSlice.StartWord == 0)` -> `if (expSlice.StartWord == 0 && expSlice.EndWord == topWord + 1)`
     //   input: numWords 48, 9-word exponent (288 bits)
     [SkippableFact]
     [Category(TestCategory.Stdlib)]
@@ -199,6 +199,79 @@ public class ModPowPolyAlgorithmTests : IDisposable
         // Multi-chunk launches must preserve kept NTT transforms (Kept2/Kept3) across chunks and match
         // BigInteger.ModPow.
         Assert.True(expected == actual, $"seed {seed}: expected {expected}, actual {actual}");
+    }
+
+    // The NTT mega kernel walks the exponent only up to its top set bit: the zero words above it are not visited and
+    // the squaring after the top bit is skipped. The exponents below are written as hex (the buffer width in words is
+    // the second argument): 0 (empty walk, the result is 1), 1 (the top bit is bit 0, no squaring), 3, 2^31 + 1 (top
+    // bit 31 of word 0), the same small exponents in 4, 9 and 16 word buffers (zero words above), 2^255 + 1 (top bit 31
+    // of word 7, the last word of the first launch), 2^256 + 3 (top word 8, second launch of one word), 2^287 + 5 (top
+    // bit 31 of word 8) and dense random exponents of 160, 288 and 512 bits with their top bit set. Moduli of 16 and
+    // 48 words (transforms of 512 and 2048 points... both on the NTT path).
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.ModPow.cu.cs:ModPowNttMegaKernel
+    //   `bit <= lastBit` -> `bit < lastBit` (the top multiply is dropped)
+    //   input: every row with a non-zero exponent
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/ModPowExponentPlan.cs:EffectiveWords
+    //   `TopWord + 1` -> `TopWord` (the last word is not walked) or `TopWord + 2` (launches past the plan)
+    //   input: every row with a non-zero exponent
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.ModPow.cu.cs:ModPowNttMegaKernel
+    //   `if (expSlice.EndWord == topWord + 1)` -> `if (expSlice.EndWord == expSlice.Words.Length)`
+    //   input: every row whose buffer is wider than its top word + 1 (the result is never copied out)
+    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/ModPowExponentPlan.cs:Create
+    //   the exponent 0 plans no launch (the result buffer is not written)
+    //   input: exponent 0
+    // The skip of the squaring after the top bit does not change the value, so no value test sees it; the
+    // timing check of the change covers it.
+    [SkippableTheory]
+    [Category(TestCategory.Stdlib)]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("0", 1)]
+    [InlineData("0", 16)]
+    [InlineData("1", 1)]
+    [InlineData("3", 1)]
+    [InlineData("80000001", 1)]
+    [InlineData("3", 4)]
+    [InlineData("3", 9)]
+    [InlineData("3", 16)]
+    [InlineData("80000001", 16)]
+    [InlineData("8000000000000000000000000000000000000000000000000000000000000001", 16)]
+    [InlineData("10000000000000000000000000000000000000000000000000000000000000003", 9)]
+    [InlineData("10000000000000000000000000000000000000000000000000000000000000003", 16)]
+    [InlineData("800000000000000000000000000000000000000000000000000000000000000000000005", 9)]
+    [InlineData("a6db27bec43cc49ff656533cd71c77a0e050a601", 16)]
+    [InlineData("a8795b57b535c2bbfcc72db00287362717a4d1c9752d36b89044e6579fb67694364d1d83", 9)]
+    [InlineData(
+        "8bdfa35ea9084f9be1e26206c79924c66cb5ababe1a1f0099e3d4c1b21bb2d51e1569598cb9394bc90ccc83d7b00ca0c4abc3a3f4211bffaba62c54fb82d06b1",
+        16)]
+    public void ModPow_NttPathExponentShape_MatchesBigIntegerReference(string exponentHex, int exponentWords)
+    {
+        CudaCapability.EnsureGpuAvailable();
+        var expValue = BigInteger.Parse("0" + exponentHex, System.Globalization.NumberStyles.AllowHexSpecifier);
+
+        foreach (var numWords in new[] { 16, 48 })
+        {
+            using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.GSharpAot);
+            workspace.PolyAlgorithmThreshold = numWords * 32;
+
+            var random = new Random(2673 + numWords);
+            var modValue = GenerateFullWidthBigInteger(random, numWords * 32) | BigInteger.One;
+            var baseValue = GenerateFullWidthBigInteger(random, numWords * 32) % modValue;
+            var expected = BigInteger.ModPow(baseValue, expValue, modValue);
+
+            using var gpuBase = GpuBigUInt.FromBigInteger(workspace, baseValue, numWords);
+            using var gpuExp = GpuBigUInt.FromBigInteger(workspace, expValue, exponentWords);
+            using var gpuMod = GpuBigUInt.FromBigInteger(workspace, modValue, numWords);
+            using var gpuResult = new GpuBigUInt(workspace, numWords);
+
+            GpuBigIntDivRem.ModPow(gpuBase, gpuExp, gpuMod, gpuResult);
+
+            // The mega kernel ran (the zero-sync loop does not record a block size).
+            Assert.NotEqual(0u, workspace.LastModPowNttBlockDim);
+            var actual = gpuResult.ToBigInteger();
+            Assert.True(
+                expected == actual,
+                $"numWords {numWords}, exponent 0x{exponentHex} in {exponentWords} words: expected {expected}, actual {actual}");
+        }
     }
 
     // 6600 words transforms 2^17 = 256 x 512 points (N1 != N2) on one block of the largest fitting block size (768

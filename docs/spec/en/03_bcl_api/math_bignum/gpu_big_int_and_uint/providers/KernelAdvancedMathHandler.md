@@ -265,7 +265,7 @@ Scratch of at least `operand.NumWords + 1` words.
 
 ## ExecuteModPowNttMegaKernel(GpuWorkspace, GpuBigUInt, GpuBigUInt, GpuBigUInt, GpuBigUInt, GpuBigUInt, Int32, Int32, UInt32, UInt32)
 
-Executes `GpuBigIntDivRemKernels.ModPowNttMegaKernel` in 8-word (256-bit) exponent chunks with per-chunk stream synchronization to prevent OS Timeout Detection and Recovery (TDR) watchdog resets during long modular exponentiations.
+Executes `GpuBigIntDivRemKernels.ModPowNttMegaKernel` in 8-word (256-bit) exponent chunks with per-chunk stream synchronization to prevent OS Timeout Detection and Recovery (TDR) watchdog resets during long modular exponentiations. The exponent is read back once, and only the words up to its top set bit are walked, so zero words above the exponent cost nothing.
 
 ```csharp
 public void ExecuteModPowNttMegaKernel(
