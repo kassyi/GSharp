@@ -212,8 +212,30 @@ public static partial class ManagedGpuContext
     /// for the grid; otherwise each block runs to its end, and the blocks use one array in turn.
     /// </param>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static void InitializeGrid(int totalBlocks, uint sharedMemBytes, bool blocksRunInPhases)
+    public static void InitializeGrid(int totalBlocks, uint sharedMemBytes, bool blocksRunInPhases) =>
+        InitializeGrid(totalBlocks, sharedMemBytes, blocksRunInPhases, ranges: default);
+
+    /// <summary>
+    /// Initializes or resets the shared memory arrays for the entire grid execution, and hands the memory ranges that the
+    /// launch has pinned for its run to the race detector of the managed path.
+    /// For generated code only.
+    /// </summary>
+    /// <param name="totalBlocks">The total number of blocks in the grid.</param>
+    /// <param name="sharedMemBytes">
+    /// The dynamic shared memory of each block, the <c>sharedMemBytes</c> of the launch, in which the dynamic declarations
+    /// are placed.
+    /// </param>
+    /// <param name="blocksRunInPhases">
+    /// Whether the blocks run in grid phases (a cooperative kernel), so that every block keeps its dynamic shared memory
+    /// for the grid; otherwise each block runs to its end, and the blocks use one array in turn.
+    /// </param>
+    /// <param name="ranges">The pinned ranges of the arguments, which stay where they are until the grid ends.</param>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static void InitializeGrid(int totalBlocks, uint sharedMemBytes, bool blocksRunInPhases,
+        ReadOnlySpan<ManagedRaceRange> ranges)
     {
+        // The race detector that takes the ranges is not connected yet: only the tests that capture the reports see them
+        ManagedRaceTally.Current?.RecordRanges(ranges);
         var state = BlockState;
         s_currentTypeKeySalt = 0;
         state.SharedMemBytes = sharedMemBytes;
