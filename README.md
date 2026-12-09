@@ -1,4 +1,4 @@
-# G# (GSharp)
+# G# (GSharp) — C# to CUDA
 
 <p align="center">
   <img src="assets/branding/banners/gsharp-hero-banner.svg" alt="G# / GSharp — C# to CUDA C++ AOT Transpiler + High-Performance Math Library" width="100%">
@@ -6,9 +6,9 @@
 
 **A zero-overhead C#-to-CUDA AOT transpiler. Write bare-metal GPU kernels in standard C#.**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![.NET 8.0](https://img.shields.io/badge/.NET-8.0-purple.svg)](https://dotnet.microsoft.com/) [![CUDA](https://img.shields.io/badge/CUDA-13%2B-green.svg)](https://developer.nvidia.com/cuda-toolkit)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![.NET 10.0](https://img.shields.io/badge/.NET-10.0-purple.svg)](https://dotnet.microsoft.com/) [![CUDA](https://img.shields.io/badge/CUDA-13%2B-green.svg)](https://developer.nvidia.com/cuda-toolkit)
 
-🔥 **Highlights:**
+**Highlights:**
 - **Zero-Allocation Architecture:** 100% value-type (`struct`) driven, absolutely no garbage collection overhead on the device.
 - **10.7x Speedup vs CPU:** Outperforms standard `System.Numerics` + PLINQ by over 10.7x in vectorized data processing, achieving 109+ Million elements/sec on a single GPU.
 - **Multi-Precision Compute:** 4 million digits of pi in 9.2 s end to end, base conversion included (about 430,000 digits/s); the Chudnovsky binary splitting phase alone runs at about 1.6 million digits/s (RTX 3070 Ti, `Henicos.Benchmarks gpu-pi 4000000`).
@@ -29,9 +29,9 @@ At build time, G# intercepts your C# kernel AST and transpiles it into optimized
 
 ---
 
-## The Mental Model: C# Syntax, CUDA Semantics
+## The Mental Model: C# Syntax, C# Results on the GPU
 
-You write C#, but the runtime semantics are strictly native CUDA.
+You write C#, and it runs as CUDA on the GPU. Where C# defines a result and CUDA C++ does not (shift counts, signed overflow, integer division by zero, evaluation order), the GPU gives the C# result; where neither defines it, the rule is an error, not a guess. Not every such form is diagnosed yet, and at run time the release CUDA build keeps only three checks (integer division by zero among them) and does not detect data races. The full list, and what is not checked yet, is in the [Semantics Charter](docs/spec/en/01_language/06_semantics.md).
 
 - **Syntax:** Familiar loops, value `struct`s, primitives, local functions, and pattern matching.
 - **Architecture:** There is no .NET CLR, managed heap (`class`, `string`, LINQ), or garbage collector in the kernel. Standard BCL methods (like `MathF` or `BitOperations`) act as zero-cost compile-time markers that lower into hardware PTX intrinsics.
