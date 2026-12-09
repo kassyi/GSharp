@@ -6,9 +6,11 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax;
 /// </summary>
 [TestTarget(ExecutionTarget.GpuExecution)]
 [Category(TestCategory.Syntax)]
-public class StructIndexerTests
+public partial class StructIndexerTests
 {
     private const int Count = 4;
+
+    static partial void RunManagedPathIfSupported(Action check);
 
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
@@ -91,5 +93,58 @@ public class StructIndexerTests
 
         // x = t, y = t + 1: y * 100 + x
         Assert.Equal([100, 201, 302, 403], output);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void IndexGetterWritesKernel_GetterThatWritesMemory_IsOrderedWithTheOtherArguments() =>
+        OnEveryPath(static () =>
+        {
+            var data = new int[2 * Count];
+            var output = new int[3 * Count];
+
+            StructIndexerKernels.LaunchIndexGetterWritesKernel(data, output, blockDimX: Count);
+
+            // Data[Base + 1] starts at 100 + t. The first argument reads it before the getter adds 1 (the result is
+            // (100 + t) * 1000 + t); the call that reads the getter through a function reads the value after the first
+            // getter ((101 + t) * 1000 + t), and the getter has run twice at the end (102 + t)
+            Assert.Equal([100000, 101000, 102, 101001, 102001, 103, 102002, 103002, 104, 103003, 104003, 105], output);
+        });
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void IndexValueReceiverKernel_ConditionalAndAssignmentReceivers_CallTheGetterOnACopy() =>
+        OnEveryPath(static () =>
+        {
+            var output = new int[6 * Count];
+
+            StructIndexerKernels.LaunchIndexValueReceiverKernel(output, blockDimX: Count);
+
+            // Per thread: (even ? a : b)[1], a.A, b.A, (even ? a : b)[1], (a = b)[1], a.A. The getter increments the
+            // A of the struct it is called on, which is a copy of a value, so a.A stays t and b.A stays t + 10
+            Assert.Equal(
+                [11, 0, 10, 11, 111, 10, 121, 1, 11, 121, 121, 11, 31, 2, 12, 31, 131, 12, 141, 3, 13, 141, 141, 13],
+                output);
+        });
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void IndexUnusedFormsKernel_IndexersNoKernelCalls_DoNotStopTheStructFromCompiling() =>
+        OnEveryPath(static () =>
+        {
+            var output = new int[Count];
+
+            StructIndexerKernels.LaunchIndexUnusedFormsKernel(output, blockDimX: Count);
+
+            // An explicit interface implementation, a string argument and an object result are not written as
+            // accessor functions of the struct, so the struct compiles with them
+            Assert.Equal([1, 4, 7, 10], output);
+        });
+
+    // The native build of the dialect, and on the CPU the managed path as well
+    private static void OnEveryPath(Action check)
+    {
+        check();
+        RunManagedPathIfSupported(check);
     }
 }

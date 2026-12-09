@@ -39,4 +39,21 @@ public static partial class StructIndexerUnsupported
         int n = 0;
         cell[n++] = n;
     }
+
+    public struct Keyed
+    {
+        public int this[string key] => key.Length;
+    }
+
+    public struct Boxed
+    {
+        public object this[int i] => null;
+    }
+
+    [GpuKernel]
+    public static void ReferenceTypeIndexerKernel(int[] output, Keyed keyed, Boxed boxed)
+    {
+        output[0] = keyed["k"];
+        output[1] = boxed[0] == null ? 0 : 1;
+    }
 }

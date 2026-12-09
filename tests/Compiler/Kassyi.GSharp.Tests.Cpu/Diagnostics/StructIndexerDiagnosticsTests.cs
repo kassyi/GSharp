@@ -5,7 +5,8 @@ namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
 /// <summary>
 /// An indexer of a struct is a call of its accessor function. The uses that G# does not write are GSH0003 at the use:
 /// a write other than a simple assignment statement, an indexer that returns a reference or has a <c>params</c>
-/// parameter, and an assignment whose arguments and value interfere.
+/// parameter, one with a parameter or a result of a reference type, and an assignment whose arguments and value
+/// interfere.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class StructIndexerDiagnosticsTests
@@ -28,6 +29,8 @@ public class StructIndexerDiagnosticsTests
                 (Analyzer, 37, 21, 37, 31),
                 (Analyzer, 38, 21, 38, 34),
                 (Analyzer, 40, 9, 40, 22),
+                (Analyzer, 56, 21, 56, 31),
+                (Analyzer, 57, 21, 57, 29),
             ],
             diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id));
     }

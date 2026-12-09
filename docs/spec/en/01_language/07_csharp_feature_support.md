@@ -153,7 +153,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | `out` and `ref` parameters, early `return` in a `void` function with `out`, the same variable passed twice by `ref` | 1 | Supported |
 | Recursive and mutually recursive device functions | 1 | Supported |
 | Struct indexer (`this[int]`): get, and set as an assignment statement (`s[i] = v;`) | 1 | Supported |
-| Struct indexer: `s[i] += v`, `s[i]++`, an assignment whose value is used, `ref` return, `params` or by-reference parameter, an index that the assigned value reads or writes | 1 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#1033) |
+| Struct indexer: `s[i] += v`, `s[i]++`, an assignment whose value is used, `ref` return, `params` or by-reference parameter, a parameter or result of a reference type (`string`, `object`, a class), an index that the assigned value reads or writes | 1 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#1033) |
 | Struct indexer with two parameters, positional or named, with an optional parameter | 1 | Supported |
 
 ### Structs, properties and interfaces

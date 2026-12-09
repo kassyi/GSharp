@@ -401,6 +401,13 @@ internal static class GpuCodeConstraints
     public const string ByReferenceIndexerParameter =
         "indexer with a ref, in or out parameter (the accessor functions of a struct indexer take their arguments by value)";
 
+    /// <summary>
+    /// The GSH0003 text for an indexer of a struct whose parameter or result is a reference type other than an array
+    /// (<c>string</c>, <c>object</c>, a class).
+    /// </summary>
+    public const string ReferenceTypeIndexer =
+        "indexer with a parameter or a result of a reference type (string, object, a class: a device function cannot take or return one)";
+
     /// <summary>The GSH0003 text for an indexer of a struct that another assembly declares.</summary>
     public const string ImportedStructIndexer =
         "indexer of a struct from another assembly (the record of the library does not carry its accessor functions)";

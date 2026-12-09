@@ -259,8 +259,7 @@ public class StackArrayDiagnosticsTests
         // (StructIndexerTests holds the values)
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(MultiArgumentIndexerCase, dialect);
 
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "indexer with more than one argument"));
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "multidimensional array"));
+        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id));
     }
 
     [Theory]

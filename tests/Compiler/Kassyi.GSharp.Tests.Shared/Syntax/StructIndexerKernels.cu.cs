@@ -82,6 +82,60 @@ public struct IndexRenamed
     public int this[int i] => V + i * 2;
 }
 
+// A readonly struct whose getter writes memory that the struct only points to: a caller sees the write
+public readonly struct IndexWritingGetter
+{
+    public readonly int[] Data;
+    public readonly int Base;
+
+    public IndexWritingGetter(int[] data, int baseIndex)
+    {
+        Data = data;
+        Base = baseIndex;
+    }
+
+    public int this[int i]
+    {
+        get
+        {
+            Data[Base + 1] += 1;
+            return Data[Base + i];
+        }
+    }
+}
+
+// A getter that changes the struct, read on a receiver that is a value
+public struct IndexCountingCell
+{
+    public int A;
+
+    public int this[int i]
+    {
+        get
+        {
+            A++;
+            return A * 10 + i;
+        }
+    }
+}
+
+public interface IIndexProbe
+{
+    int this[int i] { get; }
+}
+
+// Indexers that no kernel calls and that a device function cannot be: the struct still compiles
+public struct IndexUnusedForms : IIndexProbe
+{
+    public int V;
+
+    int IIndexProbe.this[int i] => V + i;
+
+    public int this[string key] => key.Length;
+
+    public object this[int i] => null;
+}
+
 /// <summary>
 /// Indexers of structs. Each thread <c>t</c> builds its structs from its index and writes its results to
 /// <c>output</c>; <see cref="StructIndexerTests"/> holds the expected values.
@@ -162,5 +216,48 @@ public static partial class StructIndexerKernels
         int n = t;
         // The arguments read and write n, so C++ would not give the order of the index
         output[t] = grid[n++, n++];
+    }
+
+    [GpuDeviceFunction]
+    public static int CombineReads(int first, int second) => first * 1000 + second;
+
+    [GpuDeviceFunction]
+    public static int ReadFirst(IndexWritingGetter reader) => reader[0];
+
+    [GpuKernel]
+    public static void IndexGetterWritesKernel(int[] data, int[] output)
+    {
+        int t = ThreadIndex.X;
+        data[2 * t] = t;
+        data[2 * t + 1] = 100 + t;
+        var reader = new IndexWritingGetter(data, 2 * t);
+        // C# reads the first argument before the getter of the second runs
+        output[3 * t] = CombineReads(reader.Data[reader.Base + 1], reader[0]);
+        output[3 * t + 1] = CombineReads(reader.Data[reader.Base + 1], ReadFirst(reader));
+        output[3 * t + 2] = data[2 * t + 1];
+    }
+
+    [GpuKernel]
+    public static void IndexValueReceiverKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        var a = new IndexCountingCell { A = t };
+        var b = new IndexCountingCell { A = t + 10 };
+        bool even = t % 2 == 0;
+        // The receiver of each read is a value: the getter changes its copy, not a or b
+        output[6 * t] = (even ? a : b)[1];
+        output[6 * t + 1] = a.A;
+        output[6 * t + 2] = b.A;
+        output[6 * t + 3] = (even ? a : b)[1];
+        output[6 * t + 4] = (a = b)[1];
+        output[6 * t + 5] = a.A;
+    }
+
+    [GpuKernel]
+    public static void IndexUnusedFormsKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        var unused = new IndexUnusedForms { V = t };
+        output[t] = unused.V * 3 + 1;
     }
 }

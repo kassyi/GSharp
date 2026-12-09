@@ -26,12 +26,24 @@ internal static class IndexerAccessorCall
 
     /// <summary>
     /// Whether the accessors of <paramref name="indexer"/> are emitted as member functions of its struct: a value
-    /// indexer with no <c>params</c> parameter. A <c>ref</c> returning indexer and a <c>params</c> one are reported at
-    /// their uses (<see cref="GetUnsupportedReason"/>).
+    /// indexer that the struct names (not an explicit interface implementation, which only a call through the interface
+    /// reaches) and that has no <c>params</c>, by-reference or reference type parameter or result. An indexer that G#
+    /// does not write is reported at its uses (<see cref="GetUnsupportedReason"/>), and its definition is not written,
+    /// so a struct with such an indexer that the kernel never calls still compiles.
     /// </summary>
     public static bool HasAccessorFunctions(IPropertySymbol indexer) =>
         indexer is { IsIndexer: true, IsStatic: false, IsImplicitlyDeclared: false, RefKind: RefKind.None } &&
+        indexer.ExplicitInterfaceImplementations.IsEmpty &&
         GetUnsupportedReason(indexer) == null;
+
+    /// <summary>
+    /// Whether <paramref name="property"/> is an indexer whose accessors an emitted user struct writes as member
+    /// functions (<see cref="HasAccessorFunctions"/>): the indexers that the effect analysis follows into their
+    /// bodies, as it does for a computed property.
+    /// </summary>
+    public static bool IsEmittedStructIndexer(IPropertySymbol property) =>
+        property.ContainingType is { } type && EmittedUserTypes.IsEmittedUserType(type) &&
+        HasAccessorFunctions(property);
 
     /// <summary>
     /// The GSH0003 text for the use of <paramref name="indexer"/> that G# does not write, or <see langword="null"/>
@@ -55,24 +67,53 @@ internal static class IndexerAccessorCall
             {
                 return GpuCodeConstraints.ByReferenceIndexerParameter;
             }
+
+            if (IsManagedReferenceType(parameter.Type))
+            {
+                return GpuCodeConstraints.ReferenceTypeIndexer;
+            }
         }
 
-        return null;
+        return IsManagedReferenceType(indexer.Type) ? GpuCodeConstraints.ReferenceTypeIndexer : null;
     }
+
+    // string, object, a class, an interface or a delegate: a type a device function cannot take or return (an array
+    // and a type parameter are the device's own)
+    private static bool IsManagedReferenceType(ITypeSymbol type) =>
+        type is { IsReferenceType: true, TypeKind: not (TypeKind.Array or TypeKind.TypeParameter) };
 
     /// <summary>
     /// The struct type of the copy that <paramref name="access"/> calls the getter of <paramref name="indexer"/> on, or
     /// <see langword="null"/> when it calls on the receiver itself: the getter may change its receiver and C# reads the
-    /// receiver as a readonly variable (<see cref="PropertyAccessorCall.PlanCopyType"/> for a property).
+    /// receiver as a readonly variable (<see cref="PropertyAccessorCall.PlanCopyType"/> for a property), or as a value
+    /// (the result of a conditional expression, an assignment, a call), which C# calls the getter on a temporary of.
     /// </summary>
+    /// <remarks>
+    /// [WHY] <c>(f ? a : b)[1]</c> is a C++ lvalue of <c>a</c> or <c>b</c> where C# has a value, so a getter that
+    /// changes its receiver would write the variable.
+    /// </remarks>
     public static INamedTypeSymbol? PlanCopyType(SyntaxNode access, IPropertySymbol indexer, SemanticModel model,
         INamedTypeSymbol? currentStruct) =>
         !PropertyAccessorCall.IsAssignmentTarget(access) &&
         !PropertyAccessorCall.IsConstGetter(indexer, model.Compilation) &&
         model.GetSafeOperation(access) is IPropertyReferenceOperation { Instance: { } receiver } &&
-        ReadOnlyReceivers.IsReadOnlyVariable(receiver)
+        (ReadOnlyReceivers.IsReadOnlyVariable(receiver) || IsValue(receiver))
             ? PropertyAccessorCall.CopyTypeOf(indexer, currentStruct, model.Compilation)
             : null;
+
+    // Whether the receiver is a value (a conditional expression, an assignment, a call, a creation) rather than a
+    // variable: a variable is a name, a field, an element, this, or a ref result
+    private static bool IsValue(IOperation receiver) =>
+        receiver switch
+        {
+            IParenthesizedOperation parenthesized => IsValue(parenthesized.Operand),
+            ILocalReferenceOperation or IParameterReferenceOperation or IFieldReferenceOperation or
+                IArrayElementReferenceOperation or IInstanceReferenceOperation or IInlineArrayAccessOperation => false,
+            IInvocationOperation invocation => invocation.TargetMethod.RefKind == RefKind.None,
+            IPropertyReferenceOperation reference => reference.Property.RefKind == RefKind.None,
+            IConditionalOperation conditional => !conditional.IsRef,
+            _ => true
+        };
 
     /// <summary>
     /// The name of the accessor member function: the metadata name of the accessor (<c>get_Item</c>, or
