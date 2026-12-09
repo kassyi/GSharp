@@ -37,12 +37,14 @@ internal sealed class ZeroSyncOperands : IDisposable
 
     /// <summary>
     /// Draws the modulus and then the base from <paramref name="seed"/> and uploads them with
-    /// <paramref name="exponent"/> (in <paramref name="expWords"/> words).
+    /// <paramref name="exponent"/> (in <paramref name="expWords"/> words). The modulus has
+    /// <paramref name="modulusLeadingZeroBits"/> leading zero bits in its <see cref="NumWords"/> words.
     /// </summary>
-    internal static ZeroSyncOperands Create(GpuWorkspace workspace, int seed, BigInteger exponent, int expWords)
+    internal static ZeroSyncOperands Create(
+        GpuWorkspace workspace, int seed, BigInteger exponent, int expWords, int modulusLeadingZeroBits = 0)
     {
         var random = new Random(seed);
-        var modValue = GenerateFullWidthBigInteger(random, NumWords * 32) | BigInteger.One;
+        var modValue = (GenerateFullWidthBigInteger(random, NumWords * 32) >> modulusLeadingZeroBits) | BigInteger.One;
         var baseValue = GenerateFullWidthBigInteger(random, NumWords * 32) % modValue;
         var expected = BigInteger.ModPow(baseValue, exponent, modValue);
 
