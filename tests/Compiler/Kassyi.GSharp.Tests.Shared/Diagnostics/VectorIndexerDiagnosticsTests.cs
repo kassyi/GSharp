@@ -19,7 +19,8 @@ public class VectorIndexerDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         var reported = diagnostics
-            .Where(static d => d.Id == GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id && d.Origin == DiagnosticOrigin.Analyzer)
+            .Where(static d => d.Id == GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id &&
+                               d.Origin == DiagnosticOrigin.Analyzer)
             .Select(static d => (d.StartLine, d.StartColumn, d.EndLine, d.EndColumn, d.Message))
             .ToList();
         Assert.Equal(
@@ -32,7 +33,8 @@ public class VectorIndexerDiagnosticsTests
             reported);
     }
 
-    // The generator states the same failure as an #error at the access, so no C++ subscript of a vector reaches the build
+    // The generator states the same failure as an #error at the access, so no C++ subscript of a vector reaches the
+    // build
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -86,5 +88,6 @@ public class VectorIndexerDiagnosticsTests
     }
 
     private static string Gsh0109(string accessor, string dialectName) =>
-        $"The method '{accessor}' has no implementation in the '{dialectName}' dialect and cannot be called from GPU code";
+        $"The method '{accessor}' has no implementation in the '{dialectName}' dialect and cannot be called from GPU " +
+        "code";
 }

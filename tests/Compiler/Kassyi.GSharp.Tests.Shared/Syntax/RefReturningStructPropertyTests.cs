@@ -39,7 +39,9 @@ public class RefReturningStructPropertyTests : SpanKernelPathTestBase
         int[] data = [.. Enumerable.Range(1, 8)];
         var output = new int[2];
 
-        Run(managed, () => RefReturningStructPropertyKernels.LaunchRefPropertySideEffectKernel(data, output, blockDimX: 2));
+        Run(
+            managed,
+            () => RefReturningStructPropertyKernels.LaunchRefPropertySideEffectKernel(data, output, blockDimX: 2));
 
         // Each thread owns four elements: the first +1, the second ++, the third *3, the fourth untouched; the index
         // moved once per statement.
@@ -57,7 +59,9 @@ public class RefReturningStructPropertyTests : SpanKernelPathTestBase
         int[] data = [.. Enumerable.Range(1, 8)];
         var output = new int[2];
 
-        Run(managed, () => RefReturningStructPropertyKernels.LaunchRefFunctionSideEffectKernel(data, output, blockDimX: 2));
+        Run(
+            managed,
+            () => RefReturningStructPropertyKernels.LaunchRefFunctionSideEffectKernel(data, output, blockDimX: 2));
 
         Assert.Equal([2, 3, 9, 4, 6, 7, 21, 8], data);
         Assert.Equal([3, 7], output);

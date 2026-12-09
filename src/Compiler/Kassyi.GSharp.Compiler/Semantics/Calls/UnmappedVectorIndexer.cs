@@ -18,8 +18,8 @@ internal static class UnmappedVectorIndexer
 {
     /// <summary>
     /// The GSH0109 plan of the element access <paramref name="node"/> when it is the indexer of a
-    /// <c>System.Numerics</c> vector; otherwise <see langword="null"/>. The message names the accessor that C# calls: the
-    /// setter when <paramref name="node"/> is assigned, the getter otherwise.
+    /// <c>System.Numerics</c> vector; otherwise <see langword="null"/>. The message names the accessor that C# calls:
+    /// the setter when <paramref name="node"/> is assigned, the getter otherwise.
     /// </summary>
     public static CallTargetPlan? Classify(ElementAccessExpressionSyntax node, SemanticModel model,
         ITranspilerDialect dialect)
