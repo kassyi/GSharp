@@ -46,9 +46,19 @@ internal sealed class SyncGridMacroRule : IMacroTranspilerRule
         // [WHY] Completely eliminate empty Gpu.SyncGrid(() => {}) as a No-op (zero CUDA C++ output).
         if (statements.HasExecutableStatements)
         {
-            var index = 0;
-            var bodyIds = new int[statements.BodyParents.Length];
-            EmitBody(statements, bodyIndex: 0, bodyIds, ref index, ref context);
+            // The statements are written into the kernel body one by one; a loop among them keeps the lanes of its own
+            // iterations apart, under the keys of the loops that hold the call
+            NestedIterationPlan.WriteWithPlan(
+                lambdaExpr.Body,
+                NestedIterationPlan.PrefixOfMacroBody(invocation, ref context),
+                ref context,
+                statements,
+                static (ref TranspileContext inner, SyncGridStatements body) =>
+                {
+                    var index = 0;
+                    var bodyIds = new int[body.BodyParents.Length];
+                    EmitBody(body, bodyIndex: 0, bodyIds, ref index, ref inner);
+                });
         }
 
         return true;

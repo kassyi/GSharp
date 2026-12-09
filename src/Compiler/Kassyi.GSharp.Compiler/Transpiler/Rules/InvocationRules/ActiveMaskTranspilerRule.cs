@@ -15,7 +15,8 @@ internal sealed class ActiveMaskTranspilerRule : IInvocationTranspilerRule
         }
 
         var expression = IterationMaskExpression.For(node, context.Emitter.ActiveMaskIterations,
-            context.Emitter.IterationMaskInScope);
+            context.Emitter.IterationMaskInScope,
+            context.Emitter.ActiveMaskPrefixKeys);
         if (expression.IsPlainActiveMask)
         {
             return false;

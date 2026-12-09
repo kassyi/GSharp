@@ -600,6 +600,7 @@ public static class MethodTranspiler
                     var previousScope = context.Emitter.ActiveMaskScope;
                     var previousNextCounter = context.Emitter.NextIterationCounter;
                     var previousNestedPlans = context.Emitter.NestedIterationPlans;
+                    var previousPrefixKeys = context.Emitter.ActiveMaskPrefixKeys;
                     try
                     {
                         // A method of a single expression has no loop of its own; its lambdas are nested bodies that plan
@@ -607,6 +608,7 @@ public static class MethodTranspiler
                         context.Emitter.ActiveMaskScope = null;
                         context.Emitter.NextIterationCounter = 0;
                         context.Emitter.NestedIterationPlans = null;
+                        context.Emitter.ActiveMaskPrefixKeys = ImmutableArray<IterationKey>.Empty;
                         if (context.Emitter.Dialect.IsCuda && plan.Symbol != null)
                         {
                             var scope = new ActiveMaskPlanScope(
@@ -644,6 +646,7 @@ public static class MethodTranspiler
                         context.Emitter.ActiveMaskScope = previousScope;
                         context.Emitter.NextIterationCounter = previousNextCounter;
                         context.Emitter.NestedIterationPlans = previousNestedPlans;
+                        context.Emitter.ActiveMaskPrefixKeys = previousPrefixKeys;
                     }
                 }
             }

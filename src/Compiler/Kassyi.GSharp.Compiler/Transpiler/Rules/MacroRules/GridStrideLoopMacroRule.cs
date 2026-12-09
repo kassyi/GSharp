@@ -80,7 +80,7 @@ internal sealed class GridStrideLoopMacroRule : IMacroTranspilerRule
                 writer.Append("int ");
                 CppNameResolver.AppendDeclaredName(loopVariable, loopVariable.Identifier, ref context);
                 writer.AppendLine($" = (int){index};");
-                MacroTranspilerHelper.EmitUnrolledBody(ref context, lambdaExpr.Body);
+                MacroTranspilerHelper.EmitUnrolledBody(ref context, invocation, lambdaExpr.Body);
             }
         }
 

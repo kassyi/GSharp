@@ -45,7 +45,8 @@ internal static class ActiveMaskIterationPlanner
         int firstCounter,
         bool isNested)
     {
-        var activeMaskCalls = CollectMaskCalls(body, semanticModel, dialect);
+        var activeMaskCalls = CollectMaskCalls(body, semanticModel, dialect)
+            .AddRange(CollectMacroBodyCalls(body, semanticModel));
         if (activeMaskCalls.Length == 0)
         {
             return ActiveMaskIterationPlan.EmptyAt(firstCounter);
@@ -323,6 +324,32 @@ internal static class ActiveMaskIterationPlanner
                 semanticModel.GetSymbol(invocation) is IMethodSymbol callee &&
                 (SyncIntrinsicClassifier.IsWarpActiveMask(callee) ||
                  IterationMaskParameters.Takes(callee, dialect, semanticModel.Compilation)))
+            {
+                calls.Add(invocation);
+            }
+        }
+
+        return calls.ToImmutable();
+    }
+
+    // The calls of a macro (Gpu.ForUnroll and the like) whose body reaches Warp.ActiveMask(), outside nested callables. The
+    // body is written in place, so the call stands for the reads of the mask in it: the loops that hold the call hold them
+    private static ImmutableArray<InvocationExpressionSyntax> CollectMacroBodyCalls(
+        BlockSyntax body,
+        SemanticModel semanticModel)
+    {
+        var calls = ImmutableArray.CreateBuilder<InvocationExpressionSyntax>();
+        foreach (var node in RemovedCalls.DescendantNodesThatRun(
+                     body,
+                     semanticModel,
+                     static (n, _) => IsNestedCallable(n)))
+        {
+            if (node is InvocationExpressionSyntax invocation &&
+                semanticModel.GetSymbol(invocation) is IMethodSymbol callee &&
+                GpuMacroClassifier.Classify(callee) is { HasBody: true } macro &&
+                macro.GetArgument(invocation.ArgumentList.Arguments, macro.BodyOrdinal)?.Expression is
+                    AnonymousFunctionExpressionSyntax lambda &&
+                SuspensionAnalysis.LambdaReachesActiveMask(lambda, semanticModel.Compilation))
             {
                 calls.Add(invocation);
             }

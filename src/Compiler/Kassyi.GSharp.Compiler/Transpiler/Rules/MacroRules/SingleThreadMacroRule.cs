@@ -45,7 +45,7 @@ internal sealed class SingleThreadMacroRule : IMacroTranspilerRule
         context.Emitter.SingleThreadCallableDepth = context.Emitter.CallableDepth;
         try
         {
-            MacroTranspilerHelper.EmitUnrolledBody(ref context, lambdaExpr.Body);
+            MacroTranspilerHelper.EmitUnrolledBody(ref context, invocation, lambdaExpr.Body);
         }
         finally
         {

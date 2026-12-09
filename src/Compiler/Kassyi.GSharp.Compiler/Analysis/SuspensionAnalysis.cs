@@ -215,6 +215,18 @@ internal static class SuspensionAnalysis
         return reaches;
     }
 
+    /// <summary>
+    /// Whether the body <paramref name="lambda"/> of a <c>Gpu.ForUnroll</c> or the like reaches
+    /// <c>Warp.ActiveMask()</c>, directly or through device functions and local functions it calls.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] The body of such a macro is written in place, where the macro is called: a read of the mask in it is held by
+    /// the loops around the call, so the call stands for the read in the plan of those loops.
+    /// </remarks>
+    public static bool LambdaReachesActiveMask(AnonymousFunctionExpressionSyntax lambda, Compilation compilation) =>
+        lambda.Body is { } body &&
+        BodyReaches(body, compilation, new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default));
+
     // One walk of the body of the local function
     private static bool LocalFunctionReaches(IMethodSymbol localFunction, Compilation compilation,
         HashSet<IMethodSymbol> visited)

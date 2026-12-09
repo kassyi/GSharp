@@ -61,7 +61,7 @@ internal sealed class ForUnrollMacroRule : IMacroTranspilerRule
                 : "_Unroll_" + i.ToString(CultureInfo.InvariantCulture);
             try
             {
-                MacroTranspilerHelper.EmitUnrolledBody(ref context, lambdaExpr.Body);
+                MacroTranspilerHelper.EmitUnrolledBody(ref context, invocation, lambdaExpr.Body);
             }
             finally
             {

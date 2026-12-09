@@ -196,6 +196,14 @@ public struct Emitter(
     internal Dictionary<BlockSyntax, ActiveMaskIterationPlan>? NestedIterationPlans;
 
     /// <summary>
+    /// The keys of the loops that hold the call of the macro (<c>Gpu.ForUnroll</c> and the like) whose body is being
+    /// emitted, outermost first: the body is written in place, so each read of the mask in it is keyed by these loops and
+    /// then by the loops of the body itself. Empty outside a macro body, and in a lambda or local function written in it
+    /// (it runs where it is called, not where it is made). It never holds the default value.
+    /// </summary>
+    internal ImmutableArray<IterationKey> ActiveMaskPrefixKeys = ImmutableArray<IterationKey>.Empty;
+
+    /// <summary>
     /// Whether the code being emitted can name <c>__gsharp_iteration_mask</c>: it is in a CUDA device function or local
     /// function that takes the hidden iteration mask (<see cref="IterationMaskParameters"/>), or in a lambda inside one.
     /// A kernel and a struct member have no such mask: every lane is theirs.

@@ -73,22 +73,38 @@ internal static class MacroTranspilerHelper
         return true;
     }
 
-    public static void EmitUnrolledBody(ref TranspileContext context, SyntaxNode rewrittenBody)
+    /// <summary>
+    /// Writes the body of <paramref name="macroCall"/> in place. A read of <c>Warp.ActiveMask()</c> in it is keyed by the
+    /// loops that hold the macro call and by the loops of the body (<see cref="NestedIterationPlan"/>).
+    /// </summary>
+    public static void EmitUnrolledBody(
+        ref TranspileContext context,
+        InvocationExpressionSyntax macroCall,
+        SyntaxNode rewrittenBody)
     {
-        using (context.Emitter.Writer.Scope())
-        {
-            switch (rewrittenBody)
+        var prefix = NestedIterationPlan.PrefixOfMacroBody(macroCall, ref context);
+        NestedIterationPlan.WriteWithPlan(
+            rewrittenBody,
+            prefix,
+            ref context,
+            rewrittenBody,
+            static (ref TranspileContext inner, SyntaxNode body) =>
             {
-                case BlockSyntax block:
-                    context.Visitor.Visit(block);
-                    break;
+                using (inner.Emitter.Writer.Scope())
+                {
+                    switch (body)
+                    {
+                        case BlockSyntax block:
+                            inner.Visitor.Visit(block);
+                            break;
 
-                case ExpressionSyntax expr:
-                    context.Visitor.Visit(expr);
-                    context.Emitter.Writer.AppendLine(";");
-                    break;
-            }
-        }
+                        case ExpressionSyntax expr:
+                            inner.Visitor.Visit(expr);
+                            inner.Emitter.Writer.AppendLine(";");
+                            break;
+                    }
+                }
+            });
     }
 
 }
