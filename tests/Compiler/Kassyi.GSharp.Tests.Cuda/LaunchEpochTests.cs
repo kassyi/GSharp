@@ -527,6 +527,7 @@ public sealed class LaunchEpochTests
 
         capturer.Start();
         Exception? launchError = null;
+        var joined = false;
         try
         {
             Assert.True(capturing.Wait(WaitTimeout), "the other thread did not begin its capture");
@@ -536,10 +537,12 @@ public sealed class LaunchEpochTests
         }
         finally
         {
+            // Wait for the other thread on every path, so that the events it uses outlive it
             proceed.Set();
+            joined = capturer.Join(WaitTimeout);
         }
 
-        Assert.True(capturer.Join(WaitTimeout), "the other thread did not end its capture");
+        Assert.True(joined, "the other thread did not end its capture");
         Assert.Null(launchError);
         Assert.Null(capturerError);
 
