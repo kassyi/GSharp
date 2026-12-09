@@ -75,8 +75,7 @@ internal sealed partial class ManagedExecutionRewriter(
             visited = WrapRaceReport(node, visited, access);
         }
 
-        visited = WrapTypeKeyedMemberUse(node, visited);
-        return ManagedSegmentSource.Rewrite(node, visited);
+        return ManagedSegmentSource.Rewrite(node, WrapTypeKeyedMemberUse(node, visited));
     }
 
     // A loop that PreLoweringExpander made of a barrier-bearing ForUnroll already uses these names. Its variable lives

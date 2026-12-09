@@ -107,21 +107,24 @@ public static partial class ManagedGpuContext
     }
 
     /// <summary>
-    /// Enters a generic struct constructor scope for managed shared memory site-key disambiguation (#543). For generated
-    /// code only.
+    /// Enters a generic struct scope for managed shared memory site-key disambiguation (#543): a constructor or a use
+    /// of a member that declares shared memory. The salt is the one of <typeparamref name="TKey"/> alone, not combined
+    /// with the salt of an enclosing scope: a use inside another use (<c>a.Stored = b.Cell</c>) runs with the closed
+    /// type it names, as it does outside. For generated code only.
     /// </summary>
-    /// <typeparam name="TKey">The closed generic struct type being constructed.</typeparam>
+    /// <typeparam name="TKey">The closed generic struct type being constructed or used.</typeparam>
     /// <returns>The previous type-key salt to pass to <see cref="EndTypeKeyScope{T}"/>.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static ulong BeginTypeKeyScope<TKey>()
     {
         var previous = s_currentTypeKeySalt;
-        s_currentTypeKeySalt = previous ^ TypeKeySalt<TKey>.Value;
+        s_currentTypeKeySalt = TypeKeySalt<TKey>.Value;
         return previous;
     }
 
     /// <summary>
-    /// Restores the previous type-key salt after a generic struct constructor completes, or after a use of a member that declares shared memory (#543). For generated code only.
+    /// Restores the previous type-key salt after a generic struct constructor completes, or after a use of a member
+    /// that declares shared memory (#543). For generated code only.
     /// </summary>
     /// <typeparam name="T">The constructed struct type.</typeparam>
     /// <param name="previousSalt">The salt returned by <see cref="BeginTypeKeyScope{TKey}"/>.</param>

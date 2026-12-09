@@ -184,7 +184,8 @@ public class PendingBugsTranspilerTests : TranspilerTestBase
     }
 
     // #543: Expect 4 distinct site keys for generic struct constructors/operators and valid site key computation in property getters once SharedMemorySiteKey supports them.
-    [Fact(Skip = "#543: Operators of generic structs still fail SharedMemorySiteKey computation (constructors and property getters are fixed).")]
+    [Fact(Skip = "#543: Operators of generic structs still fail SharedMemorySiteKey computation " +
+                 "(constructors and property getters are fixed).")]
     [Scenario(TestScenario.SadPath)]
     public void SharedMemoryLocal_GenericStructMembers_EmitsDistinctSiteKeysWithoutGetterException()
     {

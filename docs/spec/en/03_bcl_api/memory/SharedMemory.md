@@ -137,7 +137,7 @@ public static void ExchangeKernel(int[] data)
 }
 ```
 
-A declaration in a member of a generic struct (a constructor, a property or indexer accessor, an operator) is one buffer per **closed** struct type, as the member function of a C++ class template has one `__shared__` variable per specialization. A struct nested in a generic one (`Outer<byte>.Inner`) counts too. The native CPU path and managed execution give each closed type its own buffer as CUDA does:
+A declaration in a member of a generic struct (a constructor, or a property or indexer accessor) is one buffer per **closed** struct type, as the member function of a C++ class template has one `__shared__` variable per specialization. A struct nested in a generic one (`Outer<byte>.Inner`) counts too. The native CPU path and managed execution give each closed type its own buffer as CUDA does:
 
 ```csharp
 public struct Cell<T> where T : unmanaged
@@ -153,7 +153,7 @@ public struct Cell<T> where T : unmanaged
 }
 ```
 
-The rule covers static declarations. A dynamic declaration (a count that is not a C# constant) is one region per declaration, whichever closed type runs it (see [Dynamic Shared Memory](#dynamic-shared-memory)). A `static` `[GpuDeviceFunction]` of a generic struct is emitted once for the struct definition, so its declarations are one buffer for all closed types in every dialect. Managed execution enters the key scope of the closed struct where a kernel (or a device function that reaches a barrier) uses such a member; a barrier-free device function that calls the member runs as ordinary C# and cannot enter it.
+The rule covers static declarations. A dynamic declaration (a count that is not a C# constant) in a `static` `[GpuDeviceFunction]` is one region per declaration, whichever closed type runs it (see [Dynamic Shared Memory](#dynamic-shared-memory)); a constructor or accessor of a generic struct cannot hold one on CUDA (GSH0003). A `static` `[GpuDeviceFunction]` of a generic struct is emitted once for the struct definition, so its declarations are one buffer for all closed types in every dialect. Managed execution enters the key scope of the closed struct wherever a kernel or a device function uses such a member, and a use inside another use takes the scope of its own closed type.
 
 The CPU and managed dialects allocate shared memory at run time, not statically. To keep one buffer per declaration, the compiler gives every declaration a **site key**: a 64-bit FNV-1a hash of the declaring method's documentation comment ID and the declaration's ordinal. The native CPU runtime looks up buffers by site key. The managed runtime looks up static buffers by site key and element type. For generic device functions, the key comes from the generic definition (see [Generic device functions](#generic-device-functions)).
 

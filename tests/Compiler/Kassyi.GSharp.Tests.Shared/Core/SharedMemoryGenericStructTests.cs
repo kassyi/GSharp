@@ -92,6 +92,51 @@ public class SharedMemoryGenericStructTests : TranspilerTestBase
     [Scenario(TestScenario.Boundary)]
     [InlineData(false)]
     [InlineData(true)]
+    public void GenericStructUse_InsideAnotherUseOfTheSameClosedType_ReadsTheWrittenValue(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[32];
+
+        Run(forceManaged,
+            () => SharedMemoryGenericStructKernels.LaunchNestedUseSameClosedTypeKernel(output, blockDimX: 32));
+
+        Assert.Equal(Lanes(100), output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GenericStructUse_InsideAUseOfAnotherClosedType_ReadsFromItsOwnType(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[32];
+
+        Run(forceManaged,
+            () => SharedMemoryGenericStructKernels.LaunchNestedUseOtherClosedTypeKernel(output, blockDimX: 32));
+
+        Assert.Equal(Lanes(200), output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GenericStructGetter_InBarrierFreeDeviceFunction_ReadsTheKernelsBuffer(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[32];
+
+        Run(forceManaged,
+            () => SharedMemoryGenericStructKernels.LaunchDeviceFunctionUseKernel(output, blockDimX: 32));
+
+        Assert.Equal(Lanes(100), output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void NonGenericStructGetter_Execution_KeepsOneBuffer(bool forceManaged)
     {
         EnsureCapability(DialectCapabilities.SharedMemory);

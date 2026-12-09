@@ -229,6 +229,89 @@ public static partial class SharedMemoryGenericStructKernels
         output[lane] = read.Cell + bad;
     }
 
+    // A use inside a use: sink.Stored = r.Cell runs the getter of r in the scope of its own closed type, then the setter
+    // of sink in its own. Both are byte, so r.Cell reads what w wrote
+    [GpuKernel]
+    public static void NestedUseSameClosedTypeKernel(int[] output)
+    {
+        int lane = ThreadIndex.X;
+        var w = default(SharedGenericCell<byte>);
+        w.Write = true;
+        w.Lane = lane;
+        w.Input = 100 + lane;
+        int bad = w.Cell;
+        Gpu.SyncThreads();
+
+        var r = default(SharedGenericCell<byte>);
+        r.Lane = lane;
+        var sink = default(SharedGenericCell<byte>);
+        sink.Lane = lane;
+        sink.Write = true;
+        sink.Stored = r.Cell;
+        Gpu.SyncThreads();
+
+        var q = default(SharedGenericCell<byte>);
+        q.Lane = lane;
+        q.Stored = 0;
+        output[lane] = q.Output + bad;
+    }
+
+    // r is a short cell, which wrote 200 + lane; sink is a byte cell that stores what r reads
+    [GpuKernel]
+    public static void NestedUseOtherClosedTypeKernel(int[] output)
+    {
+        int lane = ThreadIndex.X;
+        var w = default(SharedGenericCell<byte>);
+        w.Write = true;
+        w.Lane = lane;
+        w.Input = 100 + lane;
+        int bad = w.Cell;
+        Gpu.SyncThreads();
+
+        var w2 = default(SharedGenericCell<short>);
+        w2.Write = true;
+        w2.Lane = lane;
+        w2.Input = 200 + lane;
+        bad += w2.Cell;
+        Gpu.SyncThreads();
+
+        var r = default(SharedGenericCell<short>);
+        r.Lane = lane;
+        var sink = default(SharedGenericCell<byte>);
+        sink.Lane = lane;
+        sink.Write = true;
+        sink.Stored = r.Cell;
+        Gpu.SyncThreads();
+
+        var q = default(SharedGenericCell<byte>);
+        q.Lane = lane;
+        q.Stored = 0;
+        output[lane] = q.Output + bad;
+    }
+
+    // A device function without a barrier reads the getter of the same closed type that the kernel wrote through
+    [GpuDeviceFunction]
+    public static int ReadCellInDeviceFunction(int lane)
+    {
+        var r = default(SharedGenericCell<byte>);
+        r.Lane = lane;
+        return r.Cell;
+    }
+
+    [GpuKernel]
+    public static void DeviceFunctionUseKernel(int[] output)
+    {
+        int lane = ThreadIndex.X;
+        var w = default(SharedGenericCell<byte>);
+        w.Write = true;
+        w.Lane = lane;
+        w.Input = 100 + lane;
+        int bad = w.Cell;
+        Gpu.SyncThreads();
+
+        output[lane] = ReadCellInDeviceFunction(lane) + bad;
+    }
+
     // A non-generic struct: one buffer per declaration, as before
     [GpuKernel]
     public static void NonGenericKernel(int[] output)

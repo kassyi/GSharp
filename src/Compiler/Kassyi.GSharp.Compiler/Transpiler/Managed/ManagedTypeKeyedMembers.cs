@@ -2,10 +2,11 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 
 /// <summary>
 /// Finds the uses, in a managed kernel body, of a property or an indexer of a generic struct that declares
-/// <c>SharedMemory&lt;T&gt;</c> (#543). Such an accessor is emitted for each closed struct type on CUDA and on the native
-/// CPU path, so its declarations are one buffer per closed type; the managed path runs the one compiled accessor, so the
-/// use that reaches it enters a type-key scope of the closed struct (<c>ManagedGpuContext.BeginTypeKeyScope</c>) that
-/// salts the key of the declaration.
+/// <c>SharedMemory&lt;T&gt;</c> (#543). Such an accessor is emitted for each closed struct type on CUDA and on the
+/// native CPU path, so its declarations are one buffer per closed type; the managed path runs the one compiled
+/// accessor, so the use that reaches it enters a type-key scope of the closed struct
+/// (<c>ManagedGpuContext.BeginTypeKeyScope</c>) that salts the key of the declaration. The managed bodies that hold such
+/// a use are the kernels and the device functions that <see cref="ManagedRewriteClassifier"/> lists.
 /// </summary>
 /// <remarks>
 /// A static or instance method of a generic struct is emitted once for the struct definition, in every dialect, so it
@@ -13,6 +14,9 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// </remarks>
 internal static class ManagedTypeKeyedMembers
 {
+    // The answer for a struct definition does not change within a compilation, and a use of a member asks for it again
+    private static readonly PerCompilationSymbolCache<INamedTypeSymbol, bool> s_declares = new();
+
     /// <summary>
     /// Returns the closed struct whose type-key scope <paramref name="use"/> enters, or <see langword="null"/> when the
     /// use needs none or cannot have one (a store through a <c>ref</c>, an object initializer, a ref-like value).
@@ -97,7 +101,13 @@ internal static class ManagedTypeKeyedMembers
     /// </summary>
     public static bool DeclaresSharedMemoryInStruct(INamedTypeSymbol structType, Compilation compilation)
     {
-        foreach (var syntaxRef in structType.OriginalDefinition.DeclaringSyntaxReferences)
+        var definition = structType.OriginalDefinition;
+        return s_declares.For(compilation).GetOrAdd(definition, d => FindSharedMemoryCreation(d, compilation));
+    }
+
+    private static bool FindSharedMemoryCreation(INamedTypeSymbol definition, Compilation compilation)
+    {
+        foreach (var syntaxRef in definition.DeclaringSyntaxReferences)
         {
             if (syntaxRef.GetSyntax() is TypeDeclarationSyntax typeDecl)
             {

@@ -49,8 +49,9 @@ internal static class CallerInfoSiteKey
         ComputeSiteKey(tree, span, ConstructorMemberName, resolver);
 
     /// <summary>
-    /// Computes the site key of a <c>SharedMemory&lt;T&gt;</c> creation in the member named <paramref name="memberName"/>
-    /// (the value of <see cref="System.Runtime.CompilerServices.CallerMemberNameAttribute"/> there) using FNV-1a 64.
+    /// Computes the site key of a <c>SharedMemory&lt;T&gt;</c> creation in the member named
+    /// <paramref name="memberName"/> (the value of <see cref="System.Runtime.CompilerServices.CallerMemberNameAttribute"/>
+    /// there) using FNV-1a 64.
     /// </summary>
     public static ulong ComputeSiteKey(
         SyntaxTree tree,
