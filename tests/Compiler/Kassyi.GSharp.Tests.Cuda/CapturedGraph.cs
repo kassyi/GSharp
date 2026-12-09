@@ -11,11 +11,12 @@ internal sealed class CapturedGraph(IntPtr graph, IntPtr exec) : IDisposable
 {
     /// <summary>
     /// Captures what <paramref name="launch"/> enqueues on <paramref name="stream"/> (the stream handle is its
-    /// argument) and instantiates it.
+    /// argument) in <paramref name="mode"/> and instantiates it.
     /// </summary>
-    public static CapturedGraph Capture(CudaStream stream, Action<IntPtr> launch)
+    public static CapturedGraph Capture(CudaStream stream, Action<IntPtr> launch,
+        CUstreamCaptureMode mode = CUstreamCaptureMode.ThreadLocal)
     {
-        var begin = CudaDriverApi.cuStreamBeginCapture(stream.Handle, CUstreamCaptureMode.ThreadLocal);
+        var begin = CudaDriverApi.cuStreamBeginCapture(stream.Handle, mode);
         CudaException.ThrowIfError(begin);
         IntPtr graph;
         try

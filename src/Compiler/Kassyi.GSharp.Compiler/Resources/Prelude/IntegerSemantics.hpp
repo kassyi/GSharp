@@ -1,6 +1,6 @@
 // --- C# integer semantics (both dialects; IntegerSemantics.cs decides where the transpiler calls them) ---
 
-// int and long + - * and unary - wrap in two's complement (C# spec §12.10, unchecked context). C++ leaves signed overflow
+// int and long + - * and unary - wrap in two's complement (C# spec section 12.10, unchecked context). C++ leaves signed overflow
 // undefined, and nvcc folds on it (x + 1 < x becomes false). The operation is computed in the unsigned type, whose
 // arithmetic C++ defines modulo 2^n, and converted back (modulo 2^n in nvcc, MSVC, GCC and Clang, and by C++20). After
 // inlining they are the instructions of the signed operators without the no-overflow assumption.
@@ -19,7 +19,7 @@ __device__ __forceinline__ long long __gsharp_mul_i64(long long a, long long b) 
 }
 __device__ __forceinline__ long long __gsharp_neg_i64(long long a) { return (long long)(0ull - (unsigned long long)a); }
 
-// A shift uses the low 5 (int, uint) or 6 (long, ulong) bits of its count (C# spec §12.11). C++ leaves a count of the
+// A shift uses the low 5 (int, uint) or 6 (long, ulong) bits of its count (C# spec section 12.11). C++ leaves a count of the
 // width or more undefined (PTX shl gives 0), and C++17 a left shift of a negative value or into the sign bit. The
 // signed left shift and >>> are computed in the unsigned type; the masked 32-bit shift is one SHF.L.W / SHF.R.W.
 __device__ __forceinline__ int __gsharp_shl_i32(int a, int n) { return (int)((unsigned int)a << (n & 31)); }
@@ -32,7 +32,7 @@ __device__ __forceinline__ long long __gsharp_ushr_i64(long long a, int n) {
 }
 
 // float and double to an integer type, as .NET 9 and later convert them: truncated toward zero, saturated at the ends of
-// the type, NaN to 0. The C# specification leaves the out-of-range result unspecified (§10.3.2) and C++ leaves it
+// the type, NaN to 0. The C# specification leaves the out-of-range result unspecified (section 10.3.2) and C++ leaves it
 // undefined. These helpers cover int, uint, long and ulong.
 //
 // A type narrower than int (sbyte, byte, short, ushort, char) has no helper of its own: the transpiler writes

@@ -16,27 +16,27 @@
 #   difference in IrCppRouteDifferences.Cuda.expected.yml and the native run of IrNullSpellingTests.
 keys:
   - {key: "Cuda:IrBinary/FloatingRemainder", compared: 7, matched: 7, legacyFailed: 0, unobservable: 7}
-  - {key: "Cuda:IrBinary/Folded", compared: 155, matched: 155, legacyFailed: 0, unobservable: 0}
-  - {key: "Cuda:IrBinary/FoldedBool", compared: 6, matched: 6, legacyFailed: 0, unobservable: 0}
-  - {key: "Cuda:IrBinary/Helper", compared: 5515, matched: 5515, legacyFailed: 0, unobservable: 4494}
+  - {key: "Cuda:IrBinary/Folded", compared: 156, matched: 156, legacyFailed: 0, unobservable: 0}
+  - {key: "Cuda:IrBinary/FoldedBool", compared: 7, matched: 7, legacyFailed: 0, unobservable: 0}
+  - {key: "Cuda:IrBinary/Helper", compared: 5549, matched: 5549, legacyFailed: 0, unobservable: 4549}
   - {key: "Cuda:IrBinary/NarrowEnum", compared: 13, matched: 13, legacyFailed: 0, unobservable: 0}
-  - {key: "Cuda:IrBinary/Plain", compared: 3127, matched: 3127, legacyFailed: 1, unobservable: 2552}
+  - {key: "Cuda:IrBinary/Plain", compared: 3198, matched: 3198, legacyFailed: 1, unobservable: 2582}
   - {key: "Cuda:IrBinary/Promoted", compared: 98, matched: 98, legacyFailed: 0, unobservable: 1}
   - {key: "Cuda:IrBinary/Shift", compared: 107, matched: 107, legacyFailed: 0, unobservable: 22}
-  - {key: "Cuda:IrConditional/Plain", compared: 399, matched: 399, legacyFailed: 0, unobservable: 585}
+  - {key: "Cuda:IrConditional/Plain", compared: 399, matched: 399, legacyFailed: 0, unobservable: 583}
   - {key: "Cuda:IrConditional/Promoted", compared: 18, matched: 18, legacyFailed: 0, unobservable: 2}
-  - {key: "Cuda:IrConstant/Literal", compared: 20914, matched: 20914, legacyFailed: 0, unobservable: 8}
+  - {key: "Cuda:IrConstant/Literal", compared: 21137, matched: 21137, legacyFailed: 0, unobservable: 8}
   - {key: "Cuda:IrConstant/Null", compared: 29, matched: 29, legacyFailed: 0, unobservable: 0}
-  - {key: "Cuda:IrConstant/Value", compared: 960, matched: 960, legacyFailed: 0, unobservable: 7}
-  - {key: "Cuda:IrConversion/Cast", compared: 846, matched: 846, legacyFailed: 0, unobservable: 673}
-  - {key: "Cuda:IrConversion/FloatToInteger", compared: 70, matched: 70, legacyFailed: 0, unobservable: 57}
-  - {key: "Cuda:IrConversion/Folded", compared: 49, matched: 49, legacyFailed: 0, unobservable: 0}
-  - {key: "Cuda:IrLogical/Logical", compared: 69, matched: 69, legacyFailed: 0, unobservable: 215}
+  - {key: "Cuda:IrConstant/Value", compared: 961, matched: 961, legacyFailed: 0, unobservable: 7}
+  - {key: "Cuda:IrConversion/Cast", compared: 848, matched: 848, legacyFailed: 0, unobservable: 674}
+  - {key: "Cuda:IrConversion/FloatToInteger", compared: 71, matched: 71, legacyFailed: 0, unobservable: 58}
+  - {key: "Cuda:IrConversion/Folded", compared: 50, matched: 50, legacyFailed: 0, unobservable: 0}
+  - {key: "Cuda:IrLogical/Logical", compared: 69, matched: 69, legacyFailed: 0, unobservable: 223}
   - {key: "Cuda:IrUnary/Folded", compared: 374, matched: 374, legacyFailed: 0, unobservable: 0}
   - {key: "Cuda:IrUnary/Helper", compared: 68, matched: 68, legacyFailed: 0, unobservable: 2}
   - {key: "Cuda:IrUnary/NarrowEnum", compared: 4, matched: 4, legacyFailed: 0, unobservable: 0}
   - {key: "Cuda:IrUnary/Plain", compared: 77, matched: 77, legacyFailed: 0, unobservable: 27}
   - {key: "Cuda:IrUnary/Promoted", compared: 5, matched: 5, legacyFailed: 0, unobservable: 0}
-  - {key: "Cuda:IrVariableReference/Local", compared: 23692, matched: 23692, legacyFailed: 0, unobservable: 62}
-  - {key: "Cuda:IrVariableReference/Parameter", compared: 17548, matched: 17548, legacyFailed: 0, unobservable: 198}
-  - {key: "Cuda:IrVariableReference/RefParameter", compared: 1271, matched: 1271, legacyFailed: 0, unobservable: 0}
+  - {key: "Cuda:IrVariableReference/Local", compared: 23679, matched: 23679, legacyFailed: 0, unobservable: 62}
+  - {key: "Cuda:IrVariableReference/Parameter", compared: 17814, matched: 17814, legacyFailed: 0, unobservable: 198}
+  - {key: "Cuda:IrVariableReference/RefParameter", compared: 1276, matched: 1276, legacyFailed: 0, unobservable: 0}
