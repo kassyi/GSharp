@@ -21,9 +21,19 @@ internal static class LoweredOperands
             return operand;
         }
 
+        // The semantic model gives the expression inside the parentheses of an operand, while the lowering replaces the
+        // operand as a whole, parentheses included, ((A + 1) * B with the call A that suspends): the operand is the
+        // outermost of those parentheses
+        SyntaxNode target = operand;
+        while (target.Parent is ParenthesizedExpressionSyntax parenthesized && parenthesized != original &&
+               target.Parent != original)
+        {
+            target = parenthesized;
+        }
+
         // The child indices from the original down to the operand
         var path = new List<int>();
-        for (SyntaxNode? current = operand; current != null && current != original; current = current.Parent)
+        for (SyntaxNode? current = target; current != null && current != original; current = current.Parent)
         {
             if (current.Parent is not { } parent)
             {

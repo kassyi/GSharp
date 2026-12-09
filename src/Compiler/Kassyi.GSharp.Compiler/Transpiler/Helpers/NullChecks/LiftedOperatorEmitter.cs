@@ -98,7 +98,8 @@ internal static class LiftedOperatorEmitter
         return new LiftedTemp(kind, number);
     }
 
-    // <has every value> ? R(<operation on the values>) : R(); a null constant makes the result null
+    // <has every value> ? R(<operation on the values>) : R(); a null constant makes the result null, and operands that
+    // are never null give R(<operation on the values>)
     private static void AppendArithmetic(BinaryExpressionSyntax node, in LiftedBinaryPlan plan, LiftedTemp left,
         LiftedTemp right, in IntegerBinaryFacts facts, string? helper, NullCheckSite? site, ref TranspileContext context)
     {
@@ -110,25 +111,34 @@ internal static class LiftedOperatorEmitter
             return;
         }
 
-        if (left.Kind == LiftedOperandKind.Nullable)
+        // Two operands that are never null ((int?)x + 1) leave nothing to test: the result always has a value
+        var leftMayBeNull = left.Kind == LiftedOperandKind.Nullable;
+        var rightMayBeNull = right.Kind == LiftedOperandKind.Nullable;
+        if (leftMayBeNull)
         {
             AppendHasValue(left, ref context);
-            if (right.Kind == LiftedOperandKind.Nullable)
-            {
-                writer.Append(" & ");
-                AppendHasValue(right, ref context);
-            }
         }
-        else
+
+        if (leftMayBeNull && rightMayBeNull)
+        {
+            writer.Append(" & ");
+        }
+
+        if (rightMayBeNull)
         {
             AppendHasValue(right, ref context);
         }
 
-        writer.Append(" ? ");
+        writer.AppendIf(leftMayBeNull || rightMayBeNull, " ? ");
         AppendResultType(plan.ResultType, ref context);
         using (writer.Parentheses())
         {
             AppendOperation(node, plan.Kind, plan.ResultValueType, left, right, in facts, helper, site, ref context);
+        }
+
+        if (!leftMayBeNull && !rightMayBeNull)
+        {
+            return;
         }
 
         writer.Append(" : ");

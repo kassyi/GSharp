@@ -206,7 +206,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | :--- | :--- | :--- |
 | `int?`: `HasValue`, `Value`, `??`, `GetValueOrDefault`, assignment of `null`, `== null`; `Nullable<int>` spelled out; `Nullable<S>` of a user struct; `int?` and `int?[]` as kernel parameters | 2 | Supported |
 | Lifted numeric conversions between `int?`, `long?`, `double?`; `??` chains | 2 | Supported |
-| Lifted binary operators on `int?`, `short?`, `double?` and `bool?`: `+ - * / %`, `<< >>`, `& \| ^`, comparisons, `== !=` with a value or `null` (a null operand gives null, or false for a comparison) | 2 | Supported |
+| Lifted binary operators on `int?`, `short?`, `double?` and `bool?`: `+ - * / %`, `<< >>`, `& \| ^`, comparisons, `== !=` with a value or `null` (an arithmetic, bitwise or shift operator gives null when an operand is null; `<`, `>`, `<=` and `>=` give false; `==` is true for two nulls and `!=` is true when exactly one operand is null; `int.MinValue / -1` gives `int.MinValue` on every path, as it does without the lifting) | 2 | Supported |
 | Lifted unary operators `!`, `-`, `~` and `++` / `--` (prefix and postfix) on `int?`, `short?`, `byte?` and `bool?`; compound assignment (`+=` and the others) on a `Nullable` variable | 2 | Supported (not as `++` or `+=` on a computed property: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) names the form) |
 | `int?.Value` on `null`, `(int)n` of a `null` | 2 | Broken: native CPU and CUDA do not throw (#718) |
 | Generic struct with fields and an object initializer, with a constructor, nested and with several type parameters | 2 | Supported |
