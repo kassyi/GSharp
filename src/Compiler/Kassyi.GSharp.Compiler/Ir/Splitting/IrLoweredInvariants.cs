@@ -269,12 +269,8 @@ internal sealed class IrLoweredInvariants
         {
             if (temporary is not null && _lowered.Statements[index] is IrExpressionStatement
                 {
-                    Expression: IrAssignment
-                    {
-                        Target: not IrVariableReference { Variable.Kind: IrVariableKind.Temporary },
-                        Value: IrVariableReference read
-                    }
-                } && read.Variable == temporary)
+                    Expression: IrAssignment { Target: var target, Value: IrVariableReference read }
+                } && read.Variable == temporary && IsStoreTarget(target))
             {
                 return index;
             }
@@ -282,6 +278,15 @@ internal sealed class IrLoweredInvariants
 
         return -1;
     }
+
+    // [WHY] A store writes the location of the target: a variable that lowering declared is the target only when it
+    // is a reference temporary (the stack form selects the location once, into a reference, and stores through it)
+    private bool IsStoreTarget(IrExpression target) =>
+        target is not IrVariableReference { Variable.Kind: IrVariableKind.Temporary } reference ||
+        _lowered.Temporaries
+            .AsStackEnumerable()
+            .Any(reference.Variable, static (temporary, variable) =>
+                temporary.Kind == IrTemporaryKind.Reference && temporary.Variable == variable);
 
     // The top-level statement a step wrote: the declaration of its temporary, or its check; -1 when it wrote none
     private int IndexOfOutput(IrSpillStep step)

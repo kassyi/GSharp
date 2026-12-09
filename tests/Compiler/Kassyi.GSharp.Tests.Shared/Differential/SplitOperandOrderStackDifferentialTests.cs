@@ -106,6 +106,29 @@ public class SplitOperandOrderStackDifferentialTests
             static (r, c) => K.LaunchSpanIndexWritesReceiverWithMaskKernel(r, gridDimX: c.GridX,
                 blockDimX: c.BlockX),
             static _ => 1),
+
+        // GetCounter (1), ReduceLog (2): the counter is 7
+        ["RefCallReceiver"] = LogAndResult(nameof(K.RefCallReceiverKernel),
+            static (l, r, c) => K.LaunchRefCallReceiverKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+        ["RefCallReceiverWithMask"] = LogAndResult(nameof(K.RefCallReceiverWithMaskKernel),
+            static (l, r, c) => K.LaunchRefCallReceiverWithMaskKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+
+        // GetSlot (1), LogValue (2): the callee reads the slot, 5, and the second argument, 0
+        ["RefCallInArgument"] = LogAndResult(nameof(K.RefCallInArgumentKernel),
+            static (l, r, c) => K.LaunchRefCallInArgumentKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static _ => 12, static _ => 50000),
+        ["RefCallInArgumentWithMask"] = LogAndResult(nameof(K.RefCallInArgumentWithMaskKernel),
+            static (l, r, c) => K.LaunchRefCallInArgumentWithMaskKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static _ => 12, static _ => 50000),
+
+        // The target is the span of the result, which the index replaced by the span of the log afterwards: the result
+        // gets the shuffled 5, and the log keeps 0
+        ["SpanIndexReassignsSpanWithMask"] = LogAndResult(nameof(K.SpanIndexReassignsSpanWithMaskKernel),
+            static (l, r, c) => K.LaunchSpanIndexReassignsSpanWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 0, static _ => 5),
     };
 
     public static TheoryData<string> CaseNames => new(s_cases.Keys);

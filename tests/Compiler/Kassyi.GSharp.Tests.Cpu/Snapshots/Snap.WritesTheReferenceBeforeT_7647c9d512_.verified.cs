@@ -165,6 +165,39 @@
     __gsharp_arg_temp_0[__gsharp_arg_temp_1] = __gsharp_warp_temp_3;
 }
 
+    // GetCounter(counters, log, t).Add(ReduceLog(log, t)); -> written by the IR
+    public void RefCallReceiver()
+{
+    int t = ThreadIndex.X;
+    ref var __gsharp_ref_temp_0 = ref GetCounter(counters, log, t);
+    var __gsharp_call_temp_1 = ReduceLog(log, t);
+    __gsharp_ref_temp_0.Add(__gsharp_call_temp_1);
+}
+
+    // ReadInAfterBarrier(GetSlotInt(values, log, i), LogValue(log, i), result); -> written by the IR
+    public void RefCallInArgument()
+{
+    int i = ThreadIndex.X;
+    ref var __gsharp_ref_temp_0 = ref GetSlotInt(values, log, i);
+    var __gsharp_arg_temp_1 = LogValue(log, i);
+    ReadInAfterBarrier(__gsharp_ref_temp_0, __gsharp_arg_temp_1, result);
+}
+
+    // s[(s = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0); -> written by the IR
+    public void SpanIndexReassignsSpan()
+{
+    int t = ThreadIndex.X;
+    Span<int> s = result.AsSpan(t, 1);
+    var __gsharp_arg_temp_0 = s;
+    var __gsharp_arg_temp_1 = (s = log.AsSpan(t, 1)).Length - 1;
+    {
+        var __gsharp_arg_temp_2 = __gsharp_arg_temp_0[__gsharp_arg_temp_1];
+    }
+
+    var __gsharp_warp_temp_3 = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    __gsharp_arg_temp_0[__gsharp_arg_temp_1] = __gsharp_warp_temp_3;
+}
+
     // AddAfterBarrier(ref GetSlotInt(values, log, SuspendValue(ThreadIndex.X)), 1); -> fallback LocationNotRebuildable
     public void RefCallHoldsASplit()
 {

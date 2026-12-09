@@ -16,6 +16,15 @@ public class IrReferenceOrderPlanTests
 {
     private const string Cases = "Ir/IrReferenceOrderCases.cs";
 
+    // The kernels whose statement the Stack plan keeps (the one that holds a split in its location falls back)
+    private static readonly string[] Kernels =
+    [
+        "RefCallTarget", "RefCallFieldTarget", "RefCallFieldArgument", "RefCallCompoundTarget",
+        "InlineArrayElementArgument", "RefPropertyArgument", "RefIndexerArgument", "RefReadOnlyCallArgument",
+        "RefCallTargetInABranch", "SpanReceiverOfASplitArgument", "SpanIndexWritesReceiver", "RefCallReceiver",
+        "RefCallInArgument", "SpanIndexReassignsSpan"
+    ];
+
     [Theory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData("RefCallTarget",
@@ -39,6 +48,11 @@ public class IrReferenceOrderPlanTests
         "split(AddAfterBarrier(ref holder[holder.Index], holder.Index++))")]
     [InlineData("RefCallTargetInABranch",
         "ref[TargetPart](GetSlot(values, log, i)) cond{split(Right(log, i))}")]
+    [InlineData("RefCallReceiver",
+        "ref[TargetPart](GetCounter(counters, log, t)) split(ReduceLog(log, t))")]
+    [InlineData("RefCallInArgument",
+        "ref[SplitArgument](GetSlotInt(values, log, i)) spill[SplitArgument](LogValue(log, i)) " +
+        "split(ReadInAfterBarrier(GetSlotInt(values, log, i), LogValue(log, i), result))")]
     public void Plan_ReferenceSelectedBeforeASplitOnTheStack_IsKeptAsAReference(string kernel, string expected)
     {
         Assert.Equal(expected, PrintLast(kernel, IrSpillForm.Stack));
@@ -74,6 +88,42 @@ public class IrReferenceOrderPlanTests
             PrintLast("SpanIndexWritesReceiver", IrSpillForm.Stack));
     }
 
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_SpanElementWhoseIndexReassignsTheSpanVariable_ReadsTheSpanBeforeTheIndex()
+    {
+        Assert.Equal(
+            "spill[TargetPart](s) spill[TargetPart]((s = log.AsSpan(t, 1)).Length - 1) " +
+            "check(s[(s = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))",
+            PrintLast("SpanIndexReassignsSpan", IrSpillForm.Stack));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Verify_EveryStackPlanOfTheCases_KeepsTheInvariants()
+    {
+        var compilation = IrTestCases.Compile(Cases);
+        var violations = new List<string>();
+        var applied = 0;
+        foreach (var kernel in Kernels)
+        {
+            var method = IrTestCases.Build(Cases, "IrReferenceOrderCases.Cases", kernel);
+            var plan = IrSpillPlanner.Plan(IrClassifier.Classify(method, compilation), compilation, IrSpillForm.Stack);
+            foreach (var statement in plan.Statements.Where(static s => s.Fallback == IrSpillFallback.None))
+            {
+                if (IrSpillRewriter.Apply(statement).TryGetLowered(out var lowered))
+                {
+                    applied++;
+                    violations.AddRange(IrLoweredInvariants.Verify(statement, lowered, compilation)
+                        .Select(v => kernel + ": " + v));
+                }
+            }
+        }
+
+        Assert.True(applied >= 12, $"Only {applied} statements applied.");
+        Assert.Empty(violations);
+    }
+
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("RefCallTarget", "LocationNotRebuildable")]
@@ -85,7 +135,10 @@ public class IrReferenceOrderPlanTests
     [InlineData("RefIndexerArgument", "LocationNotRebuildable")]
     [InlineData("RefReadOnlyCallArgument", "LocationNotRebuildable")]
     [InlineData("RefCallTargetInABranch", "LocationNotRebuildable")]
+    [InlineData("RefCallReceiver", "LocationNotRebuildable")]
+    [InlineData("RefCallInArgument", "LocationNotRebuildable")]
     [InlineData("SpanReceiverOfASplitArgument", "RefLikeOperand")]
+    [InlineData("SpanIndexReassignsSpan", "RefLikeOperand")]
     public void Plan_ReferenceOrSpanOnTheFrame_LeavesTheStatementToTheSyntaxPasses(string kernel, string expected)
     {
         var last = Plan(kernel, IrSpillForm.Frame).Statements[^1];

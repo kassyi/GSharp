@@ -8,6 +8,17 @@ public struct Plain
     public int X;
 }
 
+public struct Counter
+{
+    public int Total;
+
+    [GpuDeviceFunction]
+    public void Add(int v)
+    {
+        Total += v;
+    }
+}
+
 [System.Runtime.CompilerServices.InlineArray(4)]
 public struct InlineInt4
 {
@@ -81,6 +92,13 @@ public static class Cases
     {
         log[i] = log[i] * 10 + 1;
         return ref holders[i];
+    }
+
+    [GpuDeviceFunction]
+    public static ref Counter GetCounter(Counter[] counters, int[] log, int i)
+    {
+        log[i] = log[i] * 10 + 1;
+        return ref counters[i];
     }
 
     [GpuDeviceFunction]
@@ -219,6 +237,31 @@ public static class Cases
         int t = ThreadIndex.X;
         int log = 0;
         result.AsSpan(t - log)[Bump(ref log) - 1] = Warp.ShuffleSync(0xFFFFFFFFu, log, 0);
+    }
+
+    // A returned reference is the receiver of a call that changes the struct, and the argument holds a split
+    [GpuKernel]
+    public static void RefCallReceiver(Counter[] counters, int[] log)
+    {
+        int t = ThreadIndex.X;
+        GetCounter(counters, log, t).Add(ReduceLog(log, t));
+    }
+
+    // A returned reference is passed to an in parameter without the in modifier, and the argument after it holds a split
+    [GpuKernel]
+    public static void RefCallInArgument(int[] values, int[] log, int[] result)
+    {
+        int i = ThreadIndex.X;
+        ReadInAfterBarrier(GetSlotInt(values, log, i), LogValue(log, i), result);
+    }
+
+    // The index of a span element reassigns the span variable: the element is of the span the target read first
+    [GpuKernel]
+    public static void SpanIndexReassignsSpan(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        Span<int> s = result.AsSpan(t, 1);
+        s[(s = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
     }
 
     // The location holds a split itself: neither form keeps a reference to a location that is not evaluated yet

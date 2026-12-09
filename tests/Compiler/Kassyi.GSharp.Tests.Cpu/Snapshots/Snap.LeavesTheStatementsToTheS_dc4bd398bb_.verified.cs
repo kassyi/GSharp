@@ -148,6 +148,31 @@
     result.AsSpan(t - log)[Bump(ref log) - 1] = __gsharp_warp_temp_0;
 }
 
+    // GetCounter(counters, log, t).Add(ReduceLog(log, t)); -> fallback LocationNotRebuildable
+    public void RefCallReceiver()
+{
+    int t = ThreadIndex.X;
+    var __gsharp_call_temp_0 = ReduceLog(log, t);
+    GetCounter(counters, log, t).Add(__gsharp_call_temp_0);
+}
+
+    // ReadInAfterBarrier(GetSlotInt(values, log, i), LogValue(log, i), result); -> fallback LocationNotRebuildable
+    public void RefCallInArgument()
+{
+    int i = ThreadIndex.X;
+    var __gsharp_arg_temp_0 = LogValue(log, i);
+    ReadInAfterBarrier(GetSlotInt(values, log, i), __gsharp_arg_temp_0, result);
+}
+
+    // s[(s = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0); -> fallback RefLikeOperand
+    public void SpanIndexReassignsSpan()
+{
+    int t = ThreadIndex.X;
+    Span<int> s = result.AsSpan(t, 1);
+    var __gsharp_warp_temp_0 = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    s[(s = log.AsSpan(t, 1)).Length - 1] = __gsharp_warp_temp_0;
+}
+
     // AddAfterBarrier(ref GetSlotInt(values, log, SuspendValue(ThreadIndex.X)), 1); -> fallback LocationNotRebuildable
     public void RefCallHoldsASplit()
 {

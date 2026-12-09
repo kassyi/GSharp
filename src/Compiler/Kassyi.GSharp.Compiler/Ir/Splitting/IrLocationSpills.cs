@@ -61,7 +61,10 @@ internal static class IrLocationSpills
                 return;
             case IrPropertyReference { Property.IsIndexer: true, Receiver: { Type.IsRefLikeType: true } receiver }
                 property:
-                planner.PlanBefore(receiver, context, steps, receiverCheck);
+                // [WHY] The indices run after the span and before the split: a write of the index to the span
+                // variable must not move the span the element is of
+                planner.PlanBefore(receiver, context.BeforeLaterParts(IndexEffects(property, planner.Compilation)),
+                    steps, receiverCheck);
                 foreach (var index in IrOperandLists.Of(null, property.Arguments))
                 {
                     PlanIndex(planner, index, context, steps);
@@ -75,7 +78,7 @@ internal static class IrLocationSpills
                 // by reference): the location is selected once, where C# selects it, and read or written after the split.
                 // The three kinds read no field of the enclosing method, so the read-only test needs none
                 steps.Add(new IrSpillReference(reference, context.Role,
-                    IrReadOnlyReceivers.IsReadOnlyVariable(reference, enclosing: null)));
+                    IrReadOnlyReceivers.IsReadOnlyVariable(reference, enclosing: null), context.ForcedByConditional));
                 return;
             default:
                 planner.Fail(IrSpillFallback.LocationNotRebuildable);
@@ -117,6 +120,13 @@ internal static class IrLocationSpills
         IrOpaqueExpression { Operation: IInlineArrayAccessOperation } => true,
         _ => false
     };
+
+    // What the indices of a span element read and write: they run after the span, before the split
+    private static ExpressionEffects IndexEffects(IrPropertyReference property, Compilation compilation)
+    {
+        var effects = IrOperandLists.EffectsOf(IrOperandLists.Of(null, property.Arguments), compilation);
+        return IrOperandLists.Union(effects, 0, effects.Length);
+    }
 
     // The element is checked before the split, after its parts, unless an operation after the split checks it
     private static void AddCheck(IrExpression element, bool beforeSplit, ImmutableArray<IrSpillStep>.Builder steps)

@@ -11,4 +11,6 @@ namespace Kassyi.GSharp.Compiler.Ir.Splitting;
 /// Whether C# does not let the location be written (a <see langword="ref readonly"/> return, a read-only inline array):
 /// the reference is <c>ref readonly</c>.
 /// </param>
-internal sealed record IrSpillReference(IrExpression Node, IrSpillRole Role, bool IsReadOnly) : IrSpillStep(Node);
+/// <param name="ForcedByConditional">As for <see cref="IrSpillValue.ForcedByConditional"/>.</param>
+internal sealed record IrSpillReference(IrExpression Node, IrSpillRole Role, bool IsReadOnly,
+    bool ForcedByConditional) : IrSpillStep(Node);
