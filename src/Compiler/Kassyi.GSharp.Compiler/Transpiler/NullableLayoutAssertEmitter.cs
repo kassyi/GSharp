@@ -1,3 +1,5 @@
+using Kassyi.GSharp.Compiler.Backends.Cpp;
+
 namespace Kassyi.GSharp.Compiler.Transpiler;
 
 /// <summary>
@@ -38,10 +40,10 @@ internal static class NullableLayoutAssertEmitter
         foreach (var (type, size, valueOffset) in Plan(kernel, context.Emitter.Dialect))
         {
             var name = TypeLayoutCalculator.FormatTypeName(type);
-            WriteAssert(type, "sizeof", null, $"=={size},\"{name}: size\"", ref context);
+            WriteAssert(type, "sizeof", null, $"=={size},", name, ": size", ref context);
             if (!SpellsTemplateComma(type))
             {
-                WriteAssert(type, "offsetof", ",Value", $"=={valueOffset},\"{name}: value offset\"", ref context);
+                WriteAssert(type, "offsetof", ",Value", $"=={valueOffset},", name, ": value offset", ref context);
                 continue;
             }
 
@@ -52,7 +54,9 @@ internal static class NullableLayoutAssertEmitter
             writer.Append($"using {alias} = ");
             context.Emitter.Dialect.AppendType(ref context, type);
             writer.AppendLine(";");
-            writer.AppendLine($"static_assert(offsetof({alias},Value)=={valueOffset},\"{name}: value offset\");");
+            writer.Append($"static_assert(offsetof({alias},Value)=={valueOffset},\"");
+            CppStringLiteral.AppendAsciiMessage(writer, name);
+            writer.AppendLine(": value offset\");");
         }
     }
 
@@ -64,9 +68,9 @@ internal static class NullableLayoutAssertEmitter
              .AsStackEnumerable()
              .Any(static argument => SpellsTemplateComma(argument)));
 
-    // static_assert(<operator>(<type><operand>)<condition>);
-    private static void WriteAssert(ITypeSymbol type, string op, string? operand, string condition,
-        ref TranspileContext context)
+    // static_assert(<operator>(<type><operand>)<condition>"<name><what>");
+    private static void WriteAssert(ITypeSymbol type, string op, string? operand, string condition, string name,
+        string what, ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
         writer.Append("static_assert");
@@ -79,7 +83,9 @@ internal static class NullableLayoutAssertEmitter
                 writer.AppendIf(operand is not null, operand);
             }
 
-            writer.Append(condition);
+            writer.Append(condition).Append('"');
+            CppStringLiteral.AppendAsciiMessage(writer, name);
+            writer.Append(what).Append('"');
         }
 
         writer.AppendLine(";");
