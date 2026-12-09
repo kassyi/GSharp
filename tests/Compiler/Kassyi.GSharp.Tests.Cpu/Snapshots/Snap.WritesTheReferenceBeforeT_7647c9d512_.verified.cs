@@ -188,14 +188,13 @@
 {
     int t = ThreadIndex.X;
     Span<int> s = result.AsSpan(t, 1);
-    var __gsharp_arg_temp_0 = s;
-    var __gsharp_arg_temp_1 = (s = log.AsSpan(t, 1)).Length - 1;
+    var __gsharp_arg_temp_0 = (s = log.AsSpan(t, 1)).Length - 1;
     {
-        var __gsharp_arg_temp_2 = __gsharp_arg_temp_0[__gsharp_arg_temp_1];
+        var __gsharp_arg_temp_1 = s[__gsharp_arg_temp_0];
     }
 
-    var __gsharp_warp_temp_3 = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
-    __gsharp_arg_temp_0[__gsharp_arg_temp_1] = __gsharp_warp_temp_3;
+    var __gsharp_warp_temp_2 = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    s[__gsharp_arg_temp_0] = __gsharp_warp_temp_2;
 }
 
     // AddAfterBarrier(ref GetSlotInt(values, log, SuspendValue(ThreadIndex.X)), 1); -> fallback LocationNotRebuildable

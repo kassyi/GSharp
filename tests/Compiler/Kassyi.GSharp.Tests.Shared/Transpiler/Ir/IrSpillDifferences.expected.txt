@@ -167,6 +167,10 @@
     ir:     spill(i) check(data[i]) spill(i++) split(AddAfterBarrier(ref data[i], i++))
     syntax: spill(i) spill(i++) split(AddAfterBarrier(ref data[i], i++))
 #991 a location C# checks before the split + #991 a part of a target location that the split may change
+  IrReferenceOrderCases.cs Cases.SpanIndexReassignsSpan: s[(s = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    ir:     spill((s = log.AsSpan(t, 1)).Length - 1) check(s[(s = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+    syntax: split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
+#991 a location C# checks before the split + #991 a part of a target location that the split may change
   IrSpillPlannerCases.cs Cases.CheckReadsTheIndexOnce: cells[b[0]].F = Suspend();
     ir:     spill(b[0]) check(cells[b[0]]) split(Suspend())
     syntax: split(Suspend())
