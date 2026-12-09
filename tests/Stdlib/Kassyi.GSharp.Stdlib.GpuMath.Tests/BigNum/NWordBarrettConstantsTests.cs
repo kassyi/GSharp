@@ -27,7 +27,10 @@ public class NWordBarrettConstantsTests
     [InlineData(3)]
     [InlineData(33)]
     [InlineData(64)]
+    [InlineData(70)]
     [InlineData(280)]
+    [InlineData(512)]
+    [InlineData(1024)]
     public void ComputeConstants_ModuliOfEveryShape_GiveExactReciprocal(int words)
     {
         CudaCapability.EnsureGpuAvailable();
