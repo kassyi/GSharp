@@ -269,6 +269,28 @@ public class IrCppSupportTests
     internal static T[] Nodes<T>(IrMethod method) where T : IrNode =>
         [.. IrNodeChildren.DescendantsAndSelf(method.Body).OfType<T>()];
 
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Of_BarrierStatement_IsSupportedOnlyAsAStatement()
+    {
+        var stack = CppBodyProfile.For(new StackCppDialect());
+        var method = Decided(IrSplitPolicyTests.StackKernelCases, IrSplitPolicyTests.StackKernelType,
+            "StackBarrierBetween");
+        var statement = Assert.Single(Nodes<IrExpressionStatement>(method),
+            static node => node.Expression is IrCall { Classification.Split.IsSplit: true });
+        var barrier = Assert.IsType<IrCall>(statement.Expression);
+        var declaration = Assert.Single(Nodes<IrLocalDeclaration>(method), static node => node.Variable.Name == "x");
+
+        var asStatement = IrCppSupport.Of(barrier, statement, stack);
+        var asInitializer = IrCppSupport.Of(barrier, declaration, stack);
+
+        Assert.True(asStatement.IsSupported, asStatement.Shape);
+        Assert.Equal("StackBarrier", asStatement.Shape);
+        Assert.False(asInitializer.IsSupported);
+        Assert.Equal("BarrierNotAStatement", asInitializer.Shape);
+        Assert.False(IrCppSupportBarriers.TryOf(barrier, statement, s_plain, out _));
+    }
+
     private static string Key(IrNode node) =>
         IrSupportKey.Of(IrBodyRoute.NativePlain, node, IrCppSupport.Of(node, null, s_plain)).ToString();
 
