@@ -37,7 +37,8 @@ internal static class IrConversionKinds
     private static IrConversionKind? OfArithmetic(CommonConversion conversion, ITypeSymbol? from, ITypeSymbol? to,
         bool operandIsConstant)
     {
-        if (from is { TypeKind: TypeKind.Enum } || to is { TypeKind: TypeKind.Enum })
+        if (IsNumericOrEnum(from) && IsNumericOrEnum(to) &&
+            (from is { TypeKind: TypeKind.Enum } || to is { TypeKind: TypeKind.Enum }))
         {
             return IrConversionKind.Enumeration;
         }

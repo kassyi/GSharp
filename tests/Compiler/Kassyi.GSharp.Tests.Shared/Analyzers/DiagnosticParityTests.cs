@@ -42,6 +42,34 @@ public partial class DiagnosticParityTests : TranspilerTestBase
     }
 
     [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Diagnostics_DocumentationIndex_ListsAllNonObsoleteDiagnostics()
+    {
+        var diagnostics = LoadDiagnosticsMetadata(out string rootPath);
+        string indexPath = Path.Combine(rootPath, "docs", "spec", "en", "03_bcl_api", "diagnostics", "00_index.md");
+        Assert.True(File.Exists(indexPath), $"Diagnostics index not found at {indexPath}");
+
+        string indexContent = File.ReadAllText(indexPath);
+        var missing = new List<string>();
+        foreach (var diag in diagnostics)
+        {
+            if (diag.IsObsolete)
+            {
+                continue;
+            }
+
+            string expectedLink = $"[{diag.Id}]({diag.Id}.md)";
+            if (!indexContent.Contains(expectedLink, StringComparison.Ordinal))
+            {
+                missing.Add(diag.Id);
+            }
+        }
+
+        Assert.True(missing.Count == 0,
+            $"Diagnostics missing from {indexPath}: {string.Join(", ", missing)}");
+    }
+
+    [Fact]
     public void Diagnostics_IdentifiersAndSymbols_MatchBidirectionalParity()
     {
         var diagnostics = LoadDiagnosticsMetadata(out _);

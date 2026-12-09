@@ -124,6 +124,13 @@ public class IrSpillPlannerTests
     }
 
     [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_ReadOnlyReceiverOfAMutatingMethod_SpillsTheCopyCSharpTakes()
+    {
+        Assert.Equal("spill[EarlierOperand](c) split(Suspend())", PrintLast("ReadOnlyReceiverOfAMutatingMethod"));
+    }
+
+    [Fact]
     [Scenario(TestScenario.SadPath)]
     public void Plan_StructValueAsTheReceiverOfATargetField_LeavesTheStatementToTheSyntaxPasses()
     {
@@ -176,7 +183,6 @@ public class IrSpillPlannerTests
     [InlineData("SpanValueBeforeSplit", "RefLikeOperand")]
     [InlineData("SpanLocalWrittenByALaterArgument", "RefLikeOperand")]
     [InlineData("SplitInLoop", "OpaqueHoldsSplit")]
-    [InlineData("ReadOnlyReceiverOfAMutatingMethod", "ReadOnlyVariableReceiver")]
     public void Plan_SplitTheIrCannotPlan_LeavesTheStatementToTheSyntaxPasses(string kernel,
         string expected)
     {
