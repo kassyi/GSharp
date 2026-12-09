@@ -13,5 +13,8 @@ internal enum IrRouteRequest
     Native = 1,
 
     /// <summary>The CUDA C++ route (<see cref="IrBodyRoute.Cuda"/>).</summary>
-    Cuda = 2
+    Cuda = 2,
+
+    /// <summary>The managed C# route (<see cref="IrBodyRoute.Managed"/>).</summary>
+    Managed = 4
 }
