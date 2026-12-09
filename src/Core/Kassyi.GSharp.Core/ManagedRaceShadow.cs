@@ -237,6 +237,54 @@ internal sealed class RaceExt
         return Count++;
     }
 
+    /// <summary>Whether a body overlaps the bytes [<paramref name="offset"/>, <paramref name="offset"/> + <paramref name="length"/>).</summary>
+    public bool HasBodyIn(int offset, int length)
+    {
+        for (var i = 0; i < Count; i++)
+        {
+            if (Bodies[i].Overlaps(offset, length))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Makes this extension what <paramref name="source"/> holds of the bytes [<paramref name="offset"/>, <paramref name="offset"/> + <paramref name="length"/>),
+    /// counted from <paramref name="offset"/>: the bodies are cut to those bytes and the lane sets are copied as they are.
+    /// </summary>
+    public void CopyFrom(RaceExt source, int offset, int length)
+    {
+        Reset();
+        SetMask = (uint[])source.SetMask.Clone();
+        SetClock = (uint[])source.SetClock.Clone();
+        SetSite = (int[])source.SetSite.Clone();
+        SetCount = source.SetCount;
+        _freeSets = (int[])source._freeSets.Clone();
+        _freeCount = source._freeCount;
+        for (var i = 0; i < source.Count; i++)
+        {
+            var body = source.Bodies[i];
+            var low = Math.Max(body.Offset, offset);
+            var high = Math.Min(body.Offset + body.Length, offset + length);
+            if (low >= high)
+            {
+                continue;
+            }
+
+            body.Offset = low - offset;
+            body.Length = high - low;
+            if (Count == Bodies.Length)
+            {
+                Array.Resize(ref Bodies, Bodies.Length * 2);
+            }
+
+            Bodies[Count++] = body;
+        }
+    }
+
     /// <summary>Takes an empty lane set.</summary>
     /// <returns>The index of the set.</returns>
     public int NewSet()
