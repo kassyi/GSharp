@@ -278,7 +278,7 @@ inline void __gsharp_report_representative_finished(GSharpErrorSlot* error, int3
     std::snprintf(text, sizeof(text),
                   "G#: thread (0,0,0) of block (%d,%d,%d) of %s finished while other threads of its block wait at Gpu.SyncGrid; on the GPU the grid sync never completes",
                   bx, by, bz, kernel);
-    error->Report(GSharpErrorCode::InvalidOperation, text);
+    error->ReportAt(GSharpErrorCode::InvalidOperation, text, 0, 0, 0, (uint32_t)bx, (uint32_t)by, (uint32_t)bz);
 }
 
 // Ends a phase of the grid: true when every block waits at a grid sync, so that the next phase starts; false when every
@@ -305,7 +305,7 @@ inline bool __gsharp_end_grid_phase(GSharpErrorSlot* error, const uint8_t* statu
         std::snprintf(text, sizeof(text),
                       "G#: block (%d,%d,%d) of %s finished while other blocks wait at Gpu.SyncGrid; on the GPU the grid sync never completes",
                       x, y, z, kernel);
-        error->Report(GSharpErrorCode::InvalidOperation, text);
+        error->ReportAt(GSharpErrorCode::InvalidOperation, text, 0, 0, 0, (uint32_t)x, (uint32_t)y, (uint32_t)z);
         return false;
     }
     return anyWaiting;
@@ -379,7 +379,10 @@ inline void __gsharp_report_phase_blocks(GSharpErrorSlot* error, const uint8_t* 
         if (head >= 0 && (size_t)head + sizeof(advice) - 1 <= slotTextBytes) {
             std::memcpy(text + head, advice, sizeof(advice));
         }
-        error->Report(GSharpErrorCode::InvalidOperation, text);
+        // The coordinates of the slot are those of the block that the text names and of the thread that it names first:
+        // the calling thread ran some other block last
+        error->ReportAt(GSharpErrorCode::InvalidOperation, text, b % blockDimX, b / blockDimX % blockDimY,
+                        b / (blockDimX * blockDimY), (uint32_t)x, (uint32_t)y, (uint32_t)z);
         return;
     }
 }

@@ -40,11 +40,7 @@ internal static class BarrierSitePlaces
     {
         var collector = new Collector(compilation);
         collector.Visit(SuspensionAnalysis.ToCanonicalDefinitionPart(kernel.GetConstructedReducedFrom() ?? kernel), null);
-        foreach (var place in collector.PossibleBlockBarriers)
-        {
-            Collector.AddOnce(collector.BlockBarriers, place);
-        }
-
+        collector.PossibleBlockBarriers.AddTo(collector.BlockBarriers);
         return (collector.BlockBarriers.ToImmutable(), collector.GridSyncs.ToImmutable());
     }
 
@@ -71,13 +67,13 @@ internal static class BarrierSitePlaces
     {
         private readonly HashSet<IMethodSymbol> _visited = new(SymbolEqualityComparer.Default);
 
-        public ImmutableArray<string>.Builder BlockBarriers { get; } = ImmutableArray.CreateBuilder<string>();
+        public PlaceList BlockBarriers { get; } = new();
 
         // Calls of an imported device function that reaches a grid sync and may reach a Gpu.SyncThreads too: they follow
         // the block barriers that are known to be one
-        public ImmutableArray<string>.Builder PossibleBlockBarriers { get; } = ImmutableArray.CreateBuilder<string>();
+        public PlaceList PossibleBlockBarriers { get; } = new();
 
-        public ImmutableArray<string>.Builder GridSyncs { get; } = ImmutableArray.CreateBuilder<string>();
+        public PlaceList GridSyncs { get; } = new();
 
         public void Visit(IMethodSymbol method, CallPathStep? caller)
         {
@@ -130,10 +126,10 @@ internal static class BarrierSitePlaces
                 switch (SyncIntrinsicClassifier.Classify(callee).Kind)
                 {
                     case SyncIntrinsicKind.BlockBarrier:
-                        AddOnce(BlockBarriers, SourcePlace.Format(model, invocation));
+                        BlockBarriers.Add(model, invocation);
                         break;
                     case SyncIntrinsicKind.GridBarrier:
-                        AddOnce(GridSyncs, SourcePlace.Format(model, invocation));
+                        GridSyncs.Add(model, invocation);
                         break;
                 }
             }
@@ -146,24 +142,64 @@ internal static class BarrierSitePlaces
         // to be one, so that the first place that the report names is not the call of a grid sync alone
         private void AddImportedCall(DeviceExportRecord.FunctionTraits traits, SyntaxNode site)
         {
-            var place = SourcePlace.Format(compilation.GetCachedSemanticModel(site.SyntaxTree), site);
+            var model = compilation.GetCachedSemanticModel(site.SyntaxTree);
             if (traits.ReachesBlockBarrier)
             {
-                AddOnce(traits.ReachesGridBarrier ? PossibleBlockBarriers : BlockBarriers, place);
+                (traits.ReachesGridBarrier ? PossibleBlockBarriers : BlockBarriers).Add(model, site);
             }
 
             if (traits.ReachesGridBarrier)
             {
-                AddOnce(GridSyncs, place);
+                GridSyncs.Add(model, site);
             }
         }
 
-        public static void AddOnce(ImmutableArray<string>.Builder places, string place)
+    }
+
+    // The places found, each call once. A call is told from another by the file and span that its place is reported at,
+    // not by the text of the place, which names the file without its folder: two files of one name hold calls at the same
+    // line and column. Calls that have no place in the user's source (the code a macro expands to) cannot be told apart
+    // and count once
+    private sealed class PlaceList
+    {
+        private readonly List<(string Place, (string Path, TextSpan Span) Key)> _calls = [];
+        private readonly HashSet<(string Path, TextSpan Span)> _seen = [];
+
+        public void Add(SemanticModel model, SyntaxNode node)
         {
-            if (!places.Contains(place))
+            var place = SourcePlace.Format(model, node);
+            var location = model.GetReportLocation(node);
+            var key = place == SourcePlace.Unknown || location == Location.None
+                ? (SourcePlace.Unknown, default(TextSpan))
+                : (location.GetLineSpan().Path, location.SourceSpan);
+            Add(place, key);
+        }
+
+        public void AddTo(PlaceList other)
+        {
+            foreach (var (place, key) in _calls)
+            {
+                other.Add(place, key);
+            }
+        }
+
+        private void Add(string place, (string Path, TextSpan Span) key)
+        {
+            if (_seen.Add(key))
+            {
+                _calls.Add((place, key));
+            }
+        }
+
+        public ImmutableArray<string> ToImmutable()
+        {
+            var places = ImmutableArray.CreateBuilder<string>(_calls.Count);
+            foreach (var (place, _) in _calls)
             {
                 places.Add(place);
             }
+
+            return places.ToImmutable();
         }
     }
 }
