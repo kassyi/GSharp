@@ -128,6 +128,12 @@ internal static class StructLayoutCache
 
         if (type is INamedTypeSymbol named)
         {
+            // The type arguments of the outer types (Outer<S>.Mid.Inner) are not arguments of the nested type itself
+            if (named.ContainingType is { } outer && !TryCollectSourceAssembly(outer, ref owner))
+            {
+                return false;
+            }
+
             foreach (var argument in named.TypeArguments)
             {
                 if (!TryCollectSourceAssembly(argument, ref owner))

@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -215,6 +216,48 @@ public class StructLayoutCacheTests
 
         var tree = compilation.SyntaxTrees[0];
         var editedTree = tree.WithChangedText(tree.GetText().Replace(Source.Length, 0, " // edited"));
+        var edited = compilation.ReplaceSyntaxTree(tree, editedTree);
+        var after = TypeLayoutCalculator.GetStructLayout(GetType(edited, "H"), s_cudaDialect);
+
+        Assert.Equal(before.Device.Size, after.Device.Size);
+        return (new WeakReference(compilation), edited);
+    }
+
+    // The type arguments of the outer type are not arguments of Outer<S>.Inner itself. A table kept under the library
+    // assembly, which every edit shares, would hold the compilation of every earlier edit
+    [Theory]
+    [InlineData("Lib.Outer<S>.Inner")]
+    [InlineData("Lib.Outer<S>.Mid.Inner")]
+    [Scenario(TestScenario.SadPath)]
+    public void GetStructLayout_NestedMetadataStructOfASourceStructAfterAnEdit_DoesNotKeepTheOldCompilation(string member)
+    {
+        var (oldCompilation, edited) = LayOutLibraryNestedHolderBeforeAndAfterAnEdit(member);
+
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+
+        Assert.False(oldCompilation.IsAlive);
+        GC.KeepAlive(edited);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static (WeakReference Old, Compilation Edited) LayOutLibraryNestedHolderBeforeAndAfterAnEdit(string member)
+    {
+        const string Library =
+            "namespace Lib { public struct Outer<T> { public struct Inner { public T X; } " +
+            "public struct Mid { public struct Inner { public T X; } } } }";
+        var library = RoslynTestUtility.CreateCompilation(Library);
+        using var image = new MemoryStream();
+        Assert.True(library.Emit(image).Success);
+        var reference = MetadataReference.CreateFromImage(image.ToArray());
+
+        var source = $"public struct S {{ public int X; }} public struct H {{ public {member} M; }}";
+        var compilation = RoslynTestUtility.CreateCompilation(source).AddReferences(reference);
+        var before = TypeLayoutCalculator.GetStructLayout(GetType(compilation, "H"), s_cudaDialect);
+
+        var tree = compilation.SyntaxTrees[0];
+        var editedTree = tree.WithChangedText(tree.GetText().Replace(source.Length, 0, " // edited"));
         var edited = compilation.ReplaceSyntaxTree(tree, editedTree);
         var after = TypeLayoutCalculator.GetStructLayout(GetType(edited, "H"), s_cudaDialect);
 
