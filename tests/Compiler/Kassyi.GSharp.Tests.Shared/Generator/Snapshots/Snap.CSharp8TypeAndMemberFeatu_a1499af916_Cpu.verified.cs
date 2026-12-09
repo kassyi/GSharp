@@ -1694,9 +1694,9 @@ new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKerne
 new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 266, 9, "Dev", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
 new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 267, 9, "Dev", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
 new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 268, 9, "Dev", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 276, 16, "Dev", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read, global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.AccessorReceiver),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 276, 29, "Dev", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read, global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.AccessorReceiver),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 276, 46, "Dev", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read, global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.AccessorReceiver),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 276, 16, "Dev", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 276, 29, "Dev", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 276, 46, "Dev", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __gsharp_race_first_site_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__NullCoalesceAssignElementKernels__Dev = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_Kassyi__GSharp__Tests__Shared__LanguageFeatures__NullCoalesceAssignElementKernels__Dev);
 
@@ -1924,9 +1924,9 @@ new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKerne
 new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 287, 9, "InlineKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
 new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 288, 9, "InlineKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.ReadWrite),
 new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 296, 9, "InlineKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 296, 16, "InlineKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read, global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.AccessorReceiver),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 296, 29, "InlineKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read, global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.AccessorReceiver),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 296, 46, "InlineKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read, global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.AccessorReceiver),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 296, 16, "InlineKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 296, 29, "InlineKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.GSharp.Core.ManagedRaceSite("CSharp8TypeAndMemberFeatureKernels.cs", 296, 46, "InlineKernel", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __gsharp_race_first_site_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__NullCoalesceAssignElementKernels__InlineKernel = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_Kassyi__GSharp__Tests__Shared__LanguageFeatures__NullCoalesceAssignElementKernels__InlineKernel);
 
