@@ -110,45 +110,57 @@ internal static class AotHostNames
 
         using var writer = new SourceWriter();
         writer.Append(name);
-        AppendEnclosingClassArguments(writer, named.ContainingType);
+        if (GetEnclosingCustomStruct(named) is null)
+        {
+            AppendEnclosingTypeArguments(writer, named.ContainingType);
+        }
+
         AppendTypeArgumentKeys(writer, named);
         return writer.ToString();
     }
 
-    // The arguments of the type itself and of the classes around it, up to the custom struct that the path of the
-    // native struct already names
+    // The arguments of the type itself and of the types around it. A custom struct that directly encloses the type is
+    // a parent in the path of the native struct, which names it already; one that encloses it through a class is not
+    // in the path, so its arguments are part of the name
     private static bool HasConstructedArguments(INamedTypeSymbol named)
     {
-        for (var level = named; level is not null; level = level.ContainingType)
+        if (named.TypeArguments.Length > 0)
+        {
+            return true;
+        }
+
+        if (GetEnclosingCustomStruct(named) is not null)
+        {
+            return false;
+        }
+
+        for (var level = named.ContainingType; level is not null; level = level.ContainingType)
         {
             if (level.TypeArguments.Length > 0)
             {
                 return true;
-            }
-
-            if (level.ContainingType is { } parent && TypeLayoutCalculator.IsUserStruct(parent))
-            {
-                return false;
             }
         }
 
         return false;
     }
 
-    // Outermost first; a custom struct is a parent in the path of the native struct and ends the walk
-    private static void AppendEnclosingClassArguments(SourceWriter writer, INamedTypeSymbol? container)
+    // Outermost first
+    private static void AppendEnclosingTypeArguments(SourceWriter writer, INamedTypeSymbol? container)
     {
-        if (container is null || TypeLayoutCalculator.IsUserStruct(container))
+        if (container is null)
         {
             return;
         }
 
-        AppendEnclosingClassArguments(writer, container.ContainingType);
+        AppendEnclosingTypeArguments(writer, container.ContainingType);
         AppendTypeArgumentKeys(writer, container);
     }
 
     // [WHY] A type argument that is itself constructed names its arity (Pair<Q<int>> is Pair_Q1_Int32, Pair<Q, int> is
-    // Pair_Q_Int32), so that two constructions of different arities do not share a name
+    // Pair_Q_Int32), which keeps most constructions of different arities apart. The separator of a nested type is not
+    // in the name, so a few shapes still share one: Pair<Holder<int>.Inner, Q> and Pair<Holder<int>, Inner, Q>. GSH0058
+    // reports those
     private static void AppendTypeArgumentKeys(SourceWriter writer, INamedTypeSymbol type)
     {
         for (var i = 0; i < type.TypeArguments.Length; i++)

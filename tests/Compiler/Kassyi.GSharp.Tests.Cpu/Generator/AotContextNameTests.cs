@@ -19,6 +19,8 @@ public class AotContextNameTests
     [InlineData("AotContextName_ContextSuffix.cs", "Cuda", 7, 19, 7, 22)]
     [InlineData("AotContextName_GenericNameCollision.cs", "Cpu", 6, 19, 6, 28)]
     [InlineData("AotContextName_GenericNameCollision.cs", "Cuda", 6, 19, 6, 28)]
+    [InlineData("AotContextName_NestedArgumentNames.cs", "Cpu", 9, 19, 9, 23)]
+    [InlineData("AotContextName_NestedArgumentNames.cs", "Cuda", 9, 19, 9, 23)]
     public async Task AotContext_StructsWithSameName_ReportsGSH0058(
         string file,
         string dialect,
@@ -48,14 +50,17 @@ public class AotContextNameTests
         Assert.Equal("Box_Int32", nameof(AotContextNameKernels.AotContexts.Box_Int32));
     }
 
-    // Box<int> and Box<long> declare different shadows, so no kernel class has to choose one construction
+    // Box<int> and Box<long> declare different shadows, so no kernel class has to choose one construction; the same
+    // holds for a struct in a class in a generic struct (S<int>.C.Leaf and S<long>.C.Leaf)
     [Theory]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData("Cpu")]
-    [InlineData("Cuda")]
-    public async Task AotContext_TwoConstructionsOfOneGenericStruct_ReportsNothing(string dialect)
+    [InlineData("AotContextName_GenericConstructions.cs", "Cpu")]
+    [InlineData("AotContextName_GenericConstructions.cs", "Cuda")]
+    [InlineData("AotContextName_StructInClassInGenericStruct.cs", "Cpu")]
+    [InlineData("AotContextName_StructInClassInGenericStruct.cs", "Cuda")]
+    public async Task AotContext_TwoConstructionsOfOneGenericStruct_ReportsNothing(string file, string dialect)
     {
-        var source = RoslynTestUtility.ReadTestCase(Path.Combine("Generator", "AotContextName_GenericConstructions.cs"));
+        var source = RoslynTestUtility.ReadTestCase(Path.Combine("Generator", file));
 
         var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
         Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.DuplicateAotContextName.Id));

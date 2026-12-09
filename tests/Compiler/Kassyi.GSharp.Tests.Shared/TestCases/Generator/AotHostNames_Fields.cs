@@ -8,6 +8,9 @@ public struct Pair<A, B, C> where A : unmanaged where B : unmanaged where C : un
 public struct P<T> where T : unmanaged { public T V; public struct Inner { public T W; } }
 public static class Outer<T> where T : unmanaged { public struct Cell { public T V; } }
 public struct @struct { public int V; }
+public struct Holder<T> where T : unmanaged { public struct Inner { public int V; } }
+public struct Inner { public int V; }
+public struct S<T> where T : unmanaged { public class C { public struct Leaf { public int V; } } }
 public class Fields
 {
     public Box<int> BoxInt;
@@ -23,6 +26,10 @@ public class Fields
     public Box<int>? NullableBox;
     public (Box<int>, int) TupleBox;
     public Box<int[]> ArrayArgument;
+    public Pair<Holder<int>.Inner, Q> NestedArgument;
+    public Pair<Holder<int>, Inner, Q> SplitArguments;
+    public S<int>.C.Leaf LeafInt;
+    public S<long>.C.Leaf LeafLong;
     public Q Plain;
     public @struct Keyword;
 }

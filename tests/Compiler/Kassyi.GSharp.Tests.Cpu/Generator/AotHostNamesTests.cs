@@ -23,6 +23,8 @@ public class AotHostNamesTests
     [InlineData("InnerInt", "Inner")]
     [InlineData("CellInt", "Cell_Int32")]
     [InlineData("CellLong", "Cell_Int64")]
+    [InlineData("LeafInt", "Leaf_Int32")]
+    [InlineData("LeafLong", "Leaf_Int64")]
     [InlineData("ArrayArgument", "Box_Array_Int32")]
     [InlineData("Plain", "Q")]
     [InlineData("Keyword", "@struct")]
@@ -39,6 +41,7 @@ public class AotHostNamesTests
     [InlineData("InnerLong", "AotContexts.P_Int64.Inner")]
     [InlineData("CellInt", "AotContexts.Cell_Int32")]
     [InlineData("BoxLong", "AotContexts.Box_Int64")]
+    [InlineData("LeafLong", "AotContexts.Leaf_Int64")]
     public void GetAotStructPath_FieldType_NestsInTheShadowOfAConstructedParent(string field, string expected)
     {
         var type = GetFieldType(field);
@@ -66,6 +69,19 @@ public class AotHostNamesTests
 
         Assert.Equal("Marshal_Box_Int32", first);
         Assert.Equal("Marshal_Box_Int64", second);
+    }
+
+    // The separator of a nested type is not in the name of a type argument, so these two share a name: GSH0058
+    // reports them (AotContextNameTests)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void GetNativeStructName_NestedArgumentAndSplitArguments_ShareAName()
+    {
+        var nested = AotHostNames.GetNativeStructName(GetFieldType("NestedArgument"));
+        var split = AotHostNames.GetNativeStructName(GetFieldType("SplitArguments"));
+
+        Assert.Equal("Pair_Holder1_Int32_Inner_Q", nested);
+        Assert.Equal(nested, split);
     }
 
     [Fact]
