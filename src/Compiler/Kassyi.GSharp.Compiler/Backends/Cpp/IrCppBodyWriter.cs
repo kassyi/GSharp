@@ -1,7 +1,7 @@
 namespace Kassyi.GSharp.Compiler.Backends.Cpp;
 
 /// <summary>
-/// Spells the statements of an IR body as the C++ of a device function, from the decisions and the names it is given;
+/// Spells the statements of an IR body as the C++ of a device function or a kernel, from the decisions and the names it is given;
 /// it decides nothing.
 /// </summary>
 internal static class IrCppBodyWriter
