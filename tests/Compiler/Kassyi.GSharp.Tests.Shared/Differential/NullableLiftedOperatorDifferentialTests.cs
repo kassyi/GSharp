@@ -70,6 +70,54 @@ public class NullableLiftedOperatorDifferentialTests
             }
         });
 
+    internal static readonly DifferentialCase s_convertedOperands = Case(
+        NullableLiftedOperatorDifferentialKernels.LaunchLiftedConvertedOperandsKernel,
+        ["add_constant", "equal_constant", "constant_minus", "less", "multiply", "not_equal_constant", "add_nullable",
+            "subtract_nullable", "equal_nullable"]);
+
+    internal static readonly DifferentialCase s_nestedSplitByBarrier = Case(
+        NullableLiftedOperatorDifferentialKernels.LaunchLiftedNestedOperandsSplitByBarrierKernel,
+        ["product", "chain", "less"],
+        reference: static (buffers, shape) =>
+        {
+            // The kernel reaches Gpu.SyncThreads(), so C# cannot run it as its own oracle.
+            var a = buffers.Get<int>("a");
+            var dst = buffers.Get<int>("dst");
+            static int? AfterBarrier(int digit, int value) => (value & 1) != 0 ? value + digit : null;
+            static int Code(int? value) => value ?? int.MinValue;
+            for (int t = 0; t < shape.Rows; t++)
+            {
+                int x = a[t];
+                int? product = (AfterBarrier(1, x) + 1) * AfterBarrier(2, x >> 1);
+                int? chain = (AfterBarrier(3, x) + AfterBarrier(4, x >> 1)) * AfterBarrier(5, x >> 2);
+                bool less = (AfterBarrier(6, x) + 1) < AfterBarrier(7, x >> 1);
+                dst[t * 3] = Code(product);
+                dst[t * 3 + 1] = Code(chain);
+                dst[t * 3 + 2] = less ? 1 : 0;
+            }
+        });
+
+    internal static readonly DifferentialCase s_divisionAtTheMinimum = Case(
+        NullableLiftedOperatorDifferentialKernels.LaunchLiftedDivisionAtTheMinimumKernel,
+        ["int_quotient", "int_remainder", "long_quotient", "long_remainder", "null_divisor", "converted_divisor",
+            "nested_divisor"],
+        reference: static (buffers, shape) =>
+        {
+            // C# throws OverflowException for MinValue / -1; G# gives the GPU result (06_semantics.md), so the oracle
+            // is written out: MinValue and 0, and null whenever an operand is.
+            var dst = buffers.Get<int>("dst");
+            for (int t = 0; t < shape.Rows; t++)
+            {
+                dst[t * 7] = int.MinValue;
+                dst[t * 7 + 1] = 0;
+                dst[t * 7 + 2] = 1;
+                dst[t * 7 + 3] = 2;
+                dst[t * 7 + 4] = 7;
+                dst[t * 7 + 5] = int.MinValue;
+                dst[t * 7 + 6] = int.MinValue;
+            }
+        });
+
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]
@@ -111,4 +159,25 @@ public class NullableLiftedOperatorDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void NullableOperations_LiftedOperandsThatReachABarrier_MatchTheOracleOnEveryPath() =>
         DifferentialRunner.Run(s_splitByBarrier);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void NullableOperations_LiftedOperandsThatAreConvertedValues_MatchTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_convertedOperands);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void NullableOperations_LiftedOperatorsNestedAroundBarriers_MatchTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_nestedSplitByBarrier);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void NullableOperations_LiftedDivisionOfTheMinimumByMinusOne_GivesTheGpuResultOnEveryPath() =>
+        DifferentialRunner.Run(s_divisionAtTheMinimum);
 }
