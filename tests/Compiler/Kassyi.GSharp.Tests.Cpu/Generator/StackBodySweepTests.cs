@@ -27,14 +27,8 @@ public class StackBodySweepTests
             WithActiveMaskInEveryFunction((CSharpCompilation)RoslynTestUtility.SharedCompilation);
         Assert.True(functions > 2000, $"only {functions} kernels and device functions got Warp.ActiveMask()");
 
-        var driver = CSharpGeneratorDriver.Create(
-                generators: [new GpuKernelGenerator().AsSourceGenerator()],
-                additionalTexts: null,
-                parseOptions: (CSharpParseOptions)compilation.SyntaxTrees.First().Options,
-                optionsProvider: new TestAnalyzerConfigOptionsProvider("Cpu",
-                    new Dictionary<string, string> { ["build_property.GSharpManagedBarrierModel"] = "Stack" }))
-            .RunGeneratorsAndUpdateCompilation(compilation, out var output, out _);
-        Assert.Null(driver.GetRunResult().Results.Single().Exception);
+        var output = RunWithStackModel(compilation, out var exception);
+        Assert.Null(exception);
 
         var stackForms = 0;
         var errors = new List<string>();
@@ -62,6 +56,22 @@ public class StackBodySweepTests
 
         Assert.True(stackForms > 1000, $"only {stackForms} stack forms were made");
         Assert.True(errors.Count == 0, $"{errors.Count} errors in stack forms:\n" + string.Join("\n", errors.Take(40)));
+    }
+
+    // The compilation the generator produces with the managed stack model, and the exception the generator threw. The
+    // driver stays inside this method: a Debug build keeps a local alive to the end of its method, and the driver holds
+    // about 280 MB of generator state that the error check over the output does not need.
+    private static Compilation RunWithStackModel(CSharpCompilation compilation, out Exception? exception)
+    {
+        var driver = CSharpGeneratorDriver.Create(
+                generators: [new GpuKernelGenerator().AsSourceGenerator()],
+                additionalTexts: null,
+                parseOptions: (CSharpParseOptions)compilation.SyntaxTrees.First().Options,
+                optionsProvider: new TestAnalyzerConfigOptionsProvider("Cpu",
+                    new Dictionary<string, string> { ["build_property.GSharpManagedBarrierModel"] = "Stack" }))
+            .RunGeneratorsAndUpdateCompilation(compilation, out var output, out _);
+        exception = driver.GetRunResult().Results.Single().Exception;
+        return output;
     }
 
     // The compilation with global::Kassyi.GSharp.Core.Warp.ActiveMask(); first in the block body of every kernel and
