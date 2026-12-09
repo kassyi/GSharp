@@ -53,7 +53,7 @@ struct __gsharp_frame_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarri
 int __gsharp_state = 0;
 int __gsharp_id_0_value;
 int __gsharp_id_1_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_2_inner;
+int* __gsharp_id_2_inner;
 };
 template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__DoubleThroughSharedMemory(int __gsharp_in___gsharp_id_0_value, __gsharp_frame_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__DoubleThroughSharedMemory* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
@@ -99,7 +99,7 @@ struct __gsharp_frame_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarri
 int __gsharp_state = 0;
 int __gsharp_id_0_value;
 int __gsharp_id_1_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_2_box;
+int* __gsharp_id_2_box;
 int __gsharp_id_3_previous;
 };
 template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__SwapThroughDeclaration(int __gsharp_in___gsharp_id_0_value, __gsharp_frame_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__SwapThroughDeclaration* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result){
@@ -296,7 +296,7 @@ struct __gsharp_frame_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarri
 int __gsharp_state = 0;
 GSharpArray<int> __gsharp_id_1_published;
 int __gsharp_id_2_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_shared;
+int* __gsharp_id_3_shared;
 };
 template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__IncrementAcrossBarrier(int* __gsharp_id_0_value, GSharpArray<int> __gsharp_in___gsharp_id_1_published, __gsharp_frame_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__IncrementAcrossBarrier* __gsharp_ctx, TRoot* __gsharp_root){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
@@ -383,7 +383,7 @@ struct __gsharp_frame_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarri
 int __gsharp_state = 0;
 int __gsharp_id_0_value;
 int __gsharp_id_2_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_shared;
+int* __gsharp_id_3_shared;
 };
 template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__SumWithNeighbor(int __gsharp_in___gsharp_id_0_value, int* __gsharp_id_1_sum, __gsharp_frame_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__SumWithNeighbor* __gsharp_ctx, TRoot* __gsharp_root){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
@@ -1094,7 +1094,7 @@ bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_output;
 int __gsharp_id_1_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_2_outer;
+int* __gsharp_id_2_outer;
 int __gsharp_call_temp_0;
 int __gsharp_id_3_helperResult;
 __gsharp_frame_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__DoubleThroughSharedMemory __gsharp_call_frame_0;
@@ -1444,7 +1444,7 @@ bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_output;
 int __gsharp_id_1_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_2_outer;
+int* __gsharp_id_2_outer;
 int __gsharp_id_3_helperResult;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__CallerAndPlainCalleeSharedMemoryKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_output, __gsharp_context_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierEdgeCaseKernels__CallerAndPlainCalleeSharedMemoryKernel* __gsharp_ctx){

@@ -3368,7 +3368,7 @@ GSharpArray<int> __gsharp_id_0_input;
 GSharpArray<int> __gsharp_id_1_output;
 int __gsharp_id_2_t;
 int __gsharp_id_3_lane;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_4_shared;
+int* __gsharp_id_4_shared;
 int __gsharp_id_5_result;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__WarpRendezvousDifferentialKernels__SyncWarpExchangeKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_input, GSharpArray<int> __gsharp_in___gsharp_id_1_output, __gsharp_context_Kassyi__GSharp__Tests__Shared__Differential__WarpRendezvousDifferentialKernels__SyncWarpExchangeKernel* __gsharp_ctx){

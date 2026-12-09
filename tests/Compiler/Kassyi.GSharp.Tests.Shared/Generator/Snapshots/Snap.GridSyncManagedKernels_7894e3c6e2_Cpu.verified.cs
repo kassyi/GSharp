@@ -472,7 +472,7 @@ GSharpArray<int> __gsharp_id_1_blockSums;
 GSharpArray<int> __gsharp_id_2_totalSum;
 int __gsharp_id_3_tid;
 int __gsharp_id_4_myVal;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_5_shared;
+int* __gsharp_id_5_shared;
 int __gsharp_id_6_localTid;
 int __gsharp_id_7_stride;
 };

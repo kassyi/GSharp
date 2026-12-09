@@ -48,7 +48,7 @@ int __gsharp_state = 0;
 int __gsharp_id_0_value;
 int __gsharp_id_1_length;
 int __gsharp_id_2_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_shared;
+int* __gsharp_id_3_shared;
 int __gsharp_id_4_reversed;
 };
 template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__ReverseThroughSharedMemory(int __gsharp_in___gsharp_id_0_value, int __gsharp_in___gsharp_id_1_length, __gsharp_frame_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__ReverseThroughSharedMemory* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result){
@@ -98,7 +98,7 @@ int __gsharp_state = 0;
 int __gsharp_id_0_value;
 int __gsharp_id_1_length;
 int __gsharp_id_2_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_shared;
+int* __gsharp_id_3_shared;
 int __gsharp_id_4_rotated;
 };
 template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__RotateThroughSharedMemory(int __gsharp_in___gsharp_id_0_value, int __gsharp_in___gsharp_id_1_length, __gsharp_frame_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__RotateThroughSharedMemory* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result){
@@ -3097,7 +3097,7 @@ GSharpArray<int> __gsharp_id_0_input;
 GSharpArray<int> __gsharp_id_1_output;
 int __gsharp_id_2_length;
 int __gsharp_id_3_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_4_shared;
+int* __gsharp_id_4_shared;
 int __gsharp_arg_temp_0;
 int __gsharp_call_temp_1;
 __gsharp_frame_Kassyi__GSharp__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__ExchangeThroughSharedParameter __gsharp_call_frame_0;

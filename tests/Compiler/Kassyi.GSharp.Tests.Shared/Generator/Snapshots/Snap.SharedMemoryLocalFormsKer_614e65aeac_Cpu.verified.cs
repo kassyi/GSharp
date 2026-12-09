@@ -29,7 +29,7 @@ inline int* __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFo
 inline int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__StoreAndLoad(int* __gsharp_id_0_memory, int __gsharp_id_1_index, int __gsharp_id_2_value);
 
 struct __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier;
-template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier(int __gsharp_id_0_index, __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier* __gsharp_ctx, TRoot* __gsharp_root, Kassyi_GSharp_Core_SharedMemory<int>* __gsharp_result);
+template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier(int __gsharp_id_0_index, __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier* __gsharp_ctx, TRoot* __gsharp_root, int** __gsharp_result);
 
 inline int* __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__Identity(int* __gsharp_id_0_memory){
 return __gsharp_id_0_memory;
@@ -53,9 +53,9 @@ return __gsharp_id_0_memory[__gsharp_id_1_index];
 struct __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier {
 int __gsharp_state = 0;
 int __gsharp_id_0_index;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_1_memory;
+int* __gsharp_id_1_memory;
 };
-template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier(int __gsharp_in___gsharp_id_0_index, __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier* __gsharp_ctx, TRoot* __gsharp_root, Kassyi_GSharp_Core_SharedMemory<int>* __gsharp_result){
+template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier(int __gsharp_in___gsharp_id_0_index, __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier* __gsharp_ctx, TRoot* __gsharp_root, int** __gsharp_result){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
 #define __gsharp_yielded_for_grid_sync __gsharp_root->__gsharp_yielded_for_grid_sync
 #define __gsharp_yielded_for_block_barrier __gsharp_root->__gsharp_yielded_for_block_barrier
@@ -1643,7 +1643,7 @@ bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_output;
 int __gsharp_id_1_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_call_temp_0;
+int* __gsharp_call_temp_0;
 __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier __gsharp_call_frame_0;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__BarrierFunctionResultKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_output, __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__BarrierFunctionResultKernel* __gsharp_ctx){
@@ -1957,7 +1957,7 @@ bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_output;
 int __gsharp_id_1_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_2_s;
+int* __gsharp_id_2_s;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__CallResultAcrossBarrierKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_output, __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__CallResultAcrossBarrierKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
@@ -2834,8 +2834,8 @@ bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_output;
 int __gsharp_id_1_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_2_s;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_alias;
+int* __gsharp_id_2_s;
+int* __gsharp_id_3_alias;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__AliasAcrossBarrierKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_output, __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLocalFormsKernels__AliasAcrossBarrierKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
