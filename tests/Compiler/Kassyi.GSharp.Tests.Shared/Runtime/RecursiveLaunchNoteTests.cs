@@ -21,7 +21,7 @@ public class RecursiveLaunchNoteTests
     {
         SkipOnCuda();
         RecursiveLaunchNote.Reset();
-        RecursiveLaunchNote.Launched("DeepKernel", "Deep at RecursionStackKernels.cu.cs(17,23)");
+        RecursiveLaunchNote.Launched(new RecursionNote("DeepKernel", "Deep at RecursionStackKernels.cu.cs(17,23)"));
 
         var message = RecursiveLaunchNote.DescribeFault(IllegalAddress, "CUDA Error: Illegal address");
 
@@ -49,7 +49,7 @@ public class RecursiveLaunchNoteTests
     {
         SkipOnCuda();
         RecursiveLaunchNote.Reset();
-        RecursiveLaunchNote.Launched("DeepKernel", "Deep at File.cu.cs(1,1)");
+        RecursiveLaunchNote.Launched(new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
 
         Assert.Null(RecursiveLaunchNote.DescribeFault(CUresult.CudaErrorInvalidValue, null));
         RecursiveLaunchNote.Reset();
@@ -61,7 +61,7 @@ public class RecursiveLaunchNoteTests
     {
         SkipOnCuda();
         RecursiveLaunchNote.Reset();
-        RecursiveLaunchNote.Launched("DeepKernel", "Deep at File.cu.cs(1,1)");
+        RecursiveLaunchNote.Launched(new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
 
         var message = RecursiveLaunchNote.DescribeFault(IllegalAddress, null);
 

@@ -201,6 +201,13 @@ internal static class KernelHostNames
     public static string GetFunctionPointerFieldName(string memberKey) =>
         GSharpInternalNames.Launcher.FunctionPointerFieldPrefix + memberKey;
 
+    /// <summary>
+    /// The static field of <see cref="FunctionsClassName"/> that holds the <c>RecursionNote</c> of a kernel that reaches
+    /// recursion, <c>__gsharp_recursion_{key}</c>: made once, so that a launch notes the kernel without allocating.
+    /// </summary>
+    public static string GetRecursionNoteFieldName(string memberKey) =>
+        GSharpInternalNames.Launcher.RecursionNoteFieldPrefix + memberKey;
+
     /// <summary>The static field tracking whether a kernel's layout guards have passed, <c>__gsharp_layout_checked_{key}</c>.</summary>
     public static string GetLayoutCheckedFieldName(string memberKey) =>
         GSharpInternalNames.Launcher.LayoutCheckedFieldPrefix + memberKey;

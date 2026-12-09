@@ -389,6 +389,8 @@ Launcher:
     # The exception that ends the step of a thread of a managed launch
     Failure: __gsharp_failure
     FunctionPointerFieldPrefix: __gsharp_hfunc_
+    # The static field of the function holder that keeps the note of a kernel that reaches recursion (RecursiveLaunchNote)
+    RecursionNoteFieldPrefix: __gsharp_recursion_
     LayoutCheckedFieldPrefix: __gsharp_layout_checked_
     DelegateTypePrefix: __gsharp_delegate_
     # The method that a container writes for each kernel of a nested class the module context cannot name (a private

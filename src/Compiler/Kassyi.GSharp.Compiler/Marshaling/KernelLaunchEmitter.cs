@@ -122,11 +122,12 @@ internal static class KernelLaunchEmitter
 
         // [WHY] A thread that recurses past its stack faults with an illegal address and no record; the note lets the
         // exception name the kernel
-        if (kernel.Host.ReachedRecursion is { } recursion)
+        if (kernel.Host.ReachedRecursion != null)
         {
+            var note = KernelHostNames.GetRecursionNoteFieldName(kernel.MemberKey);
             writer.AppendLine(
-                $"{RecursiveLaunchNoteType}.Launched({SymbolDisplay.FormatLiteral(kernel.Host.MessageName, quote: true)}, " +
-                $"{SymbolDisplay.FormatLiteral(recursion, quote: true)});");
+                $"{RecursiveLaunchNoteType}.Launched(" +
+                $"{KernelHostNames.GetFunctionExpression(kernel.Host.ClassQualifiedName, note)});");
         }
 
         WriteLaunchKernelCall(writer, kernel.Host.IsCooperative);

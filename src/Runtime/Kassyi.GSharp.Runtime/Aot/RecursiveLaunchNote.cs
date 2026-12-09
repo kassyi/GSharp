@@ -19,18 +19,15 @@ using Kassyi.GSharp.Runtime.Interop;
 /// </remarks>
 public static class RecursiveLaunchNote
 {
-    private static volatile Note? s_last;
+    private static volatile RecursionNote? s_last;
 
     /// <summary>
-    /// Notes that <paramref name="kernel"/> was launched and reaches the recursion of <paramref name="recursion"/>.
-    /// For generated code only.
+    /// Notes that the kernel of <paramref name="note"/> was launched. The generated launcher makes the note once and
+    /// hands over the same object at every launch, so a launch allocates nothing. For generated code only.
     /// </summary>
-    /// <param name="kernel">The name of the kernel.</param>
-    /// <param name="recursion">
-    /// The device functions of the kernel that can call themselves, with their places in the user's source.
-    /// </param>
+    /// <param name="note">The kernel and the device functions of it that can call themselves.</param>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static void Launched(string kernel, string recursion) => s_last = new Note(kernel, recursion);
+    public static void Launched(RecursionNote note) => s_last = note;
 
     /// <summary>
     /// The message of the exception for the kernel fault <paramref name="result"/> that comes with no error record of
@@ -53,6 +50,4 @@ public static class RecursiveLaunchNote
 
     /// <summary>Forgets the kernel noted last; for tests.</summary>
     internal static void Reset() => s_last = null;
-
-    private sealed record Note(string Kernel, string Recursion);
 }
