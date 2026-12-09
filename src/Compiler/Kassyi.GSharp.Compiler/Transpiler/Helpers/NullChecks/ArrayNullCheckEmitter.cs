@@ -81,10 +81,7 @@ internal static class ArrayNullCheckEmitter
             helper = GSharpInternalNames.Prelude.SegmentAt;
             // A device function has no site table: its message has no place, as the one of a Linq source, so that it keeps
             // ending with the parameter name the exception takes from it
-            site = context.Emitter.ErrorSites is null
-                ? new NullCheckSite(0u, ArgumentExceptionMessages.ElementAtIndex)
-                : PlanSite(node, null, ArgumentExceptionMessages.ElementAtIndex, ElementBounds.SegmentTrapKind,
-                    ref context);
+            site = PlanSegmentSite(node, model, context.Emitter.ErrorSites, context.Emitter.CurrentMemberName);
         }
         else if (ArrayNullCheck.NeedsCheck(node.Expression, model))
         {
@@ -128,15 +125,30 @@ internal static class ArrayNullCheckEmitter
     /// <paramref name="table"/> (or a message naming the place when the method has no table).
     /// </summary>
     public static ElementStorePlan PlanElementStore(ElementAccessExpressionSyntax node, SemanticModel model,
-        ErrorSiteTable? table, string? currentMemberName) =>
-        new(
-            StackArrayLocals.IsStackArrayReference(node.Expression, model),
-            ArrayNullCheck.NeedsCheck(node.Expression, model)
-                ? PlanSite(node.Expression, null, ArrayNullCheck.SiteMessage, ArrayNullCheck.TrapKind, model, table,
-                    currentMemberName)
-                : null,
-            ElementBoundsEmitter.PlanBound(node, model, table, currentMemberName)
-        );
+        ErrorSiteTable? table, string? currentMemberName)
+    {
+        // C# stores into the element of a segment by calling its indexer after the right side, which checks the index
+        // then: the receiver is bound by reference, as the segment may be changed by the right side
+        if (ElementBounds.IsSegmentElement(node, model))
+        {
+            return new ElementStorePlan(true, PlanSegmentSite(node, model, table, currentMemberName), IsSegment: true);
+        }
+
+        NullCheckSite? site = ArrayNullCheck.NeedsCheck(node.Expression, model)
+            ? PlanSite(node.Expression, null, ArrayNullCheck.SiteMessage, ArrayNullCheck.TrapKind, model, table,
+                currentMemberName)
+            : null;
+        var bound = ElementBoundsEmitter.PlanBound(node, model, table, currentMemberName);
+
+        // An array that may be null is a C# array, whose length is not fixed; a fixed length belongs to a stack array
+        // or an [InlineArray], which is never null
+        if (site is not null && bound is not null)
+        {
+            throw new InvalidOperationException("An element has either a null check or a fixed length, not both.");
+        }
+
+        return new ElementStorePlan(StackArrayLocals.IsStackArrayReference(node.Expression, model), site, bound);
+    }
 
     /// <summary>
     /// Writes the element of an array and an index already evaluated into the temporaries <paramref name="receiver"/>
@@ -149,7 +161,9 @@ internal static class ArrayNullCheckEmitter
     {
         if (plan.Site is { } site)
         {
-            AppendElementCall(writer, GSharpInternalNames.Prelude.ArrayAt, receiver, index, site);
+            AppendElementCall(writer,
+                plan.IsSegment ? GSharpInternalNames.Prelude.SegmentAt : GSharpInternalNames.Prelude.ArrayAt, receiver,
+                index, site);
             return;
         }
 
@@ -166,6 +180,15 @@ internal static class ArrayNullCheckEmitter
             }
         }
     }
+
+    // The site of the indexer of a segment. A device function has no site table: its message has no place, as the one of
+    // a Linq source, so that it keeps ending with the parameter name the exception takes from it
+    private static NullCheckSite PlanSegmentSite(ExpressionSyntax node, SemanticModel model, ErrorSiteTable? table,
+        string? currentMemberName) =>
+        table is null
+            ? new NullCheckSite(0u, ArgumentExceptionMessages.ElementAtIndex)
+            : PlanSite(node, null, ArgumentExceptionMessages.ElementAtIndex, ElementBounds.SegmentTrapKind, model, table,
+                currentMemberName);
 
     // <helper>(__gsharp_seq_<receiver>, __gsharp_seq_<index>, <site>)
     private static void AppendElementCall(SourceWriter writer, string helper, int receiver, int index,

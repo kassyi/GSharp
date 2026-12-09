@@ -9,26 +9,38 @@ namespace Kassyi.GSharp.Compiler.Semantics;
 /// (<c>T name[N]</c>) and an <c>[InlineArray]</c> struct, whose element C# reads and stores with
 /// <see cref="IndexOutOfRangeException"/> for an index outside <c>[0, N)</c> (semantics charter §3), and an element of
 /// an <c>ArraySegment&lt;T&gt;</c>, whose indexer throws <see cref="ArgumentOutOfRangeException"/> (a default segment
-/// has no elements). The index goes through the Prelude helper <c>__gsharp_element_index(&lt;index&gt;, N,
-/// &lt;site&gt;)</c>, which fails on the native CPU build and the checked CUDA build and leaves the release CUDA build
-/// as it was.
+/// has no elements). The index of a stack array and an <c>[InlineArray]</c> goes through the Prelude helper
+/// <c>__gsharp_element_index(&lt;index&gt;, N, &lt;site&gt;)</c>, and the element of a segment through
+/// <c>__gsharp_segment_at(&lt;segment&gt;, &lt;index&gt;, &lt;site&gt;)</c>. Both fail on the native CPU build and the
+/// checked CUDA build and leave the release CUDA build as it was.
 /// </summary>
 /// <remarks>
 /// <para>
 /// No check is written where the access is proven to be in range, as RyuJIT drops a range check that its assertions
-/// prove (<c>dotnet/runtime</c> <c>src/coreclr/jit/rangecheck.cpp</c>): a constant index inside the array, an index
-/// whose type cannot leave it (<see cref="OperationRanges"/>), and the variable of a counted <c>for</c> loop whose
-/// bound is the length of the array and whose body does not write it (<see cref="IsLoopVariableInRange"/>).
+/// prove (<c>dotnet/runtime</c> <c>src/coreclr/jit/rangecheck.cpp</c>): a constant index inside the array (a literal
+/// that lowering wrote for an unrolled <c>Gpu.ForUnroll</c> body included), an index whose type cannot leave it
+/// (<see cref="OperationRanges"/>), an index masked by a constant (<c>x &amp; 7</c> is in <c>[0, 7]</c> for any
+/// <c>x</c>), and the variable of a counted <c>for</c> loop whose bound is the length of the array and whose body does
+/// not write it (<see cref="IsLoopVariableInRange"/>). Nothing else is proven: the offsets of a loop variable
+/// (<c>w[i - 2]</c>) are checked.
 /// </para>
 /// <para>
-/// A node that lowering made up (no operation of its own: the indexed loop of a <c>foreach</c>) is in range by
-/// construction and is left out.
+/// A node that lowering wrote is checked like one that was written, except the element of a lowered <c>foreach</c>
+/// (<see cref="InRangeElementAnnotationKind"/>), whose index is in range by construction. An access
+/// that no analysis can place is therefore checked, never left out.
 /// </para>
 /// </remarks>
 internal static class ElementBounds
 {
     /// <summary>The text of the error of a registered site of a stack array or an <c>[InlineArray]</c> element.</summary>
     public const string SiteMessage = "Index was outside the bounds of the array.";
+
+    /// <summary>
+    /// Annotation kind of an element access that lowering wrote where the index is in range by construction: the
+    /// element of the source array of a lowered <c>foreach</c>, indexed by the loop variable that counts up to the
+    /// length. The check leaves it out; every other access that lowering made is checked.
+    /// </summary>
+    public const string InRangeElementAnnotationKind = "GSharpInRangeElement";
 
     /// <summary>The trap kind of the site ID, which tells the site apart from another trap at the same place.</summary>
     public const string TrapKind = "ElementBounds";
@@ -61,14 +73,14 @@ internal static class ElementBounds
         node.ArgumentList.Arguments is [{ RefKindKeyword.RawKind: (int)SyntaxKind.None, Expression: var index }] &&
         ArrayViewMethods.IsArraySegment(model.GetTypeSymbol(node.Expression)) &&
         !ArrayNullCheck.IsIndexOrRange(index, model) &&
-        HasOwnOperation(node, model);
+        !IsInRangeByLowering(node);
 
     private static bool TryGetFixedLength(ElementAccessExpressionSyntax node, SemanticModel model, out int length)
     {
         length = 0;
         if (node.ArgumentList.Arguments is not [{ RefKindKeyword.RawKind: (int)SyntaxKind.None, Expression: var index }] ||
             ArrayNullCheck.IsIndexOrRange(index, model) ||
-            !HasOwnOperation(node, model))
+            IsInRangeByLowering(node))
         {
             return false;
         }
@@ -80,7 +92,9 @@ internal static class ElementBounds
             return true;
         }
 
-        if (model.GetSafeOperation(node) is IInlineArrayAccessOperation &&
+        // The access of an [InlineArray] is no indexer call of the struct (a user-defined this[...] is a property
+        // reference); a node that has no operation of its own (lowering wrote it) is the access of the array as well
+        if (model.GetSafeOperation(node) is not IPropertyReferenceOperation &&
             model.GetTypeSymbol(node.Expression)?.GetAttribute(KnownAttributes.InlineArray) is
             {
                 ConstructorArguments: [{ Value: int count and >= 0 }]
@@ -93,12 +107,9 @@ internal static class ElementBounds
         return false;
     }
 
-    // A node of the written tree, or one that lowering mapped to the node it was written as, which has an operation of
-    // its own. A node that lowering made up maps to a node of another kind. The element of s?[i] is written as s[i]
-    // over the receiver, and its operation is that of the element binding
-    private static bool HasOwnOperation(ExpressionSyntax node, SemanticModel model) =>
-        model.GetSafeOperation(node) is { } operation &&
-        (operation.Syntax.RawKind == node.RawKind || operation.Syntax is ElementBindingExpressionSyntax);
+    // The element of a lowered foreach: the loop variable counts from 0 below the length of the array it indexes
+    private static bool IsInRangeByLowering(SyntaxNode node) =>
+        node.HasAnnotations(InRangeElementAnnotationKind);
 
     private static bool IsInRange(ExpressionSyntax index, int length, SyntaxNode access, SemanticModel model)
     {
@@ -108,14 +119,33 @@ internal static class ElementBounds
         }
 
         if (model.GetSafeOperation(index) is { } operation &&
-            OperationRanges.Of(operation) is { } range &&
-            range.Min >= 0 && range.Max < length)
+            ((OperationRanges.Of(operation) is { } range && range.Min >= 0 && range.Max < length) ||
+             (MaskLimit(operation) is { } limit && limit < length)))
         {
             return true;
         }
 
         return IsLoopVariableInRange(index, length, access, model);
     }
+
+    // The largest value of x & c with a constant c that is not negative: the result has no bit the mask lacks, whatever
+    // the sign of x. RyuJIT bounds the result of an AND by the mask in the same way
+    private static BigInteger? MaskLimit(IOperation operation)
+    {
+        if (operation is not IBinaryOperation { OperatorKind: BinaryOperatorKind.And, OperatorMethod: null } binary)
+        {
+            return null;
+        }
+
+        // Both operands constant is a constant of its own, which the caller took before
+        return MaskOf(binary.LeftOperand) ?? MaskOf(binary.RightOperand);
+    }
+
+    private static BigInteger? MaskOf(IOperation operand) =>
+        operand.ConstantValue is { HasValue: true, Value: { } value } &&
+        IntegerSemantics.TryGetInteger(value, out var mask) && mask >= 0
+            ? mask
+            : null;
 
     /// <summary>
     /// Whether <paramref name="index"/> is the variable of a counted <c>for</c> loop around <paramref name="access"/>
@@ -151,11 +181,35 @@ internal static class ElementBounds
             // The condition and the steps run outside the body, where the variable may not have been checked yet
             return loop.Statement.Span.Contains(access.Span) &&
                    IsCountedWithin(loop, local, declarator, length, model) &&
-                   !WritesLocal(loop.Statement, local, model) &&
-                   !MayChangeThroughFlow(loop.Statement, local, model);
+                   BodyLeavesAlone(loop, declarator, local, model);
         }
 
         return false;
+    }
+
+    // The scan of a body is the same for every element access in it, so the answer is kept for the loop variable: each
+    // access in a loop would otherwise run the data flow analysis of the body again. The cache lives with the semantic
+    // model (the answer depends on the other files of the compilation) and only holds a loop of the tree of the model;
+    // a lowered loop is analyzed every time (and is refused by MayChangeThroughFlow)
+    private static readonly ConditionalWeakTable<SemanticModel, ConcurrentDictionary<int, bool>> s_untouched = new();
+
+    private static bool BodyLeavesAlone(ForStatementSyntax loop, VariableDeclaratorSyntax declarator,
+        ILocalSymbol local, SemanticModel model)
+    {
+        if (loop.SyntaxTree != model.SyntaxTree)
+        {
+            return !WritesLocal(loop.Statement, local, model) && !MayChangeThroughFlow(loop.Statement, local, model);
+        }
+
+        var cache = s_untouched.GetOrCreateValue(model);
+        if (cache.TryGetValue(declarator.SpanStart, out var known))
+        {
+            return known;
+        }
+
+        known = !WritesLocal(loop.Statement, local, model) && !MayChangeThroughFlow(loop.Statement, local, model);
+        cache[declarator.SpanStart] = known;
+        return known;
     }
 
     private static bool TryFindDeclarator(ForStatementSyntax loop, ILocalSymbol local, SemanticModel model,
@@ -285,7 +339,7 @@ internal static class ElementBounds
     // constant, the length of a stack array or an [InlineArray] (a.Length), or that length minus a constant that is not
     // negative (a.Length - 1). The length is not negative, so the difference stays inside int; a longer expression
     // (a.Length - int.MaxValue - int.MaxValue) wraps around at run time where this analysis does not, and is refused
-    private static bool TryGetBound(ExpressionSyntax expression, SemanticModel model, out BigInteger bound)
+    internal static bool TryGetBound(ExpressionSyntax expression, SemanticModel model, out BigInteger bound)
     {
         if (TryGetConstant(expression, model, out bound))
         {
@@ -304,7 +358,7 @@ internal static class ElementBounds
             model.GetTypeSymbol(difference)?.SpecialType == SpecialType.System_Int32 &&
             model.GetTypeSymbol(difference.Right)?.SpecialType == SpecialType.System_Int32 &&
             TryGetConstant(difference.Right, model, out var right) &&
-            right >= 0 && right <= int.MaxValue)
+            right >= 0)
         {
             bound = length - right;
             return true;
@@ -325,6 +379,14 @@ internal static class ElementBounds
     private static bool TryGetConstant(ExpressionSyntax expression, SemanticModel model, out BigInteger value)
     {
         value = default;
+
+        // A literal is its own value. One that lowering wrote in place of a variable (the index of an unrolled
+        // Gpu.ForUnroll body) has no constant in the model, which maps it to the variable it replaced
+        if (expression.UnwrapParentheses() is LiteralExpressionSyntax { RawKind: (int)SyntaxKind.NumericLiteralExpression } literal)
+        {
+            return literal.Token.Value is { } literalValue && IntegerSemantics.TryGetInteger(literalValue, out value);
+        }
+
         return model.GetSafeConstantValue(expression) is { HasValue: true, Value: { } constant } &&
                IntegerSemantics.TryGetInteger(constant, out value);
     }

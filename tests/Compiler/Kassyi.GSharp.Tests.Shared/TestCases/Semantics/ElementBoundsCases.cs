@@ -169,4 +169,18 @@ public static class ElementBoundsCases
     public static void SByteIndex() { var s = new int[256]; sbyte i = 7; s[i] = 1; }
 
     public static void RemainderOfAnInt(int x) { var s = new int[4]; s[x % 4] = 1; }
+
+    public static void MaskedIntoEight(int x) { var s = new int[8]; s[x & 7] = 1; }
+
+    public static void MaskedFromTheLeft(int x) { var s = new int[8]; s[7 & x] = 1; }
+
+    public static void MaskedByTheSmallerOfTwo(int x) { var s = new int[8]; s[(x & 15) & 3] = 1; }
+
+    public static void MaskedPastTheLength(int x) { var s = new int[8]; s[x & 8] = 1; }
+
+    public static void MaskedIntoTooShortArray(int x) { var s = new int[4]; s[x & 7] = 1; }
+
+    public static void MaskedByANegativeConstant(int x) { var s = new int[8]; s[x & -2] = 1; }
+
+    public static void ComposedWithOr(int x) { var s = new int[8]; s[x | 7] = 1; }
 }

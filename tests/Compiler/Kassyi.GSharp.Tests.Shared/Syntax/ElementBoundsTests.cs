@@ -14,7 +14,7 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax;
 [Category(TestCategory.Syntax)]
 [TestTarget(ExecutionTarget.GpuExecution)]
 [Collection(TestCollections.DeviceExclusive)]
-public class ElementBoundsTests : TranspilerTestBase
+public class ElementBoundsTests : ElementBoundsTestBase
 {
     // The index of the first element outside an array of three or four elements, and the far ones
     public static TheoryData<bool, int> OutOfRangeIndexes => new()
@@ -559,21 +559,5 @@ public class ElementBoundsTests : TranspilerTestBase
         Assert.Throws<IndexOutOfRangeException>(() =>
             Run(forceManaged, () => ElementBoundsKernels.LaunchCountDownAfterTheHeaderChangedItKernel(o)));
         Assert.Equal([-1], o);
-    }
-
-    // The release CUDA build does not check an index (semantics charter: it keeps three checks); the checked build
-    // checks it as C# does
-    private void SkipOnReleaseCuda() =>
-        Skip.If(IsCudaDialect && !DiffPaths.IsCudaCheckedBuild,
-            "The release CUDA build does not check the index; the checked build does and keeps the context usable.");
-
-    private void Run(bool forceManaged, Action launch)
-    {
-        Skip.If(forceManaged && IsCudaDialect, "The managed execution path exists only on the CPU dialects.");
-
-        using (GpuExecution.Use(forceManaged ? KernelExecution.Managed : KernelExecution.Default))
-        {
-            launch();
-        }
     }
 }

@@ -191,7 +191,8 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
     private static void TranspileSequencedAssignment(AssignmentExpressionSyntax node, ref TranspileContext context)
     {
         if (node.Left is ElementAccessExpressionSyntax element &&
-            ArrayNullCheck.IsArrayElement(element, context.Query.SemanticModel))
+            (ArrayNullCheck.IsArrayElement(element, context.Query.SemanticModel) ||
+             ElementBounds.IsSegmentElement(element, context.Query.SemanticModel)))
         {
             TranspileSequencedElementAssignment(node, element, ref context);
             return;
@@ -212,7 +213,8 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
     // [WHY] C# evaluates the array and the index, then the right side, and checks the element (null, bounds) only when
     // it stores the value (C# spec §12.21.2; the CLR does so for an element of every type, a struct included), so the
     // element is not bound before the right side. A stack array is bound by reference: a copy of a C array would
-    // decay to a pointer
+    // decay to a pointer. The element of an ArraySegment<T> is the same: C# calls set_Item(index, value), which checks
+    // the index after the right side ran
     private static void TranspileSequencedElementAssignment(AssignmentExpressionSyntax node,
         ElementAccessExpressionSyntax element, ref TranspileContext context)
     {

@@ -163,7 +163,8 @@ public class ForEachRewriter(SemanticModel? semanticModel = null) : SplitPointBl
                     SyntaxFactory.Argument(SyntaxFactory.IdentifierName(indexName))
                 )
             )
-        ).WithAdditionalAnnotations(annotations);
+        ).WithAdditionalAnnotations(annotations)
+            .WithAdditionalAnnotations(new SyntaxAnnotation(ElementBounds.InRangeElementAnnotationKind));
         if (castElement)
         {
             elementAccess = SyntaxFactory.CastExpression(node.Type.WithoutTrivia(), elementAccess)

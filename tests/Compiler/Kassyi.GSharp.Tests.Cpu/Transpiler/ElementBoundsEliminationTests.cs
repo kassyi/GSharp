@@ -37,6 +37,10 @@ public class ElementBoundsEliminationTests
     [InlineData("InlineArrayInside")]
     [InlineData("ByteIndexInto256")]
     [InlineData("PointerFromStackalloc")]
+    [InlineData("MaskedIntoEight")]
+    [InlineData("MaskedFromTheLeft")]
+    [InlineData("MaskedByTheSmallerOfTwo")]
+    // mutant: MaskLimit returning null keeps every masked index checked
     // mutant: IsLoopVariableInRange returning false keeps every loop access checked
     public void TryGetCheckedLength_IndexProvenInsideTheArray_NeedsNoCheck(string method)
     {
@@ -94,6 +98,10 @@ public class ElementBoundsEliminationTests
     [InlineData("ByteIndexInto255")]
     [InlineData("SByteIndex")]
     [InlineData("RemainderOfAnInt")]
+    [InlineData("MaskedPastTheLength")]
+    [InlineData("MaskedIntoTooShortArray")]
+    [InlineData("MaskedByANegativeConstant")]
+    [InlineData("ComposedWithOr")]
     public void TryGetCheckedLength_IndexNotProvenInsideTheArray_KeepsTheCheck(string method)
     {
         Assert.True(NeedsCheck(method));
@@ -124,10 +132,50 @@ public class ElementBoundsEliminationTests
     private static int ExpectedLength(string method) =>
         method switch
         {
-            "ByteIndex" => 300,
             "ByteIndexInto255" => 255,
             "ByteIndexInto256" or "SByteIndex" => 256,
-            "BoundOfAnotherArray" => 4,
+            "MaskedPastTheLength" or "MaskedByANegativeConstant" or "ComposedWithOr" => 8,
             _ => 4
         };
+
+    // The bound of a loop is an int that C# computes without wrapping around: a length minus a negative constant (the
+    // difference is larger than the length, and wraps for int.MinValue) is not a bound
+    // mutant: TryGetBound without the test of the constant (right >= 0) accepts s.Length - (-1) as 5
+    [Scenario(TestScenario.SadPath)]
+    [Theory]
+    [InlineData("BoundMinusANegative")]
+    [InlineData("BoundMinusTheMinimumInt")]
+    public void TryGetBound_LengthMinusANegativeConstant_IsNotABound(string method)
+    {
+        var (bound, model) = LoopBound(method);
+
+        Assert.False(ElementBounds.TryGetBound(bound, model, out _));
+    }
+
+    [Scenario(TestScenario.HappyPath)]
+    [Theory]
+    [InlineData("CountUpBelowLength", 4)]
+    [InlineData("CountUpBelowLastIndex", 3)]
+    public void TryGetBound_ConstantOrLengthMinusAConstant_IsTheBound(string method, int expected)
+    {
+        var (expression, model) = LoopBound(method);
+
+        Assert.True(ElementBounds.TryGetBound(expression, model, out var bound));
+        Assert.Equal(expected, (int)bound);
+    }
+
+    private static (ExpressionSyntax Bound, SemanticModel Model) LoopBound(string method)
+    {
+        var (_, tree, model) = RoslynTestUtility.GetTestCaseContext("Semantics/ElementBoundsCases.cs");
+        var condition = tree.GetRoot()
+            .DescendantNodes()
+            .OfType<MethodDeclarationSyntax>()
+            .Single(declaration => declaration.Identifier.Text == method)
+            .DescendantNodes()
+            .OfType<ForStatementSyntax>()
+            .Select(static loop => loop.Condition)
+            .OfType<BinaryExpressionSyntax>()
+            .First();
+        return (condition.Right, model);
+    }
 }
