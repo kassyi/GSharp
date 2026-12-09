@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
-using Kassyi.GSharp.Stdlib.GpuMath.Tests.Kernels;
 
 namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 
