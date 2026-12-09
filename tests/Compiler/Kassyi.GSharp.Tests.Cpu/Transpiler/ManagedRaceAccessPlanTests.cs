@@ -394,18 +394,28 @@ public class ManagedRaceAccessPlanTests
         Assert.Equal("", DescribeChecks(name));
     }
 
-    // Nullable<T> is code outside the compilation: .Value and .HasValue read the element as a whole. That says more than
-    // .HasValue reads (one field), so the detector does not check the site: it can miss a race there and never invents one
+    // Nullable<T>: its fields are private, so safe C# writes only the whole element and a whole-element read cannot be a
+    // false report; the read stays checked (the member is not marked as an accessor receiver). Changed on purpose: the
+    // members used to be marked
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData("NullableValue")]
     [InlineData("NullableHasValue")]
-    public void Plan_MemberOfANullableElement_IsReadAsAWholeAndNotChecked(string name)
+    [InlineData("NullableStructValue")]
+    public void Plan_MemberOfANullableElement_IsReadAsAWholeAndChecked(string name)
     {
-        Assert.Equal("Read", Describe(name));
-        Assert.Equal("AccessorReceiver", DescribeChecks(name));
+        Assert.Equal("Read", Describe(name).Split(' ')[0]);
+        Assert.Equal("", DescribeChecks(name));
     }
 
+    // An extension property gets its receiver by value (a copy: the whole read is the exact access) or by reference
+    // (the accessor reports the fields it reads, so the whole read is not checked)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("ExtensionByValueRead", "")]
+    [InlineData("ExtensionByReferenceRead", "AccessorReceiver")]
+    public void Plan_ExtensionPropertyOfAnElement_IsMarkedOnlyForAReferenceReceiver(string name, string expected) =>
+        Assert.Equal(expected, DescribeChecks(name));
 
     // The numbers of the families are those of the enum of Kassyi.GSharp.Core, which the generated code passes
     [Fact]

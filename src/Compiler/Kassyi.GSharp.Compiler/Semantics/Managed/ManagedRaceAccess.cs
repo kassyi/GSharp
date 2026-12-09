@@ -63,9 +63,11 @@ internal static class ManagedRaceAccess
     // which says more than the accessor does. The detector does not check either site (it may miss a race there, and never
     // reports one that is not)
     // [WHY] Only a property is marked. The indexer and the methods of a struct that is device code report the fields they
-    // touch themselves (the use of the element names the location only), so no whole-receiver report exists to mark. A
-    // property of code outside the compilation, such as Nullable<T>.Value and .HasValue, is read as a whole by the call:
-    // that is more than .HasValue reads (one field), so it is marked too, on purpose
+    // touch themselves (the use of the element names the location only), so no whole-receiver report exists to mark. Not
+    // marked, because the whole read is the exact access: Nullable<T> (its fields are private, so safe C# writes only the
+    // whole element, and a whole-element read cannot be a false report), and an extension property whose receiver is
+    // taken by value (the receiver is a copy). A property of other code outside the compilation (Matrix3x2.Translation,
+    // whose fields are written one by one) is marked
     private static RaceSiteCheck GetSiteCheck(ExpressionSyntax expression, SemanticModel model)
     {
         if (model.GetSymbol(expression) is IFieldSymbol { IsVolatile: true })
@@ -95,10 +97,16 @@ internal static class ManagedRaceAccess
                        access.Expression == current
             ? model.GetSymbol(access)
             : null;
-        return property is IPropertySymbol { RefKind: RefKind.None }
+        return property is IPropertySymbol { RefKind: RefKind.None } getter && !ReadsTheWholeElement(getter)
             ? RaceSiteCheck.AccessorReceiver
             : RaceSiteCheck.Checked;
     }
+
+    // A property whose read is the whole element: a member of Nullable<T>, or of an extension block whose receiver is by value
+    private static bool ReadsTheWholeElement(IPropertySymbol property) =>
+        property.ContainingType is { } owner &&
+        (owner.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T ||
+         owner is { IsExtension: true, ExtensionParameter: { RefKind: RefKind.None } });
 
     /// <summary>Whether <paramref name="type"/> is, or holds as an element, pointee, type argument or container, an anonymous type: it cannot be written.</summary>
     public static bool ContainsAnonymousType(ITypeSymbol type)
