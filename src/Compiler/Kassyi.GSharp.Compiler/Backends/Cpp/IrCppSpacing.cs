@@ -82,7 +82,8 @@ internal static class IrCppSpacing
     // An operator that the decision writes as its value or as a call of a Prelude function
     private static bool IsWrittenAsCallOrConstant(IrExpression expression) => expression switch
     {
-        IrBinary binary => binary.Decided.Folded is not null || binary.Decided.Helper is not null,
+        IrBinary binary => IrCppBinaryShapes.Of(binary) is
+            IrCppBinaryShape.Folded or IrCppBinaryShape.FoldedBool or IrCppBinaryShape.Helper,
         IrUnary unary => unary.Decided.Folded is not null || unary.Decided.Helper is not null,
         IrConversion { IsImplicit: false } conversion => conversion.Decided.Form == IrConversionForm.Folded,
         _ => false

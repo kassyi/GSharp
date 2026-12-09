@@ -1,0 +1,845 @@
+// Checks of the compile memory the queue learns from the build servers (history.ts, memory-tracker.ts, memory-sampler.ts,
+// memory-watch.ts): the update of the learned value and its fallbacks, the walk from a server up to the job that started
+// it, the growth a job is blamed for, the sampler child, and the server that learns from a run. Every path and pid is made
+// up, except those of the sampler's own smoke test.
+
+import type * as Assert from "node:assert";
+import { spawn, type spawn as SpawnFunction } from "node:child_process";
+import * as fs from "node:fs";
+import * as net from "node:net";
+import * as os from "node:os";
+import * as path from "node:path";
+import { parseArgs } from "./cli.ts";
+import { SchedulerLauncher } from "./client-connect.ts";
+import { MemoryWatchVariable, StateDirectoryVariable } from "./constants.ts";
+import type { KeyContext } from "./estimate-key.ts";
+import { learnCompileMb, RunHistory } from "./history.ts";
+import { MemorySampler, parseSampleLine, samplerScript, spawnPowerShell, type SpawnSampler } from "./memory-sampler.ts";
+import {
+  MemoryTracker,
+  ownerJob,
+  type MemorySample,
+  type ProcessRow,
+  type SampledProcess,
+  type TrackedJob,
+} from "./memory-tracker.ts";
+import { validateHolder } from "./memory-watch.ts";
+import type { ExternalMemoryHolder } from "./plugin-api.ts";
+import { until } from "./self-test-client.ts";
+import { connectRaw, registration, removeDirectory, type RawClient } from "./self-test-support.ts";
+import { JobServer } from "./server.ts";
+
+type AssertModule = typeof Assert;
+
+const Windows: KeyContext = { cwd: "X:\\__dummy__\\repo\\wt\\feat-a", worktree: "x:\\__dummy__\\repo\\wt\\feat-a" };
+const ScriptA = "scripts/human/app.js";
+const ScriptB = "scripts/human/other.ts";
+
+/** A holder for the checks: "srv:<key>" is a server of that key, "srv:shared-<x>" one that belongs to no job. */
+const Stand: ExternalMemoryHolder = {
+  name: "srv",
+  processNames: ["Srv"],
+  identify: (command) =>
+    command.startsWith("srv:") ? { key: command.slice(4), attributable: !command.startsWith("srv:shared") } : undefined,
+};
+
+function withDirectory(run: (directory: string) => void): void {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-compile-"));
+  try {
+    run(directory);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+/** The learned value goes up at once and down by a fifth of the distance, in memory and through the history file. */
+export function checkCompileMemoryLearning(assert: AssertModule): void {
+  assert.strictEqual(learnCompileMb(undefined, 100), 100, "the first sample is the value");
+  assert.strictEqual(learnCompileMb(100, 200), 200, "up at once");
+  assert.strictEqual(learnCompileMb(200, 100), 180, "down by a fifth of the distance");
+  assert.strictEqual(learnCompileMb(180, 180), 180, "the same stays");
+  assert.strictEqual(learnCompileMb(180, 0), 144, "a run that grew nothing still moves it only a fifth");
+  assert.strictEqual(learnCompileMb(200, 100, false), 200, "a run that may not lower it leaves it");
+  assert.strictEqual(learnCompileMb(100, 200, false), 200, "but may raise it");
+  assert.strictEqual(learnCompileMb(undefined, 100, false), 100, "or give the first value");
+  withDirectory((directory) => {
+    const file = path.join(directory, "history.json");
+    const history = new RunHistory(file, () => {});
+    const command = `node ${ScriptA}`;
+    history.record(command, 1000, undefined, 1, Windows, undefined, 200);
+    history.record(command, 1000, undefined, 2, Windows, undefined, 100);
+    assert.strictEqual(history.commands[RunHistory.key(command)]?.compileMb, 180);
+    history.record(command, 1000, undefined, 3, Windows);
+    assert.strictEqual(history.commands[RunHistory.key(command)]?.compileMb, 180, "a run without a sample leaves it");
+    history.record(command, 1000, undefined, 3, Windows, undefined, 10, false);
+    assert.strictEqual(history.commands[RunHistory.key(command)]?.compileMb, 180, "a failed run does not lower it");
+    history.record(command, 1000, undefined, 3, Windows, undefined, 190, false);
+    assert.strictEqual(history.commands[RunHistory.key(command)]?.compileMb, 190, "a failed run may raise it");
+    history.record(command, 1000, undefined, 3, Windows, undefined, 180);
+    assert.strictEqual(
+      history.commands[RunHistory.key(command)]?.compileMb,
+      188,
+      "a succeeded run lowers it by a fifth",
+    );
+    history.record(command, 1000, undefined, 4, Windows, undefined, 500);
+    assert.strictEqual(
+      new RunHistory(file, () => {}).commands[RunHistory.key(command)]?.compileMb,
+      500,
+      "kept on disk",
+    );
+    history.record(command, 1000, undefined, 5, Windows, undefined, Number.NaN);
+    history.record(command, 1000, undefined, 6, Windows, undefined, -4);
+    assert.strictEqual(
+      history.commands[RunHistory.key(command)]?.compileMb,
+      500,
+      "NaN and a negative sample are dropped",
+    );
+  });
+}
+
+/** A command with no learned value takes the similar commands' median, else the largest learned, else the configured one. */
+export function checkCompileMemoryFallback(assert: AssertModule): void {
+  withDirectory((directory) => {
+    const history = new RunHistory(path.join(directory, "history.json"), () => {});
+    const memory = (command: string) => history.compileMemory(command, Windows, 3800);
+    assert.deepStrictEqual(
+      memory(`node ${ScriptA}`),
+      { mb: 3800, from: "default" },
+      "nothing learned: the config value",
+    );
+    const record = (command: string, sampleMb: number | undefined): void =>
+      history.record(command, 1000, undefined, 1, Windows, undefined, sampleMb);
+    record(`node ${ScriptA} > a.log`, 4000);
+    record(`node ${ScriptB} > c.log`, 1000);
+    record("python make-art.py", undefined);
+    assert.deepStrictEqual(memory(`node ${ScriptA} > a.log`), { mb: 4000, from: "exact" });
+    // The same text but for a log file: the narrowest level that has a value
+    assert.deepStrictEqual(memory(`node ${ScriptA} > other.log`), { mb: 4000, from: "normalized" });
+    assert.deepStrictEqual(memory(`node ${ScriptA} --case B`), { mb: 4000, from: "shape" });
+    // The kind (node) has both values: the median of the commands that have one
+    assert.deepStrictEqual(memory("node scripts/human/never-run.js"), { mb: 2500, from: "kind" });
+    // A command that is like none (and one that ran with no sample) takes the largest value learned
+    assert.deepStrictEqual(memory("ruby other.rb"), { mb: 4000, from: "largest" });
+    assert.deepStrictEqual(memory("python make-art.py"), { mb: 4000, from: "largest" });
+  });
+}
+
+/** A history written before the learned value (and one with a damaged value) loads, and learns from its next sample. */
+export function checkHistoryWithoutCompileMemory(assert: AssertModule): void {
+  withDirectory((directory) => {
+    const file = path.join(directory, "history.json");
+    fs.writeFileSync(
+      file,
+      JSON.stringify({
+        nextId: 5,
+        commands: {
+          "node x/a.js": { runs: [100, 300], lastUsed: 1 },
+          "node x/b.js": { runs: [10], lastUsed: 2, compileMb: "lots" },
+          "node x/c.js": { runs: [10], lastUsed: 3, compileMb: -5 },
+          "node x/d.js": { runs: [10], lastUsed: 4, compileMb: 700 },
+        },
+      }),
+    );
+    const history = new RunHistory(file, () => {});
+    assert.strictEqual(history.nextId, 5);
+    assert.deepStrictEqual(history.estimate("node x/a.js"), { typicalMs: 200, longestMs: 300 }, "the runs load");
+    assert.strictEqual(history.commands["node x/a.js"]?.compileMb, undefined);
+    assert.strictEqual(history.commands["node x/b.js"]?.compileMb, undefined, "a text is dropped");
+    assert.strictEqual(history.commands["node x/c.js"]?.compileMb, undefined, "a negative value is dropped");
+    assert.strictEqual(history.commands["node x/d.js"]?.compileMb, 700);
+    assert.deepStrictEqual(history.compileMemory("node x/a.js", Windows, 3800), { mb: 700, from: "kind" });
+    assert.deepStrictEqual(history.compileMemory("python q.py", Windows, 3800), { mb: 700, from: "largest" });
+    history.record("node x/a.js", 100, undefined, 5, Windows, undefined, 50);
+    assert.strictEqual(new RunHistory(file, () => {}).commands["node x/a.js"]?.compileMb, 50);
+  });
+}
+
+const job = (extra: Partial<TrackedJob> = {}): TrackedJob => ({
+  id: 1,
+  worktree: "wa",
+  pid: 100,
+  commandPid: 200,
+  spawnedAt: 2000,
+  grantedAt: 1500,
+  ...extra,
+});
+
+/** pid -> [parent, created]: a client (100) under which a shell, dotnet, an MSBuild node and a server run. */
+const chain = (): Map<number, ProcessRow> =>
+  new Map([
+    [100, { ppid: 1, created: 1000 }],
+    [200, { ppid: 100, created: 2000 }],
+    [300, { ppid: 200, created: 3000 }],
+    [400, { ppid: 300, created: 4000 }],
+    [500, { ppid: 400, created: 5000 }],
+    [1, { ppid: 0, created: 10 }],
+  ]);
+
+/** The walk up from a server: a client or command of a running job ends it; a reused pid and a missing parent do not. */
+export function checkOwnerWalk(assert: AssertModule): void {
+  assert.strictEqual(ownerJob(500, chain(), [job()])?.id, 1, "the walk reaches the client");
+  const withoutClient = chain();
+  withoutClient.delete(100);
+  assert.strictEqual(ownerJob(500, withoutClient, [job()])?.id, 1, "the command's shell is enough");
+  assert.strictEqual(ownerJob(500, chain(), [job({ pid: 7, commandPid: 8 })]), undefined, "no job on the way");
+  assert.strictEqual(ownerJob(500, chain(), []), undefined, "no running job");
+  // The parent of the server is gone: its row is missing, and the walk ends there
+  const orphan = chain();
+  orphan.delete(400);
+  assert.strictEqual(ownerJob(500, orphan, [job()]), undefined, "a dead parent");
+  // The pid of the dead parent was reused by a process made after the server: not its parent
+  const reused = chain();
+  reused.set(400, { ppid: 300, created: 6000 });
+  assert.strictEqual(ownerJob(500, reused, [job()]), undefined, "a parent made after its child");
+  // The client's pid was reused long after the job was granted: not the job's client
+  const late = new Map<number, ProcessRow>([
+    [500, { ppid: 100, created: 100000 }],
+    [100, { ppid: 99, created: 90000 }],
+  ]);
+  assert.strictEqual(ownerJob(500, late, [job()]), undefined, "a client made after the grant");
+  // The nearest job wins (a job queued inside another job's command)
+  const inner = job({ id: 2, pid: 300, commandPid: 0 });
+  assert.strictEqual(ownerJob(500, chain(), [job(), inner])?.id, 2, "the inner job");
+  // A loop in the table ends the walk
+  const loop = new Map<number, ProcessRow>([
+    [500, { ppid: 400, created: -1 }],
+    [400, { ppid: 500, created: -1 }],
+  ]);
+  assert.strictEqual(ownerJob(500, loop, [job()]), undefined, "a loop");
+}
+
+const proc = (pid: number, startMs: number, privateMb: number, name = "Srv"): SampledProcess => ({
+  pid,
+  startMs,
+  privateMb,
+  workingSetMb: privateMb / 2,
+  name,
+});
+
+const reading = (
+  processes: SampledProcess[],
+  commands: Record<number, string> = {},
+  table?: Map<number, ProcessRow>,
+  readAtMs?: number,
+): MemorySample => ({
+  processes,
+  ...(readAtMs !== undefined ? { readAtMs } : {}),
+  ...(Object.keys(commands).length > 0
+    ? { commands: new Map(Object.entries(commands).map(([pid, command]) => [Number(pid), command])) }
+    : {}),
+  ...(table !== undefined ? { table } : {}),
+});
+
+function tracker(): { tracker: MemoryTracker; lines: string[] } {
+  const lines: string[] = [];
+  const t = new MemoryTracker((text) => lines.push(text));
+  t.setHolders([Stand]);
+  return { tracker: t, lines };
+}
+
+/** The growth of a worktree's server while a job runs: from the grant (or first sight) to the peak. */
+export function checkMemoryTracker(assert: AssertModule): void {
+  {
+    const { tracker: t, lines } = tracker();
+    const jobs = [job()];
+    t.observe(jobs); // the grant
+    assert.strictEqual(t.growthMb(1), null, "no server seen: nothing to learn from");
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chain()), jobs);
+    assert.ok(
+      lines.some((line) => line.includes("srv:k1") && line.includes("wa")),
+      "the mapping is logged",
+    );
+    t.ingest(reading([proc(500, 5000, 400)]), jobs);
+    t.ingest(reading([proc(500, 5000, 300)]), jobs);
+    assert.strictEqual(t.growthMb(1), 300, "peak 400 minus the 100 it was first seen at");
+    assert.strictEqual(t.heldMb("wa"), 300, "what the server holds now");
+    assert.strictEqual(t.heldMb("wb"), null, "another worktree has none");
+    assert.deepStrictEqual(t.finish(1), { growthMb: 300, shared: false });
+    assert.strictEqual(t.finish(1), null, "a finished job is forgotten");
+    // The next job of the worktree starts from the first sample taken while it runs
+    const next = [job({ id: 2 })];
+    t.observe(next);
+    t.ingest(reading([proc(500, 5000, 350)]), next);
+    t.ingest(reading([proc(500, 5000, 410)]), next);
+    assert.deepStrictEqual(t.finish(2), { growthMb: 60, shared: false });
+  }
+  {
+    // What an earlier job left unseen is nobody's growth: the cached 100 MB is not the start of the next job
+    const { tracker: t } = tracker();
+    const first = [job()];
+    t.observe(first);
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chain()), first);
+    // The server grows to 500 MB and the job ends before the next sample
+    t.finish(1);
+    const second = [job({ id: 2 })];
+    t.observe(second);
+    assert.strictEqual(t.growthMb(2), null, "no sample since the grant: nothing is measured yet");
+    t.ingest(reading([proc(500, 5000, 500)]), second);
+    t.ingest(reading([proc(500, 5000, 520)]), second);
+    assert.strictEqual(t.growthMb(2), 20, "counted from the first sample taken in the run, not from the cached 100");
+  }
+  {
+    // A job that ends before two samples of a server reached it has no growth to learn from (null); a flat one has 0
+    const { tracker: t } = tracker();
+    const first = [job()];
+    t.observe(first);
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chain()), first);
+    t.finish(1);
+    const short = [job({ id: 2 })];
+    t.observe(short);
+    assert.deepStrictEqual(t.finish(2), { growthMb: null, shared: false }, "no sample during the run");
+    const flat = [job({ id: 3 })];
+    t.observe(flat);
+    t.ingest(reading([proc(500, 5000, 100)]), flat);
+    assert.deepStrictEqual(t.finish(3), { growthMb: null, shared: false }, "one sample is only the start");
+    const twice = [job({ id: 4 })];
+    t.observe(twice);
+    t.ingest(reading([proc(500, 5000, 100)]), twice);
+    t.ingest(reading([proc(500, 5000, 100)]), twice);
+    assert.deepStrictEqual(t.finish(4), { growthMb: 0, shared: false }, "two samples, flat");
+  }
+  {
+    // A server on the default pipe is measured but never blamed on a job, however its parents lead
+    const { tracker: t } = tracker();
+    const jobs = [job()];
+    t.observe(jobs);
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:shared-default" }, chain()), jobs);
+    t.ingest(reading([proc(500, 5000, 900)]), jobs);
+    assert.strictEqual(t.growthMb(1), null);
+    assert.strictEqual(t.heldMb("wa"), null);
+  }
+  {
+    // A server whose walk reaches no job (started outside the queue, or its parent is gone) is not attributed
+    const { tracker: t, lines } = tracker();
+    const jobs = [job()];
+    t.observe(jobs);
+    const orphan = chain();
+    orphan.delete(400);
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k2" }, orphan), jobs);
+    t.ingest(reading([proc(500, 5000, 800)]), jobs);
+    assert.ok(lines.some((line) => line.includes("tied to no running job")));
+    assert.strictEqual(t.growthMb(1), null);
+    assert.strictEqual(t.finish(1)?.growthMb, null);
+  }
+  {
+    // A process that the holder does not claim is asked once and left alone
+    const { tracker: t } = tracker();
+    const jobs = [job()];
+    t.observe(jobs);
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "something else" }, chain()), jobs);
+    t.ingest(reading([proc(500, 5000, 900)]), jobs);
+    assert.strictEqual(t.heldMb("wa"), null);
+    // A name that no holder samples is never asked
+    t.ingest(reading([proc(501, 5000, 900, "Other")], { 501: "srv:k1" }, chain()), jobs);
+    assert.strictEqual(t.heldMb("wa"), null);
+  }
+  {
+    // Two jobs of one worktree at once: neither is learned from, even after the first has ended
+    const { tracker: t } = tracker();
+    const first = job();
+    const second = job({ id: 2, pid: 101, commandPid: 0 });
+    t.observe([first]);
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chain()), [first]);
+    t.observe([first, second]);
+    t.ingest(reading([proc(500, 5000, 600)]), [first, second]);
+    assert.strictEqual(t.finish(1)?.shared, true);
+    t.ingest(reading([proc(500, 5000, 700)]), [second]);
+    assert.strictEqual(t.finish(2)?.shared, true, "still shared when the other one ended first");
+    // Jobs of two worktrees at once are not shared
+    t.observe([job({ id: 3 }), job({ id: 4, worktree: "wb", pid: 102, commandPid: 0 })]);
+    assert.strictEqual(t.finish(3)?.shared, false);
+    assert.strictEqual(t.finish(4)?.shared, false);
+  }
+  {
+    // A server that starts during the job counts from its first sight; one that restarts under the key stays tied
+    const { tracker: t, lines } = tracker();
+    const jobs = [job()];
+    t.observe(jobs);
+    t.ingest(reading([proc(500, 5000, 120)], { 500: "srv:k1" }, chain()), jobs);
+    t.ingest(reading([proc(500, 5000, 220)]), jobs);
+    t.ingest(reading([]), jobs); // the server ends (idle timeout)
+    assert.strictEqual(t.heldMb("wa"), null, "a server that is gone holds nothing");
+    const lone = new Map<number, ProcessRow>([[600, { ppid: 9, created: 9000 }]]);
+    t.ingest(reading([proc(600, 9000, 90)], { 600: "srv:k1" }, lone), jobs);
+    assert.ok(lines.some((line) => line.includes("stays with its worktree")));
+    assert.strictEqual(t.heldMb("wa"), 90, "the same key is the same worktree");
+    t.ingest(reading([proc(600, 9000, 150)]), jobs);
+    assert.strictEqual(t.growthMb(1), 100 + 60, "the first server grew 100, the restarted one 60 from its first sight");
+    // The same pid made again (another start time) is a new process
+    t.ingest(reading([proc(600, 9999, 40)], { 600: "srv:shared-x" }, lone), jobs);
+    assert.strictEqual(t.heldMb("wa"), null, "a reused pid is not the old server");
+  }
+  {
+    // A reading taken before the grant but delivered after it shows what the earlier job left, not this job's start
+    const { tracker: t } = tracker();
+    const earlier = [job({ grantedAt: 1000 })];
+    t.observe(earlier);
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chain(), 1100), earlier);
+    t.ingest(reading([proc(500, 5000, 100)], {}, undefined, 1200), earlier);
+    t.finish(1);
+    const next = [job({ id: 2, grantedAt: 5000 })];
+    t.observe(next);
+    // Read at 4900 (the server held 100 MB), the line reaches the tracker after the grant; the server grew meanwhile
+    t.ingest(reading([proc(500, 5000, 100)], {}, undefined, 4900), next);
+    assert.strictEqual(t.growthMb(2), null, "the early reading is neither the start nor one of the two samples");
+    t.ingest(reading([proc(500, 5000, 500)], {}, undefined, 5100), next);
+    assert.strictEqual(t.growthMb(2), null, "the first reading taken in the run is the start");
+    t.ingest(reading([proc(500, 5000, 500)], {}, undefined, 7100), next);
+    assert.strictEqual(t.growthMb(2), 0, "the 400 MB of the earlier job are not this job's growth");
+    // A reading with no time counts for every job
+    t.ingest(reading([proc(500, 5000, 530)]), next);
+    assert.strictEqual(t.growthMb(2), 30);
+  }
+  {
+    // A job that waits for the GPU, and one that runs remotely, hold no local compiler server
+    const { tracker: t } = tracker();
+    t.observe([job({ gpuTurn: true }), job({ id: 2, remote: "box" })]);
+    assert.strictEqual(t.finish(1), null);
+    assert.strictEqual(t.finish(2), null);
+  }
+  {
+    // A holder that throws counts as "not mine", with one line
+    const lines: string[] = [];
+    const t = new MemoryTracker((text) => lines.push(text));
+    t.setHolders([
+      {
+        ...Stand,
+        identify: () => {
+          throw new Error("boom");
+        },
+      },
+    ]);
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chain()), [job()]);
+    t.ingest(reading([proc(501, 5000, 100)], { 501: "srv:k1" }, chain()), [job()]);
+    assert.strictEqual(lines.filter((line) => line.includes("boom")).length, 1, "reported once");
+  }
+}
+
+/** What a plugin must give to be a holder. */
+export function checkHolderValidation(assert: AssertModule): void {
+  assert.strictEqual(typeof validateHolder(null), "string");
+  assert.strictEqual(typeof validateHolder({ ...Stand, name: "" }), "string");
+  assert.strictEqual(typeof validateHolder({ ...Stand, name: "a b" }), "string");
+  assert.strictEqual(typeof validateHolder({ ...Stand, processNames: [] }), "string");
+  assert.strictEqual(
+    typeof validateHolder({ ...Stand, processNames: ["a'b"] }),
+    "string",
+    "a quote would end the script",
+  );
+  assert.strictEqual(typeof validateHolder({ ...Stand, processNames: ["*"] }), "string", "no wildcard");
+  assert.strictEqual(typeof validateHolder({ ...Stand, identify: "no" }), "string");
+  assert.strictEqual(validateHolder(Stand), Stand, "a good holder is taken as it is");
+}
+
+/** The lines of the child: samples, its own errors, and what is not a sample. */
+export function checkSampleLines(assert: AssertModule): void {
+  const line = JSON.stringify({
+    t: 1,
+    p: [
+      [10, 5000, 1048576 * 3, 1048576, "VBCSCompiler"],
+      [11, "x", 1, 1, "bad"],
+    ],
+    new: { 10: "cmd text", x: "no" },
+    table: [
+      [10, 4, 4000],
+      [4, 0, -1],
+      ["z", 1, 1],
+    ],
+  });
+  const sample = parseSampleLine(line) as MemorySample;
+  assert.deepStrictEqual(sample.processes, [
+    { pid: 10, startMs: 5000, privateMb: 3, workingSetMb: 1, name: "VBCSCompiler" },
+  ]);
+  assert.deepStrictEqual([...(sample.commands ?? [])], [[10, "cmd text"]]);
+  assert.deepStrictEqual(
+    [...(sample.table ?? [])],
+    [
+      [10, { ppid: 4, created: 4000 }],
+      [4, { ppid: 0, created: -1 }],
+    ],
+  );
+  assert.strictEqual(sample.readAtMs, 1, "the time the memory was read");
+  assert.deepStrictEqual(
+    parseSampleLine('{"t":1,"p":[]}'),
+    { processes: [], readAtMs: 1 },
+    "no new process: no commands or table",
+  );
+  assert.deepStrictEqual(parseSampleLine('{"p":[]}'), { processes: [] }, "no time: it counts for every job");
+  assert.deepStrictEqual(parseSampleLine('{"t":"x","p":[]}'), { processes: [] }, "a time that is no number is dropped");
+  assert.deepStrictEqual(parseSampleLine('{"error":"no access"}'), { error: "no access" });
+  assert.deepStrictEqual(
+    parseSampleLine('\uFEFF{"t":1,"p":[]}'),
+    { processes: [], readAtMs: 1 },
+    "a byte order mark is skipped",
+  );
+  for (const text of ["", "not json", "[1]", "null", '{"t":1}', '{"p":3}']) {
+    assert.strictEqual(parseSampleLine(text), null, JSON.stringify(text));
+  }
+  const script = samplerScript(["VBCSCompiler", "Srv"], 4242, 2000);
+  assert.ok(script.includes("$parentPid = 4242") && script.includes("@('VBCSCompiler','Srv')"), "the script's inputs");
+  assert.ok(script.includes("Start-Sleep -Milliseconds 2000"));
+  // The time of a line is when the processes were read, before the table query that delays the line, and in epoch ms
+  const readAt = script.indexOf("$readAt = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()");
+  assert.ok(
+    readAt > 0 && readAt < script.indexOf("Get-Process -Name"),
+    "the time is taken before the processes are read",
+  );
+  assert.ok(script.indexOf("Get-Process -Name") < script.indexOf("Get-CimInstance"), "and the table query comes after");
+  assert.ok(script.includes(`'{"t":' + $readAt + ',"p":[`), "the line carries that time, not the time it is written");
+}
+
+/** A stand-in for the PowerShell child: node writes one sample line and then waits or ends. */
+const nodeChild =
+  (code: string, started?: () => void): SpawnSampler =>
+  () => {
+    started?.();
+    return spawn(process.execPath, ["-e", code], { stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
+  };
+
+const OneLine = String.raw`process.stdout.write('{"t":1,"p":[[7,1,1048576,1048576,"Srv"]]}\n')`;
+
+/** The sampler keeps its child: lines in pieces, a failing handler, the restart with a wait, and the stop. */
+export async function checkMemorySamplerChild(assert: AssertModule): Promise<void> {
+  {
+    // Lines that arrive in pieces and several at once; a handler that throws costs one sample, not the child
+    const samples: MemorySample[] = [];
+    const logs: string[] = [];
+    let spawned = 0;
+    const code = String.raw`
+      const line = JSON.stringify({ t: 1, p: [[7, 1, 1048576 * 5, 1048576, "Srv"]] });
+      process.stdout.write(line.slice(0, 10));
+      setTimeout(() => process.stdout.write(line.slice(10) + "\n" + line + "\n" + "garbage\n" + line + "\n"), 100);
+      setInterval(() => {}, 1000);`;
+    const sampler = new MemorySampler({
+      names: ["Srv"],
+      log: (text) => logs.push(text),
+      onSample: (sample) => {
+        samples.push(sample);
+        if (samples.length === 2) {
+          throw new Error("handler failure");
+        }
+      },
+      spawnChild: nodeChild(code, () => spawned++),
+    });
+    sampler.start();
+    try {
+      await until("three samples from the stand-in child", () => samples.length >= 3);
+      assert.strictEqual(samples[0]?.processes[0]?.privateMb, 5, "a line cut in two arrives whole");
+      assert.strictEqual(spawned, 1, "one child, however many lines");
+      assert.ok(
+        logs.some((text) => text.includes("handler failure")),
+        "the failing handler is logged",
+      );
+      assert.strictEqual(sampler.running, true);
+    } finally {
+      sampler.stop();
+    }
+    assert.strictEqual(sampler.running, false);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    assert.strictEqual(spawned, 1, "no restart after the stop");
+  }
+  {
+    // A child that ends is started again, after a wait that doubles
+    const starts: number[] = [];
+    const waits: number[] = [];
+    let samples = 0;
+    const sampler = new MemorySampler({
+      names: ["Srv"],
+      log: () => {},
+      onSample: () => samples++,
+      onRestartWait: (ms) => waits.push(ms),
+      spawnChild: nodeChild(OneLine, () => starts.push(Date.now())),
+      restartMs: { first: 60, longest: 200 },
+    });
+    sampler.start();
+    try {
+      await until("four starts of the stand-in child", () => starts.length >= 4 && samples >= 4);
+    } finally {
+      sampler.stop();
+    }
+    assert.deepStrictEqual(waits.slice(0, 3), [60, 120, 200], "the wait doubles, and stops at the longest");
+  }
+  {
+    // A child that cannot be started is tried again; one that goes silent is stopped and started again
+    const logs: string[] = [];
+    let tries = 0;
+    const failing = new MemorySampler({
+      names: ["Srv"],
+      log: (text) => logs.push(text),
+      onSample: () => {},
+      spawnChild: () => {
+        tries++;
+        throw new Error("no powershell");
+      },
+      restartMs: { first: 30, longest: 60 },
+    });
+    failing.start();
+    try {
+      await until("two tries to start the child", () => tries >= 2);
+    } finally {
+      failing.stop();
+    }
+    assert.ok(logs.some((text) => text.includes("no powershell")));
+    let silentStarts = 0;
+    const silent = new MemorySampler({
+      names: ["Srv"],
+      log: (text) => logs.push(text),
+      onSample: () => {},
+      spawnChild: nodeChild("setInterval(() => {}, 1000)", () => silentStarts++),
+      restartMs: { first: 30, longest: 60 },
+      silentMs: 100,
+    });
+    silent.start();
+    try {
+      await until("the silent child to be started again", () => silentStarts >= 2, undefined, 30000);
+    } finally {
+      silent.stop();
+    }
+    assert.ok(logs.some((text) => text.includes("wrote nothing")));
+  }
+}
+
+/** The real child: PowerShell reads this very process, its command line and the process table (Windows). */
+export async function checkMemorySamplerPowerShell(assert: AssertModule): Promise<void> {
+  if (process.platform !== "win32") {
+    return;
+  }
+  const samples: MemorySample[] = [];
+  const logs: string[] = [];
+  const startedAt = Date.now();
+  // A process whose command line has a character that Shift_JIS ends with a backslash byte (the console of a Japanese
+  // Windows writes that code page unless the sampler sets UTF-8): the line it is in must still parse
+  const wide = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)", "\u8868"], {
+    stdio: "ignore",
+    windowsHide: true,
+  });
+  const sampler = new MemorySampler({
+    names: ["node"],
+    log: (text) => logs.push(text),
+    onSample: (sample) => samples.push(sample),
+    spawnChild: spawnPowerShell,
+    periodMs: 200,
+  });
+  sampler.start();
+  try {
+    await until(
+      "PowerShell to report this process and then a second sample",
+      () => samples.length >= 3,
+      () => logs.join(" | "),
+      60000,
+    );
+  } finally {
+    sampler.stop();
+    wide.kill();
+  }
+  const first = samples.find((sample) => sample.commands?.has(process.pid));
+  assert.ok(first !== undefined, `this process is new in one sample (${logs.join(" | ")})`);
+  const own = first.processes.find((item) => item.pid === process.pid);
+  assert.ok(own !== undefined && own.privateMb > 10 && own.workingSetMb > 10, "its memory is read");
+  assert.ok(own.startMs > 0 && own.startMs <= Date.now(), "and its start time");
+  assert.ok((first.commands?.get(process.pid) ?? "").length > 0, "with its command line");
+  assert.ok(
+    first.readAtMs !== undefined && first.readAtMs >= startedAt && first.readAtMs <= Date.now(),
+    `and the time it was read, in epoch ms like the clock of the scheduler (${first.readAtMs}, from ${startedAt})`,
+  );
+  assert.ok(
+    (first.commands?.get(wide.pid ?? -1) ?? "").endsWith("\u8868"),
+    `a command line with a non-ASCII character arrives whole (${first.commands?.get(wide.pid ?? -1)})`,
+  );
+  assert.ok(
+    first.table?.get(process.pid)?.ppid !== undefined && (first.table?.size ?? 0) > 10,
+    "and the process table",
+  );
+  assert.ok(
+    samples.filter((sample) => sample.commands !== undefined && sample.commands.has(process.pid)).length === 1,
+    "a process is announced once",
+  );
+  const after = samples[samples.length - 1];
+  assert.ok(
+    after?.processes.some((item) => item.pid === process.pid),
+    "and measured in every sample",
+  );
+}
+
+/** The scheduler learns from a run: the grant, the samples, the end, the next job's estimate and the log line. */
+export async function checkCompileMemoryInServer(assert: AssertModule): Promise<void> {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-compile-server-"));
+  const lines: string[] = [];
+  const server = new JobServer({
+    slots: 2,
+    memoryMb: 1e9,
+    policy: "fifo",
+    port: 0,
+    stateDir: directory,
+    log: (text) => lines.push(text),
+  });
+  server.scheduler.holdUntil = 0;
+  server.memory.tracker.setHolders([Stand]);
+  await new Promise<void>((resolve) => server.server.listen(0, "127.0.0.1", resolve));
+  const port = (server.server.address() as net.AddressInfo).port;
+  const clients: RawClient[] = [];
+  const command = "node -e 1 # compile memory";
+  // This very process is the client of the jobs, so a table that names it as the parent of a server ties that server
+  const table = (): Map<number, ProcessRow> =>
+    new Map([
+      [process.pid, { ppid: 1, created: -1 }],
+      [9001, { ppid: process.pid, created: -1 }],
+    ]);
+  const run = async (samples: MemorySample[], exitCode = 0) => {
+    const c = await connectRaw(port);
+    clients.push(c);
+    c.send({ ...registration(command, 1, process.pid), cwd: directory });
+    const granted = await c.until("granted");
+    assert.ok(granted !== null);
+    const record = server.find(Number(granted.id)) as NonNullable<ReturnType<JobServer["find"]>>;
+    for (const sample of samples) {
+      server.memory.tracker.ingest(sample, server.scheduler.running);
+    }
+    const view = server.compileView(record);
+    c.send({ type: "done", completed: true, exitCode });
+    await c.until("done-ok");
+    c.close();
+    return { view, record };
+  };
+  try {
+    const first = await run([
+      reading([proc(9001, 5000, 100)], { 9001: "srv:k1" }, table()),
+      reading([proc(9001, 5000, 400)]),
+      reading([proc(9001, 5000, 300)]),
+    ]);
+    assert.strictEqual(first.view.compileGrowthMb, 300, "status shows the growth of the running job");
+    assert.strictEqual(first.view.compileMb, undefined, "nothing learned, no test budget: no guess");
+    const key = RunHistory.key(command);
+    assert.strictEqual(server.history.commands[key]?.compileMb, 300, "the run's growth is learned at its end");
+    const second = await run([reading([proc(9001, 5000, 300)]), reading([proc(9001, 5000, 300)])]);
+    assert.strictEqual(second.view.compileMb, 300, "the next run shows what was learned");
+    assert.strictEqual(second.view.compileFrom, "exact");
+    assert.strictEqual(second.view.compileGrowthMb, 0);
+    assert.strictEqual(server.history.commands[key]?.compileMb, 240, "a run that grew nothing moves it a fifth down");
+    assert.ok(
+      lines.some((line) => line.startsWith("grant ") && line.includes("compiler-server 300 MB")),
+      "the grant line says what the server held",
+    );
+    // A failed run stops early: it may raise the learned value, never lower it
+    await run([reading([proc(9001, 5000, 300)]), reading([proc(9001, 5000, 300)])], 1);
+    assert.strictEqual(
+      server.history.commands[key]?.compileMb,
+      240,
+      "a failed run that grew nothing does not lower it",
+    );
+    await run([reading([proc(9001, 5000, 300)]), reading([proc(9001, 5000, 700)])], 1);
+    assert.strictEqual(server.history.commands[key]?.compileMb, 400, "a failed run that grew more raises it");
+    // A run that ended before any sample reached it learns nothing, though the tracker still holds the server's last size
+    await run([]);
+    assert.strictEqual(server.history.commands[key]?.compileMb, 400, "a succeeded run with no sample leaves the value");
+    // One sample is only the start: a short job whose sample lands mid-compile would read 0
+    await run([reading([proc(9001, 5000, 300)])]);
+    assert.strictEqual(
+      server.history.commands[key]?.compileMb,
+      400,
+      "a succeeded run with one sample leaves the value",
+    );
+    // A run whose worktree had two jobs at once learns nothing
+    const a = await connectRaw(port);
+    const b = await connectRaw(port);
+    clients.push(a, b);
+    a.send({ ...registration(command, 1, process.pid), cwd: directory });
+    const grantedA = await a.until("granted");
+    b.send({ ...registration(command, 1, process.pid + 1), cwd: directory });
+    const grantedB = await b.until("granted");
+    assert.ok(grantedA !== null && grantedB !== null);
+    server.memory.tracker.ingest(reading([proc(9001, 5000, 2000)]), server.scheduler.running);
+    a.send({ type: "done", completed: true, exitCode: 0 });
+    await a.until("done-ok");
+    b.send({ type: "done", completed: true, exitCode: 0 });
+    await b.until("done-ok");
+    assert.strictEqual(server.history.commands[key]?.compileMb, 400, "two jobs of one worktree: not learned from");
+  } finally {
+    server.stopping = true;
+    for (const c of clients) {
+      c.close();
+    }
+    for (const record of server.records.values()) {
+      record.connection?.socket.destroy();
+    }
+    await new Promise<void>((resolve) => server.server.close(() => resolve()));
+    removeDirectory(directory);
+  }
+}
+
+/**
+ * A scheduler that a client starts through WMI does not inherit the environment, so the client puts
+ * `--no-memory-watch` on the command line of both starts (WMI and a plain child) when its own GSHARP_JOB_QUEUE_MEMORY_WATCH
+ * is 0, and serve reads it.
+ */
+export function checkMemoryWatchSwitch(assert: AssertModule): void {
+  assert.strictEqual(parseArgs(["serve", "--no-memory-watch"]).noMemoryWatch, true);
+  assert.strictEqual(parseArgs(["serve"]).noMemoryWatch, false, "off unless asked for");
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-memory-switch-"));
+  const saved = { state: process.env[StateDirectoryVariable], watch: process.env[MemoryWatchVariable] };
+  const restore = (name: string, value: string | undefined): void => {
+    if (value === undefined) {
+      delete process.env[name];
+    } else {
+      process.env[name] = value;
+    }
+  };
+  const endpoint = { port: 47117, slots: 2, memoryMb: 1024, policy: "hrrn" as const };
+  // The arguments of the start: through WMI (as on Windows) or as a plain child (as elsewhere, and when WMI fails)
+  const argumentsOf = (platform: NodeJS.Platform): string[] => {
+    let seen: string[] = [];
+    const launcher = new SchedulerLauncher(endpoint, {
+      platform,
+      startThroughWmi: (args) => {
+        seen = args;
+        return true;
+      },
+      openLog: () => 42,
+      closeLog: () => {},
+      spawnChild: ((_file: string, args: string[]) => {
+        seen = args;
+        return { unref: () => {} };
+      }) as unknown as typeof SpawnFunction,
+    });
+    launcher.start();
+    return seen;
+  };
+  try {
+    process.env[StateDirectoryVariable] = stateDir;
+    for (const platform of ["win32", "linux"] as const) {
+      process.env[MemoryWatchVariable] = "0";
+      assert.ok(
+        argumentsOf(platform).includes("--no-memory-watch"),
+        `${platform}: the switch goes on the command line`,
+      );
+      delete process.env[MemoryWatchVariable];
+      assert.ok(
+        !argumentsOf(platform).includes("--no-memory-watch"),
+        `${platform}: and only when the client has it set`,
+      );
+      process.env[MemoryWatchVariable] = "1";
+      assert.ok(
+        !argumentsOf(platform).includes("--no-memory-watch"),
+        `${platform}: any value but 0 leaves the watch on`,
+      );
+    }
+  } finally {
+    restore(StateDirectoryVariable, saved.state);
+    restore(MemoryWatchVariable, saved.watch);
+    removeDirectory(stateDir);
+  }
+}
+
+export const MemoryChecks: Record<string, (assert: AssertModule) => void | Promise<void>> = {
+  checkCompileMemoryLearning,
+  checkCompileMemoryFallback,
+  checkHistoryWithoutCompileMemory,
+  checkOwnerWalk,
+  checkMemoryTracker,
+  checkHolderValidation,
+  checkSampleLines,
+  checkMemorySamplerChild,
+  checkMemorySamplerPowerShell,
+  checkCompileMemoryInServer,
+  checkMemoryWatchSwitch,
+};
