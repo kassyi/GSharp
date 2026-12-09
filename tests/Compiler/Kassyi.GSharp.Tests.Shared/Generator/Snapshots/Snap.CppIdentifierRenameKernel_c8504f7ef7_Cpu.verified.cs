@@ -1775,7 +1775,7 @@ int __gsharp_id_2_tx;
 int __gsharp_id_3_ctx;
 int __gsharp_id_4_anyActive;
 int __gsharp_id_5_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_6_template;
+int* __gsharp_id_6_template;
 int __gsharp_id_7_register;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__CppIdentifierRenameKernels__BarrierHoistedNamesKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_data, int __gsharp_in___gsharp_id_1_bx, int __gsharp_in___gsharp_id_2_tx, int __gsharp_in___gsharp_id_3_ctx, int __gsharp_in___gsharp_id_4_anyActive, __gsharp_context_Kassyi__GSharp__Tests__Shared__Syntax__CppIdentifierRenameKernels__BarrierHoistedNamesKernel* __gsharp_ctx){

@@ -26,7 +26,7 @@ template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared_
 struct __gsharp_frame_Kassyi__GSharp__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate {
 int __gsharp_state = 0;
 int __gsharp_id_0_tag;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_1_shared;
+int* __gsharp_id_1_shared;
 int __gsharp_id_2_tid;
 };
 template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate(int __gsharp_in___gsharp_id_0_tag, __gsharp_frame_Kassyi__GSharp__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result){

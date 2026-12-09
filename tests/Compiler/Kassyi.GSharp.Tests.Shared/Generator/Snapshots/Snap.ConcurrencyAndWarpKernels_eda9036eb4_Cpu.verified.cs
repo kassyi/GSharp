@@ -77,9 +77,9 @@ bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_data;
 int __gsharp_id_1_dynSize;
 int __gsharp_id_2_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_sStatic;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_4_sDyn1;
-Kassyi_GSharp_Core_SharedMemory<float> __gsharp_id_5_sDyn2;
+int* __gsharp_id_3_sStatic;
+int* __gsharp_id_4_sDyn1;
+float* __gsharp_id_5_sDyn2;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_data, int __gsharp_in___gsharp_id_1_dynSize, __gsharp_context_Kassyi__GSharp__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
@@ -404,7 +404,7 @@ bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_data;
 int __gsharp_id_1_size;
 int __gsharp_id_2_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_sMem;
+int* __gsharp_id_3_sMem;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryReverseKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_data, int __gsharp_in___gsharp_id_1_size, __gsharp_context_Kassyi__GSharp__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryReverseKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state

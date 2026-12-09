@@ -27,7 +27,7 @@ struct __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKern
 int __gsharp_state = 0;
 int __gsharp_id_0_count;
 int __gsharp_id_1_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_2_s;
+int* __gsharp_id_2_s;
 };
 template <typename TRoot> inline bool __gsharp_fn_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion(int __gsharp_in___gsharp_id_0_count, int __gsharp_in___gsharp_id_1_tid, __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
@@ -207,7 +207,7 @@ bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_output;
 int __gsharp_id_1_n;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_2_s;
+int* __gsharp_id_2_s;
 int __gsharp_id_3_i;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FillKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_output, int __gsharp_in___gsharp_id_1_n, __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FillKernel* __gsharp_ctx){
@@ -818,8 +818,8 @@ GSharpArray<int> __gsharp_id_0_output;
 int __gsharp_id_1_a;
 int __gsharp_id_2_b;
 int __gsharp_id_3_tid;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_4_first;
-Kassyi_GSharp_Core_SharedMemory<double> __gsharp_id_5_second;
+int* __gsharp_id_4_first;
+double* __gsharp_id_5_second;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__TwoRegionsKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_output, int __gsharp_in___gsharp_id_1_a, int __gsharp_in___gsharp_id_2_b, __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__TwoRegionsKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
@@ -1154,7 +1154,7 @@ bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_output;
 int __gsharp_id_1_tid;
 int __gsharp_id_2_n;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_a;
+int* __gsharp_id_3_a;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__HoistedCountKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_output, __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__HoistedCountKernel* __gsharp_ctx){
 #define __gsharp_state __gsharp_ctx->__gsharp_state
@@ -1475,7 +1475,7 @@ int __gsharp_id_2_b;
 int __gsharp_id_3_tid;
 int __gsharp_call_temp_0;
 int __gsharp_id_4_first;
-Kassyi_GSharp_Core_SharedMemory<double> __gsharp_id_5_second;
+double* __gsharp_id_5_second;
 __gsharp_frame_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion __gsharp_call_frame_0;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__RegionOrderKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_output, int __gsharp_in___gsharp_id_1_a, int __gsharp_in___gsharp_id_2_b, __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__RegionOrderKernel* __gsharp_ctx){
@@ -2524,8 +2524,8 @@ bool __gsharp_yielded_for_grid_sync = false;
 bool __gsharp_yielded_for_block_barrier = false;
 GSharpArray<int> __gsharp_id_0_output;
 int __gsharp_id_1_n;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_2_first;
-Kassyi_GSharp_Core_SharedMemory<int> __gsharp_id_3_second;
+int* __gsharp_id_2_first;
+int* __gsharp_id_3_second;
 int __gsharp_id_4_tid;
 };
 extern ""C"" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__PerBlockCountKernel(GSharpArray<int> __gsharp_in___gsharp_id_0_output, int __gsharp_in___gsharp_id_1_n, __gsharp_context_Kassyi__GSharp__Tests__Shared__Core__SharedMemoryLimitKernels__PerBlockCountKernel* __gsharp_ctx){
