@@ -11,11 +11,15 @@ internal enum CSharpArgumentKind
 
     /// <summary>
     /// A <c>ref</c> argument, pinned for the run and passed through its pointer, so that the kernel writes the caller's
-    /// variable and two parameters that receive one variable stay one variable (#1061).
+    /// variable and two parameters that receive one variable stay one variable (#1061). A <c>ref Span&lt;T&gt;</c> or
+    /// <c>ref ReadOnlySpan&lt;T&gt;</c> is such a variable too: the pointer is to the caller's span itself.
     /// </summary>
     Ref,
 
-    /// <summary>The same for an <c>out</c> argument, which the launcher has set to <c>default</c>.</summary>
+    /// <summary>
+    /// The same for an <c>out</c> argument (<c>out Span&lt;T&gt;</c> included), which the launcher has set to
+    /// <c>default</c>.
+    /// </summary>
     Out,
 
     /// <summary>

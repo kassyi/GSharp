@@ -114,9 +114,10 @@ time: the reference that the GPU, native CPU and managed results are compared wi
 
 - The arguments are the ones passed to the launcher, as a C# call takes them. The copies that the launchers make for
   `[In]` arrays do not apply: a write to such an array reaches the caller's array.
-- A `ref` or `out` argument is the caller's variable, pinned for the run: the threads write it in place, so one
-  variable passed to two `ref` parameters stays one variable, and the writes made before a thread throws reach the
-  caller, as on the native CPU path.
+- A `ref` or `out` argument, a `ref Span<T>` or `ref ReadOnlySpan<T>` included, is the caller's variable, pinned for
+  the run: the threads write it in place, so one variable passed to two `ref` parameters stays one variable, and the
+  writes made before a thread throws reach the caller, as C# does. Threads that assign the same `ref` span without
+  synchronization race on it, which is undefined as for any other memory.
 - A kernel that returns a value fills the launcher's result array, one element per thread.
 - A thread that throws ends there, and the other threads run to their end, as a failing thread ends on the GPU
   ([semantics](../../01_language/06_semantics.md#63-undefined-behavior-is-an-error)): the writes of every thread before
@@ -135,6 +136,7 @@ construct:
 - a block or grid barrier (`Gpu.SyncThreads()`, `Gpu.SyncGrid()`), an mbarrier,
 - a warp shuffle, vote, match, reduction or WMMA operation, `Warp.ActiveMask()`,
 - `SharedMemory<T>`,
+- a kernel parameter of a ref struct type other than `Span<T>` and `ReadOnlySpan<T>`, which the threads cannot share,
 - code whose meaning only the generated code gives: an operator macro (`[GpuOperatorMacro]`), a `float` or `double`
   StackLinq `Sum` (summed in order by the generated code), `Gpu.InlinePtx`.
 
