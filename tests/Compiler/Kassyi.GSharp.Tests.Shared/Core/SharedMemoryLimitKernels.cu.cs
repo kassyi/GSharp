@@ -110,155 +110,366 @@ public static partial class SharedMemoryLimitKernels
     }
 
     // 70 static declarations (constant counts) and one dynamic one: only the dynamic one is counted in sharedMemBytes,
-    // and there is no limit on the number of declarations. Every thread writes the same value into each static buffer
-    // and reads it back, so no barrier is needed
+    // and there is no limit on the number of declarations. Threads 0 to 3 write their own element of each static buffer
+    // and read it back; the other threads use the dynamic buffer only, so no thread reads an element that another
+    // thread writes and no barrier is needed
     [GpuKernel]
     public static void ManyStaticDeclarationsKernel(int[] output, int n)
     {
         int tid = ThreadIndex.X;
         var s00 = new SharedMemory<int>(4);
-        s00[tid % 4] = 0;
+        if (tid < 4)
+        {
+            s00[tid] = 0;
+        }
         var s01 = new SharedMemory<int>(4);
-        s01[tid % 4] = 1;
+        if (tid < 4)
+        {
+            s01[tid] = 1;
+        }
         var s02 = new SharedMemory<int>(4);
-        s02[tid % 4] = 2;
+        if (tid < 4)
+        {
+            s02[tid] = 2;
+        }
         var s03 = new SharedMemory<int>(4);
-        s03[tid % 4] = 3;
+        if (tid < 4)
+        {
+            s03[tid] = 3;
+        }
         var s04 = new SharedMemory<int>(4);
-        s04[tid % 4] = 4;
+        if (tid < 4)
+        {
+            s04[tid] = 4;
+        }
         var s05 = new SharedMemory<int>(4);
-        s05[tid % 4] = 5;
+        if (tid < 4)
+        {
+            s05[tid] = 5;
+        }
         var s06 = new SharedMemory<int>(4);
-        s06[tid % 4] = 6;
+        if (tid < 4)
+        {
+            s06[tid] = 6;
+        }
         var s07 = new SharedMemory<int>(4);
-        s07[tid % 4] = 7;
+        if (tid < 4)
+        {
+            s07[tid] = 7;
+        }
         var s08 = new SharedMemory<int>(4);
-        s08[tid % 4] = 8;
+        if (tid < 4)
+        {
+            s08[tid] = 8;
+        }
         var s09 = new SharedMemory<int>(4);
-        s09[tid % 4] = 9;
+        if (tid < 4)
+        {
+            s09[tid] = 9;
+        }
         var s10 = new SharedMemory<int>(4);
-        s10[tid % 4] = 10;
+        if (tid < 4)
+        {
+            s10[tid] = 10;
+        }
         var s11 = new SharedMemory<int>(4);
-        s11[tid % 4] = 11;
+        if (tid < 4)
+        {
+            s11[tid] = 11;
+        }
         var s12 = new SharedMemory<int>(4);
-        s12[tid % 4] = 12;
+        if (tid < 4)
+        {
+            s12[tid] = 12;
+        }
         var s13 = new SharedMemory<int>(4);
-        s13[tid % 4] = 13;
+        if (tid < 4)
+        {
+            s13[tid] = 13;
+        }
         var s14 = new SharedMemory<int>(4);
-        s14[tid % 4] = 14;
+        if (tid < 4)
+        {
+            s14[tid] = 14;
+        }
         var s15 = new SharedMemory<int>(4);
-        s15[tid % 4] = 15;
+        if (tid < 4)
+        {
+            s15[tid] = 15;
+        }
         var s16 = new SharedMemory<int>(4);
-        s16[tid % 4] = 16;
+        if (tid < 4)
+        {
+            s16[tid] = 16;
+        }
         var s17 = new SharedMemory<int>(4);
-        s17[tid % 4] = 17;
+        if (tid < 4)
+        {
+            s17[tid] = 17;
+        }
         var s18 = new SharedMemory<int>(4);
-        s18[tid % 4] = 18;
+        if (tid < 4)
+        {
+            s18[tid] = 18;
+        }
         var s19 = new SharedMemory<int>(4);
-        s19[tid % 4] = 19;
+        if (tid < 4)
+        {
+            s19[tid] = 19;
+        }
         var s20 = new SharedMemory<int>(4);
-        s20[tid % 4] = 20;
+        if (tid < 4)
+        {
+            s20[tid] = 20;
+        }
         var s21 = new SharedMemory<int>(4);
-        s21[tid % 4] = 21;
+        if (tid < 4)
+        {
+            s21[tid] = 21;
+        }
         var s22 = new SharedMemory<int>(4);
-        s22[tid % 4] = 22;
+        if (tid < 4)
+        {
+            s22[tid] = 22;
+        }
         var s23 = new SharedMemory<int>(4);
-        s23[tid % 4] = 23;
+        if (tid < 4)
+        {
+            s23[tid] = 23;
+        }
         var s24 = new SharedMemory<int>(4);
-        s24[tid % 4] = 24;
+        if (tid < 4)
+        {
+            s24[tid] = 24;
+        }
         var s25 = new SharedMemory<int>(4);
-        s25[tid % 4] = 25;
+        if (tid < 4)
+        {
+            s25[tid] = 25;
+        }
         var s26 = new SharedMemory<int>(4);
-        s26[tid % 4] = 26;
+        if (tid < 4)
+        {
+            s26[tid] = 26;
+        }
         var s27 = new SharedMemory<int>(4);
-        s27[tid % 4] = 27;
+        if (tid < 4)
+        {
+            s27[tid] = 27;
+        }
         var s28 = new SharedMemory<int>(4);
-        s28[tid % 4] = 28;
+        if (tid < 4)
+        {
+            s28[tid] = 28;
+        }
         var s29 = new SharedMemory<int>(4);
-        s29[tid % 4] = 29;
+        if (tid < 4)
+        {
+            s29[tid] = 29;
+        }
         var s30 = new SharedMemory<int>(4);
-        s30[tid % 4] = 30;
+        if (tid < 4)
+        {
+            s30[tid] = 30;
+        }
         var s31 = new SharedMemory<int>(4);
-        s31[tid % 4] = 31;
+        if (tid < 4)
+        {
+            s31[tid] = 31;
+        }
         var s32 = new SharedMemory<int>(4);
-        s32[tid % 4] = 32;
+        if (tid < 4)
+        {
+            s32[tid] = 32;
+        }
         var s33 = new SharedMemory<int>(4);
-        s33[tid % 4] = 33;
+        if (tid < 4)
+        {
+            s33[tid] = 33;
+        }
         var s34 = new SharedMemory<int>(4);
-        s34[tid % 4] = 34;
+        if (tid < 4)
+        {
+            s34[tid] = 34;
+        }
         var s35 = new SharedMemory<int>(4);
-        s35[tid % 4] = 35;
+        if (tid < 4)
+        {
+            s35[tid] = 35;
+        }
         var s36 = new SharedMemory<int>(4);
-        s36[tid % 4] = 36;
+        if (tid < 4)
+        {
+            s36[tid] = 36;
+        }
         var s37 = new SharedMemory<int>(4);
-        s37[tid % 4] = 37;
+        if (tid < 4)
+        {
+            s37[tid] = 37;
+        }
         var s38 = new SharedMemory<int>(4);
-        s38[tid % 4] = 38;
+        if (tid < 4)
+        {
+            s38[tid] = 38;
+        }
         var s39 = new SharedMemory<int>(4);
-        s39[tid % 4] = 39;
+        if (tid < 4)
+        {
+            s39[tid] = 39;
+        }
         var s40 = new SharedMemory<int>(4);
-        s40[tid % 4] = 40;
+        if (tid < 4)
+        {
+            s40[tid] = 40;
+        }
         var s41 = new SharedMemory<int>(4);
-        s41[tid % 4] = 41;
+        if (tid < 4)
+        {
+            s41[tid] = 41;
+        }
         var s42 = new SharedMemory<int>(4);
-        s42[tid % 4] = 42;
+        if (tid < 4)
+        {
+            s42[tid] = 42;
+        }
         var s43 = new SharedMemory<int>(4);
-        s43[tid % 4] = 43;
+        if (tid < 4)
+        {
+            s43[tid] = 43;
+        }
         var s44 = new SharedMemory<int>(4);
-        s44[tid % 4] = 44;
+        if (tid < 4)
+        {
+            s44[tid] = 44;
+        }
         var s45 = new SharedMemory<int>(4);
-        s45[tid % 4] = 45;
+        if (tid < 4)
+        {
+            s45[tid] = 45;
+        }
         var s46 = new SharedMemory<int>(4);
-        s46[tid % 4] = 46;
+        if (tid < 4)
+        {
+            s46[tid] = 46;
+        }
         var s47 = new SharedMemory<int>(4);
-        s47[tid % 4] = 47;
+        if (tid < 4)
+        {
+            s47[tid] = 47;
+        }
         var s48 = new SharedMemory<int>(4);
-        s48[tid % 4] = 48;
+        if (tid < 4)
+        {
+            s48[tid] = 48;
+        }
         var s49 = new SharedMemory<int>(4);
-        s49[tid % 4] = 49;
+        if (tid < 4)
+        {
+            s49[tid] = 49;
+        }
         var s50 = new SharedMemory<int>(4);
-        s50[tid % 4] = 50;
+        if (tid < 4)
+        {
+            s50[tid] = 50;
+        }
         var s51 = new SharedMemory<int>(4);
-        s51[tid % 4] = 51;
+        if (tid < 4)
+        {
+            s51[tid] = 51;
+        }
         var s52 = new SharedMemory<int>(4);
-        s52[tid % 4] = 52;
+        if (tid < 4)
+        {
+            s52[tid] = 52;
+        }
         var s53 = new SharedMemory<int>(4);
-        s53[tid % 4] = 53;
+        if (tid < 4)
+        {
+            s53[tid] = 53;
+        }
         var s54 = new SharedMemory<int>(4);
-        s54[tid % 4] = 54;
+        if (tid < 4)
+        {
+            s54[tid] = 54;
+        }
         var s55 = new SharedMemory<int>(4);
-        s55[tid % 4] = 55;
+        if (tid < 4)
+        {
+            s55[tid] = 55;
+        }
         var s56 = new SharedMemory<int>(4);
-        s56[tid % 4] = 56;
+        if (tid < 4)
+        {
+            s56[tid] = 56;
+        }
         var s57 = new SharedMemory<int>(4);
-        s57[tid % 4] = 57;
+        if (tid < 4)
+        {
+            s57[tid] = 57;
+        }
         var s58 = new SharedMemory<int>(4);
-        s58[tid % 4] = 58;
+        if (tid < 4)
+        {
+            s58[tid] = 58;
+        }
         var s59 = new SharedMemory<int>(4);
-        s59[tid % 4] = 59;
+        if (tid < 4)
+        {
+            s59[tid] = 59;
+        }
         var s60 = new SharedMemory<int>(4);
-        s60[tid % 4] = 60;
+        if (tid < 4)
+        {
+            s60[tid] = 60;
+        }
         var s61 = new SharedMemory<int>(4);
-        s61[tid % 4] = 61;
+        if (tid < 4)
+        {
+            s61[tid] = 61;
+        }
         var s62 = new SharedMemory<int>(4);
-        s62[tid % 4] = 62;
+        if (tid < 4)
+        {
+            s62[tid] = 62;
+        }
         var s63 = new SharedMemory<int>(4);
-        s63[tid % 4] = 63;
+        if (tid < 4)
+        {
+            s63[tid] = 63;
+        }
         var s64 = new SharedMemory<int>(4);
-        s64[tid % 4] = 64;
+        if (tid < 4)
+        {
+            s64[tid] = 64;
+        }
         var s65 = new SharedMemory<int>(4);
-        s65[tid % 4] = 65;
+        if (tid < 4)
+        {
+            s65[tid] = 65;
+        }
         var s66 = new SharedMemory<int>(4);
-        s66[tid % 4] = 66;
+        if (tid < 4)
+        {
+            s66[tid] = 66;
+        }
         var s67 = new SharedMemory<int>(4);
-        s67[tid % 4] = 67;
+        if (tid < 4)
+        {
+            s67[tid] = 67;
+        }
         var s68 = new SharedMemory<int>(4);
-        s68[tid % 4] = 68;
+        if (tid < 4)
+        {
+            s68[tid] = 68;
+        }
         var s69 = new SharedMemory<int>(4);
-        s69[tid % 4] = 69;
+        if (tid < 4)
+        {
+            s69[tid] = 69;
+        }
         var d = new SharedMemory<int>(n);
         d[tid] = tid;
-        output[tid] = d[tid] + s00[tid % 4]+s01[tid % 4]+s02[tid % 4]+s03[tid % 4]+s04[tid % 4]+s05[tid % 4]+s06[tid % 4]+s07[tid % 4]+s08[tid % 4]+s09[tid % 4]+s10[tid % 4]+s11[tid % 4]+s12[tid % 4]+s13[tid % 4]+s14[tid % 4]+s15[tid % 4]+s16[tid % 4]+s17[tid % 4]+s18[tid % 4]+s19[tid % 4]+s20[tid % 4]+s21[tid % 4]+s22[tid % 4]+s23[tid % 4]+s24[tid % 4]+s25[tid % 4]+s26[tid % 4]+s27[tid % 4]+s28[tid % 4]+s29[tid % 4]+s30[tid % 4]+s31[tid % 4]+s32[tid % 4]+s33[tid % 4]+s34[tid % 4]+s35[tid % 4]+s36[tid % 4]+s37[tid % 4]+s38[tid % 4]+s39[tid % 4]+s40[tid % 4]+s41[tid % 4]+s42[tid % 4]+s43[tid % 4]+s44[tid % 4]+s45[tid % 4]+s46[tid % 4]+s47[tid % 4]+s48[tid % 4]+s49[tid % 4]+s50[tid % 4]+s51[tid % 4]+s52[tid % 4]+s53[tid % 4]+s54[tid % 4]+s55[tid % 4]+s56[tid % 4]+s57[tid % 4]+s58[tid % 4]+s59[tid % 4]+s60[tid % 4]+s61[tid % 4]+s62[tid % 4]+s63[tid % 4]+s64[tid % 4]+s65[tid % 4]+s66[tid % 4]+s67[tid % 4]+s68[tid % 4]+s69[tid % 4];
+        output[tid] = d[tid] + (tid < 4 ? s00[tid]+s01[tid]+s02[tid]+s03[tid]+s04[tid]+s05[tid]+s06[tid]+s07[tid]+s08[tid]+s09[tid]+s10[tid]+s11[tid]+s12[tid]+s13[tid]+s14[tid]+s15[tid]+s16[tid]+s17[tid]+s18[tid]+s19[tid]+s20[tid]+s21[tid]+s22[tid]+s23[tid]+s24[tid]+s25[tid]+s26[tid]+s27[tid]+s28[tid]+s29[tid]+s30[tid]+s31[tid]+s32[tid]+s33[tid]+s34[tid]+s35[tid]+s36[tid]+s37[tid]+s38[tid]+s39[tid]+s40[tid]+s41[tid]+s42[tid]+s43[tid]+s44[tid]+s45[tid]+s46[tid]+s47[tid]+s48[tid]+s49[tid]+s50[tid]+s51[tid]+s52[tid]+s53[tid]+s54[tid]+s55[tid]+s56[tid]+s57[tid]+s58[tid]+s59[tid]+s60[tid]+s61[tid]+s62[tid]+s63[tid]+s64[tid]+s65[tid]+s66[tid]+s67[tid]+s68[tid]+s69[tid] : 0);
     }
 
     // Each block places a first region with a count of its own and a second region after it. On the managed path the
