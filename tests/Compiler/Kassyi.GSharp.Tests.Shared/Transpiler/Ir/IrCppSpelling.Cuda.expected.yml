@@ -16,27 +16,27 @@
 #   difference in IrCppRouteDifferences.Cuda.expected.yml and the native run of IrNullSpellingTests.
 keys:
   - {key: "Cuda:IrBinary/FloatingRemainder", compared: 7, matched: 7, legacyFailed: 0, unobservable: 7}
-  - {key: "Cuda:IrBinary/Folded", compared: 155, matched: 155, legacyFailed: 0, unobservable: 0}
+  - {key: "Cuda:IrBinary/Folded", compared: 157, matched: 157, legacyFailed: 0, unobservable: 0}
   - {key: "Cuda:IrBinary/FoldedBool", compared: 6, matched: 6, legacyFailed: 0, unobservable: 0}
-  - {key: "Cuda:IrBinary/Helper", compared: 5552, matched: 5552, legacyFailed: 0, unobservable: 4493}
+  - {key: "Cuda:IrBinary/Helper", compared: 5563, matched: 5563, legacyFailed: 0, unobservable: 4495}
   - {key: "Cuda:IrBinary/NarrowEnum", compared: 13, matched: 13, legacyFailed: 0, unobservable: 0}
-  - {key: "Cuda:IrBinary/Plain", compared: 3237, matched: 3237, legacyFailed: 1, unobservable: 2529}
+  - {key: "Cuda:IrBinary/Plain", compared: 3238, matched: 3238, legacyFailed: 1, unobservable: 2532}
   - {key: "Cuda:IrBinary/Promoted", compared: 98, matched: 98, legacyFailed: 0, unobservable: 1}
   - {key: "Cuda:IrBinary/Shift", compared: 108, matched: 108, legacyFailed: 0, unobservable: 24}
-  - {key: "Cuda:IrConditional/Plain", compared: 409, matched: 409, legacyFailed: 0, unobservable: 601}
+  - {key: "Cuda:IrConditional/Plain", compared: 409, matched: 409, legacyFailed: 0, unobservable: 606}
   - {key: "Cuda:IrConditional/Promoted", compared: 18, matched: 18, legacyFailed: 0, unobservable: 2}
-  - {key: "Cuda:IrConstant/Literal", compared: 20998, matched: 20998, legacyFailed: 0, unobservable: 7}
+  - {key: "Cuda:IrConstant/Literal", compared: 21025, matched: 21025, legacyFailed: 0, unobservable: 7}
   - {key: "Cuda:IrConstant/Null", compared: 29, matched: 29, legacyFailed: 0, unobservable: 0}
   - {key: "Cuda:IrConstant/Value", compared: 968, matched: 968, legacyFailed: 0, unobservable: 8}
-  - {key: "Cuda:IrConversion/Cast", compared: 855, matched: 855, legacyFailed: 0, unobservable: 677}
+  - {key: "Cuda:IrConversion/Cast", compared: 858, matched: 858, legacyFailed: 0, unobservable: 677}
   - {key: "Cuda:IrConversion/FloatToInteger", compared: 70, matched: 70, legacyFailed: 0, unobservable: 57}
   - {key: "Cuda:IrConversion/Folded", compared: 49, matched: 49, legacyFailed: 0, unobservable: 0}
-  - {key: "Cuda:IrLogical/Logical", compared: 69, matched: 69, legacyFailed: 0, unobservable: 215}
-  - {key: "Cuda:IrUnary/Folded", compared: 373, matched: 373, legacyFailed: 0, unobservable: 0}
+  - {key: "Cuda:IrLogical/Logical", compared: 70, matched: 70, legacyFailed: 0, unobservable: 215}
+  - {key: "Cuda:IrUnary/Folded", compared: 372, matched: 372, legacyFailed: 0, unobservable: 0}
   - {key: "Cuda:IrUnary/Helper", compared: 71, matched: 71, legacyFailed: 0, unobservable: 2}
   - {key: "Cuda:IrUnary/NarrowEnum", compared: 4, matched: 4, legacyFailed: 0, unobservable: 0}
   - {key: "Cuda:IrUnary/Plain", compared: 77, matched: 77, legacyFailed: 0, unobservable: 27}
   - {key: "Cuda:IrUnary/Promoted", compared: 5, matched: 5, legacyFailed: 0, unobservable: 0}
-  - {key: "Cuda:IrVariableReference/Local", compared: 23560, matched: 23560, legacyFailed: 0, unobservable: 66}
-  - {key: "Cuda:IrVariableReference/Parameter", compared: 17467, matched: 17467, legacyFailed: 0, unobservable: 197}
+  - {key: "Cuda:IrVariableReference/Local", compared: 23577, matched: 23577, legacyFailed: 0, unobservable: 66}
+  - {key: "Cuda:IrVariableReference/Parameter", compared: 17483, matched: 17483, legacyFailed: 0, unobservable: 197}
   - {key: "Cuda:IrVariableReference/RefParameter", compared: 1219, matched: 1219, legacyFailed: 0, unobservable: 1}
