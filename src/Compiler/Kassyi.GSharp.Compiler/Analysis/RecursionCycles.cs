@@ -22,7 +22,9 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 /// </remarks>
 internal static class RecursionCycles
 {
-    private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_recursive = new();
+    // [WHY] The strongly connected components of the call graph are found once per compilation, not once per function:
+    // a search from each function costs the square of the number of functions on a ring or a chain
+    private static readonly ConditionalWeakTable<Compilation, RecursionGraph> s_graphs = new();
 
     private static readonly PerCompilationSymbolCache<IMethodSymbol, ImmutableArray<IMethodSymbol>> s_callees = new();
 
@@ -33,14 +35,7 @@ internal static class RecursionCycles
     public static bool IsRecursive(IMethodSymbol method, Compilation compilation)
     {
         var start = SuspensionAnalysis.ToCanonicalDefinitionPart(method.GetConstructedReducedFrom() ?? method);
-        var answers = s_recursive.For(compilation);
-        if (!answers.TryGetValue(start, out var recursive))
-        {
-            recursive = Find(start, compilation);
-            answers.TryAdd(start, recursive);
-        }
-
-        return recursive;
+        return GetGraph(compilation).IsRecursive(start);
     }
 
     /// <summary>
@@ -62,27 +57,14 @@ internal static class RecursionCycles
     {
         var start = SuspensionAnalysis.ToCanonicalDefinitionPart(kernel.GetConstructedReducedFrom() ?? kernel);
         var found = new List<IMethodSymbol>();
-        var visited = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default) { start };
-        var pending = new Queue<CallPathStep>();
-        pending.Enqueue(new CallPathStep(start, caller: null));
-        while (pending.Count > 0)
+        foreach (var (method, recursive) in GetGraph(compilation).Reach(start))
         {
-            var step = pending.Dequeue();
-            var method = step.Function;
-            if (!method.IsEqualTo(start) && IsRecursive(method, compilation))
+            if (recursive && !method.IsEqualTo(start))
             {
                 found.Add(method);
             }
 
             AddRecursiveLocalFunctions(method, compilation, found);
-            foreach (var callee in GetCallees(method, compilation))
-            {
-                // A call that makes a new construction at every turn of a cycle of type arguments ends the walk
-                if (!CallPathStep.StopsPolymorphicRecursion(callee, step, compilation) && visited.Add(callee))
-                {
-                    pending.Enqueue(new CallPathStep(callee, step));
-                }
-            }
         }
 
         if (found.Count == 0)
@@ -134,77 +116,8 @@ internal static class RecursionCycles
         }
     }
 
-    // A walk from start for a path that comes back to it. visited keeps a method once: a method that is not start and
-    // has been walked without finding start finds it by no other path either
-    private static bool Find(IMethodSymbol start, Compilation compilation)
-    {
-        var visited = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default) { start };
-        var path = new List<IMethodSymbol> { start };
-        var next = new List<int> { 0 };
-        while (path.Count > 0)
-        {
-            var current = path[path.Count - 1];
-            var callees = GetCallees(current, compilation);
-            var index = next[next.Count - 1];
-            if (index >= callees.Length)
-            {
-                path.RemoveAt(path.Count - 1);
-                next.RemoveAt(next.Count - 1);
-                continue;
-            }
-
-            next[next.Count - 1] = index + 1;
-            var callee = callees[index];
-            if (callee.IsEqualTo(start))
-            {
-                return true;
-            }
-
-            // A call that makes a new construction at every turn of a cycle of type arguments is not followed: the walk
-            // would build a larger type each time and never end. It closes a cycle only when start is on it
-            if (RepeatsPolymorphicCycle(path, callee, compilation, out var startOnCycle))
-            {
-                if (startOnCycle)
-                {
-                    return true;
-                }
-
-                continue;
-            }
-
-            if (visited.Add(callee))
-            {
-                path.Add(callee);
-                next.Add(0);
-            }
-        }
-
-        return false;
-    }
-
-    // Whether callee, called by the last method of path, makes a new construction of a definition on the path at every
-    // turn of a cycle of type arguments (CallPathStep.StopsPolymorphicRecursion). startOnCycle tells whether the start of
-    // the path (its first method) is on that cycle: the cycle holds the methods from the first one of the definition of
-    // callee, so it holds the start only when that one is the start
-    private static bool RepeatsPolymorphicCycle(List<IMethodSymbol> path, IMethodSymbol callee, Compilation compilation,
-        out bool startOnCycle)
-    {
-        startOnCycle = false;
-        var caller = new CallPathStep(path[0], caller: null);
-        for (var i = 1; i < path.Count; i++)
-        {
-            caller = new CallPathStep(path[i], caller);
-        }
-
-        if (!CallPathStep.StopsPolymorphicRecursion(callee, caller, compilation))
-        {
-            return false;
-        }
-
-        startOnCycle = GenericExpansion.GetCanonicalDefinition(path[0])
-            .IsEqualTo(GenericExpansion.GetCanonicalDefinition(callee));
-        return true;
-    }
+    private static RecursionGraph GetGraph(Compilation compilation) =>
+        s_graphs.GetValue(compilation, static c => new RecursionGraph(c, m => GetCallees(m, c)));
 
     private static ImmutableArray<IMethodSymbol> GetCallees(IMethodSymbol method, Compilation compilation)
     {
@@ -227,6 +140,7 @@ internal static class RecursionCycles
         }
 
         var callees = ImmutableArray.CreateBuilder<IMethodSymbol>();
+        var added = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
         foreach (var site in DirectCallees.Of(bodies, TypeArgumentMap.Of(method), compilation))
         {
             var callee = SuspensionAnalysis.ToCanonicalDefinitionPart(site.Callee.GetConstructedReducedFrom() ?? site.Callee);
@@ -234,7 +148,7 @@ internal static class RecursionCycles
             if (callee.MethodKind != MethodKind.LocalFunction &&
                 !DeviceFunctionBodies.IsDefaultStructConstructor(definition) &&
                 !SuspensionAnalysis.IsAutoPropertyAccessor(definition) &&
-                !callees.AsStackEnumerable().Any(callee, static (known, added) => known.IsEqualTo(added)))
+                added.Add(callee))
             {
                 callees.Add(callee);
             }

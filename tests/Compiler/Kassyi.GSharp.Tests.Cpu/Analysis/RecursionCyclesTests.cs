@@ -1,4 +1,5 @@
 #nullable enable
+using System.Text;
 using Kassyi.GSharp.Compiler.Analysis;
 
 namespace Kassyi.GSharp.Tests.Shared.Analysis;
@@ -85,6 +86,32 @@ public class RecursionCyclesTests
     {
         Assert.Null(RecursionCycles.Describe(Method("DiamondKernel"), s_compilation));
         Assert.Null(RecursionCycles.Describe(Method("StaticAbstractStopKernel"), s_compilation));
+    }
+
+    // A cycle and a chain of thousands of functions: the search is iterative (a recursive one would use up the stack) and
+    // the components are found once, not once per function
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(3000, true)]
+    [InlineData(3000, false)]
+    public void IsRecursive_LongRingOrChain_FollowsTheComponent(int length, bool ring)
+    {
+        var source = new StringBuilder();
+        source.AppendLine("using Kassyi.GSharp.Core;").AppendLine("namespace P;").AppendLine("public static class C {");
+        for (var i = 0; i < length; i++)
+        {
+            var next = ring ? $"F{(i + 1) % length}(x - 1)" : i + 1 < length ? $"F{i + 1}(x)" : "x";
+            source.AppendLine($"[GpuDeviceFunction] public static int F{i}(int x) => x == 0 ? 0 : {next};");
+        }
+
+        source.Append("[GpuKernel] public static void K(int[] a) { a[0] = F0(a[0]); } }");
+        var compilation = RoslynTestUtility.CreateCompilation(source.ToString());
+        IMethodSymbol Function(string name) =>
+            compilation.GetSymbolsWithName(name, SymbolFilter.Member).OfType<IMethodSymbol>().Single();
+
+        Assert.Equal(ring, RecursionCycles.IsRecursive(Function("F0"), compilation));
+        Assert.Equal(ring, RecursionCycles.IsRecursive(Function($"F{length - 1}"), compilation));
+        Assert.Equal(ring, RecursionCycles.Describe(Function("K"), compilation) != null);
     }
 
     private static IMethodSymbol Method(string name) =>
