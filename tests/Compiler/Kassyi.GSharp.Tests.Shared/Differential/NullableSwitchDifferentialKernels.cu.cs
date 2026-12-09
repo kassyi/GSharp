@@ -186,5 +186,68 @@ namespace Kassyi.GSharp.Tests.Shared.Differential
             dst[col + 1] = boolean;
             dst[col + 2] = wideResult;
         }
+
+        /// <summary>A struct that a switch on a nullable value of it can only test against null.</summary>
+        public struct SwitchCell
+        {
+            public int Field;
+        }
+
+        [GpuDeviceFunction]
+        public static SwitchCell MakeCell(int field)
+        {
+            SwitchCell cell = default;
+            cell.Field = field;
+            return cell;
+        }
+
+        // The value is not an integer, char, bool or enum: only case null and default can name it, and a C++ switch
+        // cannot take it
+        [GpuKernel]
+        public static void NonIntegerSubjectKernel(int[] a, int[] dst, int n)
+        {
+            int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+            if (t >= n)
+            {
+                return;
+            }
+
+            int x = a[t];
+            SwitchCell? cell = (x & 1) == 0 ? null : MakeCell(x);
+            double? real = (x & 2) == 0 ? null : x * 0.5;
+            float? single = (x & 4) == 0 ? null : x * 0.25f;
+
+            int structResult;
+            switch (cell)
+            {
+                case null:
+                    structResult = -100;
+                    break;
+                default:
+                    structResult = 7;
+                    break;
+            }
+
+            int doubleResult = 3;
+            switch (real)
+            {
+                case null:
+                    doubleResult = -200;
+                    break;
+            }
+
+            int singleResult = 4;
+            switch (single)
+            {
+                default:
+                    singleResult = 9;
+                    break;
+            }
+
+            int col = t * 3;
+            dst[col + 0] = structResult;
+            dst[col + 1] = doubleResult;
+            dst[col + 2] = singleResult;
+        }
     }
 }

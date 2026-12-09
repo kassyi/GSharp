@@ -39,6 +39,9 @@ public class NullableSwitchDifferentialTests
     internal static readonly DifferentialCase s_sharedSections = Case(
         NullableSwitchDifferentialKernels.LaunchSharedSectionsKernel, ["shared", "boolean", "wide"]);
 
+    internal static readonly DifferentialCase s_nonIntegerSubject = Case(
+        NullableSwitchDifferentialKernels.LaunchNonIntegerSubjectKernel, ["struct", "double", "single"]);
+
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]
@@ -73,4 +76,11 @@ public class NullableSwitchDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void NullableSwitch_NullSharingASectionAndOtherSubjectTypes_MatchesTheOracleOnEveryPath() =>
         DifferentialRunner.Run(s_sharedSections);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void NullableSwitch_StructAndFloatingPointSubjects_TakeTheNullAndDefaultSections() =>
+        DifferentialRunner.Run(s_nonIntegerSubject);
 }

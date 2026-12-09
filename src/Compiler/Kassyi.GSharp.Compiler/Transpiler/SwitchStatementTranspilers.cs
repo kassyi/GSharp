@@ -82,6 +82,7 @@ internal static class SwitchStatementTranspilers
     // default, else past the switch:
     // { auto __gsharp_seq_0 = <value>; if (!__gsharp_seq_0.HasValue) goto <label of null or default>;
     //   switch (__gsharp_seq_0.Value) { ... } }
+    // (switch (0) for a value that is not an integer, char, bool or enum)
     private static void TranspileNullableSwitch(SwitchStatementSyntax node, int switchId, ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
@@ -106,13 +107,31 @@ internal static class SwitchStatementTranspilers
             writer.Append("switch");
             using (writer.Parentheses())
             {
-                EvaluationOrder.AppendTempName(writer, temp);
-                writer.Append(".Value");
+                if (IsSwitchableValue(context.Query.SemanticModel.GetTypeSymbol(node.Expression)))
+                {
+                    EvaluationOrder.AppendTempName(writer, temp);
+                    writer.Append(".Value");
+                }
+                else
+                {
+                    // A struct, float or double value is not a C++ switch operand, and no constant case can name it
+                    // (such a label reports GSH0003): only case null and default are left, and a value goes to default
+                    writer.Append('0');
+                }
             }
 
             TranspileSections(node, ref context);
         }
     }
+
+    // Whether the Value of a Nullable<T> can be the operand of a C++ switch: an integer, char, bool or enum
+    private static bool IsSwitchableValue(ITypeSymbol? nullableType) =>
+        nullableType?.UnwrapNullable() is { } type &&
+        (type.TypeKind == TypeKind.Enum ||
+         type.SpecialType is SpecialType.System_SByte or SpecialType.System_Byte or SpecialType.System_Int16 or
+             SpecialType.System_UInt16 or SpecialType.System_Int32 or SpecialType.System_UInt32 or
+             SpecialType.System_Int64 or SpecialType.System_UInt64 or SpecialType.System_Char or
+             SpecialType.System_Boolean or SpecialType.System_IntPtr or SpecialType.System_UIntPtr);
 
     // The state label that a null value of a switch on a Nullable<T> jumps to: case null, else default, else none
     private static string? FindNullTarget(SwitchStatementSyntax node)
