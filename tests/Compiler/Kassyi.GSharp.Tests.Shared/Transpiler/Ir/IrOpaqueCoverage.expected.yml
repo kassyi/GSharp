@@ -1693,6 +1693,9 @@
 - {file: "TestCases/Generator/MutantSwitches_Instrumented.cs", method: "Kernels.SwitchKernel", node: "statement", reason: "UnsupportedOperation", operation: "Loop", syntax: "ForEachStatement", count: 1}
 - {file: "TestCases/Generator/MutantSwitches_Original.cs", method: "Kernels.Range", node: "statement", reason: "UnsupportedOperation", operation: "Loop", syntax: "ForStatement", count: 1}
 - {file: "TestCases/Generator/MutantSwitches_Original.cs", method: "Kernels.SwitchKernel", node: "statement", reason: "UnsupportedOperation", operation: "Loop", syntax: "ForEachStatement", count: 1}
+- {file: "TestCases/Generator/NonAsciiNames.cu.cs", method: "Kernels.Run", node: "expression", reason: "UnsupportedShape", operation: "Invocation", syntax: "InvocationExpression", count: 1}
+- {file: "TestCases/Generator/NonAsciiNames.cu.cs", method: "Kernels.Run", node: "statement", reason: "UnsupportedOperation", operation: "LocalFunction", syntax: "LocalFunctionStatement", count: 1}
+- {file: "TestCases/Generator/NonAsciiNames.cu.cs", method: "Paar.積", node: "expression", reason: "UnsupportedShape", operation: "ParameterReference", syntax: "IdentifierName", count: 2}
 - {file: "TestCases/Generator/SadPathDiagnostics.cu.cs", method: "ErrorSpecKernel.BadKernel", node: "expression", reason: "UnsupportedShape", operation: "ObjectCreation", syntax: "ObjectCreationExpression", detail: "class", count: 1}
 - {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.UnmarkedBuilderKernel", node: "expression", reason: "UnsupportedOperation", operation: "CollectionExpression", syntax: "CollectionExpression", count: 1}
 - {file: "TestCases/Generator/SpillSuppression.cu.cs", method: "Kernels.UnmarkedLambdaKernel", node: "expression", reason: "UnsupportedOperation", operation: "DelegateCreation", syntax: "SimpleLambdaExpression", count: 1}
