@@ -48,7 +48,10 @@ internal sealed class ManagedRaceTally
         }
     }
 
-    /// <summary>How many blocks have started.</summary>
+    /// <summary>
+    /// How many times a block has started running: a launch that synchronizes the grid starts each block once per grid
+    /// phase.
+    /// </summary>
     public int BlockStarts => Volatile.Read(ref _blockStarts);
 
     /// <summary>How many times a block barrier has released the threads that waited at it.</summary>
