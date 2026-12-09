@@ -260,9 +260,7 @@ public class CSharp10To12FeatureDiagnosticsTests
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
-        Assert.Equal(
-            [(Analyzer, 314, 34, 314, 40)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "TupleExpression"));
+        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "TupleExpression"));
     }
 
     // an is list pattern on a kernel array parameter and on a Span: GSH0003 at each is expression

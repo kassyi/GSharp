@@ -95,8 +95,8 @@ public class ModernPatternsTests : TranspilerTestBase
 
         // The analyzer reports the construct (UnsupportedSyntaxKindDiagnosticsTests); the transpiler records the failure and
         // writes a placeholder
-        diagnostics.AssertFails(GSharpDiagnostics.UnsupportedSyntax, "'TupleExpression'");
-        Assert.Contains("/*unsupported:TupleExpression*/", cudaSource);
+        diagnostics.AssertFails(GSharpDiagnostics.UnsupportedSyntax, GpuCodeConstraints.SwitchArmPatternNotSupported);
+        Assert.DoesNotContain("/*unsupported:TupleExpression*/", cudaSource);
     }
 
     [Fact]

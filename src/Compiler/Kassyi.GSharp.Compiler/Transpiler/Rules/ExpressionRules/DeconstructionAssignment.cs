@@ -30,9 +30,9 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
 /// </remarks>
 internal static class DeconstructionAssignment
 {
-    /// <summary>The GSH0003 text for a deconstruction whose right side has no tuple literal to take the elements from.</summary>
+    /// <summary>The GSH0003 text for a deconstruction whose right side is neither a tuple nor a tuple literal.</summary>
     public const string ValueNotATuple =
-        "deconstruction of a value that is not a tuple literal or a conditional of tuple literals";
+        "deconstruction of a value that is not a tuple literal and has no tuple type (a user-defined Deconstruct method has no device form: read the fields into locals instead)";
 
     /// <summary>The GSH0003 text for a deconstruction assignment whose value (a tuple) is used.</summary>
     public const string ValueUsed = "deconstruction assignment whose value is used";
@@ -49,6 +49,12 @@ internal static class DeconstructionAssignment
     private sealed record LeafValue(ExpressionSyntax Expression, int TargetIndex) : Value;
 
     private sealed record TupleValue(ImmutableArray<Value> Elements) : Value;
+
+    // A value of a tuple type: it is evaluated once into __gsharp_tuple_src_<Id>, and each element is read from it
+    private sealed record TupleSourceValue(ExpressionSyntax Source, int Id, Value Elements) : Value;
+
+    // The element of a tuple source, as its C++ member path (__gsharp_tuple_src_0.Rest.Item2)
+    private sealed record PathValue(string Path, int TargetIndex) : Value;
 
     // The types of the targets FirstTarget.. that both branches assign, from the tuple type of the conditional (default
     // when it has none)
@@ -161,8 +167,55 @@ internal static class DeconstructionAssignment
                     types.Count == end - firstTarget ? types.MoveToImmutable() : default, firstTarget);
             }
             default:
-                return null;
+                return CreateTupleSource(shape, right, targets, model, ref next);
         }
+    }
+
+    // A value of a tuple type whose elements match the shape of the left side: it is read once, and each target takes
+    // an element of it; null for any other value (a Deconstruct method)
+    private static Value? CreateTupleSource(ImmutableArray<SyntaxNode> shape, ExpressionSyntax right,
+        ImmutableArray<Target>.Builder? targets, SemanticModel model, ref int next)
+    {
+        if (model.GetTypeSymbol(right) is not INamedTypeSymbol { IsTupleType: true } type ||
+            type.TupleElements.Length != shape.Length)
+        {
+            return null;
+        }
+
+        var id = next;
+        var source = $"{GSharpInternalNames.Lowering.TupleTempPrefix}src_{id}";
+        return CreateElements(shape, type, source, targets, model, ref next) is { } elements
+            ? new TupleSourceValue(right, id, elements)
+            : null;
+    }
+
+    // The targets of <shape> paired with the elements of <type>, which are read from <path>
+    private static Value? CreateElements(ImmutableArray<SyntaxNode> shape, INamedTypeSymbol type, string path,
+        ImmutableArray<Target>.Builder? targets, SemanticModel model, ref int next)
+    {
+        var elements = ImmutableArray.CreateBuilder<Value>(shape.Length);
+        for (var i = 0; i < shape.Length; i++)
+        {
+            var elementPath = path + "." + TupleElementNames.SpellIndex(i);
+            var nested = GetShape(shape[i]);
+            if (nested.IsDefault)
+            {
+                targets?.Add(CreateTarget(shape[i], model));
+                elements.Add(new PathValue(elementPath, next++));
+                continue;
+            }
+
+            if (type.TupleElements[i].Type is not INamedTypeSymbol { IsTupleType: true } nestedType ||
+                nestedType.TupleElements.Length != nested.Length ||
+                CreateElements(nested, nestedType, elementPath, targets, model, ref next) is not { } nestedValue)
+            {
+                return null;
+            }
+
+            elements.Add(nestedValue);
+        }
+
+        return new TupleValue(elements.MoveToImmutable());
     }
 
     // The elements of a nested left side, or default for a single target
@@ -251,6 +304,8 @@ internal static class DeconstructionAssignment
                 }
 
                 return null;
+            case TupleSourceValue source:
+                return FindUndeclarableType(source.Elements);
             case ConditionalValue conditional:
                 if (conditional.ElementTypes.IsDefault ||
                     !conditional.ElementTypes
@@ -406,6 +461,23 @@ internal static class DeconstructionAssignment
                 }
 
                 return;
+            case TupleSourceValue source:
+                writer.Append($"auto {GSharpInternalNames.Lowering.TupleTempPrefix}src_{source.Id} = ");
+                context.Visitor.Visit(source.Source);
+                writer.AppendLine(";");
+                EmitValue(source.Elements, plan, declared, ref context);
+                return;
+            case PathValue path:
+                if (plan.Targets[path.TargetIndex].Node == null)
+                {
+                    writer.AppendLine($"(void){path.Path};");
+                    return;
+                }
+
+                writer.AppendLine(declared
+                    ? $"{GSharpInternalNames.Lowering.TupleTempPrefix}{path.TargetIndex} = {path.Path};"
+                    : $"auto {GSharpInternalNames.Lowering.TupleTempPrefix}{path.TargetIndex} = {path.Path};");
+                return;
             case ConditionalValue conditional:
                 if (!declared)
                 {
@@ -465,6 +537,9 @@ internal static class DeconstructionAssignment
                 }
 
                 return;
+            case TupleSourceValue source:
+                effects.Add(ExpressionEffects.Of(source.Source, model));
+                return;
             case ConditionalValue conditional:
                 effects.Add(ExpressionEffects.Of(conditional.Condition, model));
                 AddValueEffects(conditional.WhenTrue, model, effects);
@@ -514,7 +589,7 @@ internal static class DeconstructionAssignment
         return false;
     }
 
-    private static void Fail(SyntaxNode node, string message, ref TranspileContext context)
+    internal static void Fail(SyntaxNode node, string message, ref TranspileContext context)
     {
         context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, message);
         context.Visitor.AppendUnsupportedPlaceholder(node);
