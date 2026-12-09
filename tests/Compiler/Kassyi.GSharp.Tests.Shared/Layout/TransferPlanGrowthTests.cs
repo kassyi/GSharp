@@ -146,9 +146,9 @@ public class TransferPlanGrowthTests
         AssertLauncherGenerated(run, "LaunchNullableChainKernel");
     }
 
-    // A parameter by value of a struct whose chain of two fields per level reaches the same struct 2^40 ways, with a size
-    // that a kernel parameter may have (the fields overlap): KernelParameterShape.Classify walks every field to count
-    // its arrays
+    // A parameter by value of a struct whose chain of two fields per level reaches the same struct 2^40 ways, with a
+    // size that a kernel parameter may have (the fields overlap): KernelParameterShape.Classify walks every field to
+    // count its arrays
     [Fact(Timeout = 60_000)]
     [Scenario(TestScenario.Boundary)]
     public async Task RunGenerator_KernelParameterByValueOfAUnionChain_Completes()
@@ -398,15 +398,15 @@ public class TransferPlanGrowthTests
 
     // A call after another one finds the plan of the first: the same instance, which a record compares by reference
     // before it compares its members
-    [Fact]
+    [Fact(Timeout = 30_000)]
     [Scenario(TestScenario.Boundary)]
-    public void Plan_SameTypeTwice_ReturnsTheSameInstance()
+    public async Task Plan_SameTypeTwice_ReturnsTheSameInstance()
     {
         var compilation = RoslynTestUtility.CreateCompilation(CutChain(string.Empty));
         var head = GetType(compilation, $"Q{CutDepth}");
 
-        var first = TransferPlanner.Plan(head, s_cudaDialect);
-        var second = TransferPlanner.Plan(head, s_cudaDialect);
+        var (first, second) = await Task.Run(() =>
+            (TransferPlanner.Plan(head, s_cudaDialect), TransferPlanner.Plan(head, s_cudaDialect)));
 
         Assert.Same(first, second);
     }
@@ -464,11 +464,13 @@ public class TransferPlanGrowthTests
         var second = Assert.IsType<TransferPlan.Convert>(top).Members.AsImmutableArray()
             .Single(static m => m.Name == "Second").Plan;
         var aloneCompilation = RoslynTestUtility.CreateCompilation(Source);
-        var nOfInt = GetType(aloneCompilation, "N`1").Construct(aloneCompilation.GetSpecialType(SpecialType.System_Int32));
+        var nOfInt = GetType(aloneCompilation, "N`1")
+            .Construct(aloneCompilation.GetSpecialType(SpecialType.System_Int32));
         Assert.Equal(TransferPlanner.Plan(nOfInt, s_cudaDialect), second);
         // The plan of M alone is not the one below N<int>
-        Assert.NotEqual(PlanAlone(Source, "M"),
-            Assert.IsType<TransferPlan.Convert>(second).Members.AsImmutableArray().Single(static m => m.Name == "Side").Plan);
+        var side = Assert.IsType<TransferPlan.Convert>(second).Members.AsImmutableArray()
+            .Single(static m => m.Name == "Side").Plan;
+        Assert.NotEqual(PlanAlone(Source, "M"), side);
     }
 
     // The plan of a struct in a compilation of its own: the plans are kept per symbol, so a plan taken from the

@@ -31,17 +31,15 @@ internal static class TransferPlanner
         public Dictionary<ITypeSymbol, CachedStructPlan> Finished { get; } = new(SymbolEqualityComparer.Default);
 
         // The frame of the struct being planned; a frame of depth -1 stands for the type that Plan was asked about
-        public PlanFrame Current { get; set; } = new(-1, null);
+        public PlanFrame Current { get; set; } = new(-1);
     }
 
     // What the planning of one struct has met below it. [WHY] A plan is shared only when it came out as it would for
     // the struct alone: no occurrence below it may be cut to a struct that is open around it (LowestCut), and the
     // structs it met are what a later context must not have open (CachedStructPlan.ConflictsWith)
-    private sealed class PlanFrame(int depth, PlanFrame? parent)
+    private sealed class PlanFrame(int depth)
     {
         public int Depth { get; } = depth;
-
-        public PlanFrame? Parent { get; } = parent;
 
         // The depth of the shallowest open struct that an occurrence below was cut to; int.MaxValue when there is none
         public int LowestCut { get; set; } = int.MaxValue;
@@ -148,7 +146,7 @@ internal static class TransferPlanner
         PlanScope scope)
     {
         var parent = scope.Current;
-        var frame = new PlanFrame(scope.Open.Count, parent);
+        var frame = new PlanFrame(scope.Open.Count);
         frame.Structs.Add(structType);
         scope.Open.Add(structType, frame.Depth);
         scope.Current = frame;
@@ -160,8 +158,9 @@ internal static class TransferPlanner
         parent.LowestCut = Math.Min(parent.LowestCut, frame.LowestCut);
         parent.Structs.UnionWith(frame.Structs);
 
-        // [WHY] A plan that is Unsupported ends at the first member that is, so the structs it met are not all of the
-        // struct's: another context could meet other ones first. It is planned again where it is asked for
+        // [WHY] A plan that is Unsupported ends at the first member that is, so the structs it met are only those up to
+        // there, not all of the struct's. It is not kept, so that every kept plan has the complete set of structs it
+        // met; keeping it would give the same results today, since the walk order is fixed
         if (frame.LowestCut >= frame.Depth && plan is not TransferPlan.Unsupported)
         {
             var finished = new CachedStructPlan(plan, frame.Structs);
