@@ -74,6 +74,34 @@ public sealed class ArrayReferenceMatchTests
         Assert.Equal(-1, ArrayReferenceMatch.OffsetIn(tail, ArrayBase, 3, 4));
     }
 
+    // The empty array that a kernel took from a struct field is no argument; the launch's table knows it by its address
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void EmptyArrayAt_AddressOfAnEmptyArray_IsThatArray()
+    {
+        var table = new EmptyArrayAddresses();
+        var first = new int[0];
+        var second = new int[0];
+        var firstAddress = table.AddressOf(first, IntPtr.Zero);
+        var secondAddress = table.AddressOf(second, IntPtr.Zero);
+
+        Assert.Same(first, ArrayReferenceMatch.EmptyArrayAt<int>(table, new GSharpArrayProxy(firstAddress, 0)));
+        Assert.Same(second, ArrayReferenceMatch.EmptyArrayAt<int>(table, new GSharpArrayProxy(secondAddress, 0)));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void EmptyArrayAt_NoTableALengthOrAnotherElementType_IsNull()
+    {
+        var table = new EmptyArrayAddresses();
+        var address = table.AddressOf(new float[0], IntPtr.Zero);
+
+        Assert.Null(ArrayReferenceMatch.EmptyArrayAt<float>(null, new GSharpArrayProxy(address, 0)));
+        Assert.Null(ArrayReferenceMatch.EmptyArrayAt<float>(table, new GSharpArrayProxy(address, 1)));
+        Assert.Null(ArrayReferenceMatch.EmptyArrayAt<int>(table, new GSharpArrayProxy(address, 0)));
+        Assert.Null(ArrayReferenceMatch.EmptyArrayAt<float>(table, new GSharpArrayProxy(ArrayBase, 0)));
+    }
+
     // A slot that holds a negative length (a slot that no thread wrote completely) lies within no argument
     [Fact]
     [Scenario(TestScenario.SadPath)]

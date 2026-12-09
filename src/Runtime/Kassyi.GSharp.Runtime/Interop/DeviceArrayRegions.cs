@@ -60,6 +60,12 @@ public sealed class DeviceArrayRegions
     /// </summary>
     public EmptyArrayAddresses EmptyArrays => Empties;
 
+    /// <summary>
+    /// The addresses of the empty arrays of this launch, or <see langword="null"/> when no empty array was given one:
+    /// reading it creates nothing, so that a launcher can look an assigned address up after the launch.
+    /// </summary>
+    public EmptyArrayAddresses? EmptyArraysIfAny => _side?.Empties;
+
     /// <summary>Gets the region already allocated for <paramref name="array"/> in this launch.</summary>
     /// <param name="array">The host array, compared by reference.</param>
     /// <param name="region">The device region of <paramref name="array"/>, or <see cref="IntPtr.Zero"/>.</param>

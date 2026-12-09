@@ -5,7 +5,7 @@ namespace Kassyi.GSharp.Tests.Cuda.Differential;
 
 /// <summary>
 /// Kernels over a struct that holds its arrays in auto-properties. Only the CUDA dialect builds the launcher of such a
-/// struct: the CPU dialect passes the property by reference, which C# rejects (CS0206).
+/// struct: the CPU dialect passes the property by reference, which C# rejects (CS0206, #2617).
 /// </summary>
 public static partial class EmptyArrayAutoPropertyKernels
 {

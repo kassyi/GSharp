@@ -31,10 +31,13 @@ public struct GSharpArrayProxy
     public const nint EmptyArrayDataStride = 256;
 
     /// <summary>
-    /// The end of the null partition, the lowest 64 KiB of the address space that Windows never maps and Linux leaves
-    /// unmapped by default (<c>vm.mmap_min_addr</c>): no device or host allocation lies below it under unified addressing,
-    /// so an empty array's address below it is no region of any array. Past it, a launch takes the addresses of its empty
-    /// arrays from a chunk it allocates (<see cref="EmptyArrayAddresses"/>).
+    /// The end of the range of addresses below which a launch gives its empty arrays an address without allocating
+    /// anything. Windows maps nothing in the lowest 64 KiB; Linux maps nothing below <c>vm.mmap_min_addr</c>, which is 4096
+    /// upstream, 32768 or 65536 on some distributions and architectures, and which an administrator may lower. The
+    /// guarantee that G# relies on is that every address a kernel receives for a real region is a CUDA allocation under
+    /// unified addressing, which lies far above this range, and that G# passes no memory that a user mapped inside it.
+    /// Past this limit, a launch takes the addresses of its empty arrays from a chunk it allocates
+    /// (<see cref="EmptyArrayAddresses"/>).
     /// </summary>
     public const nint EmptyArrayDataLimit = 65536;
 

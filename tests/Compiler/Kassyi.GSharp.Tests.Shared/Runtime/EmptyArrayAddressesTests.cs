@@ -127,6 +127,102 @@ public sealed class EmptyArrayAddressesTests
         Assert.NotEqual(first, table.AddressOf(a, NoStream));
     }
 
+    // Past the null partition the addresses lie in chunks: every address inside the chunk's allocation, one stride past its
+    // base at the lowest, and never the base or the end of the chunk, which is where the next allocation starts
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(254)]
+    [InlineData(255)]
+    [InlineData(256)]
+    [InlineData(510)]
+    [InlineData(511)]
+    [InlineData(512)]
+    [InlineData(600)]
+    public void AddressOf_PastThePartition_LieInsideTheirChunkAndNeverOnItsBase(int count)
+    {
+        var table = new ChunkedTable();
+        var seen = new HashSet<nint>();
+        for (var k = 1; k <= count; k++)
+        {
+            var address = table.AddressOf(new int[0], NoStream);
+            Assert.True(seen.Add(address), $"object {k} repeats an address");
+            Assert.Equal((nint)0, address % 256);
+            if (k <= EmptyArrayAddresses.SyntheticAddresses)
+            {
+                continue;
+            }
+
+            var chunk = (k - EmptyArrayAddresses.SyntheticAddresses - 1) / EmptyArrayAddresses.AddressesPerChunk;
+            var chunkBase = ChunkedTable.BaseOf(chunk);
+            Assert.True(address >= chunkBase + 256 && address < chunkBase + EmptyArrayAddresses.ChunkAllocationBytes,
+                $"object {k}: address {address:x} lies outside the chunk at {chunkBase:x}");
+        }
+
+        var expectedChunks = count <= EmptyArrayAddresses.SyntheticAddresses
+            ? 0
+            : (count - EmptyArrayAddresses.SyntheticAddresses - 1) / EmptyArrayAddresses.AddressesPerChunk + 1;
+        Assert.Equal(expectedChunks, table.ChunkCount);
+
+        table.Free(NoStream);
+        Assert.Equal(expectedChunks, table.FreedChunks.Count);
+        Assert.Equal(0, table.ChunkCount);
+    }
+
+    // The array behind an address is found again for every kind of address: below the partition, in a chunk, from the
+    // linear scan and from the dictionary; a view, a span, an address of nothing and a freed table give none
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void OwnerAt_AddressOfEveryObject_IsTheObjectItWasGivenFor()
+    {
+        var table = new ChunkedTable();
+        var arrays = new int[600][];
+        var addresses = new nint[arrays.Length];
+        for (var i = 0; i < arrays.Length; i++)
+        {
+            arrays[i] = new int[0];
+            addresses[i] = table.AddressOf(arrays[i], NoStream);
+        }
+
+        for (var i = 0; i < arrays.Length; i++)
+        {
+            Assert.Same(arrays[i], table.OwnerAt(addresses[i]));
+        }
+
+        int[] longer = [1, 2, 3];
+        Assert.Null(table.OwnerAt(table.ViewAddressOf<int>(longer.AsMemory(1, 0), NoStream)));
+        Assert.Null(table.OwnerAt(table.NewAddress(NoStream)));
+        Assert.Null(table.OwnerAt(0));
+        Assert.Null(table.OwnerAt(GSharpArrayProxy.EmptyArrayData));
+        Assert.Null(table.OwnerAt(GSharpArrayProxy.UnassignedArrayData));
+        Assert.Null(table.OwnerAt(addresses[0] + 8));
+        Assert.Null(table.OwnerAt(ChunkedTable.BaseOf(0)));
+        Assert.Null(table.OwnerAt(ChunkedTable.BaseOf(0) + EmptyArrayAddresses.ChunkAllocationBytes));
+        Assert.Null(table.OwnerAt(ChunkedTable.BaseOf(5) + 256));
+
+        table.Free(NoStream);
+        Assert.Null(table.OwnerAt(addresses[0]));
+        Assert.Null(table.OwnerAt(addresses[599]));
+    }
+
+    // A table whose chunks are fake allocations, one right after the other, as the stream-ordered pool places them
+    private sealed class ChunkedTable : EmptyArrayAddresses
+    {
+        private const long Start = 0x2_0000_0000L;
+        private int _next;
+
+        public List<IntPtr> FreedChunks { get; } = [];
+
+        public static nint BaseOf(int chunk) => (nint)(Start + (long)chunk * ChunkAllocationBytes);
+
+        internal override IntPtr AllocateChunk(IntPtr hStream) => BaseOf(_next++);
+
+        internal override bool FreeChunk(IntPtr chunk, IntPtr hStream)
+        {
+            FreedChunks.Add(chunk);
+            return true;
+        }
+    }
+
     private sealed class EmptyManager : MemoryManager<int>
     {
         public override Span<int> GetSpan() => [];

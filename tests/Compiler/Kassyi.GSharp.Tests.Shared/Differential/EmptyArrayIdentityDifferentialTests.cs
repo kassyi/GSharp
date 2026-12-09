@@ -35,6 +35,15 @@ public sealed class EmptyArrayIdentityDifferentialTests
         return paths;
     }
 
+    // A held array that no argument names is found by its address in the launch's table, which only the CUDA launcher has:
+    // the native CPU launcher gives every empty array one address and throws where C# assigns a held array
+    private static DiffPathRunner[] CudaPaths()
+    {
+        var paths = DiffPaths.Available.Where(static p => p.Path == DiffPath.Cuda).ToArray();
+        Skip.If(paths.Length == 0, "No CUDA path in this build");
+        return paths;
+    }
+
     private static string Show(int[] values) => string.Join(",", values);
 
     // Three choices among two empty arrays: index 0 and 1 are two objects, so equal indices are one object
@@ -305,6 +314,104 @@ public sealed class EmptyArrayIdentityDifferentialTests
                 secondArray.AsMemory(), useSecond, ref dst, blockDimX: 1));
             var array = dst is { } value && MemoryMarshal.TryGetArray<int>(value, out var segment) ? segment.Array : null;
             Assert.Same(useSecond != 0 ? secondArray : firstArray, array);
+        }
+    }
+
+    // The second array of the struct is no argument of the launch: the caller gets that array, not the first one or a
+    // fresh one
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignHeldOnly_SecondArrayOfAStructArgument_CallerGetsThatArray()
+    {
+        foreach (var path in CudaPaths())
+        {
+            path.Preflight?.Invoke();
+            var a = new int[0];
+            var b = new int[0];
+            var t = a;
+            var h = new EmptyIdentityPair { A = a, B = b };
+            path.Run(() => EmptyArrayIdentityDifferentialKernels.LaunchAssignHeldOnlyKernel(h, ref t, blockDimX: 1));
+            Assert.True(ReferenceEquals(b, t),
+                $"{path.Name}: the caller holds {(ReferenceEquals(t, a) ? "A" : ReferenceEquals(t, b) ? "B" : "another array")}");
+        }
+    }
+
+    // 254 held arrays fill the addresses below the null partition, so the ones past them take addresses from a chunk
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(3)]
+    [InlineData(254)]
+    [InlineData(255)]
+    [InlineData(600)]
+    public void AssignLastHeld_ArrayOfAStructArrayElement_CallerGetsThatArray(int count)
+    {
+        foreach (var path in CudaPaths())
+        {
+            path.Preflight?.Invoke();
+            var hs = new EmptyIdentityHolder[count];
+            for (var i = 0; i < count; i++)
+            {
+                hs[i].Items = new int[0];
+            }
+
+            var t = hs[0].Items;
+            path.Run(() => EmptyArrayIdentityDifferentialKernels.LaunchAssignLastHeldKernel(hs, ref t, blockDimX: 1));
+            Assert.True(ReferenceEquals(hs[count - 1].Items, t),
+                $"{path.Name} ({count}): the caller holds {(ReferenceEquals(t, hs[0].Items) ? "the first" : "another")} array");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignHeldOnlyOut_SecondArrayOfAStructArgument_CallerGetsThatArray()
+    {
+        foreach (var path in CudaPaths())
+        {
+            path.Preflight?.Invoke();
+            var a = new int[0];
+            var b = new int[0];
+            var h = new EmptyIdentityPair { A = a, B = b };
+            int[] t = [];
+            path.Run(() => EmptyArrayIdentityDifferentialKernels.LaunchAssignHeldOnlyOutKernel(h, out t, blockDimX: 1));
+            Assert.True(ReferenceEquals(b, t),
+                $"{path.Name}: the caller holds {(ReferenceEquals(t, a) ? "A" : ReferenceEquals(t, b) ? "B" : "another array")}");
+        }
+    }
+
+    // The span argument is the 255th distinct empty value of the launch, so it lies at the first address of a chunk that
+    // the launch allocates right after the argument's region: the end of that region must not be mistaken for it
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(1)]
+    [InlineData(0)]
+    public void AssignChunkBase_EmptySpanAtTheEndOfAnArgumentRegion_CallerGetsTheAssignedOne(int pick)
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            for (var trial = 0; trial < 8; trial++)
+            {
+                var hs = new EmptyIdentityHolder[254];
+                for (var i = 0; i < hs.Length; i++)
+                {
+                    hs[i].Items = new int[0];
+                }
+
+                var arr = new int[16384];
+                var e = new int[0];
+                var isTail = false;
+                var isEmptyArray = false;
+                path.Run(() =>
+                {
+                    Span<int> dst = new int[] { 1 };
+                    EmptyArrayIdentityDifferentialKernels.LaunchAssignChunkBaseKernel(hs, arr, e, pick, ref dst, blockDimX: 1);
+                    isTail = Unsafe.AreSame(ref MemoryMarshal.GetReference(dst),
+                        ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(arr), arr.Length));
+                    isEmptyArray = Unsafe.AreSame(ref MemoryMarshal.GetReference(dst), ref MemoryMarshal.GetArrayDataReference(e));
+                });
+                Assert.True(pick != 0 ? isEmptyArray && !isTail : isTail && !isEmptyArray,
+                    $"{path.Name} (pick {pick}, trial {trial}): end of arr {isTail}, the empty array {isEmptyArray}");
+            }
         }
     }
 

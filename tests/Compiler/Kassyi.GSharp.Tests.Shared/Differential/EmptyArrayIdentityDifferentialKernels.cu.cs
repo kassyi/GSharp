@@ -135,6 +135,38 @@ public static partial class EmptyArrayIdentityDifferentialKernels
         }
     }
 
+    /// <summary>Assigns the second array of a struct that only holds it to the <c>ref</c> array.</summary>
+    [GpuKernel]
+    public static void AssignHeldOnlyKernel(EmptyIdentityPair h, ref int[] t)
+    {
+        t = h.B;
+    }
+
+    /// <summary>Assigns the second array of a struct that only holds it to the <c>out</c> array.</summary>
+    [GpuKernel]
+    public static void AssignHeldOnlyOutKernel(EmptyIdentityPair h, out int[] t)
+    {
+        t = h.B;
+    }
+
+    /// <summary>Assigns the array of the last element of a struct array, which no argument is, to the <c>ref</c> array.</summary>
+    [GpuKernel]
+    public static void AssignLastHeldKernel(EmptyIdentityHolder[] hs, ref int[] t)
+    {
+        t = hs[hs.Length - 1].Items;
+    }
+
+    /// <summary>
+    /// Gives the <c>ref</c> span the empty span argument, or the empty end of the array argument: 254 held empty arrays
+    /// come first, so that the span argument takes the first address past the null partition.
+    /// </summary>
+    [GpuKernel]
+    public static void AssignChunkBaseKernel(EmptyIdentityHolder[] hs, Span<int> arr, Span<int> e, int pick,
+        ref Span<int> dst)
+    {
+        dst = pick != 0 ? e : arr.Slice(arr.Length, 0);
+    }
+
     /// <summary>The <c>ref</c> span gets one of two spans.</summary>
     [GpuKernel]
     public static void ChooseSpanKernel(Span<int> first, Span<int> second, int useSecond, ref Span<int> dst)

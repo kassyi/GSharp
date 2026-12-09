@@ -17,13 +17,22 @@ namespace Kassyi.GSharp.Runtime.Interop;
 /// below <see cref="GSharpArrayProxy.EmptyArrayDataLimit"/>, where the operating system maps nothing; past that the
 /// addresses lie in chunks that the launch allocates and frees (<see cref="Free"/>), so that they stay unique for any
 /// number of empty arrays. The table is created on the first empty array, so a launch without one allocates nothing.
+/// <para>
+/// A chunk's own base is never handed out: the allocator can place the chunk right after another allocation of the
+/// launch, and the end of that allocation (where an empty slice at its end lies) must not be the address of an empty
+/// array. <see cref="OwnerAt"/> gives the array that an address was handed out for, so that the launcher can give a
+/// <c>ref</c> or <c>out</c> array parameter the empty array that a kernel took from a struct field.
+/// </para>
 /// </remarks>
 [EditorBrowsable(EditorBrowsableState.Never)]
-public sealed class EmptyArrayAddresses
+public class EmptyArrayAddresses
 {
     // The bytes of one chunk of addresses past the null partition, and the addresses one chunk gives
     internal const int ChunkBytes = 64 * 1024;
     internal const int AddressesPerChunk = ChunkBytes / (int)GSharpArrayProxy.EmptyArrayDataStride;
+
+    // The bytes a chunk allocates: one stride more than the addresses it gives, the first stride is never an address
+    internal const int ChunkAllocationBytes = ChunkBytes + (int)GSharpArrayProxy.EmptyArrayDataStride;
 
     // The number of addresses below EmptyArrayDataLimit: k = 1 .. SyntheticAddresses
     internal const int SyntheticAddresses =
@@ -36,7 +45,8 @@ public sealed class EmptyArrayAddresses
     // An offset that marks a whole array rather than a view into one
     private const int WholeArray = -1;
 
-    // The chunks allocated and freed by every launch of the process, so that a test sees that a launch frees its chunks
+    // Test-only counters of the chunks allocated and freed by every launch of the process, so that a test sees that a
+    // launch frees its chunks; nothing in the product reads them
     private static long s_chunksAllocated;
     private static long s_chunksFreed;
 
@@ -88,12 +98,14 @@ public sealed class EmptyArrayAddresses
             return AddressFor(new Key(manager, start), hStream);
         }
 
+        // [WHY] A view that names neither an array nor a manager, such as a ReadOnlyMemory<char> over a string, has no
+        // object to compare by: it gets an address of its own, like a span
         return NewAddress(hStream);
     }
 
     /// <summary>
     /// Gets an address that no object of the launch has, for an empty value whose array cannot be named (a
-    /// <c>Span&lt;T&gt;</c> argument).
+    /// <c>Span&lt;T&gt;</c> argument, or a <c>ReadOnlyMemory&lt;char&gt;</c> over a string).
     /// </summary>
     /// <param name="hStream">The stream of the launch.</param>
     /// <returns>A fresh address.</returns>
@@ -111,8 +123,7 @@ public sealed class EmptyArrayAddresses
         {
             foreach (var chunk in _chunks)
             {
-                // [WHY] Runs in the launcher's finally block: a failed free must not hide the launch's own exception
-                if (CudaDriverApi.cuMemFreeAsync(chunk, hStream) == CUresult.CudaSuccess)
+                if (FreeChunk(chunk, hStream))
                 {
                     Interlocked.Increment(ref s_chunksFreed);
                 }
@@ -125,6 +136,60 @@ public sealed class EmptyArrayAddresses
         _byKey?.Clear();
         _count = 0;
     }
+
+    /// <summary>
+    /// Gets the array that <paramref name="address"/> was handed out for in this launch, for the launcher to give a
+    /// <c>ref</c> or <c>out</c> array parameter the empty array that a kernel assigned to it.
+    /// </summary>
+    /// <param name="address">The address that a kernel left in the parameter.</param>
+    /// <returns>
+    /// The empty array, or <see langword="null"/> when <paramref name="address"/> was handed out for a view, a span, or
+    /// not at all.
+    /// </returns>
+    public object? OwnerAt(IntPtr address)
+    {
+        var k = NumberOf(address);
+        if (k < 1 || k > _count)
+        {
+            return null;
+        }
+
+        var key = default(Key);
+        if (k <= LinearKeys)
+        {
+            key = _linear[k - 1];
+        }
+        else if (_byKey is not null)
+        {
+            foreach (var (candidate, number) in _byKey)
+            {
+                if (number == k)
+                {
+                    key = candidate;
+                    break;
+                }
+            }
+        }
+
+        return key.IsWholeArray ? key.Owner : null;
+    }
+
+    /// <summary>Allocates a chunk on <paramref name="hStream"/>; a test replaces it.</summary>
+    /// <param name="hStream">The stream of the launch.</param>
+    /// <returns>The chunk, <see cref="ChunkAllocationBytes"/> bytes long.</returns>
+    internal virtual IntPtr AllocateChunk(IntPtr hStream)
+    {
+        CudaException.ThrowIfError(CudaDriverApi.cuMemAllocAsync(out var allocated, ChunkAllocationBytes, hStream));
+        return allocated;
+    }
+
+    /// <summary>Frees <paramref name="chunk"/> on <paramref name="hStream"/>; a test replaces it.</summary>
+    /// <param name="chunk">A chunk that <see cref="AllocateChunk"/> returned.</param>
+    /// <param name="hStream">The stream of the launch.</param>
+    /// <returns>Whether the chunk was freed.</returns>
+    internal virtual bool FreeChunk(IntPtr chunk, IntPtr hStream) =>
+        // [WHY] Runs in the launcher's finally block: a failed free must not hide the launch's own exception
+        CudaDriverApi.cuMemFreeAsync(chunk, hStream) == CUresult.CudaSuccess;
 
     /// <summary>The address of the <paramref name="k"/>-th distinct object (from 1), without a chunk to place it in.</summary>
     /// <param name="k">The number of the object.</param>
@@ -175,12 +240,41 @@ public sealed class EmptyArrayAddresses
         _chunks ??= [];
         while (_chunks.Count <= chunk)
         {
-            CudaException.ThrowIfError(CudaDriverApi.cuMemAllocAsync(out var allocated, ChunkBytes, hStream));
-            _chunks.Add(allocated);
+            _chunks.Add(AllocateChunk(hStream));
             Interlocked.Increment(ref s_chunksAllocated);
         }
 
-        return _chunks[chunk] + GSharpArrayProxy.EmptyArrayDataStride * (past % AddressesPerChunk);
+        // One stride past the chunk's base: the base can be the end of the allocation before it
+        return _chunks[chunk] + GSharpArrayProxy.EmptyArrayDataStride * (1 + past % AddressesPerChunk);
+    }
+
+    // The number k (from 1) of the object that address was handed out for, or 0 when it was handed out for none
+    private int NumberOf(IntPtr address)
+    {
+        var stride = GSharpArrayProxy.EmptyArrayDataStride;
+        if (address > GSharpArrayProxy.EmptyArrayData && address < GSharpArrayProxy.EmptyArrayDataLimit)
+        {
+            var fromBase = address - GSharpArrayProxy.EmptyArrayData;
+            return fromBase % stride == 0 ? (int)(fromBase / stride) : 0;
+        }
+
+        if (_chunks is null)
+        {
+            return 0;
+        }
+
+        for (var chunk = 0; chunk < _chunks.Count; chunk++)
+        {
+            var offset = address - _chunks[chunk];
+            if (offset >= stride && offset < stride + ChunkBytes)
+            {
+                return offset % stride == 0
+                    ? SyntheticAddresses + chunk * AddressesPerChunk + (int)(offset / stride)
+                    : 0;
+            }
+        }
+
+        return 0;
     }
 
     // An array, or the manager of native memory, and the offset of a view into it (WholeArray for the array itself)
@@ -188,6 +282,10 @@ public sealed class EmptyArrayAddresses
     {
         private readonly object? _owner = owner;
         private readonly int _offset = offset;
+
+        public object? Owner => _owner;
+
+        public bool IsWholeArray => _owner is not null && _offset == WholeArray;
 
         public bool Equals(Key other) => ReferenceEquals(_owner, other._owner) && _offset == other._offset;
 

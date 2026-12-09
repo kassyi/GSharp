@@ -54,13 +54,19 @@ public partial class EmissionShapeTests
     {
         var launcher = PointerLauncher(Generate(RefArrayShapes, "Cuda"), "LaunchSlotKernel").ToString();
 
+        // An array that no argument explains may still be an empty array of the launch's table (a struct's field)
+        const string EmptyArrayAt = " = global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.EmptyArrayAt<";
+        Assert.Contains($"__gsharp_assigned_2{EmptyArrayAt}global::System.Int32>(__gsharp_empty_arrays, ", launcher,
+            StringComparison.Ordinal);
         Assert.Contains(
-            $"__gsharp_assigned_2 = {Failure} is null ? throw global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.NotAnArgument(" +
-            "\"RefArrayLaunchShapeKernels.SlotKernel\", \"a\") : a;",
+            $"?? ({Failure} is null ? throw global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.NotAnArgument(" +
+            "\"RefArrayLaunchShapeKernels.SlotKernel\", \"a\") : a);",
             launcher, StringComparison.Ordinal);
+        Assert.Contains($"__gsharp_assigned_3{EmptyArrayAt}global::System.Single>(__gsharp_empty_arrays, ", launcher,
+            StringComparison.Ordinal);
         Assert.Contains(
-            $"__gsharp_assigned_3 = {Failure} is null ? throw global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.NotAnArgument(" +
-            "\"RefArrayLaunchShapeKernels.SlotKernel\", \"dst\") : __gsharp_prior_3;",
+            $"?? ({Failure} is null ? throw global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.NotAnArgument(" +
+            "\"RefArrayLaunchShapeKernels.SlotKernel\", \"dst\") : __gsharp_prior_3);",
             launcher, StringComparison.Ordinal);
         Assert.Contains(
             $"__gsharp_assigned_3 = {Failure} is null ? throw global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch.OutNotAssigned(" +

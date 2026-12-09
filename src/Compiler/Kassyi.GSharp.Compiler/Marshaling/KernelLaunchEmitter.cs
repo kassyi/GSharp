@@ -139,7 +139,9 @@ internal static class KernelLaunchEmitter
         // before is what the caller's variable holds when that error is thrown (a ref parameter is an alias in C#)
         ArrayReferenceWriteBack.WriteCudaReadBack(writer, kernel.Host);
         WritePostLaunchRead(writer, DecidePostLaunchRead(isDevicePtr, isCheckedBuild, kernel.Host), kernel.Host);
-        ArrayReferenceWriteBack.WriteCudaAssignments(writer, kernel.Host, isDevicePtr);
+        ArrayReferenceWriteBack.WriteCudaAssignments(writer, kernel.Host, isDevicePtr, plan.UsesTable
+            ? $"{DeviceArrays}.EmptyArraysIfAny"
+            : UsesOwnEmptyArrays(kernel.Host, plan, isDevicePtr) ? EmptyArrays : "null");
     }
 
     // How the launcher reads the device error record of its launch after the kernel and the copy-back
