@@ -10,12 +10,12 @@
 #   occurrences:  every node the C++ writer cannot spell, most first
 #   eligible:     the methods of the population with an IR body
 kinds:
-  Kernel: 5125
-  DeviceFunction: 1807
+  Kernel: 5113
+  DeviceFunction: 1805
   SuspendingDeviceFunction: 603
   Iterator: 126
 reasons:
-  None: 439
+  None: 440
   IrNotBuilt: 0
   StrykerMutant: 1
   SplitCall: 11
@@ -23,7 +23,7 @@ reasons:
   RemovedCall: 3
   Macro: 6
   SharedMemoryLocal: 27
-  UnsupportedForm: 987
+  UnsupportedForm: 982
 opaque:
   - {key: "UnsupportedOperation/ForStatement", count: 35}
   - {key: "UnsupportedOperation/SimpleLambdaExpression", count: 24}
@@ -78,7 +78,7 @@ split:
   - {key: "SuspendingCall", count: 3}
   - {key: "WarpShuffle", count: 1}
 firstHit:
-  - {key: "NativePlain:IrAssignment/-", count: 237}
+  - {key: "NativePlain:IrAssignment/-", count: 232}
   - {key: "NativePlain:IrCall/DeviceFunction", count: 156}
   - {key: "NativePlain:IrCompoundAssignment/-", count: 129}
   - {key: "NativePlain:IrStructCreation/-", count: 88}
@@ -110,12 +110,12 @@ firstHit:
   - {key: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
 occurrences:
   - {key: "NativePlain:IrFieldReference/-", count: 806}
-  - {key: "NativePlain:IrAssignment/-", count: 664}
+  - {key: "NativePlain:IrAssignment/-", count: 658}
   - {key: "NativePlain:IrElementReference/NullChecked", count: 378}
   - {key: "NativePlain:IrCall/DeviceFunction", count: 271}
   - {key: "NativePlain:IrCompoundAssignment/-", count: 261}
   - {key: "NativePlain:IrStructCreation/-", count: 182}
-  - {key: "NativePlain:IrPropertyReference/Other", count: 144}
+  - {key: "NativePlain:IrPropertyReference/Other", count: 139}
   - {key: "NativePlain:IrElementReference/None", count: 116}
   - {key: "NativePlain:IrInitializedObject/-", count: 94}
   - {key: "NativePlain:IrVariableReference/This", count: 94}
@@ -147,4 +147,4 @@ occurrences:
   - {key: "NativePlain:IrLocalDeclaration/Const", count: 1}
   - {key: "NativePlain:IrVariableReference/Declaration", count: 1}
   - {key: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
-eligible: 439
+eligible: 440

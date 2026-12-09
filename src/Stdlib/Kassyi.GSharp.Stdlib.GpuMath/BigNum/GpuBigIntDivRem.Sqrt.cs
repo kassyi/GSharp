@@ -94,18 +94,23 @@ public static partial class GpuBigIntDivRem
     /// <param name="operand">The operand <c>a</c>, of <c>2 * root.NumWords</c> words and bit length <c>64n</c> or
     /// <c>64n - 1</c>.</param>
     /// <param name="root">Receives <c>floor(sqrt(a))</c> (<c>n</c> words).</param>
-    /// <exception cref="ArgumentException">Thrown when <paramref name="operand"/> does not have <c>2n</c> words. Only the
-    /// word count is checked: the bit length <c>64n</c> or <c>64n - 1</c> is the caller's precondition, and another bit
-    /// length gives a wrong root or a correction failure.</exception>
+    /// <exception cref="ArgumentException">Thrown when <paramref name="operand"/> does not have <c>2n</c> words,
+    /// and, for a root wider than <see cref="GpuWorkspace.SqrtPrecisionDoublingThresholdWords"/> words, when its bit
+    /// length is below <c>64n - 1</c>. A narrower root checks only the word count: the bit length <c>64n</c> or
+    /// <c>64n - 1</c> is the caller's precondition there, and another bit length gives a wrong root or a correction
+    /// failure.</exception>
+    /// <exception cref="DivideByZeroException">Thrown, for a root of at most
+    /// <see cref="GpuWorkspace.SqrtPrecisionDoublingThresholdWords"/> words, when the top <c>n + 1</c> words of
+    /// <paramref name="operand"/> are zero: the inverse square root of <c>A_top</c> has no value.</exception>
     /// <remarks>
     /// <para>
-    /// The top <c>n + 1</c> words <c>A_top = floor(a / 2^j)</c>, <c>j = 32(n - 1)</c>, have the bit length that
+    /// The top <c>n + 1</c> words <c>A_top = floor(a / 2^(32(n - 1)))</c> have the bit length that
     /// <see cref="ApproximateInverseSqrt"/> needs. With <c>m = ceil(n / 2)</c> margin words it gives
     /// <c>x</c> at most <c>E = </c><see cref="ApproximateInverseSqrtMaxError"/> below <c>2^B / sqrt(A_top)</c>,
-    /// <c>B = 32(n + 1 + m)</c>, and <c>r' = floor(A_top·x / 2^(16n + 32m + 48))</c> lies within
-    /// <c>(E + 1)·2^-16 + 2^-32</c> below <c>sqrt(a)</c>, so it is <c>floor(sqrt(a))</c> or one less (each unit of
-    /// <c>x</c> moves the estimate by less than <c>2^(16(n - 1) - 32m)</c>, the low words of <c>a</c> by less than
-    /// <c>2^-32</c>).
+    /// <c>B = 32(n + 1 + m)</c>. The quotient <c>A_top·x / 2^(16n + 32m + 48)</c>, before it is floored, lies within
+    /// <c>(E + 1)·2^-16 + 2^-32</c> below <c>sqrt(a)</c> (each unit of <c>x</c> moves it by less than
+    /// <c>2^(16(n - 1) - 32m)</c>, the low words of <c>a</c> by less than <c>2^-32</c>), so its floor
+    /// <c>r'</c> is <c>floor(sqrt(a))</c> or one less.
     /// </para>
     /// <para>
     /// <see cref="IGpuAdvancedMathProvider.SqrtFloorCorrection"/> then moves <c>r'</c> to the floor on the device, from
@@ -177,8 +182,10 @@ public static partial class GpuBigIntDivRem
 
     /// <summary>
     /// The margin words <c>m = ceil(n / 2)</c> of the inverse square root behind the <see cref="SqrtFloor"/> estimate
-    /// for a root of <paramref name="rootWords"/> words: enough to keep the error of the estimate below
-    /// <c>2^-16 + 2^-32</c>.
+    /// for a root of <paramref name="rootWords"/> words: enough that each unit of error in the inverse square root
+    /// moves the estimate by less than <c>2^-16</c>, so the estimate before it is floored stays within
+    /// <c>(E + 1)·2^-16 + 2^-32</c> below <c>sqrt(a)</c> (<c>E = </c><see cref="ApproximateInverseSqrtMaxError"/>),
+    /// and its floor is <c>floor(sqrt(a))</c> or one less.
     /// </summary>
     internal static int SqrtFloorMarginWords(int rootWords) => (rootWords + 1) / 2;
 
