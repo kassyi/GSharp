@@ -547,6 +547,60 @@ public static class Cases
     }
 
     [GpuDeviceFunction]
+    public static void InParamVarSliceReferent(in Span<int> p, ref Span<int> q, int[] log, int t)
+    {
+        p.Slice((q = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(0xFFFFFFFFu, 1, 0), 1)[0] = 5;
+    }
+
+    [GpuDeviceFunction]
+    public static void InParamVarIndexReferent(in Span<int> p, ref Span<int> q, int[] log, int t)
+    {
+        p[(q = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(0xFFFFFFFFu, 1, 0)] = 5;
+    }
+
+    [GpuDeviceFunction]
+    public static void InParamVarIndexValueReferent(in Span<int> p, ref Span<int> q, int[] log, int t)
+    {
+        p[(q = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    }
+
+    [GpuDeviceFunction]
+    public static void InParamFieldSliceReferent(in MatrixHolder p, ref MatrixHolder q, int[] log, int t)
+    {
+        p.S.Slice((q.S = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(0xFFFFFFFFu, 1, 0), 1)[0] = 5;
+    }
+
+    [GpuDeviceFunction]
+    public static void InParamFieldIndexReferent(in MatrixHolder p, ref MatrixHolder q, int[] log, int t)
+    {
+        p.S[(q.S = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(0xFFFFFFFFu, 1, 0)] = 5;
+    }
+
+    [GpuDeviceFunction]
+    public static void InParamFieldIndexValueReferent(in MatrixHolder p, ref MatrixHolder q, int[] log, int t)
+    {
+        p.S[(q.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    }
+
+    [GpuDeviceFunction]
+    public static void InParamNestedSliceReferent(in MatrixOuter p, ref MatrixOuter q, int[] log, int t)
+    {
+        p.H.S.Slice((q.H.S = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(0xFFFFFFFFu, 1, 0), 1)[0] = 5;
+    }
+
+    [GpuDeviceFunction]
+    public static void InParamNestedIndexReferent(in MatrixOuter p, ref MatrixOuter q, int[] log, int t)
+    {
+        p.H.S[(q.H.S = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(0xFFFFFFFFu, 1, 0)] = 5;
+    }
+
+    [GpuDeviceFunction]
+    public static void InParamNestedIndexValueReferent(in MatrixOuter p, ref MatrixOuter q, int[] log, int t)
+    {
+        p.H.S[(q.H.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    }
+
+    [GpuDeviceFunction]
     public static void ValueParamVarSliceThrough(Span<int> p, int[] log, int t)
     {
         p.Slice((p = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(0xFFFFFFFFu, 1, 0), 1)[0] = 5;

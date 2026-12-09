@@ -146,6 +146,24 @@ public class IrReceiverMatrixPlanTests
         "ref[TargetPart](p.H.S) spill[TargetPart]((q.H.S = log.AsSpan(t, 1)).Length - 1) check(p.H.S[(q.H.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("RefParamNestedIndexValueRebind",
         "ref[TargetPart](p.H.S) spill[TargetPart]((p = ref other).H.S.Length - 1) check(p.H.S[(p = ref other).H.S.Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+    [InlineData("InParamVarSliceReferent",
+        "ref[EarlierOperand](p) spill[LeftOperand]((q = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
+    [InlineData("InParamVarIndexReferent",
+        "ref[TargetPart](p) spill[LeftOperand]((q = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
+    [InlineData("InParamVarIndexValueReferent",
+        "ref[TargetPart](p) spill[TargetPart]((q = log.AsSpan(t, 1)).Length - 1) check(p[(q = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+    [InlineData("InParamFieldSliceReferent",
+        "ref[EarlierOperand](p.S) spill[LeftOperand]((q.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
+    [InlineData("InParamFieldIndexReferent",
+        "ref[TargetPart](p.S) spill[LeftOperand]((q.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
+    [InlineData("InParamFieldIndexValueReferent",
+        "ref[TargetPart](p.S) spill[TargetPart]((q.S = log.AsSpan(t, 1)).Length - 1) check(p.S[(q.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+    [InlineData("InParamNestedSliceReferent",
+        "ref[EarlierOperand](p.H.S) spill[LeftOperand]((q.H.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
+    [InlineData("InParamNestedIndexReferent",
+        "ref[TargetPart](p.H.S) spill[LeftOperand]((q.H.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
+    [InlineData("InParamNestedIndexValueReferent",
+        "ref[TargetPart](p.H.S) spill[TargetPart]((q.H.S = log.AsSpan(t, 1)).Length - 1) check(p.H.S[(q.H.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("ValueParamVarSliceThrough",
         "spill[LeftOperand]((p = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("ValueParamVarIndexThrough",
@@ -192,7 +210,7 @@ public class IrReceiverMatrixPlanTests
             }
         }
 
-        Assert.Equal(72, applied);
+        Assert.Equal(81, applied);
         Assert.Empty(violations);
     }
 
@@ -301,6 +319,15 @@ public class IrReceiverMatrixPlanTests
         "RefParamNestedIndexValueThrough",
         "RefParamNestedIndexValueReferent",
         "RefParamNestedIndexValueRebind",
+        "InParamVarSliceReferent",
+        "InParamVarIndexReferent",
+        "InParamVarIndexValueReferent",
+        "InParamFieldSliceReferent",
+        "InParamFieldIndexReferent",
+        "InParamFieldIndexValueReferent",
+        "InParamNestedSliceReferent",
+        "InParamNestedIndexReferent",
+        "InParamNestedIndexValueReferent",
         "ValueParamVarSliceThrough",
         "ValueParamVarIndexThrough",
         "ValueParamVarIndexValueThrough",

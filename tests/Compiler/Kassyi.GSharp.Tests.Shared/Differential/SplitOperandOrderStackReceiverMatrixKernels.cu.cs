@@ -386,5 +386,117 @@ public static partial class SplitOperandOrderStackReceiverMatrixKernels
         r.H.S[(v.H.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(Full, 5, 0);
     }
 
+    [GpuKernel]
+    public static void InParamVarIndexReferentKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        Span<int> v = result.AsSpan(t, 1);
+        InParamVarIndexReferentBody(in v, ref v, log, t);
+    }
+
+    [GpuDeviceFunction]
+    public static void InParamVarIndexReferentBody(in Span<int> p, ref Span<int> q, int[] log, int t)
+    {
+        p[(q = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0)] = 5;
+    }
+
+    [GpuKernel]
+    public static void InParamVarIndexValueReferentKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        Span<int> v = result.AsSpan(t, 1);
+        InParamVarIndexValueReferentBody(in v, ref v, log, t);
+    }
+
+    [GpuDeviceFunction]
+    public static void InParamVarIndexValueReferentBody(in Span<int> p, ref Span<int> q, int[] log, int t)
+    {
+        p[(q = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(Full, 5, 0);
+    }
+
+    [GpuKernel]
+    public static void InParamFieldIndexReferentKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanHolder v = default;
+        v.S = result.AsSpan(t, 1);
+        InParamFieldIndexReferentBody(in v, ref v, log, t);
+    }
+
+    [GpuDeviceFunction]
+    public static void InParamFieldIndexReferentBody(in StackOrderSpanHolder p, ref StackOrderSpanHolder q, int[] log, int t)
+    {
+        p.S[(q.S = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0)] = 5;
+    }
+
+    [GpuKernel]
+    public static void InParamFieldIndexValueReferentKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanHolder v = default;
+        v.S = result.AsSpan(t, 1);
+        InParamFieldIndexValueReferentBody(in v, ref v, log, t);
+    }
+
+    [GpuDeviceFunction]
+    public static void InParamFieldIndexValueReferentBody(in StackOrderSpanHolder p, ref StackOrderSpanHolder q, int[] log, int t)
+    {
+        p.S[(q.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(Full, 5, 0);
+    }
+
+    [GpuKernel]
+    public static void InParamNestedIndexReferentKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanOuter v = default;
+        v.H.S = result.AsSpan(t, 1);
+        InParamNestedIndexReferentBody(in v, ref v, log, t);
+    }
+
+    [GpuDeviceFunction]
+    public static void InParamNestedIndexReferentBody(in StackOrderSpanOuter p, ref StackOrderSpanOuter q, int[] log, int t)
+    {
+        p.H.S[(q.H.S = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0)] = 5;
+    }
+
+    [GpuKernel]
+    public static void InParamNestedIndexValueReferentKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+        StackOrderSpanOuter v = default;
+        v.H.S = result.AsSpan(t, 1);
+        InParamNestedIndexValueReferentBody(in v, ref v, log, t);
+    }
+
+    [GpuDeviceFunction]
+    public static void InParamNestedIndexValueReferentBody(in StackOrderSpanOuter p, ref StackOrderSpanOuter q, int[] log, int t)
+    {
+        p.H.S[(q.H.S = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(Full, 5, 0);
+    }
+
 #endif
 }

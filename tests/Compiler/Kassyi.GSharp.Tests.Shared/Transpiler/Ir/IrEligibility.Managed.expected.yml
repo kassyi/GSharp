@@ -13,7 +13,7 @@
 kinds:
   Kernel: 5244
   DeviceFunction: 1880
-  SuspendingDeviceFunction: 656
+  SuspendingDeviceFunction: 665
   Iterator: 126
 reasons:
   None: 0

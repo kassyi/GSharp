@@ -117,6 +117,14 @@ internal static class IrLocationSpills
     /// How a stack reaches a variable that is the receiver of a call or an indexer, by the root of its access path
     /// (the variable, and the fields of structs below it): the one rule of every receiver and indexer target.
     /// </summary>
+    /// <remarks>
+    /// It decides where the span variable is read when the member is called, after the arguments of the call and the
+    /// index of the indexer. It does not cover a split on the value side of an element store whose value assigns the
+    /// span variable (<c>v[0] = (v = other).Length * Split()</c>): C# binds the element reference before the value, and
+    /// the planner still writes through the new span there, as the syntax passes on <c>main</c> do. A receiver that a
+    /// call returns by reference is not a variable here; G# does not build a device function that returns a span by
+    /// reference (GSH0004).
+    /// </remarks>
     /// <param name="expression">The receiver, without built-in implicit conversions.</param>
     public static IrVariableTarget ClassifyVariableTarget(IrExpression expression) => expression switch
     {
