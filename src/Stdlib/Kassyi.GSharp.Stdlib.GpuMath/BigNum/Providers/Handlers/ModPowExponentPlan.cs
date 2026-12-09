@@ -40,8 +40,23 @@ internal readonly struct ModPowExponentPlan
     /// <summary>The squarings the walk performs: the bit length of the exponent minus 1; 0 for the exponent 0.</summary>
     public long Squarings { get; }
 
-    /// <summary>The multiplies the walk performs: the number of set bits of the exponent.</summary>
+    /// <summary>
+    /// The multiplies the walk performs: the number of set bits of the exponent; -1 when the plan comes from the bit
+    /// length alone (<see cref="FromBitLength"/>), which does not give the number of set bits.
+    /// </summary>
     public long Multiplies { get; }
+
+    /// <summary>Plans the walk over an exponent with <paramref name="bitLength"/> significant bits (0 for the exponent 0).</summary>
+    public static ModPowExponentPlan FromBitLength(long bitLength)
+    {
+        if (bitLength <= 0)
+        {
+            return new ModPowExponentPlan(topWord: 0, topBit: -1, squarings: 0, multiplies: 0);
+        }
+
+        var topIndex = bitLength - 1;
+        return new ModPowExponentPlan((int)(topIndex / 32), (int)(topIndex % 32), squarings: topIndex, multiplies: -1);
+    }
 
     /// <summary>Plans the walk over <paramref name="exponent"/>, the exponent words with the lowest word first.</summary>
     public static ModPowExponentPlan Create(ReadOnlySpan<uint> exponent)

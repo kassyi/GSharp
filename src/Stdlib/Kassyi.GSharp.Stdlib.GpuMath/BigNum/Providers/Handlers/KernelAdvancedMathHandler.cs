@@ -273,10 +273,20 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
 
     /// <summary>
     /// Runs <see cref="ExecuteModPowNttMegaKernel(GpuWorkspace, GpuBigUInt, GpuBigUInt, GpuBigUInt, GpuBigUInt, GpuBigUInt, int, int, uint, uint)"/>
-    /// with the walk over the exponent already planned by the caller, so that the caller reads the exponent back at the
-    /// moment that suits it (before it queues the reciprocal of the modulus, when the stream is idle).
+    /// with the walk over the exponent already planned by the caller, so that the caller gets the bit length of the
+    /// exponent at the moment that suits it (together with the bit length of the modulus, in one wait for the stream).
     /// </summary>
-    /// <param name="plan">The plan of <paramref name="exponent"/>, from <see cref="ReadModPowExponentPlan"/>.</param>
+    /// <param name="workspace">The workspace whose stream runs the kernel and that lends the scratch buffers.</param>
+    /// <param name="targetOperand">The base of the power.</param>
+    /// <param name="resultBuffer">The buffer that receives the power modulo <paramref name="constant"/>.</param>
+    /// <param name="constant">The modulus.</param>
+    /// <param name="reciprocalMod">The reciprocal of the modulus, scaled by <c>2^targetBits</c>.</param>
+    /// <param name="exponent">The exponent the launches walk.</param>
+    /// <param name="plan">The plan of <paramref name="exponent"/>, from <see cref="ModPowExponentPlan"/>.</param>
+    /// <param name="n">The number of words of the modulus.</param>
+    /// <param name="targetBits">The scale of <paramref name="reciprocalMod"/> in bits.</param>
+    /// <param name="gridDim">The number of blocks of each launch.</param>
+    /// <param name="blockDim">The number of threads per block; the same limits as <c>ExecuteModPowNttMegaKernel</c>.</param>
     internal void ExecuteModPowNttMegaKernelPlanned(
         GpuWorkspace workspace,
         GpuBigUInt targetOperand, GpuBigUInt resultBuffer, GpuBigUInt constant,

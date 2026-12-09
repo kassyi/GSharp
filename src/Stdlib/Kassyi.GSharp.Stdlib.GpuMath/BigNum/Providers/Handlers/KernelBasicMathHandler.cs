@@ -221,6 +221,36 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
         return (int)res;
     }
 
+    /// <summary>
+    /// Reads the bit lengths of two operands with one wait for the stream: both lengths are computed on the device and
+    /// travel in the same copy back.
+    /// </summary>
+    /// <param name="workspace">The workspace whose stream the kernels run on.</param>
+    /// <param name="first">The first operand.</param>
+    /// <param name="second">The second operand.</param>
+    /// <param name="firstBitLength">The bit length of <paramref name="first"/>; 0 when it is zero.</param>
+    /// <param name="secondBitLength">The bit length of <paramref name="second"/>; 0 when it is zero.</param>
+    internal void GetBitLengths(GpuWorkspace workspace, GpuBigUInt first, GpuBigUInt second,
+        out int firstBitLength, out int secondBitLength)
+    {
+        var firstDims = KernelGraphHandler.CalculateGridDim(first.NumWords);
+        var secondDims = KernelGraphHandler.CalculateGridDim(second.NumWords);
+
+        // Result words: [0] bit length of the first operand, [1] bit length of the second.
+        var res = EvaluateKernelResult<ulong>(workspace, 2, resultPtr =>
+        {
+            GpuBigIntCmpKernels.LaunchGetBitLengthKernelPtr(
+                first.ToProxy(), resultPtr, first.NumWords,
+                gridDimX: firstDims.GridSize, blockDimX: firstDims.BlockSize, hStream: workspace.Stream);
+            var secondResult = new GSharpArrayProxy { Data = IntPtr.Add(resultPtr.Data, sizeof(uint)), Length = 1 };
+            GpuBigIntCmpKernels.LaunchGetBitLengthKernelPtr(
+                second.ToProxy(), secondResult, second.NumWords,
+                gridDimX: secondDims.GridSize, blockDimX: secondDims.BlockSize, hStream: workspace.Stream);
+        });
+        firstBitLength = (int)(uint)res;
+        secondBitLength = (int)(uint)(res >> 32);
+    }
+
     /// <inheritdoc/>
     public void ReadLeadingBits(GpuWorkspace workspace, GpuBigUInt value, out int bitLength, out ulong leadingBits)
     {

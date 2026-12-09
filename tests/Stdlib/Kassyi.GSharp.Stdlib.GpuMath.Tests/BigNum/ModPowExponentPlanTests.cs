@@ -143,4 +143,55 @@ public class ModPowExponentPlanTests
 
         Assert.Equal((1, 31, 2, 1, 63L, 2L), Describe(plan));
     }
+
+    // The plan from the bit length alone agrees with the plan from the words for the exponent 2^(L - 1), whose bit
+    // length is L. Bit length 0 is the exponent 0 (TopBit -1, one launch). L = 33 is top word 1, top bit 0 (index
+    // 32); L = 256 and 257 straddle the 8-word launch boundary (LaunchCount 1 and 2).
+    // mutant: ModPowExponentPlan.cs FromBitLength `var topIndex = bitLength - 1;` -> `var topIndex = bitLength;`
+    // mutant: ModPowExponentPlan.cs FromBitLength `(int)(topIndex % 32)` -> `(int)(topIndex % 31)`
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(31)]
+    [InlineData(32)]
+    [InlineData(33)]
+    [InlineData(64)]
+    [InlineData(65)]
+    [InlineData(256)]
+    [InlineData(257)]
+    [InlineData(512)]
+    public void FromBitLength_PowerOfTwoExponent_AgreesWithCreate(int bitLength)
+    {
+        var words = new uint[17];
+        if (bitLength > 0)
+        {
+            words[(bitLength - 1) / 32] = 1u << ((bitLength - 1) % 32);
+        }
+
+        var fromWords = ModPowExponentPlan.Create(words);
+        var fromBitLength = ModPowExponentPlan.FromBitLength(bitLength);
+
+        var expected = Describe(fromWords);
+        var actual = Describe(fromBitLength);
+        Assert.Equal(expected.TopWord, actual.TopWord);
+        Assert.Equal(expected.TopBit, actual.TopBit);
+        Assert.Equal(expected.EffectiveWords, actual.EffectiveWords);
+        Assert.Equal(expected.LaunchCount, actual.LaunchCount);
+        Assert.Equal(expected.Squarings, actual.Squarings);
+
+        // The bit length does not give the number of set bits: -1 (the exponent 0 has none: 0).
+        Assert.Equal(bitLength == 0 ? 0L : -1L, actual.Multiplies);
+    }
+
+    // 288 bits: top index 287 = 8 * 32 + 31, so top word 8 and top bit 31; 287 squarings; 9 words need 2 launches of 8.
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void FromBitLength_TwoHundredEightyEightBits_PlansNineWordsInTwoLaunches()
+    {
+        var plan = ModPowExponentPlan.FromBitLength(288);
+
+        Assert.Equal((8, 31, 9, 2, 287L, -1L), Describe(plan));
+    }
 }

@@ -12,15 +12,15 @@ internal static class ModPowNttHostController
         var n = mod.NumWords;
 
         // 1. Precompute Reciprocal of Modulus (D)
-        var bActualBits = GpuBigIntDivRem.GetActualBits(mod);
+        // One wait for the stream gives the bit length of the modulus and of the exponent: the walk over the exponent
+        // stops at its top set bit, so no second read-back (and no second wait) is added to the call.
+        GSharpKernelProvider.Instance.KernelBasicMath.GetBitLengths(workspace, mod, exp, out var bActualBits, out var exponentBits);
         if (bActualBits == 0)
         {
             throw new DivideByZeroException();
         }
 
-        // Read before the reciprocal is queued: the stream is idle here (the line above waited for it), so the
-        // read-back costs one small copy instead of a wait for the work queued behind it.
-        var plan = KernelAdvancedMathHandler.ReadModPowExponentPlan(workspace, exp);
+        var plan = ModPowExponentPlan.FromBitLength(exponentBits);
 
         var lz = n * 32 - bActualBits;
         using var bNorm = new GpuBigUInt(workspace, n);
