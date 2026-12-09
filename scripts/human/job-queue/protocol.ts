@@ -162,6 +162,14 @@ export interface JobView {
   gpuTurn: boolean;
   /** The memory budget it takes from the pool, in MB (absent from older schedulers). */
   memoryMb?: number;
+  /**
+   * The memory the compiler server of its worktree is learned to grow by for this command, in MB, and where the value
+   * came from (exact, normalized, shape, kind, largest, default); absent for a job with nothing to say (older schedulers too).
+   */
+  compileMb?: number;
+  compileFrom?: string;
+  /** While it runs: how far the compiler servers tied to its worktree have grown since it started, in MB. */
+  compileGrowthMb?: number;
   /** The turn resource it uses and how it shares it (absent from older schedulers, and when none was asked). */
   resource?: string;
   share?: "shared";
