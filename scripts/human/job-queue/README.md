@@ -232,16 +232,18 @@ sequenceDiagram
     (`ExternalMemoryHolder` in `plugin-api.ts`: process names, and `identify` from a command line to a key and whether a job
     can be blamed; the dotnet plugin's key is the `-pipename:` and only `gsharp-` pipes, one per worktree, are attributable).
     The scheduler loads that file alone, never `plugin.ts`. On Windows `MemorySampler` starts one PowerShell child
-    (`GSHARP_JOB_QUEUE_MEMORY_WATCH=0` skips it): every 2 s it writes the private and working-set memory of the sampled
+    (`GSHARP_JOB_QUEUE_MEMORY_WATCH=0` or `serve --no-memory-watch` skips it; a client with the variable set passes
+    the option on when it starts a scheduler, which a start through WMI would otherwise leave without the variable): every 2 s it writes the private and working-set memory of the sampled
     processes, and for a process it has not reported, its command line and the whole process table from one `Win32_Process`
     query. `ownerJob` walks up the parents of a new server (a parent made after its child is a reused pid and ends the walk,
     as does a client or command pid made after the grant) and ties the key to the worktree of the first running job's client
     or command it reaches; a server that restarts under a known key stays with its worktree, one whose walk fails is
     unattributed. While a job runs, the tracker keeps per server of its worktree the private MB in the first sample taken
     during the job (never one cached from before its grant, which an earlier job may have changed) and the peak; the growth
-    is the sum of peak minus start. A job that ended before any sample reached it has no growth (null), not zero, and
-    learns nothing, as does a worktree with two running jobs at once (shared). At the end of a run that ended by itself the growth goes into `history.json` as `compileMb` of the
-    command (`learnCompileMb`: up at once, down by a fifth; a failed run stops early, so it may raise the value but never
+    is the sum of peak minus start. A holder seen in fewer than two samples of the run (the start and one more) has no
+    growth, so a job that ended before that has none (null), not zero, and learns nothing, as does a worktree with two
+    running jobs at once (shared). At the end of a run that ended by itself the growth goes into `history.json` as
+    `compileMb` of the command (`learnCompileMb`: up at once, down by a fifth; a failed run stops early, so it may raise the value but never
     lowers it), found again by the same fallback keys as the run times; a
     command with none takes the median of its fallback group, else the largest learned value, else
     `compilerMemory.unknownMb` (3800). An older history without the field loads as it is. `status --json` shows `compileMb`

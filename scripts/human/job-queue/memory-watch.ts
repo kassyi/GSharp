@@ -86,6 +86,8 @@ export interface MemoryWatchOptions {
   pluginsRoot?: string;
   /** Run on any platform (a self-test of the wiring with a stand-in child). */
   anyPlatform?: boolean;
+  /** serve --no-memory-watch: never start the sampler. */
+  disabled?: boolean;
 }
 
 /** The watch: the tracker the server reads, and the sampler that feeds it once `start` has found a holder. */
@@ -105,10 +107,14 @@ export class MemoryWatch {
     return this.sampler?.running ?? false;
   }
 
-  /** Loads the holders and starts the sampler: Windows only, and not with GSHARP_JOB_QUEUE_MEMORY_WATCH=0. */
+  /** Loads the holders and starts the sampler: Windows only, not with GSHARP_JOB_QUEUE_MEMORY_WATCH=0 or --no-memory-watch. */
   async start(): Promise<void> {
     const { options } = this;
-    if ((process.platform !== "win32" && options.anyPlatform !== true) || process.env[MemoryWatchVariable] === "0") {
+    if (
+      options.disabled === true ||
+      (process.platform !== "win32" && options.anyPlatform !== true) ||
+      process.env[MemoryWatchVariable] === "0"
+    ) {
       return;
     }
     try {

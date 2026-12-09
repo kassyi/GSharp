@@ -57,7 +57,7 @@ export interface TrackedJob {
 
 /** How a job's run went for the holders of its worktree. */
 export interface JobMemory {
-  /** How far they grew while it ran, in MB; null when no sample taken during the run showed a holder of its worktree. */
+  /** How far they grew while it ran, in MB; null when no holder of its worktree was in two samples taken during the run. */
   growthMb: number | null;
   /** Another job of the same worktree ran at once: the growth cannot be told apart and must not be learned from. */
   shared: boolean;
@@ -76,12 +76,14 @@ interface Held {
 interface Growth {
   start: number;
   peak: number;
+  /** How many samples taken during the job showed this process: the first is the start, which alone tells no growth. */
+  samples: number;
 }
 
 interface JobTrack {
   worktree: string;
   shared: boolean;
-  /** By process (`pid:startMs`): the private MB in the first sample taken during the job and the largest since. */
+  /** By process (`pid:startMs`): the private MB in the first sample taken during the job, the largest since, and the count. */
   holders: Map<string, Growth>;
 }
 
@@ -264,7 +266,8 @@ export class MemoryTracker {
    * two jobs at once is marked shared. Also called when jobs are granted (`fromSample` false), so that a job has its
    * record from its grant; its start is never read from what an earlier sample held, which an earlier job may have
    * grown or left (an unseen change would be credited to this job). A holder's start is the first sample (`fromSample`
-   * true) taken while the job runs, and a job with no such sample has no growth to tell (null), not zero.
+   * true) taken while the job runs, and a job with fewer than two such samples of a holder has no growth to tell
+   * (null), not zero.
    */
   observe(running: readonly TrackedJob[], fromSample = false): void {
     const jobs = measured(running);
@@ -297,23 +300,27 @@ export class MemoryTracker {
         }
         const growth = track.holders.get(id);
         if (growth === undefined) {
-          track.holders.set(id, { start: held.privateMb, peak: held.privateMb });
+          track.holders.set(id, { start: held.privateMb, peak: held.privateMb, samples: 1 });
         } else {
           growth.peak = Math.max(growth.peak, held.privateMb);
+          growth.samples++;
         }
       }
     }
   }
 
-  /** How far the holders of the job's worktree have grown while it ran (null: none was seen in a sample taken during it). */
+  /** How far the holders of the job's worktree grew while it ran (null: none was in two samples taken during it). */
   growthMb(jobId: number): number | null {
     const track = this.tracks.get(jobId);
-    if (track === undefined || track.holders.size === 0) {
+    if (track === undefined) {
       return null;
     }
-    let growth = 0;
-    for (const { start, peak } of track.holders.values()) {
-      growth += Math.max(0, peak - start);
+    // A process seen once in the run has only its start: a sample that lands mid-compile would read 0 growth
+    let growth: number | null = null;
+    for (const { start, peak, samples } of track.holders.values()) {
+      if (samples >= 2) {
+        growth = (growth ?? 0) + Math.max(0, peak - start);
+      }
     }
     return growth;
   }

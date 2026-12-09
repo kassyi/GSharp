@@ -4,11 +4,14 @@
 // up, except those of the sampler's own smoke test.
 
 import type * as Assert from "node:assert";
-import { spawn } from "node:child_process";
+import { spawn, type spawn as SpawnFunction } from "node:child_process";
 import * as fs from "node:fs";
 import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
+import { parseArgs } from "./cli.ts";
+import { SchedulerLauncher } from "./client-connect.ts";
+import { MemoryWatchVariable, StateDirectoryVariable } from "./constants.ts";
 import type { KeyContext } from "./estimate-key.ts";
 import { learnCompileMb, RunHistory } from "./history.ts";
 import { MemorySampler, parseSampleLine, samplerScript, spawnPowerShell, type SpawnSampler } from "./memory-sampler.ts";
@@ -274,7 +277,7 @@ export function checkMemoryTracker(assert: AssertModule): void {
     assert.strictEqual(t.growthMb(2), 20, "counted from the first sample taken in the run, not from the cached 100");
   }
   {
-    // A job that ends before any sample reached it has no growth to learn from (null), a sampled flat one has 0
+    // A job that ends before two samples of a server reached it has no growth to learn from (null); a flat one has 0
     const { tracker: t } = tracker();
     const first = [job()];
     t.observe(first);
@@ -286,8 +289,12 @@ export function checkMemoryTracker(assert: AssertModule): void {
     const flat = [job({ id: 3 })];
     t.observe(flat);
     t.ingest(reading([proc(500, 5000, 100)]), flat);
-    t.ingest(reading([proc(500, 5000, 100)]), flat);
-    assert.deepStrictEqual(t.finish(3), { growthMb: 0, shared: false }, "sampled and flat");
+    assert.deepStrictEqual(t.finish(3), { growthMb: null, shared: false }, "one sample is only the start");
+    const twice = [job({ id: 4 })];
+    t.observe(twice);
+    t.ingest(reading([proc(500, 5000, 100)]), twice);
+    t.ingest(reading([proc(500, 5000, 100)]), twice);
+    assert.deepStrictEqual(t.finish(4), { growthMb: 0, shared: false }, "two samples, flat");
   }
   {
     // A server on the default pipe is measured but never blamed on a job, however its parents lead
@@ -678,6 +685,13 @@ export async function checkCompileMemoryInServer(assert: AssertModule): Promise<
     // A run that ended before any sample reached it learns nothing, though the tracker still holds the server's last size
     await run([]);
     assert.strictEqual(server.history.commands[key]?.compileMb, 400, "a succeeded run with no sample leaves the value");
+    // One sample is only the start: a short job whose sample lands mid-compile would read 0
+    await run([reading([proc(9001, 5000, 300)])]);
+    assert.strictEqual(
+      server.history.commands[key]?.compileMb,
+      400,
+      "a succeeded run with one sample leaves the value",
+    );
     // A run whose worktree had two jobs at once learns nothing
     const a = await connectRaw(port);
     const b = await connectRaw(port);
@@ -706,6 +720,69 @@ export async function checkCompileMemoryInServer(assert: AssertModule): Promise<
   }
 }
 
+/**
+ * A scheduler that a client starts through WMI does not inherit the environment, so the client puts
+ * `--no-memory-watch` on the command line of both starts (WMI and a plain child) when its own GSHARP_JOB_QUEUE_MEMORY_WATCH
+ * is 0, and serve reads it.
+ */
+export function checkMemoryWatchSwitch(assert: AssertModule): void {
+  assert.strictEqual(parseArgs(["serve", "--no-memory-watch"]).noMemoryWatch, true);
+  assert.strictEqual(parseArgs(["serve"]).noMemoryWatch, false, "off unless asked for");
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-memory-switch-"));
+  const saved = { state: process.env[StateDirectoryVariable], watch: process.env[MemoryWatchVariable] };
+  const restore = (name: string, value: string | undefined): void => {
+    if (value === undefined) {
+      delete process.env[name];
+    } else {
+      process.env[name] = value;
+    }
+  };
+  const endpoint = { port: 47117, slots: 2, memoryMb: 1024, policy: "hrrn" as const };
+  // The arguments of the start: through WMI (as on Windows) or as a plain child (as elsewhere, and when WMI fails)
+  const argumentsOf = (platform: NodeJS.Platform): string[] => {
+    let seen: string[] = [];
+    const launcher = new SchedulerLauncher(endpoint, {
+      platform,
+      startThroughWmi: (args) => {
+        seen = args;
+        return true;
+      },
+      openLog: () => 42,
+      closeLog: () => {},
+      spawnChild: ((_file: string, args: string[]) => {
+        seen = args;
+        return { unref: () => {} };
+      }) as unknown as typeof SpawnFunction,
+    });
+    launcher.start();
+    return seen;
+  };
+  try {
+    process.env[StateDirectoryVariable] = stateDir;
+    for (const platform of ["win32", "linux"] as const) {
+      process.env[MemoryWatchVariable] = "0";
+      assert.ok(
+        argumentsOf(platform).includes("--no-memory-watch"),
+        `${platform}: the switch goes on the command line`,
+      );
+      delete process.env[MemoryWatchVariable];
+      assert.ok(
+        !argumentsOf(platform).includes("--no-memory-watch"),
+        `${platform}: and only when the client has it set`,
+      );
+      process.env[MemoryWatchVariable] = "1";
+      assert.ok(
+        !argumentsOf(platform).includes("--no-memory-watch"),
+        `${platform}: any value but 0 leaves the watch on`,
+      );
+    }
+  } finally {
+    restore(StateDirectoryVariable, saved.state);
+    restore(MemoryWatchVariable, saved.watch);
+    removeDirectory(stateDir);
+  }
+}
+
 export const MemoryChecks: Record<string, (assert: AssertModule) => void | Promise<void>> = {
   checkCompileMemoryLearning,
   checkCompileMemoryFallback,
@@ -717,4 +794,5 @@ export const MemoryChecks: Record<string, (assert: AssertModule) => void | Promi
   checkMemorySamplerChild,
   checkMemorySamplerPowerShell,
   checkCompileMemoryInServer,
+  checkMemoryWatchSwitch,
 };

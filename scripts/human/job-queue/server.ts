@@ -73,6 +73,8 @@ export interface ServeOptions {
   configPath?: string;
   /** The shared slots of the "gpu" resource (--gpu-slots); absent or 0: the configuration's. */
   gpuSlots?: number;
+  /** Samples no build servers (--no-memory-watch; GSHARP_JOB_QUEUE_MEMORY_WATCH=0 does it for an inheriting scheduler). */
+  noMemoryWatch?: boolean;
   /** Where the log lines go; stdout (server.log) by default. The self-test's in-process schedulers drop them. */
   log?: (text: string) => void;
 }
@@ -175,6 +177,7 @@ export class JobServer {
       configRoot: loaded.configRoot,
       log: this.log,
       running: () => this.scheduler.running,
+      disabled: options.noMemoryWatch === true,
     });
     this.server = net.createServer((socket) => new Connection(this, socket));
   }
