@@ -10,8 +10,8 @@ public const string Source = @"#if !defined(__CUDACC_VER_MAJOR__)
 #elif __CUDACC_VER_MAJOR__ < 13
 #error ""G# needs the CUDA Toolkit 13.0 or later (nvcc __CUDACC_VER_MAJOR__ is below 13). Install a newer nvcc.""
 #endif
-// The generated code relies on the C++17 order of evaluation (a = b evaluates b first, as do <<, a[i] and the function
-// of a call). MSVC reports its standard in _MSVC_LANG; __cplusplus stays 199711L there without /Zc:__cplusplus.
+// The generated code relies on the C++17 order of evaluation (b before a in a = b, the left operand first in << and
+// a[i], the function of a call before its arguments). MSVC reports its standard in _MSVC_LANG; __cplusplus stays 199711L there without /Zc:__cplusplus.
 #if defined(_MSVC_LANG)
 static_assert(_MSVC_LANG >= 201703L, ""G#: the generated C++ relies on the C++17 order of evaluation; compile it with C++17 or later"");
 #else
