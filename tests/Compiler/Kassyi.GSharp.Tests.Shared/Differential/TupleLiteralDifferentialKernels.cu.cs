@@ -34,6 +34,7 @@ public static partial class TupleLiteralDifferentialKernels
         "tuple_alias_sum",
         "null_literal_equal",
         "null_literal_not_equal",
+        "variable_mixed_sign_equal",
     ];
 
     [GpuDeviceFunction]
@@ -77,6 +78,11 @@ public static partial class TupleLiteralDifferentialKernels
         // int and uint elements are compared as long, so that -1 and 4294967295 differ
         bool mixedSignEqual = (x, -1) == ((uint)y, -1L);
 
+        // The same pair held in variables is not converted by Roslyn: the emitter promotes int and uint itself
+        var intPair = (x, 1);
+        var uintPair = ((uint)y, 1);
+        bool variableMixedSignEqual = intPair == uintPair;
+
         // A null element of a literal has no type of its own: it takes the type of the element on the other side
         bool nullLiteralEqual = (a, 1) == (null, 1);
         bool nullLiteralNotEqual = (null, 1) != (a, 1);
@@ -99,7 +105,7 @@ public static partial class TupleLiteralDifferentialKernels
         var (pairFirst, pairSecond) = Pair(x);
         IntPair aliased = (a ?? 3, y);
 
-        int o = tid * 12;
+        int o = tid * 13;
         results[o + 0] = equalSwapped ? 1 : 0;
         results[o + 1] = notEqualSameKey ? 1 : 0;
         results[o + 2] = mixedSignEqual ? 1 : 0;
@@ -112,6 +118,7 @@ public static partial class TupleLiteralDifferentialKernels
         results[o + 9] = aliased.A + aliased.B;
         results[o + 10] = nullLiteralEqual ? 1 : 0;
         results[o + 11] = nullLiteralNotEqual ? 1 : 0;
+        results[o + 12] = variableMixedSignEqual ? 1 : 0;
     }
 
     [GpuDeviceFunction]
