@@ -112,14 +112,12 @@ public class StructReproTests : TranspilerTestBase
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Category(TestCategory.Compiler)]
-    [Scenario(TestScenario.SadPath)]
-    public async Task CompileDiagnostics_UnsubstitutedTypeParameter_ReportsGsh0003Diagnostic(string dialect)
+    [Scenario(TestScenario.Boundary)]
+    public async Task CompileDiagnostics_GetterOfNestedStruct_ReportsNoUnsubstitutedTypeParameter(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(
             "Diagnostics/ComputedPropertyGetterFailure.cu.cs", dialect);
 
-        Assert.Equal(
-            [(DiagnosticOrigin.Analyzer, 42, 17, 42, 33)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "unsubstituted type parameter"));
+        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "unsubstituted type parameter"));
     }
 }

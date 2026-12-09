@@ -56,6 +56,21 @@ public class NestedInGenericTests : TranspilerTestBase
         Assert.Equal([1L << 40, 1L << 41], wide);
     }
 
+    [SkippableTheory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void InnerBoxGetter_OuterArgument_ReadsTheFields(bool forceManaged)
+    {
+        var r = new int[1];
+        var wide = new long[1];
+
+        Run(forceManaged, () => NestedInGenericKernels.LaunchInnerBoxGetterKernel(r, wide));
+
+        Assert.Equal([6], r);
+        Assert.Equal([1L << 40], wide);
+    }
+
     // The managed path exists only on the CPU dialects
     private void Run(bool forceManaged, Action launch)
     {

@@ -21,6 +21,10 @@ public static class NestedInGenericOuter<T> where T : unmanaged
             Value = v;
             Tag = tag;
         }
+
+        public int Doubled => Tag * 2;
+
+        public T Current => Value;
     }
 }
 
@@ -63,6 +67,15 @@ public static partial class NestedInGenericKernels
         var box = new NestedInGenericOuter<int>.InnerBox(7, 3);
         r[0] = box.Value;
         r[1] = box.Tag;
+    }
+
+    // r = [6], wide = [1 << 40]
+    [GpuKernel]
+    public static void InnerBoxGetterKernel(int[] r, long[] wide)
+    {
+        var box = new NestedInGenericOuter<long>.InnerBox(1L << 40, 3);
+        r[0] = box.Doubled;
+        wide[0] = box.Current;
     }
 
     // r = [7, 9], wide = [1 << 40, 1 << 41]
