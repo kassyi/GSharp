@@ -92,8 +92,15 @@ internal static class ManagedIntrinsics
     public static unsafe void Free(void* ptr)
     {
         Active(0);
-        ManagedGpuContext.RaceUnregisterHeapBlock(ptr);
-        NativeMemory.Free(ptr);
+        try
+        {
+            ManagedGpuContext.RaceUnregisterHeapBlock(ptr);
+        }
+        finally
+        {
+            // The block goes back also when the detector could not drop its range (it failed to allocate)
+            NativeMemory.Free(ptr);
+        }
     }
 
     private static ulong ReadNanoseconds() =>
