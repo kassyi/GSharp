@@ -361,8 +361,10 @@ internal static class ManagedRaceRangeBuilder
             Granule = (int)granule,
             Parts = [.. group]
         };
-        var elements = (int)(((long)(end - start) + granule - 1) / granule);
-        range.Pages = new RacePage?[(elements + RacePage.Elements - 1) / RacePage.Elements];
+        // Wide: a merged range can hold more elements than an int does, and the count plus a page rounds past int.MaxValue
+        // for an argument that is nearly that large
+        var elements = ((long)(end - start) + granule - 1) / granule;
+        range.Pages = new RacePage?[checked((int)((elements + RacePage.Elements - 1) / RacePage.Elements))];
         return range;
     }
 

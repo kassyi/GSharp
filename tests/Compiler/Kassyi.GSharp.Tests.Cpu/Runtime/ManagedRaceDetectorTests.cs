@@ -941,4 +941,28 @@ public class ManagedRaceDetectorTests
         // The warp that wrote first keeps the element and never races with itself; every write of the other seven does
         Assert.Equal(7 * 500, reported);
     }
+
+    // Two lanes of a warp read every element, then both pass a Gpu.SyncWarp, again and again: the lane set of an element
+    // goes back into its record at the next read, and its extension is free for the next element that needs one
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Detector_TwoLanesReadEveryElementAfterEachSyncWarp_ReusesTheExtensions()
+    {
+        var rig = new RaceDetectorRig();
+        NoRace(() =>
+        {
+            for (var iteration = 0; iteration < 32; iteration++)
+            {
+                for (var element = 0; element < RaceDetectorRig.Elements; element++)
+                {
+                    rig.Read(0, element);
+                    rig.Read(1, element);
+                }
+
+                rig.Probe.SyncWarp(0, 0, 1);
+            }
+        });
+
+        Assert.InRange(rig.Probe.ExtensionCount, 1, RaceDetectorRig.Elements);
+    }
 }

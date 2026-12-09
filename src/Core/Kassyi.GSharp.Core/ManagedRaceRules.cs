@@ -36,7 +36,7 @@ internal enum RaceWitnessKind
 /// <param name="Range">The range that holds the element.</param>
 /// <param name="Element">The index of the element in the range.</param>
 /// <param name="Address">The address of the first byte of the element.</param>
-internal readonly record struct RaceLocation(RaceRange Range, int Element, nint Address);
+internal readonly record struct RaceLocation(RaceRange Range, long Element, nint Address);
 
 /// <summary>The thread that makes an access and what the access is.</summary>
 internal readonly struct RaceActor(ManagedRaceDetector detector, int tid, uint clock, int site, RaceOp op, int family)
@@ -154,7 +154,10 @@ internal static class ManagedRaceRules
 
             var same = body.Is(offset, length);
             own = same ? i : own;
-            Check(actor, ext, ref body, same, key, usesResult, location);
+
+            // The report names the first byte that both accesses touch, not the start of the element
+            var shared = location with { Address = location.Address + Math.Max(offset, body.Offset) };
+            Check(actor, ext, ref body, same, key, usesResult, shared);
         }
 
         // The update goes to the body of the very same bytes only, never copied to the others

@@ -61,6 +61,7 @@ internal sealed class ManagedRaceDetector
     private RaceRangeSnapshot _snapshot = RaceRangeSnapshot.Empty;
     private long _epoch = 1;
     private int _extUsed;
+    private readonly Stack<int> _extFree = new();
     private int _orderDependent;
     private int _unnamedRegions;
 
@@ -201,6 +202,7 @@ internal sealed class ManagedRaceDetector
             }
 
             _extUsed = 0;
+            _extFree.Clear();
         }
     }
 
@@ -306,6 +308,7 @@ internal sealed class ManagedRaceDetector
         lock (_extLock)
         {
             _extUsed = 0;
+            _extFree.Clear();
         }
     }
 
@@ -459,7 +462,7 @@ internal sealed class ManagedRaceDetector
                 var elementStart = element * granule;
                 var from = (int)(Math.Max(first, elementStart) - elementStart);
                 var to = (int)(Math.Min(last, elementStart + granule) - elementStart);
-                AccessElement(range, (int)element, from, to - from, actor, key, usesResult);
+                AccessElement(range, element, from, to - from, actor, key, usesResult);
             }
 
             if (end <= range.End)
@@ -475,11 +478,11 @@ internal sealed class ManagedRaceDetector
         }
     }
 
-    private void AccessElement(RaceRange range, int element, int offset, int length, in RaceActor actor,
+    private void AccessElement(RaceRange range, long element, int offset, int length, in RaceActor actor,
         in AtomicKey key, bool usesResult)
     {
-        var page = GetPage(range, element / RacePage.Elements);
-        var index = element % RacePage.Elements;
+        var page = GetPage(range, (int)(element / RacePage.Elements));
+        var index = (int)(element % RacePage.Elements);
         ref var entry = ref page.Entries[index];
         var whole = offset == 0 && length == range.Granule;
         var epoch = (int)(Epoch & RaceEntry.EpochMask);
@@ -502,7 +505,7 @@ internal sealed class ManagedRaceDetector
                 entry.ReadClock = 0;
             }
 
-            var location = new RaceLocation(range, element, range.Start + (nint)((long)element * range.Granule));
+            var location = new RaceLocation(range, element, range.Start + (nint)(element * range.Granule));
             if (whole && actor.Op is RaceOp.Read or RaceOp.Write && entry.ReadTid != RaceEntry.Extended
                 && TrySimple(ref entry, page, index, range.Granule, actor, location))
             {
@@ -512,6 +515,10 @@ internal sealed class ManagedRaceDetector
             var extIndex = ExtensionOf(ref entry, page, index, range.Granule, out var ext);
             ManagedRaceRules.Apply(actor, ext, offset, length, key, usesResult, location);
             Normalize(ref entry, page, index, ext, extIndex, range.Granule);
+            if (entry.ReadTid is not (RaceEntry.ReadMulti or RaceEntry.Extended))
+            {
+                ReleaseExt(extIndex);
+            }
         }
         finally
         {
@@ -754,7 +761,9 @@ internal sealed class ManagedRaceDetector
     {
         lock (_extLock)
         {
-            var index = _extUsed++;
+            // A slot that a record gave back is taken first: the extensions that are live at once bound the table, not the
+            // number of times an element needed one
+            var index = _extFree.TryPop(out var freed) ? freed : _extUsed++;
             if (index >= _exts.Length)
             {
                 Array.Resize(ref _exts, Math.Max(_exts.Length * 2, index + 1));
@@ -763,6 +772,17 @@ internal sealed class ManagedRaceDetector
             ext = _exts[index] ??= new RaceExt();
             ext.Reset();
             return index;
+        }
+    }
+
+    // The record of the element no longer names the extension (Normalize wrote it back into the record), so the slot is
+    // free for the next element that needs one. Only the thread that holds the lock of the element comes here, and no other
+    // reader looks at an extension without that lock
+    private void ReleaseExt(int index)
+    {
+        lock (_extLock)
+        {
+            _extFree.Push(index);
         }
     }
 
@@ -795,6 +815,7 @@ internal sealed class ManagedRaceDetector
         {
             // Every extension of the epoch before is free: no live record names one
             _extUsed = 0;
+            _extFree.Clear();
         }
 
         Volatile.Write(ref _epoch, next);
@@ -890,7 +911,9 @@ internal sealed class ManagedRaceDetector
     }
 
     // Hands the records of a range that is replaced to the new ranges that hold its bytes (those marked changed, all of
-    // them when none are marked), and gives its pages back
+    // them when none are marked), and gives its pages back. The pages go back to the pool at once: this assumes that only
+    // one thread of the launch runs at a time, so that no other thread is inside an access of the range that is replaced
+    // and still holds one of its pages
     private void Retire(RaceRange old, RaceRange[] targets, bool[]? changed, in RaceMove move)
     {
         for (var i = 0; i < targets.Length; i++)
@@ -962,9 +985,9 @@ internal sealed class ManagedRaceDetector
                 continue;
             }
 
-            var element = (int)(offset / to.Granule);
-            var page = GetPage(to, element / RacePage.Elements);
-            var index = element % RacePage.Elements;
+            var element = offset / to.Granule;
+            var page = GetPage(to, (int)(element / RacePage.Elements));
+            var index = (int)(element % RacePage.Elements);
             if (page.Entries[index].Word != 0)
             {
                 continue;

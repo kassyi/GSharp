@@ -486,4 +486,58 @@ public class ManagedRaceDetectorRangeTests
             }
         }
     }
+
+    // The message names the first byte that both accesses touched, not the first byte of the four-byte element
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Message_TwoThreadsWriteTheSameByteOfAHeapBlock_NamesThatByte()
+    {
+        var memory = GC.AllocateArray<int>(64, pinned: true);
+        var start = Pin(memory);
+        var probe = Start();
+        probe.RegisterHeapBlock(start, 64 * Int);
+        probe.Write(0, start + 2, 1);
+
+        var exception = Race(() => probe.Write(33, start + 2, 1));
+
+        Assert.Contains("byte 2 of a block of the device heap (4 bytes)", exception.Message, StringComparison.Ordinal);
+    }
+
+    // The ranges are only address arithmetic for the detector, so addresses that no memory backs stand for arguments of
+    // two gigabytes and more
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void BeginLaunch_ArgumentOfNearlyTwoGigabytes_RegistersTheRange()
+    {
+        const long start = 0x1000000000L;
+        const long length = 2_147_483_000L;
+        var probe = new ManagedRaceProbe();
+
+        probe.BeginLaunch(new ManagedRaceRange((nint)start, (nint)length, 1, "big"));
+        probe.BeginBlock();
+        probe.Write(0, (nint)(start + length - 1), 1);
+
+        var exception = Race(() => probe.Write(33, (nint)(start + length - 1), 1));
+        Assert.Contains("element 2147482999 of big (1 bytes)", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Access_OverlappingArgumentsThatMergeToMoreThanIntMaxValueElements_IsCheckedAtItsElement()
+    {
+        const long start = 0x1000000000L;
+        var probe = Start(
+            new ManagedRaceRange((nint)start, (nint)1_500_000_000L, 1, "a"),
+            new ManagedRaceRange((nint)(start + 1_450_000_000L), (nint)1_500_000_000L, 1, "b"),
+            new ManagedRaceRange((nint)(start + 2_900_000_000L), (nint)1_500_000_000L, 1, "c"));
+
+        probe.Write(0, (nint)(start + 200_000_000L), 1);
+        probe.Write(0, (nint)(start + 4_000_000_000L), 1);
+
+        var first = Race(() => probe.Write(33, (nint)(start + 200_000_000L), 1));
+        var second = Race(() => probe.Write(33, (nint)(start + 4_000_000_000L), 1));
+
+        Assert.Contains("element 200000000 of a (1 bytes)", first.Message, StringComparison.Ordinal);
+        Assert.Contains("element 1100000000 of c (1 bytes)", second.Message, StringComparison.Ordinal);
+    }
 }
