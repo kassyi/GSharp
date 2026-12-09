@@ -14,12 +14,12 @@
 #   nativeOnly:   the methods that take the IR route of NativePlain and not of Cuda, and why not (what Cuda
 #                 does with them): the reason, or NotInPopulation and the emission kind
 kinds:
-  Kernel: 5128
-  DeviceFunction: 1801
+  Kernel: 5113
+  DeviceFunction: 1805
   SuspendingDeviceFunction: 603
   Iterator: 126
 reasons:
-  None: 437
+  None: 439
   IrNotBuilt: 0
   StrykerMutant: 2
   SplitCall: 0
@@ -155,7 +155,7 @@ occurrences:
   - {key: "Cuda:IrVariableReference/Type:Pointer", count: 2}
   - {key: "Cuda:IrConditional/ArrayConditional", count: 1}
   - {key: "Cuda:IrVariableReference/Type:Delegate", count: 1}
-eligible: 437
+eligible: 439
 nativeOnly: 1
 nativeOnlyReasons:
   - {key: "UnsupportedForm Cuda:IrLocalDeclaration/Type:Delegate", count: 1}
