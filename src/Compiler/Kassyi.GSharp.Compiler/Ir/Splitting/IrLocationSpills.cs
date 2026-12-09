@@ -33,7 +33,10 @@ internal static class IrLocationSpills
             case IrElementReference element:
                 if (!IrStayInPlace.IsStackArray(element.Receiver))
                 {
-                    planner.PlanValueBefore(element.Receiver, context, steps);
+                    // [WHY] The index runs after the array and before the split: a write of the index to the array
+                    // must not move the array the element is of
+                    var index = IrStayInPlace.EffectsOf(element.Index, planner.Compilation);
+                    planner.PlanValueBefore(element.Receiver, context.BeforeLaterParts(index), steps);
                 }
 
                 PlanIndex(planner, element.Index, context, steps);

@@ -113,6 +113,33 @@ The stream has been disposed (thrown before a task is returned).
 
 `SynchronizeAsync` is implemented by [CudaStreamCompletion.WaitAsync](CudaStreamCompletion.md#waitasyncintptr-cancellationtoken); see it for cancellation, capture and host-function serialization semantics.
 
+## Examples
+
+> [!NOTE]
+> Requires assemblies: Kassyi.GSharp.Runtime
+
+```csharp
+using System;
+using Kassyi.GSharp.Runtime;
+using Kassyi.GSharp.Runtime.Aot;
+
+// Execution Context: Host (CPU)
+CudaStream stream;
+using (new GpuKernelLoader.CudaContextScope())
+{
+    stream = new CudaStream();
+    Console.WriteLine($"Stream handle: 0x{stream.Handle:X}");
+}
+
+// Await outside the context scope so the scope never spans an await.
+await stream.SynchronizeAsync();
+
+using (new GpuKernelLoader.CudaContextScope())
+{
+    stream.Dispose();
+}
+```
+
 ## See also
 
 ### BCL API > Host Runtime
