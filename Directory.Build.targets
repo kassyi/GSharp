@@ -19,9 +19,9 @@
     runtimeconfig.json or from the environment of the build that starts it (the Csc task's EnvironmentVariables do not
     reach it), so the build uses a copy of the SDK's compiler folder whose server runtimeconfig.json carries the setting.
     The copy is made once per SDK installation, version and setting under the user's local data folder and shared by
-    every worktree, so they still share one server. A build that finds no copy uses the SDK's compiler and makes the
-    copy for the next build: which compiler a build uses is decided when the project is evaluated, before any target
-    runs.
+    every worktree; each worktree still runs its own server (see below). A build that finds no copy uses the SDK's
+    compiler and makes the copy for the next build: which compiler a build uses is decided when the project is
+    evaluated, before any target runs.
     Measured with three test projects compiled at once on one server: the server's mean memory 15% lower and its 95th
     percentile 11% lower; build times stayed within the run-to-run spread.
     Set GSharpCompilerCopy to false to use the SDK's compiler folder.
@@ -42,6 +42,23 @@
     <_GSharpCompilerCopyDir Condition="'$(_GSharpCompilerCopyPointer)' != '' and $([System.IO.File]::Exists('$(_GSharpCompilerCopyPointer)'))">$([System.IO.File]::ReadAllText('$(_GSharpCompilerCopyPointer)').Trim())</_GSharpCompilerCopyDir>
     <_GSharpCompilerCopyValid Condition="'$(_GSharpCompilerCopyDir)' != '' and $(_GSharpCompilerCopyDir.StartsWith('$(_GSharpCompilerCopyPrefix)', System.StringComparison.OrdinalIgnoreCase)) and !$(_GSharpCompilerCopyDir.Contains('..')) and Exists('$(_GSharpCompilerCopyDir)Microsoft.Build.Tasks.CodeAnalysis.dll')">true</_GSharpCompilerCopyValid>
     <RoslynTasksAssembly Condition="'$(_GSharpCompilerCopyValid)' == 'true'">$(_GSharpCompilerCopyDir)Microsoft.Build.Tasks.CodeAnalysis.dll</RoslynTasksAssembly>
+  </PropertyGroup>
+
+  <!--
+    One compiler server per worktree. A server shared by all worktrees is never idle long enough to exit, and it has
+    been seen holding 17 to 28 GB while it compiled nothing. A worktree's own server exits when the worktree has been
+    idle for the server's timeout (10 minutes) and gives everything back, and the memory of a worktree's compiles can be
+    read from its own server. Each extra server running at once adds about 1 to 2 GB to the peak. Set
+    GSharpCompilerServerPerWorktree to false to share one server.
+    The name also covers the compiler the build uses (the SDK installation and version, and the copy above, if any), as
+    the default name does through the compiler folder: a build never reaches a server of another SDK, or the SDK's
+    server without the GC setting once the copy exists.
+  -->
+  <PropertyGroup Condition="'$(GSharpCompilerServerPerWorktree)' != 'false' and '$(SharedCompilationId)' == ''">
+    <_GSharpCompilerServerKey>$(MSBuildThisFileDirectory)|$(MSBuildExtensionsPath)|$(NETCoreSdkVersion)|$(RoslynTasksAssembly)</_GSharpCompilerServerKey>
+    <!-- Windows and macOS paths ignore case (p:\ and P:/ are one worktree); Linux paths do not -->
+    <_GSharpCompilerServerKey Condition="!$([MSBuild]::IsOSPlatform('Linux'))">$(_GSharpCompilerServerKey.ToLowerInvariant())</_GSharpCompilerServerKey>
+    <SharedCompilationId>gsharp-$([MSBuild]::StableStringHash('$(_GSharpCompilerServerKey)').ToString('x8'))</SharedCompilationId>
   </PropertyGroup>
 
   <!-- copy the SDK's compiler folder to a new folder -> add the setting to the server's runtimeconfig.json -> point the

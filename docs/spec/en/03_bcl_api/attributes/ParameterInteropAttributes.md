@@ -6,143 +6,161 @@ language: "en"
 description: "Standard .NET attributes used in G# to optimize memory transfers across the PCIe bus."
 ---
 
-The standard .NET **`[In]`** and **`[Out]`** attributes from `System.Runtime.InteropServices` can be applied to array parameters in `[GpuKernel]` signatures to optimize memory transfers across the PCIe bus.
+## Parameter Interop Attributes (`[In]`, `[Out]`)
 
-## Syntax
+## Definition
+
+**Namespace:** `System.Runtime.InteropServices`  
+**Assembly:** `System.Runtime.dll`
+
+Controls host-to-device and device-to-host memory transfers for array and view parameters in `[GpuKernel]` methods.
 
 ```csharp
 // Execution Context: G# Kernel (GPU)
 using System.Runtime.InteropServices;
+using Kassyi.GSharp.Core;
 
 [GpuKernel]
 public static void VectorAdd([In] float[] a, [In] float[] b, [Out] float[] c, int n)
 ```
 
+Applying `[In]` and `[Out]` eliminates redundant PCIe transfers in performance-critical kernels.
+
 ## Remarks
 
-- **Default Behavior (`[In, Out]`)**: By default, G# assumes all arrays are read/write. It generates AOT wrapper code that copies data both to the device before kernel execution (`cuMemcpyHtoD`) and back to the host after execution (`cuMemcpyDtoH`).
-- **`[In]` Attribute**: Indicates the array is read-only. The AOT transpiler will **skip copying the array back** to the host after execution, saving valuable PCIe bandwidth.
-  A kernel write to an `[In]` array therefore never reaches the caller, and neither does a write to an array that its elements hold. The CPU paths (the native launcher and the managed fallback) give the kernel a copy of the array and of every array its elements hold, so that they produce the same result. A read-only container (`ReadOnlySpan<T>`, `ReadOnlyMemory<T>`, `ImmutableArray<T>`) is never copied back either, so the same holds for the arrays its elements hold.
-- **`[Out]` Attribute**: Indicates the array is write-only. The AOT transpiler will **skip copying the array to** the device before execution. It still allocates the required memory on the device (`cuMemAlloc`). The cells that the kernel does not write, for example because the thread that would write them failed and the launch threw, have no defined value after the launch: on CUDA they hold whatever the device memory held.
-- **`ref` and `out` array parameters**: A `ref` array-like parameter (`ref T[]`, `ref Span<T>`, ...) that the kernel
-  never assigns is passed the way an array parameter without `ref` is passed: its elements are copied as the `[In]` /
-  `[Out]` attributes above and the rule for one array passed to several parameters below say, so the kernel's element
-  writes reach the caller's array unless `[In]` (or a read-only container) keeps them on the device. When the kernel may
-  assign the parameter (an `out` parameter, or an assignment, a `ref` / `out` argument or a `ref` taken of it anywhere
-  in the kernel's body, a lambda or local function whose own parameter has the same name aside), or may see such an
-  assignment because the caller passes one variable for it and an assigned parameter of the same type, the launcher
-  passes it through a slot that it reads back after the launch; parameters that the caller passed one variable for
-  share one slot, so an assignment through one is what the other reads, as in C#. The slot is read back
-  after the elements went back to the host. The device cannot create an array, so what the kernel assigned is `null`,
-  the parameter's own value, or one of the launch's array-like arguments of the same element type or a slice of one;
-  the caller's variable gets that argument (sliced as C# slices it), as a C# call gives it. An array that is none of
-  them throws `InvalidOperationException` naming the kernel and the parameter (an array a struct argument holds is not
-  one of them yet). A launch on a CUDA stream that is being captured into a graph throws `InvalidOperationException`
-  before it starts, because the launcher synchronizes to read the slot back; the rejected launch adds no node to the
-  graph and leaves the caller's variables, `out` ones included, as they were. A stack array assigned to such a parameter is
-  [GSH0091](../diagnostics/GSH0091.md).
-  `Launch{Kernel}Ptr` takes such a parameter as `ref GSharpArrayProxy` and gives back the proxy the kernel left. One proxy variable passed there for two such parameters whose types differ (`int[]` and `Span<int>`,
-  `int[]` and `float[]`), which C# cannot pass one variable for, throws `ArgumentException` before the launch.
-  An `in` or `ref readonly` array parameter is taken by value by the launchers, so it holds the array the caller's
-  variable held at the call.
-- **One array passed to several parameters**: In C# two parameters that receive the same array refer to one object, so
-  a write through one of them is seen through the other. The launcher keeps this: every `T[]` argument, and every struct
-  field or converted element, that holds the same array (compared by reference, whatever the element type: an `int[]`
-  passed again as a `uint[]` is the same array) shares one device region. The region is copied to the device once when
-  any of its holders copies in (no `[Out]`), and back to the host once when any of them copies back (no `[In]`, not a
-  read-only container). For example, `K([In] int[] a, int[] b)` called as `K(x, x)` reads through `a` what the kernel
-  wrote through `b`, and `x` gets the writes. The CPU paths give the kernel the caller's array in that case; they copy
-  an `[In]` array only when no other holder that sends the writes back holds it: an array argument that copies back, a
-  struct argument with the array in a field at any depth, or an element of an array argument that copies back. `[In]`
-  arguments that hold one array share that copy, also when one of them is a field of an element of an `[In]` container.
-- **Arguments that overlap one memory**: Slices (`Span<T>`, `ReadOnlySpan<T>`, `Memory<T>`, `ArraySegment<T>`) of one
-  array, a `ref` to an element and the array, one variable passed to two `ref` parameters, or arrays and views
-  (`Memory<T>`, `ReadOnlyMemory<T>`, `ArraySegment<T>`, `ImmutableArray<T>`) held in fields of a struct argument (or
-  elements of an array-like argument) are one memory in C# as well. When a launch has such an argument beside another
-  one (or a struct argument holding view fields beside another view or candidate), the launcher compares their
-  addresses: arguments and held fields whose bytes overlap form a group, which gets one device region that each member
-  addresses at its offset. The group is one
-  holder: it is copied in when any member copies in and copied back when any member copies back, so an `[In]` member
-  keeps the kernel's writes from the caller only when every member of its group is `[In]`. Views with different element
-  types share the bytes as on the host. A group of elements whose host and device layouts differ (a struct that the
-  launcher converts) is converted as a whole, element by element, into one buffer in the device layout, which every
-  member addresses at its element offset; a struct passed to two `ref` parameters is the same. A launch without
-  overlapping arguments allocates and copies as before. Three forms cannot share one region and throw
-  `NotSupportedException` naming the arguments: converted members of different element types, or a converted member
-  beside one whose bytes the device reads as they are (their layouts differ in different ways; use an element type
-  whose device layout is its host layout, or copy one of the arguments); converted members that do not start at element
-  boundaries of each other (use an element type whose device layout is its host layout, or copy one of the arguments);
-  and members that overlap at offsets no device address can align for all of their element types (the device alignment
-  of each element type counts, not its size — this form throws on every path, CUDA and the CPU paths alike, because C#
-  leaves misaligned views to the platform (`MemoryMarshal.Cast`); pass views whose offsets differ by a multiple of the
-  element alignment, or copy one of them). The CPU paths pass
-  the caller's memory, and give the `[In]` members of a group of `[In]` arguments one shared copy, which members of
-  different element types view as on the device: a `Span<T>` or `ReadOnlySpan<T>` reinterprets its bytes, a
-  `Memory<T>` or `ReadOnlyMemory<T>` views them through a `MemoryManager<T>`, and a `T[]` of another element type
-  of the same size (an `int[]` passed as a `uint[]`) is the same copy. The copy is typed by the members that need an
-  array (`T[]`, `ArraySegment<T>`, `ImmutableArray<T>`); those members must agree on the size of their elements, and
-  elements that hold references are never reinterpreted. A group that breaks this throws `NotSupportedException` on
-  the CPU paths only.
-- **An `in` parameter beside an argument the kernel can write**: C# passes `in` by reference, so a write through any
-  other reference to the same memory shows through the `in` parameter, whatever type the writer sees the memory as (a
-  `ref` of another type, `Unsafe.As`, `MemoryMarshal.Cast`, an explicit-layout union). A kernel whose `in` (or
-  `ref readonly`) parameter has another parameter with memory the kernel can write receives that `in` parameter by
-  address: a `ref` or `out` parameter, a writable array, span or view (an `[In]` array too, which the kernel can write),
-  the arrays and views that a struct argument or an `in` struct holds, at any depth, and a pointer. A read-only
-  container (`ReadOnlySpan<T>`, `ReadOnlyMemory<T>`, `ImmutableArray<T>`, a `[GpuReadOnly]` array) is no such memory.
-  The types do not matter: a reference may reach memory of any type, and the kernel reads the `in` value again after
-  every write. The launcher compares the `in` argument with the other by-reference arguments as above, copies it in
-  only, and runs the by-address form of the kernel only when it overlaps one of them; a launch without an alias runs the
-  by-value form. A write through an `in` struct to the arrays it holds reaches the caller's arrays, and the struct
-  itself is not written back. The launcher takes every `in` and `ref readonly` parameter of a kernel (that is no array,
-  span or other `ref struct`) as `in T`, so the signature does not depend on which arguments the kernel can write; a
-  call may omit the `in` keyword, as in C#, and passes a copy then (a literal, a converted value, a property). A method
-  group of such a launcher no longer converts to a delegate type whose parameter is not `in`. Any other parameter is a
-  value.
+### Transfer Directions
 
-Using these attributes appropriately is highly recommended for performance-critical kernels, as redundant PCIe transfers can drastically degrade performance compared to native C++ CUDA.
+By default, G# treats array parameters as read/write (`[In, Out]`). Use `[In]`, `[Out]`, or read-only containers to restrict transfer direction.
+
+| Annotation / Type | Host -> Device | Device -> Host | Notes |
+| :--- | :---: | :---: | :--- |
+| Default (`[In, Out]`) | Yes (`cuMemcpyHtoD`) | Yes (`cuMemcpyDtoH`) | Copies full data before and after launch. |
+| `[In]` | Yes | **Skipped** | Kernel writes to the array (or nested arrays in its elements) never reach the caller, unless the same array is also passed to a writable parameter: the two share one region, which is copied back (see [aliasing](#shared-arrays-and-overlapping-memory-aliasing)). CPU paths (native and managed) pass a copy of the array and any nested arrays so results match. |
+| `[Out]` | **Skipped** | Yes | Allocates device memory (`cuMemAlloc`) without initializing it. Unwritten elements (for example, if a thread fails and the launch throws) have undefined values on CUDA. |
+| `ReadOnlySpan<T>`, `ReadOnlyMemory<T>`, `ImmutableArray<T>` | Yes | **Skipped** | Never copied back; same isolation applies to arrays held by their elements. |
+
+### `ref` and `out` Array and Span Reassignment
+
+When a kernel never reassigns a `ref` array-like parameter (`ref T[]`, `ref Span<T>`, ...), the launcher passes it like a plain array parameter. Element writes follow the transfer table above.
+
+```csharp
+// Execution Context: G# Kernel (GPU)
+[GpuKernel]
+public static void SelectSlice(int[] a, int[] b, bool useSecond, out Span<int> chosen)
+{
+    // ✅ Valid: reassigns to one of the launch's array arguments (or a slice / null)
+    chosen = useSecond ? b.AsSpan(0, 4) : a.AsSpan(0, 4);
+}
+```
+
+A kernel may reassign the parameter when it is `out`, when the kernel assigns it, passes it as `ref`/`out`, or takes a `ref` to it, or when it aliases an assigned parameter of the same type. Shadowed lambda and local-function parameters do not count.
+
+Such a parameter goes through a slot. The launcher reads the slot back after the element data returns to the host. Parameters that share one caller variable share one slot, so a write through one is visible through the other.
+
+The device cannot allocate arrays, so the assigned value must be `null`, the parameter's own value, or a launch array-like argument of the same element type (or a slice of one). Assigning anything else, including an array stored inside a struct argument, throws `InvalidOperationException` naming the kernel and parameter. Assigning a stack-allocated array to a `ref`/`out` array parameter is compile error [GSH0091](../diagnostics/GSH0091.md).
+
+Reading the slot back requires synchronization. So a launch on a stream that is being captured into a CUDA Graph throws `InvalidOperationException` before launch. No node is added, and caller variables (including `out`) remain unchanged.
+
+The `Launch{Kernel}Ptr` overload accepts the parameter as `ref GSharpArrayProxy` and returns the proxy left by the kernel. Passing one proxy variable for two parameters of different types (`int[]` and `Span<int>`, or `int[]` and `float[]`) throws `ArgumentException` before launch.
+
+Launchers take `in` and `ref readonly` arrays by value. The kernel gets the array that the caller's variable held at the call.
+
+### Shared Arrays and Overlapping Memory Aliasing
+
+In C#, two parameters receiving the same array—or overlapping slices of one array—refer to the same memory. G# preserves this aliasing across parameters, struct fields, and converted elements.
+
+```csharp
+// Execution Context: Host (CPU)
+int[] x = [1, 2, 3, 4];
+
+// K([In] int[] a, int[] b): both share one device region.
+// Writes through 'b' are visible through 'a', and 'x' receives the writes.
+Kernels.LaunchK(x, x, gridDimX: 1, blockDimX: 4);
+```
+
+Every `T[]` argument, struct field, or converted element that holds the same array reference shares one device region, even with different element types such as `int[]` and `uint[]`. The region copies in once if any holder copies in (no `[Out]`). It copies back once if any holder copies back (no `[In]`, not a read-only container).
+
+The CPU paths pass the caller's array directly whenever a write-back holder shares it: an array argument, a struct field at any depth, or an element of a write-back array. They copy an `[In]` array only when every holder is `[In]`, and all `[In]` holders share that copy.
+
+Overlapping views are grouped by address range into one device region addressed by offset. This covers slices (`Span<T>`, `ReadOnlySpan<T>`, `Memory<T>`, `ArraySegment<T>`, `ImmutableArray<T>`), an element `ref` beside its array, one variable passed to two `ref` parameters, and views in struct fields or elements. A group copies in if any member copies in, and copies back if any member copies back.
+
+Views with different element types share raw bytes, as on the host. Overlapping members whose host and device layouts differ are converted element by element into one device-layout buffer addressed by element offset. Launches without overlap allocate and copy normally.
+
+Three overlapping forms cannot share one device region and throw `NotSupportedException` naming the offending arguments:
+
+| Overlapping Form | Reason | Mitigation |
+| :--- | :--- | :--- |
+| Converted members of different element types, or a converted member overlapping a raw-byte member | Host-to-device layouts differ incompatibly. | Use an element type whose device layout matches its host layout, or copy one argument. |
+| Converted members that do not start at each other's element boundaries | Element-wise conversion cannot align both views. | Use an element type whose device layout matches its host layout, or copy one argument. |
+| Members overlapping at offsets no device address can align for all element types (by device alignment, not size) | C# leaves misaligned views (`MemoryMarshal.Cast`) platform-defined; throws on CUDA and CPU paths alike. | Pass views whose offsets differ by a multiple of the element alignment, or copy one view. |
+
+On CPU paths, an all-`[In]` overlapping group receives one shared copy: `Span<T>` / `ReadOnlySpan<T>` reinterprets bytes, `Memory<T>` / `ReadOnlyMemory<T>` views them through `MemoryManager<T>`, and same-size arrays (`int[]` as `uint[]`) share the copy. The copy is typed by array-backed members (`T[]`, `ArraySegment<T>`, `ImmutableArray<T>`), which must agree on element size and never reinterpret reference-holding elements; otherwise CPU paths throw `NotSupportedException`.
+
+### `in` / `ref readonly` Parameters Beside Writable Arguments
+
+C# passes `in` parameters by reference, so a write through any alias (`ref` of another type, `Unsafe.As`, `MemoryMarshal.Cast`, or an explicit-layout union) is visible through the `in` parameter.
+
+```csharp
+// Execution Context: G# Kernel (GPU)
+[GpuKernel]
+public static void ReadAliased(in int src, ref int dst)
+{
+    dst = 42;
+    // If the caller passed the same variable for src and dst, src now reads 42.
+    int observed = src;
+}
+```
+
+A kernel can receive an `in` / `ref readonly` parameter by address. It does so when the kernel also has a parameter with writable memory: `ref`/`out`, a writable array, span or view (`[In]` arrays included), arrays or views inside a struct or `in` struct at any depth, or a pointer. The kernel then re-reads the `in` parameter after every write. Read-only containers (`ReadOnlySpan<T>`, `ReadOnlyMemory<T>`, `ImmutableArray<T>`, `[GpuReadOnly]` arrays) do not count as writable memory.
+
+The launcher decides at run time. It compares the `in` argument against the other by-reference arguments and copies it in only. It runs the by-address kernel form only when an overlap exists; without an alias, it runs the by-value form.
+
+Writes through an `in` struct to arrays it holds reach the caller's arrays. The struct itself is not written back.
+
+On the launcher, every `in` / `ref readonly` kernel parameter that is not an array or a `ref struct` is emitted as `in T`, whatever the other parameters are. Callers may omit `in`, which passes a copy for literals, conversions, or properties. But method groups of such launchers do not convert to delegates without `in`.
 
 ## Examples
 
-### Hash Kernel Data Transfer Optimization
+### Optimizing Vector Addition Transfers
 
 > [!NOTE]
 > Requires assemblies: Kassyi.GSharp.Core
 
 ```csharp
 using System;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using Kassyi.GSharp.Core;
 
-// Execution Context: Host (CPU) Transpiler Inspection
+// Execution Context: Host (CPU)
+Console.WriteLine("VectorKernels defined with [In] and [Out] transfer attributes.");
 
-Example.Run();
-
-public class Example
+// Execution Context: G# Kernel (GPU)
+public static partial class VectorKernels
 {
     [GpuKernel]
-    public static unsafe void HashKernel([In] byte[] input, [Out] uint[] output, int numMessages)
+    public static void VectorAdd([In] float[] a, [In] float[] b, [Out] float[] c)
     {
-        // The AOT wrapper will only copy 'input' to the GPU, and only copy 'output' back to the CPU.
-    }
-
-    public static void Run()
-    {
-        var method = typeof(Example).GetMethod(nameof(HashKernel));
-        
-        var inputParam = method.GetParameters()[0];
-        var outputParam = method.GetParameters()[1];
-
-        Console.WriteLine($"Parameter '{inputParam.Name}' has [In]: {inputParam.GetCustomAttribute<InAttribute>() != null}");
-        Console.WriteLine($"Parameter '{outputParam.Name}' has [Out]: {outputParam.GetCustomAttribute<OutAttribute>() != null}");
+        int i = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (i < c.Length)
+        {
+            c[i] = a[i] + b[i];
+        }
     }
 }
 ```
 
+Host code invokes the generated launcher (it needs the G# compiler package in the project, which writes the launcher); only `a` and `b` are copied to the GPU, and only `c` is copied back:
+
+```csharp
+// Execution Context: Host (CPU)
+float[] a = [1f, 2f, 3f, 4f];
+float[] b = [10f, 20f, 30f, 40f];
+float[] c = new float[4];
+
+VectorKernels.LaunchVectorAdd(a, b, c, gridDimX: 1, blockDimX: 4);
+```
+
 ## See also
-
-
 
 ### Language Specification
 
@@ -162,4 +180,3 @@ public class Example
 
 - [4. Practical Guides and Best Practices](../../04_guides/00_index.md)
 - [11. Strict Memory Management and Ownership Patterns (Zero-Leak Analyzer)](../../04_guides/02_memory_safety_patterns.md)
-

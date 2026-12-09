@@ -180,6 +180,27 @@ public static class MyCustomMath_StrategyB
 
 ---
 
+## 4. Debugging: CPU First
+
+A new algorithm is hard to debug inside a GPU kernel: there are no breakpoints on the device. Write it on the CPU first, then move it.
+
+```mermaid
+flowchart LR
+    A["1. CPU Reference
+(Implement in C#)"] --> B["2. Validate
+(Unit Test on CPU)"]
+    B --> C["3. Migrate to Device
+(Add [GpuKernel])"]
+```
+
+1. Implement the algorithm in standard C# on the CPU, as a reference.
+2. Test it on the CPU until the results are right.
+3. Move it to the device and run the same tests on the GPU.
+
+In step 3, adapt the code to the C# that device code accepts: a CPU reference may use `System.Linq` or allocate, which device code rejects ([Limitations](../01_language/05_limitations.md)). Mark the algorithm `[GpuDeviceFunction]` and call it from a `[GpuKernel]` wrapper, as in section 3. The test then calls the generated launcher (`LaunchMyCustomUnsignedKernelPtr` there), never the kernel method itself, which is [GSH0031](../03_bcl_api/diagnostics/GSH0031.md).
+
+---
+
 ## Summary
 
 By properly isolating the **Host-Side Sign Evaluation** from the **GPU-Side Unsigned Math**, and rigorously utilizing the `GpuWorkspace` memory pool, you can seamlessly extend GSharp's `Stdlib.Math` library with any advanced algorithm imaginable.
