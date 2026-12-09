@@ -726,7 +726,7 @@ internal static class SuspensionAnalysis
                DeviceExportTable.TryFindFunction(definition, compilation, out _);
     }
 
-    private static bool IsFollowedCallee(IMethodSymbol callee, Compilation compilation) =>
+    internal static bool IsFollowedCallee(IMethodSymbol callee, Compilation compilation) =>
         callee.MethodKind != MethodKind.LocalFunction &&
         (IsDeviceFunctionCallee(callee, compilation) ||
          (IsEmittedStructMember(callee) &&

@@ -72,6 +72,25 @@ struct GSharpErrorSlot {
         return true;
     }
 
+    // Records the error with the given coordinates instead of those of the calling thread, when the slot has none yet. For
+    // a report that the launcher makes about a block after the blocks ran: the calling thread then is whichever thread
+    // ran last, and its coordinates would name another block than the message does
+    inline bool ReportAt(GSharpErrorCode errCode, const char* msg, uint32_t tx, uint32_t ty, uint32_t tz,
+                         uint32_t bx, uint32_t by, uint32_t bz) noexcept {
+        int32_t expected = 0;
+        if (!code.compare_exchange_strong(expected, static_cast<int32_t>(errCode),
+                                          std::memory_order_acq_rel,
+                                          std::memory_order_relaxed)) {
+            return false;
+        }
+        site_id = 0;
+        thread_linear = (tx & 0x3FFu) | ((ty & 0x3FFu) << 10) | ((tz & 0x3FFu) << 20);
+        block_x = bx;
+        block_yz = (by & 0xFFFFu) | ((bz & 0xFFFFu) << 16);
+        CopyMessage(msg);
+        return true;
+    }
+
     // Replaces the error that the calling thread reported before: the failure of a Dispose that runs while an earlier
     // failure of the same thread leaves the using, as C# replaces the exception (__gsharp_using_enter)
     inline void Replace(GSharpErrorCode errCode, const char* msg, uint32_t siteId) noexcept {

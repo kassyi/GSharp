@@ -100,7 +100,8 @@ internal static class IrCppSpellingComparer
         // text of the expression is not one that the IR writer can give until every operand below it has a row. A
         // form written as its value does not write its operands (the comparison of two constant strings is the bool
         // C# folds it to), so it is compared whatever its operands are
-        if (key.Shape is not ("Folded" or "FoldedBool") && HasUnspellableOperand(expression, spelling.Profile))
+        if (!IrCppSupport.Of(expression, parent, spelling.Profile).WritesNoOperands &&
+            HasUnspellableOperand(expression, spelling.Profile))
         {
             spelling.Report.AddUnobservable(key);
             return;
@@ -153,8 +154,7 @@ internal static class IrCppSpellingComparer
         foreach (var child in IrNodeChildren.Of(node))
         {
             var support = IrCppSupport.Of(child, node, profile);
-            if (!support.IsSupported ||
-                (support.Shape is not ("Folded" or "FoldedBool") && HasUnspellableOperand(child, profile)))
+            if (!support.IsSupported || (!support.WritesNoOperands && HasUnspellableOperand(child, profile)))
             {
                 return true;
             }
