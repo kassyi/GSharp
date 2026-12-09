@@ -1,10 +1,9 @@
 #nullable enable
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
-
 namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
-/// The zero-sync ModPow ladder in CPU fallback mode: no NTT scratch is allocated, because no NTT kernel is launched.
+/// ModPow in CPU fallback mode above the polynomial threshold: the host computes the power, so the n-word Barrett
+/// ladder (its buffers, constants and NTT scratches) is never allocated.
 /// </summary>
 [TestTarget(ExecutionTarget.CpuExecution)]
 [Category(TestCategory.Stdlib)]
@@ -12,31 +11,29 @@ public class ModPowOwnedScratchCpuTests
 {
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void LadderBuffers_CpuFallback_AllocatesNoNttScratch()
+    public void ModPow_CpuFallbackAboveThreshold_AllocatesNoLadder()
     {
+        // 40 words = 1280 bits, above the 1024-bit polynomial threshold, so on the GPU this width takes the ladder.
         const int Words = 40;
         using var fallback = CpuFallbackScope.Enter();
         using var workspace = new GpuWorkspace(4096);
-        using var modulus = GpuBigUInt.FromBigInteger(workspace, (BigInteger.One << (Words * 32 - 1)) + 1, Words);
-        var before = workspace.GetMemoryStatistics().LiveBuffers;
+        var modValue = (BigInteger.One << (Words * 32 - 1)) + 12345;
+        var baseValue = (BigInteger.One << (Words * 32 - 3)) + 987654321;
+        var exponent = (BigInteger.One << 61) + 3;
+        using var gpuBase = GpuBigUInt.FromBigInteger(workspace, baseValue, Words);
+        using var gpuExponent = GpuBigUInt.FromBigInteger(workspace, exponent, 2);
+        using var gpuMod = GpuBigUInt.FromBigInteger(workspace, modValue, Words);
+        using var result = new GpuBigUInt(workspace, Words);
+        Assert.True(Words * 32 > workspace.PolyAlgorithmThreshold);
+        var before = workspace.GetMemoryStatistics();
 
-        // The three arguments are taken over by the ladder; it allocates the product, quotient and remainder, and no
-        // scratch.
-        // mutant: ModPowZeroSyncController.cs:LadderBuffers `if (!GpuKernelLoader.IsCpuFallbackMode)` -> `if (true)`
-        // (the scratch is allocated on the host)
-        using (var buffers = new ModPowZeroSyncController.LadderBuffers(
-                   new GpuBigUInt(workspace, 2 * Words),
-                   new GpuBigUInt(workspace, 2 * Words),
-                   modulus,
-                   new GpuBigUInt(workspace, 4 * Words),
-                   targetBits: 0,
-                   aActualWords: 4 * Words,
-                   numWords: Words))
-        {
-            Assert.Null(buffers.ProductScratch);
-            Assert.Equal(before + 6, workspace.GetMemoryStatistics().LiveBuffers);
-        }
+        // mutant: GpuBigIntDivRem.ModPow.cs:ModPowCore `if (GpuKernelLoader.IsCpuFallbackMode)` -> `if (false)`
+        // (the ladder allocates its buffers on the host)
+        GpuBigIntDivRem.ModPow(gpuBase, gpuExponent, gpuMod, result);
 
-        Assert.Equal(before, workspace.GetMemoryStatistics().LiveBuffers);
+        Assert.Equal(BigInteger.ModPow(baseValue, exponent, modValue), result.ToBigInteger());
+        var after = workspace.GetMemoryStatistics();
+        Assert.Equal(before.PeakLiveBuffers, after.PeakLiveBuffers);
+        Assert.Equal(before.LiveBuffers, after.LiveBuffers);
     }
 }
