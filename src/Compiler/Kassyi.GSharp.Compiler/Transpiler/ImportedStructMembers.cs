@@ -16,6 +16,8 @@ internal static class ImportedStructMembers
 {
     private static readonly ConditionalWeakTable<IAssemblySymbol, StrongBox<bool>> s_hasConversionsByAssembly = new();
 
+    private static readonly ConditionalWeakTable<IAssemblySymbol, StrongBox<bool>> s_hasTruthOperatorsByAssembly = new();
+
     /// <summary>
     /// The marker argument of a failure at an operator macro's argument. The message does not use it; it tells
     /// <c>TranspilerFailureCheck</c> that no analyzer rule reports this one (a C++ conversion is no C# conversion).
@@ -44,12 +46,29 @@ internal static class ImportedStructMembers
     /// [WHY] A library that exported nothing (<c>GSharpExportDeviceCode=false</c>, or a version before the records)
     /// leaves no record to find, and the use still has to fail with GSH0088 instead of a C++ build error.
     /// </remarks>
-    public static bool HasImportedRefStructConversions(Compilation compilation)
+    public static bool HasImportedRefStructConversions(Compilation compilation) =>
+        AnyReferenceDeclares(compilation, s_hasConversionsByAssembly, static type =>
+            type.IsRefLikeType &&
+            (type.GetMembers(WellKnownMemberNames.ImplicitConversionName).Length > 0 ||
+             type.GetMembers(WellKnownMemberNames.ExplicitConversionName).Length > 0));
+
+    /// <summary>
+    /// Whether a G# assembly that <paramref name="compilation"/> references declares a type with a user-defined
+    /// <c>operator true</c> or <c>operator false</c>, whether or not it exported device code for it. Read once per
+    /// assembly; the reason is that of <see cref="HasImportedRefStructConversions"/>.
+    /// </summary>
+    public static bool HasImportedTruthOperators(Compilation compilation) =>
+        AnyReferenceDeclares(compilation, s_hasTruthOperatorsByAssembly, static type =>
+            type.GetMembers(WellKnownMemberNames.TrueOperatorName).Length > 0 ||
+            type.GetMembers(WellKnownMemberNames.FalseOperatorName).Length > 0);
+
+    private static bool AnyReferenceDeclares(Compilation compilation,
+        ConditionalWeakTable<IAssemblySymbol, StrongBox<bool>> cache, Func<INamedTypeSymbol, bool> isMatch)
     {
         foreach (var reference in compilation.References)
         {
             if (compilation.GetAssemblyOrModuleSymbol(reference) is IAssemblySymbol assembly &&
-                s_hasConversionsByAssembly.GetValue(assembly, static a => new StrongBox<bool>(DeclaresConversions(a))).Value)
+                cache.GetValue(assembly, a => new StrongBox<bool>(DeclaresType(a, isMatch))).Value)
             {
                 return true;
             }
@@ -58,7 +77,7 @@ internal static class ImportedStructMembers
         return false;
     }
 
-    private static bool DeclaresConversions(IAssemblySymbol assembly)
+    private static bool DeclaresType(IAssemblySymbol assembly, Func<INamedTypeSymbol, bool> isMatch)
     {
         // A module's referenced assemblies are an ImmutableArray; the modules themselves are a lazy sequence, which
         // StackLinq does not start from
@@ -68,25 +87,23 @@ internal static class ImportedStructMembers
                 .AsStackEnumerable()
                 .Any(static identity => string.Equals(identity.Name, TypeConstants.CoreNamespace, StringComparison.Ordinal)))
             {
-                return ContainsRefStructConversion(assembly.GlobalNamespace);
+                return ContainsType(assembly.GlobalNamespace, isMatch);
             }
         }
 
         return false;
     }
 
-    private static bool ContainsRefStructConversion(INamespaceOrTypeSymbol container)
+    private static bool ContainsType(INamespaceOrTypeSymbol container, Func<INamedTypeSymbol, bool> isMatch)
     {
         foreach (var member in container.GetMembers())
         {
             switch (member)
             {
-                case INamespaceSymbol @namespace when ContainsRefStructConversion(@namespace):
-                case INamedTypeSymbol type when ContainsRefStructConversion(type):
+                case INamespaceSymbol @namespace when ContainsType(@namespace, isMatch):
+                case INamedTypeSymbol type when ContainsType(type, isMatch):
                     return true;
-                case INamedTypeSymbol { IsRefLikeType: true } refStruct when
-                    refStruct.GetMembers(WellKnownMemberNames.ImplicitConversionName).Length > 0 ||
-                    refStruct.GetMembers(WellKnownMemberNames.ExplicitConversionName).Length > 0:
+                case INamedTypeSymbol type when isMatch(type):
                     return true;
             }
         }
@@ -108,14 +125,28 @@ internal static class ImportedStructMembers
         ref TranspileContext context)
     {
         var compilation = context.Query.SemanticModel.Compilation;
-        if (conversion == null || !IsImportedRefStructConversion(conversion, compilation))
-        {
-            return false;
-        }
+        return conversion != null && IsImportedRefStructConversion(conversion, compilation) &&
+               FailProblems(conversion, node, viaMacroArgument, ref context);
+    }
 
+    /// <summary>
+    /// Fails the transpilation at <paramref name="node"/> when the <c>operator true</c> that C# calls there is one of a
+    /// struct of another assembly that its record does not define or cannot be used (GSH0088, GSH0089).
+    /// </summary>
+    /// <param name="truthOperator">The operator, declared in another assembly.</param>
+    /// <param name="node">The condition.</param>
+    /// <param name="context">The transpilation.</param>
+    /// <returns>Whether it failed.</returns>
+    public static bool TryFailUnusableOperator(IMethodSymbol truthOperator, SyntaxNode node,
+        ref TranspileContext context) =>
+        FailProblems(truthOperator, node, viaMacroArgument: false, ref context);
+
+    private static bool FailProblems(IMethodSymbol member, SyntaxNode node, bool viaMacroArgument,
+        ref TranspileContext context)
+    {
         var failed = false;
-        foreach (var problem in ImportedDeviceCodeRule.FindProblems(conversion, conversion, compilation,
-                     context.Emitter.Dialect.IsCuda))
+        foreach (var problem in ImportedDeviceCodeRule.FindProblems(member, member,
+                     context.Query.SemanticModel.Compilation, context.Emitter.Dialect.IsCuda))
         {
             if (problem.Descriptor == null)
             {

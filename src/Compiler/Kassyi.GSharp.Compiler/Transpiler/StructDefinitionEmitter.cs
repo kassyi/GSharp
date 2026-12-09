@@ -105,7 +105,7 @@ internal static class StructDefinitionEmitter
             return;
         }
 
-        WriteStructHeader(ref context, structSym);
+        WriteStructHeader(ref context, structSym, declareTruthOperators: true);
 
         using (context.Emitter.Writer.Scope())
         {
@@ -191,7 +191,8 @@ internal static class StructDefinitionEmitter
         SortComparisonMembers.WriteDeclarations(structSym, ref context);
     }
 
-    private static void WriteStructHeader(ref TranspileContext context, INamedTypeSymbol structSym)
+    private static void WriteStructHeader(ref TranspileContext context, INamedTypeSymbol structSym,
+        bool declareTruthOperators = false)
     {
         var guardName = Backends.Cpp.CppNameFormatter.GetIncludeGuardName(
             structSym,
@@ -199,6 +200,12 @@ internal static class StructDefinitionEmitter
 
         context.Emitter.Writer.Append("#ifndef ").AppendLine(guardName)
             .Append("#define ").AppendLine(guardName);
+
+        // In front of the struct: its own members and the structs defined after it call the function
+        if (declareTruthOperators)
+        {
+            StructTruthOperatorEmitter.WriteTruthOperatorDeclarations(structSym, ref context);
+        }
 
         context.Emitter.Writer.Append("struct ").AppendFullyQualifiedCppName(structSym).AppendLine();
     }

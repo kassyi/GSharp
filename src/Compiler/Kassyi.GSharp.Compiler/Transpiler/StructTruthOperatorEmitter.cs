@@ -14,6 +14,19 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// </remarks>
 internal static class StructTruthOperatorEmitter
 {
+    private static readonly ConditionalWeakTable<Compilation, StrongBox<bool>> s_hasTruthOperatorsCache = new();
+
+    /// <summary>
+    /// Whether <paramref name="compilation"/> declares or imports any user-defined <c>operator true</c> or
+    /// <c>operator false</c>. <see cref="Rules.ExpressionInterceptors.TruthOperatorInterceptor"/> uses it to skip the
+    /// per-expression semantic model queries in a compilation without one.
+    /// </summary>
+    public static bool HasTruthOperators(Compilation compilation) =>
+        s_hasTruthOperatorsCache.GetValue(compilation, static comp => new StrongBox<bool>(
+            comp.ContainsSymbolsWithName(WellKnownMemberNames.TrueOperatorName, SymbolFilter.Member) ||
+            comp.ContainsSymbolsWithName(WellKnownMemberNames.FalseOperatorName, SymbolFilter.Member) ||
+            ImportedStructMembers.HasImportedTruthOperators(comp))).Value;
+
     /// <summary>
     /// Whether <paramref name="method"/> is a user-defined <c>operator true</c> or <c>operator false</c>.
     /// </summary>
@@ -54,6 +67,95 @@ internal static class StructTruthOperatorEmitter
             {
                 StructConversionEmitter.WriteOperatorFunction(method, declaration, ref context, placement);
             }
+        }
+    }
+
+    /// <summary>
+    /// Records that a condition of the method calls <paramref name="truthOperator"/>, whose definition the method then
+    /// writes (<see cref="WriteTestedDefinitions"/>) unless the struct definition holds it
+    /// (<see cref="IsEmittedTruthOperator"/>).
+    /// </summary>
+    public static void Use(IMethodSymbol truthOperator, ref TranspileContext context)
+    {
+        StructOrdering.RegisterUsedStructIfApplicable(truthOperator.ContainingType, ref context);
+        if (IsEmittedTruthOperator(truthOperator, context.Query.SemanticModel.Compilation))
+        {
+            return;
+        }
+
+        context.Emitter.TruthOperatorUses++;
+        var isRecorded = context.Emitter.TestedTruthOperators
+            .AsStackEnumerable()
+            .Any(truthOperator, static (recorded, op) => recorded.IsEqualTo(op));
+        if (!isRecorded)
+        {
+            context.Emitter.TestedTruthOperators.Add(truthOperator);
+        }
+    }
+
+    /// <summary>
+    /// Writes <c>struct &lt;name&gt;;</c> and the prototype of each truth operator of <paramref name="structSym"/> that has
+    /// a body here, in front of the struct, inside its include guard.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] A function in the global namespace must be declared before a member body of the struct, of a struct defined
+    /// after it, or of a Dispose or comparison member calls it; the definition comes at the end of the method's text
+    /// (<see cref="WriteTestedDefinitions"/>) or after the struct (<see cref="WriteTruthOperators"/>).
+    /// </remarks>
+    public static void WriteTruthOperatorDeclarations(INamedTypeSymbol structSym, ref TranspileContext context)
+    {
+        var compilation = context.Query.SemanticModel.Compilation;
+        var wroteForwardDeclaration = false;
+        foreach (var member in structSym.GetMembers())
+        {
+            if (member is not IMethodSymbol method || !IsTruthOperator(method) ||
+                !TryGetDeclaration(method, out var declaration) || !compilation.ContainsSyntaxTree(declaration.SyntaxTree))
+            {
+                continue;
+            }
+
+            if (!wroteForwardDeclaration)
+            {
+                context.Emitter.Writer.Append("struct ").AppendFullyQualifiedCppName(structSym).AppendLine(";");
+                wroteForwardDeclaration = true;
+            }
+
+            StructConversionEmitter.WriteOperatorFunction(method, declaration, ref context, StructBodyPlacement.Declaration);
+        }
+    }
+
+    /// <summary>
+    /// Writes the definition of each truth operator that a condition of the method calls
+    /// (<see cref="Emitter.TestedTruthOperators"/>), each under an include guard of its own. Call it after the method
+    /// body and before the struct definitions are written: the body can use more structs and test more operators.
+    /// </summary>
+    public static void WriteTestedDefinitions(ref TranspileContext context)
+    {
+        var compilation = context.Query.SemanticModel.Compilation;
+        for (var i = 0; i < context.Emitter.TestedTruthOperators.Count; i++)
+        {
+            var method = context.Emitter.TestedTruthOperators[i];
+            if (!TryGetDeclaration(method, out var declaration) || !compilation.ContainsSyntaxTree(declaration.SyntaxTree))
+            {
+                continue;
+            }
+
+            var guard = "__GSHARP_OPFN_" + GlobalCppNames.GetFunctionName(method) + "__";
+            context.Emitter.Writer.AppendLine("#ifndef " + guard).AppendLine("#define " + guard);
+
+            // [WHY] The body can name the struct's own members and is checked as one of the struct (GSH0062)
+            var previousStructType = context.Emitter.CurrentStructType;
+            context.Emitter.CurrentStructType = method.ContainingType;
+            try
+            {
+                StructConversionEmitter.WriteOperatorFunction(method, declaration, ref context);
+            }
+            finally
+            {
+                context.Emitter.CurrentStructType = previousStructType;
+            }
+
+            context.Emitter.Writer.AppendLine("#endif").AppendLine();
         }
     }
 

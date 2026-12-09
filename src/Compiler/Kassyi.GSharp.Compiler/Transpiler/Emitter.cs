@@ -213,6 +213,12 @@ public struct Emitter(
     /// </summary>
     public SyntaxNode? SuppressImplicitConversionNode;
 
+    /// <summary>
+    /// The expression syntax node whose implicit <c>operator true</c> call is currently being emitted, so that visiting
+    /// the operand does not apply the call a second time (<c>TruthOperatorInterceptor</c>).
+    /// </summary>
+    public SyntaxNode? SuppressTruthOperatorNode;
+
     public int SwitchIdCounter
     {
         readonly get => Counters.SwitchId;
@@ -333,6 +339,16 @@ public struct Emitter(
     /// <c>Dispose</c> definitions (SortComparisonMembers.WriteDefinitions).
     /// </summary>
     public ImmutableArray<IMethodSymbol>.Builder SortComparisons { get; } = ImmutableArray.CreateBuilder<IMethodSymbol>();
+
+    /// <summary>
+    /// The <c>operator true</c> functions that a condition of the method calls and whose body no struct definition holds,
+    /// in the order of first use; each definition is emitted after the comparison members
+    /// (<see cref="StructTruthOperatorEmitter.WriteTestedDefinitions"/>).
+    /// </summary>
+    public ImmutableArray<IMethodSymbol>.Builder TestedTruthOperators { get; } = ImmutableArray.CreateBuilder<IMethodSymbol>();
+
+    /// <summary>How many times a condition called an operator of <see cref="TestedTruthOperators"/> (a use counts again).</summary>
+    public int TruthOperatorUses;
 
     public int CurrentSwitchId => ActiveSwitchIds.Count > 0 ? ActiveSwitchIds.Peek() : 0;
 
