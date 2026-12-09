@@ -61,12 +61,16 @@ internal static class MemoryCallEffects
     // What the call may write: the summary of its callee, whether it may write memory, and whether a struct member may
     // write its receiver (DeviceFunctionEffects: RefParameters covers a write through this)
     public static MemoryCallEffect GetEffect(IInvocationOperation invocation, UniformityValueReader reader,
+        Compilation compilation) => GetEffect(invocation.TargetMethod, reader, compilation);
+
+    // The same for a method that C# calls without an invocation (the Add of a collection expression element)
+    public static MemoryCallEffect GetEffect(IMethodSymbol method, UniformityValueReader reader,
         Compilation compilation)
     {
-        var summary = reader.TryGetSummarizedCallee(invocation.TargetMethod, out var callee, out var declaration)
+        var summary = reader.TryGetSummarizedCallee(method, out var callee, out var declaration)
             ? reader.GetCalleeSummary(callee, declaration, default)
             : default;
-        var classified = DeviceFunctionEffects.Classify(invocation.TargetMethod, compilation);
+        var classified = DeviceFunctionEffects.Classify(method, compilation);
         return new MemoryCallEffect(summary, classified == DeviceFunctionEffect.Memory,
             classified != DeviceFunctionEffect.None);
     }

@@ -48,6 +48,12 @@ internal interface IFlowRecorder
     /// </summary>
     void OnCall(IInvocationOperation invocation, int node);
 
+    /// <summary>
+    /// A collection expression of a struct with <c>Add</c> has evaluated its elements: C# calls <c>Add</c> for the
+    /// element of <paramref name="call"/>, which no operation of the graph shows.
+    /// </summary>
+    void OnImplicitAdd(ICollectionExpressionOperation collection, ImplicitAddCall call, int node);
+
     /// <summary>The state machine splits here.</summary>
     void OnSplit(SplitPoint split, int node);
 

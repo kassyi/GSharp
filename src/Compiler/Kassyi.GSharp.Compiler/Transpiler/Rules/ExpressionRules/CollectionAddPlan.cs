@@ -7,14 +7,18 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
 internal readonly struct CollectionAddPlan
 {
     private CollectionAddPlan(CollectionAddFailure failure, IMethodSymbol add, CallTargetPlan target,
-        bool receiverByReference, CollectionAddArgument[] arguments)
+        bool receiverByReference, CollectionAddArgument[] arguments, CollectionAddSite site)
     {
+        Site = site;
         Failure = failure;
         Add = add;
         Target = target;
         ReceiverByReference = receiverByReference;
         Arguments = arguments;
     }
+
+    /// <summary>The form that the element is written in, which words a failure.</summary>
+    public CollectionAddSite Site { get; }
 
     /// <summary>Why the element has no call; <see cref="CollectionAddFailure.None"/> when it is written.</summary>
     public CollectionAddFailure Failure { get; }
@@ -28,10 +32,16 @@ internal readonly struct CollectionAddPlan
     /// </summary>
     public CallTargetPlan Target { get; }
 
-    /// <summary>The method that is called: the extension method in its static form.</summary>
-    public IMethodSymbol Method => Add.ReducedFrom ?? Add;
+    /// <summary>
+    /// The method that is called: the extension method in its static form, or the instance method with its receiver
+    /// passed by address.
+    /// </summary>
+    public IMethodSymbol Method => CollectionInitializerElements.GetCalledMethod(Add);
 
-    /// <summary>Whether the collection is passed with <c>&amp;</c> (a <c>this ref</c> receiver).</summary>
+    /// <summary>
+    /// Whether the collection is passed with <c>&amp;</c>: the receiver of an instance method, or a <c>this ref</c> or
+    /// <c>this in</c> receiver of an extension method.
+    /// </summary>
     public bool ReceiverByReference { get; }
 
     /// <summary>The arguments in parameter order, after the receiver; empty for a failure.</summary>
@@ -39,10 +49,11 @@ internal readonly struct CollectionAddPlan
 
     /// <summary>An element that is written as the call of <paramref name="add"/>.</summary>
     public static CollectionAddPlan Call(IMethodSymbol add, CallTargetPlan target, bool receiverByReference,
-        CollectionAddArgument[] arguments) =>
-        new(CollectionAddFailure.None, add, target, receiverByReference, arguments);
+        CollectionAddArgument[] arguments, CollectionAddSite site) =>
+        new(CollectionAddFailure.None, add, target, receiverByReference, arguments, site);
 
     /// <summary>An element whose <paramref name="add"/> cannot be called, for <paramref name="failure"/>.</summary>
-    public static CollectionAddPlan Failed(CollectionAddFailure failure, IMethodSymbol add, CallTargetPlan target) =>
-        new(failure, add, target, receiverByReference: false, []);
+    public static CollectionAddPlan Failed(CollectionAddFailure failure, IMethodSymbol add, CallTargetPlan target,
+        CollectionAddSite site) =>
+        new(failure, add, target, receiverByReference: false, [], site);
 }

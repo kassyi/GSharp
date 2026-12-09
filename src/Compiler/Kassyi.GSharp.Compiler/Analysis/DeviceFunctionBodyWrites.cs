@@ -22,6 +22,10 @@ internal static class DeviceFunctionBodyWrites
         {
             case UsingStatementSyntax or LocalDeclarationStatementSyntax { UsingKeyword.RawKind: not (int)SyntaxKind.None }:
                 return ClassifyUsing(node, method, body, model, compilation, visiting);
+            // The Add that C# calls for each element: the struct that it fills is the temporary of the creation, which
+            // the caller does not see, so only what it writes to memory counts
+            case CollectionExpressionSyntax or InitializerExpressionSyntax { RawKind: (int)SyntaxKind.CollectionInitializerExpression }:
+                return ClassifyImplicitAdds(node, model, compilation, visiting);
             case ExpressionSyntax expression:
             {
                 var effect = DeviceFunctionEffect.None;
@@ -51,6 +55,19 @@ internal static class DeviceFunctionBodyWrites
             default:
                 return DeviceFunctionEffect.None;
         }
+    }
+
+    private static DeviceFunctionEffect ClassifyImplicitAdds(SyntaxNode node, SemanticModel model,
+        Compilation compilation, HashSet<IMethodSymbol> visiting)
+    {
+        var effect = DeviceFunctionEffect.None;
+        foreach (var call in ImplicitAddCalls.Of(node, model))
+        {
+            var added = Classify(GetDefinition(call.Add), compilation, visiting);
+            effect = Max(effect, added == DeviceFunctionEffect.RefParameters ? DeviceFunctionEffect.None : added);
+        }
+
+        return effect;
     }
 
     // The Dispose that a using calls on its resources, which are locals of the function

@@ -19,7 +19,8 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
 internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationExpressionSyntax>,
     ISyntaxValidationRule<BaseObjectCreationExpressionSyntax>, ISyntaxValidationRule<MemberAccessExpressionSyntax>,
     ISyntaxValidationRule<ParameterSyntax>, ISyntaxValidationRule<LocalDeclarationStatementSyntax>,
-    ISyntaxValidationRule<VariableDeclarationSyntax>, ISyntaxValidationRule<MethodDeclarationSyntax>
+    ISyntaxValidationRule<VariableDeclarationSyntax>, ISyntaxValidationRule<MethodDeclarationSyntax>,
+    ISyntaxValidationRule<CollectionExpressionSyntax>
 {
     public static readonly ImportedDeviceCodeRule Instance = new();
 
@@ -41,7 +42,26 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
             return;
         }
 
-        // An iterator of another assembly is GSH0003 (it is expanded where it is enumerated, from its body)
+        var location = node.Expression switch
+        {
+            MemberAccessExpressionSyntax access => access.Name.GetLocation(),
+            _ => node.Expression.GetLocation()
+        };
+        CheckCall(symbol, location, ref context);
+    }
+
+    // The Add that C# calls for each element of a collection expression of a struct is a call like a written one
+    public void Analyze(CollectionExpressionSyntax node, ref ValidationContext context)
+    {
+        foreach (var call in ImplicitAddCalls.Of(node, context.SemanticModel))
+        {
+            CheckCall(call.Add, call.Site.GetLocation(), ref context);
+        }
+    }
+
+    // An iterator of another assembly is GSH0003 (it is expanded where it is enumerated, from its body)
+    private static void CheckCall(IMethodSymbol symbol, Location location, ref ValidationContext context)
+    {
         var function = (symbol.ReducedFrom ?? symbol).OriginalDefinition;
         if (!function.HasAttribute(KnownAttributes.GpuDeviceFunction) ||
             !DeviceExportTable.IsOutside(function, context.SemanticModel.Compilation) ||
@@ -50,11 +70,6 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
             return;
         }
 
-        var location = node.Expression switch
-        {
-            MemberAccessExpressionSyntax access => access.Name.GetLocation(),
-            _ => node.Expression.GetLocation()
-        };
         Check(function, function, location, ref context);
     }
 
@@ -66,6 +81,25 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
             constructor.ContainingType is { } type && IsImportedStruct(type, context.SemanticModel.Compilation))
         {
             Check(constructor, type, node.NewKeyword.GetLocation(), ref context);
+        }
+
+        // The Add that C# calls for each element of a collection initializer is a call like a written one
+        if (node.Initializer is null)
+        {
+            return;
+        }
+
+        foreach (var descendant in node.Initializer.DescendantNodesAndSelf())
+        {
+            if (descendant is InitializerExpressionSyntax initializer &&
+                initializer.IsKind(SyntaxKind.CollectionInitializerExpression) &&
+                initializer.FirstAncestorOrSelf<BaseObjectCreationExpressionSyntax>() == node)
+            {
+                foreach (var call in ImplicitAddCalls.Of(initializer, context.SemanticModel))
+                {
+                    CheckCall(call.Add, call.Site.GetLocation(), ref context);
+                }
+            }
         }
     }
 

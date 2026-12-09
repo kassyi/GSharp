@@ -62,7 +62,9 @@ internal static class CollectionExpressionTargets
             return CollectionExpressionTargetKind.BuilderWithArguments;
         }
 
-        return type.IsValueType ? CollectionExpressionTargetKind.AddCalls : CollectionExpressionTargetKind.TypeParameter;
+        return CollectionTargetTypes.IsStructWithAdd(type)
+            ? CollectionExpressionTargetKind.AddCalls
+            : CollectionExpressionTargetKind.TypeParameter;
     }
 
     /// <summary>

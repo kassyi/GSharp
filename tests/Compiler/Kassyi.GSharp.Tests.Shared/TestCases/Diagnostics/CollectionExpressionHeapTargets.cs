@@ -148,18 +148,5 @@ namespace CollectionExpressionHeapTargetsTest
             ImmutableArray<int> x = [t];
             o[t] = x.Length;
         }
-
-        // A struct with Add: the braced list that was written for it never called Add
-        [GpuKernel]
-        [SkipSnapshotConsistency("Diagnostics case")]
-        public static void StructWithAddKernel(int[] o)
-        {
-            int t = ThreadIndex.X;
-            AddBag single = [t];
-            PairBag pair = [t, 5];
-            CtorBag withConstructor = [];
-            AddBag empty = [];
-            o[t] = single.Total + pair.A + withConstructor.Total + empty.Total;
-        }
     }
 }

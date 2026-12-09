@@ -237,7 +237,7 @@ Each form that can run was run in a device function, inline in a kernel, and wit
 | Object initializer on a struct: fields, property setters, nested (`In = { A = 1 }`), after a constructor call, in written order | 3 | Supported |
 | Object initializer on a class | 3 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - a class instance is a heap object |
 | Collection initializer on `List<T>` | 3 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - `List<T>` is a heap collection |
-| Collection initializer on a struct whose `Add` is an instance `[GpuDeviceFunction]`, also with several arguments | 3 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2517) |
+| Collection initializer on a struct whose `Add` is an instance `[GpuDeviceFunction]`, also with several arguments | 3 | Supported (an `Add` without `[GpuDeviceFunction]` reports [GSH0107](../03_bcl_api/diagnostics/GSH0107.md) at the element) |
 | Collection initializer through an extension `Add`, `this ref` or by value (the by-value form adds to a copy, as in C#) | 6 | Supported |
 | Index initializer on a struct indexer (`new S { [0] = t }`) | 6 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2518) |
 | Expression lambda, statement lambda, lambda converted to a user-defined delegate type, `Action` / `Func` local called with call syntax | 3 | Supported |
@@ -502,7 +502,7 @@ The compiler accepts `record struct`, `with`, lambdas with natural types, `requi
 | Collection expression for `IEnumerable<int>`, `IReadOnlyCollection<int>` or `IReadOnlyList<int>` | 12 | Not supported yet: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - device code cannot represent an interface value |
 | Collection expression for `List<int>`, `IList<int>`, `ICollection<int>` or `HashSet<int>` | 12 | Not supported: [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) - device code cannot represent a class or an interface value |
 | Collection expression for a `[CollectionBuilder]` type | 12 | Supported (a builder that reaches a barrier: #1900) |
-| Collection expression for a struct with an `Add` method | 12 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#1984). Until this check, a wrong value without a diagnostic when the elements fit the fields or the collection was empty |
+| Collection expression for a struct with an `Add` method | 12 | Supported: the constructor runs, then each element is evaluated and `Add` is called for it, in the written order, as in C#; a spread over an array, a `Span<T>` or a `ReadOnlySpan<T>` calls `Add` for each item. A generic `Add`, one that reaches a barrier, a spread over another sequence and a `with(...)` element report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) at the element; an `Add` without `[GpuDeviceFunction]` reports [GSH0107](../03_bcl_api/diagnostics/GSH0107.md) |
 | `[InlineArray]` struct: indexing, struct elements, as a struct field | 12 | Supported |
 | `[InlineArray]` struct converted to `Span<T>` or `ReadOnlySpan<T>` | 12 | Broken: build fails, no diagnostic (#2502) |
 | `[InlineArray]` struct indexed from the end (`b[^1]`) or by a range | 12 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2511) |

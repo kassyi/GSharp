@@ -5,8 +5,10 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
 /// project's dialect does not implement (GSH0109), and a call of an intrinsic that the project's dialect declares it
 /// does not implement (GSH0054, a warning: the transpiler writes a runtime failure), from the decision the transpiler
 /// writes the call by (<see cref="CallTargetClassifier"/>). The calls that C# makes without a call in the source are
-/// decided the same way: the builder of a collection expression (<see cref="CollectionBuilderMethod"/>) and the
-/// <c>GetPinnableReference</c> of a <c>fixed</c> statement (<see cref="PinnableReferenceLookup"/>).
+/// decided the same way: the builder of a collection expression (<see cref="CollectionBuilderMethod"/>), the
+/// <c>Add</c> of each element of a collection expression of a struct and of a collection initializer
+/// (<see cref="ImplicitAddCalls"/>) and the <c>GetPinnableReference</c> of a <c>fixed</c> statement
+/// (<see cref="PinnableReferenceLookup"/>).
 /// </summary>
 /// <remarks>
 /// [WHY] The analyzer runs the transpiler for the CUDA dialect only (<see cref="TranspilerFailureCheck"/>), whose
@@ -20,6 +22,7 @@ internal sealed class CallTargetRule :
     ISyntaxValidationRule<MemberAccessExpressionSyntax>,
     ISyntaxValidationRule<IdentifierNameSyntax>,
     ISyntaxValidationRule<CollectionExpressionSyntax>,
+    ISyntaxValidationRule<BaseObjectCreationExpressionSyntax>,
     ISyntaxValidationRule<VariableDeclaratorSyntax>
 {
     public static readonly CallTargetRule Instance = new();
@@ -77,6 +80,37 @@ internal sealed class CallTargetRule :
             CollectionBuilderMethod.Find(type) is { } builder)
         {
             Report(node, builder, ref context, reportsUnsupportedIntrinsic: true);
+        }
+
+        // Coll c = [a, b] of a struct with Add calls Add for each element
+        ReportImplicitAdds(node, ref context);
+    }
+
+    // new Coll { a, b } and Member = { a } inside it call Add for each element
+    public void Analyze(BaseObjectCreationExpressionSyntax node, ref ValidationContext context)
+    {
+        if (node.Initializer is null)
+        {
+            return;
+        }
+
+        foreach (var descendant in node.Initializer.DescendantNodesAndSelf())
+        {
+            // A creation inside an element is analyzed as the creation that it is
+            if (descendant is InitializerExpressionSyntax initializer &&
+                initializer.IsKind(SyntaxKind.CollectionInitializerExpression) &&
+                initializer.FirstAncestorOrSelf<BaseObjectCreationExpressionSyntax>() == node)
+            {
+                ReportImplicitAdds(initializer, ref context);
+            }
+        }
+    }
+
+    private void ReportImplicitAdds(SyntaxNode node, ref ValidationContext context)
+    {
+        foreach (var call in ImplicitAddCalls.Of(node, context.SemanticModel))
+        {
+            Report(call.Site, call.Add, ref context, reportsUnsupportedIntrinsic: true);
         }
     }
 

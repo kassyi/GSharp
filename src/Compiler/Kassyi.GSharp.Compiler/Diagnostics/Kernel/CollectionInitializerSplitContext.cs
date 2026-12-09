@@ -1,8 +1,11 @@
+using Microsoft.CodeAnalysis.Operations;
+
 namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
 
 /// <summary>
 /// Finds a call that splits the CPU state machine in the initializer of a creation that holds a collection
-/// initializer, where C# evaluates another value, an <c>Add</c> call or a constructor before it (GSH0062).
+/// initializer, or in a collection expression of a struct with <c>Add</c>, where C# evaluates another value, an
+/// <c>Add</c> call or a constructor before it (GSH0062).
 /// </summary>
 /// <remarks>
 /// [WHY] The intermediate representation does not take a collection initializer apart, so a statement with a split in
@@ -29,7 +32,7 @@ internal static class CollectionInitializerSplitContext
     /// </summary>
     public static bool IsReordered(InvocationExpressionSyntax call, SemanticModel model)
     {
-        if (FindOpaqueCreation(call) is not { } opaque)
+        if (FindOpaqueCreation(call, model) is not { } opaque)
         {
             return false;
         }
@@ -54,9 +57,9 @@ internal static class CollectionInitializerSplitContext
 
     // The outermost creation around the call, entered through its initializer, whose initializer holds a collection
     // initializer anywhere: the node the intermediate representation keeps opaque
-    private static BaseObjectCreationExpressionSyntax? FindOpaqueCreation(InvocationExpressionSyntax call)
+    private static SyntaxNode? FindOpaqueCreation(InvocationExpressionSyntax call, SemanticModel model)
     {
-        BaseObjectCreationExpressionSyntax? opaque = null;
+        SyntaxNode? opaque = null;
         SyntaxNode child = call;
         for (var ancestor = call.Parent;
              ancestor is not (null or StatementSyntax or MemberDeclarationSyntax or AnonymousFunctionExpressionSyntax);
@@ -68,10 +71,17 @@ internal static class CollectionInitializerSplitContext
             {
                 opaque = creation;
             }
+            else if (ancestor is CollectionExpressionSyntax collection && IsAddCalls(collection, model))
+            {
+                opaque = collection;
+            }
         }
 
         return opaque;
     }
+
+    private static bool IsAddCalls(CollectionExpressionSyntax collection, SemanticModel model) =>
+        CollectionExpressionTargets.Classify(collection, model).Kind == CollectionExpressionTargetKind.AddCalls;
 
     private static bool HoldsCollectionInitializer(InitializerExpressionSyntax initializer) =>
         initializer
@@ -80,7 +90,7 @@ internal static class CollectionInitializerSplitContext
             .Any(static node => node.IsKind(SyntaxKind.CollectionInitializerExpression));
 
     private static bool IsReorderedAt(SyntaxNode ancestor, SyntaxNode child,
-        BaseObjectCreationExpressionSyntax opaque, SemanticModel model) =>
+        SyntaxNode opaque, SemanticModel model) =>
         ancestor switch
         {
             InitializerExpressionSyntax collection when collection.IsKind(SyntaxKind.CollectionInitializerExpression) =>
@@ -91,8 +101,28 @@ internal static class CollectionInitializerSplitContext
                 IsAfterEarlierMember(members, child),
             BaseObjectCreationExpressionSyntax creation when child == creation.Initializer =>
                 IsReorderedByCreation(creation, creation == opaque, model),
+            CollectionExpressionSyntax collection when IsAddCalls(collection, model) =>
+                IsReorderedByCollectionExpression(collection, child, ancestor == opaque, model),
             _ => false
         };
+
+    // An earlier element with its Add call, a declared constructor, and for the opaque expression anything the statement
+    // evaluates before it
+    private static bool IsReorderedByCollectionExpression(CollectionExpressionSyntax collection, SyntaxNode child,
+        bool isOpaque, SemanticModel model)
+    {
+        if (child is CollectionElementSyntax element && collection.Elements.IndexOf(element) > 0)
+        {
+            return true;
+        }
+
+        if (model.GetOperation(collection) is ICollectionExpressionOperation { ConstructMethod.IsImplicitlyDeclared: false })
+        {
+            return true;
+        }
+
+        return isOpaque && !StandsAlone(collection, model);
+    }
 
     // An earlier element, with its Add call
     private static bool IsAfterEarlierElement(InitializerExpressionSyntax collection, SyntaxNode child) =>
@@ -148,7 +178,7 @@ internal static class CollectionInitializerSplitContext
 
     // Whether the statement evaluates creation first: the value of the first declarator of a local declaration, the
     // right side of an assignment statement to a local or a by-value parameter, the value of a return or of a =>
-    private static bool StandsAlone(BaseObjectCreationExpressionSyntax creation, SemanticModel model) =>
+    private static bool StandsAlone(ExpressionSyntax creation, SemanticModel model) =>
         creation.Parent switch
         {
             EqualsValueClauseSyntax

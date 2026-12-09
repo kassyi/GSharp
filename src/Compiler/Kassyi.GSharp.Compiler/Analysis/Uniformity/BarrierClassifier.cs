@@ -240,7 +240,8 @@ internal sealed class BarrierClassifier(UniformityState state)
             IConversionOperation conversion =>
                 MaskAtOrdinal(state.Reader.Evaluate(conversion.Operand, graph, current), 0),
             IPropertyReferenceOperation property => ComputePropertySiteMasks(property, site.Target, graph, current),
-            ICollectionExpressionOperation collection => ComputeCollectionSiteMasks(collection, graph, current),
+            ICollectionExpressionOperation collection =>
+                ComputeCollectionSiteMasks(collection, site, graph, current),
             IBinaryOperation binary => ComputeBinarySiteMasks(binary, site.Target, graph, current),
             IUnaryOperation unary => ComputeUnarySiteMasks(unary, site.Target, graph, current),
             IIncrementOrDecrementOperation increment =>
@@ -385,9 +386,18 @@ internal sealed class BarrierClassifier(UniformityState state)
     private static ArgumentMasks CombineMasks(ArgumentMasks a, ArgumentMasks b) =>
         new(a.Block | b.Block, a.Grid | b.Grid);
 
-    private ArgumentMasks ComputeCollectionSiteMasks(ICollectionExpressionOperation collection,
+    private ArgumentMasks ComputeCollectionSiteMasks(ICollectionExpressionOperation collection, BarrierCallSite site,
         ControlFlowGraph graph, ThreadVariance[] current)
     {
+        // The site of an Add that C# calls for an element has the element as its argument
+        foreach (var call in ImplicitAddCalls.Of(collection, state.Model.Compilation))
+        {
+            if (call.Add.IsEqualTo(site.Target) && call.Site == site.Site)
+            {
+                return state.Reader.GetImplicitAddMasks(collection, call, graph, current);
+            }
+        }
+
         var combined = ThreadVariance.Uniform;
         foreach (var element in collection.Elements)
         {

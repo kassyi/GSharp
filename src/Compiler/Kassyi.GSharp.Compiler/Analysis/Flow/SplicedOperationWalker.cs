@@ -255,6 +255,13 @@ internal static class SplicedOperationWalker
         {
             context.Record((recorder, node) => recorder.OnSplit(split, node), context.Current.Index);
         }
+
+        // The Add of each element of a struct with Add runs after the elements
+        foreach (var call in ImplicitAddCalls.Of(collection, context.Model.Compilation))
+        {
+            SplicedCallWalker.RecordMethodSplitIfSuspending(context, call.Add, collection, graph, call.Site);
+            context.Record((recorder, node) => recorder.OnImplicitAdd(collection, call, node), context.Current.Index);
+        }
     }
 
     private static void WalkBinary(SplicedFlowContext context, IBinaryOperation binary, ControlFlowGraph graph)

@@ -4,8 +4,7 @@ namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// A collection expression whose target is a class or an interface writes no <c>new</c>, but C# creates a class value,
-/// which device code cannot represent: GSH0001 at the whole collection expression (#2503). A struct with <c>Add</c>
-/// is stopped with GSH0003 until its <c>Add</c> calls are written (#1984).
+/// which device code cannot represent: GSH0001 at the whole collection expression (#2503).
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class CollectionExpressionHeapTargetDiagnosticsTests
@@ -178,25 +177,5 @@ public class CollectionExpressionHeapTargetDiagnosticsTests
 
         Assert.NotEmpty(failures);
         Assert.All(failures, static failure => Assert.True(failure.IsReported, failure.Failure));
-    }
-
-    // Lines 158 to 161: AddBag single = [t], PairBag pair = [t, 5], CtorBag c = [] and AddBag empty = []. Until the Add
-    // calls are written, each one is stopped: the braced list never called Add
-    [Theory]
-    [InlineData("Cpu")]
-    [InlineData("Cuda")]
-    [Scenario(TestScenario.SadPath)]
-    public async Task StructWithAdd_CollectionExpression_ReportsGsh0003NotSupportedYet(string dialect)
-    {
-        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
-
-        Assert.Equal(
-            [
-                (Analyzer, 158, 29, 158, 32),
-                (Analyzer, 159, 28, 159, 34),
-                (Analyzer, 160, 39, 160, 41),
-                (Analyzer, 161, 28, 161, 30)
-            ],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "struct with Add (not supported yet)"));
     }
 }

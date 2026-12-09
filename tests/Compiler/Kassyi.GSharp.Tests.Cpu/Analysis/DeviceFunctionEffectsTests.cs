@@ -24,6 +24,7 @@ public class DeviceFunctionEffectsTests
     [InlineData("GetterRead")]
     [InlineData("ExtensionOnLocal")]
     [InlineData("CapturedParameter")]
+    [InlineData("CollectionExpressionAddOnLocal")]
     public void Classify_WritesOnlyOwnLocals_IsNone(string name) =>
         Assert.Equal(DeviceFunctionEffect.None, Classify("EffectCases.Effects", name));
 
@@ -53,6 +54,8 @@ public class DeviceFunctionEffectsTests
     [InlineData("PropertyIncrement")]
     [InlineData("PropertyPrefixDecrement")]
     [InlineData("ConversionWrite")]
+    [InlineData("CollectionExpressionAddWritingMemory")]
+    [InlineData("CollectionInitializerAddWritingMemory")]
     public void Classify_WritesMemory_IsMemory(string name) =>
         Assert.Equal(DeviceFunctionEffect.Memory, Classify("EffectCases.Effects", name));
 
