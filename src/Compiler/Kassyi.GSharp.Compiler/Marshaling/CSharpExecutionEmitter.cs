@@ -89,11 +89,11 @@ internal static class CSharpExecutionEmitter
     /// threads meet there.
     /// </summary>
     public static void WriteStackRun(SourceWriter writer, in KernelHostModel kernel, in CSharpExecutionPlan plan,
-        string kernelNameLiteral, bool reachesWarpCollective, bool isCooperative)
+        string kernelNameLiteral, bool reachesWarpCollective, bool isCooperative, in ArraySharingPlan sharing)
     {
         WriteCopies(writer, plan);
         // The race ranges are an argument of the call, after the two flags, so a launch that has some writes both flags
-        var ranges = ManagedRaceRangeEmitter.ForStack(kernel, plan);
+        var ranges = ManagedRaceRangeEmitter.ForStack(kernel, plan, sharing);
         var call = (reachesWarpCollective, isCooperative) switch
         {
             _ when !ranges.IsEmpty =>
