@@ -101,6 +101,57 @@ public partial class EmissionShapeTests
         Assert.Equal(1, CountOccurrences(function, "unsigned long long __gsharp_iteration_0"));
     }
 
+    // The loop of the body of Gpu.GridStrideLoop has a counter of its own: declared, incremented and used by the read
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ActiveMaskIterations_LoopInGridStrideLoopBody_CountsInTheBody()
+    {
+        var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "GridStrideBodyLoopKernel");
+
+        Assert.Equal(1, CountOccurrences(kernel, "unsigned long long __gsharp_iteration_0 = 0ull;"));
+        Assert.Equal(1, CountOccurrences(kernel, "++__gsharp_iteration_0;"));
+        Assert.Contains("__match_any_sync(__activemask(),__gsharp_iteration_0)", kernel, StringComparison.Ordinal);
+    }
+
+    // The body of Gpu.ForUnroll is emitted for each value: each copy declares, increments and uses its own counter
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMaskIterations_LoopInForUnrollBody_CountsInEachCopy()
+    {
+        var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "ForUnrollBodyLoopKernel");
+
+        Assert.Equal(2, CountOccurrences(kernel, "unsigned long long __gsharp_iteration_0 = 0ull;"));
+        Assert.Equal(2, CountOccurrences(kernel, "++__gsharp_iteration_0;"));
+        Assert.Equal(2, CountOccurrences(kernel, "__match_any_sync(__activemask(),__gsharp_iteration_0)"));
+    }
+
+    // The loop of the inner body of two nested Gpu.SyncGrid bodies is counted: its counter is declared once, and the loop
+    // increments it
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMaskIterations_LoopInNestedSyncGridBody_CountsInTheInnerBody()
+    {
+        var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "NestedSyncGridLoopKernel");
+
+        Assert.Equal(1, CountOccurrences(kernel, "unsigned long long __gsharp_iteration_0 = 0ull;"));
+        Assert.Equal(1, CountOccurrences(kernel, "++__gsharp_iteration_0;"));
+        Assert.Contains("__match_any_sync(__activemask(),__gsharp_iteration_0)", kernel, StringComparison.Ordinal);
+    }
+
+    // The statement with the return is emitted as a rewritten copy (the done flag shows it): the copy increments the counter
+    // of its loop, and the read is keyed by it
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMaskIterations_ReturnInLoopOfSyncGridBody_IncrementsTheCounterOfTheCopy()
+    {
+        var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "SyncGridReturnInLoopKernel");
+
+        Assert.Contains("__gsharp_sg_done_0=true;", kernel, StringComparison.Ordinal);
+        Assert.Equal(1, CountOccurrences(kernel, "unsigned long long __gsharp_iteration_0 = 0ull;"));
+        Assert.Equal(1, CountOccurrences(kernel, "++__gsharp_iteration_0;"));
+        Assert.Contains("__match_any_sync(__activemask(),__gsharp_iteration_0)", kernel, StringComparison.Ordinal);
+    }
+
     // The unscoped overload is the plain instruction, in a loop of the kernel and in one of a local function
     [Fact]
     [Scenario(TestScenario.Boundary)]

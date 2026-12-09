@@ -96,7 +96,7 @@ internal sealed class ActiveMaskIterationPlan
     /// <summary>Gets the counter indices that must be reset immediately before <paramref name="statement"/>.</summary>
     public bool TryGetResetCounters(StatementSyntax statement, out ImmutableArray<int> counters)
     {
-        if (_resetCounters.TryGetValue(statement, out counters))
+        if (TryGetPlanned(_resetCounters, statement, out counters))
         {
             return true;
         }
@@ -108,7 +108,7 @@ internal sealed class ActiveMaskIterationPlan
     /// <summary>Gets the counter indices that must be reset immediately after <paramref name="label"/>.</summary>
     public bool TryGetPostLabelResetCounters(LabeledStatementSyntax label, out ImmutableArray<int> counters)
     {
-        if (_postLabelResetCounters.TryGetValue(label, out counters))
+        if (TryGetPlanned(_postLabelResetCounters, label, out counters))
         {
             return true;
         }
@@ -120,7 +120,7 @@ internal sealed class ActiveMaskIterationPlan
     /// <summary>Gets the counter indices that must be reset before <paramref name="switchStatement"/>.</summary>
     public bool TryGetSwitchResets(SwitchStatementSyntax switchStatement, out ImmutableArray<int> counters)
     {
-        if (_switchResets.TryGetValue(switchStatement, out counters))
+        if (TryGetPlanned(_switchResets, switchStatement, out counters))
         {
             return true;
         }
@@ -131,12 +131,12 @@ internal sealed class ActiveMaskIterationPlan
 
     /// <summary>Gets the counter index incremented at the top of structured <paramref name="loop"/>'s body.</summary>
     public bool TryGetLoopCounter(StatementSyntax loop, out int counterIndex) =>
-        _loopCounters.TryGetValue(loop, out counterIndex);
+        TryGetPlanned(_loopCounters, loop, out counterIndex);
 
     /// <summary>Gets the counter indices incremented immediately after <paramref name="label"/>.</summary>
     public bool TryGetLabelCounters(LabeledStatementSyntax label, out ImmutableArray<int> counters)
     {
-        if (_labelCounters.TryGetValue(label, out counters))
+        if (TryGetPlanned(_labelCounters, label, out counters))
         {
             return true;
         }
@@ -147,5 +147,51 @@ internal sealed class ActiveMaskIterationPlan
 
     /// <summary>Gets the counter index incremented at the entry of cyclic <paramref name="section"/>.</summary>
     public bool TryGetSwitchSectionCounter(SwitchSectionSyntax section, out int counterIndex) =>
-        _switchSectionCounters.TryGetValue(section, out counterIndex);
+        TryGetPlanned(_switchSectionCounters, section, out counterIndex);
+
+    // [WHY] A statement that a macro body rewrites (a Gpu.SyncGrid body that holds a return) is emitted as a copy, which is
+    // not the node that was planned. The copy keeps the original-span annotation, so it is found by the planned node of the
+    // same kind at that span, as a call is found by span
+    private bool TryGetPlanned<TNode, TValue>(
+        Dictionary<TNode, TValue> planned,
+        TNode node,
+        [MaybeNullWhen(false)] out TValue value)
+        where TNode : SyntaxNode
+    {
+        if (planned.TryGetValue(node, out value))
+        {
+            return true;
+        }
+
+        if (_treeOrdinal >= 0 && planned.Count > 0)
+        {
+            foreach (var annotation in node.GetAnnotations(LoweringAnnotations.OriginalSpanAnnotationKind))
+            {
+                if (!LoweringAnnotations.TryParseOriginalSpanData(
+                        annotation.Data,
+                        out var start,
+                        out var length,
+                        out var treeOrdinal,
+                        out var region) ||
+                    region != 0 ||
+                    treeOrdinal != _treeOrdinal)
+                {
+                    continue;
+                }
+
+                var span = new TextSpan(start, length);
+                foreach (var pair in planned)
+                {
+                    if (pair.Key.RawKind == node.RawKind && pair.Key.Span == span)
+                    {
+                        value = pair.Value;
+                        return true;
+                    }
+                }
+            }
+        }
+
+        value = default;
+        return false;
+    }
 }

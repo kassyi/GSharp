@@ -62,8 +62,9 @@ internal static class SyncGridBody
     {
         var elements = ImmutableArray.CreateBuilder<SyncGridElement>();
         var bodyParents = ImmutableArray.CreateBuilder<int>();
-        FlattenBody(body.Body, parent: -1, model, elements, bodyParents);
-        return new SyncGridStatements(elements.ToImmutable(), bodyParents.ToImmutable());
+        var bodies = ImmutableArray.CreateBuilder<CSharpSyntaxNode>();
+        FlattenBody(body.Body, parent: -1, model, elements, bodyParents, bodies);
+        return new SyncGridStatements(elements.ToImmutable(), bodyParents.ToImmutable(), bodies.ToImmutable());
     }
 
     /// <summary>
@@ -301,10 +302,12 @@ internal static class SyncGridBody
         int parent,
         SemanticModel? model,
         ImmutableArray<SyncGridElement>.Builder elements,
-        ImmutableArray<int>.Builder bodyParents)
+        ImmutableArray<int>.Builder bodyParents,
+        ImmutableArray<CSharpSyntaxNode>.Builder bodies)
     {
         var bodyIndex = bodyParents.Count;
         bodyParents.Add(parent);
+        bodies.Add(body);
         switch (body)
         {
             case BlockSyntax block:
@@ -312,7 +315,7 @@ internal static class SyncGridBody
                 {
                     if (TryGetBody(statement, model, out var nested))
                     {
-                        FlattenBody(nested.Body, bodyIndex, model, elements, bodyParents);
+                        FlattenBody(nested.Body, bodyIndex, model, elements, bodyParents, bodies);
                     }
                     else
                     {
@@ -323,7 +326,7 @@ internal static class SyncGridBody
                 break;
             // An expression body that is itself a Gpu.SyncGrid(body) is that body
             case InvocationExpressionSyntax invocation when TryGetBody(invocation, model, out var nestedBody):
-                FlattenBody(nestedBody.Body, bodyIndex, model, elements, bodyParents);
+                FlattenBody(nestedBody.Body, bodyIndex, model, elements, bodyParents, bodies);
                 break;
             case ExpressionSyntax expression:
                 elements.Add(new SyncGridElement(expression, bodyIndex, HasBodyReturn: false));

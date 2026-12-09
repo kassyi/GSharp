@@ -49,6 +49,38 @@ internal static class ActiveMaskIterationEmitter
     }
 
     /// <summary>
+    /// Visits <paramref name="body"/>, the block of the lambda of a macro that emits its body inline (<c>Gpu.ForUnroll</c>,
+    /// <c>Gpu.GridStrideLoop</c>, <c>Gpu.SingleThread</c>), under a plan of its own, with the counters declared in the scope
+    /// the caller opened. A body of any other owner, or on another dialect, is visited as it is.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] The body is a lambda, which the plan of the method that holds it skips, so without this its loops are never
+    /// keyed. A body that a macro emits several times (an unrolled loop) is planned for each copy: the copies are the
+    /// same nodes, so every copy gets the same plan in a scope of its own.
+    /// </remarks>
+    public static void VisitMacroBody(BlockSyntax body, ref TranspileContext context)
+    {
+        if (!context.Emitter.Dialect.IsCuda ||
+            body.Parent is not { } callable ||
+            !ActiveMaskIterationPlanner.IsNestedCallable(callable))
+        {
+            context.Visitor.Visit(body);
+            return;
+        }
+
+        var enclosing = BeginCallable(callable, body, ref context, out var plan);
+        try
+        {
+            EmitDeclarations(plan, ref context);
+            context.Visitor.Visit(body);
+        }
+        finally
+        {
+            EndCallable(enclosing, ref context);
+        }
+    }
+
+    /// <summary>
     /// Makes the plan of <paramref name="callable"/> (whose block is <paramref name="body"/>) the current one and returns
     /// the plan that was current, for <see cref="EndCallable"/>. The caller declares the counters of
     /// <paramref name="plan"/> at the start of the body it emits.

@@ -235,4 +235,105 @@ public static partial class WarpActiveMaskNestedCallableCudaKernels
         int t = ThreadIndex.X;
         BreakLoopInSyncGridBody(result, t);
     }
+
+    // The goto loop of LoopInsideLambdaKernel in the body of Gpu.GridStrideLoop: the 32 iterations run one per lane
+    [GpuKernel]
+    public static void GotoLoopInGridStrideBodyKernel(uint[] result)
+    {
+        Gpu.GridStrideLoop(32, g =>
+        {
+            int t = g;
+            int p = -1;
+        L1:
+            p++;
+            result[t + 32 * p] = Warp.ActiveMask();
+            for (int i = 0; i < 2; i++)
+            {
+                if (p < 1 && (t & 3) == i + 1)
+                {
+                    goto L1;
+                }
+
+                result[t + 32 * (2 + 2 * p + i)] = Warp.ActiveMask();
+            }
+
+            result[t + 192] = Warp.ActiveMask();
+            result[t + 224] = (uint)p;
+        });
+    }
+
+    // The same in the body of Gpu.ForUnroll, which the compiler emits once for its one value
+    [GpuKernel]
+    public static void GotoLoopInForUnrollBodyKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        Gpu.ForUnroll(0, 1, k =>
+        {
+            int p = -1;
+        L1:
+            p++;
+            result[t + 32 * p] = Warp.ActiveMask();
+            for (int i = 0; i < 2; i++)
+            {
+                if (p < 1 && (t & 3) == i + 1)
+                {
+                    goto L1;
+                }
+
+                result[t + 32 * (2 + 2 * p + i)] = Warp.ActiveMask();
+            }
+
+            result[t + 192] = Warp.ActiveMask();
+            result[t + 224] = (uint)(p + k);
+        });
+    }
+
+    // A device function with a Gpu.SyncGrid body nested in another: the lanes leave the loop of the inner body at
+    // different iterations. Slots: 0..3 the read in iteration i (the lanes with (t & 3) >= i), 4 the read of the outer body
+    [GpuDeviceFunction]
+    public static void BreakLoopInNestedSyncGridBody(uint[] result, int t)
+    {
+        Gpu.SyncGrid(() =>
+        {
+            result[t + 128] = Warp.ActiveMask();
+            Gpu.SyncGrid(() =>
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    result[t + 32 * i] = Warp.ActiveMask();
+                    if (i == (t & 3))
+                    {
+                        break;
+                    }
+                }
+            });
+        });
+    }
+
+    [GpuKernel(Cooperative = true)]
+    public static void BreakLoopInNestedSyncGridBodyKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        BreakLoopInNestedSyncGridBody(result, t);
+    }
+
+    // The lanes return from the body of Gpu.SyncGrid in the loop at different iterations, so the body is emitted as a
+    // rewritten copy. Slots: 0..3 the read in iteration i, by the lanes with (t & 3) >= i
+    [GpuKernel(Cooperative = true)]
+    public static void ReturnInLoopInSyncGridBodyKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        Gpu.SyncGrid(() =>
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                if ((t & 3) < i)
+                {
+                    return;
+                }
+
+                result[t + 32 * i] = Warp.ActiveMask();
+            }
+        });
+    }
 }

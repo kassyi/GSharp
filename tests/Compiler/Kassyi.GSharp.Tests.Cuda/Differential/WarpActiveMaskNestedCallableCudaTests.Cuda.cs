@@ -101,8 +101,10 @@ public class WarpActiveMaskNestedCallableCudaTests
             .Concat(Enumerable.Range(0, 32).Select(static t => 0x11111111u << (t & 3)))
             .ToArray();
 
-    // The slots 3 to 5 of the goto loop hold the lanes of one iteration of the for loop; the others must be exact
-    private const int GotoLoopRuleFrom = 96;
+    // The slots 1 to 5 of the goto loop hold the header of the second pass and the lanes of one iteration of the for loop:
+    // the lanes may reach them one by one, so any subset that holds the calling lane is a valid value. The slots 0, 6 and 7
+    // are read by every lane together and must be exact
+    private const int GotoLoopRuleFrom = 32;
     private const int GotoLoopRuleTo = 192;
 
     [SkippableFact]
@@ -118,6 +120,34 @@ public class WarpActiveMaskNestedCallableCudaTests
         RunAgainstRule(256,
             static output => WarpActiveMaskNestedCallableCudaKernels.LaunchLoopInsideLambdaKernel(output, blockDimX: 32),
             GotoLoopMasks(), GotoLoopRuleFrom, GotoLoopRuleTo);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_GotoLoopInGridStrideLoopBody_SeparatesTheIterations() =>
+        RunAgainstRule(256,
+            static output => WarpActiveMaskNestedCallableCudaKernels.LaunchGotoLoopInGridStrideBodyKernel(output, blockDimX: 32),
+            GotoLoopMasks(), GotoLoopRuleFrom, GotoLoopRuleTo);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_GotoLoopInForUnrollBody_SeparatesTheIterations() =>
+        RunAgainstRule(256,
+            static output => WarpActiveMaskNestedCallableCudaKernels.LaunchGotoLoopInForUnrollBodyKernel(output, blockDimX: 32),
+            GotoLoopMasks(), GotoLoopRuleFrom, GotoLoopRuleTo);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_LoopInNestedSyncGridBody_SeparatesTheIterations() =>
+        RunAgainstRule(160,
+            static output => WarpActiveMaskNestedCallableCudaKernels.LaunchBreakLoopInNestedSyncGridBodyKernel(output, gridDimX: 1, blockDimX: 32),
+            Classic(5, static (t, s) => s == 4 || (t & 3) >= s));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_ReturnInLoopOfSyncGridBody_SeparatesTheIterations() =>
+        RunAgainstRule(128,
+            static output => WarpActiveMaskNestedCallableCudaKernels.LaunchReturnInLoopInSyncGridBodyKernel(output, gridDimX: 1, blockDimX: 32),
+            Classic(4, static (t, s) => (t & 3) >= s));
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]

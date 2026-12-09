@@ -49,34 +49,44 @@ internal sealed class SyncGridMacroRule : IMacroTranspilerRule
             var index = 0;
             var bodyIds = new int[statements.BodyParents.Length];
 
-            // [WHY] The body runs in the activation of the callable that holds it, but its loops are not own nodes of
-            // that callable's plan (a lambda is planned by itself), so the body is planned here and its counters are
-            // declared in the scope that holds its statements
-            if (context.Emitter.Dialect.IsCuda && lambdaExpr.Block is { } block)
-            {
-                var enclosing = ActiveMaskIterationEmitter.BeginCallable(lambdaExpr, block, ref context, out var plan);
-                try
-                {
-                    EmitBody(statements, bodyIndex: 0, bodyIds, ref index, counters: plan, ref context);
-                }
-                finally
-                {
-                    ActiveMaskIterationEmitter.EndCallable(enclosing, ref context);
-                }
-            }
-            else
-            {
-                EmitBody(statements, bodyIndex: 0, bodyIds, ref index, counters: null, ref context);
-            }
+            EmitPlannedBody(statements, bodyIndex: 0, bodyIds, ref index, ref context);
         }
 
         return true;
     }
 
+    // [WHY] A body runs in the activation of the callable that holds it, but its loops are not own nodes of that
+    // callable's plan (a lambda is planned by itself), so each body that is a block is planned here, the nested ones too,
+    // and its counters are declared in the scope that holds its statements
+    private static void EmitPlannedBody(
+        SyncGridStatements statements,
+        int bodyIndex,
+        int[] bodyIds,
+        ref int index,
+        ref TranspileContext context)
+    {
+        if (!context.Emitter.Dialect.IsCuda || statements.Bodies[bodyIndex] is not { Parent: { } lambda } body ||
+            body is not BlockSyntax block)
+        {
+            EmitBody(statements, bodyIndex, bodyIds, ref index, counters: null, ref context);
+            return;
+        }
+
+        var enclosing = ActiveMaskIterationEmitter.BeginCallable(lambda, block, ref context, out var plan);
+        try
+        {
+            EmitBody(statements, bodyIndex, bodyIds, ref index, counters: plan, ref context);
+        }
+        finally
+        {
+            ActiveMaskIterationEmitter.EndCallable(enclosing, ref context);
+        }
+    }
+
     // Emits, in a scope, the statements of body bodyIndex from elements[index] on: its own statements, and the bodies
     // nested in it through EmitBody again. Returns with index at the first statement outside the body. A body that
     // returns declares its done flag first; a declaration that a guard would hide is declared there too. The scope of
-    // the outermost body starts with the iteration counters of counters, the plan of the body, when there is one.
+    // a body starts with the iteration counters of counters, the plan of the body, when there is one.
     private static void EmitBody(
         SyncGridStatements statements,
         int bodyIndex,
@@ -112,7 +122,7 @@ internal sealed class SyncGridMacroRule : IMacroTranspilerRule
                 else
                 {
                     var child = statements.ChildOnPath(element.BodyIndex, bodyIndex);
-                    EmitBody(statements, child, bodyIds, ref index, counters: null, ref context);
+                    EmitPlannedBody(statements, child, bodyIds, ref index, ref context);
                 }
 
                 // The sync after a statement goes where the next statement is: after the scopes that end here, before
