@@ -167,7 +167,7 @@ internal static class FileLocalNames
                 }
 
                 if (site.Callee.MethodKind is not (MethodKind.Ordinary or MethodKind.ReducedExtension) ||
-                    !SuspensionAnalysis.HasDeviceFunctionAttribute(site.Callee))
+                    !site.Callee.HasDeviceFunctionAttribute())
                 {
                     continue;
                 }
@@ -303,7 +303,7 @@ internal static class FileLocalNames
             }
 
             if (site.Callee.MethodKind is not (MethodKind.Ordinary or MethodKind.ReducedExtension) ||
-                !SuspensionAnalysis.HasDeviceFunctionAttribute(site.Callee))
+                !site.Callee.HasDeviceFunctionAttribute())
             {
                 continue;
             }
