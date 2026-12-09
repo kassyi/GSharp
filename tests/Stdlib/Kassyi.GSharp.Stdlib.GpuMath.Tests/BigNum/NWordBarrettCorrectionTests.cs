@@ -4,9 +4,9 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties checked here (property-test-design §1):
 // - The correction takes a remainder of n + 1 words in [0, 3M) to [0, M) with the top word 0: k * M + t -> t for
-//   k = 0, 1, 2 and t = 0, M - 1 and a random value, at n = 1, 4, 33 and 1024. A random modulus has its top bit set half
-//   of the time; the rows with a fixed normalized modulus (2^(32n-1) + 5 and all ones) reach the remainders whose top
-//   word is 1 or 2 (2M + t >= 2^(32n)) in every run.
+//   k = 0, 1, 2 and t = 0, M - 1 and a random value, at n = 1, 4, 33 and 1024. A random modulus has its top bit set
+//   half of the time; the rows with a fixed normalized modulus (2^(32n-1) + 5 and all ones) reach the remainders whose
+//   top word is 1 or 2 (2M + t >= 2^(32n)) in every run.
 // - The limit is exactly 2: k = 3 is reported (not "corrected" by a third subtraction) and a negative remainder is
 //   reported (not corrected by adding M), both as InvalidOperationException naming the kernel at the next read.
 // - The report survives a CUDA graph replay: after the read that consumed the capture's own request, only the replay
@@ -19,7 +19,7 @@ public class NWordBarrettCorrectionTests
 {
     private const string KernelName = "NWordBarrettCorrectionKernel";
 
-    // mutant: GpuBigIntDivRemKernels.cs:NWordBarrettMaxCorrections `= 2` -> `= 1` (k = 2 is reported)
+    // mutant: GpuBigIntDivRemKernels.cu.cs:NWordBarrettMaxCorrections `= 2` -> `= 1` (k = 2 is reported)
     // input: k = 2 in every row
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
@@ -58,8 +58,8 @@ public class NWordBarrettCorrectionTests
     // A modulus with the top bit set (2^(32n-1) + 5, and all ones) makes the remainders k * M + t reach the extra word:
     // 2M + (M - 1) is 3 * 2^(32n) - 4 for the all-ones modulus, so word n holds 2. The 3M + t remainder must still be
     // reported, and a following valid remainder corrected.
-    // mutant: GpuBigIntDivRemKernels.cs:NWordBarrettMaxCorrections `= 2` -> `= 1` (the k = 2 rows fail)
-    // mutant: GpuBigIntDivRemKernels.cs:NWordBarrettMaxCorrections `= 2` -> `= 3` (the k = 3 rows fail)
+    // mutant: GpuBigIntDivRemKernels.cu.cs:NWordBarrettMaxCorrections `= 2` -> `= 1` (the k = 2 rows fail)
+    // mutant: GpuBigIntDivRemKernels.cu.cs:NWordBarrettMaxCorrections `= 2` -> `= 3` (the k = 3 rows fail)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(1)]
@@ -99,7 +99,7 @@ public class NWordBarrettCorrectionTests
         }
     }
 
-    // mutant: GpuBigIntDivRemKernels.cs:NWordBarrettMaxCorrections `= 2` -> `= 3` (k = 3 is corrected silently)
+    // mutant: GpuBigIntDivRemKernels.cu.cs:NWordBarrettMaxCorrections `= 2` -> `= 3` (k = 3 is corrected silently)
     // mutant: NWordBarrett.cs:Correct `workspace.CorrectionStatus?.MarkPending();` -> removed (the launch is not
     // followed by a status copy: nothing else is pending after the warm-up read, so the read does not throw)
     [SkippableTheory]
@@ -134,8 +134,9 @@ public class NWordBarrettCorrectionTests
         Assert.Equal(residue, gpuRemainder.ToBigInteger());
     }
 
-    // mutant: GpuBigIntDivRemKernels.cs:NWordBarrettCorrectionKernel the negative check `if ((remainder[remainderWords - 1]
-    // & 0x80000000u) != 0) { ... return; }` -> removed (CorrectIntoDivisorRange adds M and returns M - 1 silently)
+    // mutant: GpuBigIntDivRemKernels.cu.cs:NWordBarrettCorrectionKernel the negative check
+    // `if ((remainder[remainderWords - 1] & 0x80000000u) != 0)` and its block -> removed (CorrectIntoDivisorRange adds M
+    // and returns M - 1 silently)
     [SkippableTheory]
     [Scenario(TestScenario.SadPath)]
     [InlineData(33, true)]
