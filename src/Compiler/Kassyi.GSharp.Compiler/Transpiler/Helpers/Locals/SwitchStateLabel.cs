@@ -12,6 +12,12 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Locals;
 /// </remarks>
 internal static class SwitchStateLabel
 {
+    /// <summary>
+    /// The suffix of the label of <c>case null:</c> (<c>__gsharp_switch_&lt;id&gt;_state_null</c>), which a switch on a
+    /// <c>Nullable&lt;T&gt;</c> jumps to when the value has none.
+    /// </summary>
+    public const string NullSuffix = "null";
+
     /// <summary>The construct in the GSH0003 message for a case value that names no label (<c>case 1.5f:</c>).</summary>
     public const string UnsupportedCaseValue =
         "case value that is not an integer, char, bool or enum constant (it cannot name the C++ case label)";
@@ -24,6 +30,12 @@ internal static class SwitchStateLabel
     {
         var writer = context.Emitter.Writer;
         writer.Append($"{GSharpInternalNames.Lowering.SwitchStatePrefix}{context.Emitter.CurrentSwitchId}_state_");
+        if (SwitchStatementTranspilers.IsNullOfNullableSwitch(value, context.Query.SemanticModel))
+        {
+            writer.Append(NullSuffix);
+            return;
+        }
+
         if (GetConstant(value, context.Query.SemanticModel) is not { } constant || GetSuffix(constant) is not { } suffix)
         {
             context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, value, UnsupportedCaseValue);
@@ -39,7 +51,8 @@ internal static class SwitchStateLabel
     /// CPU state machine does not flatten needs (<see cref="Append"/> reports the others).
     /// </summary>
     public static bool NamesLabel(ExpressionSyntax value, SemanticModel model) =>
-        GetConstant(value, model) is { } constant && GetSuffix(constant) is not null;
+        SwitchStatementTranspilers.IsNullOfNullableSwitch(value, model) ||
+        (GetConstant(value, model) is { } constant && GetSuffix(constant) is not null);
 
     // The bound constant; a case that lowering wrote (the states of a CPU state machine) is a literal outside the
     // compilation, which has the value of its token

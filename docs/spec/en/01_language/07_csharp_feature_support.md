@@ -145,7 +145,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | `Length` of an array parameter; `== null` and `!= null`; an index of type `uint`, `long`, `byte`, `char`, `short` | 1 | Supported |
 | `int[] x = { ... }`, `new int[N]` of a constant size, element writes and `Length` | 1 | Supported |
 | `int[] x = { ... }` kept across a barrier | 1 | Broken: generated C# does not compile (#2491) |
-| `new int[N]` of a constant size kept across a barrier | 1 | Broken: native CPU build stops with `#error GSH0001` (#1554) |
+| `new int[N]` of a constant size kept across a barrier | 1 | Not supported yet on the native CPU build: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) names the form (#1554) |
 | `new int[n]` with a thread-dependent `n` | 1 | Not supported: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) - a GPU thread stack cannot grow |
 | An array passed to a device function and changed there | 1 | Supported |
 | `Array.GetLength`, `LongLength`, `Rank`; rectangular arrays `int[,]` and `foreach` over them | 1 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2515) |
@@ -207,7 +207,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | `int?`: `HasValue`, `Value`, `??`, `GetValueOrDefault`, assignment of `null`, `== null`; `Nullable<int>` spelled out; `Nullable<S>` of a user struct; `int?` and `int?[]` as kernel parameters | 2 | Supported |
 | Lifted numeric conversions between `int?`, `long?`, `double?`; `??` chains | 2 | Supported |
 | Lifted binary operators on `int?`, `short?`, `double?` and `bool?`: `+ - * / %`, `<< >>`, `& \| ^`, comparisons, `== !=` with a value or `null` (a null operand gives null, or false for a comparison) | 2 | Supported |
-| Lifted unary operators on `int?` and `bool?`: `!`, unary `-` and `~`, `++`, `+=` | 2 | Broken: the native and CUDA builds fail, no diagnostic (#984) |
+| Lifted unary operators `!`, `-`, `~` and `++` / `--` (prefix and postfix) on `int?`, `short?`, `byte?` and `bool?`; compound assignment (`+=` and the others) on a `Nullable` variable | 2 | Supported |
 | `int?.Value` on `null`, `(int)n` of a `null` | 2 | Broken: native CPU and CUDA do not throw (#718) |
 | Generic struct with fields and an object initializer, with a constructor, nested and with several type parameters | 2 | Supported |
 | Generic struct that declares a `static` field that device code does not use | 2 | Supported |
@@ -299,7 +299,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Tuple element names inferred from variables (`var p = (a, b); p.a`) | 7.1 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298) |
 | `==` and `!=` on tuple literals | 7.3 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298) |
 | `==` and `!=` on two tuple variables | 7.3 | Broken: native and CUDA builds fail, no diagnostic (#2298) |
-| Local array of tuples (`new (int, int)[3]`) | 7.0 | Broken: CPU dialect stops with a wrong message, CUDA builds (#2496) |
+| Local array of tuples (`new (int, int)[3]`) | 7.0 | Not supported yet when kept across a barrier on the native CPU build: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) names the form (#2496); CUDA builds |
 | Deconstruction declaration of a tuple literal (`var (a, b) = (x, y)`, typed, nested, with discards) | 7.0 | Supported (not when a variable is used after a barrier: see the next row) |
 | Deconstruction declaration whose variables are used after a barrier | 7.0 | Broken: managed build fails, no diagnostic (#967) |
 | Deconstruction assignment to existing locals, array elements, fields and a computed property | 7.0 | Supported |
@@ -314,7 +314,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Pattern variable of an `is` expression used after a barrier | 7.0 | Broken: managed build fails, no diagnostic (#967) |
 | `switch` statement with constant cases and `default` | 7.0 | Supported |
 | `switch` statement with pattern labels that have a `when` clause (`case int i when ...`, `case 1 when ...`) | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
-| `switch` statement on a `Nullable<int>` with `case null` | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508) |
+| `switch` statement on a `Nullable<int>` with `case null` and `goto case null` | 7.0 | Supported (not with a barrier in a section on the native CPU build: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) names the form) |
 | Pattern matching on a generic type parameter (`T v; v is int i`) | 7.1 | Not supported yet: [GSH0123](../03_bcl_api/diagnostics/GSH0123.md) (#2512) |
 | Local function: capturing, recursive, mutually recursive, declared after use, in a loop, with optional, `ref` and `out` parameters, converted to a delegate | 7.0 | Supported |
 | Generic local function | 7.0 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2514) |

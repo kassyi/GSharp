@@ -57,6 +57,14 @@ public sealed class PrefixUnaryExpressionTranspilerRule : SyntaxNodeTranspilerRu
         var operation = context.Query.SemanticModel.GetSafeOperation(node);
         if (operation?.Syntax.RawKind == node.RawKind)
         {
+            // A lifted operator (-p, ++p, !b of a Nullable) tests HasValue and operates on the value, as C# lowers it
+            if (LiftedOperatorEmitter.TryAppendUnary(node, operation, ref context) ||
+                (operation is IIncrementOrDecrementOperation liftedStep &&
+                 LiftedOperatorEmitter.TryAppendStep(node, node.Operand, liftedStep, ref context)))
+            {
+                return;
+            }
+
             // An integer constant is written as its value, as the binary operators write theirs
             if (IntegerSemanticsEmitter.TryAppendConstant(operation, node, ref context))
             {

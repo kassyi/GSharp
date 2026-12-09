@@ -128,7 +128,7 @@ internal static class LiftedOperatorEmitter
         AppendResultType(plan.ResultType, ref context);
         using (writer.Parentheses())
         {
-            AppendOperation(node, in plan, left, right, in facts, helper, site, ref context);
+            AppendOperation(node, plan.Kind, plan.ResultValueType, left, right, in facts, helper, site, ref context);
         }
 
         writer.Append(" : ");
@@ -137,8 +137,9 @@ internal static class LiftedOperatorEmitter
     }
 
     // The operation on the values: a Prelude call, a masked shift, fmod or the C++ operator, cast back for an enum
-    private static void AppendOperation(BinaryExpressionSyntax node, in LiftedBinaryPlan plan, LiftedTemp left,
-        LiftedTemp right, in IntegerBinaryFacts facts, string? helper, NullCheckSite? site, ref TranspileContext context)
+    private static void AppendOperation(SyntaxNode node, BinaryOperatorKind kind, ITypeSymbol resultValueType,
+        LiftedTemp left, LiftedTemp right, in IntegerBinaryFacts facts, string? helper, NullCheckSite? site,
+        ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
         if (helper != null)
@@ -155,7 +156,7 @@ internal static class LiftedOperatorEmitter
             return;
         }
 
-        if (FloatingPointRemainder.GetHelper(plan.Kind, isBuiltIn: true, plan.ResultValueType) is { } remainder)
+        if (FloatingPointRemainder.GetHelper(kind, isBuiltIn: true, resultValueType) is { } remainder)
         {
             writer.Append(remainder);
             using (writer.Parentheses())
@@ -169,7 +170,7 @@ internal static class LiftedOperatorEmitter
         }
 
         var mask = IntegerSemantics.GetShiftMask(in facts);
-        if (plan.Kind == BinaryOperatorKind.UnsignedRightShift && mask == 0)
+        if (kind == BinaryOperatorKind.UnsignedRightShift && mask == 0)
         {
             context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, node.Kind().ToString());
             context.Visitor.AppendUnsupportedPlaceholder(node);
@@ -185,7 +186,7 @@ internal static class LiftedOperatorEmitter
         using (narrow ? writer.Parentheses() : default)
         {
             AppendValue(left, ref context);
-            writer.Append(OperatorText(plan.Kind));
+            writer.Append(OperatorText(kind));
             if (mask != 0)
             {
                 using (writer.Parentheses())
@@ -292,6 +293,245 @@ internal static class LiftedOperatorEmitter
         EvaluationOrder.AppendTempName(writer, kind == BinaryOperatorKind.And ? right : left);
         writer.Append(" : ");
         EvaluationOrder.AppendTempName(writer, kind == BinaryOperatorKind.And ? left : right);
+    }
+
+    /// <summary>
+    /// Writes the lifted predefined unary operator <paramref name="operation"/> (<c>-p</c>, <c>+p</c>, <c>~p</c>,
+    /// <c>!b</c> of a <c>Nullable</c> operand) of <paramref name="node"/>; returns whether it did.
+    /// </summary>
+    /// <remarks>
+    /// <c>([&amp;]() { T? t = &lt;operand&gt;; return t.HasValue ? R(&lt;operation on t.Value&gt;) : R(); }())</c>
+    /// (Roslyn <c>LocalRewriter_UnaryOperator</c>).
+    /// </remarks>
+    public static bool TryAppendUnary(ExpressionSyntax node, IOperation? operation, ref TranspileContext context)
+    {
+        if (operation is not IUnaryOperation { IsLifted: true, OperatorMethod: null, Type: { } resultType } unary ||
+            LiftedOperators.ClassifyOperand(unary.Operand) is not { Kind: LiftedOperandKind.Nullable } operand)
+        {
+            return false;
+        }
+
+        var writer = context.Emitter.Writer;
+        var valueType = resultType.UnwrapNullable();
+        var facts = new IntegerUnaryFacts(unary.OperatorKind, valueType, IsBuiltIn: true, HasConstantValue: false,
+            Operand: null);
+        using var sequence = EvaluationOrder.BeginSequence(writer);
+        var temp = DeclareOperand(operand, logicType: null, unary.Syntax, node, ref context);
+        sequence.Return();
+        AppendHasValue(temp, ref context);
+        writer.Append(" ? ");
+        AppendResultType(resultType, ref context);
+        using (writer.Parentheses())
+        {
+            AppendUnaryOperation(unary.OperatorKind, in facts, temp, ref context);
+        }
+
+        writer.Append(" : ");
+        AppendResultType(resultType, ref context);
+        writer.Append("()");
+        return true;
+    }
+
+    // -t.Value (a Prelude call where it can wrap), +t.Value, ~t.Value (cast back for a narrow enum), !t.Value
+    private static void AppendUnaryOperation(UnaryOperatorKind kind, in IntegerUnaryFacts facts, LiftedTemp operand,
+        ref TranspileContext context)
+    {
+        var writer = context.Emitter.Writer;
+        if (kind == UnaryOperatorKind.Minus && IntegerSemantics.GetNegationHelper(in facts) is { } helper)
+        {
+            writer.Append(helper);
+            using (writer.Parentheses())
+            {
+                AppendValue(operand, ref context);
+            }
+
+            return;
+        }
+
+        var narrow = IntegerSemantics.TryGetNarrowEnumResultType(in facts, out var narrowType);
+        if (narrow)
+        {
+            ArithmeticConversionsEmitter.AppendConversion(narrowType!, ref context);
+        }
+
+        using (narrow ? writer.Parentheses() : default)
+        {
+            writer.Append(kind switch
+            {
+                UnaryOperatorKind.Minus => "-",
+                UnaryOperatorKind.Plus => "+",
+                UnaryOperatorKind.BitwiseNegation => "~",
+                _ => "!"
+            });
+            AppendValue(operand, ref context);
+        }
+    }
+
+    /// <summary>
+    /// Writes the lifted increment or decrement <paramref name="step"/> of <paramref name="node"/> on the
+    /// <c>Nullable</c> <paramref name="operand"/>; returns whether it did.
+    /// </summary>
+    /// <remarks>
+    /// <c>([&amp;]() { auto&amp;&amp; l = &lt;operand&gt;; auto old = l; l = old.HasValue ? R(&lt;step of old.Value&gt;) : R();
+    /// return l; }())</c>: the location is found once, the old value is read before the store, and the store is made
+    /// whether or not there is a value, as in Roslyn (<c>LocalRewriter_UnaryOperator</c>).
+    /// </remarks>
+    public static bool TryAppendStep(ExpressionSyntax node, ExpressionSyntax operand,
+        IIncrementOrDecrementOperation step, ref TranspileContext context)
+    {
+        if (!step.IsLifted || step.OperatorMethod != null || step.Target.Type is not { } targetType)
+        {
+            return false;
+        }
+
+        var writer = context.Emitter.Writer;
+        var valueType = targetType.UnwrapNullable();
+        var facts = new IntegerStepFacts(step.Kind == OperationKind.Increment, valueType, valueType, IsBuiltIn: true);
+        var helper = IntegerSemantics.GetStepHelper(in facts, undo: false);
+        var narrowing = IntegerSemantics.GetStepNarrowing(in facts);
+        var isValueUsed = IntegerSemanticsEmitter.IsValueUsed(node, context.Query.SemanticModel);
+        using var sequence = EvaluationOrder.BeginSequence(writer);
+        var location = EvaluationOrder.DeclareLocation(ref context, operand);
+        var old = EvaluationOrder.DeclareCopy(ref context, in location);
+        EvaluationOrder.AppendLocation(ref context, in location);
+        writer.Append(" = ");
+        EvaluationOrder.AppendTempName(writer, old);
+        writer.Append(".HasValue ? ");
+        AppendResultType(targetType, ref context);
+        using (writer.Parentheses())
+        {
+            if (narrowing != null)
+            {
+                ArithmeticConversionsEmitter.AppendConversion(narrowing, ref context);
+            }
+
+            AppendStepOperation(step.Kind == OperationKind.Increment, helper, old, ref context);
+        }
+
+        writer.Append(" : ");
+        AppendResultType(targetType, ref context);
+        writer.AppendLine("();");
+        if (isValueUsed)
+        {
+            sequence.Return();
+            if (step.IsPostfix)
+            {
+                EvaluationOrder.AppendTempName(writer, old);
+            }
+            else
+            {
+                EvaluationOrder.AppendLocation(ref context, in location);
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Writes the lifted compound assignment <paramref name="operation"/> (<c>p += q</c> of a <c>Nullable</c> target) of
+    /// <paramref name="node"/>; returns whether it did.
+    /// </summary>
+    /// <remarks>
+    /// <c>([&amp;]() { auto&amp;&amp; l = &lt;target&gt;; auto old = l; &lt;T&gt; r = &lt;value&gt;;
+    /// l = (old.HasValue &amp; r.HasValue) ? R((T)&lt;operation on the values&gt;) : R(); return l; }())</c>: the target is
+    /// found and read first, as C# does, and written whether or not there is a value.
+    /// </remarks>
+    public static bool TryAppendCompound(AssignmentExpressionSyntax node, ICompoundAssignmentOperation operation,
+        ref TranspileContext context)
+    {
+        if (!operation.IsLifted || operation.OperatorMethod != null || operation.Target.Type is not { } targetType ||
+            operation.Value.Type is not { } valueType || LiftedOperators.ClassifyOperand(operation.Value) is not { } value)
+        {
+            return false;
+        }
+
+        var writer = context.Emitter.Writer;
+        var kind = operation.OperatorKind;
+        var targetValueType = targetType.UnwrapNullable();
+        var isLogic = kind is BinaryOperatorKind.And or BinaryOperatorKind.Or &&
+                      targetValueType.SpecialType == SpecialType.System_Boolean;
+        var operatorType = IntegerSemantics.GetCompoundOperatorType(kind, targetValueType, valueType.UnwrapNullable()) is
+            var special and not SpecialType.None
+            ? context.Query.SemanticModel.Compilation.GetSpecialType(special)
+            : targetValueType;
+        var facts = new IntegerBinaryFacts(kind, operatorType, operatorType, IsBuiltIn: true,
+            HasConstantValue: false, Left: null, Right: null);
+        var helper = isLogic ? null : IntegerSemantics.GetBinaryHelper(in facts);
+        var site = DivisorCheckEmitter.PlanSite(helper, node, ref context);
+        var isValueUsed = IntegerSemanticsEmitter.IsValueUsed(node, context.Query.SemanticModel);
+        var narrowing = operatorType.SpecialType == targetValueType.SpecialType ? null : targetValueType;
+
+        using var sequence = EvaluationOrder.BeginSequence(writer);
+        var location = EvaluationOrder.DeclareLocation(ref context, node.Left);
+        var oldNumber = EvaluationOrder.DeclareCopy(ref context, in location);
+        var old = new LiftedTemp(LiftedOperandKind.Nullable, oldNumber);
+        var right = DeclareOperand(value, isLogic ? targetType : null, operation.Syntax, node, ref context);
+        EvaluationOrder.AppendLocation(ref context, in location);
+        writer.Append(" = ");
+        if (isLogic)
+        {
+            AppendBooleanLogic(kind, old.Number, right.Number, ref context);
+        }
+        else if (right.Kind == LiftedOperandKind.NullConstant)
+        {
+            AppendResultType(targetType, ref context);
+            writer.Append("()");
+        }
+        else
+        {
+            AppendHasValue(old, ref context);
+            if (right.Kind == LiftedOperandKind.Nullable)
+            {
+                writer.Append(" & ");
+                AppendHasValue(right, ref context);
+            }
+
+            writer.Append(" ? ");
+            AppendResultType(targetType, ref context);
+            using (writer.Parentheses())
+            {
+                if (narrowing != null)
+                {
+                    ArithmeticConversionsEmitter.AppendConversion(narrowing, ref context);
+                }
+
+                using (narrowing != null ? writer.Parentheses() : default)
+                {
+                    AppendOperation(node, kind, operatorType, old, right, in facts, helper, site, ref context);
+                }
+            }
+
+            writer.Append(" : ");
+            AppendResultType(targetType, ref context);
+            writer.Append("()");
+        }
+
+        writer.AppendLine(";");
+        if (isValueUsed)
+        {
+            sequence.Return();
+            EvaluationOrder.AppendLocation(ref context, in location);
+        }
+
+        return true;
+    }
+
+    // __gsharp_add_i32(old.Value,1), or (old.Value+1)
+    private static void AppendStepOperation(bool isIncrement, string? helper, int old, ref TranspileContext context)
+    {
+        var writer = context.Emitter.Writer;
+        if (helper != null)
+        {
+            writer.Append(helper);
+        }
+
+        using (writer.Parentheses())
+        {
+            EvaluationOrder.AppendTempName(writer, old);
+            writer.Append(".Value");
+            writer.Append(helper != null ? "," : isIncrement ? "+" : "-");
+            writer.Append('1');
+        }
     }
 
     private static void AppendResultType(ITypeSymbol type, ref TranspileContext context) =>
