@@ -152,8 +152,9 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | `params` array parameter | 1 | Not supported: [GSH0034](../03_bcl_api/diagnostics/GSH0034.md) - the call creates a heap array |
 | `out` and `ref` parameters, early `return` in a `void` function with `out`, the same variable passed twice by `ref` | 1 | Supported |
 | Recursive and mutually recursive device functions | 1 | Supported |
-| Struct indexer (`this[int]`): get, set, get and set with `+=` | 1 | Broken: the native and CUDA builds fail, no diagnostic (#1033) |
-| Struct indexer with two parameters | 1 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2531) |
+| Struct indexer (`this[int]`): get, and set as an assignment statement (`s[i] = v;`) | 1 | Supported |
+| Struct indexer: `s[i] += v`, `s[i]++`, an assignment whose value is used, `ref` return, `params` or by-reference parameter, an index that the assigned value reads or writes | 1 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#1033) |
+| Struct indexer with two parameters, positional or named, with an optional parameter | 1 | Supported |
 
 ### Structs, properties and interfaces
 
@@ -275,7 +276,7 @@ Each form that can run was run in a device function, inline in a kernel, and wit
 | `?.` method call on `int?` (`x?.GetHashCode()`) | 6 | Not supported yet: [GSH0109](../03_bcl_api/diagnostics/GSH0109.md) (#2522) |
 | `f?.Invoke(x)` on a delegate local | 6 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2521) |
 | Expression-bodied method, `void` method, static method and get-only property | 6 | Supported |
-| Expression-bodied indexer of a struct | 6 | Broken: build fails, no diagnostic (#1033) |
+| Expression-bodied indexer of a struct | 6 | Supported |
 | Expression-bodied user-defined operator | 6 | Not supported yet: [GSH0060](../03_bcl_api/diagnostics/GSH0060.md) (#900) |
 | Auto-property initializer (`{ get; set; } = 5`, `{ get; } = 7`) and getter-only auto-property assigned in the constructor; `default(T)` runs no initializer | 6 | Supported |
 | Exception filter (`catch (E) when (c)`) and the `try` that holds it | 6 | Not supported: [GSH0038](../03_bcl_api/diagnostics/GSH0038.md) - CUDA device code has no exception unwinding (in a device function the `try` statement is reported as GSH0003) |
@@ -337,7 +338,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Binary literals and digit separators | 7.0 | Supported |
 | Leading digit separator (`0b_1010`, `0x_FF`) | 7.2 | Supported |
 | Expression-bodied constructor, accessors and method of a struct | 7.0 | Supported |
-| Struct indexer whose accessors are expression-bodied (`get => ...`, `set => ...`) | 7.0 | Broken: native build fails, no diagnostic (#1033) |
+| Struct indexer whose accessors are expression-bodied (`get => ...`, `set => ...`) | 7.0 | Supported |
 | Expression-bodied finalizer | 7.0 | Not applicable: a class cannot be created in device code |
 | Generalized async return type (`async ValueTask<int>`) | 7.0 | Not supported: [GSH0004](../03_bcl_api/diagnostics/GSH0004.md) (a device function returns a value, not a resumable host task) and [GSH0046](../03_bcl_api/diagnostics/GSH0046.md) (the function is async), both at the method name |
 | Generalized async return type with its own `[AsyncMethodBuilder]`, in an `async` device function that has no `await` | 7.0 | Not supported yet: [GSH0046](../03_bcl_api/diagnostics/GSH0046.md) (#2588) - the builder would have to run, which needs generic device functions and calls through an interface constraint |

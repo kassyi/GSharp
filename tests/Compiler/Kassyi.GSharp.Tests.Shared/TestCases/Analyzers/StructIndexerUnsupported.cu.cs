@@ -1,0 +1,42 @@
+using Kassyi.GSharp.Core;
+
+namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+
+[SkipSnapshotConsistency("Analyzer test case: StructIndexerDiagnosticsTests")]
+public static partial class StructIndexerUnsupported
+{
+    public struct Cell
+    {
+        public int A;
+
+        public int this[int i]
+        {
+            get => A + i;
+            set => A = value - i;
+        }
+    }
+
+    public struct RefCell
+    {
+        public int[] Data;
+
+        public ref int this[int i] => ref Data[i];
+    }
+
+    public struct Many
+    {
+        public int this[params int[] xs] => xs.Length;
+    }
+
+    [GpuKernel]
+    public static void IndexerKernel(int[] output, Cell cell, RefCell refCell, Many many, int[] numbers)
+    {
+        cell[1] += 5;
+        cell[0]++;
+        int stored = (cell[1] = 3);
+        output[0] = refCell[0] + stored;
+        output[1] = many[numbers];
+        int n = 0;
+        cell[n++] = n;
+    }
+}

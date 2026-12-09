@@ -252,16 +252,14 @@ public class StackArrayDiagnosticsTests
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    [Scenario(TestScenario.SadPath)]
-    public async Task MultiArgumentIndexer_IndexerSyntax_ReportedAsIndexerNotArray(string dialect)
+    [Scenario(TestScenario.Boundary)]
+    public async Task MultiArgumentIndexer_StructIndexer_IsCalledNotReported(string dialect)
     {
-        // A user-defined indexer with two arguments would also become the C++ comma operator; the message names the
-        // indexer, not a multi-dimensional array
+        // An indexer of a struct with two arguments is a call of its accessor function, not the C++ comma operator
+        // (StructIndexerTests holds the values)
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(MultiArgumentIndexerCase, dialect);
 
-        Assert.Equal(
-            [(Analyzer, 18, 21, 18, 31)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "indexer with more than one argument"));
+        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "indexer with more than one argument"));
         Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "multidimensional array"));
     }
 

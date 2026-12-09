@@ -15,9 +15,10 @@ internal static class StructPropertyPlanner
     {
         var getter = PlanAccessor(property, property.GetMethod, PropertyAccessorBody.ReadsBackingField, compilation);
         var setter = PlanAccessor(property, property.SetMethod, PropertyAccessorBody.WritesBackingField, compilation);
+        // The value is the last parameter of the setter, after the parameters of an indexer
         var valueParameter = setter.Body != PropertyAccessorBody.None &&
-                             property.SetMethod is { Parameters: [var value] }
-            ? value
+                             property.SetMethod is { Parameters: { Length: > 0 } setterParameters }
+            ? setterParameters[setterParameters.Length - 1]
             : null;
         return new StructPropertyPlan(
             getter,

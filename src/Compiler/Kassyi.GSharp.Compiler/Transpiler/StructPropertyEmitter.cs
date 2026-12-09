@@ -8,6 +8,13 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// </summary>
 internal static class StructPropertyEmitter
 {
+    /// <summary>
+    /// Whether the struct writes accessor member functions for <paramref name="property"/>: a computed property
+    /// (<see cref="StructAbiMembers.HasAccessorFunctions"/>) or an indexer (<see cref="IndexerAccessorCall"/>).
+    /// </summary>
+    public static bool HasAccessorFunctions(IPropertySymbol property) =>
+        StructAbiMembers.HasAccessorFunctions(property) || IndexerAccessorCall.HasAccessorFunctions(property);
+
     /// <summary>Writes the getter and the setter of <paramref name="property"/> that its plan has.</summary>
     /// <remarks>
     /// <paramref name="placement"/> <see cref="StructBodyPlacement.Declaration"/> writes only the declarations, inside
@@ -39,9 +46,13 @@ internal static class StructPropertyEmitter
         context.Emitter.Dialect.AppendType(ref context, property.Type);
         context.Emitter.Writer.Append(' ');
         AppendQualifier(property, placement, ref context);
-        context.Emitter.Writer
-            .AppendCppName(CppNameResolver.Resolve(property, property.Name, context.Emitter.Dialect))
-            .Append(plan.IsConstGetter ? "() const" : "()");
+        context.Emitter.Writer.AppendCppName(GetAccessorName(property, property.GetMethod, ref context));
+        using (context.Emitter.Writer.Parentheses())
+        {
+            AppendIndexerParameters(property.GetMethod, 0, ref context);
+        }
+
+        context.Emitter.Writer.AppendIf(plan.IsConstGetter, " const");
         if (placement == StructBodyPlacement.Declaration)
         {
             context.Emitter.Writer.AppendLine(";");
@@ -58,6 +69,36 @@ internal static class StructPropertyEmitter
         {
             TranspileWrittenBody(plan.Getter, isVoidExpression: false, ref context);
         }
+    }
+
+    // The name of an accessor member function: the name of the property, or for an indexer the numbered name of the
+    // accessor (IndexerAccessorCall)
+    private static CppName GetAccessorName(IPropertySymbol property, IMethodSymbol? accessor, ref TranspileContext context) =>
+        property.IsIndexer && accessor is not null
+            ? CppName.Member(IndexerAccessorCall.GetAccessorName(accessor))
+            : CppNameResolver.Resolve(property, property.Name, context.Emitter.Dialect);
+
+    // <type> <name>, ... for the parameters of an indexer's accessor except its last <skipped> ones (the value of a
+    // setter); whether any was written
+    // [WHY] The parameters of the accessor, not of the indexer: the body binds its names to the accessor's symbols
+    private static bool AppendIndexerParameters(IMethodSymbol? accessor, int skipped, ref TranspileContext context)
+    {
+        if (accessor is null)
+        {
+            return false;
+        }
+
+        var count = accessor.Parameters.Length - skipped;
+        for (var i = 0; i < count; i++)
+        {
+            var parameter = accessor.Parameters[i];
+            context.Emitter.Writer.AppendIf(i > 0, ", ");
+            context.Emitter.Dialect.AppendType(ref context, parameter.Type);
+            context.Emitter.Writer.Append(' ');
+            CppNameResolver.AppendSymbolName(parameter, ref context);
+        }
+
+        return count > 0;
     }
 
     // <struct>:: before the name of an accessor defined outside the struct
@@ -94,10 +135,14 @@ internal static class StructPropertyEmitter
 
         context.Emitter.Writer.Append("__device__ inline void ");
         AppendQualifier(property, placement, ref context);
-        context.Emitter.Writer
-            .AppendCppName(CppNameResolver.Resolve(property, property.Name, context.Emitter.Dialect));
+        context.Emitter.Writer.AppendCppName(GetAccessorName(property, property.SetMethod, ref context));
         using (context.Emitter.Writer.Parentheses())
         {
+            if (AppendIndexerParameters(property.SetMethod, 1, ref context))
+            {
+                context.Emitter.Writer.Append(", ");
+            }
+
             context.Emitter.Dialect.AppendType(ref context, property.Type);
             context.Emitter.Writer.Append(' ');
             CppNameResolver.AppendSymbolName(valueParameter, ref context);

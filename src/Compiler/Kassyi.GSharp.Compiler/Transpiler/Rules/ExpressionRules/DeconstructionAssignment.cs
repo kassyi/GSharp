@@ -514,7 +514,8 @@ internal static class DeconstructionAssignment
         return false;
     }
 
-    private static void Fail(SyntaxNode node, string message, ref TranspileContext context)
+    /// <summary>Reports GSH0003 with <paramref name="message"/> at <paramref name="node"/> and writes the placeholder for it.</summary>
+    internal static void Fail(SyntaxNode node, string message, ref TranspileContext context)
     {
         context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, message);
         context.Visitor.AppendUnsupportedPlaceholder(node);

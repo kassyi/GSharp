@@ -44,6 +44,11 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
             return;
         }
 
+        if (StructIndexerEmitter.TryTranspileAssignment(node, ref context))
+        {
+            return;
+        }
+
         var isAccessorProperty = PropertyAccessorCallEmitter.IsAccessorPropertyTarget(node.Left, ref context);
         if (node.IsKind(SyntaxKind.CoalesceAssignmentExpression))
         {
