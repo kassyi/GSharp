@@ -2728,7 +2728,7 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-__gsharp_fusion_res += ([&](auto __gsharp_id_2_t) {
+__gsharp_fusion_res += ([&](System_ValueTuple<int, int> __gsharp_id_2_t) {
 return __gsharp_mul_i32(__gsharp_id_2_t.Item1,__gsharp_id_2_t.Item2);
 }
 )(__gsharp_val_0);

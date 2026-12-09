@@ -653,10 +653,10 @@ finally
 #pragma warning restore CS8500
 public const string SelectAtRepeatedCurrentKernel_Source = @"extern ""C"" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__CpuDialectLibraryCallKernels__SelectAtRepeatedCurrentKernel(GSharpArray<int> __gsharp_id_0_data, GSharpArray<int> __gsharp_id_1_result, unsigned int __gsharp_epoch){
 __gsharp_launch_epoch = __gsharp_epoch;
-__gsharp_array_at(__gsharp_id_1_result, 0, 128457812u)=Kassyi::ZeroAlloc::Linq::StackLinq::ElementAt(Kassyi::ZeroAlloc::Linq::StackLinq::Where(Kassyi::ZeroAlloc::Linq::StackLinq::SelectAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_source_argument(__gsharp_id_0_data, 547335861u)),[&](auto __gsharp_id_2_x, auto __gsharp_id_3_i) {
+__gsharp_array_at(__gsharp_id_1_result, 0, 128457812u)=Kassyi::ZeroAlloc::Linq::StackLinq::ElementAt(Kassyi::ZeroAlloc::Linq::StackLinq::Where(Kassyi::ZeroAlloc::Linq::StackLinq::SelectAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_source_argument(__gsharp_id_0_data, 547335861u)),[&](int __gsharp_id_2_x, int __gsharp_id_3_i) {
 return __gsharp_add_i32(__gsharp_mul_i32(__gsharp_id_2_x,10),__gsharp_id_3_i);
 }
-),[&](auto __gsharp_id_4_v) {
+),[&](int __gsharp_id_4_v) {
 return __gsharp_id_4_v>=20;
 }
 ),1,527262482u);
@@ -1657,7 +1657,7 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-if (([&](auto __gsharp_id_3_x) {
+if (([&](int __gsharp_id_3_x) {
 return __gsharp_id_3_x>__gsharp_id_1_threshold;
 }
 )(__gsharp_val_0))
@@ -3632,7 +3632,7 @@ __gsharp_fusion_hi = __gsharp_fusion_lo + __gsharp_clamp_count(__gsharp_stage_0_
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-if (!(([&](auto __gsharp_id_2_x) {
+if (!(([&](int __gsharp_id_2_x) {
 return __gsharp_id_2_x>0;
 }
 )(__gsharp_val_0)))

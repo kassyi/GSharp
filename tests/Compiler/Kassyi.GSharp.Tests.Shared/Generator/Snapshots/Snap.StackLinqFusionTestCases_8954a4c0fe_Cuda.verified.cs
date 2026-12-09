@@ -123,12 +123,12 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-if (([&](auto __gsharp_id_3_x) {
+if (([&](int __gsharp_id_3_x) {
 return __gsharp_id_3_x>5;
 }
 )(__gsharp_val_0))
 {
-auto __gsharp_val_1 = ([&](auto __gsharp_id_4_x) {
+auto __gsharp_val_1 = ([&](int __gsharp_id_4_x) {
 return __gsharp_mul_i32(__gsharp_id_4_x,2);
 }
 )(__gsharp_val_0);
@@ -264,12 +264,12 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-if (([&](auto __gsharp_id_3_x) {
+if (([&](int __gsharp_id_3_x) {
 return __gsharp_id_3_x>5;
 }
 )(__gsharp_val_0))
 {
-if (([&](auto __gsharp_id_4_x) {
+if (([&](int __gsharp_id_4_x) {
 return __gsharp_id_4_x%2==0;
 }
 )(__gsharp_val_0))
@@ -407,11 +407,11 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-auto __gsharp_val_1 = ([&](auto __gsharp_id_3_x) {
+auto __gsharp_val_1 = ([&](int __gsharp_id_3_x) {
 return __gsharp_mul_i32(__gsharp_id_3_x,2);
 }
 )(__gsharp_val_0);
-auto __gsharp_val_2 = ([&](auto __gsharp_id_4_x) {
+auto __gsharp_val_2 = ([&](int __gsharp_id_4_x) {
 return __gsharp_add_i32(__gsharp_id_4_x,1);
 }
 )(__gsharp_val_1);
@@ -555,32 +555,32 @@ __gsharp_fusion_hi = __gsharp_fusion_lo + __gsharp_clamp_count(__gsharp_stage_3_
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-if (([&](auto __gsharp_id_3_x) {
+if (([&](int __gsharp_id_3_x) {
 return __gsharp_id_3_x%2==0;
 }
 )(__gsharp_val_0))
 {
 if (__gsharp_stage_5_skipping)
-{if (([&](auto __gsharp_id_4_x) {
+{if (([&](int __gsharp_id_4_x) {
 return __gsharp_id_4_x<20;
 }
 )(__gsharp_val_0))
 {continue;
 }__gsharp_stage_5_skipping = false;
-}if (!(([&](auto __gsharp_id_5_x) {
+}if (!(([&](int __gsharp_id_5_x) {
 return __gsharp_id_5_x<=80;
 }
 )(__gsharp_val_0)))
 {break;
-}auto __gsharp_val_1 = ([&](auto __gsharp_id_6_x) {
+}auto __gsharp_val_1 = ([&](int __gsharp_id_6_x) {
 return __gsharp_mul_i32(__gsharp_id_6_x,2);
 }
 )(__gsharp_val_0);
-auto __gsharp_val_2 = ([&](auto __gsharp_id_7_x) {
+auto __gsharp_val_2 = ([&](int __gsharp_id_7_x) {
 return __gsharp_add_i32(__gsharp_id_7_x,1);
 }
 )(__gsharp_val_1);
-if (([&](auto __gsharp_id_8_x) {
+if (([&](int __gsharp_id_8_x) {
 return __gsharp_id_8_x<100;
 }
 )(__gsharp_val_2))

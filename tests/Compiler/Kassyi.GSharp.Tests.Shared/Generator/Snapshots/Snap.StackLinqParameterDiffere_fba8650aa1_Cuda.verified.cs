@@ -71,7 +71,7 @@ template <typename __gsharp_tq_0, typename __gsharp_tq_1> inline __device__ int 
 template <typename __gsharp_tq_0, typename TDsmem> inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StackLinqParameterDifferentialKernels__SumInSharedMemory(__gsharp_tq_0 __gsharp_id_0_query, int __gsharp_id_1_count, TDsmem* __gsharp_dsmem);
 
 template <typename __gsharp_tq_0> inline __device__ int __gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StackLinqParameterDifferentialKernels__SumPositive(__gsharp_tq_0 __gsharp_id_0_query, int __gsharp_id_1_offset){
-return __gsharp_add_i32(Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::Where(__gsharp_id_0_query,[&](auto __gsharp_id_2_v) {
+return __gsharp_add_i32(Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::Where(__gsharp_id_0_query,[&](int __gsharp_id_2_v) {
 return __gsharp_id_2_v>0;
 }
 )),__gsharp_id_1_offset);
@@ -357,7 +357,7 @@ public const string SelectedKernel_Source = @"extern ""C"" __global__ void __gsh
 __gsharp_launch_epoch = __gsharp_epoch;
 if((int)threadIdx.x==0)
 {
-__gsharp_array_at(__gsharp_id_1_o, 0, 2057231225u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StackLinqParameterDifferentialKernels__SumSelected(Kassyi::ZeroAlloc::Linq::StackLinq::Select(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_source_argument(__gsharp_id_0_data, 1112863882u)),[&](auto __gsharp_id_2_v) {
+__gsharp_array_at(__gsharp_id_1_o, 0, 2057231225u)=__gsharp_fn_Kassyi__GSharp__Tests__Shared__Differential__StackLinqParameterDifferentialKernels__SumSelected(Kassyi::ZeroAlloc::Linq::StackLinq::Select(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_source_argument(__gsharp_id_0_data, 1112863882u)),[&](int __gsharp_id_2_v) {
 return __gsharp_mul_i32(__gsharp_id_2_v,2);
 }
 ));

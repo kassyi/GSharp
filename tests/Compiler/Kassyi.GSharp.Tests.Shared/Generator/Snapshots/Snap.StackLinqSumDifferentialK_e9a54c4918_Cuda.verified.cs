@@ -90,7 +90,7 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-__gsharp_fusion_res += ([&](auto __gsharp_id_1_x) {
+__gsharp_fusion_res += ([&](float __gsharp_id_1_x) {
 return __gsharp_id_1_x*1.0f;
 }
 )(__gsharp_val_0);
@@ -127,7 +127,7 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-__gsharp_fusion_res += ([&](auto __gsharp_id_1_x) {
+__gsharp_fusion_res += ([&](double __gsharp_id_1_x) {
 return __gsharp_id_1_x*1.0;
 }
 )(__gsharp_val_0);
@@ -280,7 +280,7 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-__gsharp_fusion_res += ([&](auto __gsharp_id_4_x) {
+__gsharp_fusion_res += ([&](float __gsharp_id_4_x) {
 return __gsharp_id_4_x*1.0f;
 }
 )(__gsharp_val_0);
@@ -295,7 +295,7 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-auto __gsharp_val_1 = ([&](auto __gsharp_id_5_x) {
+auto __gsharp_val_1 = ([&](float __gsharp_id_5_x) {
 return __gsharp_id_5_x*1.0f;
 }
 )(__gsharp_val_0);
@@ -311,7 +311,7 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-if (([&](auto __gsharp_id_6_x) {
+if (([&](float __gsharp_id_6_x) {
 return __gsharp_id_6_x!=0.0f;
 }
 )(__gsharp_val_0))
@@ -513,7 +513,7 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-__gsharp_fusion_res += ([&](auto __gsharp_id_4_x) {
+__gsharp_fusion_res += ([&](double __gsharp_id_4_x) {
 return __gsharp_id_4_x*1.0;
 }
 )(__gsharp_val_0);
@@ -528,7 +528,7 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-auto __gsharp_val_1 = ([&](auto __gsharp_id_5_x) {
+auto __gsharp_val_1 = ([&](double __gsharp_id_5_x) {
 return __gsharp_id_5_x*1.0;
 }
 )(__gsharp_val_0);
@@ -544,7 +544,7 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-if (([&](auto __gsharp_id_6_x) {
+if (([&](double __gsharp_id_6_x) {
 return __gsharp_id_6_x!=0.0;
 }
 )(__gsharp_val_0))

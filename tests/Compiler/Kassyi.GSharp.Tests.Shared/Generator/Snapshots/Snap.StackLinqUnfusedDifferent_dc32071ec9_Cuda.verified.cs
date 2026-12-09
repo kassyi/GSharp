@@ -173,31 +173,31 @@ __gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_6_o,9), 12153251
 __gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_6_o,10), 1768730405u)=Kassyi::ZeroAlloc::Linq::StackLinq::ElementAtOrDefault(Kassyi::ZeroAlloc::Linq::StackLinq::SkipLast(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),2),2);
 __gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_6_o,11), 659426427u)=Kassyi::ZeroAlloc::Linq::StackLinq::ElementAt(Kassyi::ZeroAlloc::Linq::StackLinq::TakeLast(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),1),0,1440675186u);
 auto __gsharp_id_7_local = Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice);
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_6_o,12), 218146635u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(__gsharp_id_7_local,[&](auto __gsharp_id_8_x) {
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_6_o,12), 218146635u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(__gsharp_id_7_local,[&](int __gsharp_id_8_x) {
 return __gsharp_mul_i32(__gsharp_id_8_x,2);
 }
 );
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_6_o,13), 1843329413u)=Kassyi::ZeroAlloc::Linq::StackLinq::LastOrDefault(__gsharp_id_7_local,[&](auto __gsharp_id_9_x) {
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_6_o,13), 1843329413u)=Kassyi::ZeroAlloc::Linq::StackLinq::LastOrDefault(__gsharp_id_7_local,[&](int __gsharp_id_9_x) {
 return __gsharp_id_9_x>0;
 }
 );
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_6_o,14), 587360583u)=Kassyi::ZeroAlloc::Linq::StackLinq::LastOrDefault(__gsharp_id_7_local,[&](auto __gsharp_id_10_x) {
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_6_o,14), 587360583u)=Kassyi::ZeroAlloc::Linq::StackLinq::LastOrDefault(__gsharp_id_7_local,[&](int __gsharp_id_10_x) {
 return __gsharp_id_10_x>0&&__gsharp_id_10_x<0;
 }
 );
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_6_o,15), 1005011237u)=Kassyi::ZeroAlloc::Linq::StackLinq::Last(__gsharp_id_7_local,[&](auto __gsharp_id_11_x) {
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_6_o,15), 1005011237u)=Kassyi::ZeroAlloc::Linq::StackLinq::Last(__gsharp_id_7_local,[&](int __gsharp_id_11_x) {
 return __gsharp_id_11_x>=(-2147483647-1);
 }
 ,1918823137u);
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_6_o,16), 1107756085u)=Kassyi::ZeroAlloc::Linq::StackLinq::Last(__gsharp_id_7_local,[&](auto __gsharp_id_12_x) {
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_6_o,16), 1107756085u)=Kassyi::ZeroAlloc::Linq::StackLinq::Last(__gsharp_id_7_local,[&](int __gsharp_id_12_x) {
 return __gsharp_id_12_x<=__gsharp_id_5_x0;
 }
 ,459210794u);
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_6_o,17), 1937014641u)=__gsharp_to_i64(Kassyi::ZeroAlloc::Linq::StackLinq::SumSequential(Kassyi::ZeroAlloc::Linq::StackLinq::Select(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](auto __gsharp_id_13_x) {
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_6_o,17), 1937014641u)=__gsharp_to_i64(Kassyi::ZeroAlloc::Linq::StackLinq::SumSequential(Kassyi::ZeroAlloc::Linq::StackLinq::Select(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](int __gsharp_id_13_x) {
 return (double)__gsharp_id_13_x;
 }
 )));
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_6_o,18), 1643728571u)=__gsharp_to_i64(Kassyi::ZeroAlloc::Linq::StackLinq::SumSequential(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](auto __gsharp_id_14_x) {
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_6_o,18), 1643728571u)=__gsharp_to_i64(Kassyi::ZeroAlloc::Linq::StackLinq::SumSequential(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](int __gsharp_id_14_x) {
 return (double)__gsharp_id_14_x;
 }
 ));
@@ -211,14 +211,14 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-__gsharp_fusion_res = ([&](auto __gsharp_id_16_a, auto __gsharp_id_17_b) {
+__gsharp_fusion_res = ([&](long long __gsharp_id_16_a, int __gsharp_id_17_b) {
 return __gsharp_add_i64(__gsharp_id_16_a,__gsharp_id_17_b);
 }
 )(__gsharp_fusion_res, __gsharp_val_0);
 }
 return __gsharp_fusion_res;
 }());
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_6_o,21), 776683397u)=Kassyi::ZeroAlloc::Linq::StackLinq::Aggregate(__gsharp_id_7_local,7ll,[&](auto __gsharp_id_18_a, auto __gsharp_id_19_b) {
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_6_o,21), 776683397u)=Kassyi::ZeroAlloc::Linq::StackLinq::Aggregate(__gsharp_id_7_local,7ll,[&](long long __gsharp_id_18_a, int __gsharp_id_19_b) {
 return __gsharp_sub_i64(__gsharp_id_18_a,__gsharp_id_19_b);
 }
 );
@@ -230,7 +230,7 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-__gsharp_fusion_res = ([&](auto __gsharp_id_20_a, auto __gsharp_id_21_b) {
+__gsharp_fusion_res = ([&](long long __gsharp_id_20_a, int __gsharp_id_21_b) {
 return __gsharp_add_i64(__gsharp_mul_i64(__gsharp_id_20_a,3),__gsharp_id_21_b);
 }
 )(__gsharp_fusion_res, __gsharp_val_0);
@@ -401,7 +401,7 @@ if(__gsharp_add_i32(__gsharp_id_3_baseIdx,4)>__gsharp_array_ref(__gsharp_id_0_xs
 return;
 }
 auto __gsharp_id_4_local = Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_0_xs.AsSpan().Slice(__gsharp_id_3_baseIdx,4, ""G#: index was out of range at StackLinqUnfusedDifferentialKernels.cs(109,21)""));
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_t, 637637477u)=__gsharp_to_i64(Kassyi::ZeroAlloc::Linq::StackLinq::Sum(__gsharp_id_4_local,[&](auto __gsharp_id_5_x) {
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_2_t, 637637477u)=__gsharp_to_i64(Kassyi::ZeroAlloc::Linq::StackLinq::Sum(__gsharp_id_4_local,[&](int __gsharp_id_5_x) {
 return (double)__gsharp_id_5_x;
 }
 ));
@@ -563,38 +563,38 @@ return;
 }
 auto __gsharp_id_4_slice = __gsharp_id_0_xs.AsSpan().Slice(__gsharp_id_3_baseIdx,4, ""G#: index was out of range at StackLinqUnfusedDifferentialKernels.cs(137,21)"");
 int __gsharp_id_5_o = __gsharp_mul_i32(__gsharp_id_2_t,8);
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_5_o, 1802026277u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::WhereAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](auto __gsharp_id_6_x, auto __gsharp_id_7_i) {
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_id_5_o, 1802026277u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::WhereAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](int __gsharp_id_6_x, int __gsharp_id_7_i) {
 return __gsharp_id_7_i>0;
 }
 ));
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_5_o,1), 859730657u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::SelectAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](auto __gsharp_id_8_x, auto __gsharp_id_9_i) {
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_5_o,1), 859730657u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::SelectAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](int __gsharp_id_8_x, int __gsharp_id_9_i) {
 return __gsharp_add_i32(__gsharp_id_8_x,__gsharp_id_9_i);
 }
 ));
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_5_o,2), 638131009u)=Kassyi::ZeroAlloc::Linq::StackLinq::CountAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](auto __gsharp_id_10_x, auto __gsharp_id_11_i) {
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_5_o,2), 638131009u)=Kassyi::ZeroAlloc::Linq::StackLinq::CountAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](int __gsharp_id_10_x, int __gsharp_id_11_i) {
 return __gsharp_id_11_i!=1;
 }
 );
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_5_o,3), 2094609653u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::TakeWhileAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](auto __gsharp_id_12_x, auto __gsharp_id_13_i) {
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_5_o,3), 2094609653u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::TakeWhileAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](int __gsharp_id_12_x, int __gsharp_id_13_i) {
 return __gsharp_id_13_i<2;
 }
 ));
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_5_o,4), 239903133u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::SkipWhileAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](auto __gsharp_id_14_x, auto __gsharp_id_15_i) {
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_5_o,4), 239903133u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::SkipWhileAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](int __gsharp_id_14_x, int __gsharp_id_15_i) {
 return __gsharp_id_15_i<2;
 }
 ));
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_5_o,5), 318360897u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::SelectAt(Kassyi::ZeroAlloc::Linq::StackLinq::Where(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](auto __gsharp_id_16_x) {
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_5_o,5), 318360897u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::SelectAt(Kassyi::ZeroAlloc::Linq::StackLinq::Where(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](int __gsharp_id_16_x) {
 return __gsharp_id_16_x>0;
 }
-),[&](auto __gsharp_id_17_x, auto __gsharp_id_18_i) {
+),[&](int __gsharp_id_17_x, int __gsharp_id_18_i) {
 return __gsharp_id_18_i;
 }
 ));
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_5_o,6), 1097831825u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::AsParallel(Kassyi::ZeroAlloc::Linq::StackLinq::WhereAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](auto __gsharp_id_19_x, auto __gsharp_id_20_i) {
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_5_o,6), 1097831825u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::AsParallel(Kassyi::ZeroAlloc::Linq::StackLinq::WhereAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](int __gsharp_id_19_x, int __gsharp_id_20_i) {
 return __gsharp_id_20_i%2==0;
 }
 )));
-__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_5_o,7), 710064349u)=Kassyi::ZeroAlloc::Linq::StackLinq::ElementAtOrDefault(Kassyi::ZeroAlloc::Linq::StackLinq::SkipWhileAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](auto __gsharp_id_21_x, auto __gsharp_id_22_i) {
+__gsharp_array_at(__gsharp_id_1_r, __gsharp_add_i32(__gsharp_id_5_o,7), 710064349u)=Kassyi::ZeroAlloc::Linq::StackLinq::ElementAtOrDefault(Kassyi::ZeroAlloc::Linq::StackLinq::SkipWhileAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_4_slice),[&](int __gsharp_id_21_x, int __gsharp_id_22_i) {
 return __gsharp_id_21_x<0&&__gsharp_id_22_i<3;
 }
 ),0);
@@ -770,12 +770,12 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-if (([&](auto __gsharp_id_6_x) {
+if (([&](int __gsharp_id_6_x) {
 return __gsharp_id_6_x>0;
 }
 )(__gsharp_val_0))
 {
-if (([&](auto __gsharp_id_7_x) {
+if (([&](int __gsharp_id_7_x) {
 return __gsharp_id_7_x>__gsharp_id_5_threshold;
 }
 )(__gsharp_val_0))
@@ -1002,7 +1002,7 @@ return;
 }
 int __gsharp_id_5_threshold = __gsharp_array_at(__gsharp_id_1_thresholds, __gsharp_id_4_t, 1656848006u);
 auto __gsharp_id_6_query = Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__gsharp_id_0_xs.AsSpan().Slice(__gsharp_mul_i32(__gsharp_id_4_t,4),4, ""G#: index was out of range at StackLinqUnfusedDifferentialKernels.cs(183,21)""));
-__gsharp_array_at(__gsharp_id_2_dst, __gsharp_id_4_t, 1135036759u)=Kassyi::ZeroAlloc::Linq::StackLinq::Last(__gsharp_id_6_query,[&](auto __gsharp_id_7_x) {
+__gsharp_array_at(__gsharp_id_2_dst, __gsharp_id_4_t, 1135036759u)=Kassyi::ZeroAlloc::Linq::StackLinq::Last(__gsharp_id_6_query,[&](int __gsharp_id_7_x) {
 return __gsharp_id_7_x>__gsharp_id_5_threshold;
 }
 ,1422879109u);

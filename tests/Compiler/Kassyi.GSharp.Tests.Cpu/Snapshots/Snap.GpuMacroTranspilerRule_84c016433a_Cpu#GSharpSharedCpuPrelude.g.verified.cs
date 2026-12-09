@@ -1173,8 +1173,8 @@ inline __gsharp_delegate_target<F> __gsharp_delegate_call(F&& delegate_value)
 return __gsharp_delegate_target<F>{static_cast<F&&>(delegate_value)};
 }
 
-// The value of a delegate variable at the point where its call is named: C# reads the variable before the arguments, and
-// an argument that assigns the variable (p((p = Negate)(2))) must not change which delegate is called
+// A copy of a delegate whose type has no name to write (a closure on the device): the value that an argument held when it
+// was evaluated, not the variable that a later write changes (an in argument written as an assignment)
 template <typename F>
 inline std::decay_t<F> __gsharp_delegate_copy(const F& delegate_value)
 {

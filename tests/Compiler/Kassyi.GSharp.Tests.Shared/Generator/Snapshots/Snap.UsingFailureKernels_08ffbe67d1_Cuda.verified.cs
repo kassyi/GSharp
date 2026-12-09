@@ -2770,7 +2770,7 @@ auto __gsharp_id_6_r = ([&]() {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__FailingResource __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_Log = __gsharp_id_3_log; __gsharp_tmp.__gsharp_mb_Source = __gsharp_id_4_source; __gsharp_tmp.__gsharp_mb_Id = 1; __gsharp_tmp.__gsharp_mb_Fail = __gsharp_id_2_disposeFail; return __gsharp_tmp; }
 ());
 __gsharp_using_scope<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__FailingResource> __gsharp_using_guard_0{__gsharp_id_6_r};
-auto __gsharp_id_7_pick = [&](auto __gsharp_id_8_v) {
+auto __gsharp_id_7_pick = [&](int __gsharp_id_8_v) {
 {
 auto __gsharp_id_9_q = ([&]() {
 __gsharp_ty_Kassyi__GSharp__Tests__Shared__Core__FailingResource __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_Log = __gsharp_id_3_log; __gsharp_tmp.__gsharp_mb_Source = __gsharp_id_4_source; __gsharp_tmp.__gsharp_mb_Id = 5; __gsharp_tmp.__gsharp_mb_Fail = 0; return __gsharp_tmp; }
@@ -3772,7 +3772,7 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-if (([&](auto __gsharp_id_5_x) {
+if (([&](int __gsharp_id_5_x) {
 return __gsharp_id_5_x>5;
 }
 )(__gsharp_val_0))
@@ -3801,7 +3801,7 @@ int __gsharp_fusion_hi = __gsharp_fusion_src.length;
 for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++)
 {
 auto __gsharp_val_0 = __gsharp_fusion_src[__gsharp_i];
-if (([&](auto __gsharp_id_6_x) {
+if (([&](int __gsharp_id_6_x) {
 return __gsharp_id_6_x>5;
 }
 )(__gsharp_val_0))
