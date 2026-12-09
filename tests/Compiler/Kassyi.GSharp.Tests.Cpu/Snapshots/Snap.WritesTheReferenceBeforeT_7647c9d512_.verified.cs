@@ -81,6 +81,27 @@
     __gsharp_ref_temp_0 = __gsharp_arg_temp_1;
 }
 
+    // Gpu.SyncThreads(); -> written by the IR
+    public void AddMiddle()
+{
+    Gpu.SyncThreads();
+    middle += first + last;
+}
+
+    // AddMiddle(GetSlotInt(values, log, i) += ReduceLog(log, i), ref GetSlotInt(values, log, i + 1), SuspendValue(i)); -> written by the IR
+    public void RefArgumentAfterACompoundStore()
+{
+    int i = ThreadIndex.X;
+    ref var __gsharp_ref_temp_0 = ref GetSlotInt(values, log, i);
+    var __gsharp_arg_temp_1 = __gsharp_ref_temp_0;
+    var __gsharp_call_temp_2 = ReduceLog(log, i);
+    __gsharp_arg_temp_1 += __gsharp_call_temp_2;
+    __gsharp_ref_temp_0 = __gsharp_arg_temp_1;
+    ref var __gsharp_ref_temp_3 = ref GetSlotInt(values, log, i + 1);
+    var __gsharp_call_temp_4 = SuspendValue(i);
+    AddMiddle(__gsharp_arg_temp_1, ref __gsharp_ref_temp_3, __gsharp_call_temp_4);
+}
+
     // AddAfterBarrier(ref SelectInlineHolder(holders, j).Buffer[0], j++); -> written by the IR
     public void InlineArrayElementArgument()
 {
@@ -195,6 +216,16 @@
 
     var __gsharp_warp_temp_2 = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
     s[__gsharp_arg_temp_0] = __gsharp_warp_temp_2;
+}
+
+    // s.Slice((s = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(0xFFFFFFFFu, 1, 0), 1)[0] = 5; -> written by the IR
+    public void SpanReceiverReassignedByArgument()
+{
+    int t = ThreadIndex.X;
+    Span<int> s = result.AsSpan(t, 1);
+    var __gsharp_arg_temp_0 = (s = log.AsSpan(t, 1)).Length;
+    var __gsharp_warp_temp_1 = Warp.ShuffleSync(0xFFFFFFFFu, 1, 0);
+    s.Slice(__gsharp_arg_temp_0 - __gsharp_warp_temp_1, 1)[0] = 5;
 }
 
     // AddAfterBarrier(ref GetSlotInt(values, log, SuspendValue(ThreadIndex.X)), 1); -> fallback LocationNotRebuildable
