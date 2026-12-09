@@ -52,13 +52,14 @@ public sealed class ModPowZeroSyncGraphTests
 
             // Coverage witness: the legacy copy ran while the ladder capture was active. The replayed multiply step
             // leaves 1 · base mod M = base (the modulus has no leading zero bits and the base is below it).
+            // A mutant of this test: without the `legacyCopy.Observer.CopyIfCapturing();` call above, the copy runs
+            // after the capture and this check fails.
             Assert.True(legacyCopy.Observer.Fired, "The legacy copy never ran during an active graph capture.");
 
             // Neither the concurrent legacy-stream copy nor the captured step may fail.
-            // mutant: CapturedStreamGraph.cs:TryBeginRecording `graphProvider.BeginCapture(captureStream);`
-            // -> `graphProvider.BeginCapture(workspace.BaseStream);`
             // mutant: CapturedStreamGraph.cs:NonBlockingStreamFlag `private const uint NonBlockingStreamFlag = 1;`
-            // -> `private const uint NonBlockingStreamFlag = 0;`
+            // -> `private const uint NonBlockingStreamFlag = 0;` (the capture runs on a blocking stream, and the legacy
+            // copy invalidates it: CudaErrorStreamCaptureInvalidated)
             // mutant: GpuWorkspace.cs:Stream `public IntPtr Stream => _manager?.Sessions.CurrentStream ?? _stream;`
             // -> `public IntPtr Stream => _stream;`
             Assert.Null(legacyCopy.Error);
