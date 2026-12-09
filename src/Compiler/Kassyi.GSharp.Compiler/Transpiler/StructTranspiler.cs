@@ -181,21 +181,88 @@ internal static class StructTranspiler
     {
         while (true)
         {
-            var pending = ImmutableArray.CreateBuilder<INamedTypeSymbol>();
-            StructOrdering.GetTopologicallySortedStructs(ref context)
-                .AsStackEnumerable()
-                .Where(collector, static (type, c) => !c.HasDefinition(type))
-                .AddTo(pending);
-            if (pending.Count == 0)
+            var written = false;
+            foreach (var group in StructOrdering.GetEmissionGroups(ref context))
+            {
+                if (group.DefersBodies)
+                {
+                    // A cycle of bodies is written whole, in its three stages; a method that used the cycle has written it
+                    if (group.Structs
+                        .AsStackEnumerable()
+                        .Any(collector, static (type, c) => c.HasDefinition(type)))
+                    {
+                        continue;
+                    }
+
+                    collector.Discovered.AddRange(WriteDeferredGroupParts(group, ref context, isolate: true));
+                    written = true;
+                    continue;
+                }
+
+                foreach (var type in group.Structs)
+                {
+                    if (!collector.HasDefinition(type))
+                    {
+                        collector.Discovered.Add(WriteDefinitionPart(type, ref context, isolate: true));
+                        written = true;
+                    }
+                }
+            }
+
+            if (!written)
             {
                 return;
             }
-
-            foreach (var type in pending)
-            {
-                collector.Discovered.Add(WriteDefinitionPart(type, ref context, isolate: true));
-            }
         }
+    }
+
+    /// <summary>
+    /// Writes a cycle of bodies (<see cref="StructEmissionGroup.DefersBodies"/>): <c>struct &lt;name&gt;;</c> for each
+    /// struct of <paramref name="group"/>, each definition with its member functions only declared, then each
+    /// struct's bodies. Returns one part per struct, whose <see cref="StructSourcePart.Text"/> starts with the forward
+    /// declarations of the whole cycle and whose <see cref="StructSourcePart.DeferredText"/> holds its bodies.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] The forward declarations belong to the text of each struct, so that the parts add up to the text written in
+    /// front of the method (the function record cuts that prefix off), and so that the record of any one struct holds
+    /// the whole cycle, whichever of them a consumer pastes first (<see cref="StructSourcePart.CycleGroup"/>).
+    /// </remarks>
+    public static ImmutableArray<StructSourcePart> WriteDeferredGroupParts(in StructEmissionGroup group,
+        ref TranspileContext context, bool isolate)
+    {
+        var writer = context.Emitter.Writer;
+        using var forwards = new SourceWriter();
+        var members = ImmutableArray.CreateBuilder<string>(group.Structs.Length);
+        foreach (var structSym in group.Structs)
+        {
+            forwards.Append("struct ").AppendFullyQualifiedCppName(structSym).AppendLine(";");
+            members.Add(GlobalCppNames.GetTypeName(structSym));
+        }
+
+        var cycle = members.MoveToImmutable().AsEquatableArray();
+        var definitions = ImmutableArray.CreateBuilder<StructSourcePart>(group.Structs.Length);
+        foreach (var structSym in group.Structs)
+        {
+            var part = WriteDefinitionPart(structSym, ref context, isolate, StructBodyPlacement.Declaration);
+            part = part with { Text = forwards.ToString() + part.Text, CycleGroup = cycle };
+            writer.Append(part.Text);
+            definitions.Add(part);
+        }
+
+        var parts = ImmutableArray.CreateBuilder<StructSourcePart>(definitions.Count);
+        foreach (var part in definitions)
+        {
+            var bodies = WriteDefinitionPart(part.Type, ref context, isolate, StructBodyPlacement.Definition);
+            writer.Append(bodies.Text);
+            parts.Add(part with
+            {
+                DeferredText = bodies.Text,
+                Failed = part.Failed || bodies.Failed,
+                InternalError = part.InternalError.Length > 0 ? part.InternalError : bodies.InternalError
+            });
+        }
+
+        return parts.MoveToImmutable();
     }
 
     /// <summary>The includes of a set, in ordinal order.</summary>

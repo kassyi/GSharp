@@ -169,12 +169,14 @@ internal static class DeviceExportEmitter
         }
     }
 
-    /// <summary>The reason that the record of a struct in a cycle of bodies is failed.</summary>
-    public const string CycleOfBodiesMessage =
-        "the struct is in a cycle of structs whose getters, constructors or conversions create each other; a device code export cannot record the bodies of such a cycle yet";
+    /// <summary>The reason that the record of a struct in a cycle of bodies is failed when a member of the cycle has no text.</summary>
+    public const string CycleMemberMissingMessage =
+        "the struct is in a cycle of structs whose getters, constructors or conversions create each other, and the text of a struct of the cycle was not written";
 
     // The text of one struct for one dialect: the definitions of the unrecorded structs that its definition or its
-    // Dispose names (directly or through them), then its own definition; its Dispose; the includes of all of them
+    // Dispose names (directly or through them), then its own definition; its Dispose; the includes of all of them.
+    // A struct in a cycle of bodies takes the text of the whole cycle (the definitions of every struct of it, then every
+    // struct's bodies), whichever of them a consumer pastes first
     private static StructDialectText ComposeStructText(INamedTypeSymbol type, StructSourceCollector collector,
         Compilation compilation, bool isCuda)
     {
@@ -190,8 +192,15 @@ internal static class DeviceExportEmitter
         using var definition = new SourceWriter();
         var includes = new HashSet<string>(StringComparer.Ordinal);
         var kept = ImmutableArray.CreateBuilder<string>();
-        var failed = own.Failed;
-        var internalError = own.InternalError;
+        var group = GatherCycle(own, collector, out var missingMember);
+        var failed = missingMember;
+        var internalError = missingMember ? CycleMemberMissingMessage : "";
+        foreach (var part in group)
+        {
+            failed |= part.Failed;
+            internalError = internalError.Length > 0 ? internalError : part.InternalError;
+        }
+
         var dispose = "";
         if (TryFind(collector.Disposes, type, out var disposePart))
         {
@@ -203,28 +212,67 @@ internal static class DeviceExportEmitter
             internalError = internalError.Length > 0 ? internalError : disposePart.InternalError;
         }
 
-        foreach (var name in CollectReferences(default, own.Text, dispose))
+        // [WHY] The references of the whole cycle, so that a consumer imports what any struct of it names before the
+        // cycle, and a failure of any struct fails every record of the cycle (a record usable for one struct only
+        // would define a cycle without its other half)
+        foreach (var part in group)
         {
-            KeepUnrecordedDependency(name, unrecorded, definition, includes, kept, ref failed);
+            foreach (var name in CollectReferences(default, part.Text, part.DeferredText, dispose))
+            {
+                KeepUnrecordedDependency(name, unrecorded, definition, includes, kept, ref failed);
+            }
         }
 
-        definition.Append(own.Text);
-        own.Includes
-            .AsStackEnumerable()
-            .AddTo(includes);
-
-        // [WHY] The record has no place for the bodies of a struct of a cycle of bodies (getters, constructors or
-        // conversions that create each other): its text only declares them, so it is failed, and the consumer states
-        // why where it uses the struct (GSH0089) instead of failing in the C++ build
-        if (own.DeferredText.Length > 0)
+        foreach (var part in group)
         {
-            failed = true;
-            internalError = internalError.Length > 0 ? internalError : CycleOfBodiesMessage;
+            definition.Append(part.Text);
+            part.Includes
+                .AsStackEnumerable()
+                .AddTo(includes);
+        }
+
+        foreach (var part in group)
+        {
+            definition.Append(part.DeferredText);
         }
 
         return new StructDialectText(definition.ToString(), dispose, failed, StructTranspiler.ToIncludes(includes),
             kept.ToImmutable().AsEquatableArray(), internalError);
     }
+
+    // The parts that make the text of own: itself, or for a struct of a cycle of bodies every struct of the cycle in the
+    // order they are defined; missingMember when a struct of the cycle has no part
+    private static ImmutableArray<StructSourcePart> GatherCycle(StructSourcePart own, StructSourceCollector collector,
+        out bool missingMember)
+    {
+        missingMember = false;
+        if (own.CycleGroup.IsDefaultOrEmpty)
+        {
+            return [own];
+        }
+
+        var parts = ImmutableArray.CreateBuilder<StructSourcePart>(own.CycleGroup.Length);
+        foreach (var name in own.CycleGroup)
+        {
+            if (FindByName(collector.Definitions, name, out var part) || FindByName(collector.Discovered, name, out part))
+            {
+                parts.Add(part);
+            }
+            else
+            {
+                missingMember = true;
+            }
+        }
+
+        return parts.ToImmutable();
+    }
+
+    private static bool FindByName(ImmutableArray<StructSourcePart>.Builder parts, string cppName,
+        out StructSourcePart found) =>
+        parts
+            .AsStackEnumerable()
+            .TryFirst(cppName, static (part, name) => string.Equals(GlobalCppNames.GetTypeName(part.Type), name,
+                StringComparison.Ordinal), out found);
 
     // An unrecorded struct after the unrecorded structs that its own text names
     private static void KeepUnrecordedDependency(string name, Dictionary<string, StructSourcePart> unrecorded,
@@ -236,6 +284,10 @@ internal static class DeviceExportEmitter
         }
 
         kept.Add(name);
+
+        // [WHY] A struct that no G# assembly records cannot be in a cycle with a struct of this assembly (its text would
+        // have to create one of ours), so it has no bodies to keep apart; if one comes, fail instead of dropping them
+        failed |= part.DeferredText.Length > 0;
         foreach (var dependency in CollectReferences(default, part.Text))
         {
             KeepUnrecordedDependency(dependency, unrecorded, definition, includes, kept, ref failed);
