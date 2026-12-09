@@ -39,7 +39,7 @@ public class NWordBarrettConstantsTests
         {
             using var gpuModulus = new GpuBigUInt(workspace, ToWords(modulus, words));
 
-            using var constants = NWordBarrett.ComputeConstants(workspace, gpuModulus);
+            using var constants = NWordBarrett.ComputeConstants(gpuModulus);
 
             var leadingZeros = 32 * words - (int)modulus.GetBitLength();
             var normalized = modulus << leadingZeros;
@@ -75,7 +75,7 @@ public class NWordBarrettConstantsTests
         var modulus = BigInteger.One << (32 * words - 1 - leadingZeros);
         using var gpuModulus = new GpuBigUInt(workspace, ToWords(modulus, words));
 
-        using var constants = NWordBarrett.ComputeConstants(workspace, gpuModulus);
+        using var constants = NWordBarrett.ComputeConstants(gpuModulus);
 
         Assert.Equal(leadingZeros, constants.LeadingZeroBits);
         Assert.Equal(BigInteger.One << (32 * words - 1), constants.Modulus.ToBigInteger());
@@ -92,11 +92,11 @@ public class NWordBarrettConstantsTests
         using var workspace = new GpuWorkspace(8192, GpuExecutionEngine.GSharpAot);
         using var gpuModulus = new GpuBigUInt(workspace, 3);
 
-        Assert.Throws<DivideByZeroException>(() => NWordBarrett.ComputeConstants(workspace, gpuModulus));
+        Assert.Throws<DivideByZeroException>(() => NWordBarrett.ComputeConstants(gpuModulus));
     }
 
-    // The shapes of the design: the top bit alone, just above it, all ones, the near-modulus D2, shifted by 31, and
-    // random values of full width and of 31 leading zero bits.
+    // The top bit alone, just above it, all ones, 2^(32n) - 2^(16n) + 1, 2^(32(n-1)) + 1 (31 leading zero bits), and random
+    // values of full width and of 31 leading zero bits.
     private static List<BigInteger> Moduli(Random random, int words)
     {
         var top = BigInteger.One << (32 * words - 1);

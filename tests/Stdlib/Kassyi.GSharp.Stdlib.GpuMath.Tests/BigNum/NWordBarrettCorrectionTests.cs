@@ -4,7 +4,9 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties checked here (property-test-design §1):
 // - The correction takes a remainder of n + 1 words in [0, 3M) to [0, M) with the top word 0: k * M + t -> t for
-//   k = 0, 1, 2 and t = 0, M - 1 and a random value, at n = 1, 4, 33 and 1024.
+//   k = 0, 1, 2 and t = 0, M - 1 and a random value, at n = 1, 4, 33 and 1024. A random modulus has its top bit set half
+//   of the time; the rows with a fixed normalized modulus (2^(32n-1) + 5 and all ones) reach the remainders whose top
+//   word is 1 or 2 (2M + t >= 2^(32n)) in every run.
 // - The limit is exactly 2: k = 3 is reported (not "corrected" by a third subtraction) and a negative remainder is
 //   reported (not corrected by adding M), both as InvalidOperationException naming the kernel at the next read.
 // - The report survives a CUDA graph replay: after the read that consumed the capture's own request, only the replay
@@ -53,6 +55,50 @@ public class NWordBarrettCorrectionTests
         }
     }
 
+    // A modulus with the top bit set (2^(32n-1) + 5, and all ones) makes the remainders k * M + t reach the extra word:
+    // 2M + (M - 1) is 3 * 2^(32n) - 4 for the all-ones modulus, so word n holds 2. The 3M + t remainder must still be
+    // reported, and a following valid remainder corrected.
+    // mutant: GpuBigIntDivRemKernels.cs:NWordBarrettMaxCorrections `= 2` -> `= 1` (the k = 2 rows fail)
+    // mutant: GpuBigIntDivRemKernels.cs:NWordBarrettMaxCorrections `= 2` -> `= 3` (the k = 3 rows fail)
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(1)]
+    [InlineData(4)]
+    [InlineData(33)]
+    [InlineData(1024)]
+    public void Correct_NormalizedModulus_CorrectsUpToTwoModuliAndReportsThree(int words)
+    {
+        CudaCapability.EnsureGpuAvailable();
+        using var workspace = new GpuWorkspace(8192, GpuExecutionEngine.GSharpAot);
+        var random = new Random(3400 + words);
+        var beta = BigInteger.One << (32 * words);
+        foreach (var modulus in new[] { (beta >> 1) + 5, beta - 1 })
+        {
+            using var gpuModulus = new GpuBigUInt(workspace, ToWords(modulus, words));
+            using var gpuRemainder = new GpuBigUInt(workspace, words + 1);
+            foreach (var residue in new[] { BigInteger.Zero, modulus - 1, RandomBelow(random, modulus) })
+            {
+                foreach (var moduli in new[] { 0, 1, 2 })
+                {
+                    Write(workspace, gpuRemainder, residue + moduli * modulus, words + 1);
+
+                    NWordBarrett.Correct(gpuRemainder, gpuModulus);
+
+                    var actual = gpuRemainder.ToBigInteger();
+                    Assert.True(
+                        residue == actual,
+                        $"n {words}, modulus {modulus:X}, k {moduli}, t {residue:X}: corrected to {actual:X}");
+                }
+
+                Write(workspace, gpuRemainder, residue + 3 * modulus, words + 1);
+                NWordBarrett.Correct(gpuRemainder, gpuModulus);
+
+                var exception = Assert.Throws<InvalidOperationException>(() => gpuRemainder.ToBigInteger());
+                Assert.Contains(KernelName, exception.Message);
+            }
+        }
+    }
+
     // mutant: GpuBigIntDivRemKernels.cs:NWordBarrettMaxCorrections `= 2` -> `= 3` (k = 3 is corrected silently)
     // mutant: NWordBarrett.cs:Correct `workspace.CorrectionStatus?.MarkPending();` -> removed (the launch is not
     // followed by a status copy: nothing else is pending after the warm-up read, so the read does not throw)
@@ -81,7 +127,8 @@ public class NWordBarrettCorrectionTests
         var exception = Assert.Throws<InvalidOperationException>(() => gpuRemainder.ToBigInteger());
         Assert.Contains(KernelName, exception.Message);
 
-        // The status was reset: the same workspace corrects a valid remainder again.
+        // The failure count only grows and the read reported its increase once: the next read of the same workspace
+        // does not throw again, and a valid remainder is corrected.
         Write(workspace, gpuRemainder, residue + 2 * modulus, words + 1);
         NWordBarrett.Correct(gpuRemainder, gpuModulus);
         Assert.Equal(residue, gpuRemainder.ToBigInteger());

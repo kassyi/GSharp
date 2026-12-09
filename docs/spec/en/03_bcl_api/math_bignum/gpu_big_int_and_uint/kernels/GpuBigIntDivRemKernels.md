@@ -32,6 +32,12 @@ The correction status codes that a correction writes to `status[1]` (after addin
 | `SqrtCorrectionFailed` | 4 | The integer square root correction |
 | `NWordBarrettCorrectionFailed` | 5 | `NWordBarrettCorrectionKernel`: the remainder is negative or not below the modulus after 2 subtractions |
 
+The step limit of the n-word Barrett correction:
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `NWordBarrettMaxCorrections` | 2 | The most subtractions of the modulus that `NWordBarrettCorrectionKernel` makes; a remainder that still is not below the modulus then is reported as `NWordBarrettCorrectionFailed` |
+
 ## Methods
 
 | Name | Description |

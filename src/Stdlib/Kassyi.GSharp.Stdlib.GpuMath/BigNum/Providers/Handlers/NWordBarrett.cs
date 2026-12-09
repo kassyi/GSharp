@@ -18,8 +18,8 @@ internal static class NWordBarrett
     /// Computes the normalized modulus <c>M = modulus &lt;&lt; lz</c> and <c>r = floor(β^(2n) / M)</c> for a modulus of
     /// <c>n</c> words.
     /// </summary>
-    /// <param name="workspace">The workspace that owns the buffers.</param>
-    /// <param name="modulus">The modulus, at least 1, in <c>n</c> words.</param>
+    /// <param name="modulus">The modulus, at least 1, in <c>n</c> words. The constants are allocated in its workspace,
+    /// so that they share its stream.</param>
     /// <returns>The constants; the caller disposes them.</returns>
     /// <exception cref="DivideByZeroException">The modulus is zero.</exception>
     /// <remarks>
@@ -28,8 +28,9 @@ internal static class NWordBarrett
     /// (a power of two) <c>r = 2·β^n</c> exactly, which <c>n + 1</c> words hold. Reads the bit length of the modulus
     /// (one host read).
     /// </remarks>
-    internal static NWordBarrettConstants ComputeConstants(GpuWorkspace workspace, GpuBigUInt modulus)
+    internal static NWordBarrettConstants ComputeConstants(GpuBigUInt modulus)
     {
+        var workspace = modulus.Workspace;
         var n = modulus.NumWords;
         var modulusBits = GpuBigIntDivRem.GetActualBits(modulus);
         if (modulusBits == 0)

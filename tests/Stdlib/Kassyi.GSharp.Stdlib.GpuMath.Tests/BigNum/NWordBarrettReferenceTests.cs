@@ -1,9 +1,11 @@
 namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties checked here (property-test-design §1):
-// - The model's remainder is (a mod M) + deficit * M, and a % M is what BigInteger gives.
+// - The model cuts where the step says: h is a / beta^(n-1) (at most n + 1 words), q is h * r / beta^(n+1), and the
+//   remainder is a - q * M, in [0, 3M). The test recomputes q with divisions, not with the shifts of the model.
 // - The deficit (the times the correction subtracts M) is at most 2 for every a < M * beta^n, and exactly 2 for the
-//   named input D2 (modulus 2^(32n) - 2^(16n) + 1, base modulus - 3, squared), so the correction limit of 2 is reached.
+//   modulus 2^(32n) - 2^(16n) + 1 with the base modulus - 3 squared (the remainder is then 2M + 9), so the correction
+//   limit of 2 is reached.
 // - The same holds for a = x << lz, the form of the final remainder of a ModPow with a modulus of leading zero bits.
 // Expected values come from BigInteger operators on the values that the test holds.
 [Category(TestCategory.Stdlib)]
@@ -12,9 +14,10 @@ public class NWordBarrettReferenceTests
 {
     private static readonly int[] LeadingZeroCounts = [0, 1, 31, 32, 33];
 
-    // The cuts of D2 for the words 4, 8, 34 and 64 (34 is outside the sizes that the design oracle ran).
-    // mutant: NWordBarrettReference.Reduce `a >> ((words - 1) * BitsPerWord)` -> `a >> (words * BitsPerWord)` (deficit
-    // grows beyond 2 or the product drops below the quotient)
+    // The square of modulus - 3 for the modulus 2^(32n) - 2^(16n) + 1: modulus - 3 is -3 modulo the modulus, so the
+    // true remainder is 9, and the step leaves 9 + 2M.
+    // mutant: NWordBarrettReference.Reduce `a >> ((words - 1) * BitsPerWord)` -> `a >> (words * BitsPerWord)` (h is
+    // one word short, q is too small by a factor of beta, and the H check and the deficit check fail)
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(4)]
@@ -31,21 +34,22 @@ public class NWordBarrettReferenceTests
 
         var result = NWordBarrettReference.Reduce(a, normalized, reciprocal, words);
 
-        // The expected remainder is the one of BigInteger; the model's is that plus two moduli.
+        // 9 is the remainder that the modulus gives; the model's is that plus two moduli.
         Assert.Equal(modulus, normalized);
+        AssertStep(a, normalized, reciprocal, words, result);
         Assert.Equal(2, result.Deficit);
         Assert.Equal(new BigInteger(9), a % modulus);
-        Assert.Equal(a % modulus + 2 * modulus, result.Remainder);
+        Assert.Equal(9 + 2 * modulus, result.Remainder);
     }
 
     // Coverage witness for the case that the correction needs the base >= M reduction: a = b with b >= M is below
-    // M * beta^n, and the model still gives a remainder congruent to a.
+    // M * beta^n, and the model still gives a remainder in [0, 3M).
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(1)]
     [InlineData(4)]
     [InlineData(33)]
-    public void Reduce_BaseAboveModulus_RemainderIsCongruentWithDeficitAtMostTwo(int words)
+    public void Reduce_BaseAboveModulus_RemainderIsInRangeWithDeficitAtMostTwo(int words)
     {
         var modulus = (BigInteger.One << (32 * words - 1)) + 1;
         var baseValue = (BigInteger.One << (32 * words)) - 1;
@@ -54,13 +58,14 @@ public class NWordBarrettReferenceTests
 
         var result = NWordBarrettReference.Reduce(baseValue, normalized, reciprocal, words);
 
-        Assert.InRange(result.Deficit, 0, 2);
-        Assert.Equal(baseValue % modulus + result.Deficit * modulus, result.Remainder);
+        AssertStep(baseValue, normalized, reciprocal, words, result);
     }
 
-    // Random x, y < M (the values of the ladder), a = x * y: the remainder is a % M plus deficit * M, deficit <= 2.
+    // Random x, y < M (the values of the ladder), a = x * y: the step stays in the cuts, the remainder is in [0, 3M)
+    // and the deficit is at most 2.
     // mutant: NWordBarrettReference.Reduce `product >> ((words + 1) * BitsPerWord)` -> `product >> (words * BitsPerWord)`
-    // (q is a factor of beta too large, so the remainder is negative and the equality fails)
+    // (q is a factor of beta too large, so the remainder is negative: the quotient check, the remainder range check
+    // and the deficit range check in AssertStep fail)
     [Theory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData(1, 11)]
@@ -70,7 +75,7 @@ public class NWordBarrettReferenceTests
     [InlineData(33, 15)]
     [InlineData(34, 16)]
     [InlineData(64, 17)]
-    public void Reduce_RandomProductsBelowModulus_RemainderMatchesModuloAndDeficitIsAtMostTwo(int words, int seed)
+    public void Reduce_RandomProductsBelowModulus_RemainderIsInRangeAndDeficitIsAtMostTwo(int words, int seed)
     {
         var random = new Random(seed);
         var maxDeficit = 0;
@@ -85,10 +90,7 @@ public class NWordBarrettReferenceTests
 
                 var result = NWordBarrettReference.Reduce(a, normalized, reciprocal, words);
 
-                // Barrett: q never exceeds floor(a / M) and misses by at most 2.
-                Assert.InRange(result.Deficit, 0, 2);
-                Assert.Equal(a % normalized + result.Deficit * normalized, result.Remainder);
-                Assert.Equal(a % normalized, result.Remainder % normalized);
+                AssertStep(a, normalized, reciprocal, words, result);
                 maxDeficit = Math.Max(maxDeficit, result.Deficit);
             }
         }
@@ -124,9 +126,8 @@ public class NWordBarrettReferenceTests
                 var result = NWordBarrettReference.Reduce(a, normalized, reciprocal, words);
 
                 // x * 2^lz mod M = (x mod modulus) * 2^lz, because M = modulus * 2^lz.
-                Assert.InRange(result.Deficit, 0, 2);
+                AssertStep(a, normalized, reciprocal, words, result);
                 Assert.Equal((x % modulus) << leadingZeros, a % normalized);
-                Assert.Equal(a % normalized + result.Deficit * normalized, result.Remainder);
             }
         }
     }
@@ -143,6 +144,22 @@ public class NWordBarrettReferenceTests
         var reciprocal = NWordBarrettReference.Reciprocal(normalized, words);
 
         Assert.Equal(BigInteger.One << (32 * words + 1), reciprocal);
+    }
+
+    // Checks one step against the formulas of the step written with divisions: h = floor(a / beta^(n-1)) has at most
+    // n + 1 words, q = floor(h * r / beta^(n+1)), the remainder is a - q * M in [0, 3M), and the deficit is 0 to 2.
+    private static void AssertStep(
+        BigInteger a, BigInteger normalized, BigInteger reciprocal, int words, NWordBarrettReference.Result result)
+    {
+        var h = a / BigInteger.Pow(BigInteger.One << 32, words - 1);
+        var q = h * reciprocal / BigInteger.Pow(BigInteger.One << 32, words + 1);
+
+        Assert.Equal(h, result.H);
+        Assert.True(result.H < BigInteger.One << (32 * (words + 1)), "h has more than n + 1 words");
+        Assert.Equal(q, result.Quotient);
+        Assert.Equal(a - q * normalized, result.Remainder);
+        Assert.True(result.Remainder.Sign >= 0 && result.Remainder < 3 * normalized, "the remainder is outside [0, 3M)");
+        Assert.InRange(result.Deficit, 0, 2);
     }
 
     private static BigInteger RandomWithBitLength(Random random, int bits)
