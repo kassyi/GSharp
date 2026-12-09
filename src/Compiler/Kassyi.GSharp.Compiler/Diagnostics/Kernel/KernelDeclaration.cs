@@ -19,9 +19,6 @@ internal static class KernelDeclaration
     // against Roslyn 4.8, which does not name it; Roslyn 5.9 does
     private const TypeKind ExtensionTypeKind = (TypeKind)14;
 
-    // The depth of structs inside structs that HoldsReferenceField follows
-    private const int MaxFieldDepth = 8;
-
     /// <summary>Where <paramref name="kernel"/> is declared, and whether that place can have a launcher.</summary>
     public static KernelPlacement GetPlacement(IMethodSymbol kernel, Compilation compilation,
         CancellationToken cancellationToken)
@@ -101,34 +98,10 @@ internal static class KernelDeclaration
         bool insideArrayLike = false)
     {
         var element = type.UnwrapNullable();
-        ITypeSymbol? arrayOfArrays = null;
-        while (true)
+        var arrayOfArrays = StepIntoArrayLike(ref element, isLaunched, ref insideArrayLike);
+        if (isLaunched && FindHoldingStruct(element) is { } holder)
         {
-            // [WHY] The launcher pins the outer array and passes its elements as they are: the row references of a
-            // jagged array are 8-byte managed references, which the device reads as 16-byte views of its own. The same
-            // holds for an array or span of tuples that hold an array. A reference type inside the rows (string,
-            // dynamic) is reported first, as for a one-dimensional array of it
-            if (isLaunched && insideArrayLike && element.IsArrayLikeType())
-            {
-                arrayOfArrays ??= element;
-            }
-
-            if (!element.TryGetArrayLikeElementType(out var inner))
-            {
-                break;
-            }
-
-            insideArrayLike = true;
-            element = inner.UnwrapNullable();
-        }
-
-        // [WHY] A ref struct with a field that holds a reference (an array, a span such as a StackLinq query, a ref
-        // field, a pointer, a class) has nothing the launcher can copy to the device; its marshaling helpers fail to
-        // build (CS0192, CS9244). A ref struct of plain values has no such field and launches
-        if (isLaunched && element is INamedTypeSymbol { IsRefLikeType: true, IsTupleType: false } refStruct &&
-            HoldsReferenceField(refStruct, 0))
-        {
-            return refStruct;
+            return holder;
         }
 
         if (element is INamedTypeSymbol { IsTupleType: true } tuple)
@@ -148,15 +121,57 @@ internal static class KernelDeclaration
             : arrayOfArrays;
     }
 
-    // Whether an instance field of the struct, or of a struct in it, is a reference type, an array, a span, a ref field
-    // or a pointer: a host address the device cannot use. A struct nested deeper than MaxFieldDepth counts as holding one
-    private static bool HoldsReferenceField(INamedTypeSymbol structType, int depth)
+    // Replaces element by the innermost element of the arrays and spans around it, and returns the first array or span
+    // that is itself an element of another
+    private static ITypeSymbol? StepIntoArrayLike(ref ITypeSymbol element, bool isLaunched, ref bool insideArrayLike)
     {
-        if (depth > MaxFieldDepth)
+        ITypeSymbol? arrayOfArrays = null;
+        while (true)
         {
-            return true;
-        }
+            // [WHY] The launcher pins the outer array and passes its elements as they are: the row references of a
+            // jagged array are 8-byte managed references, which the device reads as 16-byte views of its own. The same
+            // holds for an array or span of tuples that hold an array. A reference type inside the rows (string,
+            // dynamic) is reported first, as for a one-dimensional array of it
+            if (isLaunched && insideArrayLike && element.IsArrayLikeType())
+            {
+                arrayOfArrays ??= element;
+            }
 
+            if (!element.TryGetArrayLikeElementType(out var inner))
+            {
+                return arrayOfArrays;
+            }
+
+            insideArrayLike = true;
+            element = inner.UnwrapNullable();
+        }
+    }
+
+    // The struct itself when the launcher cannot copy it to the device
+    private static ITypeSymbol? FindHoldingStruct(ITypeSymbol element) => element switch
+    {
+        // [WHY] A ref struct with a field that holds a reference (an array, a span such as a StackLinq query, a ref
+        // field, a pointer, a class) has nothing the launcher can copy to the device; its marshaling helpers fail to
+        // build (CS0192, CS9244). A ref struct of plain values has no such field and launches
+        INamedTypeSymbol { IsRefLikeType: true, IsTupleType: false } refStruct
+            when HoldsField(refStruct, FieldHazard.ManagedReference) => refStruct,
+        // [WHY] A struct that holds an array is marshaled element by element, but the rows of a field that is an array
+        // of arrays are managed references, which the marshaling cannot pin (ArgumentException at the launch), as for a
+        // parameter of that type
+        INamedTypeSymbol
+            {
+                TypeKind: TypeKind.Struct, IsRefLikeType: false, IsTupleType: false, SpecialType: SpecialType.None
+            } plain when HoldsField(plain, FieldHazard.JaggedArray) => plain,
+        _ => null
+    };
+
+    // Whether an instance field of the struct, or of a struct in it, has the hazard. A struct cannot contain itself
+    // (CS0523), so the walk ends; the set only keeps broken code from looping, and a struct met twice has been walked.
+    // A larger construction of a generic struct that names itself (G<T> { G<G<T>> Inner; }) is never the same type
+    // twice, so it stops there (GrowingGenericStructs)
+    private static bool HoldsField(INamedTypeSymbol structType, FieldHazard hazard,
+        HashSet<INamedTypeSymbol>? visited = null)
+    {
         foreach (var member in structType.GetMembers())
         {
             if (member is not IFieldSymbol { IsStatic: false, IsConst: false } field)
@@ -164,17 +179,40 @@ internal static class KernelDeclaration
                 continue;
             }
 
-            if (field.RefKind != RefKind.None ||
-                field.Type.IsReferenceType ||
-                field.Type.TypeKind is TypeKind.Pointer or TypeKind.FunctionPointer ||
-                (field.Type is INamedTypeSymbol { TypeKind: TypeKind.Struct } inner &&
-                 inner.SpecialType == SpecialType.None && HoldsReferenceField(inner, depth + 1)))
+            if (IsHazard(field, hazard))
             {
                 return true;
+            }
+
+            if (field.Type is INamedTypeSymbol { TypeKind: TypeKind.Struct, SpecialType: SpecialType.None } inner)
+            {
+                visited ??= new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default) { structType };
+                if (!GrowingGenericStructs.IsLargerConstruction(inner, visited) && visited.Add(inner) &&
+                    HoldsField(inner, hazard, visited))
+                {
+                    return true;
+                }
             }
         }
 
         return false;
+    }
+
+    // A reference type, a ref field or a pointer is a host address the device cannot use; an array of arrays has rows
+    // that are such addresses (an array of views, Memory<int>[], is converted element by element; a view of arrays,
+    // Memory<int[]>, is collected by the launch alias plan and is not diagnosed here)
+    private static bool IsHazard(IFieldSymbol field, FieldHazard hazard) => hazard switch
+    {
+        FieldHazard.ManagedReference => field.RefKind != RefKind.None ||
+                                        field.Type.IsReferenceType ||
+                                        field.Type.TypeKind is TypeKind.Pointer or TypeKind.FunctionPointer,
+        _ => field.Type is IArrayTypeSymbol { ElementType: IArrayTypeSymbol }
+    };
+
+    private enum FieldHazard
+    {
+        ManagedReference,
+        JaggedArray
     }
 
     /// <summary>The text of GSH0111 that names <paramref name="placement"/>.</summary>

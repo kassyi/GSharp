@@ -114,22 +114,36 @@ public static partial class KernelParameterTypeCases
     public static void RefStructWithClass(KernelParameterClassHolder holder, int[] o) { o[0] = holder.Bag.Count; }
 
     [GpuKernel]
-    public static void RefStructWithDeepStruct(KernelParameterDeepHolder holder, int[] o) { o[0] = holder.Chain.Next.Next.Next.Next.Next.Next.Next.Next.Next.Value; }
+    public static void RefStructWithDeepStruct(KernelParameterDeepHolder holder, int[] o) { o[0] = holder.Chain.Next.Next.Next.Next.Next.Next.Next.Next.Next.Values[0]; }
 
-    // Rows inside a tuple of plain values
+    // Rows inside a tuple of plain values, and an array of structs with a jagged field
     [GpuKernel]
     public static void ArrayOfTupleArrays((int, int)[][] rows, int[] o) { o[0] = rows[0][0].Item1; }
 
     [GpuKernel]
     public static void SpanOfTupleArrays(System.Span<(int, int)[]> rows, int[] o) { o[0] = rows[0][0].Item1; }
 
-    // Nested value structs within the depth the check follows are accepted
+    [GpuKernel]
+    public static void ArrayOfStructsWithJaggedField(KernelParameterJaggedFieldHolder[] holders, int[] o) { o[0] = holders[0].Rows[0][0]; }
+
+    // Nested value structs are accepted
     [GpuKernel]
     public static void RefStructWithTwoLevels(KernelParameterTwoLevelHolder holder, int[] o) { o[0] = holder.Outer.Inner.Value; }
 
     // A generic kernel has no launcher, so a type argument such as int[] is never launched
     [GpuKernel]
     public static void GenericArray<T>(T[] values, int[] o) { o[0] = values.Length; }
+
+    // A chain of value structs has no cycle and no reference however deep it is, so it launches
+    [GpuKernel]
+    public static void RefStructWithDeepValues(KernelParameterDeepValueHolder holder, int[] o) { o[0] = holder.Chain.Next.Next.Next.Next.Next.Next.Next.Next.Next.Value; }
+
+    // [In] does not help: the launcher pins the outer array of rows for a launched struct as for a parameter
+    [GpuKernel]
+    public static void InArrayOfStructsWithJaggedField([System.Runtime.InteropServices.In] KernelParameterJaggedFieldHolder[] holders, int[] o) { o[0] = holders[0].Rows[0][0]; }
+
+    [GpuKernel]
+    public static void InArrayOfStructsWithRowsOfStructs([System.Runtime.InteropServices.In] KernelParameterRowsOfStructsHolder[] holders, int[] o) { o[0] = holders[0].Nested[0][0].Data[0]; }
 }
 
 public ref struct KernelParameterArrayHolder
@@ -176,8 +190,25 @@ public struct KernelParameterChain5 { public KernelParameterChain6 Next; }
 public struct KernelParameterChain6 { public KernelParameterChain7 Next; }
 public struct KernelParameterChain7 { public KernelParameterChain8 Next; }
 public struct KernelParameterChain8 { public KernelParameterChain9 Next; }
-public struct KernelParameterChain9 { public int Value; }
+public struct KernelParameterChain9 { public int[] Values; }
+
+public struct KernelParameterJaggedFieldHolder { public int[][] Rows; }
+
+public struct KernelParameterRowsOfStructsHolder { public KernelParameterArrayStruct[][] Nested; }
+public struct KernelParameterArrayStruct { public int[] Data; }
 
 public struct KernelParameterTwoLevelInner { public int Value; }
 public struct KernelParameterTwoLevelOuter { public KernelParameterTwoLevelInner Inner; }
 public ref struct KernelParameterTwoLevelHolder { public KernelParameterTwoLevelOuter Outer; }
+
+public ref struct KernelParameterDeepValueHolder { public KernelParameterValueChain0 Chain; }
+public struct KernelParameterValueChain0 { public KernelParameterValueChain1 Next; }
+public struct KernelParameterValueChain1 { public KernelParameterValueChain2 Next; }
+public struct KernelParameterValueChain2 { public KernelParameterValueChain3 Next; }
+public struct KernelParameterValueChain3 { public KernelParameterValueChain4 Next; }
+public struct KernelParameterValueChain4 { public KernelParameterValueChain5 Next; }
+public struct KernelParameterValueChain5 { public KernelParameterValueChain6 Next; }
+public struct KernelParameterValueChain6 { public KernelParameterValueChain7 Next; }
+public struct KernelParameterValueChain7 { public KernelParameterValueChain8 Next; }
+public struct KernelParameterValueChain8 { public KernelParameterValueChain9 Next; }
+public struct KernelParameterValueChain9 { public int Value; }
