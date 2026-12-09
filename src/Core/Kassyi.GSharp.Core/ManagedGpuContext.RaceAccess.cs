@@ -127,7 +127,8 @@ public static partial class ManagedGpuContext
 
     /// <summary>
     /// Whether the race detector checks the access with the site number <paramref name="site"/>: not a site that is
-    /// marked <see cref="ManagedRaceSiteCheck.AccessorReceiver"/> or <see cref="ManagedRaceSiteCheck.Volatile"/>.
+    /// marked <see cref="ManagedRaceSiteCheck.AccessorReceiver"/>, <see cref="ManagedRaceSiteCheck.Volatile"/> or
+    /// <see cref="ManagedRaceSiteCheck.WaitingValue"/>.
     /// </summary>
     internal static bool IsRaceSiteChecked(int site)
     {
